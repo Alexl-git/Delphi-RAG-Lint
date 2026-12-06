@@ -474,7 +474,15 @@ if ($leafHz -ne '') { try { $rh = Send-Ctl $leafHz "shutdown`t5000" 10000 } catc
 $hangMs = $sw.ElapsedMilliseconds
 Check 'H1 reply is busy<TAB>pid<TAB>stand-down started but not finished' ($rh -eq "busy`t$($Hz.P.Id)`tstand-down started but not finished") "got [$rh] after $hangMs ms"
 Check 'H2 the reply came after the grace and before the hang ended (1500 <= ms < 7000)' (($hangMs -ge 1500) -and ($hangMs -lt 7000)) "$hangMs ms"
-Check 'H3 stderr audits the unfinished stand-down' ((ErrText $Hz) -match 'control channel:.*read cancelled but the host has not closed its stores') ''
+# REDFIX-167 (1.67): the engine writes this audit line to stderr BEFORE it sends the busy reply (Audit, then Reply), but
+# this guard reads stderr through ReadAsync tasks that Pump only harvests once they have completed -- a single look
+# right after the reply could run before the pending read was handed the bytes (INT-167 saw H3 red twice while the
+# audit log file held the line for both engines, and H-S3 read the same line 6 s later). The line MUST come: wait for it.
+$auditRx = 'control channel:.*read cancelled but the host has not closed its stores'
+$h3First = (ErrText $Hz) -match $auditRx
+$h3Sw = [System.Diagnostics.Stopwatch]::StartNew()
+$h3 = WaitUntil { (ErrText $Hz) -match $auditRx } 5000 { EngineProgress $Hz }
+Check 'H3 stderr audits the unfinished stand-down' $h3 "first look: $h3First; seen after $($h3Sw.ElapsedMilliseconds) ms"
 Check 'H4 engine H still exits once its store close returns' (WaitUntil { $Hz.P.HasExited } 30000 { EngineProgress $Hz }) ''
 
 Write-Host ''
@@ -511,6 +519,10 @@ $hpMs = $sw.ElapsedMilliseconds
 Check 'H-P1 reply is exiting<TAB>pid...' ($rp -match ('^exiting\t' + $Hp.P.Id + '\b')) "got [$rp] after $hpMs ms"
 Check 'H-P2 the hang seam is live: the reply waited for it (>= 1000 ms)' ($hpMs -ge 1000) "$hpMs ms"
 Check 'H-P3 engine HP exited 0' ((WaitUntil { $Hp.P.HasExited } 15000 { EngineProgress $Hp }) -and ($Hp.P.ExitCode -eq 0)) ''
+# REDFIX-167: H3 now WAITS for its line, so prove the wait cannot pass on any stderr: HP took the exiting path, and
+# once its stderr is drained to the end (the pump saw EOF) the H3 pattern finds nothing there.
+$hpDrained = WaitUntil { Pump $Hp; $null -eq $Hp.ErrTask } 5000
+Check 'H-P4 NEGATIVE CONTROL for H3: the exiting path writes no unfinished-stand-down audit (stderr drained)' ($hpDrained -and -not ((ErrText $Hp) -match $auditRx)) "drained=$hpDrained"
 # ---- W (DEC-13): the long one-shot verbs (index, lint-all) listen and stand down cleanly ----
 Write-Host ''
 Write-Host 'W: index and lint-all open the control channel; shutdown stops them between files, cleanly, resumably' -ForegroundColor Cyan
