@@ -5,6 +5,7 @@ breaking changes** until v2.0.
 
 ## v1.67.0-alpha -- unreleased
 
+- MANIFEST (MANIFEST-SAFE): a local drag-lint.json now replaces the installed one; sections are no longer merged. A `.drag-lint.json` that declares its own `"indexes"` block replaces outDir, exclude and sections of the explicit / %APPDATA% / exe-side manifest whole (owner ruling 2026-12-06, after a test folder's local sections were appended to the real ones and `index --all` re-indexed real DBs); its `settings` / `docs` keys still override key by key; a `.drag-lint.json` without `"indexes"` (CLI defaults only) changes no section. One stderr note names both files, once per run (not per `--jobs` worker). `manifest where` shows the local file and its effect (JSON key `local`); `selftest manifest-merge` runs the real loader. Precedence of the indexes block: local with `"indexes"` > explicit > %APPDATA% (layout v2) > beside the exe.
 - LINT (RC-G1): 7 rules, all OFF: ctor-dtor-name, dpr-declares-routine, grouped-declaration, legacy-object-type, type-alias-not-distinct, class-too-large (threshold 1500 implementation lines; a size rule, skips generated code), routine-nesting-depth (max_depth 1, max_nested 3). Page lint-rules-167.
 - LINT (RC-G2): 5 rules, all OFF: directive-not-restored, report-memory-leaks-in-release, case-without-else, manual-rounding, kdf-low-iterations (CWE-916).
 - LINT (RC-G3): 5 rules, all OFF: file-exists-toctou (CWE-367), dunitx-expected-exception-without-fail, inline-declaration-captured-by-anonymous, monitor-wait-not-in-loop, raise-in-hash-or-tostring.
