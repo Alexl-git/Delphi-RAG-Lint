@@ -12210,20 +12210,22 @@ begin
 end;
 
 function TCallResolver.DefaultIndexedProperty(ATypeId: Int64): Int64;
-begin
-  Result:= 0;
-  if ATypeId <= 0 then Exit;
-  var Chain: TArray<Int64>:= [ATypeId];
-  for var A: TTypeAncestor in AncestorsOf(ATypeId) do
-    if A.Resolved and (A.SymbolId > 0) then Chain:= Chain + [A.SymbolId];
-  for var Id: Int64 in Chain do
+
+  { the `indexed default` property AId itself declares, or 0 }
+  function OwnDefault(AId: Int64): Int64;
   begin
-    var Kids: TList<TSymbol>:= ChildrenOf(Id);
-    if Kids <> nil then
-      for var P: TSymbol in Kids do
-        if (P.Kind = skProperty) and SameText(P.Directives, PROPERTY_INDEXED_DIRECTIVE + ' ' + PROPERTY_DEFAULT_DIRECTIVE) then
-          Exit(P.Id);
+    Result:= 0;
+    var Kids: TList<TSymbol>:= ChildrenOf(AId);
+    if Kids = nil then Exit;
+    for var P: TSymbol in Kids do
+      if (P.Kind = skProperty) and SameText(P.Directives, PROPERTY_INDEXED_DIRECTIVE + ' ' + PROPERTY_DEFAULT_DIRECTIVE) then Exit(P.Id);
   end;
+
+begin
+  if ATypeId <= 0 then Exit(0);
+  Result:= OwnDefault(ATypeId);
+  for var A: TTypeAncestor in AncestorsOf(ATypeId) do
+    if (Result = 0) and A.Resolved and (A.SymbolId > 0) then Result:= OwnDefault(A.SymbolId);
 end;
 
 function TCallResolver.LibraryListElementText(const AText: string; AFileId: Int64): string;

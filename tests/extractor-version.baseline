@@ -1337,4 +1337,6 @@
 # 2026-12-05 v167 INT-167: hash-only re-pin, NO second bump -- the merged tree adds the 1.66 / 1.67 INT-side hashed edits (GH166-A Core.Indexer, the lanes merged into lane/v167-int) to EXT168-PIN's tree; all of them ship under the same 1.67.0-alpha bump and its one re-parse.
 # superseded (hash-only): 1.67.0-alpha|8e765f53ce6cc4fd0bec171222ef636ce2aa987b2e2730c06b24ff9aa914edd2
 # 2026-12-05 v167 COPYBIND-167: hash-only re-pin, NO bump -- CallResolver ProjectDeclaresTypeName (library collection recognizers skip COND-SEL copy candidates) + DropCopiesBesideOwn (a copy's routine never outbids the project's own); resolver-only, rides the one 1.67.0-alpha re-parse. INT re-pins once more after merging EXT-CATCH.
-1.67.0-alpha|782612d94d4a67fc0f27c38f281ce8db94459ebaed9d0c6f0797b95d6aa2b32a
+# superseded (hash-only): 1.67.0-alpha|782612d94d4a67fc0f27c38f281ce8db94459ebaed9d0c6f0797b95d6aa2b32a
+# 2026-12-06 v167 COPYBIND-167: hash-only re-pin, NO bump -- C1b (CopyArityMismatch, BindExternally / ResolveIndexAccess / TypeOfCallChain copy rules) + lint refactor; resolver-only, rides the one 1.67.0-alpha re-parse.
+1.67.0-alpha|05e3c029f18b6f9de16053a7b24052d8d14ad1171af64b847ba02927f132ed55
