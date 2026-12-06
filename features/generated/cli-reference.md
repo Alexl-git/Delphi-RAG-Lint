@@ -482,6 +482,32 @@ Described in:
 * [Cycles fix (mechanical, compile-gated)](../../docs/wiki/Circular-Uses-Report-cycles-fix-plan.md)
 * [Cycles fix through recipe R3 (hub surface, compile-gated)](../../docs/wiki/Circular-Uses-Report-cycles-fix-plan.md)
 
+### data
+
+Lists and drives the plug-in data modules: the tables of a source, an export to a NEW folder of CSV files in journaled batches, its resume and discard.
+
+```text
+drag-lint data modules|probe|list|export|resume|discard [--kind <k>] [--conn-file <file.json> | --conn-env <VAR>] [--password-stdin] [--table <T>[,...]]... [--describe <table>] [--output <new folder>] [--job-dir <folder>] [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--kind` | `<k>` |  |  |
+| `--conn-file` | `<file.json>` |  |  |
+| `--conn-env` | `<VAR>` |  |  |
+| `--password-stdin` |  |  |  |
+| `--table` | `<T>[,...]` |  |  |
+| `--describe` | `<table>` |  |  |
+| `--output` | `<new folder>` |  |  |
+| `--job-dir` | `<folder>` |  |  |
+| `--batch-rows` | `N` |  |  |
+| `--timeouts` | `<name=ms,...>` |  |  |
+| `--apply` |  |  |  |
+| `--verbose` |  |  |  |
+| `--json` |  |  |  |
+
+Described in [data (plug-in data modules)](../../docs/wiki/data-modules.md).
+
 ### datamodule
 
 What a data module (or form, or dataset ViewModel) holds and who uses it, from code and .dfm files; list = sizes per module; chart datamodule-map.

@@ -17735,7 +17735,13 @@
           "command": "drag-lint data resume --job-dir <export folder>"
         }
       ],
-      "notes": "1.67 lane PIPEMOD-HOST (SPEC-PIPEMOD section 5.1). Experimental and opt-in: no other verb changes behaviour. The module kinds shipped are the CSV module and, where built, the Firebird and Paradox modules; dl-data-fake is test-only."
+      "notes": "1.67 lane PIPEMOD-HOST (SPEC-PIPEMOD section 5.1). Experimental and opt-in: no other verb changes behaviour. The module kinds shipped are the CSV module and, where built, the Firebird and Paradox modules; dl-data-fake is test-only.",
+      "verified": {
+        "date": "2026-12-05",
+        "by": "ENGINE",
+        "build": "1.66.0-alpha",
+        "surfaceHash": "f5976a90b9288e9b9fec80cd8f59f38d0068a7aef5b3490d9640d29fd4de2afa"
+      }
     },
     {
       "id": "repo-regen-db",
