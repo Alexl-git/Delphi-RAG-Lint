@@ -35,16 +35,30 @@ type
   /// <summary>1.68 EXT168-STORE (no-tx masking): raised by ISymbolStore.RollbackFileTx when
   /// SQLite had already ended the transaction on its own (SQLITE_FULL / IOERR / BUSY / NOMEM /
   /// INTERRUPT) and the open FILE BATCH went with it.</summary>
-  /// <remarks>Raised AFTER the store resynchronised its connection and reopened the batch, so
+  /// <remarks>
+  /// Raised AFTER the store resynchronised its connection and reopened the batch, so
   /// the walk can go on. LostFiles = the files committed earlier in that batch whose rows are
   /// gone (their resume stamps went with them: the next run re-parses them); the failing file
-  /// itself is not counted. The indexer adds LostFiles to its failed-file count.</remarks>
+  /// itself is not counted. The indexer adds LostFiles to its failed-file count.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.RollbackFileTx (DRagLint.Storage.SQLite.pas)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Storage.SQLite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFileBatchLost = class(Exception)
   strict private
     FLostFiles: Integer;
   public
     /// <summary>Builds the message that names the lost files.</summary>
     /// <param name="pLostFiles">Files of the batch whose committed rows SQLite rolled back.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.RollbackFileTx (DRagLint.Storage.SQLite.pas)</para>
+    /// <para>Calls: CreateFmt</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FLostFiles</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor CreateLost(pLostFiles: Integer);
     /// <summary>Files of the batch whose committed rows SQLite rolled back (>= 1).</summary>
     property LostFiles: Integer read FLostFiles;
@@ -59,7 +73,7 @@ type
   /// record and leaves SqlOnlyMS=False, which indexes every .sql file --
   /// callers must not rely on Default(TWalkFilter) for the safe default.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestDrift (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestRecreate (DRagLint.CLI.pas), DRagLint.Core.Indexer.TIndexer.Create/3 (DRagLint.Core.Indexer.pas), DRagLint.Core.Interfaces.TWalkFilter.Create (DRagLint.Core.Interfaces.pas) (+10 more)</para>
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas) ?, declaration (DRagLint.Core.Interfaces.pas) ?, declaration (DRagLint.Index.Drift.pas) ?, declaration (DRagLint.Index.Plan.pas) ?, DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas) ?, DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestDrift (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestRecreate (DRagLint.CLI.pas), DRagLint.Core.Indexer.DirPrunedByFilter (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.Create/3 (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.SetWalkFilter (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Interfaces.TWalkFilter.Create (DRagLint.Core.Interfaces.pas), DRagLint.Index.Drift.AnalyzeLibraryDrift/2 (DRagLint.Index.Drift.pas), DRagLint.Index.Drift.AnalyzeLibraryDrift/4 (DRagLint.Index.Drift.pas) ?, DRagLint.Index.Plan.BuildFilter (DRagLint.Index.Plan.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Core.Indexer, DRagLint.Core.Interfaces, DRagLint.Index.Drift, DRagLint.Index.Plan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -172,7 +186,7 @@ type
     /// these answers derive from.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.DetermineScope (DRagLint.Analysis.PurityStage.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.LibraryCall (DRagLint.Analysis.PurityStage.pas) ?, DRagLint.Charts.Index.TChartsIndex.ResolveMemberSelection (DRagLint.Charts.Index.pas) ?, DRagLint.Charts.Q.Effects.ParamNames (DRagLint.Charts.Q.Effects.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveAncestry (DRagLint.Storage.SQLite.pas) (+188 more)</para>
+    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.DetermineScope (DRagLint.Analysis.PurityStage.pas) ?, DRagLint.Analysis.PurityStage.TPurityRun.LibraryCall (DRagLint.Analysis.PurityStage.pas) ?, DRagLint.Charts.Index.TChartsIndex.ResolveMemberSelection (DRagLint.Charts.Index.pas) ?, DRagLint.Charts.Q.Effects.ParamNames (DRagLint.Charts.Q.Effects.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveAncestry (DRagLint.Storage.SQLite.pas) (+191 more)</para>
     /// <para>Reads: FOwns, FParamMd, FRecDef, FRecType, FManaged</para>
     /// <seealso cref="DRagLint.Core.Interfaces.TFlowOracleCache.Create"/>
     /// <seealso cref="DRagLint.Core.Interfaces.TFlowOracleCache.Destroy"/>
@@ -209,7 +223,7 @@ type
   /// symbol_search columns that contain at least one query term, comma
   /// separated, from {tokens, summary, remarks}.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Core.Interfaces.pas), declaration (DRagLint.Storage.SQLite.pas), DRagLint.CLI.DoQueryConcept (DRagLint.CLI.pas), DRagLint.Query.ConceptRepo.TConceptRun.SymbolHits (DRagLint.Query.ConceptRepo.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.SearchConcept (DRagLint.Storage.SQLite.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.Core.Interfaces.pas), declaration (DRagLint.Storage.SQLite.pas), DRagLint.CLI.DoQueryConcept (DRagLint.CLI.pas), DRagLint.Query.ConceptRepo.TConceptRun.SymbolHits (DRagLint.Query.ConceptRepo.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.SearchConcept (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.SearchConcept.RunPass (DRagLint.Storage.SQLite.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Core.Interfaces, DRagLint.Query.ConceptRepo, DRagLint.Storage.SQLite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -274,7 +288,7 @@ type
   /// DRagLint.Index.Closure.TClosureScan with its lists joined to text.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Core.Interfaces.pas), declaration (DRagLint.Storage.SQLite.pas), DRagLint.CLI.ClosureCacheRowsOf (DRagLint.CLI.pas), DRagLint.CLI.ClosureScansOf (DRagLint.CLI.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.LoadClosureCache (DRagLint.Storage.SQLite.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.Core.Interfaces.pas), declaration (DRagLint.Storage.SQLite.pas), DRagLint.CLI.ClosureCacheRowsOf (DRagLint.CLI.pas), DRagLint.CLI.ClosureScansOf (DRagLint.CLI.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.LoadClosureCache (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.SaveClosureCache (DRagLint.Storage.SQLite.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -328,8 +342,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.BuildFindings (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.BuildIndexSide (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.CollectUnchecked (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.NameIsAmbiguous (DRagLint.Analysis.LintTree.pas) (+1150 more)</para>
-  /// <para>Used in units: DRagLint.Analysis.LintTree, DRagLint.Analysis.PurityStage, DRagLint.Analysis.SurfaceAdapters, DRagLint.Charts.AskVerb, DRagLint.Charts.Compare, DRagLint.Charts.MemberAccess, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.Cycles (+196 more)</para>
+  /// <para>Used by: declaration (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.BuildFindings (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.BuildIndexSide (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.CollectUnchecked (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.NameIsAmbiguous (DRagLint.Analysis.LintTree.pas) (+1189 more)</para>
+  /// <para>Used in units: DRagLint.Analysis.LintTree, DRagLint.Analysis.PurityStage, DRagLint.Analysis.SurfaceAdapters, DRagLint.Charts.AskVerb, DRagLint.Charts.Compare, DRagLint.Charts.MemberAccess, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.Cycles (+200 more)</para>
   /// <para>Implemented by: TSQLiteSymbolStore</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -430,7 +444,7 @@ type
     /// <returns>True when the stored row's sha256 equals ASha (the bytes are unchanged even if the mtime moved).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.LSP.UsesOnSave.TUsesOnSave.ComputeDropGate (DRagLint.LSP.UsesOnSave.pas)</para>
+    /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.SharedFacts.InactiveCode (DRagLint.Doc.SharedFacts.pas), DRagLint.LSP.UsesOnSave.TUsesOnSave.ComputeDropGate (DRagLint.LSP.UsesOnSave.pas), DRagLint.Query.ProjectNotes.FindProjectBuilds (DRagLint.Query.ProjectNotes.pas)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -508,7 +522,7 @@ type
     /// <returns><!-- drag-lint:auto type -->string</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.DetermineScope (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.WriteVerdicts (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.SurfaceAdapters.IndexProfileOf (DRagLint.Analysis.SurfaceAdapters.pas), DRagLint.CLI.ApplyIndexerFingerprint (DRagLint.CLI.pas), DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas) (+43 more)</para>
+    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.DetermineScope (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.WriteVerdicts (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.SurfaceAdapters.IndexProfileOf (DRagLint.Analysis.SurfaceAdapters.pas), DRagLint.CLI.ApplyIndexerFingerprint (DRagLint.CLI.pas), DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas) (+48 more)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -543,7 +557,7 @@ type
     /// <param name="AValue"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.WriteVerdicts (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.CommitAfterResolveOnly (DRagLint.CLI.pas), DRagLint.CLI.CommitIndexerFingerprint (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas) (+5 more)</para>
+    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.WriteVerdicts (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.CommitAfterResolveOnly (DRagLint.CLI.pas), DRagLint.CLI.CommitIndexerFingerprint (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas) (+6 more)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -592,7 +606,7 @@ type
     /// Close it with EndFileBatch before any writer that is not a file
     /// transaction (prune, eviction, the resolve passes); Checkpoint closes it too.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallerRoutinesOf"/>
@@ -606,7 +620,7 @@ type
     /// the batch's files then re-parse on the next run.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -785,7 +799,7 @@ type
     /// guard (the unit case through `query unit-usage`, which has no
     /// qualified-name fallback of its own).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.CallGraph.ResolveEndpointIds (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.RoutinesOfBareName (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.DoCycles.IntfEdgeSymbols (DRagLint.CLI.pas), DRagLint.CLI.DoDocFactsSelfTest (DRagLint.CLI.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas) (+206 more)</para>
+    /// <para>Called from: DRagLint.CLI.CallGraph.ResolveEndpointIds (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.RoutinesOfBareName (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.DoCycles.IntfEdgeSymbols (DRagLint.CLI.pas), DRagLint.CLI.DoDocFactsSelfTest (DRagLint.CLI.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas) (+199 more)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -804,7 +818,8 @@ type
     /// generic argument lists and forward stubs are handled as in
     /// FindSymbolsByExactName.</param>
     /// <returns>The case-insensitive row set; empty when nothing matches.</returns>
-    /// <remarks>WHY (1.67 STORE-CASE, INBOX-store-exact-case): FindSymbolsByExactName
+    /// <remarks>
+    /// WHY (1.67 STORE-CASE, INBOX-store-exact-case): FindSymbolsByExactName
     /// retries case-insensitively only when the exact pass finds NOTHING, so a
     /// parameter or field spelled exactly like a call (`power`) hid
     /// System.Math.Power from `power(...)`. A binding lookup cannot use that
@@ -818,7 +833,16 @@ type
     /// <para>One NOCASE statement, served by idx_symbols_name_nocase. On a
     /// database that lacks that index (never opened writable since its DDL) the
     /// answer is FindSymbolsByExactName's, with its one-time stderr note,
-    /// rather than a full-table scan per call.</para></remarks>
+    /// rather than a full-table scan per call.</para>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.UnitNameToFileId (DRagLint.Index.CallResolver.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Collect (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CopyRows (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.PPUnitSource.SafeByName (DRagLint.Index.PPUnitSource.pas), DRagLint.Query.UsageScope.BindUsageAt (DRagLint.Query.UsageScope.pas) (+4 more)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallerRoutinesOf"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.Checkpoint"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FindSymbolsByNameAnyCase(const AName: string): TArray<TSymbol>;
     /// <summary>Every symbol whose qualified_name equals <paramref name="AQName"/>
     /// exactly. A qualified name is NOT unique, so this routinely returns several
@@ -842,7 +866,7 @@ type
     /// the lookup matches the bare qualified name and prefers rows of the same
     /// arity, exactly as FindSymbolsByExactName does.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.CallGraph.DoFindCallees (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.ResolveEndpointIds (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CollectNearHops (DRagLint.CLI.pas), DRagLint.CLI.DoContext (DRagLint.CLI.pas) (+49 more)</para>
+    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.CallGraph.DoFindCallees (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.ResolveEndpointIds (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CollectNearHops (DRagLint.CLI.pas), DRagLint.CLI.DoContext (DRagLint.CLI.pas) (+51 more)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -1038,7 +1062,7 @@ type
     /// <returns><!-- drag-lint:auto type -->string</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.ReadFileLines (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.ScanFiles (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.AppendReferencesJson (DRagLint.CLI.pas), DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.ConfigAnchor.FindProjectFile (DRagLint.CLI.ConfigAnchor.pas) (+276 more)</para>
+    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.ReadFileLines (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.ScanFiles (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.AppendReferencesJson (DRagLint.CLI.pas), DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.ConfigAnchor.FindProjectFile (DRagLint.CLI.ConfigAnchor.pas) (+282 more)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -1055,7 +1079,7 @@ type
     /// v152 BK-VSHOVER (B51): replaces the hover's RTTI read of the private
     /// FConn field. Cheap, no query; safe from any thread that may use the store.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Fix.V151.Legacy.FixWith (DRagLint.Fix.V151.Legacy.pas), DRagLint.Lint.DataClump.CollectDataClump (DRagLint.Lint.DataClump.pas), DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas), DRagLint.Lint.SpeculativeGenerality.CollectSpeculativeGenerality (DRagLint.Lint.SpeculativeGenerality.pas), DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas) (+5 more)</para>
+    /// <para>Called from: DRagLint.CLI.Hover.DoHover (DRagLint.CLI.Hover.pas), DRagLint.Fix.V151.Legacy.FixWith (DRagLint.Fix.V151.Legacy.pas), DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Feature.ImplDecl.AddDescendantMethods (DRagLint.LSP.Feature.ImplDecl.pas), DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas) (+17 more)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -1276,7 +1300,7 @@ type
     /// left pointing at rows that just went away.
     /// Not thread-safe; call on the indexing thread with no walk in flight.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -1442,7 +1466,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TArray&lt;TUnitUse&gt;</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.LintTree.BuildIndexSide (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.SurfaceAdapters.TryFingerprintOfIndex (DRagLint.Analysis.SurfaceAdapters.pas), DRagLint.CLI.CallGraph.EmitExternalCallees (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CircularUsesForFile (DRagLint.CLI.pas), DRagLint.CLI.DoResolveUses (DRagLint.CLI.pas) (+53 more)</para>
+    /// <para>Called from: DRagLint.Analysis.LintTree.BuildIndexSide (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.SurfaceAdapters.TryFingerprintOfIndex (DRagLint.Analysis.SurfaceAdapters.pas), DRagLint.CLI.CallGraph.EmitExternalCallees (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CircularUsesForFile (DRagLint.CLI.pas), DRagLint.CLI.DoResolveUses (DRagLint.CLI.pas) (+54 more)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -1455,7 +1479,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TArray&lt;TUnitUse&gt;</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoQueryUnitUsageProjectWide (DRagLint.CLI.pas), DRagLint.Refactor.DeadCode.TDeadCodeFinder.Find (DRagLint.Refactor.DeadCode.pas), DRagLint.Refactor.Rename.TRenameRefactoring.IncludeUseReason (DRagLint.Refactor.Rename.pas)</para>
+    /// <para>Called from: DRagLint.CLI.DoQueryUnitUsageProjectWide (DRagLint.CLI.pas), DRagLint.Query.ProjectNotes.UsesUnit (DRagLint.Query.ProjectNotes.pas), DRagLint.Refactor.DeadCode.TDeadCodeFinder.Find (DRagLint.Refactor.DeadCode.pas), DRagLint.Refactor.Rename.TRenameRefactoring.IncludeUseReason (DRagLint.Refactor.Rename.pas)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -2098,7 +2122,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TSymbol</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.SymbolById (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.CallGraph.BuildCallGraphJson (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoCallPath (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoDumpCallEdges (DRagLint.CLI.CallGraph.pas) (+174 more)</para>
+    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.SymbolById (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.CallGraph.BuildCallGraphJson (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoCallPath (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoDumpCallEdges (DRagLint.CLI.CallGraph.pas) (+177 more)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -2111,7 +2135,7 @@ type
     /// <returns><!-- drag-lint:auto type -->Int64</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.LintTree.BuildIndexSide (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.SurfaceAdapters.TryFingerprintOfIndex (DRagLint.Analysis.SurfaceAdapters.pas), DRagLint.CLI.DoCheckAst (DRagLint.CLI.pas), DRagLint.CLI.DoDumpRefs (DRagLint.CLI.pas) (+58 more)</para>
+    /// <para>Called from: DRagLint.Analysis.LintTree.BuildIndexSide (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.SurfaceAdapters.TryFingerprintOfIndex (DRagLint.Analysis.SurfaceAdapters.pas), DRagLint.CLI.DoCheckAst (DRagLint.CLI.pas), DRagLint.CLI.DoDumpRefs (DRagLint.CLI.pas) (+59 more)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -2143,7 +2167,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TSymbol</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.AddInheritedUse (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.DeclaringAncestorOfField (DRagLint.Analysis.PurityStage.pas), DRagLint.Charts.Q.WhoCalls.DropRefsThatCannotBeCallers (DRagLint.Charts.Q.WhoCalls.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.Convert.Apply.BoundAccessSites.ClassOfRoutine (DRagLint.Convert.Apply.pas) (+52 more)</para>
+    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.AddInheritedUse (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.DeclaringAncestorOfField (DRagLint.Analysis.PurityStage.pas), DRagLint.Charts.Q.WhoCalls.DropRefsThatCannotBeCallers (DRagLint.Charts.Q.WhoCalls.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.Convert.Apply.BoundAccessSites.ClassOfRoutine (DRagLint.Convert.Apply.pas) (+53 more)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -2250,7 +2274,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TSymbol</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.LSP.Completion.EnclosingTypeDescendsFrom (DRagLint.LSP.Completion.pas), DRagLint.Report.CycleEdge.CallRefusal (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TMemberPlan.AsHelperAnchor (DRagLint.Report.CycleEdge.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4 (DRagLint.Resolver.TypeAt.pas), DRagLint.V154.FLOW.Support.TFlowRun.RoutineSymbol (DRagLint.V154.FLOW.Support.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.LSP.Completion.EnclosingTypeDescendsFrom (DRagLint.LSP.Completion.pas), DRagLint.Report.CycleEdge.CallRefusal (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TMemberPlan.AsHelperAnchor (DRagLint.Report.CycleEdge.pas), DRagLint.Resolver.TypeAt.RoutineScopeChain (DRagLint.Resolver.TypeAt.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4 (DRagLint.Resolver.TypeAt.pas) (+3 more)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -2797,7 +2821,7 @@ type
     /// an unresolved call carries only its name text, and that text is the
     /// only evidence a `RaiseLastOSError` call leaves in a project DB.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.LibraryCall (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.CallGraph.EmitExternalCallees (DRagLint.CLI.CallGraph.pas), DRagLint.Context.Bundler.CollectLibraryCalls (DRagLint.Context.Bundler.pas), DRagLint.Doc.Drift.LibraryCalleeRaisesType (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.TDocFactsBuilder.MineCalleeRaises (DRagLint.Doc.Facts.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.LibraryCall (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.CallGraph.EmitExternalCallees (DRagLint.CLI.CallGraph.pas), DRagLint.Context.Bundler.CollectLibraryCalls (DRagLint.Context.Bundler.pas), DRagLint.Doc.Drift.LibraryCalleeRaisesType (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.TDocFactsBuilder.MineCalleeRaises (DRagLint.Doc.Facts.pas), DRagLint.Lint.InitSections.CollectHeavyInitialization.LoadBound (DRagLint.Lint.InitSections.pas), DRagLint.Lint.OpaqueToAnalysis.CollectOpaqueToAnalysis (DRagLint.Lint.OpaqueToAnalysis.pas)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -3440,6 +3464,16 @@ type
     /// and file_build (SPEC-COND-INDEX 1.1 / 1.2); probed once.</summary>
     /// <returns>False on an index built before 1.67 opened read-only (a
     /// writable open adds the tables in Migrate).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.CondSelect.RunCondSelectStage.OpenLibraries (DRagLint.Project.CondSelect.pas), DRagLint.Query.ProjectNotes.FindProjectBuilds (DRagLint.Query.ProjectNotes.pas)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallerRoutinesOf"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.Checkpoint"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasCondFacts: Boolean;
     /// <summary>1.67 COND-EXT: replaces one file's conditional header
     /// (file_conditionals) and active-code fingerprint (file_build). Called once
@@ -3450,37 +3484,97 @@ type
     /// (TActiveBuild.Digest); '' for a built-ins (library / folder) run.</param>
     /// <param name="AActiveFp">TPPReport.ActiveFp of the file's preprocess; ''
     /// writes no file_build row (not preprocessed, not a host unit).</param>
-    /// <remarks>The old rows are deleted first, also when both are empty, so a
+    /// <remarks>
+    /// The old rows are deleted first, also when both are empty, so a
     /// file that lost its header loses its rows. A no-op when HasCondFacts is
-    /// False. Part of the extractor guard's emit list.</remarks>
+    /// False. Part of the extractor guard's emit list.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallerRoutinesOf"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.Checkpoint"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure PutCondFacts(const AToken: TFileTxToken; const AConditionals: TArray<TFileConditionalRow>;
       const AProfileDigest, AActiveFp: string);
     /// <summary>1.67 COND-EXT: one file's conditional header, ordered by symbol.</summary>
     /// <param name="AFileId">files.id of the file.</param>
     /// <returns>Empty when the file tests nothing, was indexed without the
     /// preprocessor or before 1.67, or when HasCondFacts is False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.CondSelect.CompareCandidate (DRagLint.Project.CondSelect.pas), DRagLint.Query.ProjectNotes.TestedSymbolsOf (DRagLint.Query.ProjectNotes.pas)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallerRoutinesOf"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.Checkpoint"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function GetFileConditionals(AFileId: Int64): TArray<TFileConditionalRow>;
     /// <summary>1.67 COND-EXT: one file's file_build row.</summary>
     /// <param name="AFileId">files.id of the file.</param>
     /// <param name="AProfileDigest">The stored define digest ('' = built-ins).</param>
     /// <param name="AActiveFp">The stored active-code fingerprint.</param>
     /// <returns>False (both out values '') when the file has no row or HasCondFacts is False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.CondSelect.CompareCandidate (DRagLint.Project.CondSelect.pas), DRagLint.Query.ProjectNotes.FindProjectBuilds (DRagLint.Query.ProjectNotes.pas)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallerRoutinesOf"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.Checkpoint"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function GetFileBuild(AFileId: Int64; out AProfileDigest, AActiveFp: string): Boolean;
     /// <summary>1.67 COND-EXT: True when this database has project_copies
     /// (SPEC-COND-INDEX 1.3); probed once.</summary>
     /// <returns>False on an index built before 1.67 opened read-only; an absent
     /// table reads as "no copy" everywhere (today's behaviour).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.WithoutCopySymbols (DRagLint.CLI.pas), DRagLint.Doc.Batch.WithoutProjectCopies (DRagLint.Doc.Batch.pas), DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.SetShadow (DRagLint.Index.LibraryOracle.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas) (+2 more)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallerRoutinesOf"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.Checkpoint"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasProjectCopies: Boolean;
     /// <summary>1.67 COND-EXT: replaces the WHOLE project_copies table with ARows
     /// (the copies the project-copy stage selected this run), in one transaction.</summary>
     /// <param name="ARows">One row per copied unit; FileId is ignored, the files
     /// row is found by Path (a path with no files row is skipped).</param>
-    /// <remarks>Deletes no files row: evicting a copy that was not selected is
+    /// <remarks>
+    /// Deletes no files row: evicting a copy that was not selected is
     /// the caller's job. A no-op when HasProjectCopies is False. Not an extractor
-    /// emit (the indexer never calls it).</remarks>
+    /// emit (the indexer never calls it).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallerRoutinesOf"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.Checkpoint"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure PutProjectCopies(const ARows: TArray<TProjectCopyRow>);
     /// <summary>1.67 COND-EXT: every project_copies row, ordered by path.</summary>
     /// <returns>Empty when there is none or HasProjectCopies is False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.WithoutCopySymbols (DRagLint.CLI.pas), DRagLint.Doc.Batch.WithoutProjectCopies (DRagLint.Doc.Batch.pas), DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.SetShadow (DRagLint.Index.LibraryOracle.pas) (+3 more)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallerRoutinesOf"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.Checkpoint"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function GetProjectCopies: TArray<TProjectCopyRow>;
     /// <summary>True when this database has the schema v24 file-fact tables
     /// (file_includes, dfm_objects, pp_regions); probed once.</summary>
@@ -3547,7 +3641,7 @@ type
     /// <returns>Empty when the file has none or HasFileFacts is False.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.InitSections.OrderDependsOnConfig (DRagLint.Lint.InitSections.pas), DRagLint.Report.CyclePlan.TCyclePlanner.BuildClauseEdit (DRagLint.Report.CyclePlan.pas)</para>
+    /// <para>Called from: DRagLint.Doc.SharedFacts.InactiveCode (DRagLint.Doc.SharedFacts.pas), DRagLint.Lint.InitSections.OrderDependsOnConfig (DRagLint.Lint.InitSections.pas), DRagLint.Query.ProjectNotes.RegionDiffSymbols (DRagLint.Query.ProjectNotes.pas), DRagLint.Report.CyclePlan.TCyclePlanner.BuildClauseEdit (DRagLint.Report.CyclePlan.pas)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
@@ -4174,7 +4268,7 @@ type
   /// second registration replaces the first. The per-routine extraction hooks are on TIndexer
   /// (RegisterRoutineFactsHook), because they take syntax-tree nodes.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.Core.Indexer.TIndexer.Create/3 (DRagLint.Core.Indexer.pas), DRagLint.Index.IndirectCalls.initialization (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.RepoCopy.initialization (DRagLint.Index.RepoCopy.pas) (+1 more)</para>
+  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.Core.Indexer.TIndexer.Create/3 (DRagLint.Core.Indexer.pas), DRagLint.Index.IndirectCalls.initialization (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.RepoCopy.initialization (DRagLint.Index.RepoCopy.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveDispatch (DRagLint.Storage.SQLite.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Core.Indexer, DRagLint.Index.IndirectCalls, DRagLint.Index.RepoCopy, DRagLint.Storage.SQLite</para>
   /// <para>Directives: sealed</para>
   /// <!-- drag-lint:auto END -->
@@ -4306,8 +4400,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.pas), DRagLint.CLI.ApplyIndexerFingerprint (DRagLint.CLI.pas), DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.IndexOneFileTolerant (DRagLint.CLI.pas), DRagLint.CLI.RunLinkStages (DRagLint.CLI.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Core.Indexer</para>
+  /// <para>Used by: declaration (DRagLint.CLI.pas), declaration (DRagLint.Core.Indexer.pas), declaration (DRagLint.Project.CondSelect.pas), DRagLint.CLI.ApplyIndexerFingerprint (DRagLint.CLI.pas), DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.IndexOneFileTolerant (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas), DRagLint.CLI.RunLinkStages (DRagLint.CLI.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Core.Indexer, DRagLint.Project.CondSelect</para>
   /// <para>Implemented by: TIndexer</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -4329,7 +4423,7 @@ type
     /// <param name="AFilePath"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.IndexOneFileTolerant (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.IndexOneFileTolerant (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas) (+1 more)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.IIndexer.AddExcludeRoot"/>
     /// <seealso cref="DRagLint.Core.Interfaces.IIndexer.ApplyInheritedFieldFacts"/>
     /// <seealso cref="DRagLint.Core.Interfaces.IIndexer.FailedFiles"/>

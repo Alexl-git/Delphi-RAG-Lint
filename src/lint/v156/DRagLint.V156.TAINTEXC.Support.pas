@@ -45,13 +45,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Reachable (DRagLint.V156.TAINTEXC.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol, DRagLint.Core.Model.CallEdgesOnly</para>
     /// <para>Reads: FCallees, FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol"/>
+    /// <seealso cref="DRagLint.Core.Model.CallEdgesOnly"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Create"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CtorArgRow"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CalleesOf(ARoutineId: Int64): TArray<Int64>;

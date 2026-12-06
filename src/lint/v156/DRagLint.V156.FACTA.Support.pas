@@ -60,13 +60,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns (DRagLint.V156.FACTA.Support.pas)</para>
-    /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.V156.FACTA.Support.SiteKey</para>
+    /// <para>Calls: DRagLint.Core.Model.CallsOnlyEdgeSql, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind, DRagLint.V156.FACTA.Support.SiteKey</para>
     /// <para>Reads: FEdges, FStore, FFileId   Writes: FEdges</para>
+    /// <seealso cref="DRagLint.Core.Model.CallsOnlyEdgeSql"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.SiteKey"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
-    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadEdges;

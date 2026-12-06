@@ -581,14 +581,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CalleeParams (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.V154.FLOW.Support.SiteKey</para>
+    /// <para>Calls: DRagLint.Core.Model.CallsOnlyEdgeSql, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind, DRagLint.V154.FLOW.Support.SiteKey</para>
     /// <para>Reads: FEdges, FCtx   Writes: FEdges</para>
     /// <para>SQL: reads CALL_EDGES, REFS</para>
+    /// <seealso cref="DRagLint.Core.Model.CallsOnlyEdgeSql"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.SiteKey"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddResultReads"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadEdges;
@@ -720,13 +720,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.CheckConstant (DRagLint.V154.FLOW.Support.pas), DRagLint.V154.FLOW.Support.TFlowRun.CheckVarParam (DRagLint.V154.FLOW.Support.pas)</para>
-    /// <para>Calls: DRagLint.V154.FLOW.Support.FlatText, DRagLint.V154.FLOW.Support.TFlowRun.HasRows, DRagLint.V154.FLOW.Support.TFlowRun.MethodFixed, MatchStr, SplitString</para>
+    /// <para>Calls: DRagLint.Core.Model.CallsOnlyEdgeSql, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind, DRagLint.V154.FLOW.Support.FlatText, DRagLint.V154.FLOW.Support.TFlowRun.HasRows, DRagLint.V154.FLOW.Support.TFlowRun.MethodFixed, MatchStr, SplitString</para>
+    /// <para>Reads: FCtx</para>
     /// <para>SQL: reads REFS</para>
+    /// <seealso cref="DRagLint.Core.Model.CallsOnlyEdgeSql"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.FlatText"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.HasRows"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.MethodFixed"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
-    /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddConstants"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SignatureFixed(const ASymbol: TSymbol): Boolean;

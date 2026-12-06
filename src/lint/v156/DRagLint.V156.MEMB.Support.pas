@@ -106,14 +106,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMB.Support.TMembRun.Callee (DRagLint.V156.MEMB.Support.pas)</para>
-    /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.V156.MEMB.Support.SiteKey</para>
+    /// <para>Calls: DRagLint.Core.Model.CallsOnlyEdgeSql, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind, DRagLint.V156.MEMB.Support.SiteKey</para>
     /// <para>Reads: FEdges, FCtx   Writes: FEdges</para>
     /// <para>SQL: reads CALL_EDGES, REFS</para>
+    /// <seealso cref="DRagLint.Core.Model.CallsOnlyEdgeSql"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind"/>
     /// <seealso cref="DRagLint.V156.MEMB.Support.SiteKey"/>
     /// <seealso cref="DRagLint.V156.MEMB.Support.TMembRun.Callee"/>
-    /// <seealso cref="DRagLint.V156.MEMB.Support.TMembRun.CalleeOnlyReads"/>
-    /// <seealso cref="DRagLint.V156.MEMB.Support.TMembRun.Category"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadEdges;

@@ -90,8 +90,9 @@ type
       /// <summary><!-- drag-lint:auto sum -->One symbols row, the columns the pass reads.</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Used by: declaration (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Create (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.FieldOfProperty (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.RoutineHasResult (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Sym (DRagLint.Index.IndirectCalls.pas) (+5 more)</para>
-      /// <para>Used in units: DRagLint.Index.IndirectCalls</para>
+      /// <para>Used by: declaration (DRagLint.Index.IndirectCalls.pas) ?, declaration (EDbgHelp.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindAssignment (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.CanonicalSlot (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.Create (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.FieldOfProperty (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.ResolveName (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.RoutineHasResult (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotAliases (DRagLint.Index.IndirectCalls.pas) ?, DRagLint.Index.IndirectCalls.TIndirectCallResolver.SlotOfComponentEvent (DRagLint.Index.IndirectCalls.pas) ?,
+      /// DRagLint.Index.IndirectCalls.TIndirectCallResolver.Sym (DRagLint.Index.IndirectCalls.pas), EMSParser.EnumFunctions (EMSParser.pas) ?</para>
+      /// <para>Used in units: DRagLint.Index.IndirectCalls, EDbgHelp, EMSParser</para>
       /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddBind"/>
       /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddEdge"/>
       /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddFlowAt"/>

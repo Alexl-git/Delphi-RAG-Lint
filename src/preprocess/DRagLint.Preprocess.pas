@@ -93,6 +93,10 @@ type
   /// the file and every include it reaches, at any depth, in active AND inactive
   /// branches, so the set depends on the text alone, never on the profile the run
   /// used.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Preprocess.pas), DRagLint.Core.Indexer.ConditionalRows (DRagLint.Core.Indexer.pas), DRagLint.Preprocess.ConditionalsOf (DRagLint.Preprocess.pas)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Preprocess</para>
+  /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPPConditional = record
     Symbol: string;
@@ -149,8 +153,8 @@ type
   /// <summary>Lane INC3: everything a preprocess run learned besides its bytes.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas), DRagLint.Preprocess.Preprocess/3 (DRagLint.Preprocess.pas), DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Diagnostics.ParseCache, DRagLint.Index.Closure, DRagLint.Index.PPUnitSource, DRagLint.Preprocess</para>
+  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas), DRagLint.Preprocess.Preprocess/3 (DRagLint.Preprocess.pas), DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Diagnostics.ParseCache, DRagLint.Index.Closure, DRagLint.Index.PPUnitSource, DRagLint.Preprocess, DRagLint.Project.CondSelect</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPPReport = record
@@ -264,10 +268,11 @@ function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions;
 /// result, result without the symbol table, unresolved names, expression) --
 /// a measurement aid.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Index.Closure.TClosureResolver.TryPreprocessWithSites (DRagLint.Index.Closure.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan (DRagLint.Index.PPUnitSource.pas)</para>
-/// <para>Calls: Default, DRagLint.Preprocess.PreprocessWithSites</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Index.Closure.TClosureResolver.TryPreprocessWithSites (DRagLint.Index.Closure.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan (DRagLint.Index.PPUnitSource.pas) (+1 more)</para>
+/// <para>Calls: Default, DRagLint.Preprocess.PPActiveCodeFingerprint, DRagLint.Preprocess.PreprocessWithSites</para>
 /// <para>Returns: PreprocessWithSites(AUtf8, AOptions, Sites, AReport)</para>
 /// <para>Mutates: AReport (out)</para>
+/// <seealso cref="DRagLint.Preprocess.PPActiveCodeFingerprint"/>
 /// <seealso cref="DRagLint.Preprocess.PreprocessWithSites"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -333,9 +338,16 @@ function PPResolveInclude(const AName, ABaseDir: string; ANearSearch: Boolean;
 /// <returns>The first PP_ACTIVE_FP_LEN lowercase hex digits of SHA1(AOutput,
 /// then per site the UTF-8 of its lowercased Path followed by its Resolved
 /// bytes).</returns>
-/// <remarks>Pure. Two answers are comparable only for the same source bytes:
+/// <remarks>
+/// Pure. Two answers are comparable only for the same source bytes:
 /// the caller checks the file's sha256 first. PreprocessReport fills
-/// TPPReport.ActiveFp with it, so a caller never recomputes it by hand.</remarks>
+/// TPPReport.ActiveFp with it, so a caller never recomputes it by hand.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas)</para>
+/// <para>Calls: Copy, LowerCase</para>
+/// <para>Returns: Copy(LowerCase(H.HashAsString), 1, PP_ACTIVE_FP_LEN)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PPActiveCodeFingerprint(const AOutput: TBytes; const ASites: TArray<TPPIncludeSite>): string; // dl:ok unused-public-symbol@7c99 -- REVIEWED 2026-12-04 COND-EXT: public on purpose, the 1.67 project-copy stage (COND-SEL, another unit) fingerprints the library side with it
 
 implementation
