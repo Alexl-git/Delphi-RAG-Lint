@@ -1,0 +1,20 @@
+unit uMarked;
+interface
+procedure Swallow;
+procedure Prefixed;
+implementation
+procedure Swallow;
+begin
+  try
+    Writeln('x');
+  except
+  end;
+end;
+procedure Prefixed;
+var
+  FCount: Integer;
+begin
+  FCount:= 1;
+  Writeln(FCount);
+end;
+end.

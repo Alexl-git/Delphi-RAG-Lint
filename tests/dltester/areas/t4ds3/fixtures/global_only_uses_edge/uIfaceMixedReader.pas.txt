@@ -1,0 +1,13 @@
+unit uIfaceMixedReader;
+interface
+uses uGlobalsB;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gOnlyLink then
+    Exit;
+  if gService = nil then
+    Exit;
+end;
+end.

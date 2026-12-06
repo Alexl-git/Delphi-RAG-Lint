@@ -1,0 +1,43 @@
+unit uGlobalsB;
+interface
+type
+  TBThing = class
+  private
+    FCount: Integer;
+  public
+    constructor Create;
+    procedure Poke;
+  end;
+  IBService = interface
+    procedure Ping;
+  end;
+var
+  gOnlyLink : Boolean;
+  gShadowed : Integer;
+  gAmbig    : Integer;
+  gService  : IBService;
+procedure BHelper(Sender: TObject);
+procedure RefreshView;
+procedure ResetAll;
+procedure SharedHelper;
+implementation
+constructor TBThing.Create;
+begin
+  FCount:= 0;
+end;
+procedure TBThing.Poke;
+begin
+end;
+procedure BHelper(Sender: TObject);
+begin
+end;
+procedure RefreshView;
+begin
+end;
+procedure ResetAll;
+begin
+end;
+procedure SharedHelper;
+begin
+end;
+end.

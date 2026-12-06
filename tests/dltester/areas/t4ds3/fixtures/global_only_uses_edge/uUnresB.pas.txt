@@ -1,0 +1,12 @@
+unit uUnresB;
+interface
+uses System.Classes;
+type
+  TdmUnres = class(TDataModule)
+    mystery: TVaporware;
+  end;
+var
+  dmUnres    : TdmUnres;
+  gUnresOnly : Boolean;
+implementation
+end.

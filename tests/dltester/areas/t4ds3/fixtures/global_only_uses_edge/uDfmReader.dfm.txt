@@ -1,0 +1,4 @@
+object frmDfmReader: TfrmDfmReader
+  Caption = 'Reader'
+  StyleRef = dmFix.styThing
+end

@@ -1,0 +1,14 @@
+unit uPlainReader;
+interface
+uses System.Classes, Vcl.Forms, uStyleB;
+type
+  TfrmPlainReader = class(TForm)
+  end;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gSkipRefresh then
+    Exit;
+end;
+end.

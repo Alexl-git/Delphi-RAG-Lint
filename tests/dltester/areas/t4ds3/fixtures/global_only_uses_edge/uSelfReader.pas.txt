@@ -1,0 +1,16 @@
+unit uSelfReader;
+interface
+uses uGlobalsB;
+procedure ResetAll;
+procedure DoWork;
+implementation
+procedure ResetAll;
+begin
+end;
+procedure DoWork;
+begin
+  if gOnlyLink then
+    Exit;
+  ResetAll;
+end;
+end.

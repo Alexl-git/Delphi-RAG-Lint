@@ -1,0 +1,8 @@
+unit uOtherDecl;
+interface
+procedure SharedHelper;
+implementation
+procedure SharedHelper;
+begin
+end;
+end.

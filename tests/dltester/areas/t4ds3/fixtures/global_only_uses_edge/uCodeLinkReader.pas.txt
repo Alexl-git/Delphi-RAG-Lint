@@ -1,0 +1,15 @@
+unit uCodeLinkReader;
+interface
+uses System.Classes, Vcl.Forms, uStyleB;
+type
+  TfrmCodeLink = class(TForm)
+  end;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gSkipRefresh then
+    Exit;
+  dmFix.styThing.Tag:= 1;
+end;
+end.

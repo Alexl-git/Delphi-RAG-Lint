@@ -1,0 +1,35 @@
+unit fpactive;
+
+interface
+
+type
+  TCondFrame = class
+  public
+    Active: Boolean;
+    Decided: Boolean;
+  end;
+
+procedure Mark(pTop: TCondFrame);
+procedure Load;
+
+implementation
+
+uses FireDAC.Comp.Client;
+
+procedure Mark(pTop: TCondFrame);
+var
+  lTop: TCondFrame;
+begin
+  lTop := pTop;
+  lTop.Active := True;
+end;
+
+procedure Load;
+var
+  lQry: TFDQuery;
+begin
+  lQry := TFDQuery.Create(nil);
+  lQry.Active := True;
+end;
+
+end.

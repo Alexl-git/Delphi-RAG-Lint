@@ -1,0 +1,28 @@
+unit uStage1Parity;
+
+interface
+
+uses
+  System.SysUtils;
+
+type
+  /// <summary>Correctly E-prefixed exception class. Store-backed runs must be
+  /// SILENT about it. Store-free, the fallback heuristic recognizes "Exception"
+  /// as an exception-like ancestor name, so it is also silent.</summary>
+  EFoo = class(Exception)
+  end;
+
+  /// <summary>The positive control: no prefix at all, wrong under every
+  /// branch. Every path must keep reporting this one.</summary>
+  Foo = class
+  end;
+
+  /// <summary>Positive control for the fallback heuristic: E-prefixed but
+  /// derives from TObject (not an exception). Store-free must still report this,
+  /// since the fallback rule is "E is only OK if ancestor looks like Exception".</summary>
+  EBar = class(TObject)
+  end;
+
+implementation
+
+end.

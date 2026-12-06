@@ -1,0 +1,14 @@
+unit uDfmReader;
+interface
+uses System.Classes, Vcl.Forms, uStyleB;
+type
+  TfrmDfmReader = class(TForm)
+  end;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gSkipRefresh then
+    Exit;
+end;
+end.

@@ -1,0 +1,4 @@
+object frmMethodReader: TfrmMethodReader
+  Caption = 'Method'
+  OnFoo = dmFix.DoThing
+end

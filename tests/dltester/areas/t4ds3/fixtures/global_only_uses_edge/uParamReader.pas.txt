@@ -1,0 +1,13 @@
+unit uParamReader;
+interface
+uses uGlobalsB;
+procedure Click(Sender: TObject);
+implementation
+procedure Click(Sender: TObject);
+begin
+  if gOnlyLink then
+    Exit;
+  if Sender = nil then
+    Exit;
+end;
+end.

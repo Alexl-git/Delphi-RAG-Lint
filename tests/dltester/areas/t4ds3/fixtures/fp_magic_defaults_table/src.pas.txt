@@ -1,0 +1,32 @@
+unit fpmagic;
+
+interface
+
+type
+  TOpts = record
+    MaxLen, Indent, TabWidth: Integer;
+  end;
+
+function DefaultOptions: TOpts;
+function Plain(lW: Integer): Integer;
+
+implementation
+
+function DefaultOptions: TOpts;
+begin
+  Result.MaxLen   := 180;
+  Result.Indent   := 3;
+  Result.TabWidth := 4;
+end;
+
+function Plain(lW: Integer): Integer;
+var
+  lX: Integer;
+  lO: TOpts;
+begin
+  lX := 180;
+  lO.MaxLen := lW * 140;
+  Result := lX + lO.MaxLen;
+end;
+
+end.

@@ -1,0 +1,23 @@
+DTEST4D slice 3 (1.69) -- DLTester twins, area t4ds3, 221 tests (221/221 GREEN on the lane engine after -Rebuild; 19 twins, 0 PARTIAL)
+run_lint_fp_active_field.ps1 -> DLT.T4ds3.FpActiveField   (2 tests; twin (2 tests, 1:1))   AGREE
+run_lint_fp_loopvar_forin.ps1 -> DLT.T4ds3.FpLoopvarForin   (3 tests; twin (3 tests, 1:1))   AGREE
+run_lint_fp_magic_defaults_table.ps1 -> DLT.T4ds3.FpMagicDefaultsTable   (3 tests; twin (3 tests, 1:1))   AGREE
+run_lint_fp_obr_self_read.ps1 -> DLT.T4ds3.FpObrSelfRead   (2 tests; twin (2 tests, 1:1))   AGREE
+run_lint_fp_parens_generic_call.ps1 -> DLT.T4ds3.FpParensGenericCall   (3 tests; twin (3 tests, 1:1))   AGREE
+run_lint_fp_rns_other_instance.ps1 -> DLT.T4ds3.FpRnsOtherInstance   (4 tests; twin (4 tests, 1:1))   AGREE
+run_lint_fp_rns_property_write.ps1 -> DLT.T4ds3.FpRnsPropertyWrite   (4 tests; twin (4 tests, 1:1))   AGREE
+run_lint_fp_sized_plus_one.ps1 -> DLT.T4ds3.FpSizedPlusOne   (3 tests; twin (3 tests, 1:1))   AGREE
+run_lint_file_scoped_loop_parity.ps1 -> DLT.T4ds3.LintFileScopedLoopParity   (13 tests; twin (13 tests, 1:1))   AGREE
+run_lint_global_only_uses_edge.ps1 -> DLT.T4ds3.LintGlobalOnlyUsesEdge   (38 tests; twin (38 tests, 1:1))   AGREE
+run_lint_note_not_interleaved.ps1 -> DLT.T4ds3.LintNoteNotInterleaved   (5 tests; twin (5 tests, 1:1))   AGREE
+run_lint_project_note.ps1 -> DLT.T4ds3.LintProjectNote   (3 tests; twin (3 tests, 1:1))   AGREE
+run_lint_rule_cache_store_rules.ps1 -> DLT.T4ds3.LintRuleCacheStoreRules   (11 tests; twin (11 tests, 1:1))   AGREE
+run_lint_rule_help.ps1 -> DLT.T4ds3.LintRuleHelp   (10 tests; twin (10 tests, 1:1))   AGREE
+run_lint_rule_list_guard.ps1 -> DLT.T4ds3.LintRuleListGuard   (8 tests; twin (8 tests, 1:1))   AGREE
+run_lint_rule_narrows_checkers.ps1 -> DLT.T4ds3.LintRuleNarrowsCheckers   (76 tests; twin (76 tests, 1:1))   AGREE
+run_lint_stage1_store_parity.ps1 -> DLT.T4ds3.LintStage1StoreParity   (7 tests; twin (7 tests, 1:1))   AGREE
+run_lint_stale_note.ps1 -> DLT.T4ds3.LintStaleNote   (12 tests; twin (12 tests, 1:1))   AGREE
+run_lint_stand_in_for.ps1 -> DLT.T4ds3.LintStandInFor   (14 tests; twin (14 tests, 1:1))   AGREE
+RUNNER-RED: none. UNTWINNED: none. SKIPPED: none.
+Notes: stand_in_for B8 own-dir check has no pid in the twin (asserts no engine stand-in folder left beside the planted live one); rule_help check 8 and file_scoped_loop_parity P1 ids omit the runner's count suffix.
+Shared: DLT.T4ds3.Common (TT43: Fix, LintStdout, Hit/HitCount, Rx, RulesList, GoEnv/GoEnvs, ViaCmd).

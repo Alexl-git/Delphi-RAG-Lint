@@ -1,0 +1,14 @@
+unit uDataReader;
+interface
+uses System.Classes, Vcl.Forms, uDataB;
+type
+  TfrmDataReader = class(TForm)
+  end;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gOnlyData then
+    Exit;
+end;
+end.
