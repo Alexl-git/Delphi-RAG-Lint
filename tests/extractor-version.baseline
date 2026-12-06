@@ -1341,4 +1341,6 @@
 # superseded (hash-only): 1.67.0-alpha|782612d94d4a67fc0f27c38f281ce8db94459ebaed9d0c6f0797b95d6aa2b32a
 # 2026-12-06 v167 COPYBIND-167: hash-only re-pin, NO bump -- C1b (CopyArityMismatch, BindExternally / ResolveIndexAccess / TypeOfCallChain copy rules) + lint refactor; resolver-only, rides the one 1.67.0-alpha re-parse.
 # superseded (hash-only, lane tree): 1.67.0-alpha|05e3c029f18b6f9de16053a7b24052d8d14ad1171af64b847ba02927f132ed55
-1.67.0-alpha|1efb2a9bbd207a897a0e66c8273c24984be8f6b731163741262411dffa4d35c1
+# superseded (hash-only): 1.67.0-alpha|1efb2a9bbd207a897a0e66c8273c24984be8f6b731163741262411dffa4d35c1
+# 2026-12-06 v167 INT2-167: hash-only re-pin, NO bump -- the merged tree = EXT-CATCH (1efb2a9b) + COPYBIND-167 (CallResolver copy rules; lane pin 05e3c029) + LOOPZERO-DL (autodoc / autofix / dl:ok edits in hashed units: Parser.Delphi13, CallResolver, LibraryOracle, Storage.SQLite, Core.Indexer, ...; behaviour-neutral by contract, checked by the extraction runners); all ride the ONE 1.67.0-alpha bump and its re-parse.
+1.67.0-alpha|6a16f76e6df57e99311caa160fdf652c64c4c0328953c2f6804d222a77d40e25

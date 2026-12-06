@@ -810,7 +810,9 @@
 # superseded (hash-only): 1.67.0-alpha|d0715254d0205237bc2f8b2ab8b3a454b6791245f3df568e38230e2210e48b66
 # 2026-12-06 v167 COPYBIND-167: hash-only re-pin, NO bump -- C1b (CopyArityMismatch, BindExternally / ResolveIndexAccess / TypeOfCallChain copy rules) + lint refactor; resolver-only, rides the one 1.67.0-alpha re-parse.
 # superseded (hash-only, lane tree): 1.67.0-alpha|0753958f4425e3f6cc4c14d4e587627a722b61402d31df3bfcadd0da46206bf9
-1.67.0-alpha|4665b64ca8224f175d751689d320d33c83f8a124a0bcb38fb16b7e0a8db1a98f
+# superseded (hash-only): 1.67.0-alpha|4665b64ca8224f175d751689d320d33c83f8a124a0bcb38fb16b7e0a8db1a98f
+# 2026-12-06 v167 INT2-167: hash re-pinned WITHOUT a second bump under the ONE 1.67 bump (1.67.0-alpha unreleased) -- merged tree = EXT-CATCH (4665b64c) + COPYBIND-167 (CallResolver ProjectDeclaresTypeName / DropCopiesBesideOwn / CopyArityMismatch + copy rules in BindExternally / ResolveIndexAccess / TypeOfCallChain; lane pin 0753958f) + LOOPZERO-DL (autodoc / autofix / dl:ok edits on resolve-surface units; behaviour-neutral by contract, checked by the resolver runners).
+1.67.0-alpha|ab1934a7f352e31f7552c5d85bd888a7cff98c2c41bbc39422a4141076bb334d
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.
