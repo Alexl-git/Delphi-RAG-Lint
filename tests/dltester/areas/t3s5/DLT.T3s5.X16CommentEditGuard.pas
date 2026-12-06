@@ -88,7 +88,7 @@ begin
 end;
 
 /// <summary>Copies the pieces of the repo the two guards read into a scratch tree (the runner's robocopy of src\**\*.pas, the guards, the three baseline files).</summary>
-procedure CopyWork(pFx: TC4Fx; const pWork: string);
+procedure CopyWork(pFx: TC4Fx; const pWork: string);  // dl:ok duplicate-code@ecf9 -- REVIEWED 2026-12-05 DTEST3: the same scratch copy of src, the guard and its baselines as the t3s2 twin of run_v163_P1_guard_drift: a different runner in another area, kept self-contained so each twin stays independent
 begin
   var Src: string:= TDLPaths.Repo('src');
   for var F: string in TDirectory.GetFiles(Src, '*.pas', TSearchOption.soAllDirectories) do

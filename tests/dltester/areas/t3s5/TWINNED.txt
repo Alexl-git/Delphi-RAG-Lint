@@ -11,3 +11,5 @@ RUNNER-RED: none (every runner run for agreement passed on the 1.66.0-alpha lane
 SKIP-ONLY: none.
 UNTWINNED: none (every runner of the list is twinned, partial or skipped).
 TWIN INTERNALS: every cycles / index / lint call is a spawned HERMETIC engine (a copy of the lane engine beside no drag-lint.json, DLT.T3s1.Common TT3.HermeticExe); cycles --plan runs with DRAGLINT_TEST_DUMP_PLAN set for that one spawn and --library-db none. Every write lands in a TC4Fx scratch copy of the fixtures; no twin runs dcc or msbuild.
+TIMING (serial, 2026-12-05, same machine): the five runners 83 + 113 + 149 + 229 + 274 = 848 s; the whole t3s5 area (309 tests) 507 s; the seven skipped runners were not run (battery seconds in LONG-UNTWINNED.csv: r2 300, w6_more 115, atomic 89, part_all 86, cwd_hygiene 338, ...).
+RED PROOF: one flipped expectation per twin, five REDs with the right message in one build (area run 309 found / 304 passed / 5 failed), restored byte-identical, -Rebuild, GREEN 309/309 (s5\red.txt).

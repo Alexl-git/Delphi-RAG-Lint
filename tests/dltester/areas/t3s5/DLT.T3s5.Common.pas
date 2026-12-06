@@ -157,6 +157,15 @@ type
     Db: string;
   end;
 
+  /// <summary>The shared per-rule arms of the AUTOFIX runners and which of the optional checks a rule has.</summary>
+  TAfRule = record
+    /// <summary>Rule id.</summary>
+    Id: string;
+    /// <summary>The fixer is a manual-only suggestion: the catalog row says fix_manual_only and a plain --fix (no --fix-rule) changes no byte (AUTOFIX_B).</summary>
+    Manual: Boolean;
+    /// <summary>decline.pas must still fire (the decline is the fixer's, not a silent rule; AUTOFIX_B).</summary>
+    DeclineFires: Boolean;
+  end;
   /// <summary>Static helpers of the run_v166_AUTOFIX_* twins: `lint --fix` over AfDemo copies, never through the compile gate.</summary>
   TAf = class
   public
@@ -192,7 +201,18 @@ type
     /// <param name="pB">Second file.</param>
     /// <returns>True when equal.</returns>
     class function SameBytes(const pA, pB: string): Boolean;
-    /// <summary>True when two byte arrays are equal.</summary>
+    /// <summary>The per-rule arms both AUTOFIX runners share, as checks of pRec: A (catalog row fixable), B (fires on before.pas), C (the fix writes after.pas, ungated), D (silent on the fixed unit, a second fix changes no byte), E (decline.pas changes no byte and runs no gate); AUTOFIX_B adds "A fix_manual_only", "M plain --fix" and "E decline.pas still fires" per its spec.</summary>
+    /// <param name="pFx">The scratch fixture.</param>
+    /// <param name="pRec">The check recorder.</param>
+    /// <param name="pSeq">Copy counter (advanced).</param>
+    /// <param name="pSpec">The rule and its optional checks.</param>
+    class procedure RuleArms(pFx: TC4Fx; pRec: TC4Rec; var pSeq: Integer; const pSpec: TAfRule);
+    /// <summary>A rule spec.</summary>
+    /// <param name="pId">Rule id.</param>
+    /// <param name="pManual">True for a manual-only suggestion rule.</param>
+    /// <param name="pDeclineFires">True when decline.pas must still fire.</param>
+    /// <returns>The spec.</returns>
+    class function Spec(const pId: string; pManual, pDeclineFires: Boolean): TAfRule;    /// <summary>True when two byte arrays are equal.</summary>
     /// <param name="pA">First.</param>
     /// <param name="pB">Second.</param>
     /// <returns>True when equal.</returns>
@@ -550,6 +570,50 @@ begin
   Result:= (Length(BA) = Length(BB)) and ((Length(BA) = 0) or CompareMem(@BA[0], @BB[0], Length(BA)));
 end;
 
+class function TAf.Spec(const pId: string; pManual, pDeclineFires: Boolean): TAfRule;
+begin
+  Result.Id:= pId;
+  Result.Manual:= pManual;
+  Result.DeclineFires:= pDeclineFires;
+end;
+
+class procedure TAf.RuleArms(pFx: TC4Fx; pRec: TC4Rec; var pSeq: Integer; const pSpec: TAfRule);
+begin
+  var Rule: string:= pSpec.Id;
+  var Cnt: Integer;
+  var Fixable, ManualOnly: Boolean;
+  var Raw: string;
+  RuleRow(pFx, Rule, Cnt, Fixable, ManualOnly, Raw);
+  pRec.Add(Rule + ' A rules --json fixable=true', (Cnt = 1) and Fixable, Raw);
+  if pSpec.Manual then
+    pRec.Add(Rule + ' A fix_manual_only=true', (Cnt = 1) and ManualOnly, Raw);
+  var C: TAfCopy:= NewCopy(pFx, pSeq, Rule, 'before');
+  var N: Integer:= Found(pFx, C, Rule);
+  pRec.Add(Rule + ' B fires on before.pas', N >= 1, 'findings=' + IntToStr(N));
+  var HBefore: TBytes:= TFile.ReadAllBytes(C.UnitPath);
+  var R: TDLProcResult;
+  if pSpec.Manual then
+  begin
+    R:= Fix(pFx, C, Rule, C.Proj, [], False);
+    pRec.Add(Rule + ' M plain --fix (no --fix-rule) changes no byte', BytesEq(HBefore, TFile.ReadAllBytes(C.UnitPath)), 'exit ' + IntToStr(R.ExitCode) + ' ' + R.Both);
+  end;
+  R:= Fix(pFx, C, Rule, C.Proj, ['--no-compile-gate']);
+  pRec.Add(Rule + ' C exit 0', R.ExitCode = 0, 'exit ' + IntToStr(R.ExitCode) + ' ' + R.Both);
+  pRec.Add(Rule + ' C unit byte-identical to after.pas', SameBytes(C.UnitPath, FixturePath(Rule, 'after')));
+  Reindex(pFx, C);
+  N:= Found(pFx, C, Rule);
+  pRec.Add(Rule + ' D rule silent on the fixed unit', N = 0, 'findings=' + IntToStr(N));
+  var H1: TBytes:= TFile.ReadAllBytes(C.UnitPath);
+  var R2: TDLProcResult:= Fix(pFx, C, Rule, C.Proj, ['--no-compile-gate']);
+  pRec.Add(Rule + ' D second --fix: exit 0, no byte changed', (R2.ExitCode = 0) and BytesEq(H1, TFile.ReadAllBytes(C.UnitPath)), 'exit ' + IntToStr(R2.ExitCode) + ' ' + R2.Both);
+  var D: TAfCopy:= NewCopy(pFx, pSeq, Rule, 'decline');
+  if pSpec.DeclineFires then
+    pRec.Add(Rule + ' E decline.pas still fires (the decline is the fixer''s, not a silent rule)', Found(pFx, D, Rule) >= 1);
+  var HD: TBytes:= TFile.ReadAllBytes(D.UnitPath);
+  R:= Fix(pFx, D, Rule, D.Proj, []);
+  pRec.Add(Rule + ' E decline.pas: no byte changed, no gate run', BytesEq(HD, TFile.ReadAllBytes(D.UnitPath)) and (not R.Both.Contains('compile gate: build 1')),
+    'exit ' + IntToStr(R.ExitCode) + ' ' + R.Both);
+end;
 class function TAf.BytesEq(const pA, pB: TBytes): Boolean;
 begin
   Result:= (Length(pA) = Length(pB)) and ((Length(pA) = 0) or CompareMem(@pA[0], @pB[0], Length(pA)));

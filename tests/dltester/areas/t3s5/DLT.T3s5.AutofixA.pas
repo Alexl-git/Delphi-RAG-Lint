@@ -32,7 +32,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.IOUtils,
   DLT.Process,
   DLT.T3s5.Common;
 
@@ -46,36 +45,7 @@ begin
   try
     var Seq: Integer:= 0;
     for var Rule: string in Rules do
-    begin
-      var Cnt: Integer;
-      var Fixable, Manual: Boolean;
-      var Raw: string;
-      TAf.RuleRow(Fx, Rule, Cnt, Fixable, Manual, Raw);
-      FRec.Add(Rule + ' A rules --json fixable=true', (Cnt = 1) and Fixable, Raw);
-      var After: string:= TAf.FixturePath(Rule, 'after');
-      // B + C + D
-      var C: TAfCopy:= TAf.NewCopy(Fx, Seq, Rule, 'before');
-      var N: Integer:= TAf.Found(Fx, C, Rule);
-      FRec.Add(Rule + ' B fires on before.pas', N >= 1, 'findings=' + IntToStr(N));
-      var R: TDLProcResult:= TAf.Fix(Fx, C, Rule, C.Proj, ['--no-compile-gate']);
-      FRec.Add(Rule + ' C exit 0', R.ExitCode = 0, 'exit ' + IntToStr(R.ExitCode) + ' ' + R.Both);
-      FRec.Add(Rule + ' C unit byte-identical to after.pas', TAf.SameBytes(C.UnitPath, After));
-      TAf.Reindex(Fx, C);
-      N:= TAf.Found(Fx, C, Rule);
-      FRec.Add(Rule + ' D rule silent on the fixed unit', N = 0, 'findings=' + IntToStr(N));
-      var H1: TBytes:= TFile.ReadAllBytes(C.UnitPath);
-      var R2: TDLProcResult:= TAf.Fix(Fx, C, Rule, C.Proj, ['--no-compile-gate']);
-      var B2: TBytes:= TFile.ReadAllBytes(C.UnitPath);
-      FRec.Add(Rule + ' D second --fix: exit 0, no byte changed', (R2.ExitCode = 0) and TAf.BytesEq(H1, B2), 'exit ' + IntToStr(R2.ExitCode) + ' ' + R2.Both);
-      // E decline
-      var D: TAfCopy:= TAf.NewCopy(Fx, Seq, Rule, 'decline');
-      var DBefore: TBytes:= TFile.ReadAllBytes(D.UnitPath);
-      R:= TAf.Fix(Fx, D, Rule, D.Proj, []);
-      var DAfter: TBytes:= TFile.ReadAllBytes(D.UnitPath);
-      FRec.Add(Rule + ' E decline.pas: no byte changed, no gate run',
-        TAf.BytesEq(DBefore, DAfter) and (not R.Both.Contains('compile gate: build 1')),
-        'exit ' + IntToStr(R.ExitCode) + ' ' + R.Both);
-    end;
+      TAf.RuleArms(Fx, FRec, Seq, TAf.Spec(Rule, False, False));
     // pos-arguments-swapped: G (the compile-error refusal needs the gate; fires + the ungated positive control do not)
     var Rule: string:= 'pos-arguments-swapped';
     var G: TAfCopy:= TAf.NewCopy(Fx, Seq, Rule, 'refuse');
