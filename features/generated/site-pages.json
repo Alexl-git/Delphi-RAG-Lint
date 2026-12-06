@@ -1276,8 +1276,8 @@
     "version": "1.66.0-alpha"
   },
   "features/v1511-res-fixes.md": {
-    "hash": "e66552615d1b512ae5b7497c6a1a50b2155a32c7843db365b52433bacd9ffc42",
-    "version": "1.65.0-alpha"
+    "hash": "972362732fa30af9cf2b04c4dec95a93f66eaa62dd8e5c8371e1426aeaaa8a09",
+    "version": "1.66.0-alpha"
   },
   "features/v152-atla-rules.md": {
     "hash": "3077180a951b8e2c816f0fad527d920fc0532824160735096c87292f4313d559",
@@ -1308,8 +1308,8 @@
     "version": "1.61.0-alpha"
   },
   "features/v152-extr-resolve.md": {
-    "hash": "94e5265777d7121fc7404dbdd67bc1e4a37d4f38fb1c17d380b029b2b88ab78e",
-    "version": "1.65.0-alpha"
+    "hash": "dd9eb68316fdb1f1327c69f726c9c645861be9f15b4d011132c94f8b973ffcc5",
+    "version": "1.66.0-alpha"
   },
   "features/v152-extract-constant.md": {
     "hash": "f0293dd4d62ab53dae6e4c1f560e37cffbc9b950f9136f46d9a09ce3246a1f58",

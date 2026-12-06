@@ -65,8 +65,12 @@ A read stays unbound when the project declares the name where the site can see i
 value, a unit-level declaration anywhere in the index, a local, a member of the enclosing class),
 when an enclosing `with` target may supply it, when two used library units declare it, or when it
 names an overloaded function not every overload of which can be called without arguments. Library
-enum values (`alClient`) are not bound. All of it needs the library store: without `--library-db`
-(or the section's library) the targets are NULL, and a resolve pass run without it clears them.
+enum values (`alClient`) are not bound. All of it needs the library store: a DB never resolved with
+`--library-db` (or the section's library) has NULL targets. A later resolve pass run without the
+store KEEPS the targets of the last library run, it does not clear them (since 1.52; it warns
+`library bindings are kept from the last library run, not refreshed`, see below). Only a pass with a
+library store clears the targets in its scope and writes them again. The 1.67 `type_use` targets
+(`external_kind` `type`) follow the same rule.
 See also: [[Index-DB-Schema]] (`schema_meta` keys), [[info]].
 
 ## Resolver fixes (1.52)
