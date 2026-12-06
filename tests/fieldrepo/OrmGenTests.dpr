@@ -202,8 +202,8 @@ begin
       '    fSTATUS' + Sp(19) + ': TOrderStatus;'#13#10, vBody);
     vBody := RegionBody(vOut, '7');
     Check('L4 region 7 NAME accessor is GetNAME', Pos('function TmcORDERS.GetNAME: string;'#13#10'begin'#13#10 +
-      '  result:= fNAME;'#13#10'end;'#13#10' '#13#10'procedure TmcORDERS.SetNAME(const Value: string);'#13#10 +
-      'begin'#13#10'  fNAME:= Value;'#13#10'  fModified:= True;'#13#10'end;'#13#10' '#13#10, vBody) > 0, vBody);
+      '  result:= fNAME;'#13#10'end;'#13#10#13#10'procedure TmcORDERS.SetNAME(const Value: string);'#13#10 +
+      'begin'#13#10'  fNAME:= Value;'#13#10'  fModified:= True;'#13#10'end;'#13#10#13#10, vBody) > 0, vBody);
     vBody := RegionBody(vOut, '9');
     Check('L5 region 9 generator key gets NextID', vBody.StartsWith(
       '      if Obj.ID <= 0 then'#13#10'        Obj.ID:= NextID;'#13#10 +
@@ -249,7 +249,7 @@ begin
     Check('L4c interface form has no directive', vBody.Contains('    procedure SetNAME(const Value: string);'#13#10), vBody);
     { summaries: the author's text stays, a placeholder or an empty one becomes what the row says }
     Check('S1 DOC_SUMMARY of the row is kept', vBody.Contains('/// The name'#13#10), vBody);
-    Check('S2 empty DOC_SUMMARY: column and key', vBody.Contains('/// <summary>              '#13#10'/// Column ORDERS.ID, part of the primary key.'#13#10'/// </summary>'), vBody);
+    Check('S2 empty DOC_SUMMARY: column and key', vBody.Contains('/// <summary>'#13#10'/// Column ORDERS.ID, part of the primary key.'#13#10'/// </summary>'), vBody);
     Check('S3 empty DOC_REMARKS: no remarks block', not vBody.Contains('<remarks>'), vBody);
     pRepo.ExecSQL('INSERT INTO DL_FIELDS_INFO (TABLE_NAME, FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, FIELD_KIND, DISPLAY_LABEL, DOC_SUMMARY, DOC_REMARKS, DOCUMENTATION) ' +
       'VALUES (''DOCT'', ''AFIELD'', ''string'', ''AsString'', 1, ''A <b> & c'', ''Summary here'', ''Remarks here'', NULL), ' +
@@ -749,7 +749,7 @@ begin
   Check('P9 client DI: no u<T>_CLIENT in uses, ends uses with IuMicObject, LINE_ITEM only in the comment block',
     (Length(vPlan) = 8) and not vPlan[5].NewText.Contains('  uLINE_ITEM_CLIENT,') and
     not vPlan[5].NewText.Substring(0, vPlan[5].NewText.IndexOf('// end uses')).Contains('_CLIENT') and
-    vPlan[5].NewText.Contains('  IuMicObject  ') and not vPlan[5].NewText.Contains('IuMicObject,') and
+    vPlan[5].NewText.Contains('  IuMicObject'#13#10) and not vPlan[5].NewText.Contains('IuMicObject,') and
     vPlan[5].NewText.Contains('TDataService_LINE_ITEM_CLIENT.Create'));
   ApplyOrmChanges(vPlan, True);
   TestBaseUnitsOnce(pRepo, vSrv, vCli);
@@ -1548,7 +1548,7 @@ begin
   if pId = '3' then
     Result := TRegEx.Replace(Result, '(?m)^    f\w+\s*:= Low\(\w+\);\r?\n', '')
   else if pId = '2' then
-    Result := Result.Replace(' stored False; ', '; ')
+    Result := Result.Replace(' stored False;', ';')
   else if pId = '8' then
     Result := TRegEx.Replace(Result, '(QRYLoad\.ParamByName\(''\w+''\)\.As\w+:= Obj\.\w+)\.ToInteger ;', '$1.ToByte ;')
   else if pId = '9' then
@@ -2170,13 +2170,13 @@ begin
       Check('X6b LegacyForm 3 drops the Low(T) lines', not LegacyForm('3', Body).Contains('Low('), LegacyForm('3', Body));
       { 1.65 ORMT-A3: stored False only in a unit that has (or gets) regions 16 / 17 }
       Body := RegionBody(Gen.UpdateRegions(Region('2', '') + Region('16', '') + Region('17', ''), 'ENUMSI', False, RegionCount), '2');
-      Check('X7 region 2: an enumeration property is stored False', Body.Contains(' write SetKIND stored False; '), Body);
+      Check('X7 region 2: an enumeration property is stored False', Body.Contains(' write SetKIND stored False;'#13#10), Body);
       { 1.66 ORMT2-A: region 2 alone has no anchor for regions 18 / 19 either -- a second note, which never turns stored False off }
       Check('X7c region 2 alone (no 16 / 17, nowhere to put them): no stored False, a stream note',
         not RegionOf('2', 'ENUMSI').Contains('stored False') and (Length(Gen.StreamNotes) = 2) and
         Gen.StreamNotes[0].StartsWith('regions 16 / 17 not inserted') and Gen.StreamNotes[1].StartsWith('regions 18 / 19 not inserted'),
         RegionOf('2', 'ENUMSI') + string.Join(' | ', Gen.StreamNotes));
-      Check('X7b LegacyForm 2 drops stored False', not LegacyForm('2', Body).Contains('stored False') and LegacyForm('2', Body).Contains(' write SetKIND; '), LegacyForm('2', Body));
+      Check('X7b LegacyForm 2 drops stored False', not LegacyForm('2', Body).Contains('stored False') and LegacyForm('2', Body).Contains(' write SetKIND;'#13#10), LegacyForm('2', Body));
       { 1.66 ORMT2-A: the seam ORMT2-C builds its per-table round-trip test on -- BinFields lists the columns in the order the
         generated BinWrite writes them, each with its wire form }
       var vBin: TArray<TOrmBinField> := Gen.BinFields;
