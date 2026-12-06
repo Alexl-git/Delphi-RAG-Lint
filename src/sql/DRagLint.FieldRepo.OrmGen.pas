@@ -354,6 +354,7 @@ type
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Calls: DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow, Format, MatchText</para>
     /// <para>Complexity: 16 (cyclomatic, outer body), 58 lines (full implementation)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
@@ -529,6 +530,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitClientKeyChecks (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection17 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection19 (DRagLint.FieldRepo.OrmGen.pas) (+6 more)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
@@ -557,6 +559,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection14 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection15 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection4 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection5 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection6 (DRagLint.FieldRepo.OrmGen.pas) (+2 more)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
@@ -577,6 +580,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection4 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection5 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection6 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection7 (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Calls: Format, SameText</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
@@ -592,7 +596,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection3 (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.IsVarTypeCreatable, Format, MatchText, SameText</para>
-    /// <para>Returns: Format('f%s:= 0;', [Name.PadRight(PAD_NAME)]); Format('f%s:= '''';', [Name.PadRight(PAD_NAME)]); Format('f%s:= False;', [Name.PadRight(PAD_NAME)]); Format('f%s:= NullSQLTimeStamp;', [Name.PadRight(PAD_NAME)]); Format('f%s:= NullSQLTimeStampOffset;', [Name.PadRight(PAD_NAME)]); Format('f%s:= NullBcd;', [Name.PadRight(PAD_NAME)])</para>
+    /// <para>Returns: Format('f%s:= 0;', [Name.PadRight(PAD_NAME)]); Format('f%s:= '''';', [Name.PadRight(PAD_NAME)]); Format('f%s:= False;', [Name.PadRight(PAD_NAME)]); Format('f%s:= NullSQLTimeStamp;', [Name.PadRight(PAD_NAME)]); Format('f%s:= NullSQLTimeStampOffset;', [Name.PadRight(PAD_NAME)]); Format('f%s:= NullBcd;', [Name.PadRight(PAD_NAME)]); Format('f%s:= nil;', [Name.PadRight(PAD_NAME)]); Format('f%s.Graphic:= nil;', [Name]); Format('f%s.Clear;', [Name]); ''</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 28 lines (full implementation)</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.IsVarTypeCreatable"/>
@@ -743,7 +747,7 @@ type
     /// </remarks>
     procedure GenerateSection7(SectionCode: TStringList; const TableId: string);  // dl:ok param-name-prefix@e5c6 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
-    /// <param name="TableName0"><!-- drag-lint:auto type -->string</param>
+    /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -760,7 +764,7 @@ type
     /// </remarks>
     procedure GenerateSection8(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@5255 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
-    /// <param name="TableName0"><!-- drag-lint:auto type -->string</param>
+    /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
@@ -811,7 +815,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, Format</para>
-    /// <para>Complexity: 19 (cyclomatic, outer body), 91 lines (full implementation)</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 59 lines (full implementation)</para>
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
@@ -826,7 +830,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Calls: DRagLint.FieldRepo.OrmGen.HasEnum, DRagLint.FieldRepo.OrmGen.HasVarType, DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, Format, SameText</para>
-    /// <para>Complexity: 22 (cyclomatic, outer body), 111 lines (full implementation)</para>
+    /// <para>Complexity: 22 (cyclomatic, outer body), 81 lines (full implementation)</para>
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.HasEnum"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.HasVarType"/>
@@ -902,6 +906,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
@@ -955,7 +960,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionLOAD (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionSAVE (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField, Format, MatchText</para>
-    /// <para>Complexity: 13 (cyclomatic, outer body), 46 lines (full implementation)</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 45 lines (full implementation)</para>
     /// <para>Reads: FThin, FKeyFields</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField"/>

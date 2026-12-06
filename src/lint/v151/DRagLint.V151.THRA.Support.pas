@@ -538,7 +538,7 @@ procedure ThrCheckSynchronizeInDestructor(const AScan: TThrScan; const APath: st
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.THRA.TV151THRARules.CheckFile (DRagLint.V151.THRA.pas)</para>
 /// <para>Calls: ConstCond, DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated.CheckLoops, DRagLint.V151.THRA.Support.TThrScan.Count, DRagLint.V151.THRA.Support.TThrScan.EnclosingRoutine, DRagLint.V151.THRA.Support.TThrScan.IsThreadClass, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.Routines, DRagLint.V151.THRA.Support.TThrScan.Tok, DRagLint.V151.THRA.Support.TThrScan.TryGetClass, StmtEnd, ThrFinding</para>
-/// <para>Complexity: 29 (cyclomatic, outer body), 172 lines (full implementation)</para>
+/// <para>Complexity: 28 (cyclomatic, outer body), 172 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated.CheckLoops"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.EnclosingRoutine"/>

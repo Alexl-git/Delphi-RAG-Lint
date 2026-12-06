@@ -151,7 +151,7 @@ type
     /// <para>Called from: DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas)</para>
     /// <para>Calls: AssignmentTargetIndex, CollectExprUses, CollectReadsAndCallDefs, Copy, Default, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Refactor.ExtractMethod.LiveOutOfRun, DRagLint.Refactor.ExtractMethod.LocateStatementList, DRagLint.Refactor.ExtractMethod.RoutineBodyList (+7 more)</para>
     /// <para>Returns: Default(TExtractVars)</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 337 lines (full implementation)</para>
+    /// <para>Complexity: 16 (cyclomatic, outer body), 337 lines (full implementation)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get"/>
@@ -182,7 +182,7 @@ type
     /// <para>Called from: DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas)</para>
     /// <para>Calls: Default, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.ExtractMethod.ArgListText, DRagLint.Refactor.ExtractMethod.ClassHasMemberNamed, DRagLint.Refactor.ExtractMethod.EmitInternalDeletions, DRagLint.Refactor.ExtractMethod.FindDeclClass (+14 more)</para>
     /// <para>Returns: nil; ' + OutName + '; Edits.ToArray</para>
-    /// <para>Complexity: 29 (cyclomatic, outer body), 235 lines (full implementation)</para>
+    /// <para>Complexity: 28 (cyclomatic, outer body), 235 lines (full implementation)</para>
     /// <para>Mutates: ARefuse (out)</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.ComputePreds"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBuilder.Build"/>

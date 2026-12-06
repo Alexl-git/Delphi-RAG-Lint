@@ -151,7 +151,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas)</para>
       /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath.ShortPathOf, GetShortPathName, LowerCase, PWideChar, SetString, StringReplace, Trim</para>
-      /// <para>Complexity: 15 (cyclomatic, outer body), 112 lines (full implementation)</para>
+      /// <para>Complexity: 14 (cyclomatic, outer body), 111 lines (full implementation)</para>
       /// <para>Touches: file system, registry</para>
       /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath.ShortPathOf"/>

@@ -619,7 +619,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFile (DRagLint.Core.Indexer.pas)</para>
       /// <para>Calls: ChangeFileExt, Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Indexer.BuildContainingLineMap, DRagLint.Core.Indexer.BuildEnclosingLineMap, DRagLint.Core.Indexer.BuildPpDirectiveRows, DRagLint.Core.Indexer.DropIncPatchFlows, DRagLint.Core.Indexer.DropIncPatchLiterals, DRagLint.Core.Indexer.FindDocRegionAbove (+91 more)</para>
-      /// <para>Complexity: 134 (cyclomatic, outer body), 766 lines (full implementation)</para>
+      /// <para>Complexity: 134 (cyclomatic, outer body), 758 lines (full implementation)</para>
       /// <para>Reads: FVisitedKeys, FVisited, FWalkFilter, FOversizeSkipped, FResumeFingerprint, FStore, FIncludeContext, FPreprocessEnabled (+10 more)   Writes: FOversizeSkipped, FSkippedUpToDate, FParsedFiles, FDeferredIncs, FFailedFiles</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
@@ -944,7 +944,7 @@ type
 /// Touches the file system (the .scanignore probe); thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.ShouldPruneDir (DRagLint.Core.Indexer.pas), DRagLint.Index.Drift.AnalyzeLibraryDrift/4 (DRagLint.Index.Drift.pas)</para>
-/// <para>Calls: DRagLint.Index.Glob.TGlob.MatchesAny, ExcludeTrailingPathDelimiter, ExtractFileName, LowerCase, Pos</para>
+/// <para>Calls: DRagLint.Index.Glob.TGlob.MatchesAny, ExcludeTrailingPathDelimiter, ExtractFileName, LowerCase</para>
 /// <para>Returns: True; False</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Index.Glob.TGlob.MatchesAny"/>

@@ -741,7 +741,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Calls: Copy, DRagLint.Analysis.Flow.Lattices.AssignmentTargetIndex, DRagLint.Analysis.Flow.Lattices.CollectReadsAndCallDefs, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Implements: DRagLint.Analysis.DataFlow.IDataFlowAnalysis.Transfer</para>
-    /// <para>Complexity: 14 (cyclomatic, outer body), 45 lines (full implementation)</para>
+    /// <para>Complexity: 13 (cyclomatic, outer body), 45 lines (full implementation)</para>
     /// <para>Reads: FVars, FSrc</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.AssignmentTargetIndex"/>

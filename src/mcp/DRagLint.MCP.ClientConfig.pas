@@ -159,7 +159,7 @@ function RunMcpConfigVerbFromCommandLine: Integer;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: Default, DRagLint.Charts.Process.QuoteArg, DRagLint.MCP.ClientConfig.EngineCommand, DRagLint.MCP.ClientConfig.IndexPathFrom, DRagLint.MCP.ClientConfig.InitUsage, DRagLint.MCP.ClientConfig.ParseInitFlags, DRagLint.MCP.ClientConfig.RunStep, ExpandFileName, Format, Writeln</para>
-/// <para>Returns: EXIT_SETUP; EXIT_OK; RunStep(STEP_REGISTER, 'register the project in the manifest', RegArgs, Out1); RunStep(STEP_INDEX, 'index the project', IdxArgs, Out1); RunStep(STEP_RESOLVE, 'find the project''s index', ResArgs, Out1); EXIT_REFUSED</para>
+/// <para>Returns: EXIT_SETUP; EXIT_OK; RunStep(STEP_REGISTER, 'register the project in the manifest', RegArgs, Out1); RunStep(STEP_INDEX, 'index the project', IdxArgs, Out1); RunStep(STEP_RESOLVE, 'find the project''s index', ResArgs, Out1); EXIT_REFUSED; RunStep(STEP_WIRE, 'wire Claude Code, VS Code and Cursor', 'mcp-config --all --db ' + QuoteArg(Db) + Homes, Out1)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 43 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Process.QuoteArg"/>
 /// <seealso cref="DRagLint.MCP.ClientConfig.EngineCommand"/>

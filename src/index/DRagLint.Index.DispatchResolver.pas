@@ -206,6 +206,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.CollectByName (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveOverrides (DRagLint.Index.DispatchResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.SignatureArityRange, Trim</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureArityRange"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
@@ -221,6 +222,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements (DRagLint.Index.DispatchResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.ParamTypeKey</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Index.CallResolver.ParamTypeKey"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>

@@ -53,9 +53,9 @@ function EnsureUtf8Bytes(const ABytes: TBytes): TBytes;
 /// one by the SAME rule the indexer uses in EnsureUtf8Bytes.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Encoding.EnsureUtf8Bytes (DRagLint.Core.Encoding.pas), DRagLint.Refactor.TextEdit.TTextFileFormat.Decode (DRagLint.Refactor.TextEdit.pas)</para>
-/// <para>Calls: Cardinal</para>
+/// <para>Calls: Cardinal, InRange</para>
 /// <para>Returns: True; False</para>
-/// <para>Complexity: 22 (cyclomatic, outer body), 64 lines (full implementation)</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 64 lines (full implementation)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsValidUtf8(const ABytes: TBytes): Boolean;

@@ -288,7 +288,7 @@ type
     /// <summary>Category bucket for an external .scm rule id; 'other' if unmapped.</summary>
     /// <param name="AId"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: 'bug-patterns';
-    /// 'resource-lifetime'; 'security'; 'platform'; 'structure'; 'dead-code'.</returns>
+    /// 'resource-lifetime'; 'security'; 'platform'; 'structure'; 'dead-code'; 'other'.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas)</para>

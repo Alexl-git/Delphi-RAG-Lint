@@ -377,6 +377,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckDtorOrder (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckNoAncestor (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
@@ -412,6 +413,7 @@ type
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckDtorOrder (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckMessageHandler (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckNoAncestor (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckOnlyInherited (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Owns returned: new (caller owns)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
@@ -705,7 +707,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.Run (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.Visit (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.CheckDestroyDirect, DRagLint.V151.EXC.Support.TExcRun.CheckProc, DRagLint.V151.EXC.Support.TExcRun.CheckTry, DRagLint.V151.EXC.Support.TExcRun.ContainsIdent, DRagLint.V151.EXC.Support.TExcRun.LowerText, DRagLint.V151.EXC.Support.TExcRun.ScanHandlerFree, DRagLint.V151.EXC.Support.TExcRun.Visit, FWants, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 37 lines (full implementation)</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 35 lines (full implementation)</para>
     /// <para>Reads: FWants</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.CheckDestroyDirect"/>

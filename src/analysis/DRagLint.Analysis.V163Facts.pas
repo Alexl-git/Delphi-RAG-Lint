@@ -81,6 +81,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.MemberStringValues (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker (DRagLint.Analysis.V163Facts.pas)</para>
     /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
@@ -96,6 +97,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.MemberStringValues (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker (DRagLint.Analysis.V163Facts.pas)</para>
     /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
@@ -174,7 +176,7 @@ type
     /// <para>Called from: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.LoaderSettings (DRagLint.FieldRepo.LookupFacts.pas)</para>
     /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Doubt, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker.FmtArgAt, DRagLint.Analysis.V163Facts.TV163FactReader.Proved, EndsText, IntToStr, Pos, UpperCase</para>
     /// <para>Returns: Proved(IntToStr(Parts[I + 1].ParamIdx), 'concatenation: the literal ends in the marker'); Proved(IntToStr(Parts[J].ParamIdx), 'Format: the directive after the marker takes a parameter'); Doubt('no expression of ' + ARoutine + ' puts a parameter right after ' + AMarker)</para>
-    /// <para>Complexity: 19 (cyclomatic, outer body), 81 lines (full implementation)</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 79 lines (full implementation)</para>
     /// <para>Reads: FConn</para>
     /// <para>SQL: reads STRING_EXPRS, SYMBOLS</para>
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>

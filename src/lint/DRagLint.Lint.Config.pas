@@ -137,7 +137,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TNamingConfig</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.LocationOf (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndex (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndexVerb (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.Lint.Config.TLintConfig.Load (DRagLint.Lint.Config.pas) (+402 more)</para>
+    /// <para>Called from: DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.LocationOf (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndex (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndexVerb (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.Lint.Config.TLintConfig.Load (DRagLint.Lint.Config.pas) (+404 more)</para>
     /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <!-- drag-lint:auto END -->

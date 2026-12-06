@@ -442,7 +442,7 @@ function MemoResolvedCallers(const AStore: ISymbolStore; ASymbolId: Int64): TArr
 /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
 /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDiBindingsForImpl, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Doc.SymbolFacts.ComputeWiring.AddDatasetLinks, Format, Trim</para>
 /// <para>Returns: ''; string.Join('; ', Entries.ToStringArray)</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 71 lines (full implementation)</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 71 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDiBindingsForImpl"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>

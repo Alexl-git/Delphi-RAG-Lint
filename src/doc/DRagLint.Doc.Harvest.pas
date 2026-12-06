@@ -136,7 +136,7 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoSelfTestHarvest (DRagLint.CLI.pas), DRagLint.Doc.Facts.HarvestInterfaceComment (DRagLint.Doc.Facts.pas)</para>
-/// <para>Calls: DRagLint.Doc.Harvest.ClassifyLine, DRagLint.Doc.Harvest.ContainsEndSemi, DRagLint.Doc.Harvest.ContainsWord, DRagLint.Doc.Harvest.IsDlMarkerLine, DRagLint.Doc.Harvest.IsEndStop, DRagLint.Doc.Harvest.IsSeparatorOnly, DRagLint.Doc.Harvest.SeparatorShare, Pos, Trim</para>
+/// <para>Calls: DRagLint.Doc.Harvest.ClassifyLine, DRagLint.Doc.Harvest.ContainsEndSemi, DRagLint.Doc.Harvest.ContainsWord, DRagLint.Doc.Harvest.IsDlMarkerLine, DRagLint.Doc.Harvest.IsEndStop, DRagLint.Doc.Harvest.IsSeparatorOnly, DRagLint.Doc.Harvest.SeparatorShare, Trim</para>
 /// <para>Complexity: 45 (cyclomatic, outer body), 168 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Doc.Harvest.ClassifyLine"/>
@@ -186,7 +186,7 @@ procedure HarvestText(const AResult: THarvestResult; out ASummary, ARemarks: str
 /// cannot drift apart.</summary>
 /// <param name="AReason"><!-- drag-lint:auto type -->const THarvestReason</param>
 /// <returns><!-- drag-lint:auto -->string -- Observed: 'ACCEPTED'; 'NONE'; 'BANNER';
-/// 'COMMENTEDCODE'; 'TRAILER'; 'EMPTY'.</returns>
+/// 'COMMENTEDCODE'; 'TRAILER'; 'EMPTY'; 'NONASCII'; 'NESTEDBRACE'; 'UNKNOWN'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoSelfTestHarvest (DRagLint.CLI.pas)</para>

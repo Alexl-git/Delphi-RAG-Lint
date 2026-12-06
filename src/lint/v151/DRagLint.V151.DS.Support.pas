@@ -187,7 +187,7 @@ type
     /// </remarks>
     function Norm(const N: TTSNode): string;
     /// <returns><!-- drag-lint:auto -->string -- Observed: if FWith.Count &gt; 0 then
-    /// FWith[FWith.Count - 1].</returns>
+    /// FWith.Last.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.CallOf (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.Collect (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.EofReceiver (DRagLint.V151.DS.Support.pas)</para>
@@ -278,6 +278,7 @@ type
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.HasAdvance (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.IsAdvanceStmt (DRagLint.V151.DS.Support.pas)</para>
     /// <para>Calls: DRagLint.V151.DS.Support.InSet</para>
     /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.DS.Support.InSet"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
@@ -424,6 +425,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.CheckEdits (DRagLint.V151.DS.Support.pas)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine"/>

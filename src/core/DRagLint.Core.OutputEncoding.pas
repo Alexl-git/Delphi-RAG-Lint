@@ -177,7 +177,7 @@ procedure WriteOutputFile(const pPath, pText: string);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.OutputEncoding.WarnLossyOnce (DRagLint.Core.OutputEncoding.pas)</para>
-/// <para>Returns: GLossy</para>
+/// <para>Returns: if GEncoding = oeAscii then GLossy</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

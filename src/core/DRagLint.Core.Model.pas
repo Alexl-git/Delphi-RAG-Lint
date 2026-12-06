@@ -735,7 +735,8 @@ type
 
   TTypeCategoryHelper = record helper for TTypeCategory
     /// <returns><!-- drag-lint:auto -->string -- Observed: 'float'; 'string'; 'char';
-    /// 'ordinal'; 'boolean'; 'interface'.</returns>
+    /// 'ordinal'; 'boolean'; 'interface'; 'class'; 'record'; 'pointer'; 'enum';
+    /// 'unknown'.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas)</para>
@@ -856,7 +857,7 @@ type
   /// [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.IncludeDeclWhy (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.InheritedVisibility (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.IsDeclOnly (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.IsLocalName (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.IsMovedFor (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.LexicalUseOf (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.MetaclassTypeUnit (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.NextAncestor (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.NotePulledBy (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.ObjSlotRefusal (DRagLint.Report.CyclePlan.pas),
   /// [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.OwnerOf (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.ParamBodyRefusal (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.ProbeInversionMoves (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.PullMembers (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.PullMembers.FieldNamed (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.PullMembers.Pull (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.PullMembers.PullAccessors (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.QualifiedGlobals (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.SettleIfaceName (DRagLint.Report.CyclePlan.pas),
   /// [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.SettleInversionNames (DRagLint.Report.CyclePlan.pas), [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.TakeCtor (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.TryAdd (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCyclePlanner.UsedMemberNames (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCycleReadMemo.Create (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCycleReadMemo.SymbolsByExactName (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.CyclePlan.TCycleReadMemo.SymbolsByFile (DRagLint.Report.CyclePlan.pas) ?, [drag-lint]DRagLint.Report.RCallTree.BuildForwardCallTree.Expand (DRagLint.Report.RCallTree.pas) ?, [drag-lint]DRagLint.Report.RCallTree.BuildReverseCallTree.Expand (DRagLint.Report.RCallTree.pas) ?, [drag-lint]DRagLint.Resolver.TypeAt.BindFromIndexedRef (DRagLint.Resolver.TypeAt.pas) ?,
-  /// [drag-lint]DRagLint.Resolver.TypeAt.FindGenericBaseAnywhere (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Resolver.TypeAt.FindTypeAnywhere (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Resolver.TypeAt.FindTypeAnywherePreferringUses (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Resolver.TypeAt.FindTypeWithMembersAnywhere (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Resolver.TypeAt.ResolveMemberOnType (DRagLint.Resolver.TypeAt.pas), [drag-lint]DRagLint.Resolver.TypeAt.TTypeAtResolver.CollectMembers (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Resolver.TypeAt.TTypeAtResolver.CollectMembers.AddUnique (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4 (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveMemberScope (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Storage.SQLite.FilterCandidatesByArity (DRagLint.Storage.SQLite.pas) ?,
+  /// [drag-lint]DRagLint.Resolver.TypeAt.FindGenericBaseAnywhere (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Resolver.TypeAt.FindTypeAnywhere (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Resolver.TypeAt.FindTypeAnywherePreferringUses (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Resolver.TypeAt.FindTypeWithMembersAnywhere (DRagLint.Resolver.TypeAt.pas), [drag-lint]DRagLint.Resolver.TypeAt.ResolveMemberOnType (DRagLint.Resolver.TypeAt.pas), [drag-lint]DRagLint.Resolver.TypeAt.TTypeAtResolver.CollectMembers (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Resolver.TypeAt.TTypeAtResolver.CollectMembers.AddUnique (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4 (DRagLint.Resolver.TypeAt.pas), [drag-lint]DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveMemberScope (DRagLint.Resolver.TypeAt.pas) ?, [drag-lint]DRagLint.Storage.SQLite.FilterCandidatesByArity (DRagLint.Storage.SQLite.pas) ?,
   /// [drag-lint]DRagLint.Storage.SQLite.PickAncestorCandidateByScope (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.PickAncestorCandidateByScope.CollapseIdenticalCopies (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.PreferArity (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.ReadSymbolFromQuery (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.SymbolBoundDigest (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.SymbolPosDigest (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginPassReadMemo (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindSymbolParams (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindAllChildSymbols (DRagLint.Storage.SQLite.pas) ?,
   /// [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindByDocContains (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindByDocTag (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindByNameLike (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindChildSymbolByName (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindChildSymbols (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindContainingSymbol (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindEnclosingRoutineByImpl (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindEventHandlersForForm (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindPropertyFillCandidates (DRagLint.Storage.SQLite.pas) ?,
   /// [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolByExactNameAnywhere (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByExactName (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByExactName.KeepQualifiedSuffix (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByFile (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByKind (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByPrefix (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByQualifiedName (DRagLint.Storage.SQLite.pas) ?, [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsFuzzy (DRagLint.Storage.SQLite.pas) ?,
@@ -975,13 +976,13 @@ type
     ForwardLine  : Integer;
     /// <summary>The human-visible name: Name, or Name&lt;GenericParams&gt; for a
     /// generic. Renderers print this; nothing matches on it.</summary>
-    /// <returns><!-- drag-lint:auto -->string -- Observed: Name + '&lt;' + GenericParams
-    /// + '&gt;'; Name.</returns>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: if GenericParams &lt;&gt; ''
+    /// then Name + '&lt;' + GenericParams + '&gt;'.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.PrintSymbols (DRagLint.CLI.pas)</para>
     /// <para>Reads: GenericParams, Name</para>
-    /// <para>Pure</para>
+    /// <para>Effect-free (proven)</para>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DisplayName: string;
@@ -3006,7 +3007,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.Audit (DRagLint.Lint.UsesAudit.pas)</para>
     /// <para>Calls: DRagLint.Core.Model.TUnitUse.FromInclude, ExtractFileName, Format</para>
-    /// <para>Returns: Format(' (in include %s, line %d)', [ExtractFileName(OriginPath), StartLine]); ''</para>
+    /// <para>Returns: if FromInclude then Format(' (in include %s, line %d)', [ExtractFileName(OriginPath), StartLine])</para>
     /// <para>Reads: OriginPath, StartLine</para>
     /// <seealso cref="DRagLint.Core.Model.TUnitUse.FromInclude"/>
     /// <seealso cref="DRagLint.Core.Model.TUnitUse.HostCol"/>
@@ -3741,8 +3742,8 @@ const
 /// it with NoDeclarationInGap (or use DocRegionFitsDecl, which is both).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.FindDocRegionAbove (DRagLint.Core.Indexer.pas), DRagLint.Core.Model.DocRegionFitsDecl (DRagLint.Core.Model.pas), DRagLint.Doc.Document.FindDocRegionAbove (DRagLint.Doc.Document.pas), DRagLint.Doc.Strip.TDocStripper.StripSymbolRegion (DRagLint.Doc.Strip.pas), DRagLint.Index.CommentFacts.ExtractCommentFacts.DeclBelow (DRagLint.Index.CommentFacts.pas)</para>
-/// <para>Returns: (AEndLine &gt;= ADeclLine - 1 - AAllowGap) and (AEndLine &lt;= ADeclLine - 1)</para>
-/// <para>Effect-free (proven)</para>
+/// <para>Calls: InRange</para>
+/// <para>Returns: InRange(AEndLine, ADeclLine - 1 - AAllowGap, ADeclLine - 1)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DocRegionInGapWindow(AEndLine, ADeclLine, AAllowGap: Integer): Boolean;
@@ -4159,7 +4160,15 @@ function CanBeCallTarget(AKind: TSymbolKind): Boolean;
 /// <returns><!-- drag-lint:auto -->string -- Observed: 'function System.Assigned(var P):
 /// Boolean'; 'function System.Length(const S): Integer'; 'procedure System.SetLength(var
 /// S; NewLength: Integer)'; 'procedure System.Inc(var X [; N: Integer])'; 'procedure
-/// System.Dec(var X [; N: Integer])'; 'function System.Ord(X): Integer'.</returns>
+/// System.Dec(var X [; N: Integer])'; 'function System.Ord(X): Integer'; 'function
+/// System.Chr(B: Byte): AnsiChar'; 'function System.High(X): &lt;ordinal&gt;'; 'function
+/// System.Low(X): &lt;ordinal&gt;'; 'function System.SizeOf(X): Integer'; 'function
+/// System.TypeInfo(X): Pointer'; 'function System.Succ(X): &lt;ordinal&gt;'; 'function
+/// System.Pred(X): &lt;ordinal&gt;'; 'function System.Trunc(X: Extended): Int64';
+/// 'function System.Round(X: Extended): Int64'; 'function System.Frac(X: Extended):
+/// Extended'; 'function System.Abs(X): &lt;numeric&gt;'; 'function System.Sqr(X):
+/// &lt;numeric&gt;'; 'function System.Sqrt(X: Extended): Extended'; 'procedure
+/// System.Exit [(Result)]'.</returns>
 /// <remarks>
 /// The set is deliberately RESTRICTED to names virtually never chosen
 /// for a user-defined routine, which is why Copy / Insert / Delete / Pos are

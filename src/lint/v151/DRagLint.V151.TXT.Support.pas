@@ -89,7 +89,7 @@ function TxtSanitizeUtf8(const AUtf8: TBytes): TBytes;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
 /// <para>Calls: CharInSet, Copy, DRagLint.V151.TXT.Support.CodeLocationOutsideDialog, DRagLint.V151.TXT.Support.ExcludedCallee, DRagLint.V151.TXT.Support.FlushStatement, DRagLint.V151.TXT.Support.IsHumanText, DRagLint.V151.TXT.Support.IsIdChar, DRagLint.V151.TXT.Support.IsIdStart, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.StartsSqlWord, DRagLint.V151.TXT.Support.TodoContinuesProse, DRagLint.V151.TXT.Support.TodoMarker, LowerCase, MatchStr</para>
-/// <para>Complexity: 110 (cyclomatic, outer body), 225 lines (full implementation)</para>
+/// <para>Complexity: 109 (cyclomatic, outer body), 225 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.TXT.Support.CodeLocationOutsideDialog"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.ExcludedCallee"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.FlushStatement"/>

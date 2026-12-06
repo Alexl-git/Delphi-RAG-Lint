@@ -121,6 +121,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals (DRagLint.V156.MEMA.Support.pas) (+4 more)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
@@ -154,6 +155,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyAlias (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember (DRagLint.V156.MEMA.Support.pas) (+1 more)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.EndByte"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
@@ -169,6 +171,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals (DRagLint.V156.MEMA.Support.pas)</para>
     /// <para>Calls: MatchStr, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
@@ -183,6 +186,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember (DRagLint.V156.MEMA.Support.pas)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsExtra, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsExtra"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
@@ -215,6 +219,7 @@ type
     /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.CollectTypeDecls (DRagLint.V156.MEMA.Support.pas)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.Child, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.ChildCount, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 19 lines (full implementation)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.Child"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildCount"/>
@@ -232,6 +237,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.KindOf (DRagLint.V156.MEMA.Support.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
@@ -270,6 +276,7 @@ type
     /// <para>Calls: CharInSet, Copy, EndsStr, LowerCase, StartsStr</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 26 lines (full implementation)</para>
     /// <para>Mutates: AHead (out), AArgs (out)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>

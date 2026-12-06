@@ -99,7 +99,7 @@ type
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.Coverage.Execute, DRagLint.CLI.Coverage.ParseArgs, DRagLint.CLI.Coverage.Usage, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, FileExists, ParamStr, Writeln</para>
-/// <para>Returns: CExitUnknownFlag; Usage(Err); CExitOk; Usage('give --in &lt;report.xml&gt;'); Usage('give --db &lt;file.sqlite&gt;'); Usage('report not found: ' + Opts.FilePath)</para>
+/// <para>Returns: CExitUnknownFlag; Usage(Err); CExitOk; Usage('give --in &lt;report.xml&gt;'); Usage('give --db &lt;file.sqlite&gt;'); Usage('report not found: ' + Opts.FilePath); Execute(Opts)</para>
 /// <seealso cref="DRagLint.CLI.Coverage.Execute"/>
 /// <seealso cref="DRagLint.CLI.Coverage.ParseArgs"/>
 /// <seealso cref="DRagLint.CLI.Coverage.Usage"/>

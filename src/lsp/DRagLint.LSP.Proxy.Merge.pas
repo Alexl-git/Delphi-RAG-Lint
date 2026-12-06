@@ -671,6 +671,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas)</para>
     /// <para>Calls: DRagLint.LSP.Server.TLSPServer.ComputeFeatureResult</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeFeatureResult"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen"/>
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>

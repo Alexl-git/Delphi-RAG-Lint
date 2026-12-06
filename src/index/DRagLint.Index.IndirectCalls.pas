@@ -249,6 +249,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.FieldOfProperty (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.LocalNamed (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.MemberNamed (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.ParamOfArgument (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.ResolveName (DRagLint.Index.IndirectCalls.pas) (+2 more)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddBind"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddEdge"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddFlowAt"/>
@@ -356,6 +357,7 @@ type
     /// <para>Called from: DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindArgument (DRagLint.Index.IndirectCalls.pas), DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindAssignment (DRagLint.Index.IndirectCalls.pas)</para>
     /// <para>Calls: DRagLint.Index.IndirectCalls.IsBlank, Trim</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 27 lines (full implementation)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Index.IndirectCalls.IsBlank"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddBind"/>
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AddEdge"/>

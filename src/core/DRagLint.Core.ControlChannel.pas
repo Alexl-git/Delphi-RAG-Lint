@@ -806,7 +806,7 @@ function BatchStandDownTaken: Boolean;
 procedure BatchChannelClose;
 
 /// <summary>Pipe name of the open batch channel, '' when none.</summary>
-/// <returns><!-- drag-lint:auto -->string -- Observed: ''.</returns>
+/// <returns><!-- drag-lint:auto -->string -- Observed: if GBatchChannel = nil then ''.</returns>
 function BatchChannelPipeName: string;
 implementation
 

@@ -346,6 +346,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant (DRagLint.V151.APP.Support.pas)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildBlocks"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildTokens"/>

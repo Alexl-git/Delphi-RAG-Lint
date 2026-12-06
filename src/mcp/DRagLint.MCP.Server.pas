@@ -67,6 +67,7 @@ type
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, Format</para>
       /// <para>Mutates: AError (out)</para>
       /// <para>Touches: file system</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent"/>
       /// <seealso cref="DRagLint.Storage.Schema.IsSchemaReadable"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create"/>
@@ -160,7 +161,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.HandleToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: Default, DRagLint.Context.Bundler.TContextBundler.Build, DRagLint.Context.Bundler.TContextBundler.RenderJson, DRagLint.Core.Interfaces.ISymbolStore.FindByDocTag, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolSlice, DRagLint.Core.Model.JsonEscape (+65 more)</para>
-      /// <para>Complexity: 168 (cyclomatic, outer body), 675 lines (full implementation)</para>
+      /// <para>Complexity: 168 (cyclomatic, outer body), 674 lines (full implementation)</para>
       /// <para>Reads: FDbPaths, FStore, FLinter, FCallNote   Writes: FCallNote</para>
       /// <para>Catches: EHbUsage (swallowed); EImplementorsTarget (swallowed)</para>
       /// <para>Touches: file system</para>
@@ -179,6 +180,7 @@ type
       /// <para>Calls: DWORD, Flush, GetStdHandle, WriteFile</para>
       /// <para>Pure</para>
       /// <para>Catches: Exception (empty)</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DispatchToolsCall"/>
@@ -271,6 +273,7 @@ type
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.HandleToolsList (DRagLint.MCP.Server.pas)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DispatchToolsCall"/>
@@ -286,6 +289,7 @@ type
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.MCP.Server.TMCPServer.HandleToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DispatchToolsCall"/>
@@ -305,6 +309,7 @@ type
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Model.TSymbolKindHelper.ToText, Format</para>
       /// <para>Pure</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.ToText"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
@@ -336,6 +341,7 @@ type
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: Format</para>
       /// <para>Pure</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DispatchToolsCall"/>
@@ -352,6 +358,7 @@ type
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Model.DocFormatToStr, DRagLint.Core.Model.JsonEscape, DRagLint.Doc.Regions.TDocRegions.StripForDisplay</para>
       /// <para>Pure</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Model.DocFormatToStr"/>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.StripForDisplay"/>
@@ -361,7 +368,7 @@ type
       /// </remarks>
       class function FormatDocAsJson(const AQName: string; const ADoc: TParsedDoc): string                  ; static;
       /// <param name="ASymbols"><!-- drag-lint:auto type -->const TArray&lt;TSymbol&gt;</param>
-      /// <param name="AStore"><!-- drag-lint:auto type -->ISymbolStore</param>
+      /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: '[]'; '[' + string.Join(',',
       /// Parts) + ']'.</returns>
       /// <remarks>
@@ -369,6 +376,7 @@ type
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.JsonEscape, DRagLint.Core.Model.TSymbolKindHelper.ToText, IntToStr</para>
       /// <para>Pure</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.ToText"/>
@@ -404,6 +412,7 @@ type
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Model.JsonEscape, IntToStr</para>
       /// <para>Pure</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
@@ -422,6 +431,7 @@ type
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Model.JsonEscape, IntToStr</para>
       /// <para>Pure</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
@@ -440,6 +450,7 @@ type
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Model.JsonEscape, IntToStr</para>
       /// <para>Pure</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
@@ -456,6 +467,7 @@ type
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Model.JsonEscape, IntToStr</para>
       /// <para>Pure</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
@@ -567,7 +579,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: DRagLint.MCP.Server.TMCPServer.HandleInitialize, DRagLint.MCP.Server.TMCPServer.HandleToolsCall, DRagLint.MCP.Server.TMCPServer.HandleToolsList, DRagLint.MCP.Server.TMCPServer.SendError, DRagLint.MCP.Server.TMCPServer.SendResult, Eof, ReadLn, SetTextCodePage, TJSONObject, Trim</para>
-      /// <para>Complexity: 19 (cyclomatic, outer body), 64 lines (full implementation)</para>
+      /// <para>Complexity: 19 (cyclomatic, outer body), 63 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.HandleInitialize"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.HandleToolsCall"/>

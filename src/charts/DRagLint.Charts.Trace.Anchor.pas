@@ -508,6 +508,7 @@ type
     /// <para>Called from: DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.DatabaseSteps (DRagLint.Charts.Trace.Walk.pas)</para>
     /// <para>Calls: DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceStopText, Format, SameText</para>
     /// <para>Returns: Format('%s is a column of %s (SQL index, %s)', [pCs.Column, Of_, At])</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Table"/>
     /// <seealso cref="DRagLint.Charts.Trace.Shim.TraceAnchorText"/>
     /// <seealso cref="DRagLint.Charts.Trace.Shim.TraceStopText"/>

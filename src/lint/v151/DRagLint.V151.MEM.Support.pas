@@ -110,6 +110,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCreateProcess (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckPostFamily (DRagLint.V151.MEM.Support.pas) (+4 more)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsExtra, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsExtra"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
@@ -125,6 +126,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CallName (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CollectDecls (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.ContainsIdent (DRagLint.V151.MEM.Support.pas) (+10 more)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
@@ -159,6 +161,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.CheckCharCount (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsLongString (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.IsValueStringParam (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.ReadOnlyCommandLine (DRagLint.V151.MEM.Support.pas)</para>
     /// <para>Calls: MatchStr</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi"/>
@@ -283,6 +286,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.CheckManagedRaw (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.ReadOnlyCommandLine (DRagLint.V151.MEM.Support.pas)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.Parent"/>
@@ -383,6 +387,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.MEM.Support.TMemRun.LocalAssignedReadOnly (DRagLint.V151.MEM.Support.pas), DRagLint.V151.MEM.Support.TMemRun.ReadOnlyCommandLine (DRagLint.V151.MEM.Support.pas)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallArgs"/>

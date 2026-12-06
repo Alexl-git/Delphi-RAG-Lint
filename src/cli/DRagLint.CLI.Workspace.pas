@@ -13,7 +13,7 @@ uses
 /// <summary>drag-lint workspace index|status|add [--config PATH]: index each project of the workspace config into the shared DB, list its projects and file counts, or append a project entry.</summary>
 /// <param name="AArgs">SubCommand index|status|add, --config, the project file for add.</param>
 /// <returns>0 on success, nonzero on a usage or I/O error.</returns>
-/// <exception cref="Exception"><!-- drag-lint:auto exc -->via DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile: Invalid JSON in workspace config: %s</exception>
+/// <exception cref="EJSONException"><!-- drag-lint:auto exc -->via DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile: Invalid JSON in workspace config: %s</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>

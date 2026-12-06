@@ -319,6 +319,7 @@ type
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
     /// <para>Calls: DRagLint.V156.FACTA.Support.IsNoCode, MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Mutates: ANext (out)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V156.FACTA.Support.IsNoCode"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
@@ -352,6 +353,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective"/>
@@ -396,6 +398,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.FallsOffEnd (DRagLint.V156.FACTA.Support.pas)</para>
     /// <para>Calls: DRagLint.V156.FACTA.Support.FinallyBodyOf, DRagLint.V156.FACTA.Support.NodeWithin, TreeSitter.TTSNodeHelper.IsNull</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V156.FACTA.Support.FinallyBodyOf"/>
     /// <seealso cref="DRagLint.V156.FACTA.Support.NodeWithin"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>

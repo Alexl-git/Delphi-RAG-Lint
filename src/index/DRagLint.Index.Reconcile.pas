@@ -150,7 +150,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas)</para>
       /// <para>Calls: Copy, DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember, LowerCase, Pos, SameText</para>
-      /// <para>Complexity: 16 (cyclomatic, outer body), 106 lines (full implementation)</para>
+      /// <para>Complexity: 16 (cyclomatic, outer body), 105 lines (full implementation)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
@@ -184,12 +184,13 @@ type
       /// <summary><!-- drag-lint:auto sum -->Resolve a path token relative to ABaseDir.</summary>
       /// <param name="AToken"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ABaseDir"><!-- drag-lint:auto type -->const string</param>
-      /// <returns><!-- drag-lint:auto -->string -- Observed: '';
-      /// TPath.GetFullPath(AToken); TPath.GetFullPath(TPath.Combine(ABaseDir, AToken)).</returns>
+      /// <returns><!-- drag-lint:auto -->string -- Observed: ''; if
+      /// TPath.IsPathRooted(AToken) then TPath.GetFullPath(AToken).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers (DRagLint.Index.Reconcile.pas), DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers (DRagLint.Index.Reconcile.pas)</para>
       /// <para>Touches: file system</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Apply"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers"/>
@@ -211,6 +212,7 @@ type
       /// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas), DRagLint.Index.Reconcile.TProjectReconciler.Apply (DRagLint.Index.Reconcile.pas)</para>
       /// <para>Calls: Copy, ExtractRelativePath, SameText</para>
       /// <para>Touches: file system</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Apply"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers"/>
@@ -297,7 +299,7 @@ type
       /// <para>Called from: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas)</para>
       /// <para>Calls: Default, DRagLint.Index.Reconcile.DprojMainSource, DRagLint.Index.Reconcile.EditDpr, DRagLint.Index.Reconcile.EditDproj, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, LowerCase, SameText</para>
       /// <para>Returns: Default(TReconcileApplyResult)</para>
-      /// <para>Complexity: 13 (cyclomatic, outer body), 107 lines (full implementation)</para>
+      /// <para>Complexity: 13 (cyclomatic, outer body), 105 lines (full implementation)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Index.Reconcile.DprojMainSource"/>
       /// <seealso cref="DRagLint.Index.Reconcile.EditDpr"/>

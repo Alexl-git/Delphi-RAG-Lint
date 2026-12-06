@@ -869,6 +869,7 @@ type
     /// <para>Calls: Default</para>
     /// <para>Complexity: 22 (cyclomatic, outer body), 37 lines (full implementation)</para>
     /// <para>Mutates: AText (out)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
@@ -886,6 +887,7 @@ type
     /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Conclude (DRagLint.V154.SqlText.pas)</para>
     /// <para>Calls: DRagLint.V154.SqlText.TSqlDataset.Has, SameText</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 20 lines (full implementation)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlDataset.Has"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
@@ -996,6 +998,7 @@ type
     /// <para>Calls: DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn/6, UpperCase</para>
     /// <para>Returns: (AReason = '') and SqlFieldColumn(AData.Facts.Source, AField, '', ATable, AColumn, AReason); AData.InDfm and (AData.Dfm.TableName &lt;&gt; '') and (AData.Table &lt;&gt; '') and (AData.Facts.Sql = '')</para>
     /// <para>Mutates: ATable (out), AColumn (out), AReason (out)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>

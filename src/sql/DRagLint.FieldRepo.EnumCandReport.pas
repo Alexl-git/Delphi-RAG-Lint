@@ -318,7 +318,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.EnumCandDb.AddDbColumns (DRagLint.FieldRepo.EnumCandDb.pas), DRagLint.FieldRepo.EnumCandReport.TCollectRun.AddIndexColumns (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.TCollectRun.AddRepoColumns (DRagLint.FieldRepo.EnumCandReport.pas)</para>
     /// <para>Calls: Format</para>
-    /// <para>Returns: 'SMALLINT'; 'INTEGER'; 'BIGINT'; 'BOOLEAN'; Format('CHAR(%d)', [ACharLength]); Format('VARCHAR(%d)', [ACharLength])</para>
+    /// <para>Returns: 'SMALLINT'; 'INTEGER'; 'BIGINT'; 'BOOLEAN'; Format('CHAR(%d)', [ACharLength]); Format('VARCHAR(%d)', [ACharLength]); Format('TYPE %d', [AFieldType])</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Score"/>

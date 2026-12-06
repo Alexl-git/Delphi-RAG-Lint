@@ -211,6 +211,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.BarSurfaces (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.FindBarLinkOwner (DRagLint.FormsMap.Dfm.pas)</para>
     /// <para>Calls: SameText</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
@@ -225,6 +226,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.BuildIndexes (DRagLint.FormsMap.Dfm.pas)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeMenuItem"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor"/>
@@ -255,6 +257,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.AddWaysFor (DRagLint.FormsMap.Dfm.pas)</para>
     /// <para>Calls: DRagLint.FormsMap.Dfm.StripAccel, DRagLint.FormsMap.Dfm.TFormDfmNode.Prop</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FormsMap.Dfm.StripAccel"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmNode.Prop"/>
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddCodeBarItem"/>

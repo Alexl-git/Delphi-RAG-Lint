@@ -147,7 +147,7 @@ function CallerSiteIsOfTable(const pSite: TOrmCallerSite; const pIdent: string):
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanCallerFixes (DRagLint.FieldRepo.OrmGen.pas)</para>
 /// <para>Calls: Copy, Delete, DRagLint.FieldRepo.OrmHeaders.CallAt, DRagLint.FieldRepo.OrmHeaders.LineStarts, Format, InRange, IntToStr</para>
 /// <para>Returns: pText</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 43 lines (full implementation)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 43 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.CallAt"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.LineStarts"/>
 /// <!-- drag-lint:auto END -->

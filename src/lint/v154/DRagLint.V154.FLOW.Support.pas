@@ -332,12 +332,14 @@ type
     /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; IsBehind(Up, Child,
     /// 'kThen'); Up.ChildByField('condition').StartByte &lt;&gt; Child.StartByte; True;
-    /// IsBehind(Up, Child, 'kOf'); IsBehind(Up, Child, 'kExcept').</returns>
+    /// IsBehind(Up, Child, 'kOf'); IsBehind(Up, Child, 'kExcept'); Up.ChildByField('rhs')
+    /// = Child.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.FLOW.Support.TFlowRun.ReachedUnset (DRagLint.V154.FLOW.Support.pas)</para>
     /// <para>Calls: DRagLint.V154.FLOW.Support.HasChild, DRagLint.V154.FLOW.Support.IsBehind, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 18 lines (full implementation)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V154.FLOW.Support.HasChild"/>
     /// <seealso cref="DRagLint.V154.FLOW.Support.IsBehind"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>

@@ -207,6 +207,7 @@ type
     /// <para>Called from: DRagLint.Charts.Q.FormDataMap.TFormDataMap.LoadEdges (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.LoadNodes (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.TableRelations.TTableRelations.LoadForm (DRagLint.Charts.Q.TableRelations.pas)</para>
     /// <para>Calls: DRagLint.Charts.FormData.EndsWithAny, DRagLint.Charts.FormData.TFormObject.FirstValue, DRagLint.Charts.FormData.TFormObject.Value</para>
     /// <para>Returns: False</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Charts.FormData.EndsWithAny"/>
     /// <seealso cref="DRagLint.Charts.FormData.TFormObject.FirstValue"/>
     /// <seealso cref="DRagLint.Charts.FormData.TFormObject.Value"/>
@@ -223,6 +224,7 @@ type
     /// <para>Called from: DRagLint.Charts.Q.FormDataMap.TFormDataMap.ExternalDetail (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.LoadEdges (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.LoadNodes (DRagLint.Charts.Q.FormDataMap.pas)</para>
     /// <para>Calls: UpperCase</para>
     /// <para>Returns: (pObj &lt;&gt; nil) and UpperCase(pObj.ClsName).EndsWith(DATASOURCE_SUFFIX)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Charts.FormData.TFormDfm.Create"/>
     /// <seealso cref="DRagLint.Charts.FormData.TFormDfm.Destroy"/>
     /// <seealso cref="DRagLint.Charts.FormData.TFormDfm.Find"/>
@@ -239,6 +241,7 @@ type
     /// <para>Called from: DRagLint.Charts.Q.FormDataMap.TFormDataMap.LoadEdges (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.LoadNodes (DRagLint.Charts.Q.FormDataMap.pas)</para>
     /// <para>Calls: UpperCase</para>
     /// <para>Returns: (pObj &lt;&gt; nil) and UpperCase(pObj.ClsName).EndsWith(FIELD_SUFFIX)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Charts.FormData.TFormDfm.Create"/>
     /// <seealso cref="DRagLint.Charts.FormData.TFormDfm.Destroy"/>
     /// <seealso cref="DRagLint.Charts.FormData.TFormDfm.Find"/>
@@ -255,6 +258,7 @@ type
     /// <para>Called from: DRagLint.Charts.Q.FormDataMap.TFormDataMap.ExternalDetail (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.FormDataMap.TFormDataMap.LoadNodes (DRagLint.Charts.Q.FormDataMap.pas), DRagLint.Charts.Q.TableRelations.TTableRelations.LoadForm (DRagLint.Charts.Q.TableRelations.pas)</para>
     /// <para>Calls: DRagLint.Charts.FormData.TableKeyOf, DRagLint.Charts.FormData.TFormObject.Value</para>
     /// <para>Returns: []; Seen.ToStringArray</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Charts.FormData.TableKeyOf"/>
     /// <seealso cref="DRagLint.Charts.FormData.TFormObject.Value"/>
     /// <seealso cref="DRagLint.Charts.FormData.TFormDfm.Create"/>

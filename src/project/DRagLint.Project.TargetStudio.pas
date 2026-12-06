@@ -128,6 +128,7 @@ function ResolveTargetStudio(const pProjectFile: string): TTargetStudio;
 /// where the walk met it, and Result.SearchPaths ends with the tail.</returns>
 /// <exception cref="Exception">As TClosureResolver.Resolve when the project file
 /// does not exist.</exception>
+/// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->via DRagLint.Index.Closure.TClosureResolver.Resolve: Project file not found: %s</exception>
 /// <remarks>
 /// Sets pTail on pClosure, replacing any earlier tail. Writes nothing to disk.
 /// <!-- drag-lint:auto BEGIN -->

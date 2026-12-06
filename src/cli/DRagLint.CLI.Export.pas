@@ -33,7 +33,7 @@ function DoTop(const AArgs: TArgs): Integer;
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.Core.FileTime.NowUnixUtc, DRagLint.Storage.FileMembership.ConnectWriter, ExtractFileName, Format, StrToIntDef, Trim, UpCase, Writeln</para>
 /// <para>Returns: 0</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 116 lines (full implementation)</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 114 lines (full implementation)</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>SQL: reads FILES; writes COMPILER_FINDINGS</para>
 /// <para>Touches: file system</para>
