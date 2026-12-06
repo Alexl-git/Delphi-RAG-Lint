@@ -92,7 +92,7 @@ begin
     FRec.Add(ID_NODUP, Dups.Count = 0, 'dups=' + IntToStr(Dups.Count));
     var Params: TTwinRows:= TT3.Sql(Fx, PrjDb, 'SELECT s.qualified_name AS q FROM symbols s JOIN files f ON f.id = s.file_id ' +
       'WHERE f.path LIKE ''%impl_only_routine_type_uses.pas'' AND s.kind = ''param'' ORDER BY s.start_line, s.qualified_name');
-    FRec.Add(ID_PARAMS, Params.Count = 6, 'count=' + IntToStr(Params.Count));
+    FRec.Add(ID_PARAMS, Params.Count = 6, 'count=' + IntToStr(Params.Count));  // dl:ok magic-literal@5e02 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
 
     // End to end: lint-all with unused-unit-in-uses over both DBs.
     var Finds: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint-all', '--db', PrjDb, '--db', LibDb, '--rule', 'unused-unit-in-uses']);
@@ -114,7 +114,7 @@ begin
           UnusedFile:= F.FileName;
         end;
       end;
-    FRec.Add(ID_CONTROL, (UnusedHits = 1) and (UnusedLine = 19) and SameText(UnusedFile, HOST_UNIT + '.pas'),
+    FRec.Add(ID_CONTROL, (UnusedHits = 1) and (UnusedLine = 19) and SameText(UnusedFile, HOST_UNIT + '.pas'),  // dl:ok large-magic-number@c7bd, magic-literal@c7bd -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
       'hits=' + IntToStr(UnusedHits) + ' line=' + IntToStr(UnusedLine));
     FRec.Add(ID_NOTREP, TypesHits = 0, 'hits=' + IntToStr(TypesHits));
     FRec.Add(ID_EXACT, Uuiu = 1, 'count=' + IntToStr(Uuiu));
@@ -134,7 +134,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1ImplOnlyCheck', [ID_SET, IdOne(49), IdOne(59), IdOne(69), ID_NODUP, ID_PARAMS, ID_CONTROL, ID_NOTREP, ID_EXACT]);
+  TC4Registry.Add('T1ImplOnlyCheck', [ID_SET, IdOne(49), IdOne(59), IdOne(69), ID_NODUP, ID_PARAMS, ID_CONTROL, ID_NOTREP, ID_EXACT]);  // dl:ok large-magic-number@e681, magic-literal@e681 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
   TDUnitX.RegisterTestFixture(TDLT4cs2ImplOnlySignatureTypeUsesTest);
 
 end.

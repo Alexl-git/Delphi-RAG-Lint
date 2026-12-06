@@ -52,8 +52,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs2lockwarm');
   try
-    Fx.Put('p\Warm.dpr', 'program Warm;'#10'uses'#10'  UWarm in ''UWarm.pas'';'#10'begin'#10'end.'#10);
-    Fx.Put('p\UWarm.pas', 'unit UWarm;'#10'interface'#10'procedure Touch;'#10'implementation'#10'procedure Touch;'#10'begin'#10'end;'#10'end.'#10);
+    T4WriteTinyProject(Fx, 'Warm', 'UWarm');
     var Dpr: string:= Fx.P('p\Warm.dpr');
     var Db: string:= Fx.P('warm.sqlite');
     var LockPath: string:= Db + '.indexing.lock';

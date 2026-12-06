@@ -98,7 +98,7 @@ end;
 /// <summary>The runner's ConstRow: modifiers and signature of one const symbol ('&lt;none&gt;' twice when absent).</summary>
 procedure ConstRow(pFx: TC4Fx; const pDb, pName: string; out pMods, pSig: string);
 begin
-  var R: TTwinRows:= TT3.Sql(pFx, pDb, 'SELECT COALESCE(modifiers,'''') AS m, COALESCE(signature,'''') AS s FROM symbols WHERE name = ''' + pName + ''' AND kind = ''const''');
+  var R: TTwinRows:= TT3.Sql(pFx, pDb, 'SELECT COALESCE(modifiers,'''') AS m, COALESCE(signature,'''') AS s FROM symbols WHERE name = ''' + pName + ''' AND kind = ''const''');  // dl:ok sql-injection-concat@9514 -- REVIEWED 2026-12-06 DTEST4C: the concatenated part is a constant symbol name or key of this twin's own fixture, queried on a scratch DB; no outside input
   pMods:= (if R.Count > 0 then R.Cell(0, 'm') else '<none>');
   pSig:= (if R.Count > 0 then R.Cell(0, 's') else '<none>');
 end;
@@ -134,7 +134,7 @@ begin
     var Sig: TTwinRows:= TT3.Sql(Fx, LibDb, 'SELECT signature FROM symbols WHERE name = ''LIB_LEVEL'' AND kind = ''const''');
     var SigText: string:= '';
     for var I: Integer:= 0 to Sig.Count - 1 do
-      SigText:= SigText + Sig.Cell(I, 'signature');
+      SigText:= SigText + Sig.Cell(I, 'signature');  // dl:ok concat-in-loop@25ce -- REVIEWED 2026-12-06 DTEST4C: a few characters per cell / line of a small fixture file
     FRec.Add(ID_LIBSIG, C4Rx(SigText, 'LIB_BASE\s*\+\s*5'), SigText);
     TT3.Go(Fx, ['index', '--project', Proj, '--db', Db, '--platform', 'win64', '--library-db', LibDb]);
     var Inc: TArray<string>:= IncLeaves(Fx, Db);
@@ -162,13 +162,13 @@ begin
 
     var Finds: TArray<TTwinFind>:= TTwinKit.FindsOf(TT3.Go(Fx, ['lint', Main, '--db', Db, '--library-db', LibDb, '--project', Proj, '--platform', 'win64',
       '--rule', 'pp-unresolved-if', '--json']).Both);
-    FRec.Add(ID_L64, FiresAt(Finds, 64), '');
-    FRec.Add(ID_L46, FiresAt(Finds, 46), '');
-    FRec.Add(ID_L52, FiresAt(Finds, 52), '');
-    FRec.Add(ID_L70, FiresAt(Finds, 70), '');
-    var M52: string:= HintAt(Finds, 52);
-    var M70: string:= HintAt(Finds, 70);
-    var M64: string:= HintAt(Finds, 64);
+    FRec.Add(ID_L64, FiresAt(Finds, 64), '');  // dl:ok magic-literal@8f77 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(ID_L46, FiresAt(Finds, 46), '');  // dl:ok magic-literal@ad12, large-magic-number@ad12 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
+    FRec.Add(ID_L52, FiresAt(Finds, 52), '');  // dl:ok large-magic-number@1574, magic-literal@1574 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(ID_L70, FiresAt(Finds, 70), '');  // dl:ok large-magic-number@4185, magic-literal@4185 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    var M52: string:= HintAt(Finds, 52);  // dl:ok large-magic-number@35f8, magic-literal@35f8 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    var M70: string:= HintAt(Finds, 70);  // dl:ok large-magic-number@079c, magic-literal@079c -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    var M64: string:= HintAt(Finds, 64);  // dl:ok magic-literal@468d -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     FRec.Add(ID_H52, C4Rx(M52, 'TYPED_C \(typed constant'), M52);
     FRec.Add(ID_H70, C4Rx(M70, 'LIB_TYPED \(typed constant'), M70);
     FRec.Add(ID_H64, C4Rx(M64, 'NOSUCHNAME') and not C4Rx(M64, 'typed constant'), M64);
@@ -198,7 +198,7 @@ end;
 initialization
   TC4Registry.Add('T1PpConstsCheck', [ID_LIBSIG, ID_OWNER, ID_SUM, ID_PROJ, ID_LIB, ID_GHOST, ID_TYPED, ID_DECL, ID_NOSUCH, ID_LTYPED, ID_TC_MODS,
     ID_TC_SIG, ID_D2_MODS, ID_D2_SIG, ID_LT_MODS, ID_LB_MODS, ID_L64, ID_L46, ID_L52, ID_L70, ID_H52, ID_H70, ID_H64,
-    IdSilent(22), IdSilent(28), IdSilent(34), IdSilent(40), IdSilent(58), ID_FLIP_B, ID_FLIP_SUM]);
+    IdSilent(22), IdSilent(28), IdSilent(34), IdSilent(40), IdSilent(58), ID_FLIP_B, ID_FLIP_SUM]);  // dl:ok magic-literal@e196, large-magic-number@e196 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
   TDUnitX.RegisterTestFixture(TDLT4cs2IndexPpConstsTest);
 
 end.

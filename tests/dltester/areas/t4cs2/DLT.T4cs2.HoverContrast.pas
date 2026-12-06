@@ -57,7 +57,7 @@ begin
     var Out: string:= TT3.Go(Fx, ['contrast-selftest']).Both;
     FRec.Add(ID_BW, C4Rx(Out, 'BLACK_ON_WHITE=21\.00'), Out);
     FRec.Add(ID_SAME, C4Rx(Out, 'SAME=1\.00'), Out);
-    var Dark: Double:= RatioOf(Out, 'DARKFAIL', 99);
+    var Dark: Double:= RatioOf(Out, 'DARKFAIL', 99);  // dl:ok large-magic-number@9f49 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
     FRec.Add(ID_DARK, Dark < RATIO_FLOOR, 'ratio=' + FloatToStr(Dark, TFormatSettings.Invariant));
     var Fixed: Double:= RatioOf(Out, 'FIXED', 0);
     FRec.Add(ID_FIXED, Fixed >= RATIO_FLOOR, 'ratio=' + FloatToStr(Fixed, TFormatSettings.Invariant));

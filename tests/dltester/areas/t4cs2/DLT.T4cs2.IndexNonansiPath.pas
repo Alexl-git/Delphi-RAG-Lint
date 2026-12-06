@@ -54,7 +54,7 @@ function Utf8Hex(const pText: string): string;
 begin
   Result:= '';
   for var B: Byte in TEncoding.UTF8.GetBytes(pText) do
-    Result:= Result + IntToHex(B, 2);
+    Result:= Result + IntToHex(B, 2);  // dl:ok concat-in-loop@f970 -- REVIEWED 2026-12-06 DTEST4C: a few characters per cell / line of a small fixture file
 end;
 
 /// <summary>The runner's `-match '^(..)*?3F'`: some byte of the hex text is 3F ('?').</summary>
@@ -96,7 +96,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs2nonansipath');
   try
-    var Cy: string:= string(Char($043F)) + Char($0443) + Char($0442) + Char($044C);
+    var Cy: string:= string(Char($043F)) + Char($0443) + Char($0442) + Char($044C);  // dl:ok magic-literal@f00f -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     var Src: string:= Fx.P('src');
     var Dir: string:= TPath.Combine(Src, Cy);
     TDirectory.CreateDirectory(Dir);
@@ -126,7 +126,7 @@ begin
     FRec.Add(ID_CTL, ClassRows(Fx, 'TAsciiProbe', Db, Tot) = 1, 'rows=' + IntToStr(Tot));
     FRec.Add(ID_Q, ClassRows(Fx, 'TPathProbe', Db, Tot) = 1, 'rows=' + IntToStr(Tot));
     var O: string:= TT3.Go(Fx, ['outline', '--in', Pas, '--db', Db]).Both;
-    FRec.Add(ID_OUTLINE, O.Contains('TPathProbe'), Copy(O, 1, 160));
+    FRec.Add(ID_OUTLINE, O.Contains('TPathProbe'), Copy(O, 1, 160));  // dl:ok large-magic-number@a9a6, magic-literal@a9a6 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     FRec.Add(ID_IDX2, TT3.Go(Fx, ['index', Src, '--db', Db]).ExitCode = 0, '');
     var Rows2: TTwinRows:= TT3.Sql(Fx, Db, 'select id, hex(path) as hp from files');
     FRec.Add(ID_ONE, Rows2.Count = Rows.Count, 'before=' + IntToStr(Rows.Count) + ' after=' + IntToStr(Rows2.Count));

@@ -1,7 +1,7 @@
 unit DLT.T4cs2.IndexProgressFlush;
 
 /// <summary>Twin of run_index_progress_flush.ps1 (Task 4e): the index progress lines are flushed as they are written, so a log read from OUTSIDE is always complete even when the process dies without running _Halt0. An in-flight `index` over 900 tiny units is sampled repeatedly, then killed with no clean exit (TerminateProcess shape); every in-flight sample and the final post-kill content must end on a line terminator, and no emitted line may exceed the 128-byte TTextBuf (the precondition: a longer line reaches disk in pieces whatever the flush does). Non-vacuity is asserted: the run was still alive when killed, the log grew past the first buffer, at least 4 samples were taken and at least one sample length is not a bare multiple of 128.</summary>
-/// <remarks>7 runner checks -> 7 tests, 1:1 (ids = the runner's Check names). The runner pre-flights its work dir against an 84-byte path budget (128 minus 44 bytes of fixed progress-line text) and exits 2 when it is too long; the twin keeps the fixture paths as short as it can (the 900 units sit directly in the scratch folder) and lets the runner's own measured precondition check decide (every emitted line must fit the 128-byte buffer), so a scratch root that is too long fails that check instead of passing. The child runs on a background handle (DLT.T4cs2.Common TT4Proc, killed through its Job Object) with stdout and stderr in files read while it still writes. Category t4cs2.</remarks>
+/// <remarks>7 runner checks -> 7 tests, 1:1 (ids = the runner's Check names). The runner pre-flights its work dir against an 84-byte path budget (128 minus 44 bytes of fixed progress-line text) and exits 2 when it is too long; the twin maps its scratch folder to a free drive letter for the child (DLT.T4cs2.Common T4MapDrive, removed in a finally), so the progress lines are short whatever the scratch root length is, and lets the runner's own measured precondition check decide (every emitted line must fit the 128-byte buffer), so a scratch root that is too long fails that check instead of passing. The child runs on a background handle (DLT.T4cs2.Common TT4Proc, killed through its Job Object) with stdout and stderr in files read while it still writes. Category t4cs2.</remarks>
 
 interface
 
@@ -80,7 +80,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('pf');
   try
-    var SrcDir: string:= Fx.Work;
+    var SrcDir: string;
     for var I: Integer:= 0 to UNIT_COUNT - 1 do
     begin
       var N: string:= Format('u%.4d', [I]);
@@ -88,8 +88,12 @@ begin
         'function F' + IntToStr(I) + '(const A: Integer): Integer;'#10'begin'#10'  Result := A + ' + IntToStr(I) + ';'#10'end;'#10'end.'#10);
     end;
     var Log: string:= Fx.P('index.log');
-    var P: TT4Proc:= TT4Proc.Create(TT3.Exe, ['index', SrcDir, '--db', Fx.P('flush.sqlite')], Fx.Work, Log, Fx.P('index.err'), []);
+    // The scratch root can be long (the HYG runner's is); the child prints full paths, so it sees the folder as a short drive root.
+    var Drive: string:= T4MapDrive(Fx.Work);
+    var P: TT4Proc:= nil;
     try
+      SrcDir:= Drive + '\';
+      P:= TT4Proc.Create(TT3.Exe, ['index', SrcDir, '--db', Drive + '\flush.sqlite'], Fx.Work, Log, Fx.P('index.err'), []);
       var Waited: Integer:= 0;
       while (Length(T4ReadShared(Log)) < GROW_BYTES) and not P.HasExited and (Waited < GROW_LIMIT_MS) do
       begin
@@ -126,6 +130,7 @@ begin
       FRec.Add(ID_OFFB, OffBoundary > 0, IntToStr(OffBoundary) + ' of ' + IntToStr(Length(Samples)) + ' samples off-boundary');
     finally
       P.Free;
+      T4UnmapDrive(Drive, Fx.Work);
     end;
   finally
     Fx.Free;

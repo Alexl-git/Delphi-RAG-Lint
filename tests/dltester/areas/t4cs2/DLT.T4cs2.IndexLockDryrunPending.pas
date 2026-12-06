@@ -51,8 +51,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs2lockdry');
   try
-    Fx.Put('p\Lock2.dpr', 'program Lock2;'#10'uses'#10'  ULock2 in ''ULock2.pas'';'#10'begin'#10'end.'#10);
-    Fx.Put('p\ULock2.pas', 'unit ULock2;'#10'interface'#10'procedure Touch;'#10'implementation'#10'procedure Touch;'#10'begin'#10'end;'#10'end.'#10);
+    T4WriteTinyProject(Fx, 'Lock2', 'ULock2');
     var Dpr: string:= Fx.P('p\Lock2.dpr');
     var Db: string:= Fx.P('fresh.sqlite');
     var LockPath: string:= Db + '.indexing.lock';

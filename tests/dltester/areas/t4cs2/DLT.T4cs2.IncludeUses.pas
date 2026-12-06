@@ -105,7 +105,7 @@ begin
     var DbN: string:= Fx.P('incuses-nopp.sqlite');
     IndexProj(Fx, Fx.P('incuses\IncUses.dproj'), DbN, ['--no-preprocess']);
     var BN: TTwinRows:= TT3.Sql(Fx, DbN, Q_ROWS + 'IncB.pas''');
-    FRec.Add(ID_D_NOPP, BN.CountWhere(['unit_name', 'IncA']) = 0, 'rows=' + IntToStr(BN.Count));
+    FRec.Add(ID_D_NOPP, BN.CountWhere(['unit_name', 'IncA']) = 0, 'rows=' + IntToStr(BN.Count));  // dl:ok duplicate-code@7d51 -- REVIEWED 2026-12-06 DTEST4C: see the sibling twin of the same runner family
 
     var Db2: string:= Fx.P('includeuses.sqlite');
     var Rc2: Integer:= IndexProj(Fx, Fx.P('includeuses\IncUsesX.dproj'), Db2, []);

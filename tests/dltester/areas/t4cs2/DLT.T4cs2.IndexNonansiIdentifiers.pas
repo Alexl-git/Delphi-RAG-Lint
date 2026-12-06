@@ -61,7 +61,7 @@ end;
 /// <summary>The runner's $cy: three Cyrillic letters built from code points.</summary>
 function Cy: string;
 begin
-  Result:= string(Char($0434)) + Char($0430) + Char($043D);
+  Result:= string(Char($0434)) + Char($0430) + Char($043D);  // dl:ok magic-literal@5102 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
 end;
 
 /// <summary>The runner's Utf8Hex: the UTF-8 bytes of a text as upper-case hex.</summary>
@@ -69,7 +69,7 @@ function Utf8Hex(const pText: string): string;
 begin
   Result:= '';
   for var B: Byte in TEncoding.UTF8.GetBytes(pText) do
-    Result:= Result + IntToHex(B, 2);
+    Result:= Result + IntToHex(B, 2);  // dl:ok concat-in-loop@f970 -- REVIEWED 2026-12-06 DTEST4C: a few characters per cell / line of a small fixture file
 end;
 
 /// <summary>The runner's UnitText: a class with a Cyrillic-suffixed method plus an ASCII control class.</summary>

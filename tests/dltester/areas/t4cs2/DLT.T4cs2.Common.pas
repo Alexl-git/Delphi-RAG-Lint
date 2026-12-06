@@ -62,9 +62,27 @@ function T4PendingDelete(const pPath: string): THandle;
 /// <param name="pHandle">The handle; 0 is accepted.</param>
 procedure T4Release(var pHandle: THandle);
 
+/// <summary>Maps a folder to a free drive letter (the `subst` shape, DefineDosDevice) so a child prints SHORT paths whatever the length of the scratch root is.</summary>
+/// <param name="pFolder">The folder to map.</param>
+/// <returns>The drive, like 'Q:'.</returns>
+/// <exception cref="EOSError">No free letter, or the mapping failed.</exception>
+/// <remarks>The mapping is per logon session: always pair it with T4UnmapDrive in a finally.</remarks>
+function T4MapDrive(const pFolder: string): string;
+
+/// <summary>Removes the mapping made by T4MapDrive.</summary>
+/// <param name="pDrive">The drive, like 'Q:'.</param>
+/// <param name="pFolder">The folder it was mapped to.</param>
+procedure T4UnmapDrive(const pDrive, pFolder: string);
+
 /// <summary>Writes the fixture of the project_tag runners: appA.pas, appB.pas, libL.pas (one tiny unit each) and the two projects appAlphaApp.dpr (uses uA) and appBetaApp.dpr (uses uB).</summary>
 /// <param name="pFx">The scratch folder.</param>
 procedure T4WriteTagFixture(pFx: TC4Fx);
+
+/// <summary>Writes p\<pProg>.dpr (uses <pUnit>) and p\<pUnit>.pas (one empty procedure Touch): the fixture of the lock runners.</summary>
+/// <param name="pFx">The scratch folder.</param>
+/// <param name="pProg">Program name.</param>
+/// <param name="pUnit">Unit name.</param>
+procedure T4WriteTinyProject(pFx: TC4Fx; const pProg, pUnit: string);
 
 /// <summary>The project_tag stamp of an index DB (`SELECT value FROM schema_meta WHERE key = 'project_tag'`).</summary>
 /// <param name="pFx">The scratch folder.</param>
@@ -85,6 +103,8 @@ const
   JOB_KILL_ON_CLOSE = $00002000;
   JOB_EXTENDED_CLASS = 9;
   KILL_WAIT_MS = 15000;
+  LAST_LETTER = 25;  { Z }
+  FIRST_LETTER = 3;  { D: A..C stay untouched }
 
 type
   TT4IoCounters = record
@@ -287,10 +307,35 @@ begin
   pFx.Put('app\BetaApp.dpr', 'program BetaApp;'#10'uses'#10'  uB in ''uB.pas'';'#10'begin'#10'end.'#10);
 end;
 
+procedure T4WriteTinyProject(pFx: TC4Fx; const pProg, pUnit: string);
+begin
+  pFx.Put('p\' + pProg + '.dpr', 'program ' + pProg + ';'#10'uses'#10'  ' + pUnit + ' in ''' + pUnit + '.pas'';'#10'begin'#10'end.'#10);
+  pFx.Put('p\' + pUnit + '.pas', TinyUnit(pUnit, 'Touch'));
+end;
+
 function T4TagOf(pFx: TC4Fx; const pDb: string): string;
 begin
   var R: TTwinRows:= TT3.Sql(pFx, pDb, 'SELECT value FROM schema_meta WHERE key = ''project_tag''');
   Result:= (if R.Count = 0 then '' else R.Cell(0, 'value'));
+end;
+
+
+function T4MapDrive(const pFolder: string): string;
+begin
+  var Used: DWORD:= GetLogicalDrives;
+  for var L: Integer:= LAST_LETTER downto FIRST_LETTER do
+    if (Used and (DWORD(1) shl L)) = 0 then
+    begin
+      var Drive: string:= Char(Ord('A') + L) + ':';
+      if DefineDosDevice(0, PChar(Drive), PChar(pFolder)) then
+        Exit(Drive);
+    end;
+  raise EOSError.Create('no free drive letter for the short-path mapping');
+end;
+
+procedure T4UnmapDrive(const pDrive, pFolder: string);
+begin
+  DefineDosDevice(DDD_REMOVE_DEFINITION or DDD_EXACT_MATCH_ON_REMOVE, PChar(pDrive), PChar(pFolder));
 end;
 
 end.

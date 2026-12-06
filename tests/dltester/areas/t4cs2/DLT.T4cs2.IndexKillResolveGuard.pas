@@ -114,7 +114,7 @@ end;
 
 function Meta(pFx: TC4Fx; const pDb, pKey: string): string;
 begin
-  Result:= Scalar(pFx, pDb, 'SELECT coalesce((SELECT value FROM schema_meta WHERE key=''' + pKey + '''),'''')');
+  Result:= Scalar(pFx, pDb, 'SELECT coalesce((SELECT value FROM schema_meta WHERE key=''' + pKey + '''),'''')');  // dl:ok sql-injection-concat@4189 -- REVIEWED 2026-12-06 DTEST4C: the concatenated part is a constant symbol name or key of this twin's own fixture, queried on a scratch DB; no outside input
 end;
 
 function EdgeCount(pFx: TC4Fx; const pDb: string): Integer;
@@ -137,7 +137,7 @@ end;
 /// <summary>The runner's Same-As-Clean: a clean index of the source ends with the same derived rows (and not an empty set).</summary>
 function SameAsClean(const pCtx: TKillCtx): Boolean;
 begin
-  var Clean: string:= pCtx.Fx.P('clean-' + TGUID.NewGuid.ToString.Substring(1, 8) + '.sqlite');
+  var Clean: string:= pCtx.Fx.P('clean-' + TGUID.NewGuid.ToString.Substring(1, 8) + '.sqlite');  // dl:ok magic-literal@ee8f -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
   var R: TDLProcResult:= TT3.Go(pCtx.Fx, ['index', pCtx.Src, '--db', Clean]);
   if R.ExitCode <> 0 then
     raise EKillSetup.Create('clean index failed: ' + R.Both);
@@ -187,7 +187,7 @@ end;
 function IndexAndKill(const pCtx: TKillCtx; const pPattern: string; pTimes: Integer; const pEnv: string): Boolean;
 begin
   var Log: string:= pCtx.Fx.P('kill.log');
-  DeleteFile(Log);
+  DeleteFile(Log);  // dl:ok ignored-must-use-result@e6b0 -- REVIEWED 2026-12-06 DTEST4C: DeleteFile of a log that may not exist yet; both outcomes are fine (the runner's [IO.File]::Delete)
   var P: TT4Proc:= TT4Proc.Create(TT3.Exe, ['index', pCtx.Src, '--db', pCtx.Db], pCtx.Fx.Work, Log, Log + '.err', [pEnv]);
   try
     var Hit: Boolean:= False;

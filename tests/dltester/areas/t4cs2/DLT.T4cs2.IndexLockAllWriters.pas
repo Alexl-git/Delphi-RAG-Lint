@@ -68,7 +68,7 @@ end;
 /// <summary>The runner's per-verb argument list.</summary>
 function VerbArgs(const pVerb, pDb, pDpr: string): TArray<string>;
 begin
-  if pVerb = 'purge-locals' then
+  if pVerb = 'purge-locals' then  // dl:ok string-if-chain@07aa -- REVIEWED 2026-12-06 DTEST4C: the runner's per-verb argument table, four literals transcribed 1:1
     Result:= ['purge-locals', '--db', pDb]
   else if pVerb = 'fb-snapshot' then
     Result:= ['fb-snapshot', '--connection', 'Database=nowhere.fdb;DriverID=FB', '--db', pDb]
@@ -94,8 +94,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs2lockall');
   try
-    Fx.Put('p\Lock.dpr', 'program Lock;'#10'uses'#10'  ULock in ''ULock.pas'';'#10'begin'#10'end.'#10);
-    Fx.Put('p\ULock.pas', 'unit ULock;'#10'interface'#10'procedure Touch;'#10'implementation'#10'procedure Touch;'#10'begin'#10'end;'#10'end.'#10);
+    T4WriteTinyProject(Fx, 'Lock', 'ULock');
     var Dpr: string:= Fx.P('p\Lock.dpr');
     var Db: string:= Fx.P('w.sqlite');
     var LockPath: string:= Db + '.indexing.lock';

@@ -1,4 +1,4 @@
-unit DLT.Area.T4cs2;  // dl:ok unit-used-by-no-unit@d721 -- REVIEWED 2026-12-06 DTEST4C: area manifest by design: DLTester1.dpr links it so its uses initialization sections register the DUnitX fixtures
+unit DLT.Area.T4cs2;  // dl:ok unit-used-by-no-unit@7279 -- REVIEWED 2026-12-06 DTEST4C: area manifest by design: DLTester1.dpr links it so its uses initialization sections register the DUnitX fixtures
 
 /// <summary>Area manifest "t4cs2": DLTester twins of PowerShell runners (DTEST4C slice 2, 1.69). Twinned list: TWINNED.txt in this folder.</summary>
 /// <remarks>The old runners stay until each twin has been GREEN in a full battery (PLAN-DTEST 4.2 rule 5). Every engine call of these twins is a spawned engine (DLT.T3s1.Common TT3.Go, or a background child of DLT.T4cs2.Common TT4Proc); no twin runs dcc or msbuild.</remarks>

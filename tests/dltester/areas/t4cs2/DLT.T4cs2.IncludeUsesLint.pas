@@ -72,12 +72,12 @@ begin
     var X: TTwinFind:= Default(TTwinFind);
     if Length(Fi) > 0 then
       X:= Fi[0];
-    FRec.Add(ID_A_LINE, SameText(X.FileName, HOST) and (X.Line = 16), 'got ' + X.FileName + ':' + IntToStr(X.Line));
+    FRec.Add(ID_A_LINE, SameText(X.FileName, HOST) and (X.Line = 16), 'got ' + X.FileName + ':' + IntToStr(X.Line));  // dl:ok magic-literal@4e9d -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     FRec.Add(ID_A_SUFFIX, X.Msg.EndsWith(' (in include HostL.Uses.inc, line 3)'), 'msg: ' + X.Msg);
     var Y: TTwinFind:= Default(TTwinFind);
     if Length(Fn) > 0 then
       Y:= Fn[0];
-    FRec.Add(ID_B_LINE, Y.Line = 9, 'got ' + IntToStr(Y.Line));
+    FRec.Add(ID_B_LINE, Y.Line = 9, 'got ' + IntToStr(Y.Line));  // dl:ok magic-literal@0521 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     FRec.Add(ID_B_NOSUFFIX, (Length(Fn) = 1) and not Y.Msg.Contains('in include'), 'msg: ' + Y.Msg);
 
     var Us: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint-all', '--db', Db, '--rule', 'unused-unit-in-uses', '--library-db', 'none']);
@@ -88,7 +88,7 @@ begin
     var Z: TTwinFind:= Default(TTwinFind);
     if Length(Ul) > 0 then
       Z:= Ul[0];
-    FRec.Add(ID_C_LINE, (Length(Ul) = 1) and (Z.Line = 16), 'findings=' + IntToStr(Length(Us)) + ' line=' + IntToStr(Z.Line));
+    FRec.Add(ID_C_LINE, (Length(Ul) = 1) and (Z.Line = 16), 'findings=' + IntToStr(Length(Us)) + ' line=' + IntToStr(Z.Line));  // dl:ok magic-literal@e1a6 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     FRec.Add(ID_C_SUFFIX, Z.Msg.EndsWith(' (in include HostL.Uses.inc, line 2)'), 'msg: ' + Z.Msg);
 
     var Db2: string:= Fx.P('incuses.sqlite');
@@ -97,7 +97,7 @@ begin
     var C: TTwinFind:= Default(TTwinFind);
     if Length(Cf) > 0 then
       C:= Cf[0];
-    FRec.Add(ID_D_LINE, (Length(Cf) = 1) and (C.Line = 12), 'findings=' + IntToStr(Length(Cf)) + ' line=' + IntToStr(C.Line));
+    FRec.Add(ID_D_LINE, (Length(Cf) = 1) and (C.Line = 12), 'findings=' + IntToStr(Length(Cf)) + ' line=' + IntToStr(C.Line));  // dl:ok magic-literal@3026 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
   finally
     Fx.Free;
   end;
