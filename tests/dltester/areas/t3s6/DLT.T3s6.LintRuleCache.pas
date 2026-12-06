@@ -90,6 +90,10 @@ type
     /// <param name="pRules">Rules folder.</param>
     /// <param name="pCache">Cache folder.</param>
     constructor Create(pFx: TC4Fx; const pProj, pDb, pLib, pRules, pCache: string);
+    /// <summary>One finding of a lint --json answer.</summary>
+    /// <param name="pV">The JSON object of the finding.</param>
+    /// <returns>The finding with every column the runner compares.</returns>
+    class function RowOf(pV: TJSONValue): TRcRow;
     /// <summary>Parses the rows of a lint --json answer.</summary>
     /// <param name="pText">stdout text.</param>
     /// <returns>The findings.</returns>
@@ -142,6 +146,16 @@ begin
   FCache:= pCache;
 end;
 
+class function TRc.RowOf(pV: TJSONValue): TRcRow;
+begin
+  Result.Rule:= C4Str(pV, 'rule');
+  Result.Sev:= C4Str(pV, 'severity');
+  Result.FilePath:= C4Str(pV, 'file_path');
+  Result.Msg:= C4Str(pV, 'message');
+  Result.Line:= C4Int(pV, 'start_line');
+  Result.Col:= C4Int(pV, 'start_col');
+end;
+
 class function TRc.RowsOf(const pText: string): TArray<TRcRow>;
 begin
   Result:= nil;
@@ -150,18 +164,11 @@ begin
     Exit;
   var J: TJSONValue:= TJSONObject.ParseJSONValue(pText.Substring(B));
   try
-    if J is TJSONArray then
-      for var V: TJSONValue in TJSONArray(J) do
-      begin
-        var R: TRcRow;
-        R.Rule:= C4Str(V, 'rule');
-        R.Sev:= C4Str(V, 'severity');
-        R.FilePath:= C4Str(V, 'file_path');
-        R.Msg:= C4Str(V, 'message');
-        R.Line:= C4Int(V, 'start_line');
-        R.Col:= C4Int(V, 'start_col');
-        Result:= Result + [R];
-      end;
+    var Arr: TJSONArray:= (if J is TJSONArray then TJSONArray(J) else nil);
+    var N: Integer:= (if Arr = nil then 0 else Arr.Count);
+    SetLength(Result, N);
+    for var I: Integer:= 0 to N - 1 do
+      Result[I]:= RowOf(Arr.Items[I]);
   finally
     J.Free;
   end;
