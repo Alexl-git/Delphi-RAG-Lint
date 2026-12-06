@@ -1,7 +1,7 @@
 unit DLT.T3s3.D2DiAst;
 
 /// <summary>Twin of run_v164_D2_di_ast.ps1. 1.64 lane D2 (PLAN-RULES-165 B5-B7): the per-file Spring4D DI rules di-resolve-in-loop (hint, ON), di-service-locator (hint, OFF) and di-registration-error-swallowed (warning, ON) on tests\fixtures\v164\di-ast: every `// FIRE rule` line fires, nothing else does, the ON / OFF defaults hold in a plain lint-all, `--enable` brings the OFF rule back, and `rules --json` lists all three in dependency-injection.</summary>
-/// <remarks>Same 24 checks as the runner (3 rules x controls / per-FIRE-line fires / silent elsewhere = 17, defaults 4, catalog 3 -> 24 tests). The runner's per-line "fires" check is registered per FIRE line of the fixture as it stands; the "firing controls" tests also fail when the fixture's FIRE lines differ from the registered ones. The fixture folder is copied into a scratch folder and indexed; every lint-all / rules call is a SPAWNED engine. Category t3s3.</remarks>
+/// <remarks>Same 28 checks as the runner (3 rules x controls / per-FIRE-line fires / silent elsewhere = 21, defaults 4, catalog 3 -> 28 tests; 1.67 FP-F4 added the 4 DiLocatorExempt.pas FIRE lines). The runner's per-line "fires" check is registered per FIRE line of the fixture as it stands; the "firing controls" tests also fail when the fixture's FIRE lines differ from the registered ones. The fixture folder is copied into a scratch folder and indexed; every lint-all / rules call is a SPAWNED engine. Category t3s3.</remarks>
 
 interface
 
@@ -40,7 +40,8 @@ const
   Rules: array[0..2] of string = ('di-resolve-in-loop', 'di-service-locator', 'di-registration-error-swallowed');
   /// <summary>The FIRE keys of the fixture as registered (the runner's per-line checks).</summary>
   Registered: array[0..2] of string = ('DiLoop.pas:26 di-resolve-in-loop|DiLoop.pas:30 di-resolve-in-loop|DiLoop.pas:34 di-resolve-in-loop|DiLoop.pas:37 di-resolve-in-loop|DiLoop.pas:38 di-resolve-in-loop',
-    'DiLocator.pas:19 di-service-locator|DiLocator.pas:25 di-service-locator',
+    'DiLocator.pas:19 di-service-locator|DiLocator.pas:25 di-service-locator|DiLocatorExempt.pas:76 di-service-locator|DiLocatorExempt.pas:82 di-service-locator|' +
+      'DiLocatorExempt.pas:89 di-service-locator|DiLocatorExempt.pas:91 di-service-locator',  { 1.67 FP-F4 (067d897c6): DiLocatorExempt.pas, 4 FIRE lines }
     'DiSwallow.pas:13 di-registration-error-swallowed|DiSwallow.pas:37 di-registration-error-swallowed|DiSwallow.pas:42 di-registration-error-swallowed|DiSwallow.pas:46 di-registration-error-swallowed');
   Severity: array[0..2] of string = ('hint', 'hint', 'warning');
   OnByDefault: array[0..2] of Boolean = (True, False, True);
@@ -124,6 +125,8 @@ initialization
     'fires DiLoop.pas:30 di-resolve-in-loop', 'fires DiLoop.pas:34 di-resolve-in-loop', 'fires DiLoop.pas:37 di-resolve-in-loop',
     'fires DiLoop.pas:38 di-resolve-in-loop', 'di-resolve-in-loop is silent elsewhere (controls included)', 'di-service-locator has firing controls',
     'fires DiLocator.pas:19 di-service-locator', 'fires DiLocator.pas:25 di-service-locator',
+    'fires DiLocatorExempt.pas:76 di-service-locator', 'fires DiLocatorExempt.pas:82 di-service-locator',
+    'fires DiLocatorExempt.pas:89 di-service-locator', 'fires DiLocatorExempt.pas:91 di-service-locator',
     'di-service-locator is silent elsewhere (controls included)', 'di-registration-error-swallowed has firing controls',
     'fires DiSwallow.pas:13 di-registration-error-swallowed', 'fires DiSwallow.pas:37 di-registration-error-swallowed',
     'fires DiSwallow.pas:42 di-registration-error-swallowed', 'fires DiSwallow.pas:46 di-registration-error-swallowed',

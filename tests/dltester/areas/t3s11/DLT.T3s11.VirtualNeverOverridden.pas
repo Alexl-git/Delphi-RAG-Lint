@@ -1,6 +1,6 @@
 unit DLT.T3s11.VirtualNeverOverridden;
 
-/// <summary>Twin of run_virtual_never_overridden.ps1 (gap-rules wave, lane G8): rule virtual-never-overridden (project-wide, hint, OFF by default). Fixture tests\lint-project\virtual-never-overridden\uV.pas: DrawA virtual with no override fires (line 8), DrawB overridden / DrawC abstract / the virtual constructor stay silent, DrawD dynamic with no override fires (line 11). OFF by default: with no config and no --rule the rule is silent (positive control: the config run fires). The risky fix deletes the `virtual;` / `dynamic;` directive and must equal expected\uV.fixed.pas byte for byte, be stable on a second run, and the reindexed fixed file no longer fires.</summary>
+/// <summary>Twin of run_virtual_never_overridden.ps1 (gap-rules wave, lane G8): rule virtual-never-overridden (project-wide, hint, OFF by default until 1.66, ON by default since 1.67 DEFAULTS167). Fixture tests\lint-project\virtual-never-overridden\uV.pas: DrawA virtual with no override fires (line 8), DrawB overridden / DrawC abstract / the virtual constructor stay silent, DrawD dynamic with no override fires (line 11). ON by default since 1.67 (DEFAULTS167): with no config and no --rule the rule reports exactly the lines the config run reports (8, 11). The risky fix deletes the `virtual;` / `dynamic;` directive and must equal expected\uV.fixed.pas byte for byte, be stable on a second run, and the reindexed fixed file no longer fires.</summary>
 /// <remarks>9 runner checks -> 9 tests, 1:1 (ids = the runner's Check names). The fixture's top-level files are copied into a scratch folder (the expected folder stays in the repo) and indexed by a SPAWNED engine; every lint-all is a spawned engine too (`--format json`, findings of the one rule). The fix runs with --no-compile-gate (loose-folder fixture, BK-GATE B23), as the runner does. Category t3s11.</remarks>
 
 interface
@@ -33,6 +33,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.Generics.Collections,
   DLT.Paths,
   DLT.T3s1.Common,
   DLT.TwinKit;
@@ -48,7 +49,7 @@ const
   ID_FIX = 'fix: result is byte-identical to expected\uV.fixed.pas';
   ID_FIX2 = 'fix: second run leaves the bytes unchanged';
   ID_REINDEX = 'fix: reindexed fixed file no longer fires';
-  ID_OFF = 'OFF by default: no config, no --rule -> silent (control: the config run fired)';
+  ID_ON = 'ON by default (1.67 DEFAULTS167): no config, no --rule -> same two findings as the config run (8, 11)';
 
 /// <summary>The runner's Invoke-G8Index on a fresh DB file (the runner deletes the old one first; a new file name is the same thing).</summary>
 function IndexDir(pFx: TC4Fx; const pDir, pDb: string): Integer;
@@ -69,6 +70,18 @@ begin
   for var F: TTwinFind in TTwinKit.FindsOf(TT3.Go(pFx, A).StdOut) do
     if F.Rule = RULE then
       Result:= Result + [F];
+end;
+
+/// <summary>The runner's `@($f | ForEach-Object { [int]$_.start_line } | Sort-Object) -join ','`.</summary>
+function SortedLines(const pF: TArray<TTwinFind>): string;
+begin
+  var L: TArray<Integer>:= nil;
+  for var F: TTwinFind in pF do
+    L:= L + [F.Line];
+  TArray.Sort<Integer>(L);
+  Result:= '';
+  for var I: Integer:= 0 to High(L) do
+    Result:= Result + (if I > 0 then ',' else '') + IntToStr(L[I]);
 end;
 
 function HasLine(const pF: TArray<TTwinFind>; pLine: Integer): Boolean;
@@ -108,7 +121,7 @@ begin
     FRec.Add(ID_FIX2, C4SameBytes(Before, TFile.ReadAllBytes(Pas)), '');
     var Db2: string:= Fx.P('fx2.sqlite');
     FRec.Add(ID_REINDEX, (IndexDir(Fx, Dir, Db2) = 0) and (Length(FindingsOf(Fx, Db2, Cfg, False)) = 0), '');
-    FRec.Add(ID_OFF, (Length(Off) = 0) and (Length(Fnd) = 2), 'off=' + IntToStr(Length(Off)) + ' on=' + IntToStr(Length(Fnd)));
+    FRec.Add(ID_ON, (SortedLines(Off) = SortedLines(Fnd)) and (Length(Fnd) = 2) and (Length(Off) = 2), 'off=' + SortedLines(Off) + ' on=' + SortedLines(Fnd));
   finally
     Fx.Free;
   end;
@@ -125,7 +138,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1VnoCheck', [ID_INDEX, ID_DRAWA, ID_DRAWD, ID_NEG, ID_SEV, ID_FIX, ID_FIX2, ID_REINDEX, ID_OFF]);
+  TC4Registry.Add('T1VnoCheck', [ID_INDEX, ID_DRAWA, ID_DRAWD, ID_NEG, ID_SEV, ID_FIX, ID_FIX2, ID_REINDEX, ID_ON]);
   TDUnitX.RegisterTestFixture(TDLT3s11VirtualNeverOverriddenTest);
 
 end.
