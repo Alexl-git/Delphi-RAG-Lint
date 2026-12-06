@@ -5257,7 +5257,7 @@ begin
 
   { Cache hit: same file, same last-write time. Repeated hovers in one unit --
     which is what hovering actually looks like -- cost a single parse. }
-  if ((FEphemStore = nil) or (not SameText(FEphemFile, APath)) or (FEphemStamp <> Stamp)) and (not BuildEphemeralStore(APath, Stamp)) then Exit;
+  if ((FEphemStore = nil) or (not SameText(FEphemFile, APath)) or (FEphemStamp <> Stamp)) and (not BuildEphemeralStore(APath, Stamp)) then Exit;  // dl:ok float-equality-comparison@8fd4 -- v167 LOOPZERO-DL: file-stamp identity: the same FileAge value is compared with itself, no arithmetic in between (marker re-added: the collapsible-if autofix dropped it)
 
   { PREPENDED, not substituted. TTypeAtResolver.Resolve picks as its Primary the
     first store that owns the file, so this makes the anchor exist; the context
