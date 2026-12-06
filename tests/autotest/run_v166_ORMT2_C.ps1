@@ -137,10 +137,14 @@ try {
   $u = ReadText (Join-Path $o 'uBINALL.PAS')
   $wr = [regex]::Match((Region $u '19'), '(?s)BinWrite\(AWriter: TMicBinaryWriter\);\r\nbegin\r\n(.*?)\r\nend;').Groups[1].Value
   $wCols = @([regex]::Matches($wr, '(?m)^  AWriter\.\w+\((?:Double\()?f(\w+)') | ForEach-Object { $_.Groups[1].Value })
-  $fd = [regex]::Match($t, '(?s)function FirstDiff\w*\([^\r\n]*\r\nbegin.*?\nend;').Value
-  $dCols = @([regex]::Matches($fd, "(?m)^  Note\(Result, .*, '(\w+)'\);\r$") | ForEach-Object { $_.Groups[1].Value })
+  # 1.67 ORM167: FirstDiff compares every column into Same (one element per column, in order) and names it through COLUMN_NAMES
+  $fd = [regex]::Match($t, '(?s)function TOrmFixture\w+\.FirstDiff\(.*?\nend;').Value
+  $sameCols = @([regex]::Matches($fd, '(?m)^(?:  Same:= \[|    )\S*?pA\.(\w+)') | ForEach-Object { $_.Groups[1].Value })
+  $nameCols = @([regex]::Matches([regex]::Match($t, '(?s)COLUMN_NAMES: TArray<string> = \[(.*?)\];').Groups[1].Value, "'(\w+)'") | ForEach-Object { $_.Groups[1].Value })
+  $dCols = if (($sameCols -join ',') -ceq ($nameCols -join ',')) { $sameCols } else { @('mismatch') + $sameCols }
   $cc = [regex]::Match($t, '(?s)procedure TBinRoundTripBINALLTests\.FirstDiffNamesEachColumn;.*?\nend;').Value
-  $cCols = @([regex]::Matches($cc, "(?m)^    Assert\.AreEqual\('(\w+)', FirstDiff\w*\(A, B\)\);\r$") | ForEach-Object { $_.Groups[1].Value })
+  # 1.67 ORM167: the control calls Expect('<column>') after changing one column (Expect asserts FirstDiff and fills B again)
+  $cCols = @([regex]::Matches($cc, "(?m)^    (?:Assert\.AreEqual\('(\w+)', FirstDiff\w*\(A, B\)\)|Expect\('(\w+)'\));\r$") | ForEach-Object { $_.Groups[1].Value + $_.Groups[2].Value })
   Check 'A5 FirstDiff and the control cover every column BinWrite writes, in its order' (($wCols.Count -eq 16) -and
     (($wCols -join ',') -ceq ($dCols -join ',')) -and (($wCols -join ',') -ceq ($cCols -join ','))) "w=$($wCols -join ',') d=$($dCols -join ',') c=$($cCols -join ',')"
 

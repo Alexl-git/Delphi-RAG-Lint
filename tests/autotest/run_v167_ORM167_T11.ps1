@@ -9,9 +9,11 @@
   (Integer, NULL_FLAG 1 = NOT NULL) + SEEN (TDateTime) + STATUS (enumeration); TKEY = a TDateTime key (no SERVER test).
     T1  gen-orm-tests plans the object unit of every streamable table and the SERVER unit of every keyed one; NOCOL and
         TKEY get a 'no SERVER Load test' line naming why
-    T2  the object unit exports Fill<T> / FirstDiff<T> and declares TOrmObject<T>Tests with its six tests
-    T3  the SERVER unit of NUL binds the key as :P0, sets every nullable non-key column NULL and checks each, never QTY
+    T2  the object unit exports TOrmFixture<T> (Fill / FirstDiff; only when the table gets a SERVER test) and declares
+        TOrmObject<T>Tests with its six tests
+    T3  the SERVER unit of NUL: constant SQL (key :P0), every nullable non-key column set NULL and read back, never QTY
     T4  the generated units are 7-bit ASCII with CRLF line ends
+    T5  WIDE (a key + 70 nullable columns): the SQL constants are wrapped literals (no dl:ok), no line over 1020 chars
     R1  the object test units compile with the stubs and DUnitX, no hint or warning in them
     R2  OrmT11TestsRun: every test passes except the known Component gap of BINALL (record / bytes / stream columns are
         not published-streamable -- generator finding for the Component format)
@@ -90,7 +92,10 @@ try {
     (Field 'NUL' 'NAME' 'string' 'AsString' 'false' 'false' '') + (Field 'NUL' 'QTY' 'Integer' 'AsInteger' 'false' 'false' '' 'false' '1') +
     (Field 'NUL' 'STATUS' 'TOrderStatus' 'AsByte' 'false' 'true' 'TOrderStatus')
   $rows += (Field 'TKEY' 'STAMP' 'TDateTime' 'AsDateTime' 'true' 'false' '') + (Field 'TKEY' 'VAL' 'Integer' 'AsInteger' 'false' 'false' '')
-  $n = $cols.Count + 15
+  # WIDE: a key and 70 nullable columns (the ORM3 FOLDERS shape: one SET list longer than a Pascal line may be)
+  $rows += (Field 'WIDE' 'ID' 'Integer' 'AsInteger' 'true' 'false' '')
+  foreach ($i in 1..70) { $rows += (Field 'WIDE' ('COLUMN_{0:D2}' -f $i) 'Integer' 'AsInteger' 'false' 'false' '') }
+  $n = $cols.Count + 15 + 71
   $out = foreach ($l in [IO.File]::ReadAllLines($bk)) {
     if ($l -match '^#end DL_FIELDS_INFO 0$') { $rows; "#end DL_FIELDS_INFO $n" }
     elseif ($l -match '^#end DL_META (\d+)$') { '[DL_META schema_read_at_utc]', 'META_VALUE=2026-12-06T00:00:00Z', '', "#end DL_META $([int]$Matches[1] + 1)" }
@@ -110,17 +115,17 @@ try {
   $cli = Join-Path $work 'cli'
   $td = Join-Path $work 'tests'
   foreach ($d in $o, $srv, $cli, $td) { [IO.Directory]::CreateDirectory($d) | Out-Null }
-  $r = Run @('repo', 'gen-orm', '--repo', $rp, '--code-dir', $o, '--table', 'BINALL,EN,DT,NOCOL,NUL,TKEY', '--apply', '--no-backup')
+  $r = Run @('repo', 'gen-orm', '--repo', $rp, '--code-dir', $o, '--table', 'BINALL,EN,DT,NOCOL,NUL,TKEY,WIDE', '--apply', '--no-backup')
   if (($r.Code -ne 0) -or -not (Test-Path (Join-Path $o 'uNUL.PAS'))) { throw "gen-orm failed: $($r.Out)" }
   $r = Run @('repo', 'gen-dataservice', '--repo', $rp, '--server-dir', $srv, '--client-dir', $cli, '--code-dir', $o, '--table', 'EN,NUL', '--save-form', 'current', '--apply', '--no-backup')
   if (($r.Code -ne 0) -or -not (Test-Path (Join-Path $srv 'uNUL_SERVER.PAS'))) { throw "gen-dataservice failed: $($r.Out)" }
 
-  $r = Run @('repo', 'gen-orm-tests', '--repo', $rp, '--tests-dir', $td, '--table', 'BINALL,EN,DT,NOCOL,NUL,TKEY', '--apply', '--no-backup')
-  $objUnits = @('BINALL', 'EN', 'DT', 'NOCOL', 'NUL', 'TKEY') | ForEach-Object { "Test.BinRoundTrip.$_.pas" }
-  $srvUnits = @('BINALL', 'EN', 'DT', 'NUL') | ForEach-Object { "Test.ServerLoad.$_.pas" }
+  $r = Run @('repo', 'gen-orm-tests', '--repo', $rp, '--tests-dir', $td, '--table', 'BINALL,EN,DT,NOCOL,NUL,TKEY,WIDE', '--apply', '--no-backup')
+  $objUnits = @('BINALL', 'EN', 'DT', 'NOCOL', 'NUL', 'TKEY', 'WIDE') | ForEach-Object { "Test.BinRoundTrip.$_.pas" }
+  $srvUnits = @('BINALL', 'EN', 'DT', 'NUL', 'WIDE') | ForEach-Object { "Test.ServerLoad.$_.pas" }
   Check 'T1a the object unit of every table and the SERVER unit of every keyed table are written' (($r.Code -eq 0) -and
-    (@($objUnits + $srvUnits | Where-Object { Test-Path -LiteralPath (Join-Path $td $_) }).Count -eq 10) -and
-    ($r.Out -match 'repo gen-orm-tests: 10 new, 0 changed, 0 unchanged, 2 skipped; 10 written')) $r.Out
+    (@($objUnits + $srvUnits | Where-Object { Test-Path -LiteralPath (Join-Path $td $_) }).Count -eq 12) -and
+    ($r.Out -match 'repo gen-orm-tests: 12 new, 0 changed, 0 unchanged, 2 skipped; 12 written')) $r.Out
   Check 'T1b NOCOL and TKEY: no SERVER unit, the line says why' (($r.Out -match '(?m)^skipped .*Test\.ServerLoad\.NOCOL\.pas: no SERVER Load test: the table has no key column') -and
     ($r.Out -match '(?m)^skipped .*Test\.ServerLoad\.TKEY\.pas: no SERVER Load test: key column STAMP is not an integer or a string \(VAR_TYPE TDateTime\)') -and
     -not (Test-Path -LiteralPath (Join-Path $td 'Test.ServerLoad.TKEY.pas'))) $r.Out
@@ -128,18 +133,27 @@ try {
   $tn = ReadText (Join-Path $td 'Test.BinRoundTrip.NUL.pas')
   $intf = [regex]::Match($tn, '(?s)\binterface\b(.*?)\bimplementation\b').Groups[1].Value
   $six = @('MStreamsRoundTrip', 'ComponentRoundTrip', 'AssignCopiesEveryColumn', 'AssignSharesNoObject', 'AssignInterfaceIsDeepCopy', 'InitializeResetsEveryColumn')
-  Check 'T2 the object unit exports FillNUL / FirstDiffNUL and declares TOrmObjectNULTests with its six tests' (
-    ($intf -match '(?m)^procedure FillNUL\(pObj: TmcNUL\);\r$') -and ($intf -match '(?m)^function FirstDiffNUL\(pA, pB: TmcNUL\): string;\r$') -and
+  Check 'T2 the object unit exports TOrmFixtureNUL (Fill / FirstDiff) and declares TOrmObjectNULTests with its six tests' (
+    ($intf -match 'TOrmFixtureNUL = class') -and ($intf -match '(?m)^    class procedure Fill\(pObj: TmcNUL\); static;\r$') -and
+    ($intf -match '(?m)^    class function FirstDiff\(pA, pB: TmcNUL\): string; static;\r$') -and
     ($intf -match 'TOrmObjectNULTests = class') -and (@($six | Where-Object { $intf -match "(?m)^    procedure $_;\r$" }).Count -eq 6) -and
-    ($tn -match 'TDUnitX\.RegisterTestFixture\(TOrmObjectNULTests\);')) $intf
-
+    ($tn -match 'TDUnitX\.RegisterTestFixture\(TOrmObjectNULTests\);') -and
+    ((ReadText (Join-Path $td 'Test.BinRoundTrip.NOCOL.pas')) -notmatch 'TOrmFixture') -and
+    ([regex]::Match((ReadText (Join-Path $td 'Test.BinRoundTrip.TKEY.pas')), '(?s)\binterface\b(.*?)\bimplementation\b').Groups[1].Value -notmatch 'TOrmFixture')) $intf
   $sn = ReadText (Join-Path $td 'Test.ServerLoad.NUL.pas')
-  Check 'T3 the SERVER unit of NUL: key :P0, the nullable non-key columns set NULL and checked, never QTY (NOT NULL)' (
-    $sn.Contains("KEY_WHERE = ' WHERE ID = :P0';") -and $sn.Contains("ExecSQL('UPDATE NUL SET NAME = NULL, SEEN = NULL, STATUS = NULL' + KEY_WHERE, [A.ID]);") -and
-    $sn.Contains("NoteNull(Lost, A, 'SEEN');") -and $sn.Contains("NoteNull(Lost, A, 'NAME');") -and $sn.Contains("NoteNull(Lost, A, 'STATUS');") -and
-    ($sn -notmatch "QTY = NULL|NoteNull\(Lost, A, 'QTY'\)") -and $sn.Contains("[Category('OrmNull')]") -and
+  Check 'T3 the SERVER unit of NUL: constant SQL, key :P0, the nullable non-key columns set NULL and read back, never QTY (NOT NULL)' (
+    $sn.Contains("SQL_DELETE = 'DELETE FROM NUL WHERE ID = :P0';") -and
+    $sn.Contains("SQL_SET_NULL = 'UPDATE NUL SET NAME = NULL, SEEN = NULL, STATUS = NULL WHERE ID = :P0';") -and
+    $sn.Contains("SQL_NULLS = 'SELECT NAME IS NULL, SEEN IS NULL, STATUS IS NULL FROM NUL WHERE ID = :P0';") -and
+    $sn.Contains("NULL_COLUMNS: TArray<string> = ['NAME', 'SEEN', 'STATUS'];") -and $sn.Contains('ExecSQL(SQL_SET_NULL, [A.ID]);') -and
+    ($sn -notmatch 'QTY') -and $sn.Contains("[Category('OrmNull')]") -and ($sn -notmatch "\+ KEY_WHERE|' \+ pColumn") -and
     ((ReadText (Join-Path $td 'Test.ServerLoad.EN.pas')) -match "(?s)NullSurvivesLoadSave")) $sn
-
+  $wn = ReadText (Join-Path $td 'Test.ServerLoad.WIDE.pas')
+  $long = @($wn -split "`r`n" | Where-Object { $_.Length -gt 1020 })
+  $setLines = @($wn -split "`r`n" | Where-Object { $_ -match "^  SQL_SET_NULL = 'UPDATE WIDE SET COLUMN_01 = NULL, .*' \+$" })
+  Check 'T5 WIDE (70 nullable columns): SQL_SET_NULL / SQL_NULLS are wrapped constants of literals (no dl:ok needed), no line over 1020 characters (F2069)' (
+    ($long.Count -eq 0) -and ($setLines.Count -eq 1) -and ($wn -match "(?s)SQL_SET_NULL = .*COLUMN_70 = NULL WHERE ID = :P0';\r\n") -and
+    ($wn -match "(?m)^  SQL_NULLS = 'SELECT COLUMN_01 IS NULL, .*' \+\r$") -and ($wn -notmatch 'dl:ok') -and ($wn -match "'COLUMN_70'\];")) "long=$($long.Count) set=$($setLines.Count)"
   $bad = @($objUnits + $srvUnits | Where-Object {
       $f = Join-Path $td $_
       if (-not (Test-Path -LiteralPath $f)) { return $false }

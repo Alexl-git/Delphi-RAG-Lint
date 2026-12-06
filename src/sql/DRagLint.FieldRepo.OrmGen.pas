@@ -2537,8 +2537,20 @@ begin
   end;
 end;
 
-procedure TOrmGenerator.GenerateSection16(pCode: TStringList);
+{ 1.67 ORM167 (ORMGEN7): the identifier part of the DefineProperties handlers Read<X>Byte / Write<X>Byte of an
+  enumeration column -- the column name without '_' (method-pascalcase), unless another column of the list drops to
+  the same name; the stream property keeps the column name ('<column>Byte', the Component wire form) }
+function EnumHandlerIdent(pFields: TObjectList<TOrmField>; pField: TOrmField): string;
 var
+  F: TOrmField;
+begin
+  Result:= pField.GetCurrentFieldName.Replace('_', '');
+  for F in pFields do
+    if (F <> pField) and SameText(F.GetCurrentFieldName.Replace('_', ''), Result) then
+      Exit(pField.GetCurrentFieldName);
+end;
+
+procedure TOrmGenerator.GenerateSection16(pCode: TStringList);var
   CurField: TOrmField;
 begin
   if not HasEnum(FFieldList) then
@@ -2547,8 +2559,8 @@ begin
   for CurField in FFieldList do
     if CurField.ISENUM then
     begin
-      pCode.Add(Format('     procedure Read%sByte(pReader: TReader);', [CurField.GetCurrentFieldName]));
-      pCode.Add(Format('     procedure Write%sByte(pWriter: TWriter);', [CurField.GetCurrentFieldName]));
+      pCode.Add(Format('     procedure Read%sByte(pReader: TReader);', [EnumHandlerIdent(FFieldList, CurField)]));
+      pCode.Add(Format('     procedure Write%sByte(pWriter: TWriter);', [EnumHandlerIdent(FFieldList, CurField)]));
     end;
 end;
 
@@ -2567,7 +2579,7 @@ begin
     if CurField.ISENUM then
     begin
       Name:= CurField.GetCurrentFieldName;
-      pCode.Add(Format('  pFiler.DefineProperty(''%sByte'', Read%sByte, Write%sByte, True);', [Name, Name, Name]));
+      pCode.Add(Format('  pFiler.DefineProperty(''%sByte'', Read%1:sByte, Write%1:sByte, True);', [Name, EnumHandlerIdent(FFieldList, CurField)]));
     end;
   pCode.Add('end;');
   for CurField in FFieldList do
@@ -2575,12 +2587,12 @@ begin
     begin
       Name:= CurField.GetCurrentFieldName;
       pCode.Add(' ');
-      pCode.Add(Format('procedure %s.Read%sByte(pReader: TReader);', [ClassName0, Name]));
+      pCode.Add(Format('procedure %s.Read%sByte(pReader: TReader);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add('begin');
       pCode.Add(Format('  f%s:= %s.FromByte(Byte(pReader.ReadInteger));', [Name, CurField.ENUMTYPE]));
       pCode.Add('end;');
       pCode.Add(' ');
-      pCode.Add(Format('procedure %s.Write%sByte(pWriter: TWriter);', [ClassName0, Name]));
+      pCode.Add(Format('procedure %s.Write%sByte(pWriter: TWriter);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add('begin');
       pCode.Add(Format('  pWriter.WriteInteger(f%s.ToByte);', [Name]));
       pCode.Add('end;');
@@ -2915,7 +2927,11 @@ begin
     ArgParts:= ArgParts + ArgExpr;  // dl:ok concat-in-loop@9a23 -- REVIEWED 2026-11-17 v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
   end; // for
   SectionCode.Add('  Result := TEncoding.UTF8.GetBytes(');
-  SectionCode.Add(Format('    Format(''TABLE=%s|%s'', [%s]));', [TableId, FmtParts, ArgParts]));
+  { 1.67 ORM167 (ORMGEN7): a table without a key formats nothing (format-string-not-formatted) }
+  if ArgParts = '' then
+    SectionCode.Add(Format('    ''TABLE=%s|'');', [TableId]))
+  else
+    SectionCode.Add(Format('    Format(''TABLE=%s|%s'', [%s]));', [TableId, FmtParts, ArgParts]));
 end; // procedure
 
 { v158 ORMGEN S3 (too-many-exit-points): the key checks of a _CLIENT Load / Save / Delete in one
@@ -3350,13 +3366,14 @@ begin
     pOut.Add('');
     pOut.Add(Format('function TDataService_%s_CLIENT.KeyText(const Obj: Imc%s): string;', [TableId, TableId]));
     pOut.Add('begin');
-    pOut.Add(Format('  Result := Format(''%s'', [%s]);', [LogFmt, LogObj]));
+    pOut.Add(if LogObj = '' then Format('  Result := ''%s'';', [LogFmt]) else Format('  Result := Format(''%s'', [%s]);', [LogFmt, LogObj]));
     pOut.Add('end;');
     pOut.Add('');
     Body(Format('BuildKeyPayload(%s): TBytes', [Sig]), 'CL-KEY');
     Body('NextID: Int64', 'CL-NEXTID');
     Body(Format('Delete(%s): Boolean', [Sig]), 'CL-DEL',
-      Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), Format(''%s'', [%s]));', [ArgDir, LogFmt, LogDir]));
+      if LogDir = '' then Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), ''%s'');', [ArgDir, LogFmt])
+      else Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), Format(''%s'', [%s]));', [ArgDir, LogFmt, LogDir]));
     pOut.Add('end.');
     ApplyParamNames(pOut);
     FinishUses(pOut);

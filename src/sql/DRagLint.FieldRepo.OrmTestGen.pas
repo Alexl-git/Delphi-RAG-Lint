@@ -9,7 +9,10 @@ unit DRagLint.FieldRepo.OrmTestGen;
   1.67 lane ORM167 (T11 rest): the same unit also tests the MStreams Writer / Reader (regions 10 / 11), the TComponent
   stream, Assign and the interface Assign (regions 4 / 5: every column, no shared object) and Initialize (region 3);
   a second unit per keyed table, Test.ServerLoad.<T>.pas, tests TDataService_<T>_SERVER.Load: a miss leaves the object
-  unchanged, and NULL columns stay NULL through Load and Save. }
+  unchanged, and NULL columns stay NULL through Load and Save.
+  1.67 ORM167 (ORMGEN7, lint-clean output): the fixture values are named constants, doubles / timestamps compare bit
+  for bit (CompareMem), the SQL of a SERVER test is constant, and the one finding that is right to stay carries an
+  emitted dl:ok (a routine of a wide table longer than the method-too-long limit: one or two lines per column). }
 
 interface
 
@@ -20,14 +23,15 @@ uses
 
 /// <summary>Plans repo gen-orm-tests: per table, one DUnitX unit Test.BinRoundTrip.&lt;T&gt;.pas and, for a table
 /// with a key, one unit Test.ServerLoad.&lt;T&gt;.pas, in pTestsDir.
-/// Test.BinRoundTrip.&lt;T&gt; exports Fill&lt;T&gt; (every stored column of Tmc&lt;T&gt; gets a value of its own, characters
-/// above 127 in strings and lists) and FirstDiff&lt;T&gt; (the first column, in BinWrite order, whose values differ) and
-/// holds two fixtures. TBinRoundTrip&lt;T&gt;Tests: FilledRoundTrip (BinWrite -> BinRead equal, whole stream read),
-/// DefaultsOverwriteFilled (an object at its Initialize defaults read over a filled one), TruncatedStreamRaises (a
-/// stream one byte short raises) and FirstDiffNamesEachColumn (the control: each column changed on its own is the one
-/// FirstDiff names). TOrmObject&lt;T&gt;Tests (1.67): MStreamsRoundTrip (Writer -> Reader, regions 10 / 11),
-/// ComponentRoundTrip (TStream.WriteComponent -> ReadComponent), AssignCopiesEveryColumn and AssignSharesNoObject
-/// (region 4), AssignInterfaceIsDeepCopy (region 5, the Assign overload that takes Imc&lt;T&gt;) and
+/// Test.BinRoundTrip.&lt;T&gt; holds the fixture class TOrmFixture&lt;T&gt; (Fill: every stored column of Tmc&lt;T&gt; gets a
+/// named value of its own, characters above 127 in strings and lists; FirstDiff: the first column, in BinWrite order,
+/// whose values differ, doubles and timestamps bit for bit) -- in the interface section when the table also gets a
+/// SERVER test, which uses it -- and two fixtures. TBinRoundTrip&lt;T&gt;Tests: FilledRoundTrip (BinWrite -> BinRead
+/// equal, whole stream read), DefaultsOverwriteFilled (an object at its Initialize defaults read over a filled one),
+/// TruncatedStreamRaises (a stream one byte short raises) and FirstDiffNamesEachColumn (the control: each column
+/// changed on its own is the one FirstDiff names). TOrmObject&lt;T&gt;Tests (1.67): MStreamsRoundTrip (Writer -> Reader,
+/// regions 10 / 11), ComponentRoundTrip (TStream.WriteComponent -> ReadComponent), AssignCopiesEveryColumn and
+/// AssignSharesNoObject (region 4), AssignInterfaceIsDeepCopy (region 5, the Assign overload that takes Imc&lt;T&gt;) and
 /// InitializeResetsEveryColumn (region 3). A table without a stored column gets one test, NoStoredColumnStreamsNothing.
 /// Test.ServerLoad.&lt;T&gt; (1.67): TServerLoad&lt;T&gt;Tests with LoadMissLeavesObjectUnchanged and, when the table has a
 /// nullable column outside the key, NullSurvivesLoadSave (category OrmNull: owner decision H6 is open, so a project can
@@ -42,11 +46,12 @@ uses
 /// <returns>One entry per planned unit, new, changed or unchanged against the file on disk (OrmPlanFile).</returns>
 /// <exception cref="EOrmGenError">A name in pTables is not a table of the repository.</exception>
 /// <remarks>The units name the registry enumerations' unit MSCTYPES (as gen-orm does) when the table has an enumeration
-/// column, uMicBinaryStream, MStreams, i&lt;T&gt; and u&lt;T&gt;; they are 7-bit ASCII. An enumeration is filled with its
-/// High value and changed to its Low value by the control, so a one-value enumeration fails FirstDiffNamesEachColumn.
+/// column, uMicBinaryStream, MStreams, i&lt;T&gt; and u&lt;T&gt;; they are 7-bit ASCII and no line is longer than the
+/// SQL wrap width plus its indent. An enumeration is filled with its High value and changed to its Low value by the
+/// control, so a one-value enumeration fails FirstDiffNamesEachColumn.
 /// Test.ServerLoad.&lt;T&gt; names u&lt;T&gt;_SERVER (repo gen-dataservice) and uOrmTestDb, a unit of the test project that
 /// supplies OrmTestThreadStorage: IThreadStorage and OrmTestLog: IABZLoggingSys on a TEST database: the server tests
-/// save, update and delete the row of the key Fill&lt;T&gt; sets.</remarks>
+/// save, update and delete the row of the key TOrmFixture&lt;T&gt;.Fill sets.</remarks>
 function PlanGenOrmTests(pRepo: TFDConnection; const pTestsDir: string; const pTables: TArray<string>;
   pSkipped: TStrings): TArray<TOrmFileChange>;
 
@@ -54,7 +59,10 @@ implementation
 
 uses
   System.SysUtils,
-  System.IOUtils;
+  System.IOUtils,
+  System.RegularExpressions,
+  DRagLint.Lint.ReviewMarker,
+  DRagLint.Lint.MarkerHash;
 
 const
   { the unit (and file) name of a test: prefix + the table identifier + extension }
@@ -87,12 +95,14 @@ const
   FILL_STREAM_SPREAD = 200;
   FILL_PICTURE_WIDTH = 3;
   FILL_PICTURE_SPREAD = 8;
-  { the comparison FirstDiff makes for a column of each kind; %0:s = the column }
+  { a digit group of a long integer literal (1_000_000, the unreadable-literal rule) }
+  DIGIT_GROUP = 3;
+  { the comparison FirstDiff makes for a column of each kind: True when the two values are the same; %0:s = the column }
   SAME_EXPR: array [TOrmBinKind] of string = ('pA.%0:s = pB.%0:s', 'pA.%0:s = pB.%0:s', 'pA.%0:s = pB.%0:s',
-    'pA.%0:s = pB.%0:s', 'pA.%0:s = pB.%0:s', 'pA.%0:s = pB.%0:s', 'pA.%0:s = pB.%0:s', 'pA.%0:s = pB.%0:s',
-    'pA.%0:s.Text = pB.%0:s.Text', 'SameStamp(pA.%0:s, pB.%0:s)', 'SameStampOffset(pA.%0:s, pB.%0:s)',
-    'BcdCompare(pA.%0:s, pB.%0:s) = 0', 'SameBytes(pA.%0:s, pB.%0:s)', 'SameStream(pA.%0:s, pB.%0:s)',
-    'SamePicture(pA.%0:s, pB.%0:s)', 'pA.%0:s = pB.%0:s', '');
+    'pA.%0:s = pB.%0:s', 'pA.%0:s = pB.%0:s', 'SameDouble(pA.%0:s, pB.%0:s)', 'SameDouble(pA.%0:s, pB.%0:s)',
+    'pA.%0:s = pB.%0:s', 'pA.%0:s.Text = pB.%0:s.Text', 'SameStamp(pA.%0:s, pB.%0:s)',
+    'SameStampOffset(pA.%0:s, pB.%0:s)', 'BcdCompare(pA.%0:s, pB.%0:s) = 0', 'SameBytes(pA.%0:s, pB.%0:s)',
+    'SameStream(pA.%0:s, pB.%0:s)', 'SamePicture(pA.%0:s, pB.%0:s)', 'pA.%0:s = pB.%0:s', '');
   { the statement that moves column %0:s of object %2:s off its filled value (to zero / empty); %1:s = the
     enumeration type }
   CHANGE_STMT: array [TOrmBinKind] of string = ('%2:s.%0:s:= 0;', '%2:s.%0:s:= 0;', '%2:s.%0:s:= 0;', '%2:s.%0:s:= 0;',
@@ -103,6 +113,13 @@ const
   SERVER_KEY_KINDS = [obkInt32, obkInt64, obkSmallInt, obkByte, obkUStr];
   { the checks a test makes after an object was read back into B }
   CHECK_EQUAL_MSG = '    Assert.AreEqual('''', Diff, ''first column that differs: '' + Diff);';
+  { the most text a wrapped string constant of a generated unit holds per line }
+  WRAP_WIDTH = 96;
+  { method-too-long (default threshold): a longer FirstDiffNamesEachColumn carries an emitted dl:ok }
+  METHOD_LINE_LIMIT = 250;
+  { the reasons of the dl:ok markers the generator writes }
+  REASON_LONG = 'REVIEWED by the drag-lint ORM test generator (gen-orm-tests, 1.67 ORM167): one or two lines per ' +
+    'stored column of a wide table, in BinWrite order -- splitting the routine would only hide the column list';
 
 function HasKind(const pFields: TArray<TOrmBinField>; pKind: TOrmBinKind): Boolean;
 var
@@ -122,56 +139,106 @@ begin
     pLines.Add(S);
 end;
 
-{ the value of a TDate / TTime / TDateTime column }
-function DateValue(const pVarType: string; pIndex: Integer): string;
+{ pValue with a '_' between digit groups (9_000_000_001) }
+function DigitGroups(pValue: Int64): string;
+var
+  I: Integer;
 begin
-  if SameText(pVarType, 'TDate') then
-    Result:= Format('EncodeDate(2026, 1, %d)', [1 + pIndex mod FILL_DAY_SPREAD])
-  else if SameText(pVarType, 'TTime') then
-    Result:= Format('EncodeTime(13, %d, 5, 0)', [pIndex mod FILL_MINUTE_SPREAD])
-  else
-    Result:= Format('EncodeDate(2026, 1, %d) + EncodeTime(3, %d, 5, 6)', [1 + pIndex mod FILL_DAY_SPREAD,
-      pIndex mod FILL_MINUTE_SPREAD]);
+  Result:= IntToStr(Abs(pValue));
+  I:= Length(Result) - DIGIT_GROUP;
+  while I > 0 do
+  begin
+    Insert('_', Result, I + 1);
+    Dec(I, DIGIT_GROUP);
+  end;
+  if pValue < 0 then
+    Result:= '-' + Result;
 end;
 
-{ the Fill line(s) of column pIndex }
-procedure AddFill(pLines: TStrings; const pField: TOrmBinField; pIndex: Integer);
+{ the ISO 8601 text of the value of a date / time column (TDate, TTime, TDateTime, a timestamp) }
+function DateText(const pField: TOrmBinField; pIndex: Integer): string;
+begin
+  case pField.Kind of
+    obkTimeStamp: Result:= Format('2025-07-%.2dT09:10:11', [1 + pIndex mod FILL_DAY_SPREAD]);
+    obkTimeStampOffset: Result:= Format('2024-02-%.2dT00:00:00', [1 + pIndex mod FILL_DAY_SPREAD]);
+  else
+    if SameText(pField.VarType, 'TDate') then
+      Result:= Format('2026-01-%.2d', [1 + pIndex mod FILL_DAY_SPREAD])
+    else if SameText(pField.VarType, 'TTime') then
+      Result:= Format('2026-01-01T13:%.2d:05', [pIndex mod FILL_MINUTE_SPREAD])
+    else
+      Result:= Format('2026-01-%.2dT03:%.2d:05.006', [1 + pIndex mod FILL_DAY_SPREAD, pIndex mod FILL_MINUTE_SPREAD]);
+  end;
+end;
+
+{ True when the fixture value of the column is a named constant FIX_<column> }
+function HasFixConst(const pField: TOrmBinField): Boolean;
+begin
+  Result:= pField.Kind in [obkInt32, obkInt64, obkSmallInt, obkByte, obkDouble, obkDateTime, obkTimeStamp,
+    obkTimeStampOffset, obkBcd, obkBytes, obkStream, obkPicture];
+end;
+
+{ the declaration of FIX_<column>, the fixture value of column pIndex }
+function FixConstLine(const pField: TOrmBinField; pIndex: Integer): string;
 var
-  P: string;
+  N: string;
+begin
+  N:= '  FIX_' + pField.Name;
+  case pField.Kind of
+    obkInt32: Result:= Format('%s = %d;', [N, FILL_INT32_BASE + pIndex]);
+    obkInt64: Result:= Format('%s = %s;', [N, DigitGroups(FILL_INT64_BASE + pIndex)]);
+    obkSmallInt: Result:= Format('%s = %d;', [N, FILL_SMALL_BASE - pIndex]);
+    obkByte: Result:= Format('%s = %d;', [N, FILL_BYTE_BASE + pIndex mod FILL_BYTE_SPREAD]);
+    obkDouble: Result:= Format('%s = %d.25;', [N, FILL_DOUBLE_BASE + pIndex]);
+    obkDateTime, obkTimeStamp, obkTimeStampOffset: Result:= Format('%s = ''%s'';', [N, DateText(pField, pIndex)]);
+    obkBcd: Result:= Format('%s = ''%d.678'';', [N, FILL_BCD_BASE + pIndex]);
+    obkBytes: Result:= Format('%s: TBytes = [1, 2, 3, %d];', [N, FILL_BYTES_LAST - pIndex mod FILL_BYTE_SPREAD]);
+    obkStream: Result:= Format('%s: TBytes = [9, 8, 7, 6, %d];', [N, pIndex mod FILL_STREAM_SPREAD]);
+    obkPicture: Result:= Format('%s = %d;', [N, FILL_PICTURE_WIDTH + pIndex mod FILL_PICTURE_SPREAD]);
+  else
+    Result:= '';
+  end;
+end;
+
+{ the Fill line(s) of a column }
+procedure AddFill(pLines: TStrings; const pField: TOrmBinField);
+var
+  P, F: string;
 begin
   P:= '  pObj.' + pField.Name;
+  F:= 'FIX_' + pField.Name;
   case pField.Kind of
-    obkInt32: pLines.Add(Format('%s:= %d;', [P, FILL_INT32_BASE + pIndex]));
-    obkInt64: pLines.Add(Format('%s:= %d;', [P, FILL_INT64_BASE + pIndex]));
-    obkSmallInt: pLines.Add(Format('%s:= %d;', [P, FILL_SMALL_BASE - pIndex]));
-    obkByte: pLines.Add(Format('%s:= %d;', [P, FILL_BYTE_BASE + pIndex mod FILL_BYTE_SPREAD]));
+    obkInt32, obkInt64, obkSmallInt, obkByte, obkDouble, obkBytes: pLines.Add(Format('%s:= %s;', [P, F]));
     obkBoolean: pLines.Add(P + ':= True;');
-    obkDouble: pLines.Add(Format('%s:= %d.25;', [P, FILL_DOUBLE_BASE + pIndex]));
-    obkDateTime: pLines.Add(Format('%s:= %s;', [P, DateValue(pField.VarType, pIndex)]));
+    obkDateTime:
+      if SameText(pField.VarType, 'TDate') then
+        pLines.Add(Format('%s:= DateOf(ISO8601ToDate(%s));', [P, F]))
+      else if SameText(pField.VarType, 'TTime') then
+        pLines.Add(Format('%s:= TimeOf(ISO8601ToDate(%s));', [P, F]))
+      else
+        pLines.Add(Format('%s:= ISO8601ToDate(%s);', [P, F]));
     obkUStr: pLines.Add(Format('%s:= ''%s ''#$00E9#$0416;', [P, pField.Name]));
     obkStrings: pLines.Add(Format('%s.Text:= ''%s''#13#10''second ''#$00E9;', [P, pField.Name]));
-    obkTimeStamp: pLines.Add(Format('%s:= DateTimeToSQLTimeStamp(EncodeDate(2025, 7, %d) + EncodeTime(9, 10, 11, 0));',
-      [P, 1 + pIndex mod FILL_DAY_SPREAD]));
-    obkTimeStampOffset: pLines.Add(Format('%s:= DateTimeToSQLTimeStampOffset(EncodeDate(2024, 2, %d), 2, 30);',
-      [P, 1 + pIndex mod FILL_DAY_SPREAD]));
-    obkBcd: pLines.Add(Format('%s:= StrToBcd(''%d.678'', TFormatSettings.Invariant);', [P, FILL_BCD_BASE + pIndex]));
-    obkBytes: pLines.Add(Format('%s:= TBytes.Create(1, 2, 3, %d);', [P, FILL_BYTES_LAST - pIndex mod FILL_BYTE_SPREAD]));
-    obkStream:
-      AddLines(pLines, [P + '.Clear;', Format('%s.WriteBuffer(TBytes.Create(9, 8, 7, 6, %d), 5);',
-        [P, pIndex mod FILL_STREAM_SPREAD])]);
-    obkPicture: pLines.Add(Format('  FillPicture(pObj.%s, %d);', [pField.Name, FILL_PICTURE_WIDTH + pIndex mod FILL_PICTURE_SPREAD]));
+    obkTimeStamp: pLines.Add(Format('%s:= DateTimeToSQLTimeStamp(ISO8601ToDate(%s));', [P, F]));
+    obkTimeStampOffset: pLines.Add(Format('%s:= DateTimeToSQLTimeStampOffset(ISO8601ToDate(%s), FIX_ZONE_HOUR, ' +
+      'FIX_ZONE_MINUTE);', [P, F]));
+    obkBcd: pLines.Add(Format('%s:= StrToBcd(%s, TFormatSettings.Invariant);', [P, F]));
+    obkStream: AddLines(pLines, [P + '.Clear;', Format('%s.WriteBuffer(%s, Length(%s));', [P, F, F])]);
+    obkPicture: pLines.Add(Format('  FillPicture(pObj.%s, %s);', [pField.Name, F]));
     obkEnumByte: pLines.Add(Format('%s:= High(%s);', [P, pField.EnumType]));
   end;
 end;
 
 { the implementation uses clause of the object test unit: what the fills, comparisons and streams of these kinds call;
-  u<T> is in the interface clause when the unit exports Fill<T> / FirstDiff<T> }
-procedure AddUses(pLines: TStrings; const pFields: TArray<TOrmBinField>; const pIdent: string);
+  u<T> is in the interface clause when the unit exports TOrmFixture<T> }
+procedure AddUses(pLines: TStrings; const pFields: TArray<TOrmBinField>; const pIdent: string; pExport: Boolean);
 begin
   AddLines(pLines, ['uses']);
   if pFields <> nil then
     pLines.Add('  System.SysUtils,');
   pLines.Add('  System.Classes,');
+  if HasKind(pFields, obkDateTime) or HasKind(pFields, obkTimeStamp) or HasKind(pFields, obkTimeStampOffset) then
+    pLines.Add('  System.DateUtils,');
   if HasKind(pFields, obkBcd) then
     pLines.Add('  Data.FmtBcd,');
   if HasKind(pFields, obkTimeStamp) or HasKind(pFields, obkTimeStampOffset) then
@@ -180,18 +247,21 @@ begin
     pLines.Add('  Vcl.Graphics,');
   if HasKind(pFields, obkEnumByte) then
     pLines.Add('  ' + TEST_ENUM_UNIT + ',');
-  if pFields = nil then
-    AddLines(pLines, ['  ' + TEST_BIN_UNIT + ',', '  ' + ORM_PAS_PREFIX + pIdent + ';', ''])
+  if pFields <> nil then
+    AddLines(pLines, ['  ' + TEST_MSTREAMS_UNIT + ',', '  ' + ORM_INTF_PREFIX + pIdent + ',']);
+  if pExport then
+    AddLines(pLines, ['  ' + TEST_BIN_UNIT + ';', ''])
   else
-    AddLines(pLines, ['  ' + TEST_MSTREAMS_UNIT + ',', '  ' + ORM_INTF_PREFIX + pIdent + ',', '  ' + TEST_BIN_UNIT + ';', '']);
+    AddLines(pLines, ['  ' + TEST_BIN_UNIT + ',', '  ' + ORM_PAS_PREFIX + pIdent + ';', '']);
 end;
 
 { the comparison helpers the kinds of pFields need }
 procedure AddHelpers(pLines: TStrings; const pFields: TArray<TOrmBinField>);
 begin
-  AddLines(pLines, ['{ keeps the first column that differs }',
-    'procedure Note(var pFirst: string; pSame: Boolean; const pColumn: string);', 'begin',
-    '  if (pFirst = '''') and not pSame then', '    pFirst:= pColumn;', 'end;', '']);
+  if HasKind(pFields, obkDouble) or HasKind(pFields, obkDateTime) then
+    AddLines(pLines, ['{ bit for bit: a round trip gives back the very value }',
+      'function SameDouble(const pA, pB: Double): Boolean;', 'begin',
+      '  Result:= CompareMem(@pA, @pB, SizeOf(Double));', 'end;', '']);
   if HasKind(pFields, obkBytes) then
     AddLines(pLines, ['function SameBytes(const pA, pB: TBytes): Boolean;', 'begin',
       '  Result:= (Length(pA) = Length(pB)) and ((Length(pA) = 0) or CompareMem(@pA[0], @pB[0], Length(pA)));', 'end;', '']);
@@ -201,23 +271,22 @@ begin
   { a picture is compared by the bytes TPicture.SaveToStream gives, the form the binary writer sends; an empty graphic
     gives none, as the writer sends none }
   if HasKind(pFields, obkPicture) then
-    AddLines(pLines, ['{ a pWidth x 2 bitmap with one red pixel }', 'procedure FillPicture(pPicture: TPicture; pWidth: Integer);',
-      'var', '  Bmp: TBitmap;', 'begin', '  Bmp:= TBitmap.Create;', '  try', '    Bmp.SetSize(pWidth, 2);',
+    AddLines(pLines, ['{ a pWidth x PICTURE_HEIGHT bitmap with one red pixel }',
+      'procedure FillPicture(pPicture: TPicture; pWidth: Integer);', 'const', '  PICTURE_HEIGHT = 2;', 'var',
+      '  Bmp: TBitmap;', 'begin', '  Bmp:= TBitmap.Create;', '  try', '    Bmp.SetSize(pWidth, PICTURE_HEIGHT);',
       '    Bmp.Canvas.Pixels[0, 0]:= clRed;', '    pPicture.Assign(Bmp);', '  finally', '    Bmp.Free;', '  end;', 'end;', '',
       'function SamePicture(pA, pB: TPicture): Boolean;', 'var', '  BytesA, BytesB: TMemoryStream;', 'begin',
       '  BytesA:= TMemoryStream.Create;', '  BytesB:= TMemoryStream.Create;', '  try',
       '    if (pA.Graphic <> nil) and not pA.Graphic.Empty then', '      pA.SaveToStream(BytesA);',
       '    if (pB.Graphic <> nil) and not pB.Graphic.Empty then', '      pB.SaveToStream(BytesB);',
       '    Result:= SameStream(BytesA, BytesB);', '  finally', '    BytesB.Free;', '    BytesA.Free;', '  end;', 'end;', '']);
+  { the two timestamp records have no padding: their bytes are their fields }
   if HasKind(pFields, obkTimeStamp) then
     AddLines(pLines, ['function SameStamp(const pA, pB: TSQLTimeStamp): Boolean;', 'begin',
-      '  Result:= (pA.Year = pB.Year) and (pA.Month = pB.Month) and (pA.Day = pB.Day) and (pA.Hour = pB.Hour) and',
-      '    (pA.Minute = pB.Minute) and (pA.Second = pB.Second) and (pA.Fractions = pB.Fractions);', 'end;', '']);
+      '  Result:= CompareMem(@pA, @pB, SizeOf(TSQLTimeStamp));', 'end;', '']);
   if HasKind(pFields, obkTimeStampOffset) then
     AddLines(pLines, ['function SameStampOffset(const pA, pB: TSQLTimeStampOffset): Boolean;', 'begin',
-      '  Result:= (pA.Year = pB.Year) and (pA.Month = pB.Month) and (pA.Day = pB.Day) and (pA.Hour = pB.Hour) and',
-      '    (pA.Minute = pB.Minute) and (pA.Second = pB.Second) and (pA.Fractions = pB.Fractions) and',
-      '    (pA.TimeZoneHour = pB.TimeZoneHour) and (pA.TimeZoneMinute = pB.TimeZoneMinute);', 'end;', '']);
+      '  Result:= CompareMem(@pA, @pB, SizeOf(TSQLTimeStampOffset));', 'end;', '']);
 end;
 
 { the change statement of column pField on object pObj ('B', 'pObj', ...) }
@@ -226,23 +295,102 @@ begin
   Result:= Format(CHANGE_STMT[pField.Kind], [pField.Name, pField.EnumType, pObj]);
 end;
 
-{ Fill<T>, FirstDiff<T> (both exported) and Change of a table with stored columns }
-procedure AddFillAndDiff(pLines: TStrings; const pFields: TArray<TOrmBinField>; const pClass, pIdent: string);
+{ marks the routine that starts at line pHeader and ends with the last line but one of pLines (its end; -- a blank line
+  follows) with an emitted dl:ok when it is longer than method-too-long allows, which counts from the header line to
+  the closing end; -- one or two lines per stored column of a wide table }
+procedure MarkLong(pLines: TStrings; pHeader: Integer);
 var
+  First, Body: Integer;
+begin
+  { the body is measured from the routine's own begin (a nested routine's begin is indented) to its end; }
+  First:= pHeader + 1;
+  while (First < pLines.Count) and (pLines[First] <> 'begin') do
+    Inc(First);
+  Body:= pLines.Count - 1 - First;
+  { method-too-long is a whole-routine metric rule: its hash binds the measured body length (StampMarkers) }
+  if Body > METHOD_LINE_LIMIT then
+    pLines[pHeader]:= pLines[pHeader] + '  // dl:ok method-too-long@%METRIC:' + IntToStr(Body) + '% -- ' + REASON_LONG;
+end;
+
+{ the declaration of the fixture class TOrmFixture<T> (interface or implementation section) }
+procedure AddFixtureDecl(pLines: TStrings; const pClass, pIdent: string);
+begin
+  AddLines(pLines, [Format('  /// <summary>The fixture of %s: Fill gives every stored column a value of its own (strings and', [pClass]),
+    '  /// lists hold characters above 127), FirstDiff names the first column, in BinWrite order, whose values differ.</summary>',
+    Format('  TOrmFixture%s = class', [pIdent]), '  private',
+    '    /// <summary>Moves every stored column of pObj off its filled value (to zero / empty).</summary>',
+    '    /// <param name="pObj">The object; a copy that shares an object with it changes with it.</param>',
+    Format('    class procedure Change(pObj: %s); static;', [pClass]), '  public',
+    '    /// <summary>Fills every stored column of pObj; a list, stream or picture is filled in place.</summary>',
+    '    /// <param name="pObj">The object to fill.</param>', Format('    class procedure Fill(pObj: %s); static;', [pClass]),
+    '    /// <summary>The first stored column, in BinWrite order, whose values differ.</summary>',
+    '    /// <param name="pA">One object.</param>', '    /// <param name="pB">The other object.</param>',
+    '    /// <returns>The column name; '''' when every column is equal.</returns>',
+    Format('    class function FirstDiff(pA, pB: %s): string; static;', [pClass]), '  end;', '']);
+end;
+
+{ 1.67 ORM167: the typed constant pName: TArray<string> holding pItems, wrapped into lines of at most WRAP_WIDTH characters }
+procedure AddNameArray(pLines: TStrings; const pName: string; const pItems: TArray<string>);
+var
+  Line: string;
   I: Integer;
 begin
-  AddLines(pLines, [Format('procedure Fill%s(pObj: %s);', [pIdent, pClass]), 'begin']);
+  Line:= Format('  %s: TArray<string> = [', [pName]);
+  for I:= 0 to High(pItems) do
+  begin
+    if Length(Line) + Length(pItems[I]) > WRAP_WIDTH then
+    begin
+      pLines.Add(Line.TrimRight);
+      Line:= '    ';
+    end;
+    Line:= Line + '''' + pItems[I] + '''' + (if I < High(pItems) then ', ' else '];');
+  end;
+  pLines.Add(Line);
+end;
+
+{ the fixture constants and the bodies of TOrmFixture<T> }
+procedure AddFixtureBodies(pLines: TStrings; const pFields: TArray<TOrmBinField>; const pClass, pIdent: string);
+var
+  I, Header: Integer;
+  Names: TArray<string>;
+begin
+  Names:= nil;
+  AddLines(pLines, ['const', '  { the fixture: each stored column gets a value of its own (a BinRead that swaps two columns of one type',
+    '    is caught) }']);
   for I:= 0 to High(pFields) do
-    AddFill(pLines, pFields[I], I);
-  AddLines(pLines, ['end;', '', Format('function FirstDiff%s(pA, pB: %s): string;', [pIdent, pClass]), 'begin',
-    '  Result:= '''';']);
+    if HasFixConst(pFields[I]) then
+      pLines.Add(FixConstLine(pFields[I], I));
+  if HasKind(pFields, obkTimeStampOffset) then
+    AddLines(pLines, ['  FIX_ZONE_HOUR = 2;', '  FIX_ZONE_MINUTE = 30;']);
+  { the stored columns in BinWrite order: FirstDiff names the first that differs }
   for I:= 0 to High(pFields) do
-    pLines.Add(Format('  Note(Result, %s, ''%s'');', [Format(SAME_EXPR[pFields[I].Kind], [pFields[I].Name]), pFields[I].Name]));
-  AddLines(pLines, ['end;', '', '{ moves every stored column of pObj off its filled value (to zero / empty): a copy that shares an',
-    '  object with pObj changes with it }', Format('procedure Change(pObj: %s);', [pClass]), 'begin']);
+    Names:= Names + [pFields[I].Name];
+  AddNameArray(pLines, 'COLUMN_NAMES', Names);
+  { the bodies follow the order of the declaration (method-order): Change, Fill, FirstDiff }
+  pLines.Add('');
+  Header:= pLines.Count;
+  AddLines(pLines, [Format('class procedure TOrmFixture%s.Change(pObj: %s);', [pIdent, pClass]), 'begin']);
   for I:= 0 to High(pFields) do
     pLines.Add('  ' + ChangeLine(pFields[I], 'pObj'));
   AddLines(pLines, ['end;', '']);
+  MarkLong(pLines, Header);
+  Header:= pLines.Count;
+  AddLines(pLines, [Format('class procedure TOrmFixture%s.Fill(pObj: %s);', [pIdent, pClass]), 'begin']);
+  for I:= 0 to High(pFields) do
+    AddFill(pLines, pFields[I]);
+  AddLines(pLines, ['end;', '']);
+  MarkLong(pLines, Header);
+  Header:= pLines.Count;
+  { the first column, in BinWrite order, whose values differ: one comparison per column into Same, then one loop (no
+    branch per column, so neither the exit count nor the complexity grows with the table) }
+  AddLines(pLines, [Format('class function TOrmFixture%s.FirstDiff(pA, pB: %s): string;', [pIdent, pClass]), 'var',
+    '  Same: TArray<Boolean>;', '  I: Integer;', 'begin']);
+  for I:= 0 to High(pFields) do
+    pLines.Add(Format('%s%s%s', [if I = 0 then '  Same:= [' else '    ', Format(SAME_EXPR[pFields[I].Kind], [pFields[I].Name]),
+      if I < High(pFields) then ',' else '];']));
+  AddLines(pLines, ['  Result:= '''';', '  I:= 0;', '  while (Result = '''') and (I <= High(Same)) and (I <= High(COLUMN_NAMES)) do', '  begin',
+    '    if not Same[I] then', '      Result:= COLUMN_NAMES[I];', '    Inc(I);', '  end;', 'end;', '']);
+  MarkLong(pLines, Header);
 end;
 
 { WriteObj / ReadObj: BinWrite / BinRead through the access class }
@@ -287,63 +435,66 @@ end;
 { the four Binary tests of a table with stored columns }
 procedure AddColumnTests(pLines: TStrings; const pFields: TArray<TOrmBinField>; const pTest, pClass, pIdent: string);
 var
-  I: Integer;
+  I, Header: Integer;
+  Fix: string;
   CheckEqual: TArray<string>;
 begin
-  CheckEqual:= [Format('    Diff:= FirstDiff%s(A, B);', [pIdent]), CHECK_EQUAL_MSG,
+  Fix:= 'TOrmFixture' + pIdent;
+  CheckEqual:= [Format('    Diff:= %s.FirstDiff(A, B);', [Fix]), CHECK_EQUAL_MSG,
     '    Assert.AreEqual(S.Size, S.Position, ''BinRead leaves bytes of the stream unread'');'];
   AddTestHead(pLines, pTest, pClass, 'FilledRoundTrip', 'TMemoryStream', True, False);
-  AddLines(pLines, [Format('    Fill%s(A);', [pIdent]), '    WriteObj(A, S);', '    S.Position:= 0;', '    ReadObj(B, S);']);
+  AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), '    WriteObj(A, S);', '    S.Position:= 0;', '    ReadObj(B, S);']);
   AddLines(pLines, CheckEqual);
   AddTestTail(pLines, True, False);
   AddTestHead(pLines, pTest, pClass, 'DefaultsOverwriteFilled', 'TMemoryStream', True, False);
-  AddLines(pLines, [Format('    Fill%s(B);', [pIdent]), '    WriteObj(A, S);', '    S.Position:= 0;', '    ReadObj(B, S);']);
+  AddLines(pLines, [Format('    %s.Fill(B);', [Fix]), '    WriteObj(A, S);', '    S.Position:= 0;', '    ReadObj(B, S);']);
   AddLines(pLines, CheckEqual);
   AddTestTail(pLines, True, False);
   AddTestHead(pLines, pTest, pClass, 'TruncatedStreamRaises', 'TMemoryStream', False, False);
-  AddLines(pLines, [Format('    Fill%s(A);', [pIdent]), '    WriteObj(A, S);', '    S.Size:= S.Size - 1;', '    S.Position:= 0;',
+  AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), '    WriteObj(A, S);', '    S.Size:= S.Size - 1;', '    S.Position:= 0;',
     '    Assert.WillRaiseAny(', '      procedure', '      begin', '        ReadObj(B, S);', '      end,',
     '      ''BinRead of a stream one byte short'');']);
   AddTestTail(pLines, True, False);
-  AddTestHead(pLines, pTest, pClass, 'FirstDiffNamesEachColumn', '', False, False);
-  AddLines(pLines, [Format('    Fill%s(A);', [pIdent]), Format('    Fill%s(B);', [pIdent]),
-    Format('    Assert.AreEqual('''', FirstDiff%s(A, B), ''two filled objects differ'');', [pIdent])]);
+  { the control: Expect checks the column B differs in and fills B again for the next one }
+  Header:= pLines.Count;
+  AddLines(pLines, [Format('procedure %s.FirstDiffNamesEachColumn;', [pTest]), 'var', Format('  A, B: %s;', [pClass]), '',
+    '  { B differs from A in column pColumn only: FirstDiff names it; B is filled again for the next column }',
+    '  procedure Expect(const pColumn: string);', '  begin', Format('    Assert.AreEqual(pColumn, %s.FirstDiff(A, B));', [Fix]),
+    Format('    %s.Fill(B);', [Fix]), '  end;', '', 'begin', Format('  A:= %s.Create(nil);', [pClass]),  // dl:ok multiple-statements-per-line@a4a3 -- v167 ORM167: false positive -- the statements are generated source text inside string literals, one AddLines argument each
+    Format('  B:= %s.Create(nil);', [pClass]), '  try', Format('    %s.Fill(A);', [Fix]), Format('    %s.Fill(B);', [Fix]),
+    Format('    Assert.AreEqual('''', %s.FirstDiff(A, B), ''two filled objects differ'');', [Fix])]);
   for I:= 0 to High(pFields) do
-  begin
-    { B is filled again before every change but the first, so exactly one column differs }
-    if I > 0 then
-      pLines.Add(Format('    Fill%s(B);', [pIdent]));
-    AddLines(pLines, ['    ' + ChangeLine(pFields[I], 'B'),
-      Format('    Assert.AreEqual(''%s'', FirstDiff%s(A, B));', [pFields[I].Name, pIdent])]);
-  end;
+    AddLines(pLines, ['    ' + ChangeLine(pFields[I], 'B'), Format('    Expect(''%s'');', [pFields[I].Name])]);
   AddTestTail(pLines, False, False);
+  MarkLong(pLines, Header);
 end;
 
 { 1.67 ORM167: the six object tests of a table with stored columns (fixture TOrmObject<T>Tests) }
 procedure AddObjectTests(pLines: TStrings; const pTest, pClass, pIdent: string);
 var
-  Diff: string;
+  Diff, Fix: string;
 begin
-  Diff:= Format('    Diff:= FirstDiff%s(A, B);', [pIdent]);
+  Fix:= 'TOrmFixture' + pIdent;
+  Diff:= Format('    Diff:= %s.FirstDiff(A, B);', [Fix]);
   { MStreams: the Writer / Reader of regions 10 / 11 on a TABZMemoryStream }
   AddTestHead(pLines, pTest, pClass, 'MStreamsRoundTrip', 'TABZMemoryStream', True, False);
-  AddLines(pLines, [Format('    Fill%s(A);', [pIdent]), Format('    Assert.IsTrue(%sAccess(A).Writer(S), ''Writer reported a failure'');',
+  AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), Format('    Assert.IsTrue(%sAccess(A).Writer(S), ''Writer reported a failure'');',
     [pClass]), '    S.Position:= 0;', Format('    Assert.IsTrue(%sAccess(B).Reader(S), ''Reader reported a failure'');', [pClass]),
     Diff, CHECK_EQUAL_MSG, '    Assert.AreEqual(S.Size, S.Position, ''Reader leaves bytes of the stream unread'');']);
   AddTestTail(pLines, True, False);
   { the TComponent stream: the published properties and DefineProperties (regions 2, 16 / 17) }
   AddTestHead(pLines, pTest, pClass, 'ComponentRoundTrip', 'TMemoryStream', True, False);
-  AddLines(pLines, [Format('    Fill%s(A);', [pIdent]), '    S.WriteComponent(A);', '    S.Position:= 0;',
+  AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), '    S.WriteComponent(A);', '    S.Position:= 0;',
     '    S.ReadComponent(B);', Diff, CHECK_EQUAL_MSG]);
   AddTestTail(pLines, True, False);
   { Assign (region 4) }
   AddTestHead(pLines, pTest, pClass, 'AssignCopiesEveryColumn', '', True, False);
-  AddLines(pLines, [Format('    Fill%s(A);', [pIdent]), '    B.Assign(TPersistent(A));', Diff,
+  AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), '    B.Assign(TPersistent(A));', Diff,
     '    Assert.AreEqual('''', Diff, ''first column Assign did not copy: '' + Diff);']);
   AddTestTail(pLines, False, False);
   AddTestHead(pLines, pTest, pClass, 'AssignSharesNoObject', '', True, True);
-  AddLines(pLines, [Format('    Fill%s(A);', [pIdent]), Format('    Fill%s(C);', [pIdent]), '    B.Assign(TPersistent(A));',
-    '    Change(A);', Format('    Diff:= FirstDiff%s(C, B);', [pIdent]),
+  AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), Format('    %s.Fill(C);', [Fix]), '    B.Assign(TPersistent(A));',
+    Format('    %s.Change(A);', [Fix]), Format('    Diff:= %s.FirstDiff(C, B);', [Fix]),
     '    Assert.AreEqual('''', Diff, ''the copy shares the object of this column with the source: '' + Diff);']);
   AddTestTail(pLines, False, True);
   { the interface Assign (region 5): the objects are owned by Holder, so the interface reference does not free them
@@ -352,14 +503,14 @@ begin
     Format('  A, B, C: %s;', [pClass]), Format('  Source: Imc%s;', [pIdent]), '  Diff: string;', 'begin',
     '  Holder:= TComponent.Create(nil);', '  try', Format('    A:= %s.Create(Holder);', [pClass]),
     Format('    B:= %s.Create(Holder);', [pClass]), Format('    C:= %s.Create(Holder);', [pClass]),
-    Format('    Fill%s(A);', [pIdent]), Format('    Fill%s(C);', [pIdent]), '    Source:= A;', '    B.Assign(Source);',
+    Format('    %s.Fill(A);', [Fix]), Format('    %s.Fill(C);', [Fix]), '    Source:= A;', '    B.Assign(Source);',
     '    Source:= nil;', Diff, '    Assert.AreEqual('''', Diff, ''first column the interface Assign did not copy: '' + Diff);',
-    '    Change(A);', Format('    Diff:= FirstDiff%s(C, B);', [pIdent]),
+    Format('    %s.Change(A);', [Fix]), Format('    Diff:= %s.FirstDiff(C, B);', [Fix]),
     '    Assert.AreEqual('''', Diff, ''the copy shares the object of this column with the source: '' + Diff);',
     '  finally', '    Holder.Free;', '  end;', 'end;', '']);
   { Initialize (region 3): back to what a new object holds }
   AddTestHead(pLines, pTest, pClass, 'InitializeResetsEveryColumn', '', True, False);
-  AddLines(pLines, [Format('    Fill%s(A);', [pIdent]), Format('    %sAccess(A).Initialize;', [pClass]), Diff,
+  AddLines(pLines, [Format('    %s.Fill(A);', [Fix]), Format('    %sAccess(A).Initialize;', [pClass]), Diff,
     '    Assert.AreEqual('''', Diff, ''Initialize left this column off the value of a new object: '' + Diff);']);
   AddTestTail(pLines, False, False);
 end;
@@ -392,8 +543,40 @@ begin
     '    [Test]', '    procedure InitializeResetsEveryColumn;', '  end;', '']);
 end;
 
-{ the test unit of table pTable (as stored) over the columns pFields (BinFields, none of kind obkUnknown) }
-procedure GenerateOrmBinTest(const pTable: string; const pFields: TArray<TOrmBinField>; pLines: TStrings);
+{ replaces the placeholder the generator left in a dl:ok marker with the hash drag-lint expects there, computed over the
+  code without the marker as drag-lint allow stamps it: %HASH% = the line window (TReviewMarkers.HashWindow),
+  %METRIC:<n>% = a method-too-long review of a body of n lines (MarkerHash.ExpectedHash binds the measured value) }
+procedure StampMarkers(pLines: TStrings);
+const
+  MARKER = '  // dl:ok ';
+var
+  I, At: Integer;
+  Code: TArray<string>;
+  Line: string;
+  Metric: TMatch;
+begin
+  Code:= pLines.ToStringArray;
+  for I:= 0 to High(Code) do
+  begin
+    Line:= Code[I];
+    At:= Line.IndexOf(MARKER);
+    if At < 0 then
+      Continue;
+    Metric:= TRegEx.Match(Line, '%METRIC:(\d+)%');
+    Code[I]:= Line.Substring(0, At);
+    if Metric.Success then
+      Code[I]:= Line.Replace(Metric.Value, ExpectedHash(Code, 'method-too-long', I + 1, StrToInt(Metric.Groups[1].Value)))
+    else if Line.Contains('%HASH%') then
+      Code[I]:= Line.Replace('%HASH%', TReviewMarkers.HashWindow(Code, I))
+    else
+      Code[I]:= Line;
+    pLines[I]:= Code[I];
+  end;
+end;
+
+{ the test unit of table pTable (as stored) over the columns pFields (BinFields, none of kind obkUnknown); pExport =
+  the unit exports TOrmFixture<T> (the table gets a SERVER test that uses it) }
+procedure GenerateOrmBinTest(const pTable: string; const pFields: TArray<TOrmBinField>; pExport: Boolean; pLines: TStrings);
 var
   Ident, ClassName0, TestClass: string;
 begin
@@ -405,17 +588,17 @@ begin
     '  column change instead of editing it.',
     Format('  Table %s: a filled %s goes through BinWrite / BinRead (DB-RAD regions 18 / 19 of %s%s) and is', [pTable,
       ClassName0, ORM_PAS_PREFIX, Ident]),
-    Format('  compared column by column with the object read back; FirstDiff%s names the first column that differs.', [Ident])]);
+    '  compared column by column with the object read back; FirstDiff names the first column that differs.']);
   if pFields <> nil then
     AddLines(pLines, [Format('  TOrmObject%sTests: the same object through the MStreams and the Component stream, Assign, the', [Ident]),
       '  interface Assign and Initialize. }'])
   else
     pLines[pLines.Count - 1]:= pLines[pLines.Count - 1] + ' }';
   AddLines(pLines, ['', 'interface', '', 'uses']);
-  if pFields = nil then
-    pLines.Add('  DUnitX.TestFramework;')
+  if pExport then
+    AddLines(pLines, ['  DUnitX.TestFramework,', Format('  %s%s;', [ORM_PAS_PREFIX, Ident])])
   else
-    AddLines(pLines, ['  DUnitX.TestFramework,', Format('  %s%s;', [ORM_PAS_PREFIX, Ident])]);
+    pLines.Add('  DUnitX.TestFramework;');
   AddLines(pLines, ['', 'type']);
   if pFields = nil then
     AddLines(pLines, [Format('  /// <summary>Round trip of %s through BinWrite / BinRead: the table has no stored column.</summary>',
@@ -432,25 +615,22 @@ begin
       '    [Test]', '    procedure DefaultsOverwriteFilled;',
       '    /// <summary>A stream one byte short raises instead of yielding a partly read object.</summary>',
       '    [Test]', '    procedure TruncatedStreamRaises;',
-      Format('    /// <summary>FirstDiff%s names each column changed on its own, so the comparison covers every stored column.</summary>', [Ident]),
+      '    /// <summary>FirstDiff names each column changed on its own, so the comparison covers every stored column.</summary>',
       '    [Test]', '    procedure FirstDiffNamesEachColumn;', '  end;', '']);
     AddObjectFixtureDecl(pLines, ClassName0, Ident);
-    AddLines(pLines, ['/// <summary>Fills every stored column of pObj with a value of its own (strings and lists hold characters',
-      '/// above 127); a list, stream or picture is filled in place.</summary>',
-      '/// <param name="pObj">The object to fill.</param>', Format('procedure Fill%s(pObj: %s);', [Ident, ClassName0]), '',
-      '/// <summary>The first stored column, in BinWrite order, whose values differ.</summary>',
-      '/// <param name="pA">One object.</param>', '/// <param name="pB">The other object.</param>',
-      '/// <returns>The column name; '''' when every column is equal.</returns>',
-      Format('function FirstDiff%s(pA, pB: %s): string;', [Ident, ClassName0]), '']);
+    if pExport then
+      AddFixtureDecl(pLines, ClassName0, Ident);
   end;
   AddLines(pLines, ['implementation', '']);
-  AddUses(pLines, pFields, Ident);
+  AddUses(pLines, pFields, Ident, pExport);
   AddLines(pLines, ['type', '  { BinWrite / BinRead, Writer / Reader and Initialize are protected (TMicObjectBase) }',
     Format('  %sAccess = class(%s);', [ClassName0, ClassName0]), '']);
   if pFields <> nil then
   begin
+    if not pExport then
+      AddFixtureDecl(pLines, ClassName0, Ident);
     AddHelpers(pLines, pFields);
-    AddFillAndDiff(pLines, pFields, ClassName0, Ident);
+    AddFixtureBodies(pLines, pFields, ClassName0, Ident);
   end;
   AddStreamCalls(pLines, ClassName0);
   if pFields = nil then
@@ -465,6 +645,7 @@ begin
   if pFields <> nil then
     pLines.Add(Format('  TDUnitX.RegisterTestFixture(TOrmObject%sTests);', [Ident]));
   AddLines(pLines, ['', 'end.']);
+  StampMarkers(pLines);
 end;
 
 { 1.67 ORM167: why table pFields gets no SERVER Load test ('' = it gets one) }
@@ -482,20 +663,54 @@ begin
     end;
 end;
 
+{ 1.67 ORM167: the string constant pName = pText (an SQL statement), wrapped after ', ' into lines of at most
+  WRAP_WIDTH characters of text (literals only: sql-injection-concat does not fire on such a constant) }
+procedure AddSqlConst(pLines: TStrings; const pName, pText: string);
+var
+  Pieces, Chunks: TArray<string>;
+  Chunk: string;
+  I: Integer;
+begin
+  Pieces:= pText.Split([', ']);
+  Chunks:= nil;
+  Chunk:= '';
+  for I:= 0 to High(Pieces) do
+  begin
+    if (Chunk <> '') and (Length(Chunk) + Length(Pieces[I]) > WRAP_WIDTH) then
+    begin
+      Chunks:= Chunks + [Chunk];
+      Chunk:= '';
+    end;
+    Chunk:= Chunk + Pieces[I] + (if I < High(Pieces) then ', ' else '');
+  end;
+  Chunks:= Chunks + [Chunk];
+  if Length(Chunks) = 1 then
+  begin
+    pLines.Add(Format('  %s = ''%s'';', [pName, Chunks[0]]));
+    Exit;
+  end;
+  pLines.Add(Format('  %s = ''%s'' +', [pName, Chunks[0]]));
+  for I:= 1 to High(Chunks) do
+    pLines.Add(Format('    ''%s''%s', [Chunks[I], if I < High(Chunks) then ' +' else ';']));
+end;
+
 { 1.67 ORM167: the SERVER Load test unit of table pTable (it has a key, every key column of SERVER_KEY_KINDS) }
 procedure GenerateServerTest(const pTable: string; const pFields: TArray<TOrmBinField>; pLines: TStrings);
 var
-  Ident, ClassName0, TestClass, Service, Where, Args, Nulls: string;
-  Keys, KeyArgs, NullSets: TArray<string>;
+  Ident, ClassName0, TestClass, Service, Fix, Where, Args: string;
+  Keys, KeyArgs, NullSets, NullTests, NullNames: TArray<string>;
   Field: TOrmBinField;
 begin
   Ident:= pTable.Replace('$', '_');
   ClassName0:= 'Tmc' + Ident;
   TestClass:= 'TServerLoad' + Ident + 'Tests';
   Service:= 'TDataService_' + Ident + SERVER_UNIT_SUFFIX;
+  Fix:= 'TOrmFixture' + Ident;
   Keys:= nil;
   KeyArgs:= nil;
   NullSets:= nil;
+  NullTests:= nil;
+  NullNames:= nil;
   for Field in pFields do
     if Field.Key then
     begin
@@ -503,66 +718,77 @@ begin
       KeyArgs:= KeyArgs + ['pObj.' + Field.Name];
     end
     else if not Field.NotNull then
+    begin
       NullSets:= NullSets + [Field.Column + ' = NULL'];
+      NullTests:= NullTests + [Field.Column + ' IS NULL'];
+      NullNames:= NullNames + [Field.Column];
+    end;
   Where:= ' WHERE ' + string.Join(' AND ', Keys);
   Args:= string.Join(', ', KeyArgs);
-  Nulls:= string.Join(', ', NullSets);
   AddLines(pLines, [Format('unit %s%s;', [SERVER_TEST_UNIT_PREFIX, Ident]), '',
     '{ Generated by drag-lint `repo gen-orm-tests` (ORM redo T11) from the field repository; regenerate it after a',
     '  column change instead of editing it.',
     Format('  Table %s: %s (%s%s%s) against the test database %s hands out.', [pTable, Service, ORM_PAS_PREFIX, Ident,
       SERVER_UNIT_SUFFIX, TEST_DB_UNIT]),
-    Format('  These tests WRITE: they save, update and delete the row of the key Fill%s sets -- give %s a test', [Ident, TEST_DB_UNIT]),
+    Format('  These tests WRITE: they save, update and delete the row of the key %s.Fill sets -- give %s a test', [Fix, TEST_DB_UNIT]),
     '  database, never a production one. }', '', 'interface', '', 'uses', '  DUnitX.TestFramework;', '', 'type',
     Format('  /// <summary>SERVER Load of %s: a miss, and NULL columns through Load and Save.</summary>', [ClassName0]),
     '  [TestFixture]', Format('  %s = class', [TestClass]), '  public',
     '    /// <summary>Load of a key without a row returns False and leaves every column of the object as it was.</summary>',
     '    [Test]', '    procedure LoadMissLeavesObjectUnchanged;']);
-  if Nulls <> '' then
+  if NullSets <> nil then
     AddLines(pLines, ['    /// <summary>A row whose nullable columns are NULL still holds NULL in each after Load and Save. Category',
       Format('    /// %s: owner decision H6 (NULL semantics) is open, so a project may exclude it until then.</summary>', [NULL_TEST_CATEGORY]),
       '    [Test]', Format('    [Category(''%s'')]', [NULL_TEST_CATEGORY]), '    procedure NullSurvivesLoadSave;']);
-  AddLines(pLines, ['  end;', '', 'implementation', '', 'uses', '  System.Classes,', '  ' + TEST_SERVICE_INTF_UNIT + ',',
-    '  ' + TEST_DB_UNIT + ',', Format('  %s%s,', [TEST_UNIT_PREFIX, Ident]), Format('  %s%s,', [ORM_INTF_PREFIX, Ident]),
-    Format('  %s%s,', [ORM_PAS_PREFIX, Ident]), Format('  %s%s%s;', [ORM_PAS_PREFIX, Ident, SERVER_UNIT_SUFFIX]), '',
-    'const', Format('  { the row of the key Fill%s sets }', [Ident]), Format('  KEY_WHERE = ''%s'';', [Where]), '',
-    '{ deletes the row of the key of pObj }', Format('procedure DeleteRow(pObj: %s);', [ClassName0]), 'begin',
-    Format('  OrmTestThreadStorage.DataBase.ExecSQL(''DELETE FROM %s'' + KEY_WHERE, [%s]);', [pTable, Args]), 'end;', '']);
-  if Nulls <> '' then
-    AddLines(pLines, ['{ keeps the first column whose NULL the row of the key of pObj lost }',
-      Format('procedure NoteNull(var pFirst: string; pObj: %s; const pColumn: string);', [ClassName0]), 'begin',
-      '  if (pFirst = '''') and (OrmTestThreadStorage.DataBase.ExecSQLScalar(',
-      Format('    ''SELECT COUNT(*) FROM %s'' + KEY_WHERE + '' AND '' + pColumn + '' IS NULL'', [%s]) <> 1) then', [pTable, Args]),
-      '    pFirst:= pColumn;', 'end;', '']);
+  AddLines(pLines, ['  end;', '', 'implementation', '', 'uses', '  System.Classes,']);
+  if NullSets <> nil then
+    pLines.Add('  FireDAC.Comp.Client,');
+  AddLines(pLines, ['  ' + TEST_SERVICE_INTF_UNIT + ',', '  ' + TEST_DB_UNIT + ',', Format('  %s%s,', [TEST_UNIT_PREFIX, Ident]),
+    Format('  %s%s,', [ORM_INTF_PREFIX, Ident]), Format('  %s%s,', [ORM_PAS_PREFIX, Ident]),
+    Format('  %s%s%s;', [ORM_PAS_PREFIX, Ident, SERVER_UNIT_SUFFIX]), '', 'const',
+    Format('  { the row of the key %s.Fill sets: SQL_DELETE deletes it; NullSurvivesLoadSave sets the nullable', [Fix]),
+    '    columns outside the key NULL (SQL_SET_NULL) and reads which of them still hold NULL (SQL_NULLS: one Boolean',
+    '    per name of NULL_COLUMNS) }']);
+  AddSqlConst(pLines, 'SQL_DELETE', 'DELETE FROM ' + pTable + Where);  // dl:ok sql-injection-concat@26d9 -- v167 ORM167: generator code -- builds the text of the constant SQL statements (SQL_DELETE / SQL_SET_NULL / SQL_NULLS) of the generated test unit from repository names; nothing is executed here
+  if NullSets <> nil then
+  begin
+    AddSqlConst(pLines, 'SQL_SET_NULL', 'UPDATE ' + pTable + ' SET ' + string.Join(', ', NullSets) + Where);
+    AddSqlConst(pLines, 'SQL_NULLS', 'SELECT ' + string.Join(', ', NullTests) + ' FROM ' + pTable + Where);
+    AddNameArray(pLines, 'NULL_COLUMNS', NullNames);
+  end;
+  AddLines(pLines, ['', '{ deletes the row of the key of pObj }', Format('procedure DeleteRow(pObj: %s);', [ClassName0]), 'begin',
+    Format('  OrmTestThreadStorage.DataBase.ExecSQL(SQL_DELETE, [%s]);', [Args]), 'end;', '']);
+  if NullSets <> nil then
+    AddLines(pLines, ['{ the first column of NULL_COLUMNS whose NULL the row of the key of pObj lost; '''' when each still holds NULL }',
+      Format('function FirstLostNull(pObj: %s): string;', [ClassName0]), 'var', '  Query: TFDQuery;', '  I: Integer;', 'begin',
+      '  Result:= '''';', '  Query:= TFDQuery.Create(nil);', '  try', '    Query.Connection:= OrmTestThreadStorage.DataBase;',
+      Format('    Query.Open(SQL_NULLS, [%s]);', [Args]), '    for I:= 0 to High(NULL_COLUMNS) do',
+      '      if not Query.Fields[I].AsBoolean then', '        Exit(NULL_COLUMNS[I]);', '  finally', '    Query.Free;', '  end;',
+      'end;', '']);
   AddLines(pLines, [Format('procedure %s.LoadMissLeavesObjectUnchanged;', [TestClass]), 'var', '  Holder: TComponent;',
     Format('  A, Expected: %s;', [ClassName0]), Format('  Service: IDataService<Imc%s>;', [Ident]), '  Diff: string;', 'begin',
     '  Holder:= TComponent.Create(nil);', '  try',
     '    { owned by Holder, so the interface reference Load takes does not free them }',
     Format('    A:= %s.Create(Holder);', [ClassName0]), Format('    Expected:= %s.Create(Holder);', [ClassName0]),
-    Format('    Fill%s(A);', [Ident]), Format('    Fill%s(Expected);', [Ident]), '    DeleteRow(A);',
+    Format('    %s.Fill(A);', [Fix]), Format('    %s.Fill(Expected);', [Fix]), '    DeleteRow(A);',
     Format('    Service:= %s.Create(OrmTestThreadStorage, OrmTestLog);', [Service]),
     '    Assert.IsFalse(Service.Load(A), ''Load of a key without a row returned True'');',
-    Format('    Diff:= FirstDiff%s(A, Expected);', [Ident]), '    Assert.AreEqual('''', Diff, ''Load of a miss changed column '' + Diff);',
+    Format('    Diff:= %s.FirstDiff(A, Expected);', [Fix]), '    Assert.AreEqual('''', Diff, ''Load of a miss changed column '' + Diff);',
     '  finally', '    Service:= nil;', '    Holder.Free;', '  end;', 'end;', '']);
-  if Nulls <> '' then
-  begin
+  if NullSets <> nil then
     AddLines(pLines, [Format('procedure %s.NullSurvivesLoadSave;', [TestClass]), 'var', '  Holder: TComponent;',
       Format('  A, B: %s;', [ClassName0]), Format('  Service: IDataService<Imc%s>;', [Ident]), '  Lost: string;', 'begin',
       '  Holder:= TComponent.Create(nil);', '  try', Format('    A:= %s.Create(Holder);', [ClassName0]),
-      Format('    B:= %s.Create(Holder);', [ClassName0]), Format('    Fill%s(A);', [Ident]), Format('    Fill%s(B);', [Ident]),
+      Format('    B:= %s.Create(Holder);', [ClassName0]), Format('    %s.Fill(A);', [Fix]), Format('    %s.Fill(B);', [Fix]),
       Format('    Service:= %s.Create(OrmTestThreadStorage, OrmTestLog);', [Service]), '    try',
       '      Assert.IsTrue(Service.Save(A), ''Save of the filled row failed'');',
-      Format('      OrmTestThreadStorage.DataBase.ExecSQL(''UPDATE %s SET %s'' + KEY_WHERE, [%s]);', [pTable, Nulls,
-        Args.Replace('pObj.', 'A.')]),
+      Format('      OrmTestThreadStorage.DataBase.ExecSQL(SQL_SET_NULL, [%s]);', [Args.Replace('pObj.', 'A.')]),
       '      Assert.IsTrue(Service.Load(B), ''Load of the row failed'');',
-      '      Assert.IsTrue(Service.Save(B), ''Save of the loaded row failed'');', '      Lost:= '''';']);
-    for Field in pFields do
-      if not (Field.Key or Field.NotNull) then
-        pLines.Add(Format('      NoteNull(Lost, A, ''%s'');', [Field.Column]));
-    AddLines(pLines, ['      Assert.AreEqual('''', Lost, ''Load + Save wrote a value into the NULL column '' + Lost);',
+      '      Assert.IsTrue(Service.Save(B), ''Save of the loaded row failed'');', '      Lost:= FirstLostNull(A);',
+      '      Assert.AreEqual('''', Lost, ''Load + Save wrote a value into the NULL column '' + Lost);',
       '    finally', '      DeleteRow(A);', '    end;', '  finally', '    Service:= nil;', '    Holder.Free;', '  end;', 'end;', '']);
-  end;
   AddLines(pLines, ['initialization', Format('  TDUnitX.RegisterTestFixture(%s);', [TestClass]), '', 'end.']);
+  StampMarkers(pLines);
 end;
 
 function PlanGenOrmTests(pRepo: TFDConnection; const pTestsDir: string; const pTables: TArray<string>;
@@ -581,7 +807,7 @@ begin
     for T in CheckedTables(Gen, pTables) do
     begin
       FileName:= TPath.Combine(pTestsDir, TEST_UNIT_PREFIX + T.Replace('$', '_') + TEST_FILE_EXT);
-      Gen.LoadTable(T);
+      Gen.LoadTable(T);  // dl:ok query-in-loop@7279 -- REVIEWED 2026-12-04 v166 ORMT2-C (re-stamped v167 ORM167): one LoadTable per --table is the generator's unit of work (PlanGenOrm / PlanUpdateOrm load the same way); BinFields is built from the field list LoadTable fills
       Fields:= Gen.BinFields;
       Unstreamed:= '';
       for Field in Fields do
@@ -593,12 +819,12 @@ begin
           [FileName, Unstreamed, ORM_PAS_PREFIX, T.Replace('$', '_')]));
         Continue;
       end;
+      Gap:= ServerTestGap(Fields);
       Lines.Clear;
-      GenerateOrmBinTest(T, Fields, Lines);
+      GenerateOrmBinTest(T, Fields, Gap = '', Lines);
       Result:= Result + [OrmPlanFile(FileName, Lines)];
       { 1.67 ORM167: the SERVER Load test of a keyed table }
       FileName:= TPath.Combine(pTestsDir, SERVER_TEST_UNIT_PREFIX + T.Replace('$', '_') + TEST_FILE_EXT);
-      Gap:= ServerTestGap(Fields);
       if Gap <> '' then
       begin
         pSkipped.Add(Format('%s: no SERVER Load test: %s', [FileName, Gap]));
