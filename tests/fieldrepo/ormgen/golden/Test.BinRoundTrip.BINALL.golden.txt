@@ -240,7 +240,7 @@ begin
     pA.TITLE = pB.TITLE];
   Result:= '';
   I:= 0;
-  while (Result = '') and (I <= High(Same)) do
+  while (Result = '') and (I <= High(Same)) and (I <= High(COLUMN_NAMES)) do
   begin
     if not Same[I] then
       Result:= COLUMN_NAMES[I];
