@@ -33,7 +33,7 @@ begin
   fSMALL := AReader.ReadInt16;
   fSTAMP := AReader.ReadTimeStamp;
   fSTAMPZ:= AReader.ReadTimeStampOffset;
-  fSTATUS:= TOrderStatus.FromByte(AReader.ReadByte);
+  fSTATUS:= AReader.ReadEnumByte<TOrderStatus>('STATUS');
   fTINY  := AReader.ReadByte;
   fTITLE := AReader.ReadUStr('TITLE');
 end;

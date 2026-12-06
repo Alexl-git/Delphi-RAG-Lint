@@ -179,7 +179,8 @@ type
   /// <summary>1.66 ORMT2-A (ORM redo T2): how one column travels on the ORM3 Binary object format, the
   /// TMicBinaryWriter call BinWrite makes for it and the TMicBinaryReader call BinRead mirrors it with.</summary>
   /// <remarks>
-  /// obkEnumByte = an enumeration as ONE byte (owner ruling 2026-12-03: ToByte / FromByte, not the Int32 WriteEnum).
+  /// obkEnumByte = an enumeration as ONE byte (owner ruling 2026-12-03: ToByte, not the Int32 WriteEnum); BinRead reads it
+  /// with ReadEnumByte&lt;T&gt;('X') (1.67 ORMT3-ENUMREAD: ORM3 COMMON rev 53 raises EMicStreamError above High(T)).
   /// obkDateTime = TDate / TTime / TDateTime as a Double. obkStream = the MStreams picture column (TABZMemoryStream),
   /// obkPicture = a TPicture column. obkUnknown = a VAR_TYPE the Writer of region 10 does not stream either: the line
   /// generated for it does not compile, on purpose.
@@ -624,7 +625,8 @@ type
     procedure GenerateSection18(pCode: TStringList);
     /// <summary>1.66 ORMT2-A (ORM redo T2): region 19 of a u unit, in the implementation: BinWrite writes every column
     /// in BinFields order, one TMicBinaryWriter call each; BinRead is its exact mirror (strings and lists pass the
-    /// column name, lists are filled in place, an enumeration is one byte through ToByte / FromByte). No locals, no
+    /// column name, lists are filled in place, an enumeration is one byte: ToByte, read back with
+    /// <c>fX:= AReader.ReadEnumByte&lt;TEnumType&gt;('X');</c>, which raises EMicStreamError above High(T)). No locals, no
     /// RTTI, no MStreams, no logging (the ORM3 briefing of 2026-12-03).</summary>
     /// <param name="pCode">Receives the two routines.</param>
     procedure GenerateSection19(pCode: TStringList);
@@ -1490,10 +1492,11 @@ begin
 end;
 
 const
-  { 1.66 ORMT2-A: what BinRead assigns to a column ('' = filled in place, see BIN_FILLS); %s = the column name }
+  { 1.66 ORMT2-A: what BinRead assigns to a column ('' = filled in place, see BIN_FILLS); %0:s = the column name,
+    %1:s = the enumeration type (1.67 ORMT3-ENUMREAD: the range-checked ORM3 reader, never TEnum.FromByte) }
   BIN_READS: array [TOrmBinKind] of string = ('ReadInt32', 'ReadInt64', 'ReadInt16', 'ReadByte', 'ReadBoolean', 'ReadDouble',
-    'ReadDouble', 'ReadUStr(''%s'')', '', 'ReadTimeStamp', 'ReadTimeStampOffset', 'ReadBcd', 'ReadBytes(''%s'')', '', '',
-    'ReadByte', '');
+    'ReadDouble', 'ReadUStr(''%0:s'')', '', 'ReadTimeStamp', 'ReadTimeStampOffset', 'ReadBcd', 'ReadBytes(''%0:s'')', '', '',
+    'ReadEnumByte<%1:s>(''%0:s'')', '');
   { the reader call that fills an owned object in place (the list, stream or picture the constructor created) }
   BIN_FILLS: array [TOrmBinKind] of string = ('', '', '', '', '', '', '', '', 'ReadStrings', '', '', '', '', 'ReadStreamData',
     'ReadPicture', '', '');
@@ -1513,9 +1516,7 @@ begin
     Exit(UnknownTypeLine(pField));
   if not BinReadAssigns(pField) then
     Exit(Format('  AReader.%s(f%s, ''%s'');', [BIN_FILLS[pField.Kind], pField.Name, pField.Name]));
-  Value:= 'AReader.' + Format(BIN_READS[pField.Kind], [pField.Name]);
-  if pField.Kind = obkEnumByte then
-    Value:= pField.EnumType + '.FromByte(' + Value + ')';
+  Value:= 'AReader.' + Format(BIN_READS[pField.Kind], [pField.Name, pField.EnumType]);
   Result:= Format('  f%s:= %s;', [pField.Name.PadRight(pPad), Value]);
 end;
 

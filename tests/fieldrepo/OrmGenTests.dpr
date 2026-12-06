@@ -2190,7 +2190,10 @@ begin
         (OrmBinKind('SmallInt', True) = obkEnumByte) and (OrmBinKind('Currency', False) = obkUnknown), '');
       Body := RegionOf('19', 'ENUMSI');
       Check('X7f region 19 of a SMALLINT enumeration key: still one byte on the Binary wire', Body.Contains('  AWriter.Write(fKIND.ToByte);') and
-        Body.Contains('  fKIND  := TOrderKind.FromByte(AReader.ReadByte);'), Body);
+        Body.Contains('  fKIND  := AReader.ReadEnumByte<TOrderKind>(''KIND'');'), Body);
+      { 1.67 ORMT3-ENUMREAD: BinRead reads an enumeration through the range-checked ORM3 reader, never TEnum.FromByte }
+      Check('X7g region 19 reads every enumeration with ReadEnumByte<T>(''X''), no FromByte', not Body.Contains('FromByte') and
+        Body.Contains('  fSTATUS:= AReader.ReadEnumByte<TOrderStatus>(''STATUS'');'), Body);
       Body := RegionOf('8', 'ENUMSI');
       Check('X8 region 8: the SMALLINT enumeration key is bound with ToInteger', Body.Contains('QRYLoad.ParamByName(''KIND'').AsSmallInt:= Obj.KIND.ToInteger ;'), Body);
       Check('X8b LegacyForm 8 binds it with ToByte', LegacyForm('8', Body).Contains('QRYLoad.ParamByName(''KIND'').AsSmallInt:= Obj.KIND.ToByte ;'), LegacyForm('8', Body));

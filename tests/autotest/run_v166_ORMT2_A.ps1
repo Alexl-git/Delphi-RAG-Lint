@@ -11,7 +11,8 @@
   ambiguous between its Double and TDateTime overloads, E2251; fixed by 1.66 ORMT2-C, whose runner compiles uDT).
     G1  region 18 sits in the protected section and declares the two overrides
     G2  region 18 / 19 of BINALL equal the golden files tests\fieldrepo\ormgen\golden\uBINALL.region18/19.golden.txt
-    G3  an enumeration is ONE byte: ToByte / FromByte(ReadByte), no WriteEnum / ReadEnum (owner ruling 2026-12-03)
+    G3  an enumeration is ONE byte: ToByte / ReadEnumByte<T>('X') (owner ruling 2026-12-03; 1.67 ORMT3-ENUMREAD: the range-checked
+        ORM3 reader, never TEnum.FromByte), no WriteEnum / Int32 ReadEnum
     G4  BinRead mirrors BinWrite: the same columns in the same order
     G5  no locals, no RTTI, no MStreams, no logging in region 19
     G6  the interface uses clause names uMicBinaryStream; EN gets the pair too
@@ -26,7 +27,7 @@
     U6  a comment in the interface uses clause (ORM3 ', //MscTypes,') does not stop the insertion; a directive does
     R1  the generated units compile with the stub units of tests\fieldrepo\ormgen, no hint or warning in them
     R2  OrmBinRun: round trip of every column, whole stream consumed, list filled in place, empty object,
-        truncated stream raises, enumeration = one byte
+        truncated stream raises, enumeration = one byte, a byte above High(T) raises EMicStreamError naming the column (1.67)
   Run: pwsh -File tests\autotest\run_v166_ORMT2_A.ps1 [-Exe <drag-lint.exe>] [-SkipCompile]
 #>
 [CmdletBinding()]
@@ -118,8 +119,8 @@ try {
   $g19 = ReadText (Join-Path $golden 'uBINALL.region19.golden.txt')
   Check 'G2a region 18 of BINALL = golden' ($r18 -ceq $g18) $r18
   Check 'G2b region 19 of BINALL = golden' ($r19 -ceq $g19) $r19
-  Check 'G3 the enumeration is one byte: ToByte / FromByte(ReadByte), no WriteEnum / ReadEnum' ($r19.Contains('AWriter.Write(fSTATUS.ToByte);') -and
-    ($r19 -match '(?m)^  fSTATUS\s*:= TOrderStatus\.FromByte\(AReader\.ReadByte\);\r$') -and ($r19 -notmatch 'WriteEnum|ReadEnum')) $r19
+  Check 'G3 the enumeration is one byte: ToByte / ReadEnumByte<T>(''X''), no FromByte, no WriteEnum / Int32 ReadEnum' ($r19.Contains('AWriter.Write(fSTATUS.ToByte);') -and
+    ($r19 -match '(?m)^  fSTATUS\s*:= AReader\.ReadEnumByte<TOrderStatus>\(''STATUS''\);\r$') -and ($r19 -notmatch 'FromByte|WriteEnum|ReadEnum\(')) $r19
   $wr = [regex]::Match($r19, '(?s)BinWrite\(AWriter: TMicBinaryWriter\);\r\nbegin\r\n(.*?)\r\nend;').Groups[1].Value
   $rd = [regex]::Match($r19, '(?s)BinRead\(AReader: TMicBinaryReader\);\r\nbegin\r\n(.*?)\r\nend;').Groups[1].Value
   $wCols = @([regex]::Matches($wr, '(?m)^  AWriter\.\w+\((?:Double\()?f(\w+)') | ForEach-Object { $_.Groups[1].Value })
@@ -127,7 +128,7 @@ try {
   Check 'G4 BinRead mirrors BinWrite: the same 16 columns in the same order' (($wCols.Count -eq 16) -and (($wCols -join ',') -ceq ($rCols -join ','))) "w=$($wCols -join ',') r=$($rCols -join ',')"
   Check 'G5 region 19: no locals, no RTTI, no MStreams, no logging' (($r19 -ne '') -and ($r19 -notmatch '(?im)^\s*var\b|\bvar\s+\w+\s*:') -and ($r19 -notmatch 'TypInfo|Rtti|GetPropInfo|AStream|TABZMemoryStream\.|Log\(')) $r19
   Check 'G6 uses uMicBinaryStream; EN gets the pair as well' (($u -match '(?is)\binterface\b.*?\buses\b[^;]*\buMicBinaryStream\b[^;]*;.*?\bimplementation\b') -and
-    ((Region $ue '18') -ne '') -and ((Region $ue '19') -match 'fSTATUS\s*:= TOrderStatus\.FromByte\(AReader\.ReadByte\);')) ''
+    ((Region $ue '18') -ne '') -and ((Region $ue '19') -match 'fSTATUS\s*:= AReader\.ReadEnumByte<TOrderStatus>\(''STATUS''\);')) ''
 
   $r19d = Region (ReadText (Join-Path $o 'uDT.PAS')) '19'
   Check 'G7 TDate / TTime travel as a Double (the cast keeps clear of the WriteB / Write overloads of TDateTime)' ($r19d.Contains('AWriter.Write(Double(fCLOCK));') -and
@@ -236,7 +237,7 @@ end;")) $r19n
     if (Test-Path -LiteralPath $exe2) {
       $rl = @(& { $ErrorActionPreference = 'Continue'; & $exe2 2>&1 | ForEach-Object { "$_" } })
       $rl | Where-Object { $_ -match '^(PASS|FAIL)' } | ForEach-Object { Write-Host "  OrmBinRun: $_" }
-      Check 'R2 OrmBinRun: round trip, whole stream, in place, empty, truncated, one-byte enumeration' (@($rl | Where-Object { $_ -match '^SUMMARY pass=8 fail=0$' }).Count -eq 1) ($rl -join ' | ')
+      Check 'R2 OrmBinRun: round trip, whole stream, in place, empty, truncated, one-byte enumeration, byte above High raises' (@($rl | Where-Object { $_ -match '^SUMMARY pass=9 fail=0$' }).Count -eq 1) ($rl -join ' | ')
     } else { Check 'R2 OrmBinRun built' $false $exe2 }
   }
 }
