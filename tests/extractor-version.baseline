@@ -1335,4 +1335,6 @@
 # superseded: 1.65.0-alpha|91c337deee9a6c1e0b5dda7082746e1f5c87f8aae18c6a415d9c4b50ccdef72a
 # superseded (hash-only): 1.67.0-alpha|35cab0f61e9a9affe27db2639942768b54c7a33bfb84c622ec1d0e6b21f1e9f6
 # 2026-12-05 v167 INT-167: hash-only re-pin, NO second bump -- the merged tree adds the 1.66 / 1.67 INT-side hashed edits (GH166-A Core.Indexer, the lanes merged into lane/v167-int) to EXT168-PIN's tree; all of them ship under the same 1.67.0-alpha bump and its one re-parse.
-1.67.0-alpha|8e765f53ce6cc4fd0bec171222ef636ce2aa987b2e2730c06b24ff9aa914edd2
+# superseded (hash-only): 1.67.0-alpha|8e765f53ce6cc4fd0bec171222ef636ce2aa987b2e2730c06b24ff9aa914edd2
+# 2026-12-05 v167 EXT-CATCH: hash-only re-pin, NO second bump -- UBA-1 (CallResolver: an inline var is not in scope inside its own declaration; Flow.Lattices: an initializer hole in the inline slot) and TYU-1 (LibraryOracle.BindTypeName, CallResolver.ResolveLibraryTypeUse, Storage ResolveLibraryTypeUseRefs: library targets on type_use refs) ride the ONE 1.67.0-alpha bump and its re-parse.
+1.67.0-alpha|1efb2a9bbd207a897a0e66c8273c24984be8f6b731163741262411dffa4d35c1
