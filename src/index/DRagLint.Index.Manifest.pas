@@ -578,6 +578,24 @@ type
       /// </remarks>
       class function IgnoresLocalConfig(const AEngineDir: string): Boolean; static;
 
+      const
+        /// <summary>File name of the local config found by walking up from the start folder.</summary>
+        LOCAL_CONFIG_NAME = '.drag-lint.json';
+        /// <summary>Environment variable that silences Load's "local file replaces the manifest"
+        /// note. index --all --jobs sets it before spawning its workers, so the note prints once,
+        /// in the parent, not once per worker.</summary>
+        SHADOW_NOTED_ENV = 'DRAGLINT_SHADOW_NOTED';
+
+      /// <summary>The local .drag-lint.json Load would read: the first one found walking up from
+      /// AStartDir to the drive root.</summary>
+      /// <param name="AEngineDir">Directory containing the drag-lint EXE (asked for ignoreLocalConfig).</param>
+      /// <param name="AStartDir">Directory the upward walk starts from.</param>
+      /// <returns>Full path of that file; '' when none exists or the engine-side manifest sets
+      /// settings.ignoreLocalConfig.</returns>
+      /// <remarks>Read-only. Shared by Load and manifest where, so both name the same file.
+      /// Touches: file system.</remarks>
+      class function LocalConfigPath(const AEngineDir, AStartDir: string): string; static;
+
       /// <summary>Load: reads the global config (TInstalledLayout.ManifestLocation: explicit,
       /// then %APPDATA% under layout v2, then beside AEngineDir), then walks AStartDir up to the
       /// root for .drag-lint.json. Local settings / docs keys override the global ones key by
@@ -1689,6 +1707,24 @@ begin
   end;
 end;
 
+class function TManifestIO.LocalConfigPath(const AEngineDir, AStartDir: string): string;
+var
+  Dir   : string;
+  Parent: string;
+begin
+  Result:= '';
+  if IgnoresLocalConfig(AEngineDir) then Exit;
+  Dir:= TPath.GetFullPath(AStartDir);
+  while Dir <> '' do
+  begin
+    var Candidate:= TPath.Combine(Dir, LOCAL_CONFIG_NAME);
+    if TFile.Exists(Candidate) then Exit(Candidate);
+    Parent:= TPath.GetDirectoryName(Dir);
+    if (Parent = '') or (Parent = Dir) then Break;
+    Dir:= Parent;
+  end;
+end;
+
 class function TManifestIO.Load(const AEngineDir, AStartDir: string): TIndexManifest;
 var
   GlobalPath    : string         ;
@@ -1699,8 +1735,6 @@ var
   Content       : string         ;
   HaveGlobal    : Boolean        ;
   HaveLocal     : Boolean        ;
-  Dir           : string         ;
-  Parent        : string         ;
   Errors        : string         ;
 
   { A bad file is WARNED about (a read verb carries on with what parsed) and
@@ -1738,20 +1772,7 @@ begin
     NoteLoadError(GlobalPath, 'the explicit manifest (' + TInstalledLayout.MANIFEST_ENV + ' or --manifest) does not exist');
 
   { Try local: walk AStartDir .. root for .drag-lint.json }
-  LocalPath:= '';
-  Dir:= if IgnoresLocalConfig(AEngineDir) then '' else TPath.GetFullPath(AStartDir);
-  while Dir <> '' do
-  begin
-    var Candidate:= TPath.Combine(Dir, '.drag-lint.json');
-    if TFile.Exists(Candidate) then
-    begin
-      LocalPath:= Candidate;
-      Break;
-    end;
-    Parent:= TPath.GetDirectoryName(Dir);
-    if (Parent = '') or (Parent = Dir) then Break;
-    Dir:= Parent;
-  end;
+  LocalPath:= LocalConfigPath(AEngineDir, AStartDir);
 
   if LocalPath <> '' then
   begin
@@ -1778,7 +1799,9 @@ begin
       Result.OutDir       := LocalManifest.OutDir;
       Result.GlobalExclude:= LocalManifest.GlobalExclude;
       Result.Sections     := LocalManifest.Sections;
-      if IsConsole and FirstLoadWarning('shadow:' + LocalPath) then
+      { Once per process tree: index --all --jobs sets SHADOW_NOTED_ENV before it spawns its
+        workers, which reload this same pair of files. }
+      if IsConsole and (GetEnvironmentVariable(SHADOW_NOTED_ENV) = '') and FirstLoadWarning('shadow:' + LocalPath) then
         Writeln(ErrOutput, 'drag-lint: note: ', LocalPath, ' replaces ', GlobalPath,
           ' (its "indexes" block wins whole: only its sections are used, none are merged)');
     end;

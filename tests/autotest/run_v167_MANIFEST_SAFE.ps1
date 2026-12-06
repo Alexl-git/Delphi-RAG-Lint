@@ -114,6 +114,29 @@ try {
   $r = Invoke-DL $fx @('resolve-dbs', '--platform', 'win64')
   Check 'W2 resolve-dbs --platform never names an exe-side section' (($r.Out + $r.Err) -notmatch 'GlobalA') ($r.Out + $r.Err)
 
+  Write-Host 'F: follow-ups (controller GO 2026-12-06)' -ForegroundColor Cyan
+  # fx2: two local sections, so --jobs 2 spawns one worker per section; the note must come from the parent only.
+  $fx2 = Join-Path $WorkDir 'fx2'
+  Write-Text (Join-Path $fx2 '.drag-lint.json') ('{"indexes":{"sections":[' + (Section 'LocalD' (Join-Path $WorkDir 'src\ULocal') (Join-Path $WorkDir 'out2\LocalD.sqlite')) + ',' +
+    (Section 'LocalE' (Join-Path $WorkDir 'src\UExplicit') (Join-Path $WorkDir 'out2\LocalE.sqlite')) + ']}}')
+  $r = Invoke-DL $fx2 @('index', '--all', '--jobs', '2')
+  $notes = @([regex]::Matches($r.Err, 'drag-lint: note: .* replaces ')).Count
+  Check 'F1 index --all --jobs 2: the shadow note prints ONCE (parent only, not per worker)' (($r.Code -eq 0) -and ($notes -eq 1)) "exit=$($r.Code) notes=$notes"
+  Check 'F1 ... and both workers indexed their section' ((Test-Path -LiteralPath (Join-Path $WorkDir 'out2\LocalD.sqlite')) -and (Test-Path -LiteralPath (Join-Path $WorkDir 'out2\LocalE.sqlite'))) ''
+  $r = Invoke-DL $plain @('selftest', 'manifest-merge')
+  Check 'F2 selftest manifest-merge runs TManifestIO.Load (local indexes -> its sections only)' (($r.Code -eq 0) -and ($r.Out -match 'MERGE-OK') -and ($r.Out -match 'sections=Extra\b')) "$($r.Out) $($r.Err)"
+  $r = Invoke-DL $fx @('manifest', 'where', '--json')
+  $loc = try { ($r.Out | ConvertFrom-Json).local } catch { $null }
+  Check 'F3 manifest where --json names the local file that replaces the indexes block' (($null -ne $loc) -and ($loc.path -eq $localPath) -and ($loc.indexes -eq $true)) $r.Out
+  $r = Invoke-DL $defaults @('manifest', 'where', '--json')
+  $loc = try { ($r.Out | ConvertFrom-Json).local } catch { $null }
+  Check 'F3 ... a local file WITHOUT indexes is shown as settings-only' (($null -ne $loc) -and ($loc.path -eq (Join-Path $defaults '.drag-lint.json')) -and ($loc.indexes -eq $false)) $r.Out
+  $r = Invoke-DL $plain @('manifest', 'where', '--json')
+  $loc = try { ($r.Out | ConvertFrom-Json).local } catch { $null }
+  Check 'F3 ... no local file: local.path is empty' (($null -ne $loc) -and ($loc.path -eq '')) $r.Out
+  $r = Invoke-DL $fx @('manifest', 'where')
+  Check 'F3 ... and the text form has a local: line naming it' ($r.Out -match ('(?m)^local:\s+' + [regex]::Escape($localPath))) $r.Out
+
   Write-Host 'R: a real index --all from the fixture folder' -ForegroundColor Cyan
   $r = Invoke-DL $fx @('index', '--all', '--jobs', '1')
   $tail = if ($r.Code -eq 0) { '' } else { $r.Err.Substring([Math]::Max(0, $r.Err.Length - 600)) }
