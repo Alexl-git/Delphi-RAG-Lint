@@ -1,0 +1,179 @@
+<#
+  run_v167_COPYBIND.ps1 -- 1.67 COPYBIND-167: a generic container whose library unit the project holds as a
+  COND-SEL PROJECT COPY types its elements exactly as through the library unit. `List[i].Member` binds to the
+  element type's member, the subscript fact (ref_subscript_types on the list name) and the element fact
+  (ref_element_types on the member) name the element type -- for an alias of TList<T> (the YADF shape,
+  YADF.Groups.pas:171 `ATokens[i].Kind`), TList<T> spelled out, TObjectList<T> and TDictionary<K, V>.
+
+  Before the fix the copy put TList / TDictionary among the PROJECT's type names, and the library collection
+  recognizers (CallResolver LibraryListElementText / LibraryIndexedElementText) decline a name the project
+  declares itself: 241 YADF refs went bound -> unbound once 1.67 copied System.Generics.Collections.
+
+  Fixture tests\fixtures\v167\copybind (README there): lib\ is made a LIBRARY root through a registry fixture
+  (DRAGLINT_TEST_BDS_REGISTRY), a private library index is built over lib\, ProjG (PROJ_G) is indexed twice:
+  settings.conditionalCopies off (control: the library answers) and auto (the copy answers).
+
+  I* = the instrument.  P* = positive controls.  X* = the contract (RED before COPYBIND-167).
+#>
+[CmdletBinding()]
+param(
+  [string]$Exe     = '',
+  [string]$WorkDir = "$env:TEMP\draglint_v167_copybind_$PID",
+  [switch]$Keep   # leave the work folder (DBs, fixture copy) for inspection
+)
+if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
+$savedReg = $env:DRAGLINT_TEST_BDS_REGISTRY
+try {
+$ErrorActionPreference = 'Continue'
+$script:nPass = 0; $script:nFail = 0
+function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
+  if ($Ok) { $script:nPass++; Write-Host "[PASS] $Name" -ForegroundColor Green }
+  else { $script:nFail++; Write-Host "[FAIL] $Name" -ForegroundColor Red; if ($Detail) { Write-Host "      $Detail" -ForegroundColor DarkGray } }
+}
+if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
+$Exe = (Resolve-Path $Exe).Path
+. (Join-Path $PSScriptRoot 'lib\EngineCompanions.ps1')
+Assert-EngineCompanions -Exe $Exe
+if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }
+$Work = Join-Path $WorkDir 'fx'
+New-Item -ItemType Directory $Work -Force | Out-Null
+Copy-Item (Join-Path $PSScriptRoot '..\fixtures\v167\copybind\*') $Work -Recurse
+$Lib = Join-Path $Work 'lib'
+$CopyPath = (Join-Path $Lib 'System.Generics.Collections.pas').ToLower()
+
+# lib\ is a registry library path (the closure stops there); the fixture replaces the whole registry.
+$regFix = Join-Path $WorkDir 'bds-registry.json'
+$libPath = @{ 'Search Path' = $Lib; 'Browsing Path' = '' }
+[IO.File]::WriteAllText($regFix, (@{ '37.0' = @{ RootDir = 'C:\NoStudio'; Library = @{ Win32 = $libPath; Win64 = $libPath }; 'Environment Variables' = @{} } } | ConvertTo-Json -Depth 6))
+$env:DRAGLINT_TEST_BDS_REGISTRY = $regFix
+$Manifest = Join-Path $Work '.drag-lint.json'
+function SetCopies([string]$Value) {
+  [IO.File]::WriteAllText($Manifest, ('{ "settings": { "conditionalCopies": "' + $Value + '" } }'), [Text.Encoding]::ASCII)
+}
+
+function Run([string[]]$A) {
+  Push-Location $Work
+  try { $out = (& { $ErrorActionPreference = 'Continue'; & $Exe @A 2>&1 | ForEach-Object { "$_" } }) -join "`n" }
+  finally { Pop-Location }
+  [pscustomobject]@{ Code = $LASTEXITCODE; Out = $out }
+}
+# sql --json rows are POSITIONAL arrays: map them onto columns[].name; every caller wraps the call in @().
+function Sql([string]$Db, [string]$Q) {
+  $raw = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --query $Q --db $Db --json --limit 0 2>$null }) -join "`n"
+  $out = New-Object System.Collections.Generic.List[object]
+  try { $j = $raw | ConvertFrom-Json } catch { return }
+  if ($null -eq $j) { return }
+  $cols = @($j.columns | ForEach-Object { $_.name })
+  foreach ($r in $j.rows) { $h = @{}; for ($i = 0; $i -lt $cols.Count; $i++) { $h[$cols[$i]] = $r[$i] }; $out.Add($h) }
+  $out.ToArray()
+}
+function Copies([string]$Db) {
+  @(Sql $Db "SELECT f.path AS path, c.symbols AS sym FROM project_copies c JOIN files f ON f.id = c.file_id ORDER BY f.path")
+}
+
+# marker -> 1-based line of GMain.pas, and the list name / member each marker reads
+$Main = Join-Path $Work 'GMain.pas'
+$Lines = @{}
+$src = [IO.File]::ReadAllLines($Main)
+for ($i = 0; $i -lt $src.Length; $i++) { if ($src[$i] -match '// ([GC]\d+)\b') { $Lines[$Matches[1]] = $i + 1 } }
+$Names = @{ G1 = @('AToks', 'Kind'); G2 = @('ADirect', 'Kind'); G3 = @('AObjs', 'Size'); G4 = @('AMap', 'Kind') }
+
+# One marker's answer: 'm=<member binding>|e=<element fact of the member>|s=<subscript fact of the list name>'.
+function Snap([string]$Db) {
+  $rows = @(Sql $Db ("SELECT r.start_line AS ln, r.kind AS kind, r.name_text AS nm, s.qualified_name AS q, " +
+                     "et.type_qname AS et, st.type_qname AS st FROM refs r JOIN files f ON f.id = r.file_id " +
+                     "LEFT JOIN symbols s ON s.id = r.symbol_id LEFT JOIN ref_element_types et ON et.ref_id = r.id " +
+                     "LEFT JOIN ref_subscript_types st ON st.ref_id = r.id WHERE lower(f.path) LIKE '%\gmain.pas'"))
+  $snap = [ordered]@{}
+  foreach ($m in ($Lines.Keys | Sort-Object)) {
+    $on   = @($rows | Where-Object { [int]$_.ln -eq $Lines[$m] })
+    $list = @($on | Where-Object { ($_.kind -eq 'read') -and ($_.nm -eq $Names[$m][0]) })
+    $mem  = @($on | Where-Object { ($_.kind -eq 'member-access') -and ($_.nm -eq $Names[$m][1]) })
+    $mq = if ($mem.Count -eq 1) { if ($mem[0].q) { $mem[0].q } else { 'none' } } else { "members=$($mem.Count)" }
+    $me = if (($mem.Count -eq 1) -and $mem[0].et) { $mem[0].et } else { '-' }
+    $ls = if (($list.Count -eq 1) -and $list[0].st) { $list[0].st } else { '-' }
+    $snap[$m] = "m=$mq|e=$me|s=$ls"
+  }
+  $snap
+}
+function SnapText($S) { ($S.Keys | ForEach-Object { "$_=$($S[$_])" }) -join '; ' }
+$Want = [ordered]@{   # member binding | element fact of the member, per marker
+  G1 = 'm=GMain.TTok.Kind|e=GMain.TTok'
+  G2 = 'm=GMain.TTok.Kind|e=GMain.TTok'
+  G3 = 'm=GMain.TItem.Size|e=GMain.TItem'
+  G4 = 'm=GMain.TTok.Kind|e=GMain.TTok'
+}
+function MemberPart([string]$S) { ($S -split '\|')[0..1] -join '|' }
+function SubPart([string]$S) { ($S -split '\|')[2] }
+$What = @{ G1 = 'alias TTokList = TList<TTok> (YADF shape)'; G2 = 'TList<TTok>'; G3 = 'TObjectList<TItem>'; G4 = 'TDictionary<string, TTok> (value type)' }
+
+# ---- I: the private library (folder index over lib\ = built-ins), the markers ----
+$LibDb = Join-Path $WorkDir 'library.sqlite'
+$rL = Run @('index', $Lib, '--db', $LibDb)
+Check 'I1 private library index over lib\ built' (($rL.Code -eq 0) -and (Test-Path $LibDb)) $rL.Out
+Check 'I2 the markers G1..G4 and C1 are found in GMain.pas' (($Lines.Count -eq 5) -and $Lines.ContainsKey('C1')) (($Lines.Keys | Sort-Object) -join ',')
+$C1Line = $Lines['C1']
+$Lines.Remove('C1') | Out-Null   # C1 is read by GOnlyAt, not by Snap
+# The copy marker C1 `ADirect.GOnly`: GOnly exists only in the PROJECT build of the container unit (PROJ_G).
+function GOnlyAt([string]$Db) {
+  $g = @(Sql $Db ("SELECT f2.path AS p FROM refs r JOIN files f ON f.id = r.file_id JOIN call_edges ce ON ce.ref_id = r.id " +
+                  "JOIN symbols s ON s.id = ce.target_symbol_id JOIN files f2 ON f2.id = s.file_id " +
+                  "WHERE lower(f.path) LIKE '%\gmain.pas' AND r.kind = 'call' AND r.name_text = 'GOnly' AND r.start_line = $C1Line"))
+  if ($g.Count -eq 1) { if (([string]$g[0].p).ToLower() -eq $CopyPath) { 'copy' } else { 'other' } } else { "edges=$($g.Count)" }
+}
+
+# ---- P: control, conditionalCopies off -- the library answers ----
+SetCopies 'off'
+$DbOff = Join-Path $WorkDir 'projG-off.sqlite'
+$rO = Run @('index', '--project', (Join-Path $Work 'ProjG.dproj'), '--db', $DbOff, '--library-db', $LibDb)
+$offFiles = @(Sql $DbOff "SELECT lower(path) AS p FROM files" | ForEach-Object { $_.p })
+Check 'I3 control: ProjG indexed with copies off -- no project_copies row, the container unit not in the project index' `
+  (($rO.Code -eq 0) -and (@(Copies $DbOff).Count -eq 0) -and ($offFiles -notcontains $CopyPath)) "files: $($offFiles -join ', ')`n$($rO.Out)"
+$C = Snap $DbOff
+$cm = [ordered]@{}; foreach ($m in $C.Keys) { $cm[$m] = MemberPart $C[$m] }
+Check 'P1 control: through the LIBRARY unit every marker binds its member, and the element fact names the element type' `
+  ((SnapText $cm) -eq (SnapText $Want)) "got:  $(SnapText $cm)`n      want: $(SnapText $Want)"
+Check 'P2 control: the list subscript fact (ref_subscript_types) names the element type for G1..G3' `
+  (((SubPart $C['G1']) -eq 's=GMain.TTok') -and ((SubPart $C['G2']) -eq 's=GMain.TTok') -and ((SubPart $C['G3']) -eq 's=GMain.TItem')) (SnapText $C)
+Check 'P3 control: C1 ADirect.GOnly has no edge (the library build of the container unit has no GOnly)' ((GOnlyAt $DbOff) -eq 'edges=0') (GOnlyAt $DbOff)
+
+# ---- X: conditionalCopies auto -- the container units are project copies ----
+SetCopies 'auto'
+$DbAuto = Join-Path $WorkDir 'projG-auto.sqlite'
+$rA = Run @('index', '--project', (Join-Path $Work 'ProjG.dproj'), '--db', $DbAuto, '--library-db', $LibDb)
+$cA = @(Copies $DbAuto)
+$cLeaf = ($cA | ForEach-Object { [IO.Path]::GetFileName([string]$_.path) + '=' + [string]$_.sym }) -join ','
+Check 'I4 copies auto: System.Classes.pas and System.Generics.Collections.pas copied, attributed to proj_g' `
+  (($rA.Code -eq 0) -and ($cLeaf -eq 'System.Classes.pas=proj_g,System.Generics.Collections.pas=proj_g')) "copies: $cLeaf`n$($rA.Out)"
+Check 'I5 the copy is live: C1 ADirect.GOnly (project build only) binds into the project copy' ((GOnlyAt $DbAuto) -eq 'copy') (GOnlyAt $DbAuto)
+$X = Snap $DbAuto
+foreach ($m in $Want.Keys) {
+  Check "X$($m.Substring(1)) $m $($What[$m]) through the COPY: member bound, element + subscript facts as through the library" `
+    ($X[$m] -eq $C[$m]) "copy '$($X[$m])'  library '$($C[$m])'"
+}
+Check 'X5 the copy run answers every marker exactly like the library run' ((SnapText $X) -eq (SnapText $C)) "library: $(SnapText $C)`n      copy:    $(SnapText $X)"
+# ---- P: the filter's control -- ProjH lists the two container units WITH an in-path: they are the project's
+#      OWN units (no project_copies row), a TList the project declares itself, and the library recognizers
+#      decline as they always did for a project's own TList. ----
+SetCopies 'off'
+# lib\ is NOT a library root for this run: a registry fixture with no library path at all.
+$regOwn = Join-Path $WorkDir 'bds-registry-own.json'
+$noPath = @{ 'Search Path' = ''; 'Browsing Path' = '' }
+[IO.File]::WriteAllText($regOwn, (@{ '37.0' = @{ RootDir = 'C:\NoStudio'; Library = @{ Win32 = $noPath; Win64 = $noPath }; 'Environment Variables' = @{} } } | ConvertTo-Json -Depth 6))
+$env:DRAGLINT_TEST_BDS_REGISTRY = $regOwn
+$DbOwn = Join-Path $WorkDir 'projH-own.sqlite'
+$rH = Run @('index', '--project', (Join-Path $Work 'ProjH.dproj'), '--db', $DbOwn, '--library-db', $LibDb)
+$env:DRAGLINT_TEST_BDS_REGISTRY = $regFix
+Check 'P4 ProjH: the container units are indexed as project units, no project_copies row' `
+  (($rH.Code -eq 0) -and (@(Copies $DbOwn).Count -eq 0) -and
+   (@(Sql $DbOwn "SELECT lower(path) AS p FROM files" | Where-Object { $_.p -eq $CopyPath }).Count -eq 1)) $rH.Out
+$Z = Snap $DbOwn
+Check 'P5 control: a TList the project declares ITSELF still makes the library recognizer decline (G1, G2 unbound)' `
+  (((MemberPart $Z['G1']) -eq 'm=none|e=-') -and ((MemberPart $Z['G2']) -eq 'm=none|e=-')) (SnapText $Z)
+} finally {
+  $env:DRAGLINT_TEST_BDS_REGISTRY = $savedReg
+  Write-Host ''
+  Write-Host ("run_v167_COPYBIND: {0} passed, {1} failed" -f $script:nPass, $script:nFail)
+  if ((-not $Keep) -and (Test-Path $WorkDir)) { try { [IO.Directory]::Delete($WorkDir, $true) } catch { } }
+}
+if ($script:nFail -gt 0) { exit 1 } else { exit 0 }

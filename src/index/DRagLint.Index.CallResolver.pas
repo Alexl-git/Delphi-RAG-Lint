@@ -752,6 +752,9 @@ type
       file (ref id -> stored row), loaded on that file's first rung-5 miss; FKeptFileId names it. }
     FKeptRefs  : TDictionary<Int64, TReference>;
     FKeptFileId: Int64;
+    { 1.67 COPYBIND-167: files.id of every COND-SEL project copy (project_copies). A copy of a library
+      unit is the LIBRARY's declaration: its types never count as the project's own (ProjectDeclaresTypeName). }
+    FCopyFiles: TDictionary<Int64, Boolean>;
 
     /// <summary>1.52 EXTR: a call ref no store can bind this run keeps the library binding an earlier
     /// run wrote (refs.external_target / external_kind, and receiver_type_text when the stored row
@@ -1149,12 +1152,23 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ValueElementTypeText(const ASite: TReference; const AName: string; AIterating: Boolean): string;
+    /// <summary>1.67 COPYBIND-167: True when the project declares a type named ALc ITSELF -- a type
+    /// candidate (FNameToCands) in a file that is not a COND-SEL project copy.</summary>
+    /// <param name="ALc">The lower-cased simple type name.</param>
+    /// <returns>False when no candidate carries the name, or when every one lives in a project copy.</returns>
+    /// <remarks>The library collection recognizers (LibraryListElementText, LibraryIndexedElementText)
+    /// decline a name the project declares, so a project's own TList is never read as the library's.
+    /// A project copy of the library unit (System.Generics.Collections, Spring.Collections, or
+    /// System.Classes with its non-generic TList) IS the library's declaration: before this, a copy made
+    /// every `List[i].Member` through TList / TDictionary decline (YADF: 241 refs bound -> unbound).</remarks>
+    function ProjectDeclaresTypeName(const ALc: string): Boolean;
     /// <summary>1.43 (recv2): T of a library list written `TList&lt;T&gt;`, read by its name.</summary>
     /// <param name="AText">The type text, generic arguments included.</param>
     /// <param name="AFileId">The file AText is written in.</param>
     /// <returns>The one type argument of TList or TObjectList in a unit using
     /// System.Generics.Collections, or of IList or IReadOnlyList in a unit using Spring.Collections,
-    /// when no project type carries the name; else ''. These four enumerate and subscript to T.</returns>
+    /// when the project declares no type of the name itself (ProjectDeclaresTypeName: a COND-SEL
+    /// project copy does not count); else ''. These four enumerate and subscript to T.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText (DRagLint.Index.CallResolver.pas)</para>
@@ -1176,7 +1190,7 @@ type
     /// <param name="AText">The collection's type text, as declared.</param>
     /// <param name="AFileId">The unit that wrote AText: its uses clause must name the collection's unit.</param>
     /// <returns>The element text as written, or '' when AText is no such collection or the project
-    /// declares a type of that name.</returns>
+    /// declares a type of that name itself (ProjectDeclaresTypeName: a project copy does not count).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.ApplySelector (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.DefaultElement (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.ValueElementTypeText (DRagLint.Index.CallResolver.pas)</para>
@@ -5556,6 +5570,10 @@ begin
   FLibTypeHelpers:= TDictionary<string, TArray<THelperEdge>>.Create;
   FKeptRefs  := TDictionary<Int64, TReference>.Create;
   FKeptFileId:= 0;
+  FCopyFiles := TDictionary<Int64, Boolean>.Create;
+  if (AStore <> nil) and AStore.HasProjectCopies then
+    for var Copied: TProjectCopyRow in AStore.GetProjectCopies do
+      if Copied.FileId > 0 then FCopyFiles.AddOrSetValue(Copied.FileId, True);
   BuildMaps;
 end;
 
@@ -5698,6 +5716,7 @@ begin
   FNameToEnumValues.Free;
   FNameToRoutines.Free;
   FNameToCands.Free;
+  FCopyFiles.Free;
   FStore:= nil;
   inherited;
 end;
@@ -12079,6 +12098,16 @@ begin
   end;
 end;
 
+function TCallResolver.ProjectDeclaresTypeName(const ALc: string): Boolean;
+var
+  Cands: TList<TSymbol>;
+begin
+  Result:= False;
+  if not FNameToCands.TryGetValue(ALc, Cands) then Exit;
+  for var S: TSymbol in Cands do
+    if not FCopyFiles.ContainsKey(S.FileId) then Exit(True);
+end;
+
 function TCallResolver.LibraryListElementText(const AText: string; AFileId: Int64): string;
 var
   Depth: Integer;
@@ -12088,7 +12117,7 @@ begin
   if (Open <= 0) or not AText.EndsWith('>') then Exit;
   var Head: string:= LowerCase(AText.Substring(0, Open));
   var IsSystem: Boolean:= (Head = 'tlist') or (Head = 'tobjectlist');
-  if not (IsSystem or (Head = 'ilist') or (Head = 'ireadonlylist')) or FNameToCands.ContainsKey(Head) then Exit;
+  if not (IsSystem or (Head = 'ilist') or (Head = 'ireadonlylist')) or ProjectDeclaresTypeName(Head) then Exit;
   var UsesUnit: Boolean:= False;
   for var U: string in FileUsesUnits(AFileId) do
     UsesUnit:= UsesUnit or (if IsSystem then (U = 'system.generics.collections') or (U = 'generics.collections') else U = 'spring.collections');
@@ -12114,7 +12143,7 @@ begin
   var Head: string:= LowerCase(AText.Substring(0, Open));
   var IsSystem: Boolean:= (Head = 'tdictionary') or (Head = 'tobjectdictionary');
   { 149-RB1 (146 b3): Spring's IReadOnlyDictionary<K, V> subscripts to V like IDictionary. }
-  if not (IsSystem or (Head = 'idictionary') or (Head = 'ireadonlydictionary')) or FNameToCands.ContainsKey(Head) then Exit;
+  if not (IsSystem or (Head = 'idictionary') or (Head = 'ireadonlydictionary')) or ProjectDeclaresTypeName(Head) then Exit;
   var UsesUnit: Boolean:= False;
   for var U: string in FileUsesUnits(AFileId) do
     UsesUnit:= UsesUnit or (if IsSystem then (U = 'system.generics.collections') or (U = 'generics.collections') else U = 'spring.collections');
