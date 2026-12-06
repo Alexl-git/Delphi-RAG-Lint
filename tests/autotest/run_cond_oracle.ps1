@@ -163,6 +163,8 @@ Check 'X2 D.XOnly -- declared only by the project build of LibUnit -- binds to t
   ($X['O2'] -eq 'edge:LibUnit.TLibThing.XOnly@copy (n=1)') "got '$($X['O2'])'"
 Check 'X3 GThing.Foo (library global typed by the copied class) binds to the copy' `
   ($X['O5'] -eq 'edge:LibUnit.TLibThing.Foo@copy (n=1)') "got '$($X['O5'])'"
+Check 'X3b MakeThing.Foo / MakeThing.XOnly (a library ROUTINE typed by the copied class) bind to the copy (COPYBIND-167: was none -- the copy type stopped the oracle)' `
+  (($X['O3'] -eq 'edge:LibUnit.TLibThing.Foo@copy (n=1)') -and ($X['O4'] -eq 'edge:LibUnit.TLibThing.XOnly@copy (n=1)')) "O3 '$($X['O3'])'  O4 '$($X['O4'])'"
 Check 'X4 M.Foo / M.XOnly (project class, library parent, copied grand-parent) bind to the copy' `
   (($X['O6'] -eq 'edge:LibUnit.TLibThing.Foo@copy (n=1)') -and ($X['O7'] -eq 'edge:LibUnit.TLibThing.XOnly@copy (n=1)')) "O6 '$($X['O6'])'  O7 '$($X['O7'])'"
 Check 'X5 D.Bar (member of the NON-copied library class) still answers the library name' `
@@ -174,7 +176,7 @@ $shadowExt = @(Sql $ProjDb "SELECT r.id FROM refs r WHERE r.external_target LIKE
 Check 'X7 no ref of the project DB names the shadowed library file (external_target LibUnit.*)' ($shadowExt.Count -eq 0) "$($shadowExt.Count) ref(s)"
 $fooEdges = @(Sql $ProjDb ("SELECT ce.ref_id FROM call_edges ce JOIN symbols s ON s.id = ce.target_symbol_id " +
                            "WHERE s.qualified_name = 'LibUnit.TLibThing.Foo' AND s.kind = 'method'"))
-Check 'X8 LibUnit.TLibThing.Foo (the copy) has 5 call edges: O1, O5, O6, O11 through the library + O9 local' ($fooEdges.Count -eq 5) "$($fooEdges.Count) edge(s); $(SnapText $X)"
+Check 'X8 LibUnit.TLibThing.Foo (the copy) has 6 call edges: O1, O3, O5, O6, O11 through the library + O9 local' ($fooEdges.Count -eq 6) "$($fooEdges.Count) edge(s); $(SnapText $X)"
 
 # ---- positive control of the filter: remove the row, resolve again -> exactly the control ----
 $rd = ClearCopyRows $ProjDb

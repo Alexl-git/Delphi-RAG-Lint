@@ -752,6 +752,9 @@ type
       file (ref id -> stored row), loaded on that file's first rung-5 miss; FKeptFileId names it. }
     FKeptRefs  : TDictionary<Int64, TReference>;
     FKeptFileId: Int64;
+    { 1.67 COPYBIND-167: files.id of every COND-SEL project copy (project_copies). A copy of a library
+      unit is the LIBRARY's declaration: its types never count as the project's own (ProjectDeclaresTypeName). }
+    FCopyFiles: TDictionary<Int64, Boolean>;
 
     /// <summary>1.52 EXTR: a call ref no store can bind this run keeps the library binding an earlier
     /// run wrote (refs.external_target / external_kind, and receiver_type_text when the stored row
@@ -1164,12 +1167,58 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ValueElementTypeText(const ASite: TReference; const AName: string; AIterating: Boolean): string;
+    /// <summary>1.67 COPYBIND-167: True when the project declares a type named ALc ITSELF -- a type
+    /// candidate (FNameToCands) in a file that is not a COND-SEL project copy.</summary>
+    /// <param name="ALc">The lower-cased simple type name.</param>
+    /// <returns>False when no candidate carries the name, or when every one lives in a project copy.</returns>
+    /// <remarks>The library collection recognizers (LibraryListElementText, LibraryIndexedElementText)
+    /// decline a name the project declares, so a project's own TList is never read as the library's.
+    /// A project copy of the library unit (System.Generics.Collections, Spring.Collections, or
+    /// System.Classes with its non-generic TList) IS the library's declaration: before this, a copy made
+    /// every `List[i].Member` through TList / TDictionary decline (YADF: 241 refs bound -> unbound).</remarks>
+    function ProjectDeclaresTypeName(const ALc: string): Boolean;
+    /// <summary>1.67 COPYBIND-167: drops from AMatches[AFrom..] every routine declared in a COND-SEL
+    /// project copy, when at least one candidate there is declared OUTSIDE the copies.</summary>
+    /// <param name="AMatches">The routine candidates of one bare name; edited in place.</param>
+    /// <param name="AFrom">The first entry the calling rung added; earlier entries are left alone.</param>
+    /// <remarks>Before 1.67 a library routine was never a candidate (the library answers only through
+    /// the oracle), so a project routine named like an RTL one (BASICSF.BoolToStr beside
+    /// System.SysUtils.BoolToStr) was the one answer; a copy keeps that answer instead of making the
+    /// call ambiguous (M2022: 14 refs bound -> unbound). A routine only a copy declares stays: that is
+    /// the binding the copy adds. A no-op without project copies.</remarks>
+    procedure DropCopiesBesideOwn(AMatches: TList<TSymbol>; AFrom: Integer);
+    /// <summary>1.67 COPYBIND-167: True when ACand is declared in a COND-SEL project copy and its
+    /// genericity contradicts the site's -- a generic text (`TArray&lt;X&gt;`) never names a non-generic
+    /// type, a bare one never a generic type.</summary>
+    /// <param name="ACand">A type candidate of the site's name (FNameToCands).</param>
+    /// <param name="ASiteGeneric">1 the site's text is generic, 0 bare, -1 unknown (never a mismatch).</param>
+    /// <returns>True for a copy candidate the site cannot name.</returns>
+    /// <remarks>Before 1.67 a library type was never a candidate, so such a text stayed typed by text
+    /// only. A copy of System.Generics.Collections adds its static class TArray, a copy of System.Classes
+    /// the non-generic TList: without this every `TArray&lt;X&gt;` bound to the static class (YADF: 1,186
+    /// ref types) and `TList&lt;X&gt;.Create` to System.Classes.TList. Non-copy candidates keep the
+    /// existing rules.</remarks>
+    function CopyArityMismatch(const ACand: TSymbol; ASiteGeneric: Integer): Boolean;
+    /// <summary>1.67 COPYBIND-167: the first method named AName on ATypeId's chain when EVERY such method
+    /// declares one and the same return type, else 0.</summary>
+    /// <param name="ATypeId">The owner type (a COND-SEL copy type at the one caller).</param>
+    /// <param name="AName">The method name.</param>
+    /// <returns>A method id whose return type stands for the whole overload set, or 0.</returns>
+    /// <remarks>TypeOfCallChain asks it only for a copy type: before 1.67 the library oracle stepped such
+    /// a chain by name, whatever overload was meant (TStringBuilder.Append(..).Append).</remarks>
+    function SharedResultOverload(ATypeId: Int64; const AName: string): Int64;
+    /// <summary>1.67 COPYBIND-167: the `indexed default` property on ATypeId's chain (the type, then its
+    /// resolved ancestors, nearest first), or 0.</summary>
+    /// <param name="ATypeId">A class / record / interface id.</param>
+    /// <returns>The property id, or 0.</returns>
+    function DefaultIndexedProperty(ATypeId: Int64): Int64;
     /// <summary>1.43 (recv2): T of a library list written `TList&lt;T&gt;`, read by its name.</summary>
     /// <param name="AText">The type text, generic arguments included.</param>
     /// <param name="AFileId">The file AText is written in.</param>
     /// <returns>The one type argument of TList or TObjectList in a unit using
     /// System.Generics.Collections, or of IList or IReadOnlyList in a unit using Spring.Collections,
-    /// when no project type carries the name; else ''. These four enumerate and subscript to T.</returns>
+    /// when the project declares no type of the name itself (ProjectDeclaresTypeName: a COND-SEL
+    /// project copy does not count); else ''. These four enumerate and subscript to T.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText (DRagLint.Index.CallResolver.pas)</para>
@@ -1191,7 +1240,7 @@ type
     /// <param name="AText">The collection's type text, as declared.</param>
     /// <param name="AFileId">The unit that wrote AText: its uses clause must name the collection's unit.</param>
     /// <returns>The element text as written, or '' when AText is no such collection or the project
-    /// declares a type of that name.</returns>
+    /// declares a type of that name itself (ProjectDeclaresTypeName: a project copy does not count).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.ApplySelector (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.DefaultElement (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.ValueElementTypeText (DRagLint.Index.CallResolver.pas)</para>
@@ -5603,6 +5652,10 @@ begin
   FLibTypeHelpers:= TDictionary<string, TArray<THelperEdge>>.Create;
   FKeptRefs  := TDictionary<Int64, TReference>.Create;
   FKeptFileId:= 0;
+  FCopyFiles := TDictionary<Int64, Boolean>.Create;
+  if (AStore <> nil) and AStore.HasProjectCopies then
+    for var Copied: TProjectCopyRow in AStore.GetProjectCopies do
+      if Copied.FileId > 0 then FCopyFiles.AddOrSetValue(Copied.FileId, True);
   BuildMaps;
 end;
 
@@ -5745,6 +5798,7 @@ begin
   FNameToEnumValues.Free;
   FNameToRoutines.Free;
   FNameToCands.Free;
+  FCopyFiles.Free;
   FStore:= nil;
   inherited;
 end;
@@ -6237,6 +6291,24 @@ begin
   if DotPos >= 0 then N:= Trim(Copy(N, DotPos + 2, MaxInt));
   if N = '' then Exit;
   if not FNameToCands.TryGetValue(LowerCase(N), Cands) then Exit;
+  { 1.67 COPYBIND-167: a generic text never names a non-generic type of a COND-SEL copy (CopyArityMismatch).
+    Only a text WITH its arguments is known to be generic: a bare head (OwnIndexedElementText) is not judged. }
+  var Kept: TList<TSymbol>:= nil;
+  try
+  if LtPos > 0 then
+    for var C: TSymbol in Cands do
+      if CopyArityMismatch(C, 1) then
+      begin
+        Kept:= TList<TSymbol>.Create;
+        for var K: TSymbol in Cands do
+          if not CopyArityMismatch(K, 1) then Kept.Add(K);
+        Break;
+      end;
+  if Kept <> nil then
+  begin
+    if Kept.Count = 0 then Exit;
+    Cands:= Kept;
+  end;
   InScopeIdx  := -1;
   InScopeCount:= 0;
   for ci:= 0 to Cands.Count - 1 do
@@ -6257,6 +6329,9 @@ begin
   begin
     Result:= FullDeclOverForward(Cands, ADeclFileId, True, LtPos > 0); // 149-RB1: a forward is not a second type
     if Result = 0 then Result:= PickShadowingType(Cands, ADeclFileId, Qual);
+  end;
+  finally
+    Kept.Free;
   end;
   finally
     ProfEnd(cpsResolveTypeNameToSymbol, PfMark);
@@ -7266,6 +7341,7 @@ begin
     for S in Cands do
       if (S.FileId <> ACallFileId) and SameText(S.Section, 'interface')
          and CandInScope(ACallFileId, S.FileId) then Matches.Add(S);
+    DropCopiesBesideOwn(Matches, 0); { 1.67 COPYBIND-167: a project copy's routine never outbids the project's own }
     Result:= PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence);
   finally
     Matches.Free;
@@ -8337,6 +8413,7 @@ begin
   { RUNG 2 -- the interface of a unit this file uses. }
   for S in Cands do
     if SameText(S.Section, 'interface') and CandInScope(ARefFileId, S.FileId) then AMatches.Add(S);
+  DropCopiesBesideOwn(AMatches, Before); { 1.67 COPYBIND-167: as LookupUnitLevelRoutine rung 2 }
 end;
 
 function TCallResolver.FindParenlessCandidates(const ARef: TReference; const AReceiver: string;
@@ -10085,6 +10162,13 @@ var
       overload set or an override pair may disagree on the return type. }
     var Target: Int64:= LookupMethodOnType(AOwner, Name, 0, False, Conf);
     Found:= Target > 0;
+    { 1.67 COPYBIND-167: on a COND-SEL copy type (the library's, which the oracle stepped by name before 1.67)
+      an overload set whose members all return ONE type still types the step: `Sb.Append(x).Append(y)`. }
+    if (Target > 0) and (Conf <> 'certain') and FCopyFiles.ContainsKey(SymbolById(AOwner).FileId) then
+    begin
+      Target:= SharedResultOverload(AOwner, Name);
+      if Target > 0 then Conf:= 'certain';
+    end;
     if (Target <= 0) or (Conf <> 'certain') then Exit;
     var Method: TSymbol:= SymbolById(Target);
     var RetType: string:= SignatureReturnType(Method.Signature);
@@ -10359,7 +10443,7 @@ begin
   if SplitGenericTypeReceiver(AReceiverExpr, GenBase, GenArgs)
      and not SameText(NormalizeTypeLeaf(GenBase), 'TArray') then
   begin
-    Result:= ResolveTypeNameToSymbol(GenBase, ACallRef.FileId);
+    Result:= ResolveTypeNameToSymbol(GenBase + GenArgs, ACallRef.FileId); { 1.67 COPYBIND-167: with its arguments, so the GENERIC type answers (CopyArityMismatch) }
     AText.Text:= NormalizeTypeLeaf(GenBase);
     if Result = 0 then AText.Args:= GenArgs;
     Exit;
@@ -12190,6 +12274,71 @@ begin
   end;
 end;
 
+function TCallResolver.ProjectDeclaresTypeName(const ALc: string): Boolean;
+var
+  Cands: TList<TSymbol>;
+begin
+  Result:= False;
+  if not FNameToCands.TryGetValue(ALc, Cands) then Exit;
+  for var S: TSymbol in Cands do
+    if not FCopyFiles.ContainsKey(S.FileId) then Exit(True);
+end;
+
+procedure TCallResolver.DropCopiesBesideOwn(AMatches: TList<TSymbol>; AFrom: Integer);
+begin
+  if FCopyFiles.Count = 0 then Exit;
+  var HasOwn: Boolean:= False;
+  for var I: Integer:= AFrom to AMatches.Count - 1 do
+    HasOwn:= HasOwn or not FCopyFiles.ContainsKey(AMatches[I].FileId);
+  if not HasOwn then Exit;
+  for var I: Integer:= AMatches.Count - 1 downto AFrom do
+    if FCopyFiles.ContainsKey(AMatches[I].FileId) then AMatches.Delete(I);
+end;
+
+function TCallResolver.CopyArityMismatch(const ACand: TSymbol; ASiteGeneric: Integer): Boolean;
+begin
+  if (ASiteGeneric < 0) or not FCopyFiles.ContainsKey(ACand.FileId) then Exit(False);
+  Result:= (Trim(SymbolById(ACand.Id).GenericParams) <> '') <> (ASiteGeneric = 1);
+end;
+
+function TCallResolver.SharedResultOverload(ATypeId: Int64; const AName: string): Int64;
+var
+  Matches: TList<TSymbol>;
+begin
+  Result := 0;
+  Matches:= TList<TSymbol>.Create;
+  try
+    AddMethodsOnTypeChain(ATypeId, AName, Matches);
+    if Matches.Count = 0 then Exit;
+    var Ret: string:= LowerCase(NormalizeTypeLeaf(SignatureReturnType(Matches[0].Signature)));
+    if Ret = '' then Exit;
+    for var S: TSymbol in Matches do
+      if LowerCase(NormalizeTypeLeaf(SignatureReturnType(S.Signature))) <> Ret then Exit;
+    Result:= Matches[0].Id;
+  finally
+    Matches.Free;
+  end;
+end;
+
+function TCallResolver.DefaultIndexedProperty(ATypeId: Int64): Int64;
+
+  { the `indexed default` property AId itself declares, or 0 }
+  function OwnDefault(AId: Int64): Int64;
+  begin
+    Result:= 0;
+    var Kids: TList<TSymbol>:= ChildrenOf(AId);
+    if Kids = nil then Exit;
+    for var P: TSymbol in Kids do
+      if (P.Kind = skProperty) and SameText(P.Directives, PROPERTY_INDEXED_DIRECTIVE + ' ' + PROPERTY_DEFAULT_DIRECTIVE) then Exit(P.Id);
+  end;
+
+begin
+  if ATypeId <= 0 then Exit(0);
+  Result:= OwnDefault(ATypeId);
+  for var A: TTypeAncestor in AncestorsOf(ATypeId) do
+    if (Result = 0) and A.Resolved and (A.SymbolId > 0) then Result:= OwnDefault(A.SymbolId);
+end;
+
 function TCallResolver.LibraryListElementText(const AText: string; AFileId: Int64): string;
 var
   Depth: Integer;
@@ -12199,7 +12348,7 @@ begin
   if (Open <= 0) or not AText.EndsWith('>') then Exit;
   var Head: string:= LowerCase(AText.Substring(0, Open));
   var IsSystem: Boolean:= (Head = 'tlist') or (Head = 'tobjectlist');
-  if not (IsSystem or (Head = 'ilist') or (Head = 'ireadonlylist')) or FNameToCands.ContainsKey(Head) then Exit;
+  if not (IsSystem or (Head = 'ilist') or (Head = 'ireadonlylist')) or ProjectDeclaresTypeName(Head) then Exit;
   var UsesUnit: Boolean:= False;
   for var U: string in FileUsesUnits(AFileId) do
     UsesUnit:= UsesUnit or (if IsSystem then (U = 'system.generics.collections') or (U = 'generics.collections') else U = 'spring.collections');
@@ -12225,7 +12374,7 @@ begin
   var Head: string:= LowerCase(AText.Substring(0, Open));
   var IsSystem: Boolean:= (Head = 'tdictionary') or (Head = 'tobjectdictionary');
   { 149-RB1 (146 b3): Spring's IReadOnlyDictionary<K, V> subscripts to V like IDictionary. }
-  if not (IsSystem or (Head = 'idictionary') or (Head = 'ireadonlydictionary')) or FNameToCands.ContainsKey(Head) then Exit;
+  if not (IsSystem or (Head = 'idictionary') or (Head = 'ireadonlydictionary')) or ProjectDeclaresTypeName(Head) then Exit;
   var UsesUnit: Boolean:= False;
   for var U: string in FileUsesUnits(AFileId) do
     UsesUnit:= UsesUnit or (if IsSystem then (U = 'system.generics.collections') or (U = 'generics.collections') else U = 'spring.collections');
@@ -12456,7 +12605,7 @@ begin
     { No type of the name here: a library class, recorded by NAME for the oracle. Only
       `Create`, the one member whose result is its own type without looking, and only a
       name that reads as a type: an inherited library value must not become a type name. }
-    else if (not FNameToCands.ContainsKey(LowerCase(Init.Leaf))) and SameText(Init.Member, 'Create')
+    else if (not ProjectDeclaresTypeName(LowerCase(Init.Leaf))) and SameText(Init.Member, 'Create') { 1.67 COPYBIND-167 }
        and (Length(Init.Leaf) >= 2) and (Init.Leaf[1] = 'T') and CharInSet(Init.Leaf[2], ['A'..'Z']) then
       Result:= Init.TypeText;
   end;
@@ -12845,11 +12994,10 @@ var
     cannot name: a site followed by `<` names a generic declaration, a bare site a non-generic one. Arity
     beyond generic-or-not is not split (a `<A>` / `<A,B>` pair stays a tie). Answers ACands unchanged when
     the site text cannot be read or the filter would leave nothing. }
-  function DropForwardsAndTwins(const ACands: TArray<Int64>; const ASite: TReference;
-    ASiteLines: TStringList): TArray<Int64>;
+  { The site's text: 1 the name is followed by `<` (a generic instantiation), 0 bare, -1 unreadable. }
+  function SiteGenericAt(const ASite: TReference; ASiteLines: TStringList): Integer;
   begin
-    Result:= [];
-    var SiteGeneric: Integer:= -1; // -1 unknown, 0 bare, 1 generic
+    Result:= -1;
     if (ASiteLines <> nil) and (ASite.StartLine >= 1) and (ASite.StartLine <= ASiteLines.Count) then
     begin
       var L: string:= ASiteLines[ASite.StartLine - 1];
@@ -12857,9 +13005,16 @@ var
       begin
         var P: Integer:= ASite.StartCol + Length(ASite.NameText);
         while (P <= Length(L)) and (L[P] = ' ') do Inc(P);
-        SiteGeneric:= if (P <= Length(L)) and (L[P] = '<') then 1 else 0;
+        Result:= if (P <= Length(L)) and (L[P] = '<') then 1 else 0;
       end;
     end;
+  end;
+
+  function DropForwardsAndTwins(const ACands: TArray<Int64>; const ASite: TReference;
+    ASiteLines: TStringList): TArray<Int64>;
+  begin
+    Result:= [];
+    var SiteGeneric: Integer:= SiteGenericAt(ASite, ASiteLines); // -1 unknown, 0 bare, 1 generic
     for var Id: Int64 in ACands do
     begin
       var C: TSymbol:= SymbolById(Id);
@@ -12968,9 +13123,11 @@ begin
   if (AReason = '') and (Result = 0) then
   begin
     Count:= 0;
+    { 1.67 COPYBIND-167: a COND-SEL copy's type the site's genericity cannot name is no candidate (CopyArityMismatch) }
+    var SiteG: Integer:= if FCopyFiles.Count > 0 then SiteGenericAt(ARef, Lines) else -1;
     if FNameToCands.TryGetValue(Lc, Cands) then
       for S in Cands do
-        if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) then
+        if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) and not CopyArityMismatch(S, SiteG) then
         begin
           Full:= SymbolById(S.Id);
           if SameText(Full.Section, 'interface') and IsUnitLevelDecl(Full) then
@@ -12984,7 +13141,7 @@ begin
     begin
       var Ids: TArray<Int64>:= [];
       for S in Cands do
-        if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) then
+        if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) and not CopyArityMismatch(S, SiteG) then
         begin
           Full:= SymbolById(S.Id);
           if SameText(Full.Section, 'interface') and IsUnitLevelDecl(Full) then Ids:= Ids + [S.Id];
@@ -13283,15 +13440,27 @@ begin
       var LibId  : Int64:= TypeReceiver(ARef, ARef.ReceiverText, LibText);
       FWith.Stats      := Saved;
       FIndexDefaultProp:= 0;
-      FOracle.OwnUses  := FileOwnUses(ARef.FileId);
-      try
-        AEdge.ExternalTarget:= BindExternally(ARef, ARef.ReceiverText, LibId, LibText);
-      finally
-        FOracle.OwnUses:= nil;
+      { 1.67 COPYBIND-167: a receiver of a COND-SEL copy type (`L[0]`, L: TList<TFoo> from a copied
+        System.Generics.Collections): its element is typed through the library collection rule, so no default
+        property was recorded -- the copy's own default property answers `[]` locally, as COND-ORACLE binds a
+        copy's members, instead of the shadowed library name nothing would answer any more. }
+      if (LibId > 0) and FCopyFiles.ContainsKey(SymbolById(LibId).FileId) then
+      begin
+        PropId:= DefaultIndexedProperty(LibId);
+        if PropId > 0 then FIndexDefaultOwner:= LibId;
       end;
-      if AEdge.ExternalTarget <> '' then AEdge.ExternalKind:= FOracle.LastKind;
+      if PropId <= 0 then
+      begin
+        FOracle.OwnUses:= FileOwnUses(ARef.FileId);
+        try
+          AEdge.ExternalTarget:= BindExternally(ARef, ARef.ReceiverText, LibId, LibText);
+        finally
+          FOracle.OwnUses:= nil;
+        end;
+        if AEdge.ExternalTarget <> '' then AEdge.ExternalKind:= FOracle.LastKind;
+      end;
     end;
-    Exit;
+    if PropId <= 0 then Exit;
   end;
   var Prop: TSymbol:= SymbolById(PropId);
   if Prop.Id <= 0 then Exit;
@@ -13806,7 +13975,10 @@ begin
       A '.' in the text is a chain the ladder did not finish: no type. }
     if SameText(ARef.NameText, CTOR_NAME) and (AReceiverTypeText <> '') and not AReceiverTypeText.Contains('.') then
     begin
-      AType.TypeSymbolId:= if AReceiverTypeId > 0 then AReceiverTypeId else ResolveTypeNameToSymbol(AReceiverTypeText, ARef.FileId);
+      { 1.67 COPYBIND-167: `TList<X>.Create` keeps its type arguments, so the GENERIC TList answers, never a
+        non-generic type of the name (System.Classes.TList in a project copy). }
+      var CtorText: string:= if ARef.ReceiverText.StartsWith(AReceiverTypeText + '<', True) then ARef.ReceiverText else AReceiverTypeText;
+      AType.TypeSymbolId:= if AReceiverTypeId > 0 then AReceiverTypeId else ResolveTypeNameToSymbol(CtorText, ARef.FileId);
       AType.TypeQName   := if AType.TypeSymbolId > 0 then SymbolById(AType.TypeSymbolId).QualifiedName else AReceiverTypeText;
       AType.Via         := 'ctor';
     end;
@@ -14061,6 +14233,11 @@ begin
     ProjId:= if (ATypeId > 0) and (AText.Pending = '') then ATypeId else ResolveTypeNameToSymbol(AText.Text, ACallRef.FileId)
   else if ATypeId > 0 then
     ProjId:= ATypeId; // Self, a with target
+  { 1.67 COPYBIND-167: a type of a COND-SEL project copy is the LIBRARY's -- before 1.67 it was never a
+    project type here. When the project's own rungs could not answer a member of it, the oracle answers
+    from the copy (SetShadow) and AdoptCopyAnswer binds what it can, else the library name stays (Loader:
+    TStopwatch.StartNew / ElapsedMilliseconds; COND-ORACLE O3 / O4: a library routine typed by the copied class). }
+  if (ProjId > 0) and (AText.Text <> '') and FCopyFiles.ContainsKey(SymbolById(ProjId).FileId) then ProjId:= 0;
   if ProjId > 0 then
   begin
     var First: string:= if AText.Pending <> '' then AText.Pending.Split(['.'])[0] else ACallRef.NameText;
@@ -14076,8 +14253,11 @@ begin
     begin
       var Alias: TSymbol:= SymbolById(ProjId);
       var Lt: Integer:= Pos('<', Alias.Signature);
-      if (Alias.Kind = skTypeAlias) and (Lt > 1)
-         and (ResolveTypeNameToSymbol(Trim(Copy(Alias.Signature, 1, Lt - 1)), ACallRef.FileId) = 0) then
+      { 1.67 COPYBIND-167: a generic declared in a COND-SEL project COPY is still the library's -- the oracle
+        answers it from the copy (SetShadow) and AdoptCopyAnswer binds the member locally. }
+      var HeadId: Int64:= if (Alias.Kind = skTypeAlias) and (Lt > 1)
+                          then ResolveTypeNameToSymbol(Trim(Copy(Alias.Signature, 1, Lt - 1)), ACallRef.FileId) else -1;
+      if (HeadId = 0) or ((HeadId > 0) and FCopyFiles.ContainsKey(SymbolById(HeadId).FileId)) then
         Anc:= Trim(Alias.Signature);
     end;
     if (Anc = '') or ChainDeclaresName(ProjId, First) then Exit;
@@ -14120,7 +14300,7 @@ begin
     Exit;
   end;
   var HeadLc: string:= LowerCase(Trim(AText.Head.Split(['.'])[0]));
-  if FNameToCands.ContainsKey(HeadLc) or FNameToUnitValues.ContainsKey(HeadLc) then Exit;
+  if ProjectDeclaresTypeName(HeadLc) or FNameToUnitValues.ContainsKey(HeadLc) then Exit; { 1.67 COPYBIND-167: a copy's type is the library's }
   Result:= FOracle.BindHead(AText.Head, ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), ScopeType,
     Reason, HeadText);
   if HeadText <> '' then AText.Text:= HeadText;

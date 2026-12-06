@@ -15,8 +15,11 @@
        in ':<copy path>' is a copy row. Section 1 then compares the NON-copy rows: when the copies
        are the only growth that is exactly the old file set, so the run is green and says 'N project copies'.
        A new file that is not a copy, or a drop on a common file, stays an UNEXPLAINED row; so does a
-       common-file row a copy changed WITHOUT a link (an init_deps target_unit naming a copy unit, an element
-       type inferred through a copied container): explain it with an X row. Checked here:
+       common-file row a copy changed WITHOUT a link (an element type inferred through a copied container):
+       explain it with an X row. init_deps names its target by TEXT: a row whose target_unit is a copy unit is
+       a copy row, and an OLD '?' row the new DB replaced by rows into copies (the unit has no '?' row left and
+       at least one row naming a copy unit) is a copy row of the old side; a '?' row gone with no row into a
+       copy stays a common-row drop (1.67 COPYBIND-167). Checked here:
        project_copies rows = files rows that are copies, per DB. While copies are present the FTS5 segment
        tables (<fts>_data / <fts>_idx) cannot be attributed: reported as layout, not judged. No copy on
        either side = whole-table counts, exactly as before.
@@ -137,6 +140,11 @@ function Get-CopyPred([string]$Db, [string]$Table, $Fts) {
   }
   if ($cols -contains 'ref_id') { return 'ref_id IN (SELECT id FROM cr)' }
   $own = if ($symCols -contains 'symbol_id') { 'symbol_id' } elseif ($symCols.Count -gt 0) { $symCols[0] } else { $null }
+  # COPYBIND-167 C2: a row naming a copy UNIT by text (init_deps.target_unit) exists only because the copy bound it.
+  if ($cols -contains 'target_unit') {
+    $tu = "lower(target_unit) IN (SELECT lower(name) FROM symbols WHERE kind = 'unit' AND file_id IN (SELECT id FROM cf))"
+    return $(if ($own) { "($own IN (SELECT id FROM cs) OR $tu)" } else { $tu })
+  }
   if ($own) { return "$own IN (SELECT id FROM cs)" }
   return $null
 }
@@ -207,6 +215,24 @@ if ($copyMode) {
     $fts = Get-Fts $s.Db
     foreach ($f in $fts.Keys) { $layout["${f}_data"] = $true; $layout["${f}_idx"] = $true }
     $copyRows[$k] = Get-CopyRows $s.Db $s.T $fts
+  }
+  # COPYBIND-167 C2: an OLD init_deps '?' row (a reaching unit's unbound names) that the new DB REPLACED by rows
+  # naming copy units -- the unit has no '?' row any more and at least one row into a copy -- is a copy row of
+  # the old side: the copy bound those names. A '?' row that vanished with no copy row stays a common-row drop.
+  if ($so.T.Contains('init_deps') -and $sn.T.Contains('init_deps') -and $sn.Rows -gt 0) {
+    $qn = "WITH cf AS (SELECT file_id AS id FROM project_copies) SELECT lower(u.qualified_name), lower(d.target_unit), " +
+          "CASE WHEN lower(d.target_unit) IN (SELECT lower(name) FROM symbols WHERE kind = 'unit' AND file_id IN (SELECT id FROM cf)) THEN 1 ELSE 0 END " +
+          "FROM init_deps d JOIN symbols u ON u.id = d.unit_symbol_id WHERE u.file_id NOT IN (SELECT id FROM cf)"
+    $newQ = @{}; $newCopyT = @{}
+    foreach ($r in (Get-Rows $sn.Db $qn)) { if ([string]$r[1] -eq '?') { $newQ[[string]$r[0]] = $true }; if ([long]$r[2] -eq 1) { $newCopyT[[string]$r[0]] = $true } }
+    $replaced = 0L
+    foreach ($r in (Get-Rows $so.Db "SELECT lower(u.qualified_name) FROM init_deps d JOIN symbols u ON u.id = d.unit_symbol_id WHERE d.target_unit = '?'")) {
+      if (-not $newQ.ContainsKey([string]$r[0]) -and $newCopyT.ContainsKey([string]$r[0])) { $replaced++ }
+    }
+    if ($replaced -gt 0) {
+      if (-not $copyRows['old']) { $copyRows['old'] = @{} }
+      $copyRows['old']['init_deps'] = $(if ($copyRows['old'].Contains('init_deps')) { [long]$copyRows['old']['init_deps'] } else { 0L }) + $replaced
+    }
   }
   if ($newPlain.Count -gt 0) { Say ('  only-new, NOT a copy (judged in section 1): ' + (($newPlain | Select-Object -First 5) -join ' | ')) }
   if ($onlyOld.Count -gt 0) { Say ('  only-old (judged in section 1): ' + (($onlyOld | Select-Object -First 5) -join ' | ')) }

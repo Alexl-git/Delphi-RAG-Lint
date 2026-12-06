@@ -14,6 +14,8 @@
        over lib\ with conditionalCopies off (OLD) and auto (NEW = the same files + 1 copy): a copy-only growth
        -> 0 with a '1 project copies' line and the copy rows counted apart; CONTROLS: a symbol dropped from a
        common file -> 1; a new file that is not a copy -> 1
+    H  1.67 COPYBIND-167, fixture tests\fixtures\v167\copybind (ProjG off vs auto): init_deps rows naming a copy unit
+       by text and the '?' row a copy replaced are copy rows -> 0; CONTROL: a '?' row gone with no row into a copy -> 1
   Run: pwsh -File tests\autotest\run_reparse_acceptance_selftest.ps1 [-Exe <drag-lint.exe>] [-WorkDir <dir>]
 #>
 [CmdletBinding()]
@@ -132,6 +134,37 @@ try {
   $cExtra = Join-Path $WorkDir 'cx-extra.sqlite'; Index-Cx 'auto' $cExtra
   $rx = Run-Tool @('-OldDb', $cOld, '-NewDb', $cExtra)
   Check 'G: CONTROL: a new file that is not a copy still fails (files UNEXPLAINED, named not a copy)' ($rx.Code -eq 1 -and $rx.Out -match '(?m)^\s{2}files\s+\d+\s+\d+\s+1\s+changed UNEXPLAINED' -and $rx.Out -match '1 not a copy') "exit=$($rx.Code)"
+  # H -- COPYBIND-167 C2: init_deps names a reached unit by TEXT (target_unit): a row naming a COPY unit, and the
+  #      old '?' row a copy REPLACED (the unit's names now bind into copies), are copy rows. Fixture v167\copybind
+  #      (GInit: '?' kept + two rows into copies; GInit2: its only '?' replaced by one row into a copy).
+  $hx = Join-Path $WorkDir 'hx'; [void](New-Item -ItemType Directory -Path $hx)
+  Copy-Item (Join-Path $PSScriptRoot '..\fixtures\v167\copybind\*') $hx -Recurse
+  $hp = @{ 'Search Path' = (Join-Path $hx 'lib'); 'Browsing Path' = '' }
+  $env:DRAGLINT_TEST_BDS_REGISTRY = Write-Scratch 'bds-registry-h.json' (@{ '37.0' = @{ RootDir = 'C:\NoStudio'; Library = @{ Win32 = $hp; Win64 = $hp }; 'Environment Variables' = @{} } } | ConvertTo-Json -Depth 6)
+  $hLib = Join-Path $WorkDir 'hx-lib.sqlite'
+  function Invoke-Hx([string[]]$a) { Push-Location $hx; try { & { $ErrorActionPreference = 'Continue'; & $Exe @a 2>&1 | Out-Null } } finally { Pop-Location } }
+  function Index-Hx([string]$Copies, [string]$Db) {
+    [IO.File]::WriteAllText((Join-Path $hx '.drag-lint.json'), ('{ "settings": { "conditionalCopies": "' + $Copies + '" } }'), [Text.Encoding]::ASCII)
+    Invoke-Hx @('index', '--project', (Join-Path $hx 'ProjG.dproj'), '--db', $Db, '--library-db', $hLib)
+  }
+  Invoke-Hx @('index', (Join-Path $hx 'lib'), '--db', $hLib)
+  $hOld = Join-Path $WorkDir 'hx-old.sqlite'; $hNew = Join-Path $WorkDir 'hx-new.sqlite'
+  Index-Hx 'off' $hOld; Index-Hx 'auto' $hNew
+  $hq = @((Get-Count $hOld "SELECT count(*) FROM init_deps WHERE target_unit = '?'"), (Get-Count $hOld 'SELECT count(*) FROM project_copies'),
+          (Get-Count $hNew 'SELECT count(*) FROM project_copies'), (Get-Count $hNew "SELECT count(*) FROM init_deps WHERE target_unit IN ('System.Classes', 'System.Generics.Collections')"),
+          (Get-Count $hNew "SELECT count(*) FROM init_deps WHERE target_unit = '?'"))
+  Check "H: setup: OLD 2 '?' rows and no copy; NEW 2 copies, 3 rows naming a copy unit, 1 '?' row (the instrument)" ((($hq -join ',') -eq '2,0,2,3,1')) "old ?,copies / new copies,copy-unit rows,? = $($hq -join ',')"
+  # The fixture's OTHER copy gains (members / types bound through the copies: run_v167_COPYBIND) have no link to attribute;
+  # an up-only Explain row each keeps this section about init_deps.
+  $hExp = Write-Scratch 'hx-explain.txt' "member_accesses|H copy gains|up`r`nref_types|H copy gains|up`r`n"
+  $rh = Run-Tool @('-OldDb', $hOld, '-NewDb', $hNew, '-Explain', $hExp)
+  Check "H: rows naming a copy unit and the '?' row a copy replaced are copy rows (init_deps same, [copy rows 1 -> 3]); exit 0" ($rh.Code -eq 0 -and $rh.Out -match '(?m)^\s{2}init_deps\s+1\s+1\s+0\s+same\s+\[copy rows 1 -> 3\]') "exit=$($rh.Code)"
+  $g2 = Join-Path $hx 'GInit2.pas'; $g2Text = [IO.File]::ReadAllText($g2); $g2Drop = $g2Text.Replace("  GClassesOnly;`r`n", '')
+  Check 'H: setup: the control really edits GInit2.pas' ($g2Drop -ne $g2Text) ''
+  [IO.File]::WriteAllText($g2, $g2Drop, [Text.Encoding]::ASCII)
+  $hGone = Join-Path $WorkDir 'hx-gone.sqlite'; Index-Hx 'auto' $hGone
+  $rq = Run-Tool @('-OldDb', $hOld, '-NewDb', $hGone, '-Explain', $hExp)
+  Check "H: CONTROL: a '?' row that vanished with NO row into a copy still fails (init_deps down, UNEXPLAINED)" ($rq.Code -eq 1 -and $rq.Out -match '(?m)^\s{2}init_deps\s+\d+\s+\d+\s+-\d+\s+changed UNEXPLAINED') "exit=$($rq.Code)"
   # F
   $snap = Join-Path $WorkDir 'real.snap'
   $rf = Run-Tool @('-Snapshot', $snap, '-RealDb', $old)
