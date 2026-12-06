@@ -27,7 +27,7 @@ type
     /// <summary>Reads a fixture of this area (tests\dltester\areas\t4bs1\fixtures) as ASCII text.</summary>
     /// <param name="pName">File name inside fixtures.</param>
     /// <returns>The text.</returns>
-    /// <exception cref="EFileNotFoundException">The fixture is missing: the test fails, it never passes vacuously.</exception>
+    /// <remarks>A missing fixture makes the read raise: the test fails, it never passes vacuously.</remarks>
     class function Fix(const pName: string): string;
     /// <summary>Writes a fixture of this area into a scratch folder under a name (CRLF, ASCII).</summary>
     /// <param name="pFx">The scratch folder.</param>
