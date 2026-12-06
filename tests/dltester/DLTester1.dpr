@@ -92,8 +92,12 @@ uses
   DLT.Area.T3s11 in 'areas\t3s11\DLT.Area.T3s11.pas',
   DLT.Area.T3s12 in 'areas\t3s12\DLT.Area.T3s12.pas',
   DLT.Area.T4e1 in 'areas\t4e1\DLT.Area.T4e1.pas',
+<<<<<<< HEAD
   DLT.Area.T4e4 in 'areas\t4e4\DLT.Area.T4e4.pas',
   DLT.Area.T4e2 in 'areas\t4e2\DLT.Area.T4e2.pas';
+=======
+  DLT.Area.T4e6 in 'areas\t4e6\DLT.Area.T4e6.pas';
+>>>>>>> ddb423d0a (v168 DTEST4E t4e6: 19 twins of FIXDCC/ENGDCC runners (629 tests; compiles gated via DLT.T4e.Dcc/TT4e6.GatedBat in scratch; engine on the process route, TT4e6Fx; RED 19/19; AGREE 19/19 on engine-tree))
 
 const
   EXIT_FAILED = 1;
