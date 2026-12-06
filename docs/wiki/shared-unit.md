@@ -7,11 +7,12 @@ want that fact recorded in the source itself.
 ## Running it from the CLI
 
 ```
-drag-lint shared-unit --in <file.pas> [--add-project <name>] [--apply] [--json]
+drag-lint shared-unit --in <file.pas> [--add-project <name> ...] [--apply] [--json]
 ```
 
 `--in` is the unit file. `--add-project <name>` adds a project name to the
-marker. Per the usage banner, this is a dry run without `--apply`:
+marker; it is repeatable (since 1.67): every name given is added, in order, and a
+name the marker already holds is skipped. Per the usage banner, this is a dry run without `--apply`:
 "read/extend the dl:shared marker; dry-run without --apply".
 
 ## Reaching it in the IDE

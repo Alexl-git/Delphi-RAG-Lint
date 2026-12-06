@@ -2395,7 +2395,7 @@ Described in [Project settings](../../docs/wiki/project-settings.md).
 Reads or extends the dl:shared marker on a unit, recording which projects share it.
 
 ```text
-drag-lint shared-unit --in <file.pas> [--add-project <name>] [--apply] [--json] (read/extend the dl:shared marker; dry-run without --apply)
+drag-lint shared-unit --in <file.pas> [--add-project <name> ...] [--apply] [--json] (read/extend the dl:shared marker; dry-run without --apply)
 ```
 
 | Flag | Argument | Meaning | Default |
