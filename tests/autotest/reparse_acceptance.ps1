@@ -5,6 +5,21 @@
 
   Compares an OLD index DB (the 1.61 re-parse) with a NEW one (the 1.63 re-parse), both FILE COPIES in a
   scratch folder, and prints one table:
+    0. the file set and the project copies (1.67 COND-SEL, table project_copies: library units re-parsed
+       with the project's defines into a project index). Copy rows are counted APART, per DB: a row is a copy
+       row when its OWNER is a copy file (file_id; files.id), a ref of one (ref_id) or a symbol of one
+       (symbol_id, else the first *_symbol_id column) -- a common-file ref whose TYPE now resolves into a copy
+       keeps its row, only the attribute changed; an *_edges row is a copy row when ANY ref / symbol / file
+       link lands in a copy (a common-file call edge INTO a copy exists only because the copy resolved it).
+       External-content FTS5 tables and their _docsize follow the content table; a schema_meta key ending
+       in ':<copy path>' is a copy row. Section 1 then compares the NON-copy rows: when the copies
+       are the only growth that is exactly the old file set, so the run is green and says 'N project copies'.
+       A new file that is not a copy, or a drop on a common file, stays an UNEXPLAINED row; so does a
+       common-file row a copy changed WITHOUT a link (an init_deps target_unit naming a copy unit, an element
+       type inferred through a copied container): explain it with an X row. Checked here:
+       project_copies rows = files rows that are copies, per DB. While copies are present the FTS5 segment
+       tables (<fts>_data / <fts>_idx) cannot be attributed: reported as layout, not judged. No copy on
+       either side = whole-table counts, exactly as before.
     1. per-table row counts (drag-lint schema --format json, read-only): old / new / delta; a table whose
        count changed must be EXPLAINED by an X row (-Explain), else it is UNEXPLAINED and the run fails;
        a table present on only one side is reported as ADDED / DROPPED and needs an explanation too.
@@ -79,7 +94,75 @@ function Get-Tables([string]$Db) {
   $j = (& { $ErrorActionPreference = 'Continue'; & $Exe schema --db $Db --format json 2>&1 } | Out-String)
   try { $o = $j | ConvertFrom-Json -NoEnumerate } catch { Setup "schema JSON unreadable for ${Db}: $($j.Substring(0, [Math]::Min(200, $j.Length)))" }
   $h = [ordered]@{}
-  foreach ($t in $o.tables) { $h[[string]$t.name] = [long]$t.row_count }
+  foreach ($t in $o.tables) {
+    $h[[string]$t.name] = [long]$t.row_count
+    $script:Cols["$Db|$($t.name)"] = @($t.columns | ForEach-Object { if ($_ -is [string]) { $_ } else { [string]$_.name } })
+  }
+  return $h
+}
+$script:Cols = @{}
+# Every row of a read-only SELECT, positional (rows[][]); a query that cannot run stops the tool (exit 2):
+# counts that could not be attributed must never turn into a verdict.
+function Get-Rows([string]$Db, [string]$Sql) {
+  $all = @(& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $Db --json --limit 0 --timeout-ms 600000 --query $Sql 2>&1 })
+  $txt = ($all | Where-Object { $_ -isnot [Management.Automation.ErrorRecord] } | ForEach-Object { "$_" }) -join "`n"
+  $o = $null; try { $o = $txt | ConvertFrom-Json -NoEnumerate } catch { $o = $null }
+  if ($null -eq $o -or $null -eq $o.rows) {
+    $err = ($all | ForEach-Object { "$_" }) -join ' '
+    Setup "sql failed on ${Db}: $($err.Substring(0, [Math]::Min(300, $err.Length))) :: $($Sql.Substring(0, [Math]::Min(160, $Sql.Length)))"
+  }
+  return ,@($o.rows)
+}
+# The copy-row predicate of one table on one DB (see section 0 in the header), or $null when the table
+# has no link to a file. CTEs cf / cs / cr = the copy files / their symbols / their refs. No double quote in the SQL:
+# pwsh passes it to the engine as \" and the engine's command line does not unescape it.
+function Get-CopyPred([string]$Db, [string]$Table, $Fts) {
+  $cols = @($script:Cols["$Db|$Table"])
+  if ($Fts.Contains($Table) -or ($Table -match '^(?<b>.+)_docsize$' -and $Fts.Contains($Matches['b']))) {
+    $isDoc = -not $Fts.Contains($Table); $f = if ($isDoc) { $Fts[$Table.Substring(0, $Table.Length - 8)] } else { $Fts[$Table] }
+    $p = Get-CopyPred $Db $f.Content $Fts
+    if (-not $p) { return $null }
+    return ('{0} IN (SELECT {1} FROM {2} WHERE {3})' -f $(if ($isDoc) { 'id' } else { 'rowid' }), $f.RowId, $f.Content, $p)
+  }
+  if ($Table -eq 'files') { return 'id IN (SELECT id FROM cf)' }
+  if ($cols -contains 'key' -and $cols -contains 'value') { return "lower(substr(key, instr(key, ':') + 1)) IN (SELECT lower(path) FROM files WHERE id IN (SELECT id FROM cf))" }
+  if ($cols -contains 'file_id') { return 'file_id IN (SELECT id FROM cf)' }
+  $symCols = @($cols | Where-Object { $_ -eq 'symbol_id' -or $_ -like '*_symbol_id' })
+  if ($Table -like '*_edges') {
+    $parts = @($cols | ForEach-Object {
+      if ($_ -eq 'ref_id' -or $_ -like '*_ref_id') { "$_ IN (SELECT id FROM cr)" }
+      elseif ($_ -eq 'symbol_id' -or $_ -like '*_symbol_id') { "$_ IN (SELECT id FROM cs)" }
+      elseif ($_ -like '*_file_id') { "$_ IN (SELECT id FROM cf)" } })
+    if ($parts.Count -gt 0) { return '(' + ($parts -join ' OR ') + ')' }
+  }
+  if ($cols -contains 'ref_id') { return 'ref_id IN (SELECT id FROM cr)' }
+  $own = if ($symCols -contains 'symbol_id') { 'symbol_id' } elseif ($symCols.Count -gt 0) { $symCols[0] } else { $null }
+  if ($own) { return "$own IN (SELECT id FROM cs)" }
+  return $null
+}
+# External-content FTS5 tables of one DB: name -> @{ Content; RowId }.
+function Get-Fts([string]$Db) {
+  $h = @{}
+  foreach ($r in (Get-Rows $Db "SELECT name, sql FROM sqlite_master WHERE type = 'table' AND sql LIKE 'CREATE VIRTUAL TABLE%fts5%'")) {
+    $m = [regex]::Match([string]$r[1], "content\s*=\s*'(?<c>[^']+)'")
+    if (-not $m.Success) { continue }
+    $ri = [regex]::Match([string]$r[1], "content_rowid\s*=\s*'(?<r>[^']+)'")
+    $h[[string]$r[0]] = @{ Content = $m.Groups['c'].Value; RowId = $(if ($ri.Success) { $ri.Groups['r'].Value } else { 'rowid' }) }
+  }
+  return $h
+}
+# Copy rows per table of one DB (tables without a predicate are absent), counted in chunks of 20 tables.
+function Get-CopyRows([string]$Db, $Tables, $Fts) {
+  $h = @{}; $preds = [ordered]@{}
+  foreach ($t in $Tables.Keys) { $p = Get-CopyPred $Db $t $Fts; if ($p) { $preds[$t] = $p } }
+  $names = @($preds.Keys)
+  $cte = 'WITH cf AS (SELECT file_id AS id FROM project_copies), cs AS (SELECT id FROM symbols WHERE file_id IN (SELECT id FROM cf)), cr AS (SELECT id FROM refs WHERE file_id IN (SELECT id FROM cf)) SELECT '
+  for ($i = 0; $i -lt $names.Count; $i += 20) {
+    $chunk = @($names[$i..([Math]::Min($i + 19, $names.Count - 1))])
+    $sql = $cte + (($chunk | ForEach-Object { "(SELECT count(*) FROM $_ WHERE $($preds[$_]))" }) -join ', ')
+    $rows = Get-Rows $Db $sql; $row = $rows[0]
+    for ($k = 0; $k -lt $chunk.Count; $k++) { $h[$chunk[$k]] = [long]$row[$k] }
+  }
   return $h
 }
 function Get-Scalar([string]$Db, [string]$Sql) {
@@ -94,28 +177,68 @@ function Read-Rules([string]$Path) {
   @(Get-Content -LiteralPath $Path | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not $_.StartsWith('#') })
 }
 
+# ---- 0. the file set and the project copies (1.67 COND-SEL) ------------------------------------------------
+$ot = Get-Tables $oldFull; $nt = Get-Tables $newFull
+Say '== 0. file set and project copies (COND-SEL) =='
+$side = @{}
+foreach ($s in @(@{ K = 'old'; Db = $oldFull; T = $ot }, @{ K = 'new'; Db = $newFull; T = $nt })) {
+  $has = $s.T.Contains('project_copies') -and $s.T.Contains('files')
+  $q = if ($has) { 'SELECT lower(path), CASE WHEN id IN (SELECT file_id FROM project_copies) THEN 1 ELSE 0 END FROM files' } else { 'SELECT lower(path), 0 FROM files' }
+  $paths = @{}
+  if ($s.T.Contains('files')) { foreach ($r in (Get-Rows $s.Db $q)) { $paths[[string]$r[0]] = ([long]$r[1] -eq 1) } }
+  $side[$s.K] = @{ Db = $s.Db; T = $s.T; Has = $has; Paths = $paths; Rows = $(if ($has) { [long]$s.T['project_copies'] } else { 0L }); Files = @($paths.Values | Where-Object { $_ }).Count }
+}
+$so = $side['old']; $sn = $side['new']
+$onlyNew = @($sn.Paths.Keys | Where-Object { -not $so.Paths.ContainsKey($_) } | Sort-Object)
+$onlyOld = @($so.Paths.Keys | Where-Object { -not $sn.Paths.ContainsKey($_) } | Sort-Object)
+$newCopies = @($onlyNew | Where-Object { $sn.Paths[$_] }); $newPlain = @($onlyNew | Where-Object { -not $sn.Paths[$_] })
+Say ('  files old {0} -> new {1}: common {2}, only-new {3} ({4} project copies, {5} not a copy), only-old {6}' -f $so.Paths.Count, $sn.Paths.Count, ($so.Paths.Count - $onlyOld.Count), $onlyNew.Count, $newCopies.Count, $newPlain.Count, $onlyOld.Count)
+foreach ($k in @('old', 'new')) {
+  $s = $side[$k]
+  if ($s.Has -and $s.Rows -ne $s.Files) { Bad "${k}: project_copies holds $($s.Rows) row(s) but $($s.Files) files row(s) are copies (orphan or duplicate copy rows)" }
+}
+$copyMode = ($so.Rows + $sn.Rows) -gt 0
+$copyRows = @{}; $layout = @{}
+if ($copyMode) {
+  Say ('  {0} project copies in the new DB (old {1}): their rows are counted apart, section 1 compares the rows of the files that are not copies' -f $sn.Files, $so.Files)
+  foreach ($k in @('old', 'new')) {
+    $s = $side[$k]
+    if ($s.Rows -le 0) { continue }
+    $fts = Get-Fts $s.Db
+    foreach ($f in $fts.Keys) { $layout["${f}_data"] = $true; $layout["${f}_idx"] = $true }
+    $copyRows[$k] = Get-CopyRows $s.Db $s.T $fts
+  }
+  if ($newPlain.Count -gt 0) { Say ('  only-new, NOT a copy (judged in section 1): ' + (($newPlain | Select-Object -First 5) -join ' | ')) }
+  if ($onlyOld.Count -gt 0) { Say ('  only-old (judged in section 1): ' + (($onlyOld | Select-Object -First 5) -join ' | ')) }
+} else { Say '  no project copies on either side: section 1 compares whole tables' }
+Say ''
+
 # ---- 1. per-table row counts --------------------------------------------------------------------------
 Say '== 1. per-table row counts =='
-$ot = Get-Tables $oldFull; $nt = Get-Tables $newFull
 if ($ot.Count -eq 0 -or $nt.Count -eq 0) { Bad "a DB reports no tables (old=$($ot.Count) new=$($nt.Count))" }
 $expl = @{}
 foreach ($r in (Read-Rules $Explain)) { $f = $r.Split('|'); if ($f.Count -lt 3) { Setup "bad Explain line: $r" }; $expl[$f[0].Trim().ToLowerInvariant()] = @{ X = $f[1].Trim(); Dir = $f[2].Trim().ToLowerInvariant() } }
 $usedExpl = @{}
 Say ('  {0,-34} {1,12} {2,12} {3,12}  {4}' -f 'table', 'old', 'new', 'delta', 'verdict')
 foreach ($name in (@($ot.Keys) + @($nt.Keys) | Sort-Object -Unique)) {
-  $o = if ($ot.Contains($name)) { $ot[$name] } else { $null }
-  $n = if ($nt.Contains($name)) { $nt[$name] } else { $null }
+  $oc = if ($copyRows['old'] -and $copyRows['old'].Contains($name)) { [long]$copyRows['old'][$name] } else { 0L }
+  $nc = if ($copyRows['new'] -and $copyRows['new'].Contains($name)) { [long]$copyRows['new'][$name] } else { 0L }
+  $attr = ($copyRows['old'] -and $copyRows['old'].Contains($name)) -or ($copyRows['new'] -and $copyRows['new'].Contains($name))
+  $o = if ($ot.Contains($name)) { $ot[$name] - $oc } else { $null }
+  $n = if ($nt.Contains($name)) { $nt[$name] - $nc } else { $null }
   $nv = if ($null -eq $n) { 0 } else { $n }; $ov = if ($null -eq $o) { 0 } else { $o }; $d = ([long]$nv) - ([long]$ov)
   $tag = if ($null -eq $o) { 'ADDED' } elseif ($null -eq $n) { 'DROPPED' } elseif ($d -eq 0) { 'same' } else { 'changed' }
   $verdict = $tag
-  if ($tag -ne 'same') {
+  $sfx = if (-not $copyMode) { '' } elseif (($oc + $nc) -gt 0) { "  [copy rows $oc -> $nc]" } elseif (-not $attr -and -not $layout.ContainsKey($name)) { '  [whole table]' } else { '' }
+  if ($copyMode -and $tag -eq 'changed' -and $layout.ContainsKey($name)) { $verdict = 'layout: FTS5 segment rows, not attributable while project copies are present (not judged)' }
+  elseif ($tag -ne 'same') {
     $e = $expl[$name.ToLowerInvariant()]
     $dirOk = $e -and ($e.Dir -eq 'any' -or ($e.Dir -eq 'up' -and $d -gt 0) -or ($e.Dir -eq 'down' -and $d -lt 0))
     if ($dirOk) { $verdict = "$tag explained by $($e.X)"; $usedExpl[$name.ToLowerInvariant()] = $true }
     elseif ($e) { $verdict = "$tag UNEXPLAINED (X row $($e.X) says $($e.Dir), got delta $d)"; $script:Bad++ }
     else { $verdict = "$tag UNEXPLAINED"; $script:Bad++ }
   }
-  Say ('  {0,-34} {1,12} {2,12} {3,12}  {4}' -f $name, $(if ($null -eq $o) { '-' } else { $o }), $(if ($null -eq $n) { '-' } else { $n }), $d, $verdict)
+  Say ('  {0,-34} {1,12} {2,12} {3,12}  {4}{5}' -f $name, $(if ($null -eq $o) { '-' } else { $o }), $(if ($null -eq $n) { '-' } else { $n }), $d, $verdict, $sfx)
 }
 foreach ($k in $expl.Keys) { if (-not $usedExpl.ContainsKey($k)) { Say "  note: Explain row for '$k' ($($expl[$k].X)) matched no changed table" } }
 
