@@ -807,6 +807,9 @@ type
     /// Counts nothing: each public caller keeps its own counters.
     /// 149 RB2 item 5: two or more used-unit types of the name are decided by Delphi's uses
     /// order (UsesOrderPick) at the ref's line, else 'ambiguous'.
+    /// 1.67 PTR167: at a bare site (no `&lt;` after the name) of a System built-in name (`P: Pointer`)
+    /// a GENERIC type of that name (Spring4D's `Pointer&lt;T&gt;`) is no candidate at any step; with
+    /// nothing else the use answers 0 / 'not-found', like the built-in.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveAttribute (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumCast (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveExceptionType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveTypeRead (DRagLint.Index.CallResolver.pas) (+1 more)</para>
     /// <para>Calls: ChildrenOf, Copy, Default, DRagLint.Index.CallResolver.NamesGenericParam, DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind (+16 more)</para>
@@ -1944,6 +1947,9 @@ type
     /// section of the type text is not known, so a split across sections still answers 0).</summary>
     /// <param name="ATypeText"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ADeclFileId"><!-- drag-lint:auto type -->Int64</param>
+    /// <param name="AGenericHead">True when the caller stripped the type arguments of a generic text
+    /// (`TList&lt;X&gt;` passed as `TList`): the bare text then names the generic, and the 1.67 PTR167
+    /// built-in rule below does not apply. Default False: ATypeText is the text as written.</param>
     /// <returns><!-- drag-lint:auto -->Int64 -- Observed: 0; Cands[InScopeIdx].Id;
     /// Cands[0].Id; FullDeclOverForward(Cands, ADeclFileId, False, LtPos &gt; 0);
     /// FullDeclOverForward(Cands, ADeclFileId, True, LtPos &gt; 0);
@@ -1952,6 +1958,10 @@ type
     /// 149-RB1: a forward declaration (`TH = class;`: no heritage, no members, a
     /// later same-kind candidate in the same file) is not a second candidate --
     /// FullDeclOverForward answers the full declaration before the shadowing tie-break.
+    /// 1.67 PTR167: a bare text (no `&lt;`, AGenericHead False) that names a System built-in type
+    /// (IsSystemBuiltinTypeName: Pointer, Integer, Cardinal, ...) never answers a GENERIC type of that
+    /// name -- Spring4D's `Pointer&lt;T&gt;` is not the built-in Pointer; Delphi tells them apart by arity.
+    /// With no non-generic candidate left the text answers 0, like any built-in.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicText (DRagLint.Index.CallResolver.pas) (+21 more)</para>
     /// <para>Calls: ChangeFileExt, ChildrenOf, Copy, Default, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol.FullDeclOverForward, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol.PickShadowingType, EndsText (+6 more)</para>
@@ -1965,7 +1975,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol.PickShadowingType"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64): Int64;
+    function ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean = False): Int64;
     /// <summary>B9 F1: the static type a reference to ATarget has. Memoised on the
     /// target. Via = '' when it has none (a procedure, a type name).</summary>
     /// <param name="ATarget">The symbol the reference is bound to.</param>
@@ -6229,7 +6239,23 @@ begin
   if FFileScope.TryGetValue(ADeclFile, L) then Result:= L.IndexOf(ACandFile) >= 0;
 end;
 
-function TCallResolver.ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64): Int64;
+{ 1.67 PTR167: True when ALowerName (lower case) is a type identifier System declares -- the built-in a bare text
+  names even where a project declares a GENERIC type of the same name (Spring4D's `Pointer<T>`). Not TArray: that
+  one IS a System generic. }
+function IsSystemBuiltinTypeName(const ALowerName: string): Boolean;
+const
+  SYSTEM_TYPES: array[0..59] of string = ('pointer', 'integer', 'cardinal', 'shortint', 'smallint', 'longint',
+    'int64', 'uint64', 'byte', 'word', 'longword', 'fixedint', 'fixeduint', 'nativeint', 'nativeuint', 'int8',
+    'int16', 'int32', 'uint8', 'uint16', 'uint32', 'intptr', 'uintptr', 'boolean', 'bytebool', 'wordbool',
+    'longbool', 'char', 'ansichar', 'widechar', 'ucs2char', 'ucs4char', 'string', 'ansistring', 'widestring',
+    'unicodestring', 'shortstring', 'rawbytestring', 'utf8string', 'real', 'real48', 'single', 'double',
+    'extended', 'currency', 'comp', 'variant', 'olevariant', 'pchar', 'pansichar', 'pwidechar', 'tobject',
+    'tclass', 'iinterface', 'iunknown', 'idispatch', 'tguid', 'tdatetime', 'hresult', 'text');
+begin
+  Result:= IndexStr(ALowerName, SYSTEM_TYPES) >= 0;
+end;
+
+function TCallResolver.ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean): Int64;  // dl:ok boolean-flag-parameter@eedf -- REVIEWED 2026-12-06 PTR167: AGenericHead tells a head the caller stripped from a generic text (OwnIndexedElementText, the generic-alias head in BindExternally) from a text as written -- the same site-genericity fact FullDeclOverForward / CopyArityMismatch take; a split would copy the 170-line resolution body or need the same flag inside
 var
   N    : string        ;
   Cands: TList<TSymbol>;
@@ -6372,6 +6398,17 @@ begin
         Kept:= TList<TSymbol>.Create;
         for var K: TSymbol in Cands do
           if not CopyArityMismatch(K, 1) then Kept.Add(K);
+        Break;
+      end;
+  { 1.67 PTR167: a bare text naming a System built-in never names a generic of that name (Spring4D's Pointer<T>);
+    with no non-generic candidate left it declines like the built-in it is. }
+  if (LtPos = 0) and not AGenericHead and IsSystemBuiltinTypeName(LowerCase(N)) then
+    for var C: TSymbol in Cands do
+      if Trim(SymbolById(C.Id).GenericParams) <> '' then
+      begin
+        Kept:= TList<TSymbol>.Create;
+        for var K: TSymbol in Cands do
+          if Trim(SymbolById(K.Id).GenericParams) = '' then Kept.Add(K);
         Break;
       end;
   if Kept <> nil then
@@ -12239,7 +12276,7 @@ begin
   var BadShape: Boolean:= (Open = 0) or ((Open > 0) and not Text.EndsWith('>'));
   if BadShape or not IsPlainTypeRef(Head) or Head.Contains('<') or ScopeNamesGeneric(ADeclScope, LowerCase(Head)) then Exit;
   var Args: TArray<string>:= if Open > 0 then SplitTypeArgList(Text.Substring(Open + 1, Length(Text) - Open - 2)) else nil;
-  Result:= OwnTypeIndexedElement(SymbolById(ResolveTypeNameToSymbol(Head, ADeclFile)), Args, ADeclFile, ADeclScope, AFile, AScope);
+  Result:= OwnTypeIndexedElement(SymbolById(ResolveTypeNameToSymbol(Head, ADeclFile, Open > 0)), Args, ADeclFile, ADeclScope, AFile, AScope);
 end;
 
 function TCallResolver.OwnTypeIndexedElement(const AOwner: TSymbol; const AArgs: TArray<string>; AArgFile, AArgScope: Int64;  // dl:ok too-many-exit-points@b695 -- REVIEWED 2026-11-20 EXT-RES-TAILS: each exit is one independent decline or one found element (own property, parameter argument, library ancestor); a found flag would only hide them
@@ -13054,6 +13091,7 @@ var
   Full : TSymbol         ;
   Count: Integer         ;
   Anc  : TTypeAncestor   ;
+  DropGen: Boolean       ;
 
   { 150-RS2 (7) / 150-RB2-d: ORM3 IuMicObject.pas declares `IDataService = interface;`, `IDataService<I> =
     interface;` and both full declarations -- four candidates of one name, so every use declined (443 of the
@@ -13076,6 +13114,14 @@ var
         Result:= if (P <= Length(L)) and (L[P] = '<') then 1 else 0;
       end;
     end;
+  end;
+
+  { 1.67 PTR167: the BARE site of a System built-in name (`P: Pointer`) never names a GENERIC type of that name
+    (Spring4D's Pointer<T>): DropGen is set for such a site, and the generic is no candidate at any step -- the use
+    stays 'not-found' like the built-in it is. }
+  function GenericTwinOfBuiltin(AId: Int64): Boolean;
+  begin
+    Result:= DropGen and (Trim(SymbolById(AId).GenericParams) <> '');
   end;
 
   function DropForwardsAndTwins(const ACands: TArray<Int64>; const ASite: TReference;
@@ -13118,7 +13164,7 @@ var
       var OwnerId: Int64:= T.ParentId;
       var IncH: TIncludeHostRow;
       if (OwnerId <= 0) and FIncHost.TryGetValue(T.FileId, IncH) then OwnerId:= IncH.HostUnitId;  { 152c RINC }
-      if (T.Kind not in TYPE_LIKE) or (OwnerId <= 0) then Continue;
+      if (T.Kind not in TYPE_LIKE) or (OwnerId <= 0) or GenericTwinOfBuiltin(T.Id) then Continue;
       { v151 INC: a forward and the declaration that completes it are one type -- count the full one. }
       if (T.ParentId > 0) and IsOneLineForward(T) and (FindChildOfKind(T.ParentId, T.Name, [T.Kind]).Id <> T.Id) then Continue;
       var Owner: TSymbol:= SymbolById(OwnerId);
@@ -13138,6 +13184,8 @@ begin
   try
   Result := 0;
   AReason:= BareReadSite(ARef, Lines, Rcv);
+  DropGen:= FNameToCands.ContainsKey(LowerCase(ARef.NameText)) and IsSystemBuiltinTypeName(LowerCase(ARef.NameText))
+            and (SiteGenericAt(ARef, Lines) = 0); { 1.67 PTR167 }
   if (AReason = '') and (Rcv <> '') then AReason:= 'qualified';
   if (AReason = 'qualified') and (Rcv <> '') then
   begin
@@ -13170,6 +13218,7 @@ begin
             Result:= FindChildOfKind(Anc.SymbolId, ARef.NameText, TYPE_LIKE, False).Id;
             if Result > 0 then Break;
           end;
+      if (Result > 0) and GenericTwinOfBuiltin(Result) then Result:= 0; { 1.67 PTR167: look further out }
       Cur:= if Cur.ParentId <= 0 then Default(TSymbol) else SymbolById(Cur.ParentId);
     end;
   end;
@@ -13179,7 +13228,8 @@ begin
   begin
     Count:= 0;
     for S in Cands do
-      if (S.FileId <> ARef.FileId) and DeclInRefUnit(S.FileId, ARef.FileId) and IsUnitLevelDecl(SymbolById(S.Id)) then
+      if (S.FileId <> ARef.FileId) and DeclInRefUnit(S.FileId, ARef.FileId) and IsUnitLevelDecl(SymbolById(S.Id))
+         and not GenericTwinOfBuiltin(S.Id) then
       begin
         Inc(Count);
         Result:= S.Id;
@@ -13194,7 +13244,8 @@ begin
     var SiteG: Integer:= if FCopyFiles.Count > 0 then SiteGenericAt(ARef, Lines) else -1;
     if FNameToCands.TryGetValue(Lc, Cands) then
       for S in Cands do
-        if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) and not CopyArityMismatch(S, SiteG) then
+        if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) and not CopyArityMismatch(S, SiteG)
+           and not GenericTwinOfBuiltin(S.Id) then
         begin
           Full:= SymbolById(S.Id);
           if SameText(Full.Section, 'interface') and IsUnitLevelDecl(Full) then
@@ -13208,7 +13259,8 @@ begin
     begin
       var Ids: TArray<Int64>:= [];
       for S in Cands do
-        if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) and not CopyArityMismatch(S, SiteG) then
+        if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) and not CopyArityMismatch(S, SiteG)
+           and not GenericTwinOfBuiltin(S.Id) then
         begin
           Full:= SymbolById(S.Id);
           if SameText(Full.Section, 'interface') and IsUnitLevelDecl(Full) then Ids:= Ids + [S.Id];
@@ -14320,7 +14372,7 @@ begin
       { 1.67 COPYBIND-167: a generic declared in a COND-SEL project COPY is still the library's -- the oracle
         answers it from the copy (SetShadow) and AdoptCopyAnswer binds the member locally. }
       var HeadId: Int64:= if (Alias.Kind = skTypeAlias) and (Lt > 1)
-                          then ResolveTypeNameToSymbol(Trim(Copy(Alias.Signature, 1, Lt - 1)), ACallRef.FileId) else -1;
+                          then ResolveTypeNameToSymbol(Trim(Copy(Alias.Signature, 1, Lt - 1)), ACallRef.FileId, True) else -1;
       if (HeadId = 0) or ((HeadId > 0) and FCopyFiles.ContainsKey(SymbolById(HeadId).FileId)) then
         Anc:= Trim(Alias.Signature);
     end;

@@ -1351,4 +1351,6 @@
 # superseded (hash-only, lane tree): 1.67.0-alpha|012d1fd34f52e0a3a894457adf076119c06de57ec70865abb3194c9196490260
 # superseded (hash-only): 1.67.0-alpha|e2ae93bba51bd8d3e7b3148ebc79a55bad1eebaadb932fbf90bc0cd7e78c49c1
 # 2026-12-06 v167 INT2-167 (3rd): hash-only re-pin, NO bump -- merged tree = previous INT2 pin (e2ae93bb: EXT-CATCH + COPYBIND-167 + LOOPZERO-DL + TYU1B) + MANIFEST-SAFE (Index.Manifest.pas: a local indexes block replaces the global one whole; lane pin 012d1fd3); all ride the ONE 1.67.0-alpha bump and its re-parse. Resolver hash unchanged (26fe9507).
-1.67.0-alpha|e3d5c4d3a1bf6e442ec346418fdc82ff8dd2ca2a4d4f2772b6e59c9e12a8dc43
+# superseded (hash-only): 1.67.0-alpha|e3d5c4d3a1bf6e442ec346418fdc82ff8dd2ca2a4d4f2772b6e59c9e12a8dc43
+# 2026-12-06 v167 PTR167: hash-only re-pin, NO bump -- CallResolver (ResolveTypeNameToSymbol + AGenericHead, LookupTypeName GenericTwinOfBuiltin, IsSystemBuiltinTypeName): a bare type text naming a System built-in (Pointer, Cardinal, ...) no longer binds / types a project GENERIC of that name (Spring4D Pointer<T>). Resolve-only change (refs.symbol_id / ref_types / ref_subscript_types), no parse output changes; rides the ONE 1.67.0-alpha bump and its re-parse. Lane pin on a75dad0ca.
+1.67.0-alpha|a520ea1db9b8aad4cafa5af2e4773757dcd0e9357fc204f480ffd31f20ab8ca5
