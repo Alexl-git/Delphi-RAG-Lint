@@ -33,8 +33,6 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLT.Paths,
-  DLT.Process,
   DLT.TwinKit,
   DLT.T3s1.Common,
   DLT.T4bs2.Common;
@@ -50,7 +48,7 @@ begin
     TT3.Go(Fx, ['index', '--project', Fx.P('App.dpr'), '--db', Db]);
     FRec.Add('V the fixture index was built', TFile.Exists(Db), Db);
     var Rows: TTwinRows:= TT3.Sql(Fx, Db, 'SELECT s.name, f.effect_free, f.effect_summary, f.effect_witness FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE s.name IN (''CallTProc'',''CallTFunc'',''CallMethodPtr'',''CallParam'',''CallDirect'',''PureAdd'',''AssignOnly'',''BareProc'',''BareFunc'',''BareMethod'',''BareGlobal'',''BareMember'',''CompareOnly'')');
-    FRec.Add('V all thirteen routines carry a purity verdict', Rows.Count = 13, IntToStr(Rows.Count));
+    FRec.Add('V all thirteen routines carry a purity verdict', Rows.Count = 13, IntToStr(Rows.Count));  // dl:ok magic-literal@1d2a -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     for var N: string in ['T1 CallTProc', 'T2 CallTFunc', 'T3 CallMethodPtr', 'T4 CallParam', 'T5 BareProc', 'T6 BareFunc', 'T7 BareMethod', 'T8 BareGlobal', 'T9 BareMember'] do
     begin
       var F: TT4Fact:= TT4.FactOf(Rows, N.Substring(N.IndexOf(' ') + 1));

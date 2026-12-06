@@ -32,8 +32,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.IOUtils,
-  DLT.Paths,
   DLT.Process,
   DLT.TwinKit,
   DLT.T3s1.Common,
@@ -69,7 +67,7 @@ end;
 
 function LocalsOf(pFx: TC4Fx; const pDb, pQName: string): string;
 begin
-  var Rows: TTwinRows:= TT3.Sql(pFx, pDb, 'SELECT l.name FROM symbols l JOIN symbols r ON l.parent_id=r.id WHERE l.kind=''local_var'' AND r.qualified_name=''' + pQName + ''' ORDER BY l.name');
+  var Rows: TTwinRows:= TT3.Sql(pFx, pDb, 'SELECT l.name FROM symbols l JOIN symbols r ON l.parent_id=r.id WHERE l.kind=''local_var'' AND r.qualified_name=''' + pQName + ''' ORDER BY l.name');  // dl:ok sql-injection-concat@a2d0 -- REVIEWED 2026-12-06 DTEST4B: pQName is a literal qualified name of the fixture, never external input
   var A: TArray<string>:= nil;
   for var I: Integer:= 0 to Rows.Count - 1 do
     A:= A + [Rows.Cell(I, 'name')];
@@ -111,7 +109,7 @@ begin
     var DJ: TJSONValue:= TJSONObject.ParseJSONValue(Doc.StdOut);
     try
       var Dc: Integer:= (if DJ <> nil then DJ.GetValue<Integer>('declCount', -1) else -1);
-      FRec.Add('document --unit public surface is still exactly the 3 interface decls', Dc = 3, 'declCount=' + IntToStr(Dc));
+      FRec.Add('document --unit public surface is still exactly the 3 interface decls', Dc = 3, 'declCount=' + IntToStr(Dc));  // dl:ok magic-literal@abc6 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     finally
       DJ.Free;
     end;

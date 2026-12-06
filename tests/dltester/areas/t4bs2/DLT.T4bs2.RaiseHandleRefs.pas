@@ -41,8 +41,7 @@ uses
   System.JSON,
   System.Generics.Collections,
   System.Generics.Defaults,
-  System.RegularExpressions,
-  DLT.T4bs2.Common;
+  System.RegularExpressions;
 
 function SameSorted(const pExp, pAct: TArray<string>): Boolean;
 begin
@@ -98,14 +97,14 @@ begin
     var Uj: TDLProcResult:= TT3.Go(Fx, ['usages', '--name', 'EFoo', '--db', Db, '--json']);
     var J: TJSONValue:= TJSONObject.ParseJSONValue(Uj.StdOut);
     try
-      FRec.Add('E. usages --json parses', J <> nil, Copy(Uj.StdOut, 1, 200));
+      FRec.Add('E. usages --json parses', J <> nil, Copy(Uj.StdOut, 1, 200));  // dl:ok large-magic-number@5818, magic-literal@5818 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
       FRec.Add('E. usages EFoo: raises = 1 (line 44)', JsonCount(J, 'raises') = 1, IntToStr(JsonCount(J, 'raises')));
-      FRec.Add('E. usages EFoo: handles = 3 (lines 73, 109, 134)', JsonCount(J, 'handles') = 3, IntToStr(JsonCount(J, 'handles')));
+      FRec.Add('E. usages EFoo: handles = 3 (lines 73, 109, 134)', JsonCount(J, 'handles') = 3, IntToStr(JsonCount(J, 'handles')));  // dl:ok magic-literal@7f4c -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
       var Leak: Integer:= 0;
       var Calls: TJSONValue:= (if J <> nil then J.FindValue('calls') else nil);
       if Calls is TJSONArray then
         for var C: TJSONValue in TJSONArray(Calls) do
-          if (C.GetValue<Integer>('line', 0) = 44) and (C.GetValue<Integer>('col', 0) = 11) then
+          if (C.GetValue<Integer>('line', 0) = 44) and (C.GetValue<Integer>('col', 0) = 11) then  // dl:ok large-magic-number@6c7d, magic-literal@6c7d -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
             Inc(Leak);
       FRec.Add('E. the raise row is not counted as a call', Leak = 0);
       FRec.Add('E. control: the co-located read rows stay in reads (44, 83)', JsonCount(J, 'reads') = 2, IntToStr(JsonCount(J, 'reads')));

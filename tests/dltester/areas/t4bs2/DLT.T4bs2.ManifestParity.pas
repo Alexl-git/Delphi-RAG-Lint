@@ -34,12 +34,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.Paths,
-  DLT.Process,
-  DLT.TwinKit,
-  DLT.T3s1.Common,
   System.JSON,
-  System.Hash,
-  DLT.T4bs2.Common;
+  System.Hash;
 
 const
   Rel: array[0..1] of string = ('third_party\dll-win32\drag-lint.json', 'third_party\dll-win64\drag-lint.json');

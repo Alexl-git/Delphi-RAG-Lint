@@ -32,10 +32,8 @@ implementation
 
 uses
   System.SysUtils,
-  System.IOUtils,
   DLT.Paths,
   DLT.Process,
-  DLT.TwinKit,
   DLT.T3s1.Common,
   DLT.T4bs2.Common;
 
@@ -47,10 +45,10 @@ begin
     TT4.PutFix(Fx, 'uPfRec.pas', 'uPfRec.pas');
     var R: TDLProcResult:= TT3.Go(Fx, ['lint', Fx.P('uPfRec.pas'), '--rule', 'public-field', '--rules-dir', TDLPaths.Repo('rules')]);
     var Hits: TArray<string>:= TT4.LinesMatching(R.StdOut, 'public-field:');
-    FRec.Add('R1 a public field on a RECORD is not flagged', not TT4.AtLine(Hits, 8), string.Join(#10, Hits));
-    FRec.Add('R2 a public field on a PACKED RECORD is not flagged', not TT4.AtLine(Hits, 13), string.Join(#10, Hits));
-    FRec.Add('R3 CONTROL: a public field on a CLASS is flagged', TT4.AtLine(Hits, 18), string.Join(#10, Hits));
-    FRec.Add('R4 CONTROL: a public field on an OBJECT is flagged', TT4.AtLine(Hits, 23), string.Join(#10, Hits));
+    FRec.Add('R1 a public field on a RECORD is not flagged', not TT4.AtLine(Hits, 8), string.Join(#10, Hits));  // dl:ok magic-literal@74f9 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('R2 a public field on a PACKED RECORD is not flagged', not TT4.AtLine(Hits, 13), string.Join(#10, Hits));  // dl:ok magic-literal@089d -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('R3 CONTROL: a public field on a CLASS is flagged', TT4.AtLine(Hits, 18), string.Join(#10, Hits));  // dl:ok large-magic-number@90b1, magic-literal@90b1 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('R4 CONTROL: a public field on an OBJECT is flagged', TT4.AtLine(Hits, 23), string.Join(#10, Hits));  // dl:ok large-magic-number@2ce4, magic-literal@2ce4 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     FRec.Add('R5 exactly two findings', Length(Hits) = 2, 'count=' + IntToStr(Length(Hits)));
   finally
     Fx.Free;

@@ -34,7 +34,12 @@ type
     /// <param name="pFixName">Fixture file name.</param>
     /// <param name="pTarget">Relative target name in the scratch folder.</param>
     /// <param name="pUnit">Text for the token UNITNAME; empty leaves the text unchanged.</param>
-    class procedure PutFix(pFx: TC4Fx; const pFixName, pTarget: string; const pUnit: string = '');
+    class procedure PutFix(pFx: TC4Fx; const pFixName, pTarget, pUnit: string); overload;
+    /// <summary>Writes a fixture of this area into a scratch folder under a name, text unchanged.</summary>
+    /// <param name="pFx">The scratch folder.</param>
+    /// <param name="pFixName">Fixture file name.</param>
+    /// <param name="pTarget">Relative target name in the scratch folder.</param>
+    class procedure PutFix(pFx: TC4Fx; const pFixName, pTarget: string); overload;
     /// <summary>Lines of a text that contain a rule id (the runners' Where-Object -match 'object-leak').</summary>
     /// <param name="pOut">Engine output.</param>
     /// <param name="pRx">Regular expression (case-insensitive).</param>
@@ -71,12 +76,17 @@ begin
   Result:= TFile.ReadAllText(TDLPaths.Repo('tests\dltester\areas\t4bs2\fixtures\' + pName), TEncoding.ASCII);
 end;
 
-class procedure TT4.PutFix(pFx: TC4Fx; const pFixName, pTarget: string; const pUnit: string);
+class procedure TT4.PutFix(pFx: TC4Fx; const pFixName, pTarget, pUnit: string);
 begin
   var Txt: string:= Fix(pFixName);
   if pUnit <> '' then
     Txt:= StringReplace(Txt, 'UNITNAME', pUnit, [rfReplaceAll]);
   pFx.Put(pTarget, Txt);
+end;
+
+class procedure TT4.PutFix(pFx: TC4Fx; const pFixName, pTarget: string);
+begin
+  PutFix(pFx, pFixName, pTarget, '');
 end;
 
 class function TT4.LinesMatching(const pOut, pRx: string): TArray<string>;

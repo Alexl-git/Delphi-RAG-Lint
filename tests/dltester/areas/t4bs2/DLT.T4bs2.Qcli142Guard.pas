@@ -33,7 +33,6 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLT.Paths,
   DLT.Process,
   DLT.TwinKit,
   DLT.T3s1.Common,
@@ -103,15 +102,15 @@ begin
     var Cwd: string:= Fx.P('cwd');
     TDirectory.CreateDirectory(Cwd);
     var BareExe: string:= TPath.Combine(Bare, 'drag-lint.exe');
-    var U: TDLProcResult:= TDLProcess.Run(BareExe, ['usages', '--name', 'Feed'], Cwd, 180000);
+    var U: TDLProcResult:= TDLProcess.Run(BareExe, ['usages', '--name', 'Feed'], Cwd, 180000);  // dl:ok large-magic-number@0e6b, magic-literal@0e6b -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     FRec.Add('3 usages with a manifest beside the exe and no --db exits 2', U.ExitCode = 2, 'exit=' + IntToStr(U.ExitCode));
     FRec.Add('3 the message says usages does not read the manifest and asks for --db', C4Rx(U.Both, 'does not read the manifest') and C4Rx(U.Both, '--db'), U.Both);
-    U:= TDLProcess.Run(BareExe, ['query', 'find-callers', '--name', 'Feed'], Cwd, 180000);
+    U:= TDLProcess.Run(BareExe, ['query', 'find-callers', '--name', 'Feed'], Cwd, 180000);  // dl:ok large-magic-number@4cfa, magic-literal@4cfa -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     FRec.Add('3 CONTROL find-callers with the same manifest answers without --db', (U.ExitCode = 0) and C4Rx(U.Both, '[1-9]\d* caller\(s\)'), 'exit=' + IntToStr(U.ExitCode) + ' ' + U.Both);
     // 4: one usage per call site
     var Calls, Reads: Integer;
     var Sites: TArray<string>:= SitesOf(TT3.Go(Fx, ['usages', '--name', 'Feed', '--db', Db, '--json'], True).StdOut, Calls, Reads);
-    FRec.Add('4 four H.Feed(..) call sites are four usages, not eight', Calls + Reads = 4, Format('calls=%d reads=%d', [Calls, Reads]));
+    FRec.Add('4 four H.Feed(..) call sites are four usages, not eight', Calls + Reads = 4, Format('calls=%d reads=%d', [Calls, Reads]));  // dl:ok magic-literal@c4a6 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     FRec.Add('4 no position is listed twice', Length(TTwinKit.Dups(Sites)) = 0, string.Join(',', Sites));
     var LnTwo: Integer:= TT4.LineRx(Src, TRegEx.Escape('H.Feed(3); H.Feed(4);'));
     var OnLine: Integer:= 0;

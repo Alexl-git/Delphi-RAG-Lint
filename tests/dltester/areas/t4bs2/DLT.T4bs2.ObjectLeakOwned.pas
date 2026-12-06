@@ -33,11 +33,9 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLT.Paths,
   DLT.Process,
   DLT.TwinKit,
-  DLT.T3s1.Common,
-  DLT.T4bs2.Common;
+  DLT.T3s1.Common;
 
 procedure TDLT4bs2ObjectLeakOwnedTest.SetupFixture;
 begin
@@ -52,9 +50,9 @@ begin
     var Ast: TDLProcResult:= TT3.Go(Fx, ['check-ast', Fx.P('objleakowned.pas'), '--db', Db, '--format', 'json']);
     var Leaks: TArray<TTwinFind>:= TTwinKit.FindsOf(Ast.StdOut);
     var Lines: TArray<Integer>:= TT3.LinesOf(Leaks, 'object-leak');
-    FRec.Add('owner-parented lbl (TLabel.Create(Self)) NOT flagged', not TT3.Has(Lines, 35), TT3.Show(Lines));
-    FRec.Add('genuine leak: TStringList.Create (no owner) IS flagged', TT3.Has(Lines, 45), TT3.Show(Lines));
-    FRec.Add('genuine leak: TLabel.Create(nil) (explicit nil owner) IS flagged', TT3.Has(Lines, 54), TT3.Show(Lines));
+    FRec.Add('owner-parented lbl (TLabel.Create(Self)) NOT flagged', not TT3.Has(Lines, 35), TT3.Show(Lines));  // dl:ok large-magic-number@e1d4, magic-literal@e1d4 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('genuine leak: TStringList.Create (no owner) IS flagged', TT3.Has(Lines, 45), TT3.Show(Lines));  // dl:ok large-magic-number@1ca1, magic-literal@1ca1 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('genuine leak: TLabel.Create(nil) (explicit nil owner) IS flagged', TT3.Has(Lines, 54), TT3.Show(Lines));  // dl:ok large-magic-number@7b48, magic-literal@7b48 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
   finally
     Fx.Free;
   end;

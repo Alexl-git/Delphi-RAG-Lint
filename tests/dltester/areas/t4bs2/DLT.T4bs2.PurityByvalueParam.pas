@@ -33,8 +33,6 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLT.Paths,
-  DLT.Process,
   DLT.TwinKit,
   DLT.T3s1.Common,
   DLT.T4bs2.Common;
@@ -53,13 +51,13 @@ begin
     TT3.Go(Fx, ['index', '--project', Fx.P('App.dpr'), '--db', Db]);
     FRec.Add('V the fixture index was built', TFile.Exists(Db), Db);
     var Rows: TTwinRows:= TT3.Sql(Fx, Db, 'SELECT s.name, f.effect_free, f.effect_summary, f.effect_witness FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE s.kind IN (''procedure'',''method'') AND f.effect_free IS NOT NULL');
-    FRec.Add('V the routines carry a verdict (12)', Rows.Count = 12, IntToStr(Rows.Count));
+    FRec.Add('V the routines carry a verdict (12)', Rows.Count = 12, IntToStr(Rows.Count));  // dl:ok magic-literal@f283 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     for var N: string in ['T1 IncValue', 'T2 IncSecond', 'T3 MultiName', 'T4 IncDefault', 'T5 CallsIncVar', 'T6 M'] do
     begin
       var F: TT4Fact:= TT4.FactOf(Rows, N.Substring(N.IndexOf(' ') + 1));
       FRec.Add(N + ': a by-value write is no effect', F.Found and (F.Free = '1') and (F.Sum = ''), Format('free=%s summary=''%s'' %s', [F.Free, F.Sum, F.Why]));
     end;
-    for var K: Integer:= 0 to 5 do
+    for var K: Integer:= 0 to 5 do  // dl:ok magic-literal@7147 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     begin
       var F: TT4Fact:= TT4.FactOf(Rows, Ctl[K, 1]);
       FRec.Add(Ctl[K, 0] + ' CONTROL ' + Ctl[K, 1] + ': stays reported as ' + Ctl[K, 2], F.Found and (F.Free = '0') and (F.Sum = Ctl[K, 2]), Format('free=%s summary=''%s'' %s', [F.Free, F.Sum, F.Why]));

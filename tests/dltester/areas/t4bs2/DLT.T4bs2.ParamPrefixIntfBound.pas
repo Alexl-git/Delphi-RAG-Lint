@@ -32,9 +32,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.IOUtils,
-  DLT.Paths,
-  DLT.Process,
   DLT.TwinKit,
   DLT.T3s1.Common,
   DLT.T4bs2.Common;
@@ -60,8 +57,8 @@ begin
     FRec.Add('BOUND: TStoreImpl.Save Obj (uImpl.pas:11) silent', CountAt(Rows, 'uImpl', 11) = 0);
     FRec.Add('INTF: IStore.Save Obj (uIntf.pas:8) fires', CountAt(Rows, 'uIntf', 8) = 1);
     FRec.Add('CONTROL: TStoreImpl.Extra Count (uImpl.pas:13) fires', CountAt(Rows, 'uImpl', 13) = 1);
-    FRec.Add('PLAIN: TPlain.Save Obj (uImpl.pas:18) fires', CountAt(Rows, 'uImpl', 18) = 1);
-    FRec.Add('exactly three findings', Length(Rows) = 3, IntToStr(Length(Rows)));
+    FRec.Add('PLAIN: TPlain.Save Obj (uImpl.pas:18) fires', CountAt(Rows, 'uImpl', 18) = 1);  // dl:ok large-magic-number@5853 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('exactly three findings', Length(Rows) = 3, IntToStr(Length(Rows)));  // dl:ok magic-literal@300d -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     Fx.Put('lib\uLibSvc.pas', 'unit uLibSvc;'#10#10'interface'#10#10'type'#10'  ILibSvc = interface'#10'    procedure Run(const Ctx: Integer);'#10'  end;'#10#10'implementation'#10#10'end.'#10);
     var LDb: string:= Fx.P('lib.sqlite');
     TT3.Go(Fx, ['index', Fx.P('lib'), '--db', LDb]);
@@ -75,9 +72,9 @@ begin
     var N12: Integer:= 0;
     for var R: TTwinFind in LRows do
     begin
-      if R.Line = 11 then
+      if R.Line = 11 then  // dl:ok magic-literal@a185 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
         Inc(N11);
-      if R.Line = 12 then
+      if R.Line = 12 then  // dl:ok magic-literal@3339 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
         Inc(N12);
     end;
     FRec.Add('LIBRARY: TRunner.Run Ctx (uUseLib.pas:11, ILibSvc in the library only) silent under lint --rule', N11 = 0);

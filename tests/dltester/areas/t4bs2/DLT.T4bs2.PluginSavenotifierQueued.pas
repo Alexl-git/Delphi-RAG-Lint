@@ -34,11 +34,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.Paths,
-  DLT.Process,
-  DLT.TwinKit,
-  DLT.T3s1.Common,
-  System.RegularExpressions,
-  DLT.T4bs2.Common;
+  System.RegularExpressions;
 
 const
   CheckNames: array[0..10] of string = (
@@ -82,7 +78,7 @@ begin
   FRec:= TC4Rec.Create;
   var Text: string:= TFile.ReadAllText(TDLPaths.Repo('src\delphi-plugin\DragLint.Plugin.SaveNotifier.pas'), TEncoding.ASCII);
   var R: TArray<Boolean>:= TestSource(Text);
-  for var I: Integer:= 0 to High(R) do
+  for var I: Integer:= 0 to High(CheckNames) do
     FRec.Add(CheckNames[I], R[I]);
   var Planted: string:= StringReplace(Text, 'JobQueue.Enqueue(Job);',
     'StrPCopy(CmdLineBuf, CmdLine); CreateProcessW(nil, CmdLineBuf, nil, nil, False, CREATE_NO_WINDOW or DETACHED_PROCESS, nil, nil, SI, PI);', [rfReplaceAll]);

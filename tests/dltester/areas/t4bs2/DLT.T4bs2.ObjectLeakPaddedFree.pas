@@ -32,10 +32,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.IOUtils,
-  DLT.Paths,
-  DLT.Process,
-  DLT.TwinKit,
   DLT.T3s1.Common,
   DLT.T4bs2.Common;
 
@@ -54,8 +50,8 @@ begin
     for var I: Integer:= 0 to High(Lines) do
       if Lines[I].Contains('TStringList.Create') then
         Creates:= Creates + [I + 1];
-    FRec.Add('SANITY: fixture has the 5 expected Create sites', Length(Creates) = 5, IntToStr(Length(Creates)));
-    if Length(Creates) = 5 then
+    FRec.Add('SANITY: fixture has the 5 expected Create sites', Length(Creates) = 5, IntToStr(Length(Creates)));  // dl:ok magic-literal@7a79 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    if Length(Creates) = 5 then  // dl:ok magic-literal@18be -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     begin
       FRec.Add('padded `Obj  .Free;` is recognised as a free (no leak for PaddedFree)', not TT4.AtLine(Leaks, Creates[0]), string.Join(#10, Leaks));
       FRec.Add('unpadded `Obj.Free;` still recognised (no regression)', not TT4.AtLine(Leaks, Creates[1]), string.Join(#10, Leaks));

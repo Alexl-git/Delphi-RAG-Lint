@@ -33,9 +33,6 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLT.Paths,
-  DLT.Process,
-  DLT.TwinKit,
   DLT.T3s1.Common,
   System.Math,
   System.JSON,
@@ -47,6 +44,9 @@ const
   UnitCount = 8;
   RoutineCount = 150;
   MaxMsPerLookup = 0.15;
+  MinLookups = 1000;
+  MsPerSec = 1000.0;
+  SingleRowDivisor = 20;
   VerdictQuery = 'SELECT s.qualified_name, f.effect_free, f.effect_summary, f.effect_witness FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE ifnull(f.body_loc,0) > 0 ORDER BY s.qualified_name';
 
 function VerdictRows(pFx: TC4Fx; const pDb: string): TArray<string>;
@@ -123,10 +123,10 @@ begin
       var N: Integer:= StrToInt(M.Groups[1].Value);
       var SingleRows: Integer:= StrToInt(M.Groups[2].Value);
       var Secs: Double:= StrToFloat(M.Groups[3].Value, TFormatSettings.Invariant) + StrToFloat(M.Groups[5].Value, TFormatSettings.Invariant);
-      FRec.Add('P1 POSITIVE CONTROL the stage looked up >= 1000 symbols', N >= 1000, M.Value);
-      var Ms: Double:= (if N > 0 then Secs * 1000.0 / N else MaxDouble);
-      FRec.Add('C1 mean symbol-load cost per lookup is below 0.15 ms', Ms < MaxMsPerLookup, Format('%.3f ms %s', [Ms, M.Value]));
-      FRec.Add('C2 single-row fetches are at most 5% of lookups (the per-file preload serves the rest)', SingleRows * 20 <= N, M.Value);
+      FRec.Add('P1 POSITIVE CONTROL the stage looked up >= 1000 symbols', N >= MinLookups, M.Value);
+      var Ms: Double:= (if N > 0 then Secs * MsPerSec / N else MaxDouble);
+      FRec.Add('C1 mean symbol-load cost per lookup is below 0.15 ms', Ms < MaxMsPerLookup, Format('%.3f ms %s', [Ms, M.Value], TFormatSettings.Invariant));
+      FRec.Add('C2 single-row fetches are at most 5% of lookups (the per-file preload serves the rest)', SingleRows * SingleRowDivisor <= N, M.Value);
     end;
     TT3.Go(Fx, ['index', '--project', Dpr, '--db', Ref, '--rebuild']);
     var A: TArray<string>:= VerdictRows(Fx, Db);
