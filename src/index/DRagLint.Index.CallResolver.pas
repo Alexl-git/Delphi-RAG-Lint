@@ -881,7 +881,9 @@ type
     /// before the site (an anonymous method's var section can follow it). For an INLINE `var` it is True only when the declaration lies
     /// at or before the site and the block it sits in -- a `for var` loop's body,
     /// else the enclosing begin/try/case/repeat block -- has not closed before
-    /// the site. False when the text cannot be read.</returns>
+    /// the site, and (1.67 EXT-CATCH UBA-1) the site is not inside the declaration itself
+    /// (its initializer up to the `;`, a `for var` header up to the `do`). False when the
+    /// text cannot be read.</returns>
     /// <remarks>
     /// Text-based, conservative: a block shape it does not model reads
     /// as closed, which only declines.
@@ -897,7 +899,20 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LinesOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function LocalScopeCovers(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer): Boolean;
+    function LocalScopeCovers(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer): Boolean; overload;
+    /// <summary>1.67 EXT-CATCH UBA-1: LocalScopeCovers, also telling WHY an inline `var` does not
+    /// cover the site.</summary>
+    /// <param name="ADecl">As for the other overload.</param>
+    /// <param name="AFileId">As for the other overload.</param>
+    /// <param name="ALine">As for the other overload.</param>
+    /// <param name="ACol">As for the other overload.</param>
+    /// <param name="APending">OUT: True when ADecl is an inline `var` and the site lies inside
+    /// its own declaration -- after its name, before the `;` that ends `var X := expr` or the `do`
+    /// of a `for var` header. dcc reads a name there in the scope outside the new local
+    /// (`var Syn:= Lines(SYN)` reads the constant SYN), so the caller looks further out.</param>
+    /// <returns>As for the other overload; always False when APending is True.</returns>
+    function LocalScopeCovers(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer;
+      out APending: Boolean): Boolean; overload;
     /// <summary>Review 2026-10-23 (W5-res2): the local or parameter named AName
     /// of ARef's enclosing routine that ARef's site sees -- the nearest
     /// declaration at or before the site whose block covers it, the rule
@@ -3874,6 +3889,8 @@ type
     /// of the name (`for var i` twice). The NEAREST one at or before the site
     /// whose scope covers it answers (LocalScopeCovers); when none covers it
     /// the level declines 'ambiguous' rather than fall back to the first.
+    /// 1.67 EXT-CATCH UBA-1: unless the site lies inside the declaration of every one of them
+    /// (inline `var X := ...X...`, a `for var` header): the level is looked past.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveWriteRef (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.InsertNearestFirst, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers, LowerCase, Pos, SameText</para>
@@ -3888,7 +3905,20 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ScopeWriteTarget(const AScope: TWriteScope; const AName: string;
-      AFileId: Int64; ALine, ACol: Integer; out AReason: string): Int64;
+      AFileId: Int64; ALine, ACol: Integer; out AReason: string): Int64; overload;
+    /// <summary>1.67 EXT-CATCH UBA-1: ScopeWriteTarget, also naming the levels it looked past.</summary>
+    /// <param name="AScope">As for the other overload.</param>
+    /// <param name="AName">As for the other overload.</param>
+    /// <param name="AFileId">As for the other overload.</param>
+    /// <param name="ALine">As for the other overload.</param>
+    /// <param name="ACol">As for the other overload.</param>
+    /// <param name="AReason">As for the other overload.</param>
+    /// <param name="APendingLevels">OUT: the lexical levels whose only value declarations of the
+    /// name are inline `var`s the site lies inside of (LocalScopeCovers' APending): such a level
+    /// does not declare the name at the site, so the walk goes on outwards.</param>
+    /// <returns>As for the other overload.</returns>
+    function ScopeWriteTarget(const AScope: TWriteScope; const AName: string;
+      AFileId: Int64; ALine, ACol: Integer; out AReason: string; out APendingLevels: TArray<Int64>): Int64; overload;
     /// <summary>The unit rung of a bare write: the unit-level var/const named
     /// ALc declared in ARefFileId itself or, when it declares nothing of that
     /// name, in the interface of a unit it uses.</summary>
@@ -8078,6 +8108,33 @@ begin
   end;
 end;
 
+{ 1.67 EXT-CATCH UBA-1: whether the site AToks end at -- the tokens from an inline declaration's
+  name up to a site -- still lies INSIDE that declaration, which AEndTok ends at bracket and block
+  depth 0: `;` for `var X := <expr>` (an anonymous method in the initializer keeps its own `;`),
+  `do` for a `for var X := A to B do` header. dcc reads a name there in the scope OUTSIDE the new
+  local (`var Syn:= Lines(SYN)` reads the constant SYN). No tokens = the name itself: False. }
+function InlineDeclOpen(const AToks: TArray<TCodeTok>; const AEndTok: string): Boolean;
+var
+  T    : string ;
+  Depth: Integer;
+  Paren: Integer;
+begin
+  Result:= Length(AToks) > 0;
+  Depth := 0;
+  Paren := 0;
+  for var K: Integer:= 0 to High(AToks) do
+  begin
+    T:= AToks[K].Text;
+    if (T = '(') or (T = '[') then Inc(Paren)
+    else if (T = ')') or (T = ']') then Dec(Paren)
+    else if Paren = 0 then
+    begin
+      Inc(Depth, BlockDelta(T));
+      if (Depth < 0) or ((Depth = 0) and (T = AEndTok)) then Exit(False);
+    end;
+  end;
+end;
+
 { Scans ABefore -- a line up to a read ref standing as a whole argument --
   right to left for the bracket that opens its argument list. AOpenCol receives
   that bracket's 1-based column and AArgIndex the ref's 0-based argument
@@ -11210,14 +11267,25 @@ end;
 function TCallResolver.ScopeWriteTarget(const AScope: TWriteScope; const AName: string;
   AFileId: Int64; ALine, ACol: Integer; out AReason: string): Int64;
 var
+  Pending: TArray<Int64>;
+begin
+  Result:= ScopeWriteTarget(AScope, AName, AFileId, ALine, ACol, AReason, Pending);
+end;
+
+function TCallResolver.ScopeWriteTarget(const AScope: TWriteScope; const AName: string;  // dl:ok too-many-exit-points@cb80 -- REVIEWED 2026-12-05 (1.67 EXT-CATCH UBA-1): six exits, one per scope rung that answers or declines (value, ambiguous, routine, own-name, class member, class routine) -- the same six the routine had before the pending-level skip; a single exit would need a flag per rung
+  AFileId: Int64; ALine, ACol: Integer; out AReason: string; out APendingLevels: TArray<Int64>): Int64;
+var
   Kids   : TList<TSymbol>;
   S      : TSymbol       ;
   Id     : Int64         ;
   Routine: Boolean       ;
   Values : TArray<TSymbol>;
+  Pending: Boolean       ;
+  AllPend: Boolean       ;
 begin
-  Result := 0;
-  AReason:= '';
+  Result        := 0;
+  AReason       := '';
+  APendingLevels:= [];
   { 1. Lexical levels, innermost first; the first level that declares the name
     answers. A routine there is a nested routine's name -- not a variable. }
   for Id in AScope.Chain do
@@ -11236,10 +11304,21 @@ begin
       scope covers it -- two `for var i` loops declare two i's. }
     if Length(Values) > 0 then
     begin
+      AllPend:= True;
       for S in Values do
-        if LocalScopeCovers(S, AFileId, ALine, ACol) then Exit(S.Id);
-      AReason:= 'ambiguous';
-      Exit;
+      begin
+        if LocalScopeCovers(S, AFileId, ALine, ACol, Pending) then Exit(S.Id);
+        AllPend:= AllPend and Pending;
+      end;
+      { 1.67 EXT-CATCH UBA-1: the site is inside the declaration of every value of the name here
+        (`var Syn:= Lines(SYN)`): this level does not declare it yet -- look further out. }
+      if not (AllPend and not Routine) then
+      begin
+        AReason:= 'ambiguous';
+        Exit;
+      end;
+      APendingLevels:= APendingLevels + [Id];
+      Continue;
     end;
     if Routine then
     begin
@@ -11467,9 +11546,18 @@ end;
 
 function TCallResolver.LocalScopeCovers(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer): Boolean;
 var
+  Pending: Boolean;
+begin
+  Result:= LocalScopeCovers(ADecl, AFileId, ALine, ACol, Pending);
+end;
+
+function TCallResolver.LocalScopeCovers(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer;
+  out APending: Boolean): Boolean;
+var
   Lines: TStringList;
   IsFor: Boolean    ;
 begin
+  APending:= False;
   if ADecl.Kind <> skLocalVar then Exit(True);
   Lines:= LinesOf(AFileId);
   if (Lines = nil) or (ADecl.StartLine < 1) or (ADecl.StartLine > Lines.Count) then Exit(False);
@@ -11477,7 +11565,13 @@ begin
     can follow it. A var-section variable then covers the rest of its routine. }
   Result:= (ADecl.StartLine < ALine) or ((ADecl.StartLine = ALine) and (ADecl.StartCol <= ACol));
   if Result and InlineVarAt(Lines, ADecl.StartLine, ADecl.StartCol, IsFor) then
-    Result:= InlineScopeOpen(CodeTokens(Lines, ADecl.StartLine, ADecl.StartCol, ALine, ACol), IsFor)
+  begin
+    { 1.67 EXT-CATCH UBA-1: inside its own declaration (initializer, for-var header) the new
+      local is not in scope yet. }
+    var Toks: TArray<TCodeTok>:= CodeTokens(Lines, ADecl.StartLine, ADecl.StartCol, ALine, ACol);
+    APending:= InlineDeclOpen(Toks, (if IsFor then 'do' else ';'));
+    Result  := not APending and InlineScopeOpen(Toks, IsFor);
+  end
   { Item 4 (extractor 1.27.0): `on E: T do` declares E for its handler clause
     only -- the local_var's range IS the clause, so a site past its end (a
     sibling handler's E, a routine-level E after the try) is not covered. }
@@ -12933,8 +13027,10 @@ var
   Id     : Int64          ;
   Lc     : string         ;
   Parent : Int64          ;
+  Pending: TArray<Int64>  ;
 begin
   if MultiHostRef(ARef) then Exit(AcrossHosts(ARef, ResolveBareValueRead, AReason)); { v151 INC (OQ18) }
+  Pending:= [];
   Result := 0;
   AReason:= BareReadSite(ARef, Lines, Rcv);
   if (AReason = '') and (Rcv <> '') then AReason:= 'qualified'
@@ -12948,7 +13044,7 @@ begin
   begin
     Scope := WriteScopeOf(ARef.EnclosingSymbolId);
     Lc    := LowerCase(ARef.NameText);
-    Result:= ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason);
+    Result:= ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason, Pending);
     if (Result = 0) and (AReason = '') then
       Result:= UnitScopeWriteTarget(ARef.FileId, Lc, AReason);
     if (Result > 0) and not (SymbolById(Result).Kind in VALUE_KINDS) then
@@ -12967,7 +13063,9 @@ begin
       for Id in Scope.Chain do
       begin
         if Id = Parent then Break;
-        if Pos('|' + Lc + '|', LocalDeclNamesOf(Id, ARef.FileId)) > 0 then
+        { 1.67 EXT-CATCH UBA-1: the text of a level ScopeWriteTarget looked past declares the
+          name in the very declaration the read sits in -- the listed inline var, not yet in scope. }
+        if LocalDeclNamesOf(Id, ARef.FileId).Contains('|' + Lc + '|') and not TArray.Contains<Int64>(Pending, Id) then
         begin
           Result := 0;
           AReason:= 'unlisted';

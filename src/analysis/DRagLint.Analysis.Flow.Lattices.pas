@@ -52,6 +52,12 @@ type
       enclosing block, so a re-declared name gets its own slot (B-14). }
     ScopeStart: Integer;
     ScopeEnd  : Integer;
+    { 1.67 EXT-CATCH UBA-1: byte range [HoleStart, HoleEnd) inside the scope where the name is
+      NOT this declaration -- the initializer of `var X := <expr>`: dcc reads X there in the
+      scope outside the new local (`var Syn:= Lines(SYN)` reads the constant SYN). HoleEnd = 0:
+      no hole. }
+    HoleStart : Integer;
+    HoleEnd   : Integer;
   end;
 
   /// <summary>Maps a routine's locals/params/Result to dense indices 0..N-1.</summary>
@@ -1317,6 +1323,13 @@ begin if not FByName.TryGetValue(ALowerName, Result) then Result := -1; end;
 
 function TRoutineVarTable.IndexOfAt(const ALowerName: string; APos: Integer): Integer;
 var I, BestStart: Integer; V: TRoutineVar;
+
+  { 1.67 EXT-CATCH UBA-1: APos lies in the declaration's own initializer. }
+  function InHole(const AVar: TRoutineVar): Boolean;
+  begin
+    Result := (APos >= AVar.HoleStart) and (APos < AVar.HoleEnd);
+  end;
+
 begin
   Result := IndexOf(ALowerName);
   if Result < 0 then Exit;
@@ -1324,9 +1337,9 @@ begin
   begin
     { B02: a name declared ONCE, by an inline `var`, is that local only inside its scope. A read
       before the declaration (the `E` of `on E: Exception do` ahead of a later `var E := ..`) is
-      another binding, not a use of this unassigned local. }
+      another binding, not a use of this unassigned local. Nor is a read in its own initializer. }
     V := FVars[Result];
-    if (V.ScopeEnd > 0) and ((APos < V.ScopeStart) or (APos >= V.ScopeEnd)) then Result := -1;
+    if (V.ScopeEnd > 0) and ((APos < V.ScopeStart) or (APos >= V.ScopeEnd) or InHole(V)) then Result := -1;
     Exit;
   end;
   BestStart := -1;
@@ -1334,12 +1347,14 @@ begin
   begin
     V := FVars[I];
     if (V.ScopeEnd > 0) and (V.Name = ALowerName) and (APos >= V.ScopeStart)
-       and (APos < V.ScopeEnd) and (V.ScopeStart > BestStart) then
+       and (APos < V.ScopeEnd) and not InHole(V) and (V.ScopeStart > BestStart) then
     begin
       BestStart := V.ScopeStart;
       Result := I;
     end;
   end;
+  { The first-slot fallback is never the declaration whose own initializer holds APos. }
+  if (BestStart < 0) and InHole(FVars[Result]) then Result := -1;
 end;
 
 procedure TRoutineVarTable.Add(const AVar: TRoutineVar);
@@ -1547,7 +1562,7 @@ var
   { One slot per inline DECLARATION: the name owns this slot from AIdN to
     AScopeEnd, so a later re-declaration of the name in another block is a
     different variable with its own type and assigned-ness (B-14). }
-  procedure AddInline(const AIdN, ATypeN: TTSNode; AScopeEnd: Integer);
+  procedure AddInline(const AIdN, ATypeN: TTSNode; AScopeEnd: Integer; AInitEnd: Integer = 0);
   var R: TRoutineVar;
   begin
     R := Default(TRoutineVar);
@@ -1559,6 +1574,12 @@ var
     R.DeclCol  := Integer(AIdN.StartPoint.Column) + 1;
     R.ScopeStart := Integer(AIdN.StartByte);
     R.ScopeEnd := AScopeEnd;
+    { 1.67 EXT-CATCH UBA-1: the initializer after the name is not the new local's scope. }
+    if AInitEnd > 0 then
+    begin
+      R.HoleStart := Integer(AIdN.EndByte);
+      R.HoleEnd   := AInitEnd;
+    end;
     Tbl.Add(R);
   end;
 
@@ -1588,7 +1609,7 @@ var
       begin
         IdN := Lhs.ChildByField('name');
         if IdN.IsNull then IdN := FirstIdentChild(Lhs);
-        if not IdN.IsNull then AddInline(IdN, Lhs.ChildByField('type'), EnclosingListEnd(N));
+        if not IdN.IsNull then AddInline(IdN, Lhs.ChildByField('type'), EnclosingListEnd(N), Integer(N.EndByte));
       end;
     end;
     for I := 0 to N.NamedChildCount - 1 do AddInlineVars(N.NamedChild(I));
