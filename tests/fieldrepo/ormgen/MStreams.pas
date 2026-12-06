@@ -222,7 +222,9 @@ end;
 
 procedure Set1Byte(AParam: TFDParam; const B: Byte);
 begin
-  AParam.AsByte := B;
+  { 1.67 ORM167: through Value, so a parameter Firebird prepared as SMALLINT keeps its type (AsByte would re-type it:
+    FireDAC -338 in the SERVER tests of run_v167_ORM167_T11.ps1) }
+  AParam.Value := B;
 end;
 
 function GetBytes(AField: TField): TBytes;

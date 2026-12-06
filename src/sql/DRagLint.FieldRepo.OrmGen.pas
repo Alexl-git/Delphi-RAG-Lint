@@ -96,6 +96,7 @@ type
     FFieldSize: Integer;
     FDocSummary: TStringList;
     FDocRemarks: TStringList;
+    FNotNull: Boolean;
   public
     /// <summary>Builds a field from repository values.</summary>
     /// <param name="pFieldName">FIELD_NAME, may contain '$'.</param>
@@ -158,6 +159,8 @@ type
     property DOC_SUMMARY: TStringList read FDocSummary;  // dl:ok property-accessor-name@7fcf -- REVIEWED 2026-11-17 v152 TTGEN: properties carry the DL_FIELDS_INFO column names so the ported generator code reads unchanged
     /// <summary>DOC_REMARKS lines; owned by the field.</summary>
     property DOC_REMARKS: TStringList read FDocRemarks;  // dl:ok property-accessor-name@a9a7 -- REVIEWED 2026-11-17 v152 TTGEN: properties carry the DL_FIELDS_INFO column names so the ported generator code reads unchanged
+    /// <summary>1.67 ORM167: NULL_FLAG = 1 (NOT NULL); LoadTable sets it after Create.</summary>
+    property NotNull: Boolean read FNotNull write FNotNull;
   end;
 
   /// <summary>Generates ORM units (i/u/_SERVER/_CLIENT) for repository tables and
@@ -200,6 +203,12 @@ type
     EnumType: string;
     /// <summary>The wire form.</summary>
     Kind: TOrmBinKind;
+    /// <summary>1.67 ORM167 (T11 SERVER tests): FIELD_NAME as stored -- the column name in SQL ('$' kept).</summary>
+    Column: string;
+    /// <summary>1.67 ORM167: True for a PRIMARY_KEY row (the key Load and Save bind).</summary>
+    Key: Boolean;
+    /// <summary>1.67 ORM167: True when NULL_FLAG = 1 (the column is NOT NULL); False when it is 0 or NULL.</summary>
+    NotNull: Boolean;
   end;
 
   /// <summary>1.66 ORMT2-E: a region without a hash that update-orm keeps because it holds hand code.</summary>
@@ -1736,10 +1745,11 @@ const
   FC_SEQ = 12;
   FC_LABEL = 13;
   FC_DOCUMENTATION = 14;
+  FC_NULL = 15;
 
   SQL_FIELDS =
     'SELECT FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, ENUMTYPE, DEFAULTVAL, ISENUM, FIELD_SIZE, ' +
-    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION ' +
+    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG ' +
     'FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ORDER BY FIELD_NAME';
 var
   Q: TFDQuery;
@@ -1790,6 +1800,7 @@ begin
           Q.Fields[FC_SIZE].AsInteger,
           SummaryOfRow,
           RemarksOfRow);
+        Field.NotNull:= Q.Fields[FC_NULL].AsInteger = 1;
         FFieldList.Add(Field);
         if Q.Fields[FC_PK].AsBoolean then
         begin
@@ -2588,6 +2599,9 @@ begin
     Bin.VarType:= CurField.VAR_TYPE;
     Bin.Kind:= OrmBinKind(CurField.VAR_TYPE, CurField.ISENUM);
     Bin.EnumType:= if Bin.Kind = obkEnumByte then CurField.ENUMTYPE else '';
+    Bin.Column:= CurField.FIELD_NAME;
+    Bin.Key:= FKeyFields.IndexOf(CurField.FIELD_NAME) >= 0;
+    Bin.NotNull:= CurField.NotNull;
     Result:= Result + [Bin];
   end;
 end;

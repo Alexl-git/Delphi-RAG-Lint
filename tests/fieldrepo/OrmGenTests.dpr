@@ -2184,6 +2184,9 @@ begin
         IntToStr(Length(vBin)));
       Check('X7d2 BinFields: each enumeration is one byte, with its type', (Length(vBin) = 2) and (vBin[0].Kind = obkEnumByte) and
         (vBin[0].EnumType = 'TOrderKind') and (vBin[1].Kind = obkEnumByte) and (vBin[1].EnumType = 'TOrderStatus'), '');
+      { 1.67 ORM167: the SERVER test generator binds the key by its stored column name }
+      Check('X7h BinFields: Column = FIELD_NAME as stored, Key marks the key column only', (Length(vBin) = 2) and
+        (vBin[0].Column = 'KIND') and vBin[0].Key and (vBin[1].Column = 'STATUS') and not vBin[1].Key, '');
       Check('X7e OrmBinKind: VAR_TYPE to wire form, letter case ignored', (OrmBinKind('Integer', False) = obkInt32) and
         (OrmBinKind('INT64', False) = obkInt64) and (OrmBinKind('TTime', False) = obkDateTime) and (OrmBinKind('TABZMemoryStream', False) = obkStream), '');
       Check('X7e2 OrmBinKind: ISENUM first, an unknown type stays unknown', (OrmBinKind('TPicture', False) = obkPicture) and
