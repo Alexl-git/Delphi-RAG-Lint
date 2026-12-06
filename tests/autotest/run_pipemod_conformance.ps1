@@ -27,7 +27,7 @@ $work = Join-Path ([IO.Path]::GetTempPath()) ('pipemod-conf-run-' + [guid]::NewG
 [IO.Directory]::CreateDirectory($work) | Out-Null
 
 # checks that must run per kind and mode (a run below the floor is vacuous): measured 2026-12-05, lane PIPEMOD-CONF
-$floors = @{ 'fake-exe' = 130; 'fake-inproc' = 125; 'csv-exe' = 105 }
+$floors = @{ 'fake-exe' = 130; 'fake-inproc' = 125; 'csv-exe' = 105; 'paradox-exe' = 80 }   # paradox: INT-167 (PIPEMOD-PDX scratch run 85 run / 6 skipped)
 
 function Skip([string]$why) {
   Write-Host "SKIP pipemod conformance $Kind -- $why"
@@ -43,8 +43,18 @@ function Invoke-Bat([string]$bat, [string]$arg, [string]$log) {
 
 try {
   # the module of the kind
-  $moduleDirs = @{ fake = 'src\tools\data-modules\fake'; csv = 'src\tools\data-modules\csv' }
-  if ($Kind -in @('firebird', 'paradox', 'excel') -and -not $Exe) {
+  $moduleDirs = @{ fake = 'src\tools\data-modules\fake'; csv = 'src\tools\data-modules\csv'; paradox = 'src\tools\data-modules\paradox' }
+  if ($Kind -eq 'paradox') {   # Win32 module over an INSTALLED BDE; the fixture tables + the Win32 PdxTests.exe helper (PIPEMOD-PDX)
+    $bdeKey = if ([Environment]::Is64BitOperatingSystem) { 'HKLM:\SOFTWARE\WOW6432Node\Borland\Database Engine' } else { 'HKLM:\SOFTWARE\Borland\Database Engine' }
+    if (-not (Test-Path $bdeKey)) { Skip 'no BDE installed (Borland\Database Engine, 32-bit registry view)' }
+    $Platform = 'Win32'
+    $pdxDir = Join-Path $Repo 'tests\pipemod\fixtures\paradox'
+    $pdxHelper = Join-Path $pdxDir 'bin\Win32\PdxTests.exe'
+    if (-not $SkipBuild -or -not (Test-Path $pdxHelper)) {
+      if (-not (Invoke-Bat (Join-Path $pdxDir 'build_pdx_tests.bat') '' (Join-Path $work 'build-pdxtests.log'))) { Write-Host "FAIL build of PdxTests.exe: see $work\build-pdxtests.log" -ForegroundColor Red; $Keep = $true; exit 1 }
+    }
+  }
+  if ($Kind -in @('firebird', 'excel') -and -not $Exe) {
     Skip "no fixture descriptor / module for kind $Kind in this suite yet (its lane adds them; FB4 / BDE needed at run time)"
   }
   if ($InProc -and $Kind -ne 'fake') { throw '-InProc is wired for the fake only' }
@@ -52,7 +62,7 @@ try {
     $dir = Join-Path $Repo $moduleDirs[$Kind]
     $bat = Join-Path $dir ('build_' + $Kind + '.bat')
     if (-not (Test-Path $bat)) { Skip "the $Kind module is not in this tree ($bat missing)" }
-    if ($Kind -ne 'fake' -and $Platform -ne 'Win64') { throw "the $Kind module is Win64 only" }
+    if ($Kind -notin @('fake', 'paradox') -and $Platform -ne 'Win64') { throw "the $Kind module is Win64 only" }
     $Exe = Join-Path $dir "$Platform\Debug\dl-data-$Kind.exe"
     if (-not $SkipBuild) {
       $arg = if ($Kind -eq 'fake') { $Platform } else { '' }
@@ -78,6 +88,7 @@ try {
   if ($Groups) { $suiteArgs += @('--groups', $Groups) }
   if ($HugeRows -gt 0) { $suiteArgs += @('--huge-rows', $HugeRows) }
   if ($BigRows -gt 0) { $suiteArgs += @('--big-rows', $BigRows) }
+  if ($Kind -eq 'paradox') { $suiteArgs += @('--pdx-source', (Join-Path $pdxDir 'tables'), '--pdx-helper', $pdxHelper) }
   if ($Keep) { $suiteArgs += '--keep' }
   $log = Join-Path $work 'suite.log'
   & $suite @suiteArgs 2>&1 | Tee-Object -FilePath $log | ForEach-Object {

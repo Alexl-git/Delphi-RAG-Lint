@@ -365,6 +365,7 @@ begin
   Writeln('                               explicit DACL for the creating user only, so another user or session cannot signal your engines. Engines in');
   Writeln('                               `lsp`, `cycles --fix`, `index` (incl. --all), `lint-all` and `warm-rule-cache` mode listen (`serve` and other one-shot verbs do not): an index run stops between files, database consistent, same command resumes; lint-all prints PARTIAL findings; a warm stops at once (exit 4). stop-now asks every');
   Writeln('                               reachable engine (1.64: `--all` is refused with an error, exit 2; the hidden alias `shutdown --all` is still accepted); --db keeps only engines holding that index; --dry-run lists them and changes nothing.');
+  Writeln('                               --db also takes a data export''s output folder (the running data export / resume job: the batch in flight is acknowledged, both modules cancel, the journal ends CANCELLED, exit 4; 1.67). An engine that takes the status request and never answers is skipped after 5 s ("no reply within 5000 ms"); the shutdown request waits at most --wait + 75 s.');
   Writeln('                               --wait (default 5 s) bounds the graceful wait per engine: one inside a request answers BUSY and keeps');
   Writeln('                               running (exit 1). --force TerminateProcess''es ONLY an engine that refused or did not answer, and says');
   Writeln('                               ESCALATING when it does. Every honoured or refused request is audited on the engine''s stderr and in');
@@ -734,7 +735,8 @@ begin
   Writeln('                               created it and it holds nothing an export does not write.');
   Writeln('                               No credential on the command line: --conn / --password are refused; the connection is a JSON object');
   Writeln('                               in a file or an environment variable, a password comes from stdin. Ctrl+C cancels a running job');
-  Writeln('                               (resumable). Exit 0 done, 1 done with module warnings, 2 refused / failed / usage, 3 unknown flag.');
+  Writeln('                               (exit 2, E_CANCELLED, resumable). Exit 0 done, 1 done with module warnings, 2 refused / failed / usage,');
+  Writeln('                               3 unknown flag, 4 = stood down (stop-now --db <output folder>); data resume continues the job.');
   Writeln('  drag-lint datamodule report  <module> (--db <project.sqlite> | --project <x.dproj>) [--json]');
   Writeln('                               One data module (or form): <module> = root object name (dmMain), class (TdmMain) or unit /');
   Writeln('                               .dfm base name (DmMain). Components by role (dataset, data source, field, connection,');
@@ -1412,6 +1414,7 @@ begin
     Writeln('                               explicit DACL for the creating user only, so another user or session cannot signal your engines. Engines in');
     Writeln('                               `lsp`, `cycles --fix`, `index` (incl. --all), `lint-all` and `warm-rule-cache` mode listen (`serve` and other one-shot verbs do not): an index run stops between files, database consistent, same command resumes; lint-all prints PARTIAL findings; a warm stops at once (exit 4). stop-now asks every');
     Writeln('                               reachable engine (1.64: `--all` is refused with an error, exit 2; the hidden alias `shutdown --all` is still accepted); --db keeps only engines holding that index; --dry-run lists them and changes nothing.');
+    Writeln('                               --db also takes a data export''s output folder (the running data export / resume job: the batch in flight is acknowledged, both modules cancel, the journal ends CANCELLED, exit 4; 1.67). An engine that takes the status request and never answers is skipped after 5 s ("no reply within 5000 ms"); the shutdown request waits at most --wait + 75 s.');
     Writeln('                               --wait (default 5 s) bounds the graceful wait per engine: one inside a request answers BUSY and keeps');
     Writeln('                               running (exit 1). --force TerminateProcess''es ONLY an engine that refused or did not answer, and says');
     Writeln('                               ESCALATING when it does. Every honoured or refused request is audited on the engine''s stderr and in');
@@ -2049,7 +2052,8 @@ begin
     Writeln('                               created it and it holds nothing an export does not write.');
     Writeln('                               No credential on the command line: --conn / --password are refused; the connection is a JSON object');
     Writeln('                               in a file or an environment variable, a password comes from stdin. Ctrl+C cancels a running job');
-    Writeln('                               (resumable). Exit 0 done, 1 done with module warnings, 2 refused / failed / usage, 3 unknown flag.');
+    Writeln('                               (exit 2, E_CANCELLED, resumable). Exit 0 done, 1 done with module warnings, 2 refused / failed / usage,');
+    Writeln('                               3 unknown flag, 4 = stood down (stop-now --db <output folder>); data resume continues the job.');
     Exit;
   end;
   if pVerb = 'datamodule' then

@@ -137,6 +137,10 @@ Ctrl+C asks the running job to stop: the batch in flight is finished, both modul
 the journal records `CANCELLED`, and `data resume` continues later. A second Ctrl+C ends drag-lint at once;
 the modules end with it (each runs inside a job object that closes with drag-lint).
 
+Ctrl+C / Ctrl+Break: exit 2 (`E_CANCELLED`), resumable. `drag-lint stop-now --db <output folder>` stands a running
+export or resume down from another console: the batch in flight is acknowledged, both modules are cancelled, the
+journal ends `CANCELLED` and the run exits 4 (stood down); `data resume` continues it. Both are resumable.
+
 ## Safety
 
 * Sources are opened read-only; no `data` verb names an existing database as a target.

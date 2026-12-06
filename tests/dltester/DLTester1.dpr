@@ -76,7 +76,8 @@ uses
   DLT.Area.InProc in 'areas\inproc\DLT.Area.InProc.pas',
   DLT.Area.T2o1 in 'areas\t2o1\DLT.Area.T2o1.pas',
   DLT.Area.UiReach in 'areas\uireach\DLT.Area.UiReach.pas',
-  DLT.Area.Tails167 in 'areas\tails167\DLT.Area.Tails167.pas';
+  DLT.Area.Tails167 in 'areas\tails167\DLT.Area.Tails167.pas',
+  DLT.Area.Pipemod in 'areas\pipemod\DLT.Area.Pipemod.pas';
 
 const
   EXIT_FAILED = 1;

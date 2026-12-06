@@ -27,7 +27,8 @@ uses
   PipeMod.FakeDriver in 'PipeMod.FakeDriver.pas',
   PipeMod.ConfSession in 'PipeMod.ConfSession.pas',
   PipeMod.ConfFixtures in 'PipeMod.ConfFixtures.pas',
-  PipeMod.Conformance in 'PipeMod.Conformance.pas';
+  PipeMod.Conformance in 'PipeMod.Conformance.pas',
+  PipeMod.ConfFixture.Paradox in 'fixtures\paradox\PipeMod.ConfFixture.Paradox.pas';
 
 const
   EXIT_GREEN = 0;
@@ -38,6 +39,7 @@ const
 
 var
   GKind, GExe, GScratch, GGroups, GResults, GVersion: string;
+  GPdxSource, GPdxHelper: string;  { --kind paradox: the fixture tables and the Win32 PdxTests.exe helper (PIPEMOD-PDX) }
   GInProc, GKeep: Boolean;
   GHugeRows, GBigRows: Int64;
   GSummary: string;
@@ -81,6 +83,10 @@ begin
       GGroups := Value
     else if ParamStr(i) = '--huge-rows' then
       GHugeRows := StrToInt64(Value)
+    else if ParamStr(i) = '--pdx-source' then
+      GPdxSource := Value
+    else if ParamStr(i) = '--pdx-helper' then
+      GPdxHelper := Value
     else if ParamStr(i) = '--big-rows' then
       GBigRows := StrToInt64(Value)
     else if ParamStr(i) = '--expect-version' then
@@ -93,8 +99,10 @@ begin
       Usage('unknown argument ' + ParamStr(i));
     Inc(i);
   end;
-  if (GKind <> 'fake') and (GKind <> 'csv') then
-    Usage('--kind must be fake or csv (firebird / paradox / excel get their descriptors with their modules)');
+  if (GKind <> 'fake') and (GKind <> 'csv') and (GKind <> 'paradox') then
+    Usage('--kind must be fake, csv or paradox (firebird / excel get their descriptors with their modules)');
+  if (GKind = 'paradox') and ((GPdxSource = '') or (GPdxHelper = '')) then
+    Usage('--kind paradox needs --pdx-source <tables dir> and --pdx-helper <PdxTests.exe>');
   if GInProc = (GExe <> '') then
     Usage('give exactly one of --exe and --inproc');
   if GInProc and (GKind <> 'fake') then
@@ -122,8 +130,12 @@ begin
       begin
         Result := FakeDriverFactory(pFaults);
       end;
-  VFixture := if GKind = 'fake' then TPmConfFixture(TPmConfFakeFixture.Create(GHugeRows)) else
-    TPmConfCsvFixture.Create(GBigRows);
+  if GKind = 'paradox' then
+    VFixture := TPmConfParadoxFixture.Create(GPdxSource, GPdxHelper, GBigRows)
+  else if GKind = 'fake' then
+    VFixture := TPmConfFakeFixture.Create(GHugeRows)
+  else
+    VFixture := TPmConfCsvFixture.Create(GBigRows);
   VOptions := TPmConfOptions.Defaults(GScratch);
   VOptions.Groups := GGroups;
   VOptions.ExpectedVersion := GVersion;
