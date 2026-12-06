@@ -76,6 +76,8 @@ function Initialize-EngineCompanions {
     hundreds of "exe not found". In the MAIN checkout an existing dll-win64 exe is NEVER touched (that is the
     deployed artefact); in a WORKTREE one whose bytes differ from the build is replaced (v159 BATT), unless
     -KeepDeployedExe.
+    NEVER copies a drag-lint.json (1.67 ENGSTAGE-SAFE, the Copy-EngineFolder rule of MANIFEST-SAFE M5): the build
+    folder's one is left behind, and a manifest already in dll-win64 is not touched.
     Returns $true when it staged, $false when nothing was done.
 #>
 function Initialize-DeployedEngineStage {
@@ -97,7 +99,8 @@ function Initialize-DeployedEngineStage {
   if ((Test-Path -LiteralPath (Join-Path $dst 'drag-lint.exe')) -and -not $stale) { return $false }
   if (-not (Test-Path -LiteralPath (Join-Path $built 'drag-lint.exe'))) { return $false }
   [void](New-Item -ItemType Directory -Force -Path $dst)
-  foreach ($f in (Get-ChildItem -LiteralPath $built -File | Where-Object { $_.Extension -in '.exe', '.dll' -or $_.Name -in 'casts.castlib', 'drag-lint.json' })) {
+  # 1.67 ENGSTAGE-SAFE (same rule as Copy-EngineFolder, MANIFEST-SAFE M5): never stage a drag-lint.json.
+  foreach ($f in (Get-ChildItem -LiteralPath $built -File | Where-Object { $_.Extension -in '.exe', '.dll' -or $_.Name -eq 'casts.castlib' })) {
     Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $dst $f.Name) -Force
   }
   if (Test-Path -LiteralPath (Join-Path $built 'rules')) {
