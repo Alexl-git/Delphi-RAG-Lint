@@ -674,7 +674,7 @@ var
                          '         unit; there is no interface edge here that must go.'];
   end;
 
-  procedure StrongConnect(V: Int64);  // dl:ok deep-nesting@64d6, cognitive-complexity@3c96 -- REVIEWED 2026-11-21 SLZ-S05: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure StrongConnect(V: Int64);  // dl:ok deep-nesting@64d6, cognitive-complexity@44d4 -- SLZ-S05: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     W  : Int64;
     Lst: TList<Int64>;
@@ -1332,7 +1332,7 @@ var
         if Trim(LItem) = '' then Continue;
         if Shown >= CNameCap then Break;
         if Result <> '' then Result:= Result + ', ';  // dl:ok concat-in-loop@788e -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-        Result:= Result + Trim(LItem);  // dl:ok concat-in-loop@76fc -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+        Result:= Result + Trim(LItem);  // dl:ok concat-in-loop@5627 -- SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         Inc(Shown);
       end;
       if ACount > Shown then

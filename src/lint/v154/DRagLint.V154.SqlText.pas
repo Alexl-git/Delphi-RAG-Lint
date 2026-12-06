@@ -2581,7 +2581,7 @@ end;
 { ---- the conclusion per dataset ---- }
 
 { Why no SQL text of the dataset can be read at all; '' = go on. }
-class function TSqlTextScan.Blocked(const AData: TSqlDataset): string;  // dl:ok too-many-exit-points@44e3 -- REVIEWED 2026-11-23 v154 SQL: guard-clause ladder; every Exit is one refusal
+class function TSqlTextScan.Blocked(const AData: TSqlDataset): string;  // dl:ok too-many-exit-points@b425 -- v154 SQL: guard-clause ladder; every Exit is one refusal
 var
   Site : TSqlSite;
   Count: Integer;
@@ -2604,7 +2604,7 @@ begin
 end;
 
 { The one SQL text of the dataset; the result is the reason when there is none. }
-class function TSqlTextScan.OneText(const AData: TSqlDataset; out AText: string): string;  // dl:ok too-many-exit-points@3986 -- REVIEWED 2026-11-23 v154 SQL: guard-clause ladder; every Exit is one refusal
+class function TSqlTextScan.OneText(const AData: TSqlDataset; out AText: string): string;  // dl:ok too-many-exit-points@a23a -- v154 SQL: guard-clause ladder; every Exit is one refusal
 var
   Site, First: TSqlSite;
   Count: Integer;

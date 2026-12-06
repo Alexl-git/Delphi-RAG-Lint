@@ -203,7 +203,6 @@ uses
   , DRagLint.LSP        .Server
   , DRagLint.LSP        .Proxy   // v1.7 Task 1: `lsp --proxy` relay in front of DelphiLSP
   , Vcl.Graphics // v0.95 Task 1: clBlack/clRed for DoContrastSelfTest
-  , DRagLint.Hover      .Returns
   , DRagLint.Context    .Bundler
   , DRagLint.Resolver   .TypeAt
   , DRagLint.Refactor   .Rename
@@ -271,7 +270,6 @@ uses
   , DRagLint.Index      .Drift
   , DRagLint.Index      .Freshness { ProbeIndexFreshness -- the 2026-08-13 staleness ruling }
   , DRagLint.Index      .Coverage
-  , DRagLint.Index      .CallResolver
   , DRagLint.Output.Sarif
   , DRagLint.Output.ExitCode
   , DRagLint.Lint  .Baseline
@@ -24515,7 +24513,7 @@ begin
         TFile.Copy(OrigBak, UnitPath, True);
         if (FtStr <> '') and TryStrToInt64(FtStr, FtVal) then
         begin
-          if (not SetFileWriteTime(UnitPath, I64ToFileTime(FtVal))) and (MtimeStr <> '') then try TFile.SetLastWriteTime(UnitPath, TDateTime(StrToFloat(MtimeStr, TFormatSettings.Invariant))); except end;  // dl:ok try-except-swallowed@1530, empty-except@1530 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
+          if (not SetFileWriteTime(UnitPath, I64ToFileTime(FtVal))) and (MtimeStr <> '') then try TFile.SetLastWriteTime(UnitPath, TDateTime(StrToFloat(MtimeStr, TFormatSettings.Invariant))); except end;  // dl:ok try-except-swallowed@b0d9, empty-except@b0d9 -- SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
         end
         else if MtimeStr <> '' then
         try TFile.SetLastWriteTime(UnitPath, TDateTime(StrToFloat(MtimeStr, TFormatSettings.Invariant))); except end;  // dl:ok empty-except@1530, try-except-swallowed@1530 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller

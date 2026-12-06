@@ -57,8 +57,7 @@ uses
   System.SysUtils,
   System.Classes,
   System.Generics.Collections,
-  System.Generics.Defaults,
-  Data.DB;
+  System.Generics.Defaults;
 
 const
   SQL_LOOKUP_ROWS = 'SELECT "DESTTABLE", "DESTKEY" FROM "DL_FIELDS_INFO" WHERE ' + LOOKUP_ROW_WHERE;  // dl:ok sql-injection-concat@63f0 -- REVIEWED 2026-12-01 REVFIX-B S10: LOOKUP_ROW_WHERE is a compile-time constant (LookupTier), not input

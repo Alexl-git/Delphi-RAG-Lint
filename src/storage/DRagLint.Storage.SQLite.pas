@@ -3073,9 +3073,8 @@ type
       /// index whose extractor wrote no program symbol).</summary>
       /// <returns>Empty when the index holds none; otherwise one TSymbol per
       /// row with Id, FileId, ParentId, Kind, Name, Signature, Section set.</returns>
-      /// <exception cref="Exception">via TSymbolKindHelper.FromText when a kind
+      /// <exception cref="EArgumentException">via TSymbolKindHelper.FromText when a kind
       /// text in the database is not one this build knows.</exception>
-      /// <exception cref="EArgumentException"><!-- drag-lint:auto exc -->via DRagLint.Core.Model.TSymbolKindHelper.FromText: Unknown symbol kind: "%s"</exception>
       /// <remarks>
       /// SQL: reads SYMBOLS (self-joined on parent).
       /// <!-- drag-lint:auto BEGIN -->

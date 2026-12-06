@@ -762,7 +762,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure GenerateSection8(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@5255 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+    procedure GenerateSection8(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@2025 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
@@ -777,7 +777,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure GenerateSection8A(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@c1df -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+    procedure GenerateSection8A(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@01da -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>

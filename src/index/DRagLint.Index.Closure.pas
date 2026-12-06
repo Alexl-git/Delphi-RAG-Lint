@@ -810,7 +810,6 @@ implementation
 uses
   Winapi.Windows              // INCR18: GetFileAttributesEx (size + write time in one call)
   , System.Hash               // INCR18: the scan fingerprint digest
-  , System.Generics.Defaults  // INCR18: TArray.Sort<string>
   , DRagLint.Index.Glob
   , DRagLint.Preprocess       // PP-Task-10: Preprocess(bytes, profile)
   , DRagLint.Preprocess.Decls // INCR18: IPPUnitSource, PPUnitSource (the scan's lookup count)

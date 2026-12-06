@@ -3366,7 +3366,7 @@ var
     else if OperandType(N, T) then Result:= (CatOf(T) = tcString);
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@0bc2, deep-nesting@7516, cyclomatic-complexity@46a6, cognitive-complexity@5e56 -- REVIEWED 2026-11-21 SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@0bc2, deep-nesting@77c1, cyclomatic-complexity@7dc1, cognitive-complexity@a641 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I     : Integer    ;
     Op    : TTSNode    ;
@@ -3439,7 +3439,7 @@ var
                   if Covered.IndexOf(LItem) < 0 then
                   begin
                     if Missing <> '' then Missing:= Missing + ', ';  // dl:ok concat-in-loop@6939 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-                    Missing:= Missing + LItem;  // dl:ok concat-in-loop@8f11 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+                    Missing:= Missing + LItem;  // dl:ok concat-in-loop@a84f -- SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
                   end;
                 if Missing <> '' then
                 begin

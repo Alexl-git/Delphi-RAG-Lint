@@ -706,7 +706,7 @@ end;
 
 // Classifies every use of the parameter in the body. True and the member names when each is a member read or call, or a
 // nil test.
-class function TNarrowPlanner.ScanBody(const pR: TRoutineRow; const pParam: TParamRow; pSource: TMaskedSource; pMembers: TList<string>;  // dl:ok too-many-exit-points@139a -- one guard per named refusal, in the documented order: the exits are the contract
+class function TNarrowPlanner.ScanBody(const pR: TRoutineRow; const pParam: TParamRow; pSource: TMaskedSource; pMembers: TList<string>;  // dl:ok too-many-exit-points@6105 -- one guard per named refusal, in the documented order: the exits are the contract
   out pVerdict: TVerdict): Boolean;
 const
   CNilRight = '^\s*(=|<>)\s*nil\b';

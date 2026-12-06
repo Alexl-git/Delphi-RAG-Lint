@@ -1177,7 +1177,7 @@ end;
   rule set THIS block runs -- already through WithoutUnreachableRules;
   AAllRules / AUnreachable are the whole book and its records, handed on
   unchanged when an owned part re-enters ReemitComponent for its own block. }
-function ReemitBlock(const AFromBlock: string; const ARules: TConversionRuleSet;  // dl:ok cognitive-complexity@70b6, cyclomatic-complexity@18d6, method-too-long@01d5 -- REVIEWED 2026-11-22 SLZ-S07: cognitive-complexity measured 76 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 43 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 318 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+function ReemitBlock(const AFromBlock: string; const ARules: TConversionRuleSet;  // dl:ok cognitive-complexity@1e19, cyclomatic-complexity@c499, method-too-long@01d5 -- SLZ-S07: cognitive-complexity measured 76 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 43 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 318 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
   const AFrom, ATo: TClassRef; const ACastLib: TCastLib;
   const AAllRules: TConversionRuleSet; const AUnreachable: TArray<TUnreachablePath>): TReemitResult;
 var

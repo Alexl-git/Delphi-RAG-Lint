@@ -381,7 +381,7 @@ begin
 end;
 
 { 'A, B: T;' -> a and b typed T (blanks removed); ARaw keeps each name as written. }
-class procedure TTypScan.ParseDecl(const AText: string; const AMap: TDictionary<string, string>;  // dl:ok duplicate-code@60de -- REVIEWED 2026-11-14 v151 INT: same shape over different fields; a helper would need more parameters than it saves
+class procedure TTypScan.ParseDecl(const AText: string; const AMap: TDictionary<string, string>;  // dl:ok duplicate-code@0d7d -- v151 INT: same shape over different fields; a helper would need more parameters than it saves
   const ARaw: TDictionary<string, string>);
 var
   P, Cut  : Integer;
