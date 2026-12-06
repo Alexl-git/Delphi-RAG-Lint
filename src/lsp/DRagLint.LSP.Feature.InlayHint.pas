@@ -165,7 +165,7 @@ begin
     for var G: string in Groups do
     begin
       var S: string:= Trim(G);
-      if S.StartsWith('[') and (Pos(']', S) > 0) then S:= Trim(Copy(S, Pos(']', S) + 1, MaxInt)); // [ref] attribute
+      if S.StartsWith('[') and (S.Contains(']')) then S:= Trim(Copy(S, Pos(']', S) + 1, MaxInt)); // [ref] attribute
       var Colon: Integer:= Pos(':', S);
       if Colon > 0 then S:= Copy(S, 1, Colon - 1);
       S:= Trim(S);
@@ -176,7 +176,7 @@ begin
           Break;
         end;
       // S4: `const [ref] pA` -- the attribute can FOLLOW the modifier
-      if S.StartsWith('[') and (Pos(']', S) > 0) then S:= Trim(Copy(S, Pos(']', S) + 1, MaxInt));
+      if S.StartsWith('[') and (S.Contains(']')) then S:= Trim(Copy(S, Pos(']', S) + 1, MaxInt));
       for var N: string in S.Split([',']) do
         if Trim(N) <> '' then Result:= Result + [Trim(N)];
     end;
@@ -284,7 +284,7 @@ begin
       if St = nil then Continue;
       for var Sym: TSymbol in St.FindSymbolsByExactName(AName) do
       begin
-        if not (Sym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) then Continue;
+        if (Sym.Kind not in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) then Continue;
         Names.AddOrSetValue(LowerCase(Sym.QualifiedName), 1);
         var HasList: Boolean;
         var P: TArray<string>:= ParamNamesOfSignature(Sym.Signature, HasList);

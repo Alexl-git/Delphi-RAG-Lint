@@ -5854,9 +5854,7 @@ begin
       Stack.Delete(Stack.Count - 1);
       if N.IsNull or (N.EndByte <= AFrom) or (N.StartByte >= ATo) or (N.NodeType = 'lambda') then Continue;
       if (N.StartByte >= AFrom) and IsSizeChangeOf(N, AArr) then
-      begin
         Result:= not GrowsOnly(N, AArr);
-      end;
       for I:= 0 to N.ChildCount - 1 do Stack.Add(N.Child(I));
     end;
   finally

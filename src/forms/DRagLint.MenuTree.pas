@@ -3294,7 +3294,7 @@ end;
 
 function TWalkCore.TopWith(const pFrame: TWalkFrame): TMValue;
 begin
-  Result:= if FWith.Count > pFrame.WithBase then FWith[FWith.Count - 1] else NoValue;
+  Result:= if FWith.Count > pFrame.WithBase then FWith.Last else NoValue;
 end;
 
 { with E1, E2 do S: the receivers are evaluated once, S runs with the last one

@@ -2818,7 +2818,7 @@ begin
   { A hex literal is an integer even though it can contain 'E'; test for the
     '$' prefix FIRST or $1E5 reads as an exponent and types as Extended. }
   if (AText <> '') and (AText[Low(string)] = '$') then Result:= 'Integer'
-  else if (Pos('.', AText) > 0) or (Pos('e', LowerCase(AText)) > 0) then Result:= 'Extended'
+  else if (AText.Contains('.')) or (LowerCase(AText).Contains('e')) then Result:= 'Extended'
   else Result:= 'Integer';
 end;
 
@@ -3273,7 +3273,7 @@ begin
     else if FirstTok.NodeType = 'kConstructor' then Kind:= skConstructor
     else if FirstTok.NodeType = 'kDestructor'  then Kind:= skDestructor;
   end;
-  if AAsMethod and not (Kind in [skConstructor, skDestructor]) then Kind:= skMethod;
+  if AAsMethod and (Kind not in [skConstructor, skDestructor]) then Kind:= skMethod;
   if AParentQualifiedName <> '' then QName:= AParentQualifiedName + '.' + MethName
   else QName:= MethName;
   { Methods carry their class visibility (UML glyphs); free procs do not. }
@@ -3504,7 +3504,7 @@ var
 begin
   if AName = '' then Exit;
   LastSeg:= AName;
-  if Pos('.', LastSeg) > 0 then LastSeg:= Copy(LastSeg, LastDelimiter('.', LastSeg) + 1, MaxInt);
+  if LastSeg.Contains('.') then LastSeg:= Copy(LastSeg, LastDelimiter('.', LastSeg) + 1, MaxInt);
   ShapeKey   := '';
   if ASignature <> '' then ShapeKey:= ParamShapeKey(ASignature);
   ShapeIdx   := -1;
@@ -3574,7 +3574,7 @@ begin
   Result:= -1;
   if AName = '' then Exit;
   LastSeg:= AName;
-  if Pos('.', LastSeg) > 0 then LastSeg:= Copy(LastSeg, LastDelimiter('.', LastSeg) + 1, MaxInt);
+  if LastSeg.Contains('.') then LastSeg:= Copy(LastSeg, LastDelimiter('.', LastSeg) + 1, MaxInt);
   Cands:= AState.RoutineCandidates(LastSeg); { 1.63 F3: same-leaf routines only, highest index first }
   if Cands = nil then Exit;
   for c:= Cands.Count - 1 downto 0 do
@@ -4781,9 +4781,7 @@ begin
           var RetTypeNode:= HdrNode.ChildByField('type');
           if not RetTypeNode.IsNull then Walk(RetTypeNode, AState, AParentSymbolIdx, AParentQualifiedName);
           if (HdrName <> '') and (Pos('.', HdrName) = 0) and not FreeRoutineSymbolExists(AState, HdrName) then
-          begin
             WalkDeclProc(HdrNode, AState, AParentSymbolIdx, AParentQualifiedName, False);
-          end;
           { v151 INC: a METHOD body in an include fragment (`procedure THost.Run;` in a .inc
             whose class lives in the host unit) has no declaration in this file, so it had no
             symbol: no locals, no enclosing routine for the refs of its body. Emit it as a
@@ -5380,7 +5378,7 @@ var
   var Anc: TTSNode; AncT: string;
   begin
     Result:= 'literal';
-    if Pos('%', ADecoded) > 0 then Result:= 'format';
+    if ADecoded.Contains('%') then Result:= 'format';
     Anc:= N.Parent;
     while not Anc.IsNull do
     begin

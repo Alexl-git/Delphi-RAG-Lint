@@ -861,7 +861,7 @@ begin
   for i:= Top to Bottom do
   begin
     if Infos[i].Kind <> lkComment then Continue;
-    if (Pos(':=', Infos[i].Text) > 0) or ContainsWord(Infos[i].Text, 'begin') or
+    if (Infos[i].Text.Contains(':=')) or ContainsWord(Infos[i].Text, 'begin') or
        ContainsEndSemi(Infos[i].Text) or Infos[i].Text.EndsWith(';') then
     begin
       Result.Reason:= hrCommentedCode;

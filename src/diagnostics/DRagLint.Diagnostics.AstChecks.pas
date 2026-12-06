@@ -1551,9 +1551,7 @@ begin
       Word:= Copy(Source, WordStart, I - WordStart);
 
       if (I <= Len) and not CharInSet(Source[I], [#0..#32, '(', ')', ',', ';', '.', '[', ']', ':', '=', '+', '-', '*', '/', '@', '^', '{', '}', #39]) then
-      begin
         Continue;
-      end;
 
       if SameText(Word, 'begin') then
       begin
@@ -2172,9 +2170,7 @@ var
               Break; end;
             end;
             if not Covered then
-            begin
               AddDeleteKeepingDlComment(Section, KwLine, KwLine, TAstParseCache.CharCol(AFile, KwVar.EndPoint) - 1);
-            end;
           end;
         end;
 
@@ -8522,9 +8518,7 @@ var
       if not Found then Exit;
     end;
     if B.NodeType = 'statement' then
-    begin
-      Result:= if B.NamedChildCount >= 1 then B.NamedChild(0) else B;
-    end
+      Result:= if B.NamedChildCount >= 1 then B.NamedChild(0) else B
     else
       Result:= B;
   end;

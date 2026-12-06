@@ -254,7 +254,7 @@ begin
     if Reg.OpenKeyReadOnly(ProtocolRegistryRoot + COMMAND_SUBKEY) and Reg.ValueExists('') then
     begin
       { A non-string command is nobody's we know: report it as foreign rather than let ReadString raise. }
-      NonString:= not (Reg.GetDataType('') in [rdString, rdExpandString]);
+      NonString:= (Reg.GetDataType('') not in [rdString, rdExpandString]);
       if not NonString then Result.Command:= Reg.ReadString('');
     end;
   finally

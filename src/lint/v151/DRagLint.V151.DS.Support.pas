@@ -697,7 +697,7 @@ end;
 
 function TDsAnalysis.WithTop: string;
 begin
-  Result:= if FWith.Count > 0 then FWith[FWith.Count - 1] else '';
+  Result:= if FWith.Count > 0 then FWith.Last else '';
 end;
 
 procedure TDsAnalysis.Emit(const ANode: TTSNode; const ARuleId, AMessage: string);

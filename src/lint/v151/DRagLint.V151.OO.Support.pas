@@ -243,9 +243,7 @@ begin
   if ANode.IsNull then Exit;
   if ANode.NodeType = 'identifier' then Exit(Low(ANode));
   if ANode.NodeType = 'exprDot' then  // dl:ok collapsible-if@0a90 -- REVIEWED 2026-11-14 v151 INT: outer test guards a distinct shape; kept separate for the comment and later branches
-  begin
     if Low(ANode.ChildByField('lhs')) = 'self' then Result:= Low(ANode.ChildByField('rhs'));
-  end;
 end;
 
 function TOOScan.ClassNameOfDecl(const AClass: TTSNode): string;

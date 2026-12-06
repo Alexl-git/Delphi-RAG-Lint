@@ -234,8 +234,7 @@ begin
   begin
     for R:= 0 to High(NormRoots) do
     begin
-      if not Covered[R] then
-        if AllPaths[P].StartsWith(NormRoots[R]) then Covered[R]:= True;
+      if (not Covered[R]) and (AllPaths[P].StartsWith(NormRoots[R])) then Covered[R]:= True;
     end;
   end;
 

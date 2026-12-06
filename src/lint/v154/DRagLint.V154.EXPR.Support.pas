@@ -794,9 +794,7 @@ begin
       while (J <= N) and (S[J] <> #10) do
       begin
         if S[J] = '''' then
-        begin
           if (J < N) and (S[J + 1] = '''') then Inc(J) else Break;
-        end;
         Inc(J);
       end;
       I:= if (J <= N) and (S[J] = '''') then J else J - 1;

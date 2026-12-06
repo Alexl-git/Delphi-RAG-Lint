@@ -339,9 +339,7 @@ var
     while I < APos do
     begin
       if AText[I] = '%' then
-      begin
         if (I + 1 <= Length(AText)) and (AText[I + 1] = '%') then Inc(I) else Inc(N);
-      end;
       Inc(I);
     end;
     Result:= N;

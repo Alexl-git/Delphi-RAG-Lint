@@ -3040,7 +3040,7 @@ begin
   BodyBytes:= TEncoding.UTF8.GetBytes(Body);
   Header:= AnsiString('Content-Length: ' + IntToStr(Length(BodyBytes)) + #13#10#13#10);
   SetLength(HeaderBytes, Length(Header));
-  if Length(Header) > 0 then Move(Header[1], HeaderBytes[0], Length(Header));
+  if Header <> '' then Move(Header[1], HeaderBytes[0], Length(Header));
   StdOutHandle:= GetStdHandle(STD_OUTPUT_HANDLE);
   if Length(HeaderBytes) > 0 then WriteFile(StdOutHandle, HeaderBytes[0], Length(HeaderBytes), Written, nil);
   if Length(BodyBytes  ) > 0 then WriteFile(StdOutHandle, BodyBytes  [0], Length(BodyBytes  ), Written, nil);
@@ -3843,7 +3843,7 @@ begin
     skDestructor : Keyword:= 'destructor';
     skMethod     : { class/interface methods: tell function from procedure by whether the
         signature carries a return type. }
-      if (Sig <> '') and ((Sig[1] = ':') or (Pos('): ', Sig) > 0)) then Keyword:= 'function'
+      if (Sig <> '') and ((Sig[1] = ':') or (Sig.Contains('): '))) then Keyword:= 'function'
     else Keyword:= 'procedure';
     skProperty : Keyword:= 'property';
     skField, skVarDecl, skLocalVar: Keyword:= 'var';
@@ -3883,7 +3883,7 @@ end; // function
 function DedupAndPreferSource(const ASyms: TArray<TSymbol>): TArray<TSymbol>;
   function IsSourceKind(AKind: TSymbolKind): Boolean                        ;
   begin
-    Result:= not (AKind in [skForm, skComponent]);
+    Result:= (AKind not in [skForm, skComponent]);
   end;
 var
   I        : Integer        ;
@@ -3956,8 +3956,8 @@ begin
   end;
 
   Vis:= LowerCase(Trim(ASym.Modifiers));
-  if      Pos('private'  , Vis) > 0 then Result:= 'private '   + Result
-  else if Pos('protected', Vis) > 0 then Result:= 'protected ' + Result;
+  if      Vis.Contains('private') then Result:= 'private '   + Result
+  else if Vis.Contains('protected') then Result:= 'protected ' + Result;
 end;
 
 { ---- ephemeral single-unit index -------------------------------------------
@@ -5254,8 +5254,7 @@ begin
 
   { Cache hit: same file, same last-write time. Repeated hovers in one unit --
     which is what hovering actually looks like -- cost a single parse. }
-  if (FEphemStore = nil) or (not SameText(FEphemFile, APath)) or (FEphemStamp <> Stamp) then  // dl:ok float-equality-comparison@6a1c -- v167 LOOPZERO-DL: file-stamp identity: the same FileAge value is compared with itself, no arithmetic in between
-    if not BuildEphemeralStore(APath, Stamp) then Exit;
+  if ((FEphemStore = nil) or (not SameText(FEphemFile, APath)) or (FEphemStamp <> Stamp)) and (not BuildEphemeralStore(APath, Stamp)) then Exit;
 
   { PREPENDED, not substituted. TTypeAtResolver.Resolve picks as its Primary the
     first store that owns the file, so this makes the anchor exist; the context
@@ -5316,9 +5315,7 @@ begin
     end;
   end;
   if (Length(Symbols) = 0) or (HitStore = nil) then
-  begin
     Exit;
-  end;
   // Overload disambiguation: FindSymbolsByExactName returns ALL same-named
   // symbols; pick the one whose declaration line or implementation span (in
   // THIS file) contains the cursor, so hovering the 2nd overload shows the 2nd
@@ -5437,17 +5434,13 @@ begin
     on a path someone adds later can never carry a garbage Id into a store
     lookup. }
   if Length(FStores) = 0 then
-  begin
     Exit;
-  end;
   Path:= APath;
   Line:= ALine;
   Col := ACol ;
   Ident:= IdentifierAtPosition(Path, Line, Col);
   if Ident = '' then
-  begin
     Exit;
-  end;
   { v0.46: a compiler intrinsic has no real indexed symbol -- show it as a
     built-in with its System-unit signature (like the IDE) instead of falling
     through to a wrong library match. The "- `System.X` - line 1" row keeps the
@@ -5478,9 +5471,7 @@ begin
   var HT: TStopwatch:= TStopwatch.StartNew;
   Stores:= StoresForFile(Path);
   if not SelectSymbolAt(Stores, Path, Ident, Line, Col, Selection) then
-  begin
     Exit;
-  end;
   LapHoverTiming(HT, 'select');
   Symbols       := Selection.Symbols       ;
   var HitStore: ISymbolStore:= Selection.HitStore;
@@ -6995,15 +6986,11 @@ begin
     Reply.AddPair('jsonrpc', '2.0');
     if AId <> nil then Reply.AddPair('id', AId.Clone as TJSONValue);
     if (FStore = nil) or (AParams = nil) then
-    begin
       Exit;
-    end;
     TextDoc := AParams.GetValue('textDocument') as TJSONObject;
     Position:= AParams.GetValue('position'    ) as TJSONObject;
     if (TextDoc = nil) or (Position = nil) then
-    begin
       Exit;
-    end;
     Uri:= TextDoc.GetValue('uri').Value;
     Path:= FileFromUri(Uri);
     // LSP positions are 0-based; signatureHelp builder uses 1-based.

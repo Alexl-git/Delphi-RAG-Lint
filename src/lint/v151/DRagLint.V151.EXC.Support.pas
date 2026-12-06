@@ -1770,9 +1770,7 @@ begin
     end;
   end
   else if N.NodeType = 'statement' then  // dl:ok collapsible-if@0cce -- REVIEWED 2026-11-14 v151 INT: outer test guards a distinct shape; kept separate for the comment and later branches
-  begin
     if FWants('destroy-called-directly') then CheckDestroyDirect(N);
-  end;
   for I:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
 end;
 

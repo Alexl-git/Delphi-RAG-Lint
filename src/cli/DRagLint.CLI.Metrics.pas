@@ -585,7 +585,7 @@ begin
     if LSnaps.Count < CTrendMinSnapshots then
       Exit(Usage(Format('--trend needs two saved snapshots, %s holds %d: run "metrics --save" after each index run',
         [LPath, LSnaps.Count]), True));
-    LTrend:= BuildTrend(LSnaps[LSnaps.Count - CTrendMinSnapshots], LSnaps[LSnaps.Count - 1], LSnaps.Count);
+    LTrend:= BuildTrend(LSnaps[LSnaps.Count - CTrendMinSnapshots], LSnaps.Last, LSnaps.Count);
     try
       if pOpts.AsJson then
         Writeln(LTrend.ToJSON)

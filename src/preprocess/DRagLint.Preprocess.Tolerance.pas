@@ -348,7 +348,7 @@ function RestOfLineBlank(const ABytes: TBytes; APos: Integer): Boolean;
 begin
   while (APos < Length(ABytes)) and (ABytes[APos] <> B_LF) do
   begin
-    if not (ABytes[APos] in [B_TAB, B_CR, B_SPACE]) then Exit(False);
+    if (ABytes[APos] not in [B_TAB, B_CR, B_SPACE]) then Exit(False);
     Inc(APos);
   end;
   Result:= True;

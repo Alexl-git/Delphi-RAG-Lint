@@ -427,9 +427,7 @@ begin
   Names:= TList<string>.Create;
   try
     for Tok in Body.Split([',']) do
-    begin
       if Trim(Tok) <> '' then Names.Add(Trim(Tok));
-    end;
     Result:= Names.ToArray;
   finally
     Names.Free;

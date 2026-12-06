@@ -83,9 +83,7 @@ begin
   for S in pList do
   begin
     if SameText(Trim(S), pName) then
-    begin
       Exit(True);
-    end;
   end;
 end;
 
@@ -102,9 +100,7 @@ begin
     Q.ParamByName('T').AsString:= pTable;
     Q.Open;
     if Q.RecordCount = 1 then
-    begin
       Result:= Trim(Q.Fields[0].AsString);
-    end;
   finally
     Q.Free;
   end;
@@ -114,9 +110,7 @@ function CountRows(pDb: TFDConnection; const pTable: string): Int64;
 begin
   Result:= NO_ROWS;
   if pDb = nil then
-  begin
     Exit;
-  end;
   try
     Result:= pDb.ExecSQLScalar('SELECT COUNT(*) FROM "' + StringReplace(UpperCase(pTable), '"', '""', [rfReplaceAll]) + '"');  // dl:ok taint-sql-injection@9917 -- REVIEWED 2026-12-01 INT 3b:
   except
@@ -153,9 +147,7 @@ begin
       end;
       Inc(Acc.Fields);
       if Key <> '' then
-      begin
         Acc.Keys.Add(Key);
-      end;
       pAcc.AddOrSetValue(UpperCase(Name), Acc);
       Q.Next;
     end;
@@ -178,9 +170,7 @@ begin
   Names:= TList<string>.Create;
   try
     if pRepo <> nil then
-    begin
       ReadLookupRows(pRepo, Acc);
-    end;
     for Name in pSettings.LayerTables do
     begin
       Key:= UpperCase(Trim(Name));
@@ -196,9 +186,7 @@ begin
     for Name in Acc.Keys do
     begin
       if not InNameList(pSettings.LayerTablesExclude, Acc[Name].Name) then
-      begin
         Names.Add(Name);
-      end;
     end;
     Names.Sort(TComparer<string>.Construct(
       function(const pLeft, pRight: string): Integer
@@ -214,21 +202,15 @@ begin
       Info.LookupFields:= Item.Fields;
       Info.FromSettings:= Item.FromSettings;
       if Item.Keys.Count = 1 then
-      begin
-        Info.KeyColumn:= Item.Keys[0];
-      end
+        Info.KeyColumn:= Item.Keys[0]
       else if pRepo <> nil then
-      begin
         Info.KeyColumn:= RepoPrimaryKey(pRepo, Item.Name);
-      end;
       Info.RowCount:= CountRows(pDb, Item.Name);
       Result[I]:= Info;
     end;
   finally
     for Item in Acc.Values do
-    begin
       Item.Keys.Free;
-    end;
     Names.Free;
     Acc.Free;
   end;

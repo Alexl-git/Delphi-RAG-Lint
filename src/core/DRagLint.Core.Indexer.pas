@@ -1655,8 +1655,7 @@ var
       for S in AOwn do L.Add(S);
       for Rank:= 0 to AMap.RankCount - 1 do
         for S in AHeld do
-          if AMap.Fields.TryGetValue(LowerCase(S), F) and (F.Rank = Rank) then
-            if L.IndexOf(F.Display) < 0 then L.Add(F.Display);
+          if (AMap.Fields.TryGetValue(LowerCase(S), F) and (F.Rank = Rank)) and (L.IndexOf(F.Display) < 0) then L.Add(F.Display);
       Result:= JoinCappedDisplay(L, FIELD_RW_CAP);
     finally
       L.Free;
@@ -3156,7 +3155,7 @@ begin
         for I:= 0 to High(ParseRes.Symbols) do
         begin
           Sym:= ParseRes.Symbols[I];
-          if not (Sym.Kind in [skMethod, skFunction, skProcedure, skConstructor, skDestructor]) then Continue;
+          if (Sym.Kind not in [skMethod, skFunction, skProcedure, skConstructor, skDestructor]) then Continue;
           if (Sym.ImplStartLine <= 0) or (Sym.ImplStartLine = Sym.StartLine) then Continue;
           var ImplSymId: Int64;
           if not IdxToId.TryGetValue(I, ImplSymId) then Continue;
@@ -3293,7 +3292,7 @@ begin
         for I:= 0 to High(ParseRes.Symbols) do
         begin
           Sym:= ParseRes.Symbols[I];
-          if not (Sym.Kind in [skFunction, skProcedure, skMethod, skConstructor, skDestructor]) then Continue;
+          if (Sym.Kind not in [skFunction, skProcedure, skMethod, skConstructor, skDestructor]) then Continue;
           if Sym.ImplStartLine <= 0 then Continue;
           if not IdxToId.TryGetValue(I, NewSymId) then Continue;
           // v(ADP2 T4 fix wave): resolve Sym's real identity BEFORE handing it
@@ -3576,7 +3575,7 @@ begin
   Name:= LowerCase(ExtractFileName(ExcludeTrailingPathDelimiter(ADir)));
   for PN in PRUNE_NAMES do
     if Name = PN then Exit;
-  if Pos('backup', Name) > 0 then Exit; { *BACKUP* folders }
+  if Name.Contains('backup') then Exit; { *BACKUP* folders }
   if TFile.Exists(TPath.Combine(ADir, '.scanignore')) then Exit; { marker file }
   { v0.45: glob-based directory exclusion (uses base name only, case-insensitive).
     Re-use Name (already lower-cased above); TGlob.MatchesAny is case-insensitive. }

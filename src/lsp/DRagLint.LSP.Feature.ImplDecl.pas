@@ -220,7 +220,7 @@ end;
 procedure CollectImplementations(const ACtx: ILspServerContext; const AStore: ISymbolStore; const ASym: TSymbol; const ALocs: TList<TLoc>);
 begin
   if AddInterfaceImplementations(ACtx, AStore, ASym, ALocs) then Exit;
-  if not (ASym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) then Exit;
+  if (ASym.Kind not in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) then Exit;
   if ASym.ImplStartLine > 0 then AddLoc(ALocs, SymbolUri(ACtx, AStore, ASym), ASym.ImplStartLine - 1, 0);
   if (ASym.Kind in [skMethod, skConstructor, skDestructor]) and (ASym.ParentId > 0) then
     AddDescendantMethods(ACtx, AStore, ASym, ALocs);

@@ -2450,9 +2450,7 @@ var Saved: Integer; Word1: string;
 begin
   Result:= ScanSqlIdent(S, APos);
   if Result = '' then
-  begin
     Exit;
-  end;
   Saved:= APos;
   Word1:= ScanSqlIdent(S, APos);
   if Word1 = '' then

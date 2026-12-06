@@ -4946,9 +4946,7 @@ begin
   // v0.46: CLI --max-file-kb overrides the filter on every plan item.
   // 0 = unlimited (explicit opt-out); positive = new limit.
   if AArgs.MaxFileKBSet then
-  begin
     for i:= 0 to High(Plan.Items) do begin var PS2:= Plan.Items[i]; PS2.Filter.MaxFileKB:= AArgs.MaxFileKB; Plan.Items[i]:= PS2; end;
-  end;
 
   // Apply --only filter: keep only items whose Name is in OnlySections.
   if Length(AArgs.OnlySections) > 0 then
@@ -6359,13 +6357,9 @@ begin
     Exit(2);
   end;
   if AArgs.Path <> '' then
-  begin
     if not (TDirectory.Exists(AArgs.Path) or TFile.Exists(AArgs.Path)) then begin Writeln('ERROR: path does not exist: ', AArgs.Path); Exit(2); end;
-  end;
   if AArgs.ProjectPath <> '' then
-  begin
     if not TFile.Exists(AArgs.ProjectPath) then begin Writeln('ERROR: .dproj not found: ', AArgs.ProjectPath); Exit(2); end;
-  end;
 
   { The manifest search starts at what is being indexed: the positional path,
     else the --project file, else the CWD. }
@@ -7913,7 +7907,7 @@ type
     L: string;
   begin
     L:= LowerCase(P);
-    Result:= (Pos('\embarcadero\', L) > 0) or (Pos('\program files', L) > 0) or (Pos('\dcc\', L) > 0);
+    Result:= (L.Contains('\embarcadero\')) or (L.Contains('\program files')) or (L.Contains('\dcc\'));
   end;
 
 var
@@ -9705,9 +9699,7 @@ begin
   // v0.45 Task 9: resolve DB list (explicit --db or manifest-driven).
   PathsToScan:= ResolveConsumerDbs(AArgs);
   for DbPath in PathsToScan do
-  begin
     if not TFile.Exists(DbPath) then begin Writeln('ERROR: database not found: ', DbPath); Writeln('Run "drag-lint index <path>" first.'); Exit (2 ); end;
-  end;
   // Size guard: determine effective threshold then check each DB.
   if AArgs.SizeGuardMBSet then EffSizeGuardMB:= AArgs.SizeGuardMB
   else
@@ -10232,7 +10224,7 @@ begin
         name and there is nothing to guess. Tried only AFTER the bare lookup
         misses, so a symbol legitimately named with a dot (none today) would
         still win. }
-      if (Length(Symbols) = 0) and (Pos('.', AArgs.Name) > 0) then
+      if (Length(Symbols) = 0) and (AArgs.Name.Contains('.')) then
         Symbols:= Store.FindSymbolsByQualifiedName(AArgs.Name);
     end;
     for S in Symbols do
@@ -10367,8 +10359,7 @@ begin
 
   var ActiveDb: string:= '';
   var ActClaimants: TArray<string>:= nil;
-  if AArgs.ProjectPath <> '' then
-    if ResolveProjectDb(AManifest, AArgs.ProjectPath, ActiveDb, ActClaimants) <> pdmUnique then ActiveDb:= '';
+  if (AArgs.ProjectPath <> '') and (ResolveProjectDb(AManifest, AArgs.ProjectPath, ActiveDb, ActClaimants) <> pdmUnique) then ActiveDb:= '';
   Paths:= OrderDbsByMembership(Paths, ActiveDb, AArgs.InFile, DbContainsFile);
 
   { MEMBERSHIP FIRST, FOLDERS ONLY AS A FALLBACK. ResolveReadDbs answers from
@@ -12973,12 +12964,12 @@ var
   var T: string;
   begin
     T:= LowerCase(AText);
-    while Pos('  ', T) > 0 do T:= StringReplace(T, '  ', ' ', [rfReplaceAll]);
+    while T.Contains('  ') do T:= StringReplace(T, '  ', ' ', [rfReplaceAll]);
     T:= StringReplace(T, ' = ', '=', [rfReplaceAll]);
     T:= StringReplace(T, '= ' , '=', [rfReplaceAll]);
     T:= StringReplace(T, ' =' , '=', [rfReplaceAll]);
-    Result:= (Pos('classtype=exception', T) > 0) or
-             (Pos('classnameis(''exception'')', T) > 0);
+    Result:= (T.Contains('classtype=exception')) or
+             (T.Contains('classnameis(''exception'')'));
   end;
 
 begin
@@ -13095,7 +13086,7 @@ begin
         begin
           Low:= LowerCase(Lines[J]);
           if (Pos(LowerCase(Cfg.ExceptionsUnit), Low) > 0) and
-             ((Pos('uses', Low) > 0) or (Trim(Lines[J]).StartsWith(Cfg.ExceptionsUnit, True))) then
+             ((Low.Contains('uses')) or (Trim(Lines[J]).StartsWith(Cfg.ExceptionsUnit, True))) then
             begin K:= J; Break; end;
         end;
         if K < 0 then
@@ -14984,7 +14975,7 @@ begin
       for var Line: string in TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(Path))).Replace(#13#10, #10).Split([#10]) do
       begin
         var Low: string:= LowerCase(Line);
-        if Pos('dl:ok', Low) > 0 then
+        if Low.Contains('dl:ok') then
           for var M: TReviewMarker in TReviewMarkers.Parse(Line) do
             Seen.AddOrSetValue(LowerCase(M.RuleId), True);
         var IPos: Integer:= Pos(IGNORE_MARK, Low);
@@ -24554,9 +24545,7 @@ begin
         TFile.Copy(OrigBak, UnitPath, True);
         if (FtStr <> '') and TryStrToInt64(FtStr, FtVal) then
         begin
-          if not SetFileWriteTime(UnitPath, I64ToFileTime(FtVal)) then
-            if MtimeStr <> '' then
-            try TFile.SetLastWriteTime(UnitPath, TDateTime(StrToFloat(MtimeStr, TFormatSettings.Invariant))); except end;  // dl:ok try-except-swallowed@1530, empty-except@1530 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
+          if (not SetFileWriteTime(UnitPath, I64ToFileTime(FtVal))) and (MtimeStr <> '') then try TFile.SetLastWriteTime(UnitPath, TDateTime(StrToFloat(MtimeStr, TFormatSettings.Invariant))); except end;  // dl:ok try-except-swallowed@1530, empty-except@1530 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
         end
         else if MtimeStr <> '' then
         try TFile.SetLastWriteTime(UnitPath, TDateTime(StrToFloat(MtimeStr, TFormatSettings.Invariant))); except end;  // dl:ok empty-except@1530, try-except-swallowed@1530 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
@@ -24632,7 +24621,7 @@ begin
       Usable:= S.Section <> 'implementation';
       AlreadyUsed:= UsedUnits.ContainsKey(LowerCase(UnitName));
       LP:= LowerCase(FilePath);
-      IsLib:= (Pos('\embarcadero\', LP) > 0) or (Pos('\program files', LP) > 0);
+      IsLib:= (LP.Contains('\embarcadero\')) or (LP.Contains('\program files'));
 
       Score:= 0;
       if Usable then Inc(Score, 10000);
@@ -24675,7 +24664,7 @@ begin
   if Rel = '' then Exit;
   Rel:= StringReplace(Rel, '$(Platform)', APlatform, [rfReplaceAll, rfIgnoreCase]);
   Rel:= StringReplace(Rel, '$(Config)'  , AConfig  , [rfReplaceAll, rfIgnoreCase]);
-  if Pos('$(', Rel) > 0 then Exit;   { an unexpanded macro is not a usable path }
+  if Rel.Contains('$(') then Exit;   { an unexpanded macro is not a usable path }
   Result:= TPath.GetFullPath(TPath.Combine(ExtractFilePath(ADprojPath), Rel));
   if not TDirectory.Exists(Result) then Result:= '';
 end;
@@ -24893,9 +24882,9 @@ var
     L: string;
   begin
     L:= LowerCase(APath);
-    if Pos('\common\', L) > 0 then Result:= 'COMMON'
-    else if Pos('\client\', L) > 0 then Result:= 'CLIENT'
-    else if Pos('\server\', L) > 0 then Result:= 'SERVER'
+    if L.Contains('\common\') then Result:= 'COMMON'
+    else if L.Contains('\client\') then Result:= 'CLIENT'
+    else if L.Contains('\server\') then Result:= 'SERVER'
     else Result:= '';
   end;
 
@@ -27073,9 +27062,7 @@ begin
   // translation / encoding change touches them (Writeln would corrupt the
   // byte-exact compare against the oracle).
   StdOut:= GetStdHandle(STD_OUTPUT_HANDLE);
-  if Length(OutBytes) > 0 then
-    if (not WriteFile(StdOut, OutBytes[0], Length(OutBytes), Written, nil)) or (Integer(Written) <> Length(OutBytes)) then
-      Exit(1); { a failed or short write must not report success to the byte-exact oracle compare }
+  if (Length(OutBytes) > 0) and ((not WriteFile(StdOut, OutBytes[0], Length(OutBytes), Written, nil)) or (Integer(Written) <> Length(OutBytes))) then Exit(1); { a failed or short write must not report success to the byte-exact oracle compare }
   Result:= 0;
 end; // function
 
@@ -27924,8 +27911,7 @@ begin
   begin
     try
       Manifest:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
-      if ResolveProjectDb(Manifest, AArgs.ProjectPath, ProjDb, Claimants) = pdmUnique then
-        if (ProjDb <> '') and TFile.Exists(ProjDb) then Exit(ProjDb);
+      if (ResolveProjectDb(Manifest, AArgs.ProjectPath, ProjDb, Claimants) = pdmUnique) and ((ProjDb <> '') and TFile.Exists(ProjDb)) then Exit(ProjDb);
     except
       { A manifest that will not load leaves the run with no project context,
         which is the same answer as "no project named" and needs no report --
@@ -29053,8 +29039,8 @@ begin
     GotX:= False; GotZ:= False; FalsePos:= False;
     for F in Findings do
     begin
-      if Pos('UnusedX', F.Message) > 0 then GotX:= True
-      else if Pos('UnusedZ', F.Message) > 0 then GotZ:= True
+      if F.Message.Contains('UnusedX') then GotX:= True
+      else if F.Message.Contains('UnusedZ') then GotZ:= True
       else FalsePos:= True; // any OTHER var flagged = false positive
     end;
     Writeln(Format('unused-locals: findings=%d (want UnusedX + UnusedZ only)', [Length(Findings)]));
@@ -29339,7 +29325,7 @@ begin
   M.Sections[0].SqlOnlyMS     := True;
   TManifestIO.Save(M, Path);
   Before:= TFile.ReadAllText(Path);
-  if Pos('Sentinel', Before) = 0 then
+  if not Before.Contains('Sentinel') then
     begin Writeln('SAVEATOMIC-FAIL: initial save did not persist'); Exit; end;
 
   { THE FORM OF THE FILE IS PART OF THE CONTRACT, not decoration.
@@ -29359,7 +29345,7 @@ begin
   if (Length(RawBytes) >= 3) and (RawBytes[0] = $EF) and (RawBytes[1] = $BB) and
      (RawBytes[2] = $BF) then
     begin Writeln('SAVEATOMIC-FAIL: manifest was written with a UTF-8 BOM'); Exit; end;
-  if Pos(#10, Before) = 0 then
+  if not Before.Contains(#10) then
     begin Writeln('SAVEATOMIC-FAIL: manifest was minified onto one line'); Exit; end;
 
   { Force the atomic swap to fail -- deterministically, no timing required:
@@ -29385,7 +29371,7 @@ begin
   After:= TFile.ReadAllText(Path);
   if After <> Before then
     begin Writeln('SAVEATOMIC-FAIL: original content was altered by a failed save'); Exit; end;
-  if Pos('ChangedButShouldNotLand', After) > 0 then
+  if After.Contains('ChangedButShouldNotLand') then
     begin Writeln('SAVEATOMIC-FAIL: the failed save''s new content leaked into the target'); Exit; end;
 
   TFile.Delete(Path);

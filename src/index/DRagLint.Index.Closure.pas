@@ -1352,7 +1352,7 @@ begin
       Resolved:= P.Trim;
       if Resolved = '' then Continue;
       // Minimal macro expansion: $(BDS) is a library path, skip it
-      if Pos('$(', Resolved) > 0 then Continue;
+      if Resolved.Contains('$(') then Continue;
       if not TPath.IsPathRooted(Resolved) then Resolved:= TPath.GetFullPath(TPath.Combine(ABaseDir, Resolved));
       if TDirectory.Exists(Resolved) then APaths.Add(Resolved);
     end;

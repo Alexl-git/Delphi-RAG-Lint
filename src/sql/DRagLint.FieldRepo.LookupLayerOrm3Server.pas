@@ -779,14 +779,10 @@ begin
         for J:= 0 to High(Info) do
         begin
           if SameText(Info[J].Table, Name) and (Info[J].KeyColumn <> '') then
-          begin
             Item.Key:= Info[J].KeyColumn;
-          end;
         end;
         if Name <> '' then
-        begin
           List.Add(Item);
-        end;
       end;
     end;
     Result:= List.ToArray;
@@ -848,9 +844,7 @@ begin
   Tables:= RegisteredTables(pRepo, pOptions);
   CheckPlainIdentifiers(Tables);
   if Length(Tables) = 0 then
-  begin
     Exit('');
-  end;
   Result:= string.Join(EOL, SERVER_HEAD_LINES) + EOL + RegionBody(Tables) + string.Join(EOL, SERVER_TAIL_LINES) + EOL;
 end;
 

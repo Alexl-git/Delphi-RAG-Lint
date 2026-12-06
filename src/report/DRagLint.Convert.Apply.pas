@@ -7924,9 +7924,7 @@ var
     if PasFileId > 0 then
       for var U: TUnitUse in PasStore.GetUnitUsesForFile(PasFileId) do
         if SameText(U.UnitName, AUnit) then
-        begin
           if U.Section = uusInterface then InIntf:= True else InImpl:= True;
-        end;
     Result:= InImpl and not InIntf;
   end;
   // C9 A8-1: the ONE candidate of a To-type tie the book or the unit already

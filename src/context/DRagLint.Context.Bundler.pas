@@ -176,7 +176,7 @@ begin
   if ATrim[Length(ATrim)] <> ';' then Exit;
   ColonPos:= Pos(':', ATrim);
   if ColonPos < 2 then Exit;
-  if Pos('(', ATrim) > 0 then Exit; // method / event handler
+  if ATrim.Contains('(') then Exit; // method / event handler
   Head:= Trim(Copy(ATrim, 1, ColonPos - 1));
   if Head = '' then Exit;
   // leading token must be a plain identifier (a field name), not a keyword
@@ -263,7 +263,7 @@ var
   I     : Integer        ;
 begin
   SetLength(Result, 0);
-  if Pos('.', AQName) = 0 then
+  if not AQName.Contains('.') then
   begin
     ByName:= AStore.FindSymbolsByExactName(AQName);
     if Length(ByName) = 1 then Result:= ByName;

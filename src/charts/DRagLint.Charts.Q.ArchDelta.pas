@@ -160,7 +160,7 @@ var
       var Members: TCycle:= [];
       var Top: Integer;
       repeat
-        Top:= Stack[Stack.Count - 1];
+        Top:= Stack.Last;
         Stack.Delete(Stack.Count - 1);
         OnStack[Top]:= False;
         Members:= Members + [Names[Top]];

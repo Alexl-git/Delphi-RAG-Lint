@@ -838,7 +838,7 @@ begin
       var Id:= FId.AsLargeInt;
       var QName:= TextOf(FQName);
       if (pList.Count > 0) and SameText(QName, Last) then
-        FPageOfId.AddOrSetValue(Id, pList[pList.Count - 1].Page)
+        FPageOfId.AddOrSetValue(Id, pList.Last.Page)
       else
       begin
         var P:= TSitePage.Create;
@@ -1052,9 +1052,7 @@ begin
           U.TargetQName:= KeptQName(Target);
           Owner.UsesList:= Owner.UsesList + [U];
           if (Target <> nil) and (Target <> Owner) and FKept.ContainsKey(Target) then
-          begin
             AddUnique(Users, Target, Owner.QName);
-          end;
         end;
         FQ.Next;
       end;
@@ -1095,9 +1093,7 @@ begin
           A.QName:= KeptQName(Target);
           Owner.Ancestors:= Owner.Ancestors + [A];
           if (A.QName <> '') and (Target <> Owner) then
-          begin
             AddUnique(Children, Target, Owner.QName);
-          end;
         end;
         FQ.Next;
       end;

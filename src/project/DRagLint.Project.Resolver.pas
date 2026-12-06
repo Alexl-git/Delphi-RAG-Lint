@@ -982,7 +982,7 @@ begin
   repeat
     Changed:= False;
     Inc(Pass);
-    if Pos('$(', Result) = 0 then Break;
+    if not Result.Contains('$(') then Break;
     Matches:= Rx.Matches(Result);
     for M in Matches do
     begin

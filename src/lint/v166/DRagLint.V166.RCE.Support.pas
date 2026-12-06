@@ -477,7 +477,7 @@ begin
           LKinds.Delete(LKinds.Count - 1);
         end;
       end
-      else if (LTok = 'except') or (LTok = 'finally') or ((LTok = 'else') and (LKinds[LKinds.Count - 1] = 'case')) then
+      else if (LTok = 'except') or (LTok = 'finally') or ((LTok = 'else') and (LKinds.Last = 'case')) then
       begin
         LStack[LStack.Count - 1] := LNext;
         Inc(LNext);
@@ -596,8 +596,8 @@ begin
           begin
             var LVal: string := Trim(MP.Groups[2].Value);
             var LKey: string := LowerCase(MP.Groups[1].Value);
-            if (LStack.Count > 0) and (LStack[LStack.Count - 1] >= 0) then
-              LDfm.Objs[LStack[LStack.Count - 1]].Props.AddOrSetValue(LKey, LVal);
+            if (LStack.Count > 0) and (LStack.Last >= 0) then
+              LDfm.Objs[LStack.Last].Props.AddOrSetValue(LKey, LVal);
             var LCloser: Char := #0;
             if (LVal <> '') and (LVal[1] = '(') then LCloser := ')'
             else if (LVal <> '') and (LVal[1] = '{') then LCloser := '}';

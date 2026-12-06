@@ -9669,7 +9669,7 @@ var
         is the JSON-RPC wire) and --json modes, and a stderr line is a red
         NativeCommandError in Windows PowerShell 5.1. Only UNAVAILABLE speaks. }
     except on E: Exception do
-      if Pos('fts5', LowerCase(E.Message)) > 0 then
+      if LowerCase(E.Message).Contains('fts5') then
       begin
         Result := False;
         Writeln(ErrOutput, '  FTS5 probe: UNAVAILABLE (', E.Message, ')');
@@ -9690,7 +9690,7 @@ var
       FConn.ExecSQL('CREATE VIRTUAL TABLE IF NOT EXISTS temp.fts5_tri_probe USING fts5(x, tokenize=''trigram'')');
       TryExec('DROP TABLE IF EXISTS temp.fts5_tri_probe');
     except on E: Exception do
-      if (Pos('tokenizer', LowerCase(E.Message)) > 0) or (Pos('trigram', LowerCase(E.Message)) > 0) then
+      if (LowerCase(E.Message).Contains('tokenizer')) or (LowerCase(E.Message).Contains('trigram')) then
         Result := False
       else
         raise;
@@ -17047,7 +17047,7 @@ begin
   var BareName, InParams: string;
   var Path   : string := StripGenericSegments(AName);
   var HadList: Boolean:= SplitGenericName(LastTopLevelSegment(AName), BareName, InParams);
-  var Dotted : Boolean:= Pos('.', Path) > 0;
+  var Dotted : Boolean:= Path.Contains('.');
   List:= TList<TSymbol>.Create;
   try
     if Dotted then CollectByName(Path)
@@ -20195,7 +20195,7 @@ begin
   Syms:= FindSymbolsByQualifiedName(AQName);
   if Length(Syms) = 0 then Exit;
   Sym:= Syms[0];
-  if not (Sym.Kind in [skClass, skRecord, skInterface]) then Exit;
+  if (Sym.Kind not in [skClass, skRecord, skInterface]) then Exit;
   FilePath:= GetFilePath(Sym.FileId);
   if not TFile.Exists(FilePath) then Exit;
 
@@ -20690,7 +20690,7 @@ begin
       Children:= FindChildSymbols(ClassSym.Id);
       for Child in Children do
       begin
-        if not (Child.Kind in [skMethod, skProcedure, skFunction, skConstructor, skDestructor]) then Continue;
+        if (Child.Kind not in [skMethod, skProcedure, skFunction, skConstructor, skDestructor]) then Continue;
         // Build pattern "ClassName.MethodName" for the impl finder.
         ImplPattern:= ClassSym.Name + '.' + Child.Name;
         ImplLine:= FindImplLine(AllLines, ImplPattern);
@@ -21335,7 +21335,7 @@ begin
         ONLY the missing-column error means "too old"; a locked database or an
         I/O error must surface, or a failed run would look like a clean one. }
       on E: Exception do
-        if Pos('no such column', LowerCase(E.Message)) > 0 then Exit
+        if LowerCase(E.Message).Contains('no such column') then Exit
         else raise;
     end;
     try
@@ -21814,7 +21814,7 @@ begin
         if Stem = '' then Continue;
         if not StemToFileId.ContainsKey(Stem) then           // rule A missed
         begin
-          if Pos('.', Stem) > 0 then Continue;               // rule B is bare-only
+          if Stem.Contains('.') then Continue;               // rule B is bare-only
           if not SegToStem.TryGetValue(Stem, Seen) then Continue;
           if Seen = CStemAmbiguous then Continue;            // 2+ stems -- decline
           { CRITERION 5, STRUCTURALLY. Rule B is an INFERENCE -- the used name

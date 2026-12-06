@@ -906,7 +906,7 @@ begin
       'stopped' (Run checks HbTimeUp first), so the short set never decides a verdict }
     while (Work.Count > 0) and not HbTimeUp do
     begin
-      var Cur:= Work[Work.Count - 1];
+      var Cur:= Work.Last;
       Work.Delete(Work.Count - 1);
       for var C in CallersOf(Cur) do
         if (C.CallerId <> 0) and FReachA.Add(C.CallerId) then Work.Add(C.CallerId);

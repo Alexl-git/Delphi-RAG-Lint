@@ -396,7 +396,7 @@ begin
       Result.Imports:= Result.Imports + [Imp];
       { An option set contributes defines of its own; read it when the path is
         literal (a macro would need MSBuild to evaluate). }
-      if (Imp.Kind = 'optset') and (Pos('$(', Imp.Project) = 0) and ConditionIsActive(Imp.Condition, Labels) then
+      if (Imp.Kind = 'optset') and (not Imp.Project.Contains('$(')) and ConditionIsActive(Imp.Condition, Labels) then
       begin
         OptPath:= TPath.Combine(ExtractFilePath(ADprojPath), Imp.Project);
         if TFile.Exists(OptPath) then

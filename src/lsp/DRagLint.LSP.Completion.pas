@@ -644,7 +644,7 @@ begin
   if ASym.Modifiers <> '' then
   begin
     var VisWord: string:= LowerCase(Trim(ASym.Modifiers));
-    if (Pos('private', VisWord) > 0) or (Pos('protected', VisWord) > 0) then Quals:= VisWord;
+    if (VisWord.Contains('private')) or (VisWord.Contains('protected')) then Quals:= VisWord;
   end;
 
   if ASym.Kind = skProperty then
@@ -728,13 +728,13 @@ begin
       procedure, so nothing protected is legal there. }
     Owner:= Sym;
     Guard:= 0;
-    while (Owner.Id > 0) and not (Owner.Kind in [skClass, skRecord, skInterface]) and (Guard < 16) do
+    while (Owner.Id > 0) and (Owner.Kind not in [skClass, skRecord, skInterface]) and (Guard < 16) do
     begin
       if Owner.ParentId <= 0 then Break;
       Owner:= St.GetSymbolById(Owner.ParentId);
       Inc(Guard);
     end;
-    if (Owner.Id <= 0) or not (Owner.Kind in [skClass, skRecord, skInterface]) then Exit;
+    if (Owner.Id <= 0) or (Owner.Kind not in [skClass, skRecord, skInterface]) then Exit;
 
     if SameText(Owner.Name, ATypeName) then Exit(True);
     Anc:= St.GetTransitiveAncestors(Owner.Id);
@@ -876,8 +876,8 @@ begin
         Vis:= LowerCase(Sym.Modifiers);
         if not SameUnit then
         begin
-          if Pos('private', Vis) > 0 then Continue;
-          if (Pos('protected', Vis) > 0) and not AllowProt then Continue;
+          if Vis.Contains('private') then Continue;
+          if (Vis.Contains('protected')) and not AllowProt then Continue;
         end;
         Result.AddElement(MakeCompletionItem(Sym, ScopeStore));
       end;
@@ -1532,8 +1532,7 @@ begin
     begin
       if Item is not TJSONObject then Continue;
       Obj:= TJSONObject(Item);
-      if not Obj.TryGetValue<string>('rule', Rule) then
-        if not Obj.TryGetValue<string>('rule_id', Rule) then Continue;
+      if (not Obj.TryGetValue<string>('rule', Rule)) and (not Obj.TryGetValue<string>('rule_id', Rule)) then Continue;
       if not Obj.TryGetValue<string>('severity', Sev) then Sev:= 'info';
 
       StartObj:= TJSONObject.Create;

@@ -1052,9 +1052,7 @@ begin
                 { Recase toward the conversion the code already performs. }
                 AfNew:= if ContainsText(AfFn, 'upper') then UpperCase(AfLit) else LowerCase(AfLit);
                 if (AfLit <> '') and (AfNew <> AfLit) then
-                begin
                   AddReplaceEdit(F, F.EndCol, Copy(Span, 1, AfClose + AfQuote - 1) + AfNew);
-                end;
               end;
             end;
           end; // if
@@ -1239,9 +1237,7 @@ begin
           Ln:= SL[F.StartLine - 1];
           Span:= Copy(Ln, F.StartCol, F.EndCol - F.StartCol);
           if Trim(Span) <> '' then
-          begin
             AddReplaceEdit(F, F.EndCol, Span + ' - 1');
-          end;
         end; // if
       end; // if
 

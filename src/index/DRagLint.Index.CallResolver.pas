@@ -5441,7 +5441,7 @@ begin
     for G in Groups do
     begin
       if Trim(G) = '' then Continue;
-      HasDefault:= Pos('=', G) > 0;
+      HasDefault:= G.Contains('=');
       { Names are everything left of the first ':'. An untyped 'var X' group has
         no colon at all, in which case the whole group is names. }
       K:= Pos(':', G);
@@ -7087,7 +7087,7 @@ begin
       Scope:= SymbolById(ScopeId);
       if (Scope.Id <= 0) or (Scope.ParentId <= 0) then Exit;
       Parent:= SymbolById(Scope.ParentId);
-      if (Parent.Id <= 0) or not (Parent.Kind in METHOD_KINDS) then Exit;
+      if (Parent.Id <= 0) or (Parent.Kind not in METHOD_KINDS) then Exit;
       ScopeId:= Parent.Id;
     end;
   finally
@@ -7184,7 +7184,7 @@ begin
     Scope:= SymbolById(ScopeId);
     if (Scope.Id <= 0) or (Scope.ParentId <= 0) then Exit;
     Parent:= SymbolById(Scope.ParentId);
-    if (Parent.Id <= 0) or not (Parent.Kind in METHOD_KINDS) then Exit;
+    if (Parent.Id <= 0) or (Parent.Kind not in METHOD_KINDS) then Exit;
     ScopeId:= Parent.Id;
   end;
 end;
@@ -7216,7 +7216,7 @@ begin
     if (Scope.Id <= 0) or (Scope.ParentId <= 0) then Exit;
     Parent:= SymbolById(Scope.ParentId);
     if Parent.Id <= 0 then Exit;
-    if not (Parent.Kind in METHOD_KINDS) then
+    if (Parent.Kind not in METHOD_KINDS) then
     begin
       if Parent.Kind in TYPE_KINDS then AClassId:= Parent.Id;
       Break;
@@ -7417,7 +7417,7 @@ function TCallResolver.ResolveEnumValueRead(const ARef: TReference; out AReason:
       Inc(Depth);
       Scope:= SymbolById(ScopeId);
       if (Scope.Id <= 0) or (Scope.ParentId <= 0) then Exit;
-      if not (SymbolById(Scope.ParentId).Kind in METHOD_KINDS) then Exit;
+      if (SymbolById(Scope.ParentId).Kind not in METHOD_KINDS) then Exit;
       ScopeId:= Scope.ParentId;
     end;
   end;
@@ -8629,7 +8629,7 @@ begin
   end;
   for K:= 0 to High(E.Steps) do
     if T > 0 then T:= TypeOfMember(T, E.Steps[K]);
-  if (T > 0) and not (SymbolById(T).Kind in TYPE_KINDS) then T:= 0;
+  if (T > 0) and (SymbolById(T).Kind not in TYPE_KINDS) then T:= 0;
   AStmts[AStmt].Entities[AEnt].TypeId:= T;
   AStmts[AStmt].Entities[AEnt].State := 2;
   Result:= T;
@@ -8679,7 +8679,7 @@ begin
   Kids      := ChildrenOf(ALevelId);
   if Kids <> nil then
     for S in Kids do
-      if SameText(S.Name, AName) and not (S.Kind in [skLocalVar, skParam]) then
+      if SameText(S.Name, AName) and (S.Kind not in [skLocalVar, skParam]) then
       begin
         { A private or protected member of a type declared in ANOTHER unit is
           not in scope from here, so the name would fall through to an outer
@@ -9228,7 +9228,7 @@ begin
     EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
     M:= NearestClassMember(ClassId, ARef.NameText);
     if M.Id <= 0 then AReason:= 'not-found'
-    else if not (M.Kind in [skProperty, skField]) then AReason:= 'hidden'
+    else if (M.Kind not in [skProperty, skField]) then AReason:= 'hidden'
     else WType:= ClassId;
   end;
   if AReason = '' then
@@ -10167,7 +10167,7 @@ begin
   //     (ExtractReceiverExpr stopped at '^'). A chain this cannot read answers
   //     0 -- the same floor as before. Pinned by
   //     tests\callresolve\run_local_read_chain_bind.ps1.
-  if (Pos('[', AReceiverExpr) > 0) or (Pos('^', AReceiverExpr) > 0) then
+  if (AReceiverExpr.Contains('[')) or (AReceiverExpr.Contains('^')) then
     Exit(TypeOfSelectorChain(ACallRef, AReceiverExpr, AText));
 
   // --- Kind 14 (1.52 EXTR, 1512-RECV): a GENERIC TYPE receiver -- `TObjectList<TItem>.Create(True)`,
@@ -10203,7 +10203,7 @@ begin
   //     cannot silently bind. Only fires when EVERY segment is a plain
   //     identifier -- a real expression ('Arr[i].Foo', a cast) still falls
   //     through to the guard below, which is where it belongs.
-  if (Pos('.', AReceiverExpr) > 0) and IsIdentChain(AReceiverExpr.Split(['.'])) then
+  if (AReceiverExpr.Contains('.')) and IsIdentChain(AReceiverExpr.Split(['.'])) then
   begin
     var Segs: TArray<string>:= AReceiverExpr.Split(['.']);
     // --- Kind 10 (2026-10-23): a CHAINED VALUE receiver, 'R.Inner' in
@@ -10474,7 +10474,7 @@ var
 begin
   Result:= False;
   Sym:= SymbolById(ATargetId);
-  if not (Sym.Kind in [skProcedure, skMethod]) then Exit;
+  if (Sym.Kind not in [skProcedure, skMethod]) then Exit;
   { a function has a result type: ':' after the parameter list (or a bare ': T') }
   Sig:= Sym.Signature;
   Depth:= 0;
@@ -10835,7 +10835,7 @@ begin
     reads -- a local of an unindexed type reaches here with TypeId = 0 all the
     same, and binding its member to the unit's declaration would be a wrong fact. }
   First:= AReceiver;
-  if Pos('.', First) > 0 then First:= Copy(First, 1, Pos('.', First) - 1);
+  if First.Contains('.') then First:= Copy(First, 1, Pos('.', First) - 1);
   if LexicalScopeDeclaresValue(ARef.EnclosingSymbolId, First)
      or EnclosingClassChainDeclares(ARef.EnclosingSymbolId, First, ClassId) then Exit;
   { RB-4 (resolver 1.11.0-alpha): a UNIT-LEVEL var/const spelled like the unit
@@ -12730,7 +12730,7 @@ begin
     Result:= ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason);
     if (Result = 0) and (AReason = '') then
       Result:= UnitScopeWriteTarget(ARef.FileId, Lc, AReason);
-    if (Result > 0) and not (SymbolById(Result).Kind in VALUE_KINDS) then
+    if (Result > 0) and (SymbolById(Result).Kind not in VALUE_KINDS) then
     begin
       Result := 0;
       AReason:= 'member';

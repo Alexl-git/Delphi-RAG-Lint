@@ -1033,9 +1033,7 @@ begin
     if Step = cvOther then
     begin
       if Seen then
-      begin
         Exit(FirstVerdict);
-      end;
       if FTargetInLib then
       begin
         pKind:= CRefuseAmbiguousType;

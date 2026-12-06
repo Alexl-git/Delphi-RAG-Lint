@@ -1107,14 +1107,12 @@ begin
     A single `and` would be safe only under short-circuit evaluation, which is
     the default but is a per-project switch ($BOOLEVAL) this unit does not set
     and cannot see. Nesting makes the guard independent of it. }
-  if TFile.Exists(DprPath) then
-    if EditDpr(DprPath, ProjectRelMissing) then Result.Edited:= Result.Edited + [DprPath];
+  if (TFile.Exists(DprPath)) and (EditDpr(DprPath, ProjectRelMissing)) then Result.Edited:= Result.Edited + [DprPath];
 
   // -- Edit .dproj DCCReference ItemGroup ------------------------------------
   // Independent of the .dpr arm: a .dproj insertion must still happen when the
   // .dpr already listed everything.
-  if TFile.Exists(DprojPath) then
-    if EditDproj(DprojPath, ProjectRelMissing) then Result.Edited:= Result.Edited + [DprojPath];
+  if (TFile.Exists(DprojPath)) and (EditDproj(DprojPath, ProjectRelMissing)) then Result.Edited:= Result.Edited + [DprojPath];
 
   Result.Applied:= Length(Result.Edited) > 0;
 end; // function

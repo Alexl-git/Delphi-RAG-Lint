@@ -184,9 +184,7 @@ begin
   begin
     Line:= '   see: ' + Entry;
     if AStore <> nil then
-    begin
       Line:= if ResolveSeeCode(AStore, Entry, Hit) then Line + '  -> ' + AStore.GetFilePath(Hit.FileId) + ':' + IntToStr(Hit.StartLine) else Line + '  -> MISSING';
-    end;
     Writeln(Line);
   end;
   if ATopic.Body <> '' then

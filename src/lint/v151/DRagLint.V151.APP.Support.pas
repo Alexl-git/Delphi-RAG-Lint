@@ -868,18 +868,18 @@ begin
       end
       else if ((Name = '$ELSE') or (Name = '$ELSEIF')) and (Stack.Count > 0) then
       begin
-        B:= FBlocks[Stack[Stack.Count - 1]];
+        B:= FBlocks[Stack.Last];
         if B.ElsePos = 0 then
         begin
           B.ElsePos:= D.Pos;
-          FBlocks[Stack[Stack.Count - 1]]:= B;
+          FBlocks[Stack.Last]:= B;
         end;
       end
       else if ((Name = '$ENDIF') or (Name = '$IFEND')) and (Stack.Count > 0) then
       begin
-        B:= FBlocks[Stack[Stack.Count - 1]];
+        B:= FBlocks[Stack.Last];
         B.EndPos:= D.Pos;
-        FBlocks[Stack[Stack.Count - 1]]:= B;
+        FBlocks[Stack.Last]:= B;
         Stack.Delete(Stack.Count - 1);
       end;
     end;

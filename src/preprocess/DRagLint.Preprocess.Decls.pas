@@ -552,7 +552,7 @@ begin
   if L = 'end' then FBlocks.Delete(FBlocks.Count - 1)
   else if (L = 'begin') or (L = 'try') or (L = 'asm') then FBlocks.Add(False)
   // A variant part's 'case' has no 'end' of its own (the record's closes it).
-  else if (L = 'case') and not FBlocks[FBlocks.Count - 1] then FBlocks.Add(False)
+  else if (L = 'case') and not FBlocks.Last then FBlocks.Add(False)
   else if L = 'record' then FBlocks.Add(True)
   else if ((L = 'class') or (L = 'object') or (L = 'interface') or (L = 'dispinterface')) and (FPrevTok = '=') then
     FNestedHead:= True;

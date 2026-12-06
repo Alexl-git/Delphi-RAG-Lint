@@ -1757,8 +1757,7 @@ begin
   repeat
     { Cancel the host's stdin read -- and ONLY that read: never while it is
       inside a handler, where the synchronous I/O in flight would be SQLite's. }
-    if (not Cancelled) and (InterlockedCompareExchange(FOwner.FInRead, 1, 1) = 1) then
-      if CancelSynchronousIo(FOwner.FMainThread) then Cancelled:= True;
+    if ((not Cancelled) and (InterlockedCompareExchange(FOwner.FInRead, 1, 1) = 1)) and (CancelSynchronousIo(FOwner.FMainThread)) then Cancelled:= True;
     if FOwner.FDone.WaitFor(CC_POLL_MS) = wrSignaled then Break;
     { F5 (2026-10-25): leave as soon as the read is cancelled -- the host IS
       leaving, and the store-close grace below bounds the rest. The old exit

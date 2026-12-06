@@ -591,7 +591,7 @@ begin
     { INCRPP-LIMITS: a lookup made while a unit is being scanned is that unit's dependency. }
     if FScanStack.Count > 0 then
     begin
-      var Scanning: string:= FScanStack[FScanStack.Count - 1];
+      var Scanning: string:= FScanStack.Last;
       var Deps: TList<string>;
       if not FScanDeps.TryGetValue(Scanning, Deps) then
       begin

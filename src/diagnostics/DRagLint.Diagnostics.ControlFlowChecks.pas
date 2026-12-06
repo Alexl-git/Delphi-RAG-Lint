@@ -211,7 +211,7 @@ begin
   L:= TList<TTSNode>.Create;
   try
     Stmts(N, L);
-    Result:= if L.Count > 0 then L[L.Count - 1] else Default(TTSNode);
+    Result:= if L.Count > 0 then L.Last else Default(TTSNode);
   finally
     L.Free;
   end;
@@ -718,7 +718,7 @@ begin
   try
     Stmts(Body, L);
     if L.Count = 0 then Exit;
-    Last:= L[L.Count - 1];
+    Last:= L.Last;
     if BareWord(Last, 'Exit') then
       EmitAt(Last, 'redundant-continue-exit', 'Exit as the last statement of the routine does nothing', 'hint');
 

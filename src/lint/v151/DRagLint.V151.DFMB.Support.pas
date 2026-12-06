@@ -408,7 +408,7 @@ begin
       begin
         if ParseHeader(T, I, Obj) then
         begin
-          if Stack.Count > 0 then Result.Add(Obj, Stack[Stack.Count - 1]) else Result.Add(Obj, nil);
+          if Stack.Count > 0 then Result.Add(Obj, Stack.Last) else Result.Add(Obj, nil);
           Stack.Add(Obj);
         end;
         Continue;
@@ -434,7 +434,7 @@ begin
         Prop.Value:= Prop.Value + #10 + T;
         More:= ScanSegment(T, Depth, InStr);
       end;
-      Stack[Stack.Count - 1].Props.Add(Prop);
+      Stack.Last.Props.Add(Prop);
     end;
   finally
     Stack.Free;

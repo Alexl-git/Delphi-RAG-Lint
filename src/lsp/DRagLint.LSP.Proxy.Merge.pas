@@ -3926,8 +3926,7 @@ begin
     Json:= TJSONObject.ParseJSONValue(FrameBody(AFrame, ALen));
     try
       if not (Json is TJSONObject) then Exit;
-      if not Json.TryGetValue<string>('params.initializationOptions.settingsFile', F) then
-        if not Json.TryGetValue<string>('params.settings.settingsFile', F) then Exit;
+      if (not Json.TryGetValue<string>('params.initializationOptions.settingsFile', F)) and (not Json.TryGetValue<string>('params.settings.settingsFile', F)) then Exit;
     finally
       Json.Free;
     end;

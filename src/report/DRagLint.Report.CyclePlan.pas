@@ -8874,7 +8874,7 @@ var
       Comp:= TList<string>.Create;
       try
         repeat
-          Top:= Stack[Stack.Count - 1];
+          Top:= Stack.Last;
           Stack.Delete(Stack.Count - 1);
           OnStack.AddOrSetValue(Top, False);
           Comp.Add(Top);

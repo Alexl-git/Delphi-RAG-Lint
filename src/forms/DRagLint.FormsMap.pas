@@ -1460,9 +1460,7 @@ var
       if not IsShowLine(Arr[ALaunchLine - 1], ATargetName) then Exit;
     end
     else
-    begin
       if not IsLaunchLine(Arr[ALaunchLine - 1], ATargetClass) then Exit;
-    end;
     if not FindEnclosingImpl(Arr, ALaunchLine, OC, Rout) then Exit;
     if SameText(OC, ATargetClass) then Exit; // self-launch
     // v6: who holds the launch line, and whether it is modal, for the tester columns.
@@ -2983,9 +2981,7 @@ var
 begin
   Result:= if Length(AEdge.Ways) > 0 then AEdge.Ways[0].Location else NoControlText(AEdge, AClassToNode);
   if not AFirst then
-  begin
     Result:= if AClassToNode.TryGetValue(AEdge.FromClass, N) then 'in ' + N.FormName + ': ' + Result else 'in ' + AEdge.FromClass + ': ' + Result;
-  end;
 end;
 
 /// <summary>v8: the project's code-built menus (menu-tree walker), or nil when

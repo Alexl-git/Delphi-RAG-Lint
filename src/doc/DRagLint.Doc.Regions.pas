@@ -3961,9 +3961,7 @@ end;
 function McClassifyParamAction(const S: string; AHasTag: Boolean): TTagAction;
 begin
   if TDocMarkers.IsManagedText(S) then
-  begin
-    Result:= if Trim(TDocMarkers.StripMark(S)) = '' then taEngineOwned else taPreserveStripped;
-  end
+    Result:= if Trim(TDocMarkers.StripMark(S)) = '' then taEngineOwned else taPreserveStripped
   else if SameText(Trim(S), 'TODO: describe.') then Result:= taEngineOwned
   else if AHasTag then Result:= taPreserveVerbatim
   else Result:= taEngineOwned;

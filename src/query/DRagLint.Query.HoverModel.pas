@@ -472,9 +472,7 @@ begin
         survives. }
       ParamMod:= ModifierOf(Owner.Signature, ASym.Name);
       if ASym.Signature <> '' then
-      begin
-        Doc2Sig:= if ParamMod <> '' then ParamMod + ' ' + ASym.Name + ': ' + ASym.Signature else ASym.Name + ': ' + ASym.Signature;
-      end
+        Doc2Sig:= if ParamMod <> '' then ParamMod + ' ' + ASym.Name + ': ' + ASym.Signature else ASym.Name + ': ' + ASym.Signature
       else if ParamMod <> '' then Doc2Sig:= ParamMod + ' ' + ASym.Name   { untyped var/out }
       else Doc2Sig:= '';
     end;

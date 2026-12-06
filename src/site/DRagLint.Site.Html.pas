@@ -305,7 +305,7 @@ begin
     Exit;  { a stray closing tag: dropped }
   while FOpen.Count > At do
   begin
-    var Top:= FOpen[FOpen.Count - 1];
+    var Top:= FOpen.Last;
     FOut.Append(Top.Substring(Top.IndexOf('|') + 1));
     FOpen.Delete(FOpen.Count - 1);
   end;
@@ -330,7 +330,7 @@ end;
 function TDocWriter.Finish: string;
 begin
   while FOpen.Count > 0 do
-    Close(FOpen[FOpen.Count - 1].Substring(0, FOpen[FOpen.Count - 1].IndexOf('|')));
+    Close(FOpen.Last.Substring(0, FOpen.Last.IndexOf('|')));
   Result:= FOut.ToString.Trim;
 end;
 

@@ -703,7 +703,7 @@ var
       var Comp: TList<Int64>:= TList<Int64>.Create;
       try
         repeat
-          W:= Stack[Stack.Count - 1];
+          W:= Stack.Last;
           Stack.Delete(Stack.Count - 1);
           OnStack[W]:= False;
           Comp.Add(W);
@@ -729,7 +729,7 @@ var
               Names:= Names + Sorted[Idx];  // dl:ok concat-in-loop@8a2a -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
             end;
           { Anchor at the alphabetically-first unit's fid. }
-          var Anchor: Int64:= Comp[Comp.Count - 1];
+          var Anchor: Int64:= Comp.Last;
           if Sorted.Count > 0 then
           begin
             var FirstName: string:= Sorted[0];

@@ -558,7 +558,7 @@ begin
     for J:= 0 to High(Cands) do
     begin
       Sym:= Cands[J];
-      if not (Sym.Kind in [skClass, skRecord, skInterface, skTypeAlias]) then Continue;
+      if (Sym.Kind not in [skClass, skRecord, skInterface, skTypeAlias]) then Continue;
 
       { The project's framework excludes the other one OUTRIGHT. Delphi does not
         mix VCL and FMX in one project, so an FMX.* candidate in a VCL project
@@ -886,7 +886,7 @@ begin
     Cands:= AStores[I].FindSymbolsByPrefix(ABaseName + '<', 200);
     for J:= 0 to High(Cands) do
     begin
-      if not (Cands[J].Kind in [skClass, skInterface]) then Continue;
+      if (Cands[J].Kind not in [skClass, skInterface]) then Continue;
       if GenericArityOfName(Cands[J].Name) <> AArity then Continue;
       if not HaveBest then
       begin
@@ -1055,7 +1055,7 @@ begin
       declared TYPE (from its signature) so the member lookup runs against the type.
       If the type name does not resolve, LhsSym becomes empty and the source-scan
       inference below takes over. A direct type LHS (`TFoo.Bar`) skips this. }
-    if (LhsSym.Id > 0) and not (LhsSym.Kind in [skClass, skRecord, skInterface, skTypeAlias]) then
+    if (LhsSym.Id > 0) and (LhsSym.Kind not in [skClass, skRecord, skInterface, skTypeAlias]) then
     begin
       var VT: string:= TypeIdentOfSignature(LhsSym.Signature);
       var TS: TSymbol:= Default(TSymbol);

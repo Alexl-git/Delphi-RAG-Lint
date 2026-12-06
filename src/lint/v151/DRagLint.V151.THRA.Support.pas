@@ -1144,7 +1144,7 @@ begin
       end;
       if L(J) = '.' then Inc(J) else Break;
     end;
-    if Parts.Count > 0 then R.NameLow:= Parts[Parts.Count - 1];
+    if Parts.Count > 0 then R.NameLow:= Parts.Last;
     if Parts.Count > 1 then R.OwnerLow:= Parts[Parts.Count - 2];
     D:= 0;
     while J < N do

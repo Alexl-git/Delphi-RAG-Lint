@@ -292,8 +292,7 @@ begin
   ARoot:= Trim(GetEnvironmentVariable('BDS'));
   if ARoot = '' then ARoot:= ReadRegistryRoot;
 
-  if ARoot = '' then
-    if TDirectory.Exists(FALLBACK_ROOT) then ARoot:= FALLBACK_ROOT;
+  if (ARoot = '') and (TDirectory.Exists(FALLBACK_ROOT)) then ARoot:= FALLBACK_ROOT;
 
   if ARoot <> '' then
   begin

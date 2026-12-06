@@ -497,7 +497,7 @@ begin
   begin
     if AStack.Count > 0 then
     begin
-      LEntry:= AStack[AStack.Count - 1];
+      LEntry:= AStack.Last;
       LEntry.Positive:= not LEntry.Positive;
       AStack[AStack.Count - 1]:= LEntry;
     end;

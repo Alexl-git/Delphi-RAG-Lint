@@ -665,7 +665,7 @@ begin
       begin
         if LStack.Count > 0 then
         begin
-          LScope := LStack[LStack.Count - 1];
+          LScope := LStack.Last;
           if (LScope.Kind = 'i') and SameText(LScope.ListProp, 'ParamData') and
             (LStack.Count >= 2) and (LParamName <> '') and
             (LStack[LStack.Count - 2].Name = LCurQuery) then
@@ -689,7 +689,7 @@ begin
       LVal := Copy(LLine, LEq + EQ_LEN, MaxInt);
       if EndsStr('<', LVal) then
         LProp := LName;
-      if (LStack.Count > 0) and (LStack[LStack.Count - 1].Kind = 'i') then
+      if (LStack.Count > 0) and (LStack.Last.Kind = 'i') then
       begin
         if SameText(LName, 'Name') then
           LParamName := UnquoteValue(LVal)

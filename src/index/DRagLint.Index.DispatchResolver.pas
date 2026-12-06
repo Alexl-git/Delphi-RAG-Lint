@@ -923,7 +923,7 @@ begin
         end;
     while Todo.Count > 0 do
     begin
-      var Cur:= Todo[Todo.Count - 1];
+      var Cur:= Todo.Last;
       Todo.Delete(Todo.Count - 1);
       if Result.ContainsKey(Cur) then Continue;
       Result.Add(Cur, True);
@@ -1018,7 +1018,7 @@ begin
       Todo.AddRange(Direct);
       while Todo.Count > 0 do
       begin
-        Intf:= Todo[Todo.Count - 1];
+        Intf:= Todo.Last;
         Todo.Delete(Todo.Count - 1);
         if Seen.ContainsKey(Intf) then Continue;
         Seen.Add(Intf, True);

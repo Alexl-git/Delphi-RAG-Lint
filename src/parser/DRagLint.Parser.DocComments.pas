@@ -575,7 +575,7 @@ begin
   else if S.StartsWith('///') then Result:= Copy(S, 4, MaxInt)
   else if S.StartsWith('//' ) then Result:= Copy(S, 3, MaxInt)
   else Result:= S;
-  if (Length(Result) > 0) and (Result[1] = ' ') then Result:= Copy(Result, 2, MaxInt);
+  if (Result <> '') and (Result[1] = ' ') then Result:= Copy(Result, 2, MaxInt);
 end;
 
 class function TDocCommentParser.CollapseWhitespace(const S: string): string;

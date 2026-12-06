@@ -3014,29 +3014,17 @@ begin
           [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
     end
     else if CurField.ISENUM then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s.ToByte);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s.ToByte);', [CurField.GetCurrentFieldName]))
     else if S = 'boolean' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'int64' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'integer' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'smallint' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'string' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tdate' then
     begin
       { 1.66 ORMT2-C: TDate / TTime are types of their own; StreamOut(.., fX) is ambiguous between the Double and TDateTime
@@ -3044,37 +3032,21 @@ begin
       SectionCode.Add(Format('  StreamOut(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tdatetime' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tpicture' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'ttime' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]))
     else if S = 'tsqltimestampoffset' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tsqltimestamp' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'double' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tstringlist' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'byte' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tbytes' then
     begin
       { 1.65 ORMT-A2 (A7 = H7): the count first, then the bytes (MStreams writes none and fails for an empty array) }
@@ -3083,13 +3055,9 @@ begin
       SectionCode.Add(Format('    StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tbcd' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else
-    begin
       SectionCode.Add(Format('  UNKNOWN TYPE ''%s'', f%s : TYPE:<%s>);', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName, S]));
-    end;
   end; // for
 end; // procedure
 
@@ -3110,9 +3078,7 @@ begin
   begin
     S:= CurField.VAR_TYPE.ToLower;
     if CurField.VAR_TYPE = STPicture then
-    begin
-      SectionCode.Add(Format('  Result:= Result and AStream.ReadStream(''%s'', f%s, StreamLen);', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  Result:= Result and AStream.ReadStream(''%s'', f%s, StreamLen);', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]))
     else if CurField.ISENUM then
     begin
       { 1.65 ORMT-A2 (A11 = M3): into the FIELD (no Modified), and only a byte that was read }
@@ -3121,54 +3087,32 @@ begin
       SectionCode.Add(Format('    f%s:= %s.FromByte(EnumByte);', [CurField.GetCurrentFieldName, CurField.ENUMTYPE]));
     end
     else if S = 'boolean' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'int64' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'integer' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'smallint' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'string' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tdate' then
     begin
       { 1.66 ORMT2-C: a var TDate / TTime matches no StreamIn overload (E2250, as Read of MStreams did): read through a TDateTime cast }
       SectionCode.Add(Format('  StreamIn(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tdatetime' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tpicture' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'ttime' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]))
     else if S = 'tsqltimestampoffset' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tsqltimestamp' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'double' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tstringlist' then
     begin
       { 1.65 ORMT-A2 (A10 = H3): MStreams creates a new list into its var parameter -- read into a temporary, keep
@@ -3183,9 +3127,7 @@ begin
       SectionCode.Add('  end;');
     end
     else if S = 'byte' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tbytes' then
     begin
       { 1.65 ORMT-A2 (A7 = H7): the count region 10 wrote, then that many bytes }
@@ -3196,13 +3138,9 @@ begin
       SectionCode.Add(Format('    f%s:= nil;', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tbcd' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else
-    begin
       SectionCode.Add(Format('  UNKNOWN TYPE ''%s'', f%s : TYPE:<%s>);', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName, S]));
-    end;
   end; // for
 end; // procedure
 
