@@ -14119,9 +14119,9 @@ begin
   else if ATypeId > 0 then
     ProjId:= ATypeId; // Self, a with target
   { 1.67 COPYBIND-167: a type of a COND-SEL project copy is the LIBRARY's -- before 1.67 it was never a
-    project type here. The oracle answers it from the copy (SetShadow); AdoptCopyAnswer binds what the
-    project's own lookup can, else the library name stays (YADF: `L[i]` on TList / TDictionary,
-    `Sb.Append(..).Append(..)`). }
+    project type here. When the project's own rungs could not answer a member of it, the oracle answers
+    from the copy (SetShadow) and AdoptCopyAnswer binds what it can, else the library name stays (Loader:
+    TStopwatch.StartNew / ElapsedMilliseconds; COND-ORACLE O3 / O4: a library routine typed by the copied class). }
   if (ProjId > 0) and (AText.Text <> '') and FCopyFiles.ContainsKey(SymbolById(ProjId).FileId) then ProjId:= 0;
   if ProjId > 0 then
   begin

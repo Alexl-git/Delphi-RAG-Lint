@@ -154,13 +154,16 @@ try {
           (Get-Count $hNew 'SELECT count(*) FROM project_copies'), (Get-Count $hNew "SELECT count(*) FROM init_deps WHERE target_unit IN ('System.Classes', 'System.Generics.Collections')"),
           (Get-Count $hNew "SELECT count(*) FROM init_deps WHERE target_unit = '?'"))
   Check "H: setup: OLD 2 '?' rows and no copy; NEW 2 copies, 3 rows naming a copy unit, 1 '?' row (the instrument)" ((($hq -join ',') -eq '2,0,2,3,1')) "old ?,copies / new copies,copy-unit rows,? = $($hq -join ',')"
-  $rh = Run-Tool @('-OldDb', $hOld, '-NewDb', $hNew)
+  # The fixture's OTHER copy gains (members / types bound through the copies: run_v167_COPYBIND) have no link to attribute;
+  # an up-only Explain row each keeps this section about init_deps.
+  $hExp = Write-Scratch 'hx-explain.txt' "member_accesses|H copy gains|up`r`nref_types|H copy gains|up`r`n"
+  $rh = Run-Tool @('-OldDb', $hOld, '-NewDb', $hNew, '-Explain', $hExp)
   Check "H: rows naming a copy unit and the '?' row a copy replaced are copy rows (init_deps same, [copy rows 1 -> 3]); exit 0" ($rh.Code -eq 0 -and $rh.Out -match '(?m)^\s{2}init_deps\s+1\s+1\s+0\s+same\s+\[copy rows 1 -> 3\]') "exit=$($rh.Code)"
   $g2 = Join-Path $hx 'GInit2.pas'; $g2Text = [IO.File]::ReadAllText($g2); $g2Drop = $g2Text.Replace("  GClassesOnly;`r`n", '')
   Check 'H: setup: the control really edits GInit2.pas' ($g2Drop -ne $g2Text) ''
   [IO.File]::WriteAllText($g2, $g2Drop, [Text.Encoding]::ASCII)
   $hGone = Join-Path $WorkDir 'hx-gone.sqlite'; Index-Hx 'auto' $hGone
-  $rq = Run-Tool @('-OldDb', $hOld, '-NewDb', $hGone)
+  $rq = Run-Tool @('-OldDb', $hOld, '-NewDb', $hGone, '-Explain', $hExp)
   Check "H: CONTROL: a '?' row that vanished with NO row into a copy still fails (init_deps down, UNEXPLAINED)" ($rq.Code -eq 1 -and $rq.Out -match '(?m)^\s{2}init_deps\s+\d+\s+\d+\s+-\d+\s+changed UNEXPLAINED') "exit=$($rq.Code)"
   # F
   $snap = Join-Path $WorkDir 'real.snap'
