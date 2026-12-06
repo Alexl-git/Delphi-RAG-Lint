@@ -10,12 +10,17 @@
        logs with no summary line at all -> 1 (never a vacuous green)
     E  controls: a true one -> 0; a false one -> 1; a query that fails -> 1; an empty controls file -> 1
     F  real-DB fingerprint: -Snapshot then -Compare unchanged -> 0; after a write -> 1
+    G  1.67 project copies (COND-SEL), fixture tests\fixtures\cond_index: ProjA indexed against a private library
+       over lib\ with conditionalCopies off (OLD) and auto (NEW = the same files + 1 copy): a copy-only growth
+       -> 0 with a '1 project copies' line and the copy rows counted apart; CONTROLS: a symbol dropped from a
+       common file -> 1; a new file that is not a copy -> 1
   Run: pwsh -File tests\autotest\run_reparse_acceptance_selftest.ps1 [-Exe <drag-lint.exe>] [-WorkDir <dir>]
 #>
 [CmdletBinding()]
 param([string]$Exe = '', [string]$WorkDir = "$env:TEMP\drag-lint-reparse-acc-$PID")
 . (Join-Path $PSScriptRoot 'lib\WorkDirCleanup.ps1')
 $ErrorActionPreference = 'Stop'; $script:Failed = $false
+$savedReg = $env:DRAGLINT_TEST_BDS_REGISTRY
 function Check($n, $ok, $d = '') {
   $s = if ($ok) { 'PASS' } else { 'FAIL' }; $c = if ($ok) { 'Green' } else { 'Red' }
   Write-Host ("  [{0}] {1} {2}" -f $s, $n, $d) -ForegroundColor $c
@@ -92,6 +97,41 @@ try {
   Check 'E: a false control fails' ((Run-Tool ($e + @('-Controls', $false1))).Code -eq 1) ''
   Check 'E: a control whose query fails is a FAIL, not a skip' ((Run-Tool ($e + @('-Controls', $broken))).Code -eq 1) ''
   Check 'E: an empty controls file fails' ((Run-Tool ($e + @('-Controls', $empty))).Code -eq 1) ''
+  # G -- lib\ is a registry library path (the closure stops there), as in run_cond_select.ps1
+  $cx = Join-Path $WorkDir 'cx'; [void](New-Item -ItemType Directory -Path $cx)
+  Copy-Item (Join-Path $PSScriptRoot '..\fixtures\cond_index\*') $cx -Recurse
+  $lp = @{ 'Search Path' = (Join-Path $cx 'lib'); 'Browsing Path' = '' }
+  $env:DRAGLINT_TEST_BDS_REGISTRY = Write-Scratch 'bds-registry.json' (@{ '37.0' = @{ RootDir = 'C:\NoStudio'; Library = @{ Win32 = $lp; Win64 = $lp }; 'Environment Variables' = @{} } } | ConvertTo-Json -Depth 6)
+  $libDb = Join-Path $WorkDir 'cx-lib.sqlite'
+  function Invoke-Cx([string[]]$a) { Push-Location $cx; try { & { $ErrorActionPreference = 'Continue'; & $Exe @a 2>&1 | Out-Null } } finally { Pop-Location } }
+  function Index-Cx([string]$Copies, [string]$Db) {
+    [IO.File]::WriteAllText((Join-Path $cx '.drag-lint.json'), ('{ "settings": { "conditionalCopies": "' + $Copies + '" } }'), [Text.Encoding]::ASCII)
+    Invoke-Cx @('index', '--project', (Join-Path $cx 'ProjA.dproj'), '--db', $Db, '--library-db', $libDb)
+  }
+  function Get-Count([string]$Db, [string]$Q) {
+    $j = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $Db --json --query $Q 2>$null }) -join "`n"
+    try { return [long](($j | ConvertFrom-Json).rows[0][0]) } catch { return -1 }
+  }
+  Invoke-Cx @('index', (Join-Path $cx 'lib'), '--db', $libDb)
+  $cOld = Join-Path $WorkDir 'cx-old.sqlite'; $cNew = Join-Path $WorkDir 'cx-new.sqlite'
+  Index-Cx 'off' $cOld; Index-Cx 'auto' $cNew
+  $nOld = Get-Count $cOld 'SELECT count(*) FROM project_copies'; $nNew = Get-Count $cNew 'SELECT count(*) FROM project_copies'
+  Check 'G: setup: OLD holds 0 project copies, NEW exactly 1 (the instrument)' ($nOld -eq 0 -and $nNew -eq 1) "old=$nOld new=$nNew"
+  $rg = Run-Tool @('-OldDb', $cOld, '-NewDb', $cNew)
+  Check 'G: a run whose only growth is a project copy passes, with a 1 project copies line' ($rg.Code -eq 0 -and $rg.Out -match '(?m)^\s+1 project copies in the new DB') "exit=$($rg.Code)"
+  Check 'G: the copy rows are counted apart (files / symbols same, [copy rows 0 -> n])' (($rg.Out -match '(?m)^\s{2}files\s+(\d+)\s+\1\s+0\s+same\s+\[copy rows 0 -> 1\]') -and ($rg.Out -match '(?m)^\s{2}symbols\s+(\d+)\s+\1\s+0\s+same\s+\[copy rows 0 -> [1-9]\d*\]')) ''
+  $dpr = Join-Path $cx 'ProjA.dpr'; $dprText = [IO.File]::ReadAllText($dpr)
+  $dropText = [regex]::Replace($dprText, '(?m)^var\r?\n\s+T: TLibThing;\r?\n', '')
+  Check 'G: setup: the drop fixture really changes ProjA.dpr' ($dropText -ne $dprText) ''
+  [IO.File]::WriteAllText($dpr, $dropText, [Text.Encoding]::ASCII)
+  $cDrop = Join-Path $WorkDir 'cx-drop.sqlite'; Index-Cx 'auto' $cDrop
+  $rd = Run-Tool @('-OldDb', $cOld, '-NewDb', $cDrop)
+  Check 'G: CONTROL: a symbol dropped from a common file still fails (symbols UNEXPLAINED)' ($rd.Code -eq 1 -and $rd.Out -match '(?m)^\s{2}symbols\s+\d+\s+\d+\s+-\d+\s+changed UNEXPLAINED') "exit=$($rd.Code)"
+  [IO.File]::WriteAllText($dpr, $dprText.Replace("  LibPlain;", "  LibPlain,`r`n  Extra in 'Extra.pas';"), [Text.Encoding]::ASCII)
+  [IO.File]::WriteAllText((Join-Path $cx 'Extra.pas'), "unit Extra;`r`ninterface`r`nprocedure PE;`r`nimplementation`r`nprocedure PE; begin end;`r`nend.`r`n", [Text.Encoding]::ASCII)
+  $cExtra = Join-Path $WorkDir 'cx-extra.sqlite'; Index-Cx 'auto' $cExtra
+  $rx = Run-Tool @('-OldDb', $cOld, '-NewDb', $cExtra)
+  Check 'G: CONTROL: a new file that is not a copy still fails (files UNEXPLAINED, named not a copy)' ($rx.Code -eq 1 -and $rx.Out -match '(?m)^\s{2}files\s+\d+\s+\d+\s+1\s+changed UNEXPLAINED' -and $rx.Out -match '1 not a copy') "exit=$($rx.Code)"
   # F
   $snap = Join-Path $WorkDir 'real.snap'
   $rf = Run-Tool @('-Snapshot', $snap, '-RealDb', $old)
@@ -100,7 +140,7 @@ try {
   [IO.File]::AppendAllText($old, 'x')
   Check 'F: -Compare after a write fails' ((Run-Tool @('-Compare', $snap)).Code -eq 1) ''
 }
-finally { Remove-WorkDir $WorkDir -Keep:($env:DL_KEEP_WORKDIR -eq '1') }
+finally { $env:DRAGLINT_TEST_BDS_REGISTRY = $savedReg; Remove-WorkDir $WorkDir -Keep:($env:DL_KEEP_WORKDIR -eq '1') }
 if ($script:Failed) { Write-Host 'run_reparse_acceptance_selftest: FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'run_reparse_acceptance_selftest: PASS' -ForegroundColor Green
 exit 0
