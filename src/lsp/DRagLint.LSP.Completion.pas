@@ -1569,7 +1569,7 @@ begin
   end;
 end; // function
 
-class function TLspCompletion.BuildCodeActions(const AFile: string; AStartLine, AStartCol, AEndLine, AEndCol: Integer;  // dl:ok unused-parameter@56a2 -- v167 LOOPZERO-DL: LSP Range contract (line+column); code actions match diagnostics by line today, the columns are kept for the protocol shape
+class function TLspCompletion.BuildCodeActions(const AFile: string; AStartLine, AStartCol, AEndLine, AEndCol: Integer;  // dl:ok unused-parameter@56a2, data-clump@56a2 -- v167 LOOPZERO-DL: LSP Range contract (line+column); code actions match diagnostics by line today, the columns are kept for the protocol shape; REVIEWED 2026-12-06 INTFIX-167 ITEM2: BuildCodeActions mirrors the LSP codeAction request (file, start/end line and column, diagnostics) and its callers pass the fields as they arrive; a range record is a public-signature refactor, out of scope for a lint pass
   const ADiagnostics: TJSONArray): TJSONArray;
 var
   Lines: TStringList;

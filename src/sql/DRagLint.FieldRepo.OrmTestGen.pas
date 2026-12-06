@@ -445,7 +445,7 @@ begin
 end;
 
 { the four Binary tests of a table with stored columns }
-procedure AddColumnTests(pLines: TStrings; const pFields: TArray<TOrmBinField>; const pTest, pClass, pIdent: string);
+procedure AddColumnTests(pLines: TStrings; const pFields: TArray<TOrmBinField>; const pTest, pClass, pIdent: string);  // dl:ok data-clump@0bc8 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: ORM167 test generator: pLines / pIdent / pClass / pTest are the emitter context every Add* helper takes, kept as plain parameters so each helper stays callable alone; a context record is a refactor of its own
 var
   I, Header: Integer;
   Fix: string;
