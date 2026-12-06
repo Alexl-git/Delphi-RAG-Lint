@@ -274,7 +274,7 @@ var
 begin
   Result := nil;
   V := AObj.GetValue(AName);
-  if not (V is TJSONArray) then Exit;
+  if (V is not TJSONArray) then Exit;
   Arr := TJSONArray(V);
   SetLength(Result, Arr.Count);
   for I := 0 to Arr.Count - 1 do

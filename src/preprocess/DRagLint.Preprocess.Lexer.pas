@@ -27,6 +27,7 @@ unit DRagLint.Preprocess.Lexer;
 interface
 
 uses
+  System.Math,
   System.SysUtils,
   System.Generics.Collections,
   DRagLint.Preprocess.Types;
@@ -75,7 +76,7 @@ end;
 // True when ByteVal is an ASCII letter [A-Za-z] (the keyword character class).
 function IsAsciiLetter(AByte: Byte): Boolean;
 begin
-  Result:= ((AByte >= 65) and (AByte <= 90)) or ((AByte >= 97) and (AByte <= 122));
+  Result:= InRange(AByte, 65, 90) or InRange(AByte, 97, 122);
 end;
 
 // Decodes a byte slice [AStart, AEnd) of ABytes back to a Delphi string as UTF-8.

@@ -11850,7 +11850,7 @@ begin
   if FFtsTargeted and FFtsDeferred then
     Rows:= FConn.ExecSQLScalar('SELECT (SELECT COUNT(*) FROM temp.dl_fts_gone) + ' +
                                '(SELECT COUNT(*) FROM string_literals WHERE file_id IN (SELECT f FROM temp.dl_fts_files))');
-  var Patch: Boolean:= (Rows >= 0) and (Rows <= FTS_TARGETED_MAX_ROWS);
+  var Patch: Boolean:= InRange(Rows, 0, FTS_TARGETED_MAX_ROWS);
   FConn.StartTransaction;
   try
     { Another writer's Migrate may have put the triggers back (and rebuilt) while
@@ -20622,7 +20622,7 @@ var
     Parts:= TStringList.Create;
     try
       for K:= AFrom to ATo do
-        if (K >= 0) and (K <= High(AllLines)) then Parts.Add(AllLines[K]);
+        if InRange(K, 0, High(AllLines)) then Parts.Add(AllLines[K]);
       Result:= Parts.Text;
       // TStringList.Text always appends a trailing CRLF; trim it.
       Result:= Result.TrimRight([#13, #10]);
@@ -20855,7 +20855,7 @@ begin
       begin
         for J:= StartIdx to EndIdx do
         begin
-          if (J >= 0) and (J <= High(CachedLines)) then
+          if InRange(J, 0, High(CachedLines)) then
           begin
             if CtxBuilder.Length > 0 then CtxBuilder.AppendLine;
             CtxBuilder.Append(Format('%5d: %s', [J + 1, CachedLines[J]]));

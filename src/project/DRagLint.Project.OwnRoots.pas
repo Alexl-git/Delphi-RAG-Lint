@@ -237,7 +237,7 @@ begin
           root. Present-but-not-an-array is an Error, not a default: ignoring
           it would silently lint the code the author asked to skip. }
         V:= Root.GetValue('excludeRoots');
-        if (V <> nil) and not (V is TJSONArray) then
+        if (V <> nil) and (V is not TJSONArray) then
         begin
           Result.FError:= Format('%s: "excludeRoots" must be an array of folders, ' +
             'e.g. ["vendor"].', [CfgPath]);

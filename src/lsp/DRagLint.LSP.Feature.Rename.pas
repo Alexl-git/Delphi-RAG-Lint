@@ -111,6 +111,7 @@ type
 implementation
 
 uses
+  System.Math,
   System.SysUtils
   , System.Classes
   , System.IOUtils
@@ -166,7 +167,7 @@ begin
     TTextFileFormat.ReadFile(APath, Text);
     Lines.Text:= Text;
   end;
-  Result:= if (ALine1 >= 1) and (ALine1 <= Lines.Count) then Lines[ALine1 - 1] else '';
+  Result:= if InRange(ALine1, 1, Lines.Count) then Lines[ALine1 - 1] else '';
 end;
 
 // True when AName sits at the 1-based UTF-16 column ACol1 of ALine as a whole word (case-insensitive).
@@ -357,7 +358,7 @@ begin
   if AParams <> nil then NewNameVal:= AParams.GetValue('newName');
   var ShapeDoc, ShapePos: TJSONObject;
   var ParamsErr: string:= '';
-  if not (NewNameVal is TJSONString) then ParamsErr:= 'rename: newName (string) is required'
+  if (NewNameVal is not TJSONString) then ParamsErr:= 'rename: newName (string) is required'
   else if not ParamsShapeOk(AParams, ShapeDoc, ShapePos) then ParamsErr:= 'rename: textDocument {uri} and position {line, character} are required';
   if ParamsErr <> '' then
   begin

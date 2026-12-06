@@ -2285,7 +2285,7 @@ begin
     Line:= Trim(Line);
     if Line = '' then Continue;
     Parsed:= TJSONObject.ParseJSONValue(Line);
-    if not (Parsed is TJSONObject) then
+    if (Parsed is not TJSONObject) then
     begin
       Parsed.Free;
       Continue;

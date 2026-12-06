@@ -207,6 +207,7 @@ implementation
 uses
   DRagLint.Doc.Regions
   , DRagLint.Core.LiveDocs  { v(live-buffer): unsaved editor text, consulted before disk }
+  , System.Math
   ;
 
 class function TTypeAtResolver.ExtractTokenAt(const ALine: string; ACol: Integer; out APrecedingDot: Boolean; out ALhs: string): string;
@@ -1251,7 +1252,7 @@ begin
   if (Result.Id <= 0) and TLiveDocuments.Readable(AFile) then
   begin
     Lines:= TLiveDocuments.ReadLines(AFile);
-    if (ALine >= 1) and (ALine <= Length(Lines)) then
+    if InRange(ALine, 1, Length(Lines)) then
     begin
       LhsTok:= ExtractTokenAt(Lines[ALine - 1], ALhsEndCol, Dot, Ignored);
       if LhsTok <> '' then

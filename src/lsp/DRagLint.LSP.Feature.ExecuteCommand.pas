@@ -200,7 +200,7 @@ begin
   end;
   var Args: TJSONArray:= nil;
   if AParams.GetValue('arguments') is TJSONArray then Args:= TJSONArray(AParams.GetValue('arguments'));
-  if (Args = nil) or (Args.Count < SHOW_CALLERS_ARGS) or not (Args.Items[0] is TJSONString) or not (Args.Items[1] is TJSONNumber) then
+  if (Args = nil) or (Args.Count < SHOW_CALLERS_ARGS) or (Args.Items[0] is not TJSONString) or (Args.Items[1] is not TJSONNumber) then
   begin
     ACtx.ReplyError(AId, ERR_INVALID_PARAMS, Cmd + ': arguments must be [uri, line]');
     Exit;

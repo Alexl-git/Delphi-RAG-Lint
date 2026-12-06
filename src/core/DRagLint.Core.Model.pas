@@ -4449,6 +4449,7 @@ function IncludeEditRefusal(const AKind, ASymbol, AIncPath: string; AIncLine: In
 implementation
 
 uses
+  System.Math,
   System.SysUtils,
   System.Generics.Defaults
   ;
@@ -4851,7 +4852,7 @@ end;
 // units that call them.
 function DocRegionInGapWindow(AEndLine, ADeclLine, AAllowGap: Integer): Boolean;
 begin
-  Result:= (AEndLine >= ADeclLine - 1 - AAllowGap) and (AEndLine <= ADeclLine - 1);
+  Result:= InRange(AEndLine, ADeclLine - 1 - AAllowGap, ADeclLine - 1);
 end;
 
 function NoDeclarationInGap(AEndLine, ADeclLine: Integer;

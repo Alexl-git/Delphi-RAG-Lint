@@ -5188,7 +5188,7 @@ var
 begin
   if AParams = nil then Exit;
   Settings:= AParams.GetValue('settings');
-  if not (Settings is TJSONObject) then Exit;
+  if (Settings is not TJSONObject) then Exit;
   Section:= TJSONObject(Settings).GetValue(LSP_CONFIG_SECTION);
   if Section is TJSONObject then ApplyUsageSettings(TJSONObject(Section));
   if (Section is TJSONObject) and HasContextKeys(TJSONObject(Section)) then ApplyClientContext(TJSONObject(Section))
@@ -7334,7 +7334,7 @@ begin
     disk, so the stale overlay must go -- keeping it would pin the pre-save text
     and re-create the same blindness in the opposite direction. }
   var OpenText: TJSONValue:= TextDoc.GetValue('text');
-  if (OpenText <> nil) and not (OpenText is TJSONNull) then
+  if (OpenText <> nil) and (OpenText is not TJSONNull) then
     TLiveDocuments.SetText(Path, OpenText.Value)
   else
     TLiveDocuments.Remove(Path);
@@ -7601,7 +7601,7 @@ begin
   { Take the LAST change: a client batching several full-text updates into one
     notification means the final one is the current buffer. }
   var Last: TJSONValue:= Changes.Items[Changes.Count - 1];
-  if not (Last is TJSONObject) then Exit;
+  if (Last is not TJSONObject) then Exit;
 
   if TJSONObject(Last).GetValue('range') <> nil then
   begin

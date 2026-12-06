@@ -136,6 +136,7 @@ function ReadSourceFileText(const APath: string): string;
 implementation
 
 uses
+  System.Math,
   System.IOUtils;
 const
   CP_ANSI_LATIN = 1252; { Windows-1252, the ANSI fallback for bytes that are not valid UTF-8 }
@@ -165,21 +166,21 @@ begin
       Inc(I);
       Continue;
     end
-    else if (B0 >= $C2) and (B0 <= $DF) then
+    else if InRange(B0, $C2, $DF) then
     begin
       { 110xxxxx -- 2-byte sequence. C0/C1 are always overlong -> excluded above. }
       Extra := 1;
       CP    := B0 and $1F;
       MinCP := $80;
     end
-    else if (B0 >= $E0) and (B0 <= $EF) then
+    else if InRange(B0, $E0, $EF) then
     begin
       { 1110xxxx -- 3-byte sequence. }
       Extra := 2;
       CP    := B0 and $0F;
       MinCP := $800;
     end
-    else if (B0 >= $F0) and (B0 <= $F4) then
+    else if InRange(B0, $F0, $F4) then
     begin
       { 11110xxx -- 4-byte sequence. F5..F7 would exceed U+10FFFF. }
       Extra := 3;
@@ -203,7 +204,7 @@ begin
 
     { Reject overlong encodings, surrogates, and out-of-range code points. }
     if CP < MinCP then Exit(False);
-    if (CP >= $D800) and (CP <= $DFFF) then Exit(False);
+    if InRange(CP, $D800, $DFFF) then Exit(False);
     if CP > $10FFFF then Exit(False);
 
     Inc(I, Extra + 1);

@@ -1673,7 +1673,7 @@ end;
   neither false nor null (true, or an options object). A5 fix M3. }
 function Advertises(const AValue: TJSONValue): Boolean;
 begin
-  Result:= (AValue <> nil) and not (AValue is TJSONNull) and
+  Result:= (AValue <> nil) and (AValue is not TJSONNull) and
            not ((AValue is TJSONBool) and not TJSONBool(AValue).AsBoolean);
 end;
 
@@ -1776,10 +1776,10 @@ begin
     Obj := TJSONObject(AContents);
     Val := Obj.GetValue('value');
     Lang:= Obj.GetValue('language');
-    if not (Val is TJSONString) then Exit;
+    if (Val is not TJSONString) then Exit;
     Result:= if (Obj.GetValue('kind') = nil) and (Lang is TJSONString) then '```' + Lang.Value + #10 + Val.Value + #10 + '```' else Val.Value;
   end
-  else if (AContents is TJSONString) and not (AContents is TJSONNumber) then Result:= AContents.Value;
+  else if (AContents is TJSONString) and (AContents is not TJSONNumber) then Result:= AContents.Value;
 end;
 
 { Puts drag-lint's hover markdown AOurs (non-empty) into AReply's result:
@@ -1832,7 +1832,7 @@ begin
   begin
     if not AJson.TryGetValue<TJSONArray>('params.contentChanges', Changes) or (Changes.Count = 0) then Exit;
     Last:= Changes.Items[Changes.Count - 1];
-    if not (Last is TJSONObject) then Exit;
+    if (Last is not TJSONObject) then Exit;
     if TJSONObject(Last).GetValue('range') <> nil then Exit(luRemove);
     V:= TJSONObject(Last).GetValue('text');
     if (V = nil) or (V is TJSONNull) then Exit;   { a change without text changes nothing }
@@ -2309,7 +2309,7 @@ begin
   try
     Json:= TJSONObject.ParseJSONValue(FrameBody(AFrame, ALen));
     try
-      if not (Json is TJSONObject) then Exit;
+      if (Json is not TJSONObject) then Exit;
       if not Json.TryGetValue<string>('method', Method) then Exit;
       if (Method <> METHOD_DID_CHANGE) and (Method <> METHOD_DID_SAVE) and (Method <> METHOD_DID_OPEN)
          and (Method <> METHOD_DID_CLOSE) then Exit;
@@ -2423,7 +2423,7 @@ begin
   try
     Json:= TJSONObject.ParseJSONValue(FrameBody(AFrame, ALen));
     try
-      if not (Json is TJSONObject) then Exit;
+      if (Json is not TJSONObject) then Exit;
       if not Json.TryGetValue<string>('method', Method) then Exit;
       if Hover and (Method = METHOD_HOVER) then Kind:= rkHover
       else if Comp and (Method = METHOD_COMPLETION) then Kind:= rkCompletion
@@ -2559,14 +2559,14 @@ var
 begin
   Result:= False;
   Res:= AReply.GetValue('result');
-  if not (Res is TJSONObject) then Exit;
+  if (Res is not TJSONObject) then Exit;
   Caps:= TJSONObject(Res).GetValue('capabilities');
   if Caps = nil then
   begin
     Caps:= TJSONObject.Create;
     TJSONObject(Res).AddPair('capabilities', Caps);
   end
-  else if not (Caps is TJSONObject) then Exit;
+  else if (Caps is not TJSONObject) then Exit;
   if FOptions.MergeDefinition then
   begin
     if Advertises(TJSONObject(Caps).GetValue(CAP_REFERENCES)) then TInterlocked.Exchange(FTheirReferences, 1)
@@ -2684,7 +2684,7 @@ begin
   try
     Json:= TJSONObject.ParseJSONValue(FrameBody(AFrame, ALen));
     try
-      if not (Json is TJSONObject) or not Json.TryGetValue<string>('method', Method) then Exit;
+      if (Json is not TJSONObject) or not Json.TryGetValue<string>('method', Method) then Exit;
       Refs:= Refs and (Method = METHOD_REFERENCES);
       Syms:= Syms and (Method = METHOD_WORKSPACE_SYMBOL);
       Nav := Nav and (NavMethodIndex(Method) >= 0);
@@ -2975,7 +2975,7 @@ begin
     Json:= TJSONObject.ParseJSONValue(FrameBody(AFrame, ALen));
     try
       { A reply has an id and no method; a server request has both. }
-      if not (Json is TJSONObject) or (TJSONObject(Json).GetValue('method') <> nil) then Exit;
+      if (Json is not TJSONObject) or (TJSONObject(Json).GetValue('method') <> nil) then Exit;
       IdVal:= TJSONObject(Json).GetValue('id');
       if IdVal = nil then Exit;
       FPendingLock.Enter;
@@ -3052,7 +3052,7 @@ begin
       begin
         Ours:= TJSONObject.ParseJSONValue(P.FItems);
         try
-          if not (Ours is TJSONArray) or (TJSONArray(Ours).Count = 0) then Exit;   { neither: original bytes }
+          if (Ours is not TJSONArray) or (TJSONArray(Ours).Count = 0) then Exit;   { neither: original bytes }
           TJSONObject(Json).RemovePair('result').Free;
           TJSONObject(Json).AddPair('result', TJSONValue(Ours.Clone));
         finally
@@ -3063,7 +3063,7 @@ begin
       begin
         Ours:= TJSONObject.ParseJSONValue(P.FItems);
         try
-          if not (Ours is TJSONArray) or (TJSONArray(Ours).Count = 0) then Exit;   { nothing to add: original bytes }
+          if (Ours is not TJSONArray) or (TJSONArray(Ours).Count = 0) then Exit;   { nothing to add: original bytes }
           if not UnionCompletion(TJSONObject(Json), TJSONArray(Ours)) then Exit;
         finally
           Ours.Free;
@@ -3123,7 +3123,7 @@ begin
   try
     Json:= TJSONObject.ParseJSONValue(FrameBody(AFrame, ALen));
     try
-      if not (Json is TJSONObject) then
+      if (Json is not TJSONObject) then
       begin
         Skip('body is not a JSON object');
         Exit;
@@ -3923,7 +3923,7 @@ begin
   try
     Json:= TJSONObject.ParseJSONValue(FrameBody(AFrame, ALen));
     try
-      if not (Json is TJSONObject) then Exit;
+      if (Json is not TJSONObject) then Exit;
       if (not Json.TryGetValue<string>('params.initializationOptions.settingsFile', F)) and (not Json.TryGetValue<string>('params.settings.settingsFile', F)) then Exit;
     finally
       Json.Free;
