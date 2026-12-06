@@ -36,6 +36,8 @@ type
     ExitCode: Integer;
     /// <summary>stdout of the engine.</summary>
     Text: string;
+    /// <summary>stderr of the engine (run_cyclefix_r2 i1 / i3 read the library note from it).</summary>
+    ErrText: string;
     /// <summary>Absolute path of the file holding stdout.</summary>
     PlanFile: string;
     /// <summary>The raw plan dump text ('' when the engine wrote none).</summary>
@@ -311,6 +313,7 @@ begin
   end;
   Result.ExitCode:= R.ExitCode;
   Result.Text:= R.StdOut;
+  Result.ErrText:= R.StdErr;
   Result.PlanFile:= pFx.P(pTag + '.out');
   TFile.WriteAllText(Result.PlanFile, R.StdOut, TUTF8Encoding.Create(False));
   Result.DumpRaw:= '';
