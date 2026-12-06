@@ -5,8 +5,8 @@ program OrmBinRun;
 { drag-lint 1.66 lane ORMT2-A (ORM redo T2) -- runs the BinWrite / BinRead that `repo gen-orm` writes (regions 18 / 19)
   for table BINALL (one column of every type the generator streams; TDate / TTime are checked as text only, see the runner) and table EN (a key and one enumeration), against
   the stub units of this folder. Contract: BinRead reads back exactly what BinWrite wrote, column for column, and
-  consumes the whole stream; a list is filled in place; an enumeration is ONE byte on the wire; a truncated stream
-  raises instead of yielding a partly read object. One PASS / FAIL line per check, then "SUMMARY pass=N fail=M". }
+  consumes the whole stream; a list is filled in place; an enumeration is ONE byte on the wire and a byte above High(T)
+  raises (1.67 ORMT3-ENUMREAD: ReadEnumByte<T>); a truncated stream raises instead of yielding a partly read object. One PASS / FAIL line per check, then "SUMMARY pass=N fail=M". }
 
 uses
   System.SysUtils,
@@ -220,6 +220,7 @@ var
   S: TMemoryStream;
   W: TMicBinaryWriter;
   R: TMicBinaryReader;
+  Msg: string;
 begin
   A:= TmcEN.Create(nil);
   B:= TmcEN.Create(nil);
@@ -243,6 +244,22 @@ begin
       R.Free;
     end;
     Check('E3 the enumeration and the key read back', (B.STATUS = osOpen) and (B.ID = FIX_EN_ID), Format('%d %d', [Ord(B.STATUS), B.ID]));
+    { 1.67 ORMT3-ENUMREAD: a byte above High(T) raises EMicStreamError naming the column -- never a fallback value }
+    PByte(S.Memory)[SizeOf(Int32)]:= Succ(Ord(High(TOrderStatus)));
+    S.Position:= 0;
+    Msg:= '';
+    R:= TMicBinaryReader.Create(S);
+    try
+      try
+        TEnAccess(B).BinRead(R);
+      except
+        on E: EMicStreamError do
+          Msg:= E.Message;
+      end;
+    finally
+      R.Free;
+    end;
+    Check('E4 a byte above High(T) raises EMicStreamError naming the column', Msg.StartsWith('STATUS:'), Msg);
   finally
     S.Free;
     B.Free;

@@ -193,7 +193,8 @@ try {
     Check 'R1 the updated legacy unit compiles; OrmEnumRun streams each enumeration as its byte and round-trips' (@($rl | Where-Object { $_ -match '^SUMMARY pass=4 fail=0$' }).Count -eq 1) ($rl -join ' | ')
     # the fallback unit has no AssignTo: give it back (hand code) so it compiles, without regions 16 / 17
     $fb = Join-Path $work 'fallback'
-    WriteText (Join-Path $fb 'uORDERS.PAS') ($xf.Text.Replace("  protected                    `t`r`n", "  protected                    `t`r`n$atLine"))
+    # 1.67 ORM167: gen-orm no longer pads its lines (trailing-whitespace), so the protected line is matched, not spelled
+    WriteText (Join-Path $fb 'uORDERS.PAS') (([regex]'(?m)^(  protected[ \t]*\r\n)').Replace($xf.Text, { param($m) $m.Value + $atLine }, 1))
     $rl = EnumRun $fb 'fallback'
     Check 'R2 the fallback unit compiles and its enumerations still round-trip (streamed by identifier)' (@($rl | Where-Object { $_ -match '^PASS E4 ' }).Count -eq 1) ($rl -join ' | ')
   }

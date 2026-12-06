@@ -101,6 +101,7 @@ type
     FFieldSize: Integer;
     FDocSummary: TStringList;
     FDocRemarks: TStringList;
+    FNotNull: Boolean;
   public
     /// <summary>Builds a field from repository values.</summary>
     /// <param name="pFieldName">FIELD_NAME, may contain '$'.</param>
@@ -163,6 +164,8 @@ type
     property DOC_SUMMARY: TStringList read FDocSummary;  // dl:ok property-accessor-name@7fcf -- REVIEWED 2026-11-17 v152 TTGEN: properties carry the DL_FIELDS_INFO column names so the ported generator code reads unchanged
     /// <summary>DOC_REMARKS lines; owned by the field.</summary>
     property DOC_REMARKS: TStringList read FDocRemarks;  // dl:ok property-accessor-name@a9a7 -- REVIEWED 2026-11-17 v152 TTGEN: properties carry the DL_FIELDS_INFO column names so the ported generator code reads unchanged
+    /// <summary>1.67 ORM167: NULL_FLAG = 1 (NOT NULL); LoadTable sets it after Create.</summary>
+    property NotNull: Boolean read FNotNull write FNotNull;
   end;
 
   /// <summary>Generates ORM units (i/u/_SERVER/_CLIENT) for repository tables and
@@ -184,7 +187,8 @@ type
   /// <summary>1.66 ORMT2-A (ORM redo T2): how one column travels on the ORM3 Binary object format, the
   /// TMicBinaryWriter call BinWrite makes for it and the TMicBinaryReader call BinRead mirrors it with.</summary>
   /// <remarks>
-  /// obkEnumByte = an enumeration as ONE byte (owner ruling 2026-12-03: ToByte / FromByte, not the Int32 WriteEnum).
+  /// obkEnumByte = an enumeration as ONE byte (owner ruling 2026-12-03: ToByte, not the Int32 WriteEnum); BinRead reads it
+  /// with ReadEnumByte&lt;T&gt;('X') (1.67 ORMT3-ENUMREAD: ORM3 COMMON rev 53 raises EMicStreamError above High(T)).
   /// obkDateTime = TDate / TTime / TDateTime as a Double. obkStream = the MStreams picture column (TABZMemoryStream),
   /// obkPicture = a TPicture column. obkUnknown = a VAR_TYPE the Writer of region 10 does not stream either: the line
   /// generated for it does not compile, on purpose.
@@ -213,6 +217,12 @@ type
     EnumType: string;
     /// <summary>The wire form.</summary>
     Kind: TOrmBinKind;
+    /// <summary>1.67 ORM167 (T11 SERVER tests): FIELD_NAME as stored -- the column name in SQL ('$' kept).</summary>
+    Column: string;
+    /// <summary>1.67 ORM167: True for a PRIMARY_KEY row (the key Load and Save bind).</summary>
+    Key: Boolean;
+    /// <summary>1.67 ORM167: True when NULL_FLAG = 1 (the column is NOT NULL); False when it is 0 or NULL.</summary>
+    NotNull: Boolean;
   end;
 
   /// <summary>1.66 ORMT2-E: a region without a hash that update-orm keeps because it holds hand code.</summary>
@@ -917,7 +927,8 @@ type
     class procedure GenerateSection18(pCode: TStringList); static;
     /// <summary>1.66 ORMT2-A (ORM redo T2): region 19 of a u unit, in the implementation: BinWrite writes every column
     /// in BinFields order, one TMicBinaryWriter call each; BinRead is its exact mirror (strings and lists pass the
-    /// column name, lists are filled in place, an enumeration is one byte through ToByte / FromByte). No locals, no
+    /// column name, lists are filled in place, an enumeration is one byte: ToByte, read back with
+    /// <c>fX:= AReader.ReadEnumByte&lt;TEnumType&gt;('X');</c>, which raises EMicStreamError above High(T)). No locals, no
     /// RTTI, no MStreams, no logging (the ORM3 briefing of 2026-12-03).</summary>
     /// <param name="pCode">Receives the two routines.</param>
     /// <remarks>
@@ -1866,10 +1877,11 @@ begin
 end;
 
 const
-  { 1.66 ORMT2-A: what BinRead assigns to a column ('' = filled in place, see BIN_FILLS); %s = the column name }
+  { 1.66 ORMT2-A: what BinRead assigns to a column ('' = filled in place, see BIN_FILLS); %0:s = the column name,
+    %1:s = the enumeration type (1.67 ORMT3-ENUMREAD: the range-checked ORM3 reader, never TEnum.FromByte) }
   BIN_READS: array [TOrmBinKind] of string = ('ReadInt32', 'ReadInt64', 'ReadInt16', 'ReadByte', 'ReadBoolean', 'ReadDouble',
-    'ReadDouble', 'ReadUStr(''%s'')', '', 'ReadTimeStamp', 'ReadTimeStampOffset', 'ReadBcd', 'ReadBytes(''%s'')', '', '',
-    'ReadByte', '');
+    'ReadDouble', 'ReadUStr(''%0:s'')', '', 'ReadTimeStamp', 'ReadTimeStampOffset', 'ReadBcd', 'ReadBytes(''%0:s'')', '', '',
+    'ReadEnumByte<%1:s>(''%0:s'')', '');
   { the reader call that fills an owned object in place (the list, stream or picture the constructor created) }
   BIN_FILLS: array [TOrmBinKind] of string = ('', '', '', '', '', '', '', '', 'ReadStrings', '', '', '', '', 'ReadStreamData',
     'ReadPicture', '', '');
@@ -1889,9 +1901,7 @@ begin
     Exit(UnknownTypeLine(pField));
   if not BinReadAssigns(pField) then
     Exit(Format('  AReader.%s(f%s, ''%s'');', [BIN_FILLS[pField.Kind], pField.Name, pField.Name]));
-  Value:= 'AReader.' + Format(BIN_READS[pField.Kind], [pField.Name]);
-  if pField.Kind = obkEnumByte then
-    Value:= pField.EnumType + '.FromByte(' + Value + ')';
+  Value:= 'AReader.' + Format(BIN_READS[pField.Kind], [pField.Name, pField.EnumType]);
   Result:= Format('  f%s:= %s;', [pField.Name.PadRight(pPad), Value]);
 end;
 
@@ -2111,10 +2121,11 @@ const
   FC_SEQ = 12;
   FC_LABEL = 13;
   FC_DOCUMENTATION = 14;
+  FC_NULL = 15;
 
   SQL_FIELDS =
     'SELECT FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, ENUMTYPE, DEFAULTVAL, ISENUM, FIELD_SIZE, ' +
-    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION ' +
+    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG ' +
     'FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ORDER BY FIELD_NAME';
 var
   Q: TFDQuery;
@@ -2165,6 +2176,7 @@ begin
           Q.Fields[FC_SIZE].AsInteger,
           SummaryOfRow,
           RemarksOfRow);
+        Field.NotNull:= Q.Fields[FC_NULL].AsInteger = 1;
         FFieldList.Add(Field);
         if Q.Fields[FC_PK].AsBoolean then
         begin
@@ -2901,8 +2913,20 @@ begin
   end;
 end;
 
-procedure TOrmGenerator.GenerateSection16(pCode: TStringList);
+{ 1.67 ORM167 (ORMGEN7): the identifier part of the DefineProperties handlers Read<X>Byte / Write<X>Byte of an
+  enumeration column -- the column name without '_' (method-pascalcase), unless another column of the list drops to
+  the same name; the stream property keeps the column name ('<column>Byte', the Component wire form) }
+function EnumHandlerIdent(pFields: TObjectList<TOrmField>; pField: TOrmField): string;
 var
+  F: TOrmField;
+begin
+  Result:= pField.GetCurrentFieldName.Replace('_', '');
+  for F in pFields do
+    if (F <> pField) and SameText(F.GetCurrentFieldName.Replace('_', ''), Result) then
+      Exit(pField.GetCurrentFieldName);
+end;
+
+procedure TOrmGenerator.GenerateSection16(pCode: TStringList);var
   CurField: TOrmField;
 begin
   if not HasEnum(FFieldList) then
@@ -2911,8 +2935,8 @@ begin
   for CurField in FFieldList do
     if CurField.ISENUM then
     begin
-      pCode.Add(Format('     procedure Read%sByte(pReader: TReader);', [CurField.GetCurrentFieldName]));
-      pCode.Add(Format('     procedure Write%sByte(pWriter: TWriter);', [CurField.GetCurrentFieldName]));
+      pCode.Add(Format('     procedure Read%sByte(pReader: TReader);', [EnumHandlerIdent(FFieldList, CurField)]));
+      pCode.Add(Format('     procedure Write%sByte(pWriter: TWriter);', [EnumHandlerIdent(FFieldList, CurField)]));
     end;
 end;
 
@@ -2931,7 +2955,7 @@ begin
     if CurField.ISENUM then
     begin
       Name:= CurField.GetCurrentFieldName;
-      pCode.Add(Format('  pFiler.DefineProperty(''%sByte'', Read%sByte, Write%sByte, True);', [Name, Name, Name]));
+      pCode.Add(Format('  pFiler.DefineProperty(''%sByte'', Read%1:sByte, Write%1:sByte, True);', [Name, EnumHandlerIdent(FFieldList, CurField)]));
     end;
   pCode.Add('end;');
   for CurField in FFieldList do
@@ -2939,12 +2963,12 @@ begin
     begin
       Name:= CurField.GetCurrentFieldName;
       pCode.Add(' ');
-      pCode.Add(Format('procedure %s.Read%sByte(pReader: TReader);', [ClassName0, Name]));
+      pCode.Add(Format('procedure %s.Read%sByte(pReader: TReader);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add('begin');
       pCode.Add(Format('  f%s:= %s.FromByte(Byte(pReader.ReadInteger));', [Name, CurField.ENUMTYPE]));
       pCode.Add('end;');
       pCode.Add(' ');
-      pCode.Add(Format('procedure %s.Write%sByte(pWriter: TWriter);', [ClassName0, Name]));
+      pCode.Add(Format('procedure %s.Write%sByte(pWriter: TWriter);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add('begin');
       pCode.Add(Format('  pWriter.WriteInteger(f%s.ToByte);', [Name]));
       pCode.Add('end;');
@@ -2963,6 +2987,9 @@ begin
     Bin.VarType:= CurField.VAR_TYPE;
     Bin.Kind:= OrmBinKind(CurField.VAR_TYPE, CurField.ISENUM);
     Bin.EnumType:= if Bin.Kind = obkEnumByte then CurField.ENUMTYPE else '';
+    Bin.Column:= CurField.FIELD_NAME;
+    Bin.Key:= FKeyFields.IndexOf(CurField.FIELD_NAME) >= 0;
+    Bin.NotNull:= CurField.NotNull;
     Result:= Result + [Bin];
   end;
 end;
@@ -3214,7 +3241,11 @@ begin
     ArgParts:= ArgParts + ArgExpr;  // dl:ok concat-in-loop@9a23 -- REVIEWED 2026-11-17 v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
   end; // for
   SectionCode.Add('  Result := TEncoding.UTF8.GetBytes(');
-  SectionCode.Add(Format('    Format(''TABLE=%s|%s'', [%s]));', [TableId, FmtParts, ArgParts]));
+  { 1.67 ORM167 (ORMGEN7): a table without a key formats nothing (format-string-not-formatted) }
+  if ArgParts = '' then
+    SectionCode.Add(Format('    ''TABLE=%s|'');', [TableId]))
+  else
+    SectionCode.Add(Format('    Format(''TABLE=%s|%s'', [%s]));', [TableId, FmtParts, ArgParts]));
 end; // procedure
 
 { v158 ORMGEN S3 (too-many-exit-points): the key checks of a _CLIENT Load / Save / Delete in one
@@ -3646,13 +3677,14 @@ begin
     pOut.Add('');
     pOut.Add(Format('function TDataService_%s_CLIENT.KeyText(const Obj: Imc%s): string;', [TableId, TableId]));
     pOut.Add('begin');
-    pOut.Add(Format('  Result := Format(''%s'', [%s]);', [LogFmt, LogObj]));
+    pOut.Add(if LogObj = '' then Format('  Result := ''%s'';', [LogFmt]) else Format('  Result := Format(''%s'', [%s]);', [LogFmt, LogObj]));
     pOut.Add('end;');
     pOut.Add('');
     Body(Format('BuildKeyPayload(%s): TBytes', [Sig]), 'CL-KEY');
     Body('NextID: Int64', 'CL-NEXTID');
     Body(Format('Delete(%s): Boolean', [Sig]), 'CL-DEL',
-      Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), Format(''%s'', [%s]));', [ArgDir, LogFmt, LogDir]));
+      if LogDir = '' then Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), ''%s'');', [ArgDir, LogFmt])
+      else Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), Format(''%s'', [%s]));', [ArgDir, LogFmt, LogDir]));
     pOut.Add('end.');
     ApplyParamNames(pOut);
     FinishUses(pOut);
@@ -5194,6 +5226,16 @@ begin
   else
     Result:= WithInterfaceUnit(Result, BIN_STREAM_UNIT);
 end;
+
+{ 1.67 ORM167 (ORMGEN7): drops the spaces / tabs at the end of every line of generated text (trailing-whitespace) }
+procedure TrimLineEnds(pLines: TStrings);
+var
+  I: Integer;
+begin
+  for I:= 0 to pLines.Count - 1 do
+    pLines[I]:= pLines[I].TrimRight;
+end;
+
 function TOrmGenerator.UpdateRegions(const pText, pTableName: string; pIsInterface: Boolean;
   out pRegionCount: Integer): string;
 var
@@ -5264,6 +5306,9 @@ begin
       Code.Clear;
       GenerateRegion(Region.Id, pIsInterface, Code);
       ApplyParamNames(Code);
+      { 1.67 ORM167 (ORMGEN7): a regenerated body carries no trailing whitespace; a body that differs from the unit's
+        only in whitespace is still kept byte for byte below }
+      TrimLineEnds(Code);
       Body:= OrmJoinLines(Code);
       OldBody:= Copy(Text, Region.Body.First, Region.Body.Last - Region.Body.First);
       { 1.55 R-155-ORMWS: a body that differs only in whitespace is the generated one: kept byte for byte, not listed }
@@ -5664,6 +5709,9 @@ var
   Exists: Boolean;
   OldL: string;
 begin
+  { 1.67 ORM167 (ORMGEN7): every caller plans a wholly generated unit, so no line keeps the TableTools padding
+    (trailing-whitespace); region hashes ignore whitespace, so no hash changes }
+  TrimLineEnds(pLines);
   Exists:= TFile.Exists(pFileName);
   OldL:= if Exists then ReadUnitText(pFileName) else '';
   Result:= ChangeOf(pFileName, OldL, StampOrmRegions(OrmJoinLines(pLines)), Exists);

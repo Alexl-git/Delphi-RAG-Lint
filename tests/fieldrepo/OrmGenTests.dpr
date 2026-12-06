@@ -2184,13 +2184,19 @@ begin
         IntToStr(Length(vBin)));
       Check('X7d2 BinFields: each enumeration is one byte, with its type', (Length(vBin) = 2) and (vBin[0].Kind = obkEnumByte) and
         (vBin[0].EnumType = 'TOrderKind') and (vBin[1].Kind = obkEnumByte) and (vBin[1].EnumType = 'TOrderStatus'), '');
+      { 1.67 ORM167: the SERVER test generator binds the key by its stored column name }
+      Check('X7h BinFields: Column = FIELD_NAME as stored, Key marks the key column only', (Length(vBin) = 2) and
+        (vBin[0].Column = 'KIND') and vBin[0].Key and (vBin[1].Column = 'STATUS') and not vBin[1].Key, '');
       Check('X7e OrmBinKind: VAR_TYPE to wire form, letter case ignored', (OrmBinKind('Integer', False) = obkInt32) and
         (OrmBinKind('INT64', False) = obkInt64) and (OrmBinKind('TTime', False) = obkDateTime) and (OrmBinKind('TABZMemoryStream', False) = obkStream), '');
       Check('X7e2 OrmBinKind: ISENUM first, an unknown type stays unknown', (OrmBinKind('TPicture', False) = obkPicture) and
         (OrmBinKind('SmallInt', True) = obkEnumByte) and (OrmBinKind('Currency', False) = obkUnknown), '');
       Body := RegionOf('19', 'ENUMSI');
       Check('X7f region 19 of a SMALLINT enumeration key: still one byte on the Binary wire', Body.Contains('  AWriter.Write(fKIND.ToByte);') and
-        Body.Contains('  fKIND  := TOrderKind.FromByte(AReader.ReadByte);'), Body);
+        Body.Contains('  fKIND  := AReader.ReadEnumByte<TOrderKind>(''KIND'');'), Body);
+      { 1.67 ORMT3-ENUMREAD: BinRead reads an enumeration through the range-checked ORM3 reader, never TEnum.FromByte }
+      Check('X7g region 19 reads every enumeration with ReadEnumByte<T>(''X''), no FromByte', not Body.Contains('FromByte') and
+        Body.Contains('  fSTATUS:= AReader.ReadEnumByte<TOrderStatus>(''STATUS'');'), Body);
       Body := RegionOf('8', 'ENUMSI');
       Check('X8 region 8: the SMALLINT enumeration key is bound with ToInteger', Body.Contains('QRYLoad.ParamByName(''KIND'').AsSmallInt:= Obj.KIND.ToInteger ;'), Body);
       Check('X8b LegacyForm 8 binds it with ToByte', LegacyForm('8', Body).Contains('QRYLoad.ParamByName(''KIND'').AsSmallInt:= Obj.KIND.ToByte ;'), LegacyForm('8', Body));
