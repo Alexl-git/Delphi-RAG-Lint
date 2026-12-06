@@ -1337,4 +1337,6 @@
 # 2026-12-05 v167 INT-167: hash-only re-pin, NO second bump -- the merged tree adds the 1.66 / 1.67 INT-side hashed edits (GH166-A Core.Indexer, the lanes merged into lane/v167-int) to EXT168-PIN's tree; all of them ship under the same 1.67.0-alpha bump and its one re-parse.
 # superseded (hash-only): 1.67.0-alpha|8e765f53ce6cc4fd0bec171222ef636ce2aa987b2e2730c06b24ff9aa914edd2
 # 2026-12-05 v167 EXT-CATCH: hash-only re-pin, NO second bump -- UBA-1 (CallResolver: an inline var is not in scope inside its own declaration; Flow.Lattices: an initializer hole in the inline slot) and TYU-1 (LibraryOracle.BindTypeName, CallResolver.ResolveLibraryTypeUse, Storage ResolveLibraryTypeUseRefs: library targets on type_use refs) ride the ONE 1.67.0-alpha bump and its re-parse.
-1.67.0-alpha|1efb2a9bbd207a897a0e66c8273c24984be8f6b731163741262411dffa4d35c1
+# 2026-12-06 v167 MANIFEST-SAFE: hash-only re-pin, NO bump -- src\index\DRagLint.Index.Manifest.pas (TManifestIO.Load: a local .drag-lint.json that declares "indexes" replaces the global indexes block whole, no section merge; LocalConfigPath; the shadow note) decides which manifest sections exist, not what a parse emits. Controller GO 2026-12-06; INT reconciles with TYU1B / COPYBIND.
+# superseded (hash-only): 1.67.0-alpha|1efb2a9bbd207a897a0e66c8273c24984be8f6b731163741262411dffa4d35c1
+1.67.0-alpha|012d1fd34f52e0a3a894457adf076119c06de57ec70865abb3194c9196490260
