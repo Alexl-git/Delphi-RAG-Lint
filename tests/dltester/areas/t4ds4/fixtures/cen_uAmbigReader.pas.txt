@@ -1,0 +1,10 @@
+unit uAmbigReader;
+interface
+uses uAmbigProv;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  gAmb:= gAmb + 1;
+end;
+end.

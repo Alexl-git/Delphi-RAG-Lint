@@ -1,0 +1,12 @@
+unit uAckUnitWord;
+interface
+uses
+  uProvider;  // dl:unit uProvider accepted
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gProvOne then
+    Exit;
+end;
+end.

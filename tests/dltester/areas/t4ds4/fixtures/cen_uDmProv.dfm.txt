@@ -1,0 +1,8 @@
+object dmProv: TdmProv
+  Height = 200
+  Width = 300
+  object qryOne: TComponent
+  end
+  object qryTwo: TComponent
+  end
+end

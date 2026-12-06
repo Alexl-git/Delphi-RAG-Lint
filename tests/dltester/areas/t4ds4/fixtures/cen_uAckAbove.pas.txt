@@ -1,0 +1,13 @@
+unit uAckAbove;
+interface
+uses
+  // dl:census-ok uProvider
+  uProvider;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gProvOne then
+    gProvTwo:= cProvMax;
+end;
+end.
