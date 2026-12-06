@@ -814,7 +814,9 @@
 # 2026-12-06 v167 INT2-167: hash re-pinned WITHOUT a second bump under the ONE 1.67 bump (1.67.0-alpha unreleased) -- merged tree = EXT-CATCH (4665b64c) + COPYBIND-167 (CallResolver ProjectDeclaresTypeName / DropCopiesBesideOwn / CopyArityMismatch + copy rules in BindExternally / ResolveIndexAccess / TypeOfCallChain; lane pin 0753958f) + LOOPZERO-DL (autodoc / autofix / dl:ok edits on resolve-surface units; behaviour-neutral by contract, checked by the resolver runners).
 # 2026-12-06 v167 TYU1B: hash re-pinned WITHOUT a second bump under the ONE 1.67 bump (1.67.0-alpha unreleased) -- the library type-use stream (ResolveLibraryTypeUse -> new ProjectDeclaresTypeName; BindTypeName drops implementation-section types; LIBTYPE universe) no longer counts a scoped enum value or a project copy's declaration outside the site's unit as the project's.
 # superseded (hash-only, lane tree): 1.67.0-alpha|cc65ee535864455b94d8f2a195276ef209cf97aba272709703f966490805a261
-1.67.0-alpha|ab1934a7f352e31f7552c5d85bd888a7cff98c2c41bbc39422a4141076bb334d
+# superseded (hash-only): 1.67.0-alpha|ab1934a7f352e31f7552c5d85bd888a7cff98c2c41bbc39422a4141076bb334d
+# 2026-12-06 v167 INT2-167 (2nd): hash re-pinned WITHOUT a second bump under the ONE 1.67 bump (1.67.0-alpha unreleased) -- merged tree = previous INT2 pin (ab1934a7) + TYU1B (library type-use stream: ProjectDeclaresTypeAtSite -- TYU1B's ProjectDeclaresTypeName(ASite), renamed at the merge beside COPYBIND's ProjectDeclaresTypeName(ALc) --, BindTypeName, LIBTYPE universe; lane pin cc65ee53).
+1.67.0-alpha|26fe9507a126313181c74d81cb7b9e43aab6c7fb363b362443c078f942385bee
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.
