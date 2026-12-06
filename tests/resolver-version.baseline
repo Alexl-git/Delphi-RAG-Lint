@@ -816,7 +816,9 @@
 # superseded (hash-only, lane tree): 1.67.0-alpha|cc65ee535864455b94d8f2a195276ef209cf97aba272709703f966490805a261
 # superseded (hash-only): 1.67.0-alpha|ab1934a7f352e31f7552c5d85bd888a7cff98c2c41bbc39422a4141076bb334d
 # 2026-12-06 v167 INT2-167 (2nd): hash re-pinned WITHOUT a second bump under the ONE 1.67 bump (1.67.0-alpha unreleased) -- merged tree = previous INT2 pin (ab1934a7) + TYU1B (library type-use stream: ProjectDeclaresTypeAtSite -- TYU1B's ProjectDeclaresTypeName(ASite), renamed at the merge beside COPYBIND's ProjectDeclaresTypeName(ALc) --, BindTypeName, LIBTYPE universe; lane pin cc65ee53).
-1.67.0-alpha|26fe9507a126313181c74d81cb7b9e43aab6c7fb363b362443c078f942385bee
+# superseded (hash-only): 1.67.0-alpha|26fe9507a126313181c74d81cb7b9e43aab6c7fb363b362443c078f942385bee
+# 2026-12-06 v167 PTR167: hash re-pinned WITHOUT a second bump under the ONE 1.67 bump (1.67.0-alpha unreleased) -- ResolveTypeNameToSymbol (new AGenericHead; a bare text naming a System built-in drops GENERIC candidates of that name), LookupTypeName (GenericTwinOfBuiltin at every step), OwnIndexedElementText / BindExternally pass AGenericHead for a head they stripped. Spring4D's Pointer<T> no longer answers the built-in Pointer (A/B resolve-only on DB copies: Loader2025 refs 253 / ref_types 3724 / ref_subscript_types 101; M2022 253 / 14183 / 370 + 1 call edge ambiguous -> certain (EurekaLog Info(O: TObject) now picks the TObject overload); YADF 0).
+1.67.0-alpha|ee001a9aeef7c4496a4544e9b9be39d7c255d974a29af0d964ac6ab9d282af50
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.
