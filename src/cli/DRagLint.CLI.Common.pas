@@ -530,7 +530,7 @@ type
     // --apply -- both already parsed into InFile/Apply, so this command adds one
     // field, not three. A second field for a flag that already exists is how two
     // switches with the same name end up meaning different things.
-    AddProjectName: string ; // shared-unit: --add-project <ProjectName>
+    AddProjectNames: TArray<string>; // shared-unit: --add-project <ProjectName>
     // glyph-vacuum: --append merges this run into an existing --output (rows keyed
     // on dfm_path+object_path+property, images keyed on sha) instead of replacing it.
     AppendOut     : Boolean; // glyph-vacuum: --append

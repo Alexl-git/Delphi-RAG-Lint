@@ -1585,7 +1585,7 @@ begin
     end
     else if A = '--include-library' then Result.IncludeLibrary:= True
     else if A = '--all-projects' then Result.AllProjects:= True
-    else if (A = '--add-project') and (i < ParamCount) then begin Inc(i); Result.AddProjectName:= ParamStr(i); end
+    else if (A = '--add-project') and (i < ParamCount) then begin Inc(i); Result.AddProjectNames:= Result.AddProjectNames + [ParamStr(i)]; end
     else if (A = '--shadow') and (i < ParamCount) then begin Inc(i); Result.Shadow:= ParamStr(i); end
     else if (A = '--in-place') and (Result.Command = 'ghost-check') then Result.GhostInPlace:= True
     else if A = '--resolve-uses'  then Result.ResolveUsesFlag:= True
@@ -11640,6 +11640,7 @@ end; // function
   dl:ok for it on a dl:shared unit cannot be judged by one project's index.
   Defined beside the LINT_GATE_* consts. }
 function IsClosureDependentMarkerRule(const ARule: string): Boolean; forward;
+function IsProjectCompositionRule(const ARuleId: string): Boolean; forward;
 
 /// <summary>The rule ids a `// drag-lint:ignore &lt;id&gt; ...` directive names that
 ///  are not in the catalogue -- the directive suppresses nothing for them.</summary>
@@ -15054,7 +15055,8 @@ begin
   Result:= MatchText(ARule, LINT_GATE_PROJECT_RULES) or MatchText(ARule, LINT_GATE_CLASS_METRICS)
     or MatchText(ARule, LINT_GATE_TAINT) or MatchText(ARule, LINT_GATE_DOC_DRIFT)
     or MatchText(ARule, ['duplicate-code', 'interface-reference-cycle', 'used-unit-not-resolvable',
-                        'unit-not-in-dpr', 'unit-not-in-library']);
+                        'unit-not-in-dpr', 'unit-not-in-library'])
+    or IsProjectCompositionRule(ARule); { v167 MARKER-FIX G1: unit-used-by-no-unit and the other per-project rules }
 end;
 { True when a lint run with --rule ARule needs a checker that emits AIds: always
   for a run with no --rule, otherwise only when ARule is one of them. v1511 B16:
@@ -18052,7 +18054,8 @@ end;
   "declared shared" while behaving as unshared. }
 function DoSharedUnit(const AArgs: TArgs): Integer;
 var
-  UnitPath, ProjName, OldText, NewText: string;
+  UnitPath, ProjName, OldText, NewText, Added: string;
+  ProjNames: TArray<string>;
   UseJson, WasAdded: Boolean;
   Projects: TArray<string>;
   JRoot: TJSONObject;
@@ -18064,7 +18067,11 @@ begin
   Result  := 0;
   UseJson := AArgs.AsJson or SameText(AArgs.Format, 'json');
   UnitPath:= AArgs.InFile;
-  ProjName:= Trim(AArgs.AddProjectName);
+  { --add-project is repeatable (G3): every name is kept, in order; a repeat is skipped. }
+  ProjNames:= [];
+  for ProjName in AArgs.AddProjectNames do
+    if (Trim(ProjName) <> '') and not MatchText(Trim(ProjName), ProjNames) then
+      ProjNames:= ProjNames + [Trim(ProjName)];
   WasAdded:= False;
 
   if UnitPath = '' then
@@ -18082,11 +18089,9 @@ begin
   OldText:= TFile.ReadAllText(UnitPath, TEncoding.ANSI);
   NewText:= OldText;
 
-  if ProjName <> '' then
+  for ProjName in ProjNames do
   begin
-    WasAdded:= TSharedUnit.AddProjectToText(OldText, ProjName, NewText);
-
-    if WasAdded then
+    if TSharedUnit.AddProjectToText(NewText, ProjName, Added) then
     begin
       { The marker is appended to source that must stay 7-bit; one pass here is
         cheaper than finding it in a later diff. }
@@ -18098,7 +18103,7 @@ begin
         end;
 
       RoundTripped:= False;
-      Projects:= TSharedUnit.ProjectsOfText(NewText);
+      Projects:= TSharedUnit.ProjectsOfText(Added);
       for I := 0 to High(Projects) do
         if SameText(Projects[I], ProjName) then
         begin
@@ -18113,10 +18118,12 @@ begin
         Exit(1);
       end;
 
-      if AArgs.Apply then
-        TFile.WriteAllText(UnitPath, NewText, TEncoding.ANSI);
+      NewText:= Added;
+      WasAdded:= True;
     end;
   end;
+  if WasAdded and AArgs.Apply then
+    TFile.WriteAllText(UnitPath, NewText, TEncoding.ANSI);
 
   { Report the state as it now stands: after a write that is the new list, after
     a dry run it is the list the write WOULD produce. }
@@ -18132,7 +18139,7 @@ begin
       for I:= 0 to High(Projects) do
         JProjects.Add(Projects[I]);
       JRoot.AddPair('projects', JProjects);
-      if ProjName <> '' then
+      if Length(ProjNames) > 0 then
       begin
         JRoot.AddPair('was_added', TJSONBool.Create(WasAdded));
         JRoot.AddPair('already_listed', TJSONBool.Create(not WasAdded));
@@ -18150,14 +18157,14 @@ begin
   if Length(Projects) > 0 then
     Writeln('  projects: ' + string.Join(', ', Projects));
 
-  if ProjName <> '' then
+  if Length(ProjNames) > 0 then
   begin
     if not WasAdded then
-      Writeln(Format('  "%s" is already listed (no change)', [ProjName]))
+      Writeln(Format('  "%s" is already listed (no change)', [string.Join(', ', ProjNames)]))
     else if AArgs.Apply then
-      Writeln(Format('  added "%s"', [ProjName]))
+      Writeln(Format('  added "%s"', [string.Join(', ', ProjNames)]))
     else
-      Writeln(Format('  would add "%s" (dry-run, pass --apply to write)', [ProjName]));
+      Writeln(Format('  would add "%s" (dry-run, pass --apply to write)', [string.Join(', ', ProjNames)]));
   end;
 end;
 
