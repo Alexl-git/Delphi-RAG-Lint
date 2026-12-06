@@ -88,13 +88,6 @@ type
     Assumed: Boolean;
   end;
 
-  /// <summary>Lane INC3: everything a preprocess run learned besides its bytes.</summary>
-  /// <remarks>
-  /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs (DRagLint.Diagnostics.ParseCache.pas) ?, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan (DRagLint.Index.PPUnitSource.pas) ?, DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas), DRagLint.Preprocess.Preprocess/3 (DRagLint.Preprocess.pas), DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas) (+2 more)</para>
-  /// <para>Used in units: DRagLint.Diagnostics.ParseCache, DRagLint.Index.PPUnitSource, DRagLint.Preprocess</para>
-  /// <!-- drag-lint:auto END -->
-  /// </remarks>
   /// <summary>149 EX2 (F6): one branch of a conditional-compilation region of
   /// the TOP-LEVEL file (never inside an include), as the run evaluated it.</summary>
   /// <remarks>
@@ -123,6 +116,7 @@ type
     Active   : Boolean;
   end;
 
+  /// <summary>Lane INC3: everything a preprocess run learned besides its bytes.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas), DRagLint.Preprocess.Preprocess/3 (DRagLint.Preprocess.pas), DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas) (+5 more)</para>

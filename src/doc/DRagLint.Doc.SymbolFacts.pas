@@ -3955,7 +3955,7 @@ begin
     Writeln(ErrOutput, Format('  %-16s %8.2f s', [FP_NAMES[K], GFactsProf[K] / TStopwatch.Frequency]));
 end;
 
-class function TSymbolFactsAnalyzer.Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; const AStore: ISymbolStore;
+class function TSymbolFactsAnalyzer.Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; const AStore: ISymbolStore;  // dl:ok unused-parameter@6d83 -- v167 LOOPZERO-DL: reserved by the documented public contract (see the ABody param doc: a later fact group reads the body); callers already pass it
   out AAst: TSymbolFactsAst; const AFileSymbols: TArray<TSymbol>): TSymbolFacts;
 var
   Mark : Int64           ;

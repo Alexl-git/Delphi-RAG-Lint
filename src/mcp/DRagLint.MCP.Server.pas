@@ -219,7 +219,6 @@ type
       /// </remarks>
       procedure SendError(const AId: TJSONValue; ACode: Integer; const AMessage: string);
       /// <param name="AId"><!-- drag-lint:auto type -->const TJSONValue</param>
-      /// <param name="AParams"><!-- drag-lint:auto type -->const TJSONObject</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.Run (DRagLint.MCP.Server.pas)</para>
@@ -232,7 +231,7 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindCallersText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      procedure HandleInitialize(const AId: TJSONValue; const AParams: TJSONObject);
+      procedure HandleInitialize(const AId: TJSONValue);
       /// <param name="AId"><!-- drag-lint:auto type -->const TJSONValue</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -889,7 +888,7 @@ begin
   end;
 end; // procedure
 
-procedure TMCPServer.HandleInitialize(const AId: TJSONValue; const AParams: TJSONObject);
+procedure TMCPServer.HandleInitialize(const AId: TJSONValue);
 var
   Res : TJSONObject;
   Caps: TJSONObject;
@@ -2304,7 +2303,7 @@ begin
       if ParamsVal is TJSONObject then Params:= TJSONObject(ParamsVal)
       else Params:= nil;
 
-      if Method = 'initialize' then HandleInitialize(Id, Params)
+      if Method = 'initialize' then HandleInitialize(Id)
       else if (Method = 'initialized') or (Method = 'notifications/initialized') then
         // notification, no response
       else if Method = 'tools/list' then HandleToolsList(Id)

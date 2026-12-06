@@ -343,7 +343,7 @@ function Truthy(const V: TPPValue): Boolean;
 begin
   case V.Kind of
     pvkInt : Result:= V.Int <> 0;
-    pvkReal: Result:= V.Real <> 0;
+    pvkReal: Result:= V.Real <> 0;  // dl:ok float-equality-comparison@7ff5 -- v167 LOOPZERO-DL: preprocessor truthiness is exactly the compiler's rule: a real constant is True iff it is not 0
     pvkStr : Result:= V.Str <> '';
   else
     Result:= V.Bool;

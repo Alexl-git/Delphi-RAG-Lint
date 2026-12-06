@@ -271,7 +271,7 @@ type
       /// and it is added by Resolve alone.</summary>
       /// <param name="ADprojPath"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AList"><!-- drag-lint:auto type -->TList&lt;string&gt;</param>
-      /// <exception cref="Exception"><!-- drag-lint:auto exc -->.dproj not found: %s</exception>
+      /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->.dproj not found: %s</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.Resolve (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ResolveCompilePaths (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ResolveProjectOnly (DRagLint.Project.Resolver.pas)</para>
@@ -342,7 +342,7 @@ type
       /// find the RTL.</summary>
       /// <param name="ADprojPath">Absolute path to the .dproj.</param>
       /// <returns>Deduplicated existing folders, project folders first.</returns>
-      /// <exception cref="Exception">Raised when ADprojPath does not exist.</exception>
+      /// <exception cref="EFileNotFoundException">Raised when ADprojPath does not exist.</exception>
       /// <remarks>
       /// NOT an indexing scope. The registry tail is the whole machine's
       /// library -- 151 folders on a typical box -- so walking what this returns
@@ -365,7 +365,7 @@ type
     /// <param name="ADprojPath"><!-- drag-lint:auto type -->const string</param>
     /// <param name="APlatform"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: List.ToArray.</returns>
-    /// <exception cref="Exception"><!-- drag-lint:auto exc -->via DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders: .dproj not found: %s</exception>
+    /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->via DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders: .dproj not found: %s</exception>
     /// <remarks>
     /// Deliberately NOT Resolve: that one adds the Browsing Path and
     /// both platforms, which is right for indexing and wrong for compiling --
@@ -389,7 +389,7 @@ type
       /// Library/Browsing paths are deliberately NOT appended.</summary>
       /// <param name="ADprojPath">Absolute path to the .dproj.</param>
       /// <returns>Deduplicated existing folders. Typically 1-5 entries.</returns>
-      /// <exception cref="Exception">Raised when ADprojPath does not exist.</exception>
+      /// <exception cref="EFileNotFoundException">Raised when ADprojPath does not exist.</exception>
       /// <remarks>
       /// Split out from <see cref="Resolve"/> on 2026-08-03: `index
       /// --project` had been walking Resolve's registry tail, which turned a
@@ -1228,7 +1228,7 @@ var
   DprPath   : string;
   MainSource: string;
 begin
-  if not TFile.Exists(ADprojPath) then raise Exception.CreateFmt('.dproj not found: %s', [ADprojPath]);
+  if not TFile.Exists(ADprojPath) then raise EFileNotFoundException.CreateFmt('.dproj not found: %s', [ADprojPath]);
 
   ReadDProj(ADprojPath, AList);
 

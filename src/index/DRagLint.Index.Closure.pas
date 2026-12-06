@@ -781,7 +781,7 @@ type
       /// <param name="AExclude">Glob patterns for "stale" files (still included in
       /// closure but warned). Pass [] for no exclusion warnings.</param>
       /// <returns>TClosureResult with deduped Files list and Warnings.</returns>
-      /// <exception cref="Exception"><!-- drag-lint:auto exc -->Project file not found: %s</exception>
+      /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->Project file not found: %s</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas), DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas), DRagLint.Project.TargetStudio.ResolveTargetClosure (DRagLint.Project.TargetStudio.pas), DRagLint.Refactor.MultiProjectRename.ClosureUnits (DRagLint.Refactor.MultiProjectRename.pas)</para>
@@ -1787,7 +1787,7 @@ var
 
 begin
   ProjectAbs:= TPath.GetFullPath(AProjectFile);
-  if not TFile.Exists(ProjectAbs) then raise Exception.CreateFmt('Project file not found: %s', [ProjectAbs]);
+  if not TFile.Exists(ProjectAbs) then raise EFileNotFoundException.CreateFmt('Project file not found: %s', [ProjectAbs]);
 
   BaseDir:= TPath.GetDirectoryName(ProjectAbs);
   Ext:= LowerCase(TPath.GetExtension(ProjectAbs));

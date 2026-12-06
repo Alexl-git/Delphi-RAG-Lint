@@ -600,8 +600,8 @@ end;
 // re-allocating every line per symbol). A different text, e.g. after an apply
 // rewrote the file, never matches, so the cache cannot go stale.
 threadvar
-  GSplitSrc  : string;
-  GSplitLines: TArray<string>;
+  GSplitSrc  : string;  // dl:ok threadvar-managed@28cb -- v167 LOOPZERO-DL: bounded per-thread split cache (one source text per thread, replaced on the next call); see the comment above the threadvar block
+  GSplitLines: TArray<string>;  // dl:ok threadvar-managed@f1e6 -- v167 LOOPZERO-DL: bounded per-thread split cache (one source text per thread, replaced on the next call); see the comment above the threadvar block
 
 function SourceLines(const ASrc: string): TArray<string>;
 begin

@@ -436,10 +436,10 @@ end;
 // cannot serve a stale answer and needs no explicit invalidation. Unreadable
 // answers nil (and is not cached), and the caller reads that as width 0.
 threadvar
-  GLinesPath : string;
+  GLinesPath : string;  // dl:ok threadvar-managed@a2ab -- v167 LOOPZERO-DL: bounded per-thread line cache keyed by path+size+stamp (one file per thread); see the comment above the threadvar block
   GLinesSize : Int64;
   GLinesStamp: Int64;
-  GLines     : TArray<string>;
+  GLines     : TArray<string>;  // dl:ok threadvar-managed@8f3d -- v167 LOOPZERO-DL: bounded per-thread line cache keyed by path+size+stamp (one file per thread); see the comment above the threadvar block
 
 function FileLinesCached(const AFilePath: string): TArray<string>;
 var

@@ -257,15 +257,6 @@ type
   /// </remarks>
   EManifestError = class(Exception);
 
-  /// <summary>Load, parse, validate and save drag-lint index manifests.</summary>
-  /// <remarks>
-  /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ContextDefaultLibraryDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoImpactAllProjects (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoMigrateDbs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoQuery (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestDbSelect (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestManifestMerge (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestManifestSaveAtomic (DRagLint.CLI.pas),
-  /// [drag-lint]DRagLint.CLI.DoUnwith (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocAccessorMaxLines (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocMaxCallers (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocMaxReturnCases (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadManifestForProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestDefaultPlatform (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestProjectFileForDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestToJson (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveCompileCheckDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveFrameworkContextDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveLibraryDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveProjectWriteDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveReadDbsForFile (DRagLint.CLI.pas),
-  /// [drag-lint]DRagLint.CLI.Run (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.SplitConsumerDbs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.Index.Manifest.LoadDocComplexityMin (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.Manifest.LoadDocHandlesOptions (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.Manifest.MergeEdits (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas), [drag-lint]DRagLint.LSP.Server.PrivateEngineOutDir (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.Project.DefineProfile.LoadManifestSafe (DRagLint.Project.DefineProfile.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas)</para>
-  /// <para>Used in units: Config.MainForm, [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Index.Manifest, [drag-lint]DRagLint.Index.ManifestWrite, [drag-lint]DRagLint.LSP.Server, DragLint.Plugin.DbResolver, [drag-lint]DRagLint.Project.DefineProfile, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
-  /// <!-- drag-lint:auto END -->
-  /// </remarks>
   /// <summary>Which rung of the engine-level manifest lookup answered.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -521,6 +512,7 @@ type
       class function OriginName(pOrigin: TManifestOrigin): string; static;
   end;
 
+  /// <summary>Load, parse, validate and save drag-lint index manifests.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: [drag-lint]DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Common.SplitConsumerDbs (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.ConfigAnchor.NoteNoLintConfig (DRagLint.CLI.ConfigAnchor.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.LoadManifestForProject (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.ContextDefaultLibraryDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoQuery (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestDbSelect (DRagLint.CLI.pas),

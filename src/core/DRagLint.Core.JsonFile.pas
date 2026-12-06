@@ -120,7 +120,7 @@ begin
                       MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
       RaiseLastOSError;
   except
-    if TFile.Exists(TmpPath) then TFile.Delete(TmpPath);
+    if TFile.Exists(TmpPath) then TFile.Delete(TmpPath);  // dl:ok stat-gated-destructive@5d5d -- v167 LOOPZERO-DL: failure-path cleanup of OUR temp file before re-raise: a failed stat leaves a stray .tmp, it never deletes user data
     raise;
   end; // try
 end;

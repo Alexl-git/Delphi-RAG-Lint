@@ -5223,7 +5223,7 @@ var
   begin
     if FieldIds.TryGetValue(UpperCase(AName), AFields) then
     begin
-      AOwners:= OwnerIds[UpperCase(AName)];
+      AOwners:= OwnerIds[UpperCase(AName)];  // dl:ok dictionary-get-without-check@523f -- v167 LOOPZERO-DL: FieldIds and OwnerIds are filled together with the same keys; the TryGetValue on FieldIds one line up proves this key
       Exit;
     end;
     AFields:= nil;

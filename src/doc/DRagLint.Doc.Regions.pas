@@ -479,7 +479,7 @@ type
     /// TParsedDoc field, so the result is byte-identical to the pre-v(ADP3 T3h)
     /// behaviour on every shape with at most one occurrence.</param>
     /// <returns>The chosen occurrence's normalized body, or AFallback.</returns>
-    /// <exception cref="Exception">TDocRegions.StandaloneBodyOf:
+    /// <exception cref="EInvalidOpException">TDocRegions.StandaloneBodyOf:
     /// "%s" is not a singular-match container.</exception>
     /// <remarks>
     /// v(ADP3 T3h, register N2). The COMPANION to BuildStandaloneFor:
@@ -867,7 +867,7 @@ type
     /// any caller that has no such region to report.</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: McFreshComment(C); if
     /// (C.LenBeforeResidual = 0) and (C.Sb.Length = C.LenAfterResidual) then ''.</returns>
-    /// <exception cref="Exception">TDocRegions.MergeComment:
+    /// <exception cref="EInvalidOpException">TDocRegions.MergeComment:
     /// SeeAlso/SeeAlsoIsInline length mismatch (%d vs %d) --</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -1678,7 +1678,7 @@ var
 begin
   for I:= Low(PRESERVED_VERBATIM_CONTAINERS) to High(PRESERVED_VERBATIM_CONTAINERS) do
     if SameText(PRESERVED_VERBATIM_CONTAINERS[I], ATagName) then Exit(I);
-  raise Exception.CreateFmt(
+  raise EInvalidOpException.CreateFmt(
     'TDocRegions: "%s" is not one of PRESERVED_VERBATIM_CONTAINERS -- the ' +
     'container arrays and a call site have drifted apart.', [ATagName]);
 end;
@@ -1784,7 +1784,7 @@ begin
   // loudly instead. They need nothing from this function anyway: their emitters
   // correlate occurrences by name/cref and already read the right body.
   if not IsSingularMatchContainer(ATagName) then
-    raise Exception.CreateFmt(
+    raise EInvalidOpException.CreateFmt(
       'TDocRegions.StandaloneBodyOf: "%s" is not a singular-match container. ' +
       'Only tags whose opening form is a bare <tag> can have their body located ' +
       'by offset here; <param>/<exception> carry an attribute and are correlated ' +
@@ -4783,7 +4783,7 @@ begin
   // invariant -- exactly the case worth a loud, immediate failure over a
   // silently-wrong tag name.
   if Length(C.StandaloneSee.SeeAlso) <> Length(C.StandaloneSee.SeeAlsoIsInline) then
-    raise Exception.CreateFmt(
+    raise EInvalidOpException.CreateFmt(
       'TDocRegions.MergeComment: SeeAlso/SeeAlsoIsInline length mismatch (%d vs %d) -- ' +
       'every TParsedDoc producer must size SeeAlsoIsInline to match SeeAlso.',
       [Length(C.StandaloneSee.SeeAlso), Length(C.StandaloneSee.SeeAlsoIsInline)]);

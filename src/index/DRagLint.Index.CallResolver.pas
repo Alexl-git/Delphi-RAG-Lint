@@ -2036,22 +2036,6 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ChainDeclaresName(ATypeId: Int64; const AName: string): Boolean;
-    /// <summary>Item 4: lower-cased unit names AFileId uses (both sections)
-    /// plus the uses of every .dpr in the index; cached per file.</summary>
-    /// <param name="AFileId">The referencing file.</param>
-    /// <returns>The names, lower-cased.</returns>
-    /// <remarks>
-    /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryListElementText (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, ExtractFileExt, LowerCase, SameText</para>
-    /// <para>Reads: FFileUses, FDprLoaded, FStore, FDprUses   Writes: FDprLoaded, FDprUses</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
-    /// <!-- drag-lint:auto END -->
-    /// </remarks>
     /// <summary>150 INT: the unit scope names (DCC_Namespace) of one project file -- the stored
     /// project_settings fact, or the .dproj text when the index has no such rows.</summary>
     /// <param name="AProjectFileId">files.id of the .dpr / .dpk.</param>
@@ -2087,8 +2071,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FileOwnUses(AFileId: Int64): TArray<string>;
-    /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
-    /// <returns><!-- drag-lint:auto type -->TArray&lt;string&gt;</returns>
+    /// <summary>Item 4: lower-cased unit names AFileId uses (both sections)
+    /// plus the uses of every .dpr in the index; cached per file.</summary>
+    /// <param name="AFileId">The referencing file.</param>
+    /// <returns>The names, lower-cased.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FileOwnUses (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText (DRagLint.Index.CallResolver.pas) (+2 more)</para>
@@ -5787,7 +5773,7 @@ end;
 
 function TCallResolver.HostsOfRef(const ARef: TReference): TList<TIncludeHostRow>;
 begin
-  if not FRefHosts.TryGetValue(ARef.Id, Result) then Result:= FIncHosts[ARef.FileId];
+  if not FRefHosts.TryGetValue(ARef.Id, Result) then Result:= FIncHosts[ARef.FileId];  // dl:ok dictionary-get-without-check@bc87 -- v167 LOOPZERO-DL: HostsOfRef is reached only through the AcrossHosts* entries, each gated by MultiHostRef, whose TryGetValue on FIncHosts proved the key
 end;
 
 procedure TCallResolver.LoadIncVariantHosts;

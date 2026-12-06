@@ -1034,7 +1034,7 @@ type
 /// <para>Mutates: pInBrace (var), pInParen (var)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function CodeOnly(const pLine: string; var pInBrace, pInParen: Boolean): string;
+function CodeOnly(const pLine: string; var pInBrace, pInParen: Boolean): string;  // dl:ok duplicate-global-decl@fec6 -- v167 LOOPZERO-DL: different signature and purpose from the other CodeOnly (brace/paren state carried across lines here)
 
 /// <summary>B11: what is open at the start of each line of a file.</summary>
 /// <param name="pLines">The file.</param>

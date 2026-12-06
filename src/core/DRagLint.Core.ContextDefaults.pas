@@ -21,7 +21,7 @@ const
 /// <para>Returns: ExcludeTrailingPathDelimiter(Base) + PathDelim + 'drag-lint'</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function DragLintLocalDataDir: string;
+function DragLintLocalDataDir: string;  // dl:ok duplicate-global-decl@87c8 -- v167 LOOPZERO-DL: DRagLint.Core.ContextFile re-exports this routine for its older callers; one implementation, two entry points by design
 
 /// <summary>Path of the central defaults file.</summary>
 /// <returns>The env DRAGLINT_CONTEXT_DEFAULTS when set (explicit override, for tests),
@@ -34,7 +34,7 @@ function DragLintLocalDataDir: string;
 /// <seealso cref="DRagLint.Core.ContextDefaults.DragLintLocalDataDir"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ContextDefaultsFile: string;
+function ContextDefaultsFile: string;  // dl:ok duplicate-global-decl@b555 -- v167 LOOPZERO-DL: DRagLint.Core.ContextFile re-exports this routine for its older callers; one implementation, two entry points by design
 
 /// <summary>Records one platform's library DB in the central defaults file, keeping every
 /// other key (platform, config, targetCompiler, other platforms, this platform's

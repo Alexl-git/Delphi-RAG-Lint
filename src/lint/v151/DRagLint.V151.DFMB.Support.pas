@@ -240,7 +240,7 @@ const
   RULE_DUPBIND   = 'dfm-duplicate-binding';
   RULE_MASTER    = 'dfm-master-without-fields';
   RULE_TYPEMISM  = 'dfm-control-field-type-mismatch';
-  RULE_REQUIRED  = 'dfm-required-field-without-control';
+  RULE_REQUIRED  = 'dfm-required-field-without-control';  // dl:ok duplicate-global-decl@ca32 -- v167 LOOPZERO-DL: RULE_REQUIRED is a per-rule-family constant: each lane support unit names its own rule id
   RULE_DISALLOW  = 'disallowed-dfm-property';
   /// <summary>First bytes of a binary form file; such a file is not read.</summary>
   BINARY_FORM_MAGIC = 'TPF0';

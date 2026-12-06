@@ -1567,7 +1567,7 @@ begin
   end;
 end; // function
 
-class function TLspCompletion.BuildCodeActions(const AFile: string; AStartLine, AStartCol, AEndLine, AEndCol: Integer;
+class function TLspCompletion.BuildCodeActions(const AFile: string; AStartLine, AStartCol, AEndLine, AEndCol: Integer;  // dl:ok unused-parameter@56a2 -- v167 LOOPZERO-DL: LSP Range contract (line+column); code actions match diagnostics by line today, the columns are kept for the protocol shape
   const ADiagnostics: TJSONArray): TJSONArray;
 var
   Lines: TStringList;

@@ -535,7 +535,7 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function ScopedResolveIsSound: Boolean;
+      function ScopedResolveIsSound: Boolean;  // dl:ok unused-private-member@8548 -- v167 LOOPZERO-DL: anchor of the scoped-resolve soundness argument that 8 comments cite; kept as the single named statement of that invariant
       /// <returns><!-- drag-lint:auto -->string -- Observed: 'DRAGLINT_NO_SCOPED_RESOLVE
       /// is set'; RESOLVE_REASON_NO_WRITES; Format('%d of %d indexed file(s) changed --
       /// at or above the 1-in-3 scoping limit', [FScopeFiles.Count, Total]); 'the
@@ -2546,7 +2546,7 @@ type
       /// <param name="ASha"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ALanguage"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto type -->TFileTxToken</returns>
-      /// <exception cref="Exception"><!-- drag-lint:auto exc -->File row not found after upsert: %s</exception>
+      /// <exception cref="EDatabaseError"><!-- drag-lint:auto exc -->File row not found after upsert: %s</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: DRagLint.Core.FileTime.NowUnixUtc, DRagLint.Storage.SQLite.NormalizeStoredPath, DRagLint.Storage.SQLite.RollFileBatch, DRagLint.Storage.SQLite.StringLiteralsEmpty, DRagLint.Storage.SQLite.SymbolIdReuseOff, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTrigrams, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ClearEmitOwnedSymbolRows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CountFiles, DRagLint.Storage.SQLite.TSQLiteSymbolStore.LoadSymbolClaims, DRagLint.Storage.SQLite.TSQLiteSymbolStore.NoteScopeRemoval, FreeAndNil, GFileTxGate</para>
@@ -8537,7 +8537,7 @@ begin
   try
     Q.Connection:= FConn;
     { Driven from inc_variants: only an include parsed in two or more contexts has tagged rows. }
-    Q.SQL.Text:= 'SELECT t.id, v.file_id, v.host_file_id FROM inc_variants v JOIN ' + ATable +
+    Q.SQL.Text:= 'SELECT t.id, v.file_id, v.host_file_id FROM inc_variants v JOIN ' + ATable +  // dl:ok sql-injection-concat@98a1 -- v167 LOOPZERO-DL: ATable is one of the store's own table names passed as a constant by its callers, never user input; SQLite cannot bind an identifier
                  ' t ON t.file_id = v.file_id AND t.inc_variant = v.variant ORDER BY t.id, v.host_file_id';
     Q.Open;
     while not Q.Eof do
@@ -13170,7 +13170,7 @@ begin
       Q.SQL.Text:= 'SELECT id FROM files WHERE LOWER(path) = LOWER(:path) LIMIT 1';
       Q.ParamByName('path').AsWideString:= NP;
       Q.Open;
-      if Q.IsEmpty then raise Exception.CreateFmt('File row not found after upsert: %s', [NP]);
+      if Q.IsEmpty then raise EDatabaseError.CreateFmt('File row not found after upsert: %s', [NP]);
       Result.FileId:= Q.Fields[0].AsLargeInt;
       Result.Path:= NP;
     finally

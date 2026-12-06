@@ -735,7 +735,7 @@ begin
   while Dir <> '' do
   begin
     if TFile.Exists(TPath.Combine(Dir, '.drag-lint.json')) then begin Candidate:= TPath.Combine(Dir, '.drag-lint.json'); Break; end;
-    if Dir = ExtractFilePath(Dir.TrimRight(['\','/'])) then Break;
+    if SameText(Dir, ExtractFilePath(Dir.TrimRight(['\','/']))) then Break;
     Dir:= ExtractFilePath(Dir.TrimRight(['\','/']));
   end;
   if Candidate = '' then Exit;
@@ -1954,7 +1954,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--fix-callers') then { 1.66 ORMT2-D: upgrade-orm-headers switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--tests-dir') and (i < ParamCount) then Inc(i) { 1.66 ORMT2-C: gen-orm-tests, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
-    else raise Exception.Create(UNKNOWN_ARG_PREFIX + A);
+    else raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A);
     Inc(i);
   end; // while
   ApplyPositionalProjectPrecedence(Result);
@@ -9634,7 +9634,6 @@ var
   Store         : ISymbolStore                    ;
   PathsToScan   : TArray<string>                  ;
   S             : TSymbol                         ;
-  LastStore     : ISymbolStore                    ;
   EffSizeGuardMB: Integer                         ;
   Places        : TSearchPlaces                   ; { v156 TS-N: --place }
   RepoRows      : TArray<TRepoNameRow>            ; { v156 TS-N: the repository place's rows }
@@ -9738,7 +9737,6 @@ begin
 
   SetLength(AllSymbols, 0);
   SetLength(AllRefs   , 0);
-  LastStore:= nil;
 
   // For find-callers we need to render with the store that owns each ref
   // (for GetFilePath). Easiest: iterate DBs, accumulate, render once we know
@@ -10245,7 +10243,6 @@ begin
       AllPaths[High(AllPaths)]:= Store.GetFilePath(S.FileId);
       NotePlace(S, AllPaths[High(AllPaths)], DbPath); { v156 TS-N }
     end;
-    LastStore:= Store;
   end; // for
 
   { INBOX 2.4: --exact suppresses the fuzzy fallback entirely, so "no rows" means
@@ -16289,7 +16286,7 @@ begin
         the write is confined to the temp directory by CHECKING, so any future
         path shape that fools the split fails the lint instead of the tree. }
       if not StartsText(SiDir, ExpandFileName(SiFile)) then
-        raise Exception.CreateFmt(
+        raise EInvalidOpException.CreateFmt(
           'stand-in materialisation would write outside %s (computed %s) -- refusing', [SiDir, SiFile]);
       if not SameText(SiFile, EffPath) then TFile.Copy(EffPath, SiFile, True);
       { THE SIBLING .dfm TRAVELS WITH IT. `Only analyse form units -- a sibling
@@ -21581,7 +21578,7 @@ begin
   Result:= False;
   if (ALibDb = '') or (not TFile.Exists(ALibDb)) then Exit;
   try
-    var Probe: ISymbolStore:= TSQLiteSymbolStore.Create(ALibDb, {AReadOnly=}True);
+    var Probe: ISymbolStore:= TSQLiteSymbolStore.Create(ALibDb, {AReadOnly=}True);  // dl:ok write-only-local@f46f -- v167 LOOPZERO-DL: open-and-release probe: constructing the store IS the check (it raises on an unreadable DB); the reference is dropped at once
     Probe:= nil;
   except
     on E: Exception do
@@ -24092,6 +24089,7 @@ var
   H: THandle;
 begin
   Result:= False;
+  AFT:= Default(TFileTime);
   H:= CreateFile(PChar(APath), GENERIC_READ, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, nil, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
   if H = INVALID_HANDLE_VALUE then Exit;
   try Result:= GetFileTime(H, nil, nil, @AFT); finally CloseHandle(H); end;
@@ -24155,7 +24153,7 @@ begin
     rather than reverting on a guess. }
   E.HaveOvlFT:= ReadFileWriteTime(E.RealPath, E.OvlFT);
   if E.HaveOvlFT then
-  try TFile.AppendAllText(E.Journal, 'ovlft=' + IntToStr(FileTimeToI64(E.OvlFT)) + sLineBreak); except end;
+  try TFile.AppendAllText(E.Journal, 'ovlft=' + IntToStr(FileTimeToI64(E.OvlFT)) + sLineBreak); except end;  // dl:ok try-except-swallowed@f795, empty-except@f795 -- v167 LOOPZERO-DL: best-effort journal append: the overlay still works without the ovlft line, and a journal write error must not abort the compile check
   if (E.DcuPath <> '') and TFile.Exists(E.DcuPath) then
   try TFile.Delete(E.DcuPath); except end;  // dl:ok stat-gated-destructive@d5d0, empty-except@d5d0, try-except-swallowed@d5d0 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
 end; // procedure
@@ -26994,7 +26992,7 @@ end;
 /// PpIncludeMode (--include-mode) the include strategy; PpTolerances
 /// (--tolerances, v1.2.1 #5) opts into the dcc-tolerance ';' replacement pass
 /// (offset-identity preserved -- replacement, never insertion).</param>
-/// <returns>0 on success, 2 on usage error / missing file.</returns>
+/// <returns>0 on success, 1 when the stdout write fails or is short, 2 on usage error / missing file.</returns>
 
 function DoPreprocessFile(const AArgs: TArgs): Integer;
 var
@@ -27076,7 +27074,8 @@ begin
   // byte-exact compare against the oracle).
   StdOut:= GetStdHandle(STD_OUTPUT_HANDLE);
   if Length(OutBytes) > 0 then
-    WriteFile(StdOut, OutBytes[0], Length(OutBytes), Written, nil);
+    if (not WriteFile(StdOut, OutBytes[0], Length(OutBytes), Written, nil)) or (Integer(Written) <> Length(OutBytes)) then
+      Exit(1); { a failed or short write must not report success to the byte-exact oracle compare }
   Result:= 0;
 end; // function
 

@@ -1500,7 +1500,7 @@ begin
     FListener.Terminate;
     if InterlockedCompareExchange(FState, ST_TAKEN, ST_TAKEN) = ST_TAKEN then
       { a request is being honoured: the listener is writing `exiting`; let it }
-      FReplied.WaitFor(CC_REPLY_JOIN_MS)
+      FReplied.WaitFor(CC_REPLY_JOIN_MS)  // dl:ok waitfor-result-ignored@a5d2 -- v167 LOOPZERO-DL: bounded shutdown join: after CC_REPLY_JOIN_MS the listener is torn down either way, a timeout changes nothing
     else
     begin
       { Wake it out of ConnectNamedPipe with a throwaway client (the

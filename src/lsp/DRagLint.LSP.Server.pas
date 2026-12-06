@@ -2782,7 +2782,7 @@ begin
     FServer.SendRawNotification(Obj);
   finally
     Obj.Free;
-    AParams.Free; { only when AddPair never ran }
+    AParams.Free; { only when AddPair never ran }  // dl:ok free-of-parameter@3dde -- v167 LOOPZERO-DL: ownership transfer by contract: the callee owns AParams and frees it when AddPair never took it
   end;
 end;
 
@@ -3082,7 +3082,7 @@ begin
   try
     Reply:= TJSONObject.Create;
   except
-    AResult.Free;
+    AResult.Free;  // dl:ok free-of-parameter@02da -- v167 LOOPZERO-DL: ownership transfer by contract: the callee owns AResult and frees it when sending fails
     raise;
   end;
   try
@@ -3093,7 +3093,7 @@ begin
     SendMessage(Reply);
   finally
     Reply.Free;
-    AResult.Free; { only when the pair was never added }
+    AResult.Free; { only when the pair was never added }  // dl:ok free-of-parameter@02da -- v167 LOOPZERO-DL: ownership transfer by contract: the callee owns AResult and frees it when the pair was never added
   end;
 end;
 
@@ -5047,7 +5047,7 @@ procedure TLSPServer.QueueNotification(const AMethod: string; AParams: TJSONObje
 begin
   if not FQueueNotices then
   begin
-    AParams.Free; { proxy mode: stdout belongs to the relay, nothing may be written }
+    AParams.Free; { proxy mode: stdout belongs to the relay, nothing may be written }  // dl:ok free-of-parameter@3dde -- v167 LOOPZERO-DL: ownership transfer by contract: in proxy mode the callee owns and drops AParams (stdout belongs to the relay)
     Exit;
   end;
   var Obj: TJSONObject:= TJSONObject.Create;
@@ -5254,7 +5254,7 @@ begin
 
   { Cache hit: same file, same last-write time. Repeated hovers in one unit --
     which is what hovering actually looks like -- cost a single parse. }
-  if (FEphemStore = nil) or (not SameText(FEphemFile, APath)) or (FEphemStamp <> Stamp) then
+  if (FEphemStore = nil) or (not SameText(FEphemFile, APath)) or (FEphemStamp <> Stamp) then  // dl:ok float-equality-comparison@6a1c -- v167 LOOPZERO-DL: file-stamp identity: the same FileAge value is compared with itself, no arithmetic in between
     if not BuildEphemeralStore(APath, Stamp) then Exit;
 
   { PREPENDED, not substituted. TTypeAtResolver.Resolve picks as its Primary the
@@ -7595,7 +7595,7 @@ begin
     try
       TFile.Delete(TmpPath);
     except  // dl:ok try-except-swallowed@767f -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
-      on Exception do ; { a leftover temp file is harmless; raising out of didSave is not }
+      on Exception do ; { a leftover temp file is harmless; raising out of didSave is not }  // dl:ok empty-on-handler@17b2 -- v167 LOOPZERO-DL: didSave cleanup of a temp file: a leftover temp file is harmless, raising out of didSave is not
     end;
   end;
 end; // function

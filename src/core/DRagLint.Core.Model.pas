@@ -707,7 +707,7 @@ type
     function ToText: string                                          ;
     /// <param name="AText"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto type -->TSymbolKind</returns>
-    /// <exception cref="Exception"><!-- drag-lint:auto exc -->Unknown symbol kind: "%s"</exception>
+    /// <exception cref="EArgumentException"><!-- drag-lint:auto exc -->Unknown symbol kind: "%s"</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Storage.SQLite.ReadSymbolFromQuery (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetIncludeTopLevelSymbols (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetTypeCandidates (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetUnitLevelRoutines (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetUnitLevelValueDecls (DRagLint.Storage.SQLite.pas) (+2 more)</para>
@@ -4746,7 +4746,7 @@ var
 begin
   for K:= Low(TSymbolKind) to High(TSymbolKind) do
     if SameText(KindText[K], AText) then Exit(K);
-  raise Exception.CreateFmt('Unknown symbol kind: "%s"', [AText]);
+  raise EArgumentException.CreateFmt('Unknown symbol kind: "%s"', [AText]);
 end;
 
 function UnitUseSectionToStr(ASection: TUnitUseSection): string;
