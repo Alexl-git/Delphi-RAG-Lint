@@ -981,7 +981,8 @@ type
       procedure ResolveLibraryReadRefs(AResolver: TCallResolver; const AScopeWhere, AStaleWhere: string);
       /// <summary>1.67 EXT-CATCH TYU-1: the library type-use stream. Offers every `type_use` ref
       /// the project type stream left unbound, spelled like no type, value or routine this index
-      /// declares, to TCallResolver.ResolveLibraryTypeUse and writes refs.external_target /
+      /// declares (1.67 TYU1B: a SCOPEDENUMS value and a declaration in a project copy do not
+      /// count), to TCallResolver.ResolveLibraryTypeUse and writes refs.external_target /
       /// refs.external_kind ('type') when it answers.</summary>
       /// <param name="AResolver">The pass's resolver, maps already built. Owned by the caller.</param>
       /// <param name="AScopeWhere">The scoped pass's `refs` predicate, '' on a whole-DB pass.</param>
@@ -22857,10 +22858,18 @@ procedure TSQLiteSymbolStore.ResolveLibraryTypeUseRefs(AResolver: TCallResolver;
   const AScopeWhere, AStaleWhere: string);
 const
   { The candidates: a `type_use` the project stream left unbound, spelled like no declaration of
-    this index a bare name can reach (the library-read stream's universe, on type uses). }
+    this index a bare name can reach (the library-read stream's universe, on type uses). 1.67
+    TYU1B: a value of a SCOPEDENUMS enum reaches no bare name (E14), so it is left out; %s is
+    LIBTYPE_NOT_COPY when the index has project copies. }
   LIBTYPE_UNIVERSE = 'refs.kind = ''type_use'' AND refs.symbol_id IS NULL AND refs.name_text COLLATE NOCASE NOT IN ' +
-                     '(SELECT name FROM symbols WHERE name IS NOT NULL AND kind NOT IN (''property'', ''field'', ' +
-                     '''method'', ''constructor'', ''destructor'', ''param'', ''local_var'', ''component''))';
+                     '(SELECT s.name FROM symbols s WHERE s.name IS NOT NULL AND s.kind NOT IN (''property'', ''field'', ' +
+                     '''method'', ''constructor'', ''destructor'', ''param'', ''local_var'', ''component'') ' +
+                     'AND NOT (s.kind = ''enum_value'' AND EXISTS (SELECT 1 FROM symbols e WHERE e.id = s.parent_id ' +
+                     'AND e.directives = ''scopedenums''))%s)';
+  { 1.67 TYU1B: nor does a declaration in a project COPY of a library unit -- library code, which
+    the oracle judges by visibility (TCallResolver.ProjectDeclaresTypeName still counts one for a
+    site in that unit). }
+  LIBTYPE_NOT_COPY = ' AND s.file_id NOT IN (SELECT file_id FROM project_copies)';
   { What this stream wrote on an earlier pass: no other writer puts a target on a `type_use`. }
   LIBTYPE_WRITTEN  = 'refs.kind = ''type_use'' AND refs.external_target IS NOT NULL';
 var
@@ -22896,7 +22905,8 @@ begin
     Upd.Prepare;
     Q.Connection:= FConn;
     Q.SQL.Text  := 'SELECT refs.id, refs.file_id, refs.name_text, refs.enclosing_symbol_id, ' +
-                   'refs.start_line, refs.start_col FROM refs WHERE ' + LIBTYPE_UNIVERSE + Suffix;
+                   'refs.start_line, refs.start_col FROM refs WHERE ' +
+                   Format(LIBTYPE_UNIVERSE, [if HasProjectCopies then LIBTYPE_NOT_COPY else '']) + Suffix;
     BeatStreamOpen(FConn, Q, 'resolve library-type-uses');
     FldId  := Q.FieldByName('id'                 );
     FldFile:= Q.FieldByName('file_id'            );

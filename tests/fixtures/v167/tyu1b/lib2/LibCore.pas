@@ -19,6 +19,8 @@ type
   end;
   TCopyThing = class
   end;
+  TStore = class
+  end;
 
 implementation
 

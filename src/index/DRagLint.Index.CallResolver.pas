@@ -744,6 +744,9 @@ type
     { 151 PF: GetUnitUsesForFile per DECLARING file, read once per pass -- BindExternally's
       DeclUses read it per library-typed receiver (21015 reads, 11.4 s of a CLIENT resolve). }
     FDeclFileUses: TDictionary<Int64, TArray<TUnitUse>>;
+    { 1.67 TYU1B: the file ids of this index's project COPIES of library units (project_copies),
+      read once at construction; empty without the table. }
+    FCopyFiles: TDictionary<Int64, Boolean>;
     FDprUses  : TArray<string>;
     FDprLoaded: Boolean;
     { D01: the project's helper rows per lower-cased library type name (type_helpers by name). }
@@ -1408,6 +1411,19 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProjectDeclaresBare(const ASite: TReference; const AName: string): Boolean;
+    /// <summary>1.67 TYU1B: ProjectDeclaresBare for the library TYPE-use stream: True when a
+    /// declaration of this index keeps ASite's type name from a library target.</summary>
+    /// <param name="ASite">A `type_use` ref; NameText, FileId and EnclosingSymbolId set.</param>
+    /// <returns>True when a type, an UNSCOPED enum value, a unit-level value or routine of the
+    /// project spells the name, or the enclosing routine / class chain declares it.</returns>
+    /// <remarks>
+    /// Two kinds of declaration do not count, unlike ProjectDeclaresBare: a value of a
+    /// SCOPEDENUMS enum (reachable only as Enum.Value, UnitScopeWriteTarget's E14 rule), and a
+    /// declaration in a project COPY of a library unit (FCopyFiles) unless the site is in that
+    /// unit -- a copy is library code, which TLibraryOracle.BindTypeName judges by visibility
+    /// through the copy overlay. Storage's LIBTYPE universe leaves out the same two kinds.
+    /// </remarks>
+    function ProjectDeclaresTypeName(const ASite: TReference): Boolean;
     /// <summary>1.51.1 B06: the result type name of the LIBRARY unit-level function the bare name
     /// AName stands for at ASite (`HiLibReg` in `HiLibReg.OpenKey`, `HiLibReg().OpenKey`,
     /// `var R := HiLibReg`).</summary>
@@ -4537,8 +4553,10 @@ type
     /// <returns>The library qualified name for refs.external_target; '' when declined: no
     /// library store, a ref inside an include with several hosts, a stale or unreadable site, a
     /// qualified name (`Unit.TType`, `TOuter.TInner`), a project declaration of the name
-    /// (ProjectDeclaresBare), a generic parameter or a type an enclosing routine or type declares
-    /// itself, or no single visible library type (TLibraryOracle.BindTypeName).</returns>
+    /// (ProjectDeclaresTypeName -- 1.67 TYU1B: neither a scoped enum value nor a project copy's
+    /// declaration outside the site's unit counts), a generic parameter or a type an enclosing
+    /// routine or type declares itself, or no single visible library type, or one only a project
+    /// copy declares (TLibraryOracle.BindTypeName).</returns>
     /// <remarks>
     /// A tie is decided on the uses visible at the site -- System, SysInit, the interface
     /// uses, then the implementation uses written above it -- the unit used last winning. A
@@ -5598,6 +5616,9 @@ begin
   FReceiverStats  := Default(TReceiverStats);
   FFileUses  := TDictionary<Int64, TArray<string>>.Create;
   FDeclFileUses:= TDictionary<Int64, TArray<TUnitUse>>.Create;
+  FCopyFiles := TDictionary<Int64, Boolean>.Create;
+  if (AStore <> nil) and AStore.HasProjectCopies then
+    for var CopyRow: TProjectCopyRow in AStore.GetProjectCopies do FCopyFiles.AddOrSetValue(CopyRow.FileId, True);
   FDprUses   := [];
   FDprLoaded := False;
   FLibTypeHelpers:= TDictionary<string, TArray<THelperEdge>>.Create;
@@ -5721,6 +5742,7 @@ begin
   FLibTypeHelpers.Free;
   FFileUses.Free;
   FDeclFileUses.Free;
+  FCopyFiles.Free;
   FOracle.Free;
   FRows.Ancestors     .Free;
   FRows.Symbols       .Free;
@@ -14213,6 +14235,37 @@ begin
     or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, AName, ClassId);
 end;
 
+{ 1.67 TYU1B. The contract lives on the declaration. }
+function TCallResolver.ProjectDeclaresTypeName(const ASite: TReference): Boolean;
+
+  { A declaration counts unless a project copy holds it and the site is outside that unit. }
+  function Counts(ADeclFileId: Int64): Boolean;
+  begin
+    Result:= not FCopyFiles.ContainsKey(ADeclFileId) or DeclInRefUnit(ADeclFileId, ASite.FileId);
+  end;
+
+  function AnyCounts(AMap: TObjectDictionary<string, TList<TSymbol>>; const ALc: string): Boolean;
+  var
+    L: TList<TSymbol>;
+  begin
+    Result:= False;
+    if AMap.TryGetValue(ALc, L) then
+      for var S: TSymbol in L do Result:= Result or Counts(S.FileId);
+  end;
+
+var
+  E      : TList<TEnumValueDecl>;
+  ClassId: Int64                ;
+begin
+  var Lc: string:= LowerCase(ASite.NameText);
+  Result:= AnyCounts(FNameToCands, Lc) or AnyCounts(FNameToUnitValues, Lc) or AnyCounts(FNameToRoutines, Lc);
+  if not Result and FNameToEnumValues.TryGetValue(Lc, E) then
+    for var V: TEnumValueDecl in E do Result:= Result or (not V.Scoped and Counts(V.FileId));  { E14: a scoped value hides no bare name }
+  if Result or (ASite.EnclosingSymbolId <= 0) then Exit;
+  Result:= RoutineDeclaresName(ASite, ASite.NameText)
+    or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, ASite.NameText, ClassId);
+end;
+
 function TCallResolver.LibraryFunctionResultText(const ASite: TReference; const AName: string): string;
 var
   Handled: Boolean;
@@ -14369,7 +14422,7 @@ begin
   Lines        := nil;
   var Open: Boolean:= (Length(FExtraStores) > 0) and not MultiHostRef(ARef) and IsValidIdent(ARef.NameText);
   Open:= Open and (BareReadSite(ARef, Lines, Rcv) = '') and (Rcv = '');
-  if not Open or ProjectDeclaresBare(ARef, ARef.NameText) or DeclaredInScope then Exit;
+  if not Open or ProjectDeclaresTypeName(ARef) or DeclaredInScope then Exit;
   FOracle.OwnUses:= FileOwnUses(ARef.FileId); // a tie is re-decided on the file's own uses
   try
     Result:= FOracle.BindTypeName(ARef.NameText, SiteGeneric, FileUsesUnits(ARef.FileId), UsesAtSite);

@@ -7,12 +7,14 @@
   TObj.TObject, which hides no bare TObject (UnitScopeWriteTarget's E14 rule). TYU1B: a scoped enum value never counts,
   and a declaration in a project COPY of a library unit counts only for a site in that unit -- a copy is library code,
   which the library oracle already judges by visibility through the copy overlay (COND-ORACLE); an answer the oracle
-  takes from a copy is the project type stream's to bind, and the library stream declines it.
+  takes from a copy is the project type stream's to bind, and the library stream declines it. And the oracle no longer
+  offers a type declared in the IMPLEMENTATION section of a used unit (visible to no other unit; X4 / X9 found it).
 
   Fixture tests\fixtures\v167\tyu1b: lib\LibCopy.pas (on ProjT's search path, so the project index holds it; the runner
-  writes its project_copies row by hand, as cond_oracle does) and lib2\LibCore.pas (library only) make the private
-  library DB; ProjT (TyuScoped = scoped enum value TPlain, TyuLoose = unscoped value TLoose, TyuOwn = project class
-  TShadowed, TyuUse / TyuUse2 = the sites, markers // U1..U7, // V1..V2) is indexed with --project --library-db.
+  writes its project_copies row by hand, as cond_oracle does), lib2\LibCore.pas and lib2\LibHidden.pas (library only)
+  make the private library DB; ProjT (TyuScoped = scoped enum value TPlain, TyuLoose = unscoped value TLoose, TyuOwn =
+  project class TShadowed, TyuUse / TyuUse2 = the sites, markers // U1..U7, // V1..V3) is indexed with --project
+  --library-db.
   settings.conditionalCopies is pinned off (local .drag-lint.json in the work folder): the copy row is the runner's.
 
   I* = the instrument.  P* = positive controls (green before and after).  X* = the contract (RED before TYU1B).
@@ -98,7 +100,7 @@ for ($i = 0; $i -lt $src.Length; $i++) {
   if ($src[$i] -match '^\s*InCopy:') { $Lines['InCopy'] = $i + 1 }
   if ($src[$i] -match '^\s*InImpl:') { $Lines['InImpl'] = $i + 1 }
 }
-Check 'I0 fixture markers U1..U7, V1..V2, InCopy, InImpl found' ($Lines.Count -eq 11) "found: $(($Lines.Keys | Sort-Object) -join ',')"
+Check 'I0 fixture markers U1..U7, V1..V3, InCopy, InImpl found' ($Lines.Count -eq 12) "found: $(($Lines.Keys | Sort-Object) -join ',')"
 
 $r1 = Run @('index', (Join-Path $Fx 'lib'), '--db', $LibDb)
 $r2 = Run @('index', (Join-Path $Fx 'lib2'), '--db', $LibDb)
@@ -143,6 +145,7 @@ Want $u1 'P5 a PROJECT unit''s class the site cannot see still declines (V2 TCop
 Want $u1 'X1 a SCOPED project enum value hides no bare name -> LibCore.TPlain (U2)' 'TyuUse' 'TPlain' 'U2' 'LibCore.TPlain'
 Want $u1 'X2 a scoped value of a used unit hides no bare name -> LibCore.TBase (U1)' 'TyuUse' 'TBase' 'U1' 'LibCore.TBase'
 Want $u1 'X3 nor in the unit that declares the value -> LibCore.TBase (LibCopy InCopy)' 'LibCopy' 'TBase' 'InCopy' 'LibCore.TBase'
+Want $u1 'X9 a library type in the IMPLEMENTATION of a used unit is not visible: LibHidden used last, still LibCore.TStore (V3)' 'TyuUse2' 'TStore' 'V3' 'LibCore.TStore'
 
 # ---- phase 2: LibCopy is a project COPY (row written by hand), resolve again ----
 $rc = [Tyu1bSqlite]::Exec($SqliteDll, $ProjDb, $CopiesDdl + '; DELETE FROM project_copies; INSERT INTO project_copies ' +
