@@ -1,0 +1,24 @@
+unit uSeTypes;
+interface
+type
+  TSePlain = (spAlpha, spBeta);
+{$SCOPEDENUMS ON}
+  TSeScoped = (ssAlpha, ssBeta);
+  TSeColor = (csOne, csTwo, csThree, csFour, csFive, csSix, csSeven, csProp, csAlias, csAliasIn, csAliasHere, csWith, csSame);
+  TSeAlign = (Left, Client, Top);
+{$SCOPEDENUMS OFF}
+  TSeAfter = (saAlpha, saBeta);
+{$IFDEF X4_NEVER_DEFINED}
+{$SCOPEDENUMS ON}
+{$ENDIF}
+  TSeIfdef = (siAlpha, siBeta);
+// {$SCOPEDENUMS ON}
+{ a comment, not a directive: $SCOPEDENUMS ON }
+  TSeComment = (scAlpha, scBeta);
+(*$scopedenums on*)
+  TSeParen = (sxAlpha, sxBeta);
+const
+  csAlias = TSeColor.csAlias;
+  csAliasIn = uSeTypes.TSeColor.csAliasIn;
+implementation
+end.

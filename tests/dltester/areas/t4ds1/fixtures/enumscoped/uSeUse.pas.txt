@@ -1,0 +1,105 @@
+unit uSeUse;
+interface
+uses uSeTypes, uSeBase;
+const
+  csOne = 1;
+  csAliasHere = uSeTypes.TSeColor.csAliasHere;
+var
+  csTwo: Integer;
+  csSame: TSeColor;
+type
+  TSeDerived = class(TSeBase)
+    csFour: Integer;
+    procedure UseThem;
+  end;
+procedure TakeColor(V: TSeColor);
+procedure BareScoped;
+procedure Qualified;
+procedure BarePlain;
+procedure BareAfterOff;
+procedure BareIfdef;
+procedure BareComment;
+procedure BareParen;
+implementation
+procedure TSeDerived.UseThem;
+var
+  csFive: Integer;
+  K: Integer;
+  X: TSeColor;
+  A: TSeAlign;
+  XS: set of TSeColor;
+begin
+  XS := [];
+  X := csOne; {#A_CONST}
+  X := csTwo; {#A_VAR}
+  X := csThree; {#A_ANCFIELD}
+  X := csProp; {#A_ANCPROP}
+  X := csFour; {#A_FIELD}
+  csFive := 0;
+  X := csFive; {#A_LOCAL}
+  K := csOne; {#N_INTTARGET}
+  TakeColor(csTwo); {#N_ARG_UNTYPED}
+  K := Ord(csSame); {#A_SAMETYPE_VAR}
+  A := Client; {#A_SAMETYPE_PROP}
+  A := Top; {#A_ENUMTARGET}
+  if A = Top then Exit; {#A_ENUMCMP}
+  X := csSix; {#B_UNBOUND}
+  X := TSeColor.csSeven; {#N_QUAL}
+  X := csAlias; {#N_ALIAS}
+  if csAliasIn in XS then Exit; {#N_ALIAS_IN}
+  if csAliasHere in XS then Exit; {#N_ALIAS_HERE}
+  K := shOnly; {#N_HIDDEN}
+  K := Left; {#N_UNPREFIXED_BOUND}
+  with NotDeclaredAnywhere do
+    K := csWith; {#N_UNBOUND_OTHER}
+{$IFDEF X4_NEVER_DEFINED}
+  X := csSeven; {#N_INACTIVE}
+{$ENDIF}
+  if K = Ord(X) then Exit;
+end;
+procedure TakeColor(V: TSeColor);
+begin
+end;
+procedure BareScoped;
+var E: TSeScoped;
+begin
+  E := ssAlpha; {#B_SSALPHA}
+  if E = TSeScoped.ssBeta then Exit; {#N_QUAL2}
+end;
+procedure Qualified;
+var E: TSeScoped;
+begin
+  E := TSeScoped.ssAlpha; {#N_QUAL3}
+  if E = TSeScoped.ssBeta then Exit;
+end;
+procedure BarePlain;
+var P: TSePlain;
+begin
+  P := spAlpha; {#N_PLAIN}
+  if P = spBeta then Exit;
+end;
+procedure BareAfterOff;
+var A: TSeAfter;
+begin
+  A := saAlpha; {#N_AFTEROFF}
+  if A = saBeta then Exit;
+end;
+procedure BareIfdef;
+var I: TSeIfdef;
+begin
+  I := siAlpha; {#N_IFDEFSWITCH}
+  if I = siBeta then Exit;
+end;
+procedure BareComment;
+var C: TSeComment;
+begin
+  C := scAlpha; {#N_COMMENTSWITCH}
+  if C = scBeta then Exit;
+end;
+procedure BareParen;
+var X: TSeParen;
+begin
+  X := sxAlpha; {#B_SXALPHA}
+  if X = TSeParen.sxBeta then Exit; {#N_QUAL4}
+end;
+end.

@@ -1,0 +1,104 @@
+unit c4shapes;
+
+interface
+
+type
+  TT = class
+  public
+    function ElseElse       (const AWasNew: Boolean): string;
+    function ThenThen       (const AWasNew: Boolean): string;
+    function ThenAssignElseRead(const AWasNew: Boolean): string;
+    function PredicateRewritten(AWasNew: Boolean): string;
+  end;
+
+implementation
+
+function ComputePlan: string;
+begin
+  Result := 'plan';
+end;
+
+{ THE DEFECT. Both sites are in the ELSE arm of the same bare-identifier
+  predicate, so they are correlated and LPlan is always assigned when read. }
+function TT.ElseElse(const AWasNew: Boolean): string;
+var
+  LPlan: TPlan;
+begin
+  if AWasNew then
+    Result := 'new'
+  else
+  begin
+    LPlan  := ComputePlan;
+    Result := 'old';
+  end;
+  if AWasNew then
+    Result := Result + '-a'
+  else
+    Result := Result + IntToStr(LPlan.Id);
+end;
+
+{ CONTROL: THEN/THEN was already suppressed before this change and must stay so.
+  If it starts firing, the rename or the sign broke the existing path. }
+function TT.ThenThen(const AWasNew: Boolean): string;
+var
+  LPlan: TPlan;
+begin
+  if AWasNew then
+  begin
+    LPlan  := ComputePlan;
+    Result := 'new';
+  end
+  else
+    Result := 'old';
+  if AWasNew then
+    Result := Result + LPlan
+  else
+    Result := Result + '-b';
+end;
+
+{ POSITIVE CONTROL: assigned in the THEN arm, read in the ELSE arm of the SAME
+  predicate. The two are correlated in the opposite sense -- the read happens
+  exactly when the assignment did NOT -- so this is a genuine
+  used-before-assignment and MUST still be reported. A suppression that matched
+  predicate names while ignoring polarity would silence it. }
+function TT.ThenAssignElseRead(const AWasNew: Boolean): string;
+var
+  LPlan: TPlan;
+begin
+  if AWasNew then
+  begin
+    LPlan  := ComputePlan;
+    Result := 'new';
+  end
+  else
+    Result := 'old';
+  if AWasNew then
+    Result := Result + '-c'
+  else
+    Result := Result + IntToStr(LPlan.Id);
+end;
+
+{ POSITIVE CONTROL: correlated arms, but the PREDICATE ITSELF is rewritten in
+  between, so the two `if AWasNew` tests do not denote the same value and the
+  correlation does not hold. Must still be reported. This is the safety check
+  that reads the predicate variable by its BARE name, which the signed token had
+  to be stripped for. }
+function TT.PredicateRewritten(AWasNew: Boolean): string;
+var
+  LPlan: TPlan;
+begin
+  if AWasNew then
+    Result := 'new'
+  else
+  begin
+    LPlan  := ComputePlan;
+    Result := 'old';
+  end;
+  AWasNew := not AWasNew;
+  if AWasNew then
+    Result := Result + '-d'
+  else
+    Result := Result + IntToStr(LPlan.Id);
+end;
+
+end.

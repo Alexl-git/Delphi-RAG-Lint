@@ -1,0 +1,32 @@
+unit flowfp2;
+
+interface
+
+function Demo(ACount: Integer): Integer;
+
+implementation
+
+function Demo(ACount: Integer): Integer;
+var
+  Arr    : array[0..2] of Integer;
+  Plain  : Integer;
+  Maybe  : Integer;
+  Idx    : Integer;
+  Acc    : Integer;
+begin
+  for Idx:= 0 to 2 do
+    Arr[Idx]:= Idx;
+  Acc:= Arr[0];
+
+  for Idx:= 0 to 2 do
+    Plain:= Idx;
+  Acc:= Acc + Plain;
+
+  for Idx:= 0 to ACount - 1 do
+    Maybe:= Idx;
+  Acc:= Acc + Maybe;
+
+  result:= Acc;
+end;
+
+end.

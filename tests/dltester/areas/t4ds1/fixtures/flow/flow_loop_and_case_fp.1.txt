@@ -1,0 +1,28 @@
+unit flowfp;
+
+interface
+
+procedure Demo(AKind: Integer);
+
+implementation
+
+procedure Demo(AKind: Integer);
+var
+  Counter : Integer;
+  Bound   : Integer;
+  DeadOne : Integer;
+begin
+  Bound  := 5;
+  DeadOne:= 7;
+  for Counter:= 1 to Bound do
+    Writeln('tick');
+  case AKind of
+    1: Writeln('one');
+    2:
+      ;
+    3:
+      ; // deliberate no-op
+  end;
+end;
+
+end.

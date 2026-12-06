@@ -1,0 +1,63 @@
+unit nilguard;
+
+interface
+
+implementation
+
+procedure SameNilGuard(P: TObject);
+var
+  V, Sum: Integer;
+begin
+  Sum := 0;
+  if P <> nil then V := 1;
+  Sum := Sum + 2;
+  if P <> nil then Sum := Sum + V;
+end;
+
+procedure SameIsNilGuard(P: TObject);
+var
+  W, Tot: Integer;
+begin
+  Tot := 0;
+  if P = nil then W := 1;
+  Tot := Tot + 2;
+  if P = nil then Tot := Tot + W;
+end;
+
+procedure GuardRewritten(P, Q: TObject);
+var
+  V, Sum: Integer;
+begin
+  Sum := 0;
+  if P <> nil then V := 1;
+  P := Q;
+  if P <> nil then Sum := Sum + V {REWRITTEN};
+end;
+
+procedure OppositeNilGuard(P: TObject);
+var
+  V, Sum: Integer;
+begin
+  Sum := 0;
+  if P <> nil then V := 1;
+  if P = nil then Sum := Sum + V {OPPOSITE};
+end;
+
+procedure OtherVarNilGuard(P, Q: TObject);
+var
+  V, Sum: Integer;
+begin
+  Sum := 0;
+  if P <> nil then V := 1;
+  if Q <> nil then Sum := Sum + V {OTHERVAR};
+end;
+
+procedure TrueUnassigned;
+var
+  X, Y: Integer;
+begin
+  Y := X + 1;
+  X := Y;
+end;
+
+end.

@@ -1,0 +1,47 @@
+unit uCallbackReach;
+
+interface
+
+type
+  TPickPred = function(const AItem: string): Boolean;
+
+function  A_Predicate(const AItem: string): Boolean;
+procedure B_Plain;
+procedure C_Driver;
+procedure D_Orphan;
+
+implementation
+
+var
+  GPick: TPickPred;
+
+{ Reached ONLY by being handed to Choose -- never called. }
+function A_Predicate(const AItem: string): Boolean;
+begin
+  Result := AItem <> '';
+end;
+
+{ Called normally by C_Driver -- an ordinary resolved call edge. }
+procedure B_Plain;
+begin
+  Writeln('plain');
+end;
+
+{ Neither called nor passed anywhere. THE CONTROL. }
+procedure D_Orphan;
+begin
+  Writeln('orphan');
+end;
+
+procedure Choose(P: TPickPred);
+begin
+  GPick := P;
+end;
+
+procedure C_Driver;
+begin
+  B_Plain;
+  Choose(A_Predicate);
+end;
+
+end.

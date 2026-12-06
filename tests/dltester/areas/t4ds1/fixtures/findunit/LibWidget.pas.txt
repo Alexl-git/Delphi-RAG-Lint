@@ -1,0 +1,17 @@
+unit LibWidget;
+
+interface
+
+type
+  TWidget = class(TObject)
+  public
+    procedure Draw;
+  end;
+
+implementation
+
+procedure TWidget.Draw;
+begin
+end;
+
+end.
