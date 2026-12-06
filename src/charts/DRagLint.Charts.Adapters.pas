@@ -36,7 +36,7 @@ type
 /// <returns>The format; cfUnknown only for a path.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Compare.LoadOldIndexSide (DRagLint.Charts.Compare.pas), DRagLint.Charts.Compare.LoadSide (DRagLint.Charts.Compare.pas), DRagLint.Charts.Compare.ProduceNewSide (DRagLint.Charts.Compare.pas), DRagLint.CLI.Compare.CompareShowPage (DRagLint.CLI.Compare.pas), DRagLint.CLI.Compare.CompareTakeSnapshot (DRagLint.CLI.Compare.pas)</para>
+/// <para>Called from: DRagLint.Charts.Compare.LoadOldIndexSide (DRagLint.Charts.Compare.pas), DRagLint.Charts.Compare.LoadSide (DRagLint.Charts.Compare.pas), DRagLint.CLI.Compare.CompareShowPage (DRagLint.CLI.Compare.pas), DRagLint.CLI.Compare.CompareTakeSnapshot (DRagLint.CLI.Compare.pas), DRagLint.CLI.MigrateReports.ProcessFile (DRagLint.CLI.MigrateReports.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Charts.Adapter.FormsCsv.IsFormsCsv, DRagLint.Charts.Adapters.DetectByPath, DRagLint.Charts.Adapters.FirstWordIsGraph</para>
 /// <para>Returns: cfReportText</para>
 /// <seealso cref="DRagLint.Charts.Adapter.FormsCsv.IsFormsCsv"/>
@@ -69,7 +69,7 @@ function ItemsFor(pFormat: TChartsFormat; const pText: string): TArray<TDiffItem
 /// <returns>'report', 'forms-csv', 'chart-graph'; 'unknown' for cfUnknown.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Compare.LoadNewSide (DRagLint.Charts.Compare.pas), DRagLint.Charts.Render.LabelOf (DRagLint.Charts.Render.pas), DRagLint.Charts.Render.RenderCompareJson (DRagLint.Charts.Render.pas)</para>
+/// <para>Called from: DRagLint.Charts.Compare.LoadNewSide (DRagLint.Charts.Compare.pas), DRagLint.Charts.Render.LabelOf (DRagLint.Charts.Render.pas), DRagLint.Charts.Render.RenderCompareJson (DRagLint.Charts.Render.pas), DRagLint.CLI.MigrateReports.ProcessFile (DRagLint.CLI.MigrateReports.pas)</para>
 /// <para>Returns: NAME_REPORT; NAME_FORMS; NAME_GRAPH; NAME_UNKNOWN</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->

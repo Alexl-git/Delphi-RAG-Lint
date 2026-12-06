@@ -17,7 +17,7 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.TextEdit.pas), DRagLint.CLI.CycleFix.ToTextEdits.Make (DRagLint.CLI.CycleFix.pas), DRagLint.Fix.Decl.DcNewEdit (DRagLint.Fix.Decl.pas), DRagLint.Fix.Hygiene.NewEdit (DRagLint.Fix.Hygiene.pas)</para>
+  /// <para>Used by: DRagLint.CLI.CycleFix.ToTextEdits.Make (DRagLint.CLI.CycleFix.pas), DRagLint.Fix.Decl.DcNewEdit (DRagLint.Fix.Decl.pas), DRagLint.Fix.Hygiene.NewEdit (DRagLint.Fix.Hygiene.pas), DRagLint.Fix.V166.AFA.NewEdit (DRagLint.Fix.V166.AFA.pas), DRagLint.Fix.V166.AFB.NewEdit (DRagLint.Fix.V166.AFB.pas) (+3 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTextEditKind = (tekInsertInLine, tekInsertLines, tekDeleteLines, tekReplaceInLine, tekReplaceLines);
@@ -47,8 +47,8 @@ type
   /// is dropped and counted skipped; the overlap check treats Line..EndLine as a
   /// delete range, so it can never interleave with a delete or another replace.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ApplyDocEditsGuarded (DRagLint.CLI.pas), DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.CycleFix.ToTextEdits.Make (DRagLint.CLI.CycleFix.pas), DRagLint.Convert.Apply.BuildApplyPlan (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.BuildApplyPlan.FoldGlyphOutcome (DRagLint.Convert.Apply.pas) (+223 more)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ConvertApply, DRagLint.CLI.CycleFix, DRagLint.Convert.Apply, DRagLint.Convert.UnitRules, DRagLint.Diagnostics.AstChecks, DRagLint.Diagnostics.BoundsNilChecks, DRagLint.Diagnostics.OwnershipChecks, DRagLint.Diagnostics.ParityExtChecks, DRagLint.Doc.Batch (+29 more)</para>
+  /// <para>Used by: DRagLint.CLI.ApplyDocEditsGuarded (DRagLint.CLI.pas), DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.CycleFix.ToTextEdits.Make (DRagLint.CLI.CycleFix.pas), DRagLint.Convert.Apply.BuildApplyPlan (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.BuildApplyPlan.FoldGlyphOutcome (DRagLint.Convert.Apply.pas) (+256 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ConvertApply, DRagLint.CLI.CycleFix, DRagLint.Convert.Apply, DRagLint.Convert.UnitRules, DRagLint.Diagnostics.AstChecks, DRagLint.Diagnostics.BoundsNilChecks, DRagLint.Diagnostics.OwnershipChecks, DRagLint.Diagnostics.ParityExtChecks, DRagLint.Doc.Batch (+37 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTextEdit = record
@@ -79,8 +79,8 @@ type
   /// no line break at all) it is CRLF, the historical output. Encoding is an
   /// RTL standard singleton -- never owned, never freed.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas), DRagLint.CLI.RuleScope.RunLineScope (DRagLint.CLI.RuleScope.pas) (+29 more)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ConvertApply, DRagLint.CLI.RepoParamArray, DRagLint.CLI.RuleScope, DRagLint.Convert.Apply, DRagLint.Convert.Backup, DRagLint.Convert.GlyphVacuum, DRagLint.Fix.ProjectWide, DRagLint.Fix.Store, DRagLint.LSP.Feature.Rename (+6 more)</para>
+  /// <para>Used by: DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas), DRagLint.CLI.RuleScope.RunLineScope (DRagLint.CLI.RuleScope.pas) (+31 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ConvertApply, DRagLint.CLI.RepoParamArray, DRagLint.CLI.RuleScope, DRagLint.Convert.Apply, DRagLint.Convert.Backup, DRagLint.Convert.GlyphVacuum, DRagLint.Fix.ProjectWide, DRagLint.Fix.Store, DRagLint.LSP.Feature.Rename (+7 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTextFileFormat = record
@@ -93,7 +93,7 @@ type
     /// <returns>The format to hand to Encode when the text is written back.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.RunLineScope (DRagLint.CLI.RuleScope.pas), DRagLint.Convert.Apply.DecodeUnitBytes (DRagLint.Convert.Apply.pas), DRagLint.Convert.Backup.PrependConvertComment (DRagLint.Convert.Backup.pas) (+6 more)</para>
+    /// <para>Called from: DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.RunLineScope (DRagLint.CLI.RuleScope.pas), DRagLint.Convert.Apply.DecodeUnitBytes (DRagLint.Convert.Apply.pas), DRagLint.Convert.Backup.PrependConvertComment (DRagLint.Convert.Backup.pas) (+7 more)</para>
     /// <para>Calls: Copy, DRagLint.Core.Encoding.IsValidUtf8, DRagLint.Refactor.TextEdit.HasHighByte, DRagLint.Refactor.TextEdit.TTextFileFormat.LineBreakOf</para>
     /// <para>Mutates: AText (out)</para>
     /// <para>Directives: static</para>
@@ -113,7 +113,7 @@ type
     /// <returns>The file's format; ANSI + CRLF when the file is missing.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas), DRagLint.Convert.Apply.ReadUnitText (DRagLint.Convert.Apply.pas), DRagLint.Fix.ProjectWide.FixUsesMovable (DRagLint.Fix.ProjectWide.pas), DRagLint.Fix.Store.FixClassNameCompare (DRagLint.Fix.Store.pas) (+15 more)</para>
+    /// <para>Called from: DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas), DRagLint.Convert.Apply.ReadUnitText (DRagLint.Convert.Apply.pas), DRagLint.Fix.ProjectWide.FixUsesMovable (DRagLint.Fix.ProjectWide.pas), DRagLint.Fix.Store.FixClassNameCompare (DRagLint.Fix.Store.pas) (+16 more)</para>
     /// <para>Calls: DRagLint.Refactor.TextEdit.TTextFileFormat.Decode</para>
     /// <para>Returns: Decode(Bytes, AText)</para>
     /// <para>Touches: file system</para>
@@ -131,9 +131,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Fix.ProjectWide.FixUsesMovable (DRagLint.Fix.ProjectWide.pas), DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup (DRagLint.Refactor.TextEdit.pas), DRagLint.Refactor.TextEdit.TTextFileFormat.Decode (DRagLint.Refactor.TextEdit.pas)</para>
-    /// <para>Calls: Pos</para>
-    /// <para>Returns: if (Pos(#10, AText) &gt; 0) and (Pos(#13#10, AText) = 0) then #10</para>
-    /// <para>Effect-free (proven)</para>
+    /// <para>Returns: if AText.Contains(#10) and (not AText.Contains(#13#10)) then #10</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Decode"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Encode"/>
@@ -160,7 +158,7 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ApplyDocEditsGuarded (DRagLint.CLI.pas), DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas) (+17 more)</para>
+  /// <para>Used by: DRagLint.CLI.ApplyDocEditsGuarded (DRagLint.CLI.pas), DRagLint.CLI.ApplyEditsGated (DRagLint.CLI.pas), DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas) (+18 more)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ConvertApply, DRagLint.CLI.CycleFix, DRagLint.Convert.Apply, DRagLint.LSP.UsesOnSave, DRagLint.Refactor.ExtractMethod, DRagLint.Refactor.Rename, DRagLint.Refactor.RenameProof</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -175,8 +173,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyGroup (DRagLint.Refactor.TextEdit.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Refactor.TextEdit.ApplyReplaceLines, DRagLint.Refactor.TextEdit.ReplaceEditIsValid</para>
-    /// <para>Complexity: 24 (cyclomatic, outer body), 64 lines (full implementation)</para>
+    /// <para>Calls: Copy, DRagLint.Refactor.TextEdit.ApplyReplaceLines, DRagLint.Refactor.TextEdit.ReplaceEditIsValid, InRange</para>
+    /// <para>Complexity: 23 (cyclomatic, outer body), 64 lines (full implementation)</para>
     /// <para>Mutates: AApplied (var), ASkippedEdits (var)</para>
     /// <seealso cref="DRagLint.Refactor.TextEdit.ApplyReplaceLines"/>
     /// <seealso cref="DRagLint.Refactor.TextEdit.ReplaceEditIsValid"/>
@@ -259,7 +257,7 @@ type
     /// write path re-serializes through a TStringList (one line-break style for the whole file),
     /// so an unconditional rewrite would modify a file that no edit had changed.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentStripQName (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentStripQName (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas) (+3 more)</para>
     /// <para>Calls: DRagLint.Refactor.TextEdit.TTextEditApplier.Apply/3</para>
     /// <para>Overload 1 of 2</para>
     /// <para>Directives: overload</para>
@@ -431,7 +429,7 @@ type
     /// APreferInterface).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Convert.Apply.BuildApplyPlan.BuildToTypeAdd (DRagLint.Convert.Apply.pas) ?, DRagLint.Refactor.TextEdit.TFindUnitRefactoring.Build/5 (DRagLint.Refactor.TextEdit.pas)</para>
+    /// <para>Called from: DRagLint.Convert.Apply.BuildApplyPlan.BuildToTypeAdd (DRagLint.Convert.Apply.pas), DRagLint.Refactor.TextEdit.TFindUnitRefactoring.Build/5 (DRagLint.Refactor.TextEdit.pas)</para>
     /// <para>Calls: DRagLint.Refactor.TextEdit.TFindUnitRefactoring.Build/8</para>
     /// <para>Overload 2 of 3</para>
     /// <para>Directives: overload</para>
@@ -463,7 +461,7 @@ type
     /// <para>Calls: ChangeFileExt, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.IncludeUsesRefusal, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Refactor.TextEdit.PickUsesAnchor, ExtractFileName, LowerCase, SameText, Trim</para>
     /// <para>Returns: nil; [Edit]</para>
     /// <para>Overload 3 of 3</para>
-    /// <para>Complexity: 26 (cyclomatic, outer body), 146 lines (full implementation)</para>
+    /// <para>Complexity: 26 (cyclomatic, outer body), 159 lines (full implementation)</para>
     /// <para>Mutates: AResolvedUnit (out), AAlreadyUsed (out), AReason (out)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: overload</para>
@@ -501,7 +499,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoSafeDelete (DRagLint.CLI.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Refactor.TextEdit.LastSeg, Format</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 56 lines (full implementation)</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 67 lines (full implementation)</para>
     /// <para>Mutates: ARefuseReason (out)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
@@ -513,7 +511,6 @@ type
       out ARefuseReason: string): TArray<TTextEdit>;
   end;
 
-type
   /// <summary>One character a write would lose in an ANSI file (convert-apply encoding guard).</summary>
   /// <remarks>
   /// Code is the Unicode code point, Text its string form, Line the 1-based line of its
@@ -665,8 +662,15 @@ function EditAtomKey(const AEdit: TTextEdit): string;
 /// <param name="AText">One source line, or the rest of one after its attribute groups.</param>
 /// <param name="AOpenCloser">In/out: the closer of a comment still open ('' = none), carried from line to line.</param>
 /// <returns>The first text after the comments, trimmed; '' when the line holds nothing else.</returns>
-/// <remarks>Pure. A compiler directive counts as a comment. The text between a decorated declaration's
-/// attribute and its heading: the stale-anchor guard here and Doc.Batch's tamper test read it alike.</remarks>
+/// <remarks>
+/// Pure. A compiler directive counts as a comment. The text between a decorated declaration's
+/// attribute and its heading: the stale-anchor guard here and Doc.Batch's tamper test read it alike.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Doc.Batch.DeclarationNames (DRagLint.Doc.Batch.pas), DRagLint.Refactor.TextEdit.TextAfterAttributes (DRagLint.Refactor.TextEdit.pas)</para>
+/// <para>Calls: Copy, Pos, Trim</para>
+/// <para>Mutates: AOpenCloser (var)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SkipLeadingComments(const AText: string; var AOpenCloser: string): string;
 
 implementation

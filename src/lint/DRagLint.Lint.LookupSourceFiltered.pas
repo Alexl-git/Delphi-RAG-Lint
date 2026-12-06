@@ -19,7 +19,21 @@ const
 /// <summary>Runs the rule over a project index.</summary>
 /// <param name="AStore">The project index; nil yields no findings.</param>
 /// <returns>One warning per lookup field whose holder is ranked or filtered, anchored at the field's declaration line (line 1 of the DFM when the field has no declaration: such a field cannot be accepted). Nothing when the project has no field repository.</returns>
-/// <remarks>Project-wide (lint-all and lint --project). The repository is the one the project settings name (fieldRepository); the lookup fields are its DESTTABLE rows, resolved by ResolveLookupSource against the DFMs of the index. A field the marker accepted resolves to lpAccepted and gives no finding, so the rule never reads the marker itself. Reads only; not thread-safe.</remarks>
+/// <exception cref="ERepoError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Schema.OpenRepository: Repository not found: %s</exception>
+/// <remarks>
+/// Project-wide (lint-all and lint --project). The repository is the one the project settings name (fieldRepository); the lookup fields are its DESTTABLE rows, resolved by ResolveLookupSource against the DFMs of the index. A field the marker accepted resolves to lpAccepted and gives no finding, so the rule never reads the marker itself. Reads only; not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.FieldRepo.Locate.LocateFieldRepository/2, DRagLint.FieldRepo.LookupFacts.ILookupFacts.Modules, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create, DRagLint.FieldRepo.LookupTier.ReadLookupSettings, DRagLint.FieldRepo.Schema.OpenRepository, DRagLint.Lint.LookupSourceFiltered.CollectForm, DRagLint.Project.Settings.TProjectSettings.Create, DRagLint.Project.Settings.TProjectSettings.ResolveAnchor, FileExists</para>
+/// <para>Returns: nil; VFindings.ToArray</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
+/// <seealso cref="DRagLint.FieldRepo.Locate.LocateFieldRepository"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.Modules"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupTier.ReadLookupSettings"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CollectLookupSourceFiltered(const AStore: ISymbolStore): TArray<TLintFinding>;
 
 implementation

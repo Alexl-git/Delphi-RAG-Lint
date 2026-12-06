@@ -89,10 +89,16 @@ type
 
   /// <summary>1.56 (lane EXT-S): what a routine-facts hook is told about ONE routine body (or a
   /// program's main block) while its file transaction is open.</summary>
-  /// <remarks>The same inputs TDataFlowFacts.Collect gets, from the same matched tree (no second
+  /// <remarks>
+  /// The same inputs TDataFlowFacts.Collect gets, from the same matched tree (no second
   /// parse). Sym carries its real Id / FileId / ParentId (symbols.id values); FileSymbols is the
   /// parser's array (ParentId = an index into it) and SymbolIdx is Sym's index there. For a main block
-  /// Proc and Body are both the tree's root node and OwnerFields is nil.</remarks>
+  /// Proc and Body are both the tree's root node and OwnerFields is nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas) ?, declaration (DRagLint.Index.FieldLineage.pas) ?, DRagLint.Core.Indexer.StoreSelfCheckHook (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RunRoutineFactsHooks (DRagLint.Core.Indexer.pas) ? (+2 more)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.FieldLineage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRoutineFactsCtx = record
     /// <summary>The routine (or the program symbol), ids resolved.</summary>
     Sym        : TSymbol;
@@ -123,14 +129,19 @@ type
   /// except rows, B14 dsfield rows) and must not change or remove an existing one.</param>
   /// <param name="AFacts">The FILE's 1.56 facts so far; the hook appends ds_field_accesses,
   /// loop_facts, call_literal_args or symbol_extras rows (see TExtFileFacts: append only).</param>
-  /// <remarks>Runs inside the file transaction: an exception rolls the whole file back.</remarks>
+  /// <remarks>
+  /// Runs inside the file transaction: an exception rolls the whole file back.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RegisterRoutineFactsHook (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RunRoutineFactsHooks (DRagLint.Core.Indexer.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRoutineFactsHook = procedure(const ACtx: TRoutineFactsCtx; var AFlows: TArray<TDataFlowRow>;
     var AFacts: TExtFileFacts);
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Server</para>
+  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Index.FieldLineage, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TIndexer = class(TInterfacedObject, IIndexer)
@@ -258,14 +269,15 @@ type
       /// recorded them and a library host kept the active code of the old include.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.SetFileIncludes, LowerCase</para>
-      /// <para>Reads: FIncContexts, FStore</para>
+      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.RememberIncludeSites.AddEntry, DRagLint.Core.Interfaces.ISymbolStore.SetFileIncludes, LowerCase, SameText</para>
+      /// <para>Complexity: 10 (cyclomatic, outer body), 64 lines (full implementation)</para>
+      /// <para>Reads: FIncContexts, FIncSearchPaths, FStore</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.RememberIncludeSites.AddEntry"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.SetFileIncludes"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure RememberIncludeSites(const AHostPath: string; const ASites: TArray<TPPIncludeSite>;
@@ -528,17 +540,17 @@ type
       /// <param name="ADocConfig"><!-- drag-lint:auto type -->const TDocConfig</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.Core.Indexer.TIndexer.Create/2 (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.TWalkFilter.Create, GetEnvironmentVariable</para>
+      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas) (+1 more)</para>
+      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.RegisterRoutineFactsHook, DRagLint.Core.Interfaces.TIndexPassHooks.RegisterIndirectEdges, DRagLint.Core.Interfaces.TWalkFilter.Create, GetEnvironmentVariable</para>
       /// <para>Overload 1 of 2</para>
       /// <para>constructor</para>
-      /// <para>Reads: FParsers   Writes: FStore, FDocConfig, FParsers, FExcludeRoots, FVisited, FVisitedKeys, FHeld, FIntern (+7 more)</para>
+      /// <para>Reads: FParsers   Writes: FStore, FDocConfig, FParsers, FExcludeRoots, FVisited, FVisitedKeys, FHeld, FIntern (+8 more)</para>
       /// <para>Directives: overload</para>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.RegisterRoutineFactsHook"/>
+      /// <seealso cref="DRagLint.Core.Interfaces.TIndexPassHooks.RegisterIndirectEdges"/>
       /// <seealso cref="DRagLint.Core.Interfaces.TWalkFilter.Create"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(const AStore: ISymbolStore; const AParsers: TArray<IParser>; const ADocConfig: TDocConfig); overload;
@@ -562,7 +574,7 @@ type
       constructor Create(const AStore: ISymbolStore; const AParsers: TArray<IParser>); overload;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Reads: FParsers, FExcludeRoots, FVisited, FVisitedKeys, FIntern, FHeld, FIgnoreStack, FIncContexts   Writes: FStore</para>
+      /// <para>Reads: FParsers, FExcludeRoots, FVisited, FVisitedKeys, FIntern, FParsedPaths, FHeld, FIgnoreStack (+1 more)   Writes: FStore</para>
       /// <para>Directives: override</para>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
@@ -612,9 +624,9 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFile (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: ChangeFileExt, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Indexer.BuildContainingLineMap, DRagLint.Core.Indexer.BuildEnclosingLineMap, DRagLint.Core.Indexer.BuildPpDirectiveRows, DRagLint.Core.Indexer.FindDocRegionAbove, DRagLint.Core.Indexer.HasBinaryDfmHeader, DRagLint.Core.Indexer.IncVariantEnclosingMaps, DRagLint.Core.Indexer.IncVariantRows (+76 more)</para>
-      /// <para>Complexity: 118 (cyclomatic, outer body), 671 lines (full implementation)</para>
-      /// <para>Reads: FVisitedKeys, FVisited, FWalkFilter, FResumeFingerprint, FStore, FIncludeContext, FPreprocessEnabled, FIncContexts (+8 more)   Writes: FSkippedUpToDate, FParsedFiles, FDeferredIncs, FFailedFiles</para>
+      /// <para>Calls: ChangeFileExt, Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Indexer.BuildContainingLineMap, DRagLint.Core.Indexer.BuildEnclosingLineMap, DRagLint.Core.Indexer.BuildPpDirectiveRows, DRagLint.Core.Indexer.DropIncPatchFlows, DRagLint.Core.Indexer.DropIncPatchLiterals, DRagLint.Core.Indexer.FindDocRegionAbove (+91 more)</para>
+      /// <para>Complexity: 134 (cyclomatic, outer body), 758 lines (full implementation)</para>
+      /// <para>Reads: FVisitedKeys, FVisited, FWalkFilter, FOversizeSkipped, FResumeFingerprint, FStore, FIncludeContext, FPreprocessEnabled (+10 more)   Writes: FOversizeSkipped, FSkippedUpToDate, FParsedFiles, FDeferredIncs, FFailedFiles</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
@@ -674,6 +686,20 @@ type
       function FailedFiles: Integer;
       /// <summary>Files left out for the size limit -- see IIndexer.OversizeSkipped.</summary>
       /// <returns>One 'size_kb|limit_kb|path' entry per skipped file, cumulative.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Returns: FOversizeSkipped</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.IIndexer.OversizeSkipped</para>
+      /// <para>Reads: FOversizeSkipped</para>
+      /// <para>Owns returned: borrowed</para>
+      /// <para>Effect-free (proven)</para>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function OversizeSkipped: TArray<string>;
       /// <summary>Files parsed with ERROR/MISSING tree nodes -- see IIndexer.ParseErrorFiles.</summary>
       /// <returns><!-- drag-lint:auto -->Integer -- Observed: FParseErrorFiles.</returns>
@@ -817,15 +843,15 @@ type
       /// rewritten even when nothing was held (a stale list is cleared).
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.FieldsOfAncestors, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.Merge, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.PutSymbolFacts, JoinCappedDisplay, LowerCase</para>
+      /// <para>Calls: AddAncestorFile, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.FieldsOfAncestors, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.Merge, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.NoteAncestorFiles, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.StoreAncestorFiles, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.PutSymbolFacts, IndexText, JoinCappedDisplay, LowerCase, SameText, StringReplace</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IIndexer.ApplyInheritedFieldFacts</para>
-      /// <para>Reads: FHeld, FStore, FIntern</para>
+      /// <para>Reads: FHeld, FParsedPaths, FStore, FIntern</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.FieldsOfAncestors"/>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.Merge"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.NoteAncestorFiles"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.StoreAncestorFiles"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts"/>
-      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.PutSymbolFacts"/>
-      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ApplyInheritedFieldFacts: Integer;
@@ -838,6 +864,18 @@ type
       /// <param name="ACtx">The routine.</param>
       /// <param name="AFlows">Its data_flows rows; hooks append.</param>
       /// <param name="AFacts">The file's 1.56 facts; hooks append.</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+      /// <para>Calls: Hook</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class procedure RunRoutineFactsHooks(const ACtx: TRoutineFactsCtx; var AFlows: TArray<TDataFlowRow>;
         var AFacts: TExtFileFacts); static;
       /// <summary>1.56 store self-check: reads the file's 1.56 facts back through the store and compares
@@ -847,6 +885,18 @@ type
       /// <param name="AFacts">The facts PutExtFacts was given.</param>
       /// <param name="ASymbolIds">Parse index -> symbols.id.</param>
       /// <exception cref="EInvalidOpException">A table reads back differently.</exception>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+      /// <para>Calls: DRagLint.Core.Indexer.SelfCheckExpect, DRagLint.Core.Indexer.SelfCheckRoutineReaders, DRagLint.Core.Indexer.SelfCheckSig/1, DRagLint.Core.Interfaces.ISymbolStore.GetCallLiteralArgs, DRagLint.Core.Interfaces.ISymbolStore.GetDsFieldAccesses, DRagLint.Core.Interfaces.ISymbolStore.GetLoopFacts, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtras, DRagLint.Core.Interfaces.ISymbolStore.HasV156Facts, ExtractFileName, Format, Writeln</para>
+      /// <para>Reads: FStore</para>
+      /// <seealso cref="DRagLint.Core.Indexer.SelfCheckExpect"/>
+      /// <seealso cref="DRagLint.Core.Indexer.SelfCheckRoutineReaders"/>
+      /// <seealso cref="DRagLint.Core.Indexer.SelfCheckSig"/>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetCallLiteralArgs"/>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetDsFieldAccesses"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure VerifyStoreSelfCheck(AFileId: Int64; const AFilePath: string; const AFacts: TExtFileFacts;
         const ASymbolIds: TDictionary<Integer, Int64>);
     public
@@ -855,10 +905,35 @@ type
       /// (DRagLint.Index.FieldLineage, DRagLint.Index.DataFlowExc ...).</summary>
       /// <param name="AName">A short unique name ('field-lineage'); registering a name again replaces its hook.</param>
       /// <param name="AHook">The hook; nil removes the name.</param>
-      /// <remarks>Not thread-safe: unit initialization only. Hooks run in registration order.</remarks>
+      /// <remarks>
+      /// Not thread-safe: unit initialization only. Hooks run in registration order.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.Create/3 (DRagLint.Core.Indexer.pas), DRagLint.Index.FieldLineage.TFieldLineage.RegisterHooks (DRagLint.Index.FieldLineage.pas)</para>
+      /// <para>Calls: Delete, SameText</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class procedure RegisterRoutineFactsHook(const AName: string; AHook: TRoutineFactsHook); static;
       /// <summary>1.56: the names of the installed routine-facts hooks, in run order.</summary>
       /// <returns>Empty when none is installed.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: Copy</para>
+      /// <para>Returns: Copy(FRoutineHookNames)</para>
+      /// <para>Effect-free (proven)</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.AddExcludeRoot"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.CollectIncVariants"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Destroy"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class function RoutineFactsHookNames: TArray<string>; static;
   end;
 
@@ -877,7 +952,7 @@ type
 /// Touches the file system (the .scanignore probe); thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.ShouldPruneDir (DRagLint.Core.Indexer.pas), DRagLint.Index.Drift.AnalyzeLibraryDrift/4 (DRagLint.Index.Drift.pas)</para>
-/// <para>Calls: DRagLint.Index.Glob.TGlob.MatchesAny, ExcludeTrailingPathDelimiter, ExtractFileName, LowerCase, Pos</para>
+/// <para>Calls: DRagLint.Index.Glob.TGlob.MatchesAny, ExcludeTrailingPathDelimiter, ExtractFileName, LowerCase</para>
 /// <para>Returns: True; False</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Index.Glob.TGlob.MatchesAny"/>
@@ -1601,8 +1676,7 @@ var
       for S in AOwn do L.Add(S);
       for Rank:= 0 to AMap.RankCount - 1 do
         for S in AHeld do
-          if AMap.Fields.TryGetValue(LowerCase(S), F) and (F.Rank = Rank) then
-            if L.IndexOf(F.Display) < 0 then L.Add(F.Display);
+          if (AMap.Fields.TryGetValue(LowerCase(S), F) and (F.Rank = Rank)) and (L.IndexOf(F.Display) < 0) then L.Add(F.Display);
       Result:= JoinCappedDisplay(L, FIELD_RW_CAP);
     finally
       L.Free;
@@ -2406,8 +2480,7 @@ begin
     begin
       var S: TSymbol:= Syms[I];
       K:= SrcK[I];
-      if (S.ParentId >= 0) and (S.ParentId <= High(MapIdx[K])) then S.ParentId:= MapIdx[K][Integer(S.ParentId)]
-      else S.ParentId:= -1;
+      S.ParentId:= if (S.ParentId >= 0) and (S.ParentId <= High(MapIdx[K])) then MapIdx[K][Integer(S.ParentId)] else -1;
       Syms[I]:= S;
     end;
     AMerged:= AParses[0];
@@ -2888,7 +2961,7 @@ begin
   // binary-DFM diagnostic fires (transcoding would turn $FF into C3 BF and defeat it).
   // Checked here, not in EnsureUtf8Bytes, whose other callers all UTF8.GetString its result.
   var IsBinaryDfm: Boolean:= HasBinaryDfmHeader(Source);
-  if IsBinaryDfm then Utf8:= Source else Utf8:= EnsureUtf8Bytes(Source);
+  Utf8:= if IsBinaryDfm then Source else EnsureUtf8Bytes(Source);
   // PP-Task-9: when preprocessing is enabled, resolve compiler-directive
   // branches per the active define profile BEFORE parsing. Preprocess blanks
   // inactive-branch and directive bytes to spaces (LF preserved) and returns a
@@ -3046,10 +3119,7 @@ begin
   // A binary DFM (see IsBinaryDfm above) reaches here as raw bytes
   // (so the parser can name it) and is not decodable text: it yields no symbols,
   // so there is nothing to scan -- use empty text instead of an EEncodingError.
-  if IsBinaryDfm then
-    SourceText:= ''
-  else
-    SourceText:= TEncoding.UTF8.GetString(ParseBytes);
+  SourceText:= if IsBinaryDfm then '' else TEncoding.UTF8.GetString(ParseBytes);
   { Split ONCE here rather than just before the facts pass: BuildEnclosingLineMap
     (called earlier, in the refs loop) needs the line count to size its map, and
     the facts pass below reuses the same array. }
@@ -3098,8 +3168,7 @@ begin
             later reader of IdxToId already skips an index without one. }
           if IsIncPlaceholderAt(IncSpots, Sym.Name, Sym.StartLine, Sym.StartCol) then Continue;
           // Translate in-array parent index to actual DB id
-          if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then Sym.ParentId:= ResolvedParent
-          else Sym.ParentId:= -1;
+          Sym.ParentId:= if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then ResolvedParent else -1;
           NewSymId:= FStore.UpsertSymbol(Token, Sym);
           IdxToId.Add(I, NewSymId);
           if I < Length(ParseRes.SymIncVariants) then FStore.TagSymbolIncVariant(Token, NewSymId, ParseRes.SymIncVariants[I]);
@@ -3123,7 +3192,7 @@ begin
         for I:= 0 to High(ParseRes.Symbols) do
         begin
           Sym:= ParseRes.Symbols[I];
-          if not (Sym.Kind in [skMethod, skFunction, skProcedure, skConstructor, skDestructor]) then Continue;
+          if (Sym.Kind not in [skMethod, skFunction, skProcedure, skConstructor, skDestructor]) then Continue;
           if (Sym.ImplStartLine <= 0) or (Sym.ImplStartLine = Sym.StartLine) then Continue;
           var ImplSymId: Int64;
           if not IdxToId.TryGetValue(I, ImplSymId) then Continue;
@@ -3210,10 +3279,7 @@ begin
         begin
           Lit:= ParseRes.Literals[I];
           Lit.FileId:= Token.FileId;
-          if (Lit.StartLine >= 0) and (Lit.StartLine <= High(ContainingByLine)) and (ContainingByLine[Lit.StartLine] <> CContainingAmbiguous) then
-            EnclId:= ContainingByLine[Lit.StartLine]
-          else
-            EnclId:= FStore.FindContainingSymbol(Token.FileId, Lit.StartLine).Id;
+          EnclId:= if (Lit.StartLine >= 0) and (Lit.StartLine <= High(ContainingByLine)) and (ContainingByLine[Lit.StartLine] <> CContainingAmbiguous) then ContainingByLine[Lit.StartLine] else FStore.FindContainingSymbol(Token.FileId, Lit.StartLine).Id;
           { doclit (body literals): the containing map answers by DECLARATION
             span, and a method's declaration is in its class, so a literal in
             the implementation body landed on the unit. The innermost routine
@@ -3263,7 +3329,7 @@ begin
         for I:= 0 to High(ParseRes.Symbols) do
         begin
           Sym:= ParseRes.Symbols[I];
-          if not (Sym.Kind in [skFunction, skProcedure, skMethod, skConstructor, skDestructor]) then Continue;
+          if (Sym.Kind not in [skFunction, skProcedure, skMethod, skConstructor, skDestructor]) then Continue;
           if Sym.ImplStartLine <= 0 then Continue;
           if not IdxToId.TryGetValue(I, NewSymId) then Continue;
           // v(ADP2 T4 fix wave): resolve Sym's real identity BEFORE handing it
@@ -3282,8 +3348,7 @@ begin
           // trust them.
           Sym.Id:= NewSymId;
           Sym.FileId:= Token.FileId;
-          if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then Sym.ParentId:= ResolvedParent
-          else Sym.ParentId:= -1;
+          Sym.ParentId:= if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then ResolvedParent else -1;
           FactsBody:= SliceBodyLines(SourceLines, Sym.ImplStartLine, Sym.ImplEndLine);
           Facts:= TSymbolFactsAnalyzer.Analyze(Sym, AFilePath, FactsBody, FStore, FactsAst, ParseRes.Symbols); { EXT-DFMEV: class context for DfmEvent }
           Facts.SymbolId:= NewSymId;
@@ -3567,7 +3632,7 @@ begin
   Name:= LowerCase(ExtractFileName(ExcludeTrailingPathDelimiter(ADir)));
   for PN in PRUNE_NAMES do
     if Name = PN then Exit;
-  if Pos('backup', Name) > 0 then Exit; { *BACKUP* folders }
+  if Name.Contains('backup') then Exit; { *BACKUP* folders }
   if TFile.Exists(TPath.Combine(ADir, '.scanignore')) then Exit; { marker file }
   { v0.45: glob-based directory exclusion (uses base name only, case-insensitive).
     Re-use Name (already lower-cased above); TGlob.MatchesAny is case-insensitive. }

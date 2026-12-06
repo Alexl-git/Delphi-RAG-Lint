@@ -19,9 +19,20 @@ const
 
 type
   /// <summary>A reader's answer: proved from a stored fact, or a doubt (the caller keeps ranking).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Analysis.V163Facts.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV163Verdict = (v163Proved, v163Doubt);
 
   /// <summary>One reader answer: the verdict, the value it proves, and why when it is a doubt.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Analysis.V163Facts.pas) ?, DRagLint.Analysis.V163Facts.TV163FactReader.Doubt (DRagLint.Analysis.V163Facts.pas) ?, DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead (DRagLint.Analysis.V163Facts.pas) ?, DRagLint.Analysis.V163Facts.TV163FactReader.Proved (DRagLint.Analysis.V163Facts.pas) ?, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.LoaderSettings (DRagLint.FieldRepo.LookupFacts.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.Analysis.V163Facts, DRagLint.FieldRepo.LookupFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV163Answer = record
     /// <summary>v163Proved or v163Doubt.</summary>
     Verdict: TV163Verdict;
@@ -33,28 +44,105 @@ type
   end;
 
   /// <summary>Reads the 1.63 facts of one drag-lint index.</summary>
-  /// <remarks>The caller owns AConn (open, any mode). A pre-1.63 index -- no fact tables, no
+  /// <remarks>
+  /// The caller owns AConn (open, any mode). A pre-1.63 index -- no fact tables, no
   /// refs.access_mode column, or an indexer_fingerprint whose extractor limb (v=) is older than the
-  /// minimum -- answers DOUBT to every question (R1 c), never "proved" from an empty table.</remarks>
+  /// minimum -- answers DOUBT to every question (R1 c), never "proved" from an empty table.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupFacts.pas) ?, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasFacts (DRagLint.FieldRepo.LookupFacts.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.LookupFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV163FactReader = class
   private
     FConn  : TFDConnection;
     FMinExt: string;
     FProbed: Integer;
+    /// <param name="ASql"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed:
+    /// VarToStrDef(FConn.ExecSQLScalar(ASql), ''); ''.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts (DRagLint.Analysis.V163Facts.pas)</para>
+    /// <para>Calls: VarToStrDef</para>
+    /// <para>Reads: FConn</para>
+    /// <para>Catches: Exception (swallowed)</para>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Scalar(const ASql: string): string;
-    function Doubt(const AReason: string): TV163Answer;
-    function Proved(const AValue, AReason: string): TV163Answer;
+    /// <param name="AReason"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto type -->TV163Answer</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.MemberStringValues (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker (DRagLint.Analysis.V163Facts.pas)</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.MemberStringValues"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class function Doubt(const AReason: string): TV163Answer; static;
+    /// <param name="AValue"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AReason"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto type -->TV163Answer</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.MemberStringValues (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker (DRagLint.Analysis.V163Facts.pas)</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class function Proved(const AValue, AReason: string): TV163Answer; static;
   public
     /// <summary>Binds the reader to an open connection.</summary>
     /// <param name="AConn">An open connection to the index; must not be nil. The caller owns it.</param>
     /// <param name="AMinExtractor">The oldest extractor version accepted as carrying the facts;
     /// V163_FACTS_MIN_EXTRACTOR by default. A lane build before the 1.63 version bump passes its
     /// own extractor version (tests only).</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasFacts (DRagLint.FieldRepo.LookupFacts.pas)</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FConn, FMinExt, FProbed</para>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.MemberStringValues"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(AConn: TFDConnection; const AMinExtractor: string = V163_FACTS_MIN_EXTRACTOR);
     /// <summary>True when the index holds the 1.63 facts (contract R2): the three tables and
     /// refs.access_mode exist AND the stored extractor version is at least the minimum.</summary>
     /// <returns>False on a pre-1.63 index, also when a 1.63 engine created the empty tables on
     /// open. Probed once per reader.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.MemberStringValues (DRagLint.Analysis.V163Facts.pas), DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker (DRagLint.Analysis.V163Facts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasFacts (DRagLint.FieldRepo.LookupFacts.pas)</para>
+    /// <para>Calls: Copy, DRagLint.Analysis.V163Facts.TV163FactReader.Scalar, DRagLint.Core.Versions.CompareDottedVersions, StartsText</para>
+    /// <para>Returns: FProbed = 1</para>
+    /// <para>Reads: FProbed, FMinExt   Writes: FProbed</para>
+    /// <para>SQL: reads SCHEMA_META, SQLITE_MASTER</para>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Scalar"/>
+    /// <seealso cref="DRagLint.Core.Versions.CompareDottedVersions"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasV163Facts: Boolean;
     /// <summary>X6-1: is the member named AName only ever READ (LOOKUP: `if Q.Filtered` reads it,
     /// nothing sets it)?</summary>
@@ -62,6 +150,19 @@ type
     /// <returns>Proved (Value '0') when every member-access ref of that name is a read and no
     /// with-target 'write' ref names it; Doubt naming the first write / readwrite / var / addr / '?'
     /// site otherwise, and on a pre-1.63 index.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Doubt, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.Analysis.V163Facts.TV163FactReader.Proved, Format</para>
+    /// <para>Returns: Doubt(Format('%s %s at %s:%d', [Q.Fields[0].AsString, Q.Fields[1].AsString, Q.Fields[2].AsString, Q.Fields[3].AsInteger]))</para>
+    /// <para>Reads: FConn</para>
+    /// <para>SQL: reads FILES, REFS</para>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Proved"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function MemberOnlyRead(const AName: string): TV163Answer;
     /// <summary>X6-2: which parameter of routine ARoutine follows the marker AMarker ('TABLE=',
     /// ' WHERE ') in a string concatenation or a Format string it builds.</summary>
@@ -70,12 +171,40 @@ type
     /// string the marker must be followed directly by a % directive.</param>
     /// <returns>Proved with Value = the 0-based parameter index; Doubt when no expression places a
     /// parameter right after the marker, and on a pre-1.63 index.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.LoaderSettings (DRagLint.FieldRepo.LookupFacts.pas)</para>
+    /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Doubt, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker.FmtArgAt, DRagLint.Analysis.V163Facts.TV163FactReader.Proved, EndsText, IntToStr, Pos, UpperCase</para>
+    /// <para>Returns: Proved(IntToStr(Parts[I + 1].ParamIdx), 'concatenation: the literal ends in the marker'); Proved(IntToStr(Parts[J].ParamIdx), 'Format: the directive after the marker takes a parameter'); Doubt('no expression of ' + ARoutine + ' puts a parameter right after ' + AMarker)</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 79 lines (full implementation)</para>
+    /// <para>Reads: FConn</para>
+    /// <para>SQL: reads STRING_EXPRS, SYMBOLS</para>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker.FmtArgAt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Proved"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ParamAfterMarker(const ARoutine, AMarker: string): TV163Answer;
     /// <summary>X6-3: the string values assigned to the member path ATarget ('Q.SQL.Text') in code.</summary>
     /// <param name="ATarget">The normalised target text; compared without case.</param>
     /// <returns>Proved with Value = every folded value, in file / ordinal order, joined by a line feed
     /// ('' when the code assigns none); Doubt when any assignment is not foldable at parse time
     /// (complete = 0), and on a pre-1.63 index.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Doubt, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.Analysis.V163Facts.TV163FactReader.Proved, Format</para>
+    /// <para>Returns: Doubt(Format('not foldable at parse time: %s:%d', [Q.Fields[2].AsString, Q.Fields[3].AsInteger])); Proved(string.Join(LINE_FEED, Vals), 'every assignment of ' + ATarget + ' folds')</para>
+    /// <para>Reads: FConn</para>
+    /// <para>SQL: reads FILES, MEMBER_STRING_WRITES</para>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Proved"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ArgCountAt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function MemberStringValues(const ATarget: string): TV163Answer;
     /// <summary>X6-5: the argument count of the call ref at (ALine, ACol) of the file whose path ends
     /// in APathSuffix.</summary>
@@ -84,6 +213,19 @@ type
     /// <param name="ACol">refs.start_col of the call.</param>
     /// <returns>Proved with Value = the count; Doubt when no call_arg_counts row exists there
     /// ("count unknown", never 0), and on a pre-1.63 index.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Doubt, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.Analysis.V163Facts.TV163FactReader.Proved</para>
+    /// <para>Returns: Proved(Q.Fields[0].AsString, 'call_arg_counts')</para>
+    /// <para>Reads: FConn</para>
+    /// <para>SQL: reads CALL_ARG_COUNTS, FILES</para>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Doubt"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Proved"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ArgCountAt(const APathSuffix: string; ALine, ACol: Integer): TV163Answer;
   end;
 
@@ -119,14 +261,14 @@ begin
   end;
 end;
 
-function TV163FactReader.Doubt(const AReason: string): TV163Answer;
+class function TV163FactReader.Doubt(const AReason: string): TV163Answer;
 begin
   Result.Verdict:= v163Doubt;
   Result.Value  := '';
   Result.Reason := AReason;
 end;
 
-function TV163FactReader.Proved(const AValue, AReason: string): TV163Answer;
+class function TV163FactReader.Proved(const AValue, AReason: string): TV163Answer;
 begin
   Result.Verdict:= v163Proved;
   Result.Value  := AValue;
@@ -199,9 +341,7 @@ var
     while I < APos do
     begin
       if AText[I] = '%' then
-      begin
         if (I + 1 <= Length(AText)) and (AText[I + 1] = '%') then Inc(I) else Inc(N);
-      end;
       Inc(I);
     end;
     Result:= N;

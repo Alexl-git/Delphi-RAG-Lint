@@ -66,7 +66,7 @@ type
       /// <para>Called from: DRagLint.CLI.DoGenerateTest (DRagLint.CLI.pas)</para>
       /// <para>Calls: DRagLint.Refactor.TestStub.ResolveTarget</para>
       /// <para>Returns: ''; Sb.ToString</para>
-      /// <para>Complexity: 19 (cyclomatic, outer body), 132 lines (full implementation)</para>
+      /// <para>Complexity: 19 (cyclomatic, outer body), 129 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Refactor.TestStub.ResolveTarget"/>
       /// <!-- drag-lint:auto END -->

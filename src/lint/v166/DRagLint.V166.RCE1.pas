@@ -37,7 +37,13 @@ const
 
 type
   /// <summary>The RC-E rules of the first unit over one parsed unit.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V166.RCE1.TV166RCE1Rules.CheckFile (DRagLint.V166.RCE1.pas)</para>
+  /// <para>Used in units: DRagLint.V166.RCE1</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRce1Checks = class
   public
     /// <summary>Runs the three rules over one unit; a rule that is not wanted is skipped.</summary>
@@ -48,35 +54,114 @@ type
     /// <param name="AWantRaise">True to run raise-in-except-without-inner.</param>
     /// <param name="AWantRegex">True to run regex-redos-literal.</param>
     /// <returns>Findings; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V166.RCE1.TV166RCE1Rules.CheckFile (DRagLint.V166.RCE1.pas)</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpText, DRagLint.V166.RCE.Support.RceRoutines, DRagLint.V166.RCE1.TRce1Run.Create, DRagLint.V166.RCE1.TRce1Run.Run</para>
+    /// <para>Returns: LRun.Run(RceRoutines(ASrc, ARoot), AWantKey, AWantRaise, AWantRegex)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpText"/>
+    /// <seealso cref="DRagLint.V166.RCE.Support.RceRoutines"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TRce1Run.Create"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TRce1Run.Run"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode;
       AWantKey, AWantRaise, AWantRegex: Boolean): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v166 lane RC-E, first unit; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV166RCE1Rules = class
   public
     /// <summary>Declares the three rule ids (all OFF by default).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas, from the parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings; nil when none, when no rule of the unit is enabled or the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V166.RCE1.TRce1Checks.Check, DRagLint.V166.RCE1.TV166RCE1Rules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Returns: nil; TRce1Checks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, LKey, LRaise, LRegex)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TRce1Checks.Check"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckFile.Enabled"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.Catalog"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the unit has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the unit has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the unit has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V166.RCE1.TV166RCE1Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 
@@ -149,7 +234,7 @@ type
     FItems: TList<TRxItem>;
     FFrames: TList<TRxFrame>;
     function Add(const AItem: TRxItem): Integer;
-    function NewChars(const ASet: TRxSet): TRxItem;
+    class function NewChars(const ASet: TRxSet): TRxItem; static;
     function ParseAlts(out ATexts: TArray<string>): TArray<TArray<Integer>>;
     function ParseGroup: Integer;
     function ParseClass: TRxSet;
@@ -336,7 +421,7 @@ begin
   Result := FItems.Add(AItem);
 end;
 
-function TRxScan.NewChars(const ASet: TRxSet): TRxItem;
+class function TRxScan.NewChars(const ASet: TRxSet): TRxItem;
 begin
   Result := Default(TRxItem);
   Result.Kind := rxChars;

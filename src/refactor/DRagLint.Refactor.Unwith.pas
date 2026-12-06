@@ -175,7 +175,7 @@ type
   /// <summary>The verdicts on one file and, when any is a candidate, the rewritten bytes.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.Unwith.pas) ?, DRagLint.CLI.Unwith.RunUnwith (DRagLint.CLI.Unwith.pas) ?, DRagLint.CLI.Unwith.RunUnwith.JsonOf (DRagLint.CLI.Unwith.pas) ?, DRagLint.Fix.V151.Legacy.FixWith (DRagLint.Fix.V151.Legacy.pas) ?, DRagLint.Refactor.Unwith.TAnalyzer.Run (DRagLint.Refactor.Unwith.pas) (+4 more)</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.Unwith.pas) ?, DRagLint.CLI.Unwith.RunUnwith (DRagLint.CLI.Unwith.pas) ?, DRagLint.CLI.Unwith.RunUnwith.JsonOf (DRagLint.CLI.Unwith.pas) ?, DRagLint.Fix.V151.Legacy.FixWith (DRagLint.Fix.V151.Legacy.pas) ?, DRagLint.Refactor.Unwith.TAnalyzer.Run (DRagLint.Refactor.Unwith.pas) (+6 more)</para>
   /// <para>Used in units: DRagLint.CLI.Unwith, DRagLint.Fix.V151.Legacy, DRagLint.Refactor.Unwith</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -266,16 +266,16 @@ function UnwithPlanFile(const pStore, pLib: ISymbolStore; const pFile: string; p
 /// rebind-after, which a compile gate alone can never see. The real DB is not written: reindex after a good apply.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Unwith.RunUnwith (DRagLint.CLI.Unwith.pas)</para>
-/// <para>Calls: ContainsText, Copy, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.CompileGate.RollBack, DRagLint.Refactor.CompileGate.RunBounded, DRagLint.Refactor.Unwith.CopyDbFor, DRagLint.Refactor.Unwith.DropUnwithLogs, DRagLint.Refactor.Unwith.UnwithApply.Compare (+10 more)</para>
+/// <para>Calls: Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.CompileGate.RollBack, DRagLint.Refactor.CompileGate.RunBounded, DRagLint.Refactor.Unwith.CompareProof, DRagLint.Refactor.Unwith.CopyDbFor, DRagLint.Refactor.Unwith.DropUnwithLogs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, Format, ParamStr</para>
 /// <para>Returns: Default(TUnwithApplyResult)</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 115 lines (full implementation)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 87 lines (full implementation)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.FreshScratchName"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.RollBack"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.RunBounded"/>
-/// <seealso cref="DRagLint.Refactor.Unwith.CopyDbFor"/>
+/// <seealso cref="DRagLint.Refactor.Unwith.CompareProof"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UnwithApply(const pPlans: TArray<TUnwithFilePlan>; const pOpts: TUnwithApplyOptions): TUnwithApplyResult;
@@ -293,6 +293,19 @@ function UnwithApply(const pPlans: TArray<TUnwithFilePlan>; const pOpts: TUnwith
 /// "index" (same file_id, full re-emit) and compares. The caller decides whether to write the edit. The copies and the
 /// logs never outlive the call (unless a detail cites a log). Any failure, including an I/O one, is a detail
 /// "after-proof-unavailable: ...", never an exception.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Fix.V151.Legacy.FixWith (DRagLint.Fix.V151.Legacy.pas)</para>
+/// <para>Calls: DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.CompileGate.RunBounded, DRagLint.Refactor.Unwith.CompareProof, DRagLint.Refactor.Unwith.CopyDbFor, DRagLint.Refactor.Unwith.CopySourceFor, DRagLint.Refactor.Unwith.DropUnwithLogs, DRagLint.Refactor.Unwith.RepointFileRow, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, ExtractFileName, Format, ParamStr</para>
+/// <para>Returns: False; pDetail = ''</para>
+/// <para>Catches: ECompileGateCancelled (swallowed); Exception (swallowed)</para>
+/// <para>Mutates: pDetail (out)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Refactor.CompileGate.FreshScratchName"/>
+/// <seealso cref="DRagLint.Refactor.CompileGate.RunBounded"/>
+/// <seealso cref="DRagLint.Refactor.Unwith.CompareProof"/>
+/// <seealso cref="DRagLint.Refactor.Unwith.CopyDbFor"/>
+/// <seealso cref="DRagLint.Refactor.Unwith.CopySourceFor"/>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function UnwithProveFile(const pPlan: TUnwithFilePlan; const pDb: string; out pDetail: string): Boolean;
 
@@ -392,7 +405,7 @@ type
     FWriterMemo: TDictionary<Int64, string>;
     function NodeStr(const N: TTSNode): string;
     function RowAt(const N: TTSNode; out pRow: TRow): Boolean;
-    function KeyOf(const N: TTSNode): string;
+    class function KeyOf(const N: TTSNode): string; static;
     function Closure(pTypeId: Int64): TClosure;
     procedure BuildClosure(C: TClosure; pTypeId: Int64);
     function RawHas(pFrom, pTo: Integer; const pNeedle: string): Boolean;
@@ -590,7 +603,7 @@ begin
   Result:= TEncoding.UTF8.GetString(B);
 end;
 
-function TAnalyzer.KeyOf(const N: TTSNode): string;
+class function TAnalyzer.KeyOf(const N: TTSNode): string;
 begin
   var P:= N.StartPoint;
   Result:= PosKey(Integer(P.Row) + 1, Integer(P.Column) + 1);

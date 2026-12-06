@@ -27,7 +27,7 @@ const
 /// A missing, malformed or empty declaration falls back to the default; it
 /// never raises. Does not create the folder. Pure apart from reading the JSON.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Compare.SnapshotDirFor (DRagLint.Charts.Compare.pas), DRagLint.CLI.Compare.CompareIsSnapshotOnly (DRagLint.CLI.Compare.pas), DRagLint.CLI.Compare.CompareTakeSnapshot (DRagLint.CLI.Compare.pas)</para>
+/// <para>Called from: DRagLint.Charts.Compare.SnapshotDirFor (DRagLint.Charts.Compare.pas), DRagLint.CLI.Compare.CompareIsSnapshotOnly (DRagLint.CLI.Compare.pas), DRagLint.CLI.Compare.CompareTakeSnapshot (DRagLint.CLI.Compare.pas), DRagLint.CLI.MigrateReports.ParseOptions (DRagLint.CLI.MigrateReports.pas)</para>
 /// <para>Calls: DRagLint.Charts.Snapshot.ReadReportsDirKey, DRagLint.Project.OwnRoots.AnchorDirForDb, ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileDir, StringReplace</para>
 /// <para>Returns: TPath.Combine(Anchor, DEFAULT_DIR)</para>
 /// <para>Touches: file system</para>

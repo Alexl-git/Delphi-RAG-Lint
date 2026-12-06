@@ -203,7 +203,7 @@ type
   /// <remarks>
   /// Pure class functions; thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Doc.Regions.McClassifyParamAction (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitEngineParam (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitExceptions (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitParams (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitSummary (DRagLint.Doc.Regions.pas) (+9 more)</para>
+  /// <para>Used by: DRagLint.Doc.Regions.McClassifyParamAction (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitEngineParam (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitExceptions (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitParams (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitSummary (DRagLint.Doc.Regions.pas) (+10 more)</para>
   /// <para>Used in units: DRagLint.Doc.Regions</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -297,7 +297,7 @@ type
     /// <returns><!-- drag-lint:auto type -->string</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Regions.McClassifyParamAction (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitEngineParam (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitExceptions (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitParams (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitSummary (DRagLint.Doc.Regions.pas) (+3 more)</para>
+    /// <para>Called from: DRagLint.Doc.Regions.McClassifyParamAction (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitEngineParam (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitExceptions (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitParams (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McEmitSummary (DRagLint.Doc.Regions.pas) (+4 more)</para>
     /// <para>Calls: Copy, StartsStr, TrimLeft</para>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineOwnedTagText"/>
     /// <seealso cref="DRagLint.Doc.Regions.TDocMarkers.IsEngineSummaryBody"/>
@@ -384,7 +384,8 @@ type
     /// Idempotent regeneration relies on this so re-runs never nest blocks.</summary>
     /// <param name="S"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: Copy(S, 1, BeginPos -
-    /// 1).TrimRight([#13, #10, ' ', '/']); Head + sLineBreak + Tail; Head + Tail.</returns>
+    /// 1).TrimRight([#13, #10, ' ', '/']); if (Head &lt;&gt; '') and (Tail &lt;&gt; '')
+    /// then Head + sLineBreak + Tail.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McPrepareRemarks (DRagLint.Doc.Regions.pas)</para>
@@ -478,7 +479,7 @@ type
     /// TParsedDoc field, so the result is byte-identical to the pre-v(ADP3 T3h)
     /// behaviour on every shape with at most one occurrence.</param>
     /// <returns>The chosen occurrence's normalized body, or AFallback.</returns>
-    /// <exception cref="Exception">TDocRegions.StandaloneBodyOf:
+    /// <exception cref="EInvalidOpException">TDocRegions.StandaloneBodyOf:
     /// "%s" is not a singular-match container.</exception>
     /// <remarks>
     /// v(ADP3 T3h, register N2). The COMPANION to BuildStandaloneFor:
@@ -695,7 +696,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Regions.McPrepareFacts (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.McResolveEffective (DRagLint.Doc.Regions.pas), DRagLint.Doc.Regions.TDocRegions.RenderFactsBlock (DRagLint.Doc.Regions.pas)</para>
     /// <para>Calls: DRagLint.Core.Model.CanBeCallTarget, DRagLint.Doc.Regions.EscXml, DRagLint.Doc.Regions.EscXmlAttr, DRagLint.Doc.Regions.TDocFactsRenderer.FormatPhase2FactLines, DRagLint.Doc.Regions.TDocFactsRenderer.FormatUsedInLines, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.AppendFact, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinEsc, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs, DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.MoreSuffix, Format, IsCertain, SameText, WrapFactLine</para>
-    /// <para>Complexity: 22 (cyclomatic, outer body), 331 lines (full implementation)</para>
+    /// <para>Complexity: 22 (cyclomatic, outer body), 330 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Core.Model.CanBeCallTarget"/>
     /// <seealso cref="DRagLint.Doc.Regions.EscXml"/>
     /// <seealso cref="DRagLint.Doc.Regions.EscXmlAttr"/>
@@ -864,9 +865,9 @@ type
     /// &lt;param&gt;) must still take the REPAIR path, not insert a second,
     /// separate block below it. Default False preserves prior behavior for
     /// any caller that has no such region to report.</param>
-    /// <returns><!-- drag-lint:auto -->string -- Observed: McFreshComment(C); '';
-    /// C.Sb.ToString.TrimRight([#13, #10]).</returns>
-    /// <exception cref="Exception">TDocRegions.MergeComment:
+    /// <returns><!-- drag-lint:auto -->string -- Observed: McFreshComment(C); if
+    /// (C.LenBeforeResidual = 0) and (C.Sb.Length = C.LenAfterResidual) then ''.</returns>
+    /// <exception cref="EInvalidOpException">TDocRegions.MergeComment:
     /// SeeAlso/SeeAlsoIsInline length mismatch (%d vs %d) --</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -1172,7 +1173,7 @@ function FactLinePrefix(const ALine: string): string;
 /// line without &lt;para&gt; is never broken.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoSelfTestFactWrap (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, DRagLint.Doc.Regions.FactLinePrefix, DRagLint.Doc.Regions.FoldFactLine, DRagLint.Doc.Regions.SelfTestFactWrap.Expect, DRagLint.Doc.Regions.SelfTestFactWrap.Joined, DRagLint.Doc.Regions.SelfTestFactWrap.Rejoined, DRagLint.Doc.Regions.SelfTestFactWrap.WellWrapped, DRagLint.Doc.Regions.WrapFactLine, Format, Pos, StringOfChar</para>
+/// <para>Calls: Copy, DRagLint.Doc.Regions.FactLinePrefix, DRagLint.Doc.Regions.FoldFactLine, DRagLint.Doc.Regions.SelfTestFactWrap.Expect, DRagLint.Doc.Regions.SelfTestFactWrap.Joined, DRagLint.Doc.Regions.SelfTestFactWrap.Rejoined, DRagLint.Doc.Regions.SelfTestFactWrap.WellWrapped, DRagLint.Doc.Regions.WrapFactLine, Format, StringOfChar</para>
 /// <para>Returns: AFailure = ''</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 159 lines (full implementation)</para>
 /// <para>Mutates: AFailure (out)</para>
@@ -1677,7 +1678,7 @@ var
 begin
   for I:= Low(PRESERVED_VERBATIM_CONTAINERS) to High(PRESERVED_VERBATIM_CONTAINERS) do
     if SameText(PRESERVED_VERBATIM_CONTAINERS[I], ATagName) then Exit(I);
-  raise Exception.CreateFmt(
+  raise EInvalidOpException.CreateFmt(
     'TDocRegions: "%s" is not one of PRESERVED_VERBATIM_CONTAINERS -- the ' +
     'container arrays and a call site have drifted apart.', [ATagName]);
 end;
@@ -1783,7 +1784,7 @@ begin
   // loudly instead. They need nothing from this function anyway: their emitters
   // correlate occurrences by name/cref and already read the right body.
   if not IsSingularMatchContainer(ATagName) then
-    raise Exception.CreateFmt(
+    raise EInvalidOpException.CreateFmt(
       'TDocRegions.StandaloneBodyOf: "%s" is not a singular-match container. ' +
       'Only tags whose opening form is a bare <tag> can have their body located ' +
       'by offset here; <param>/<exception> carry an attribute and are correlated ' +
@@ -3960,9 +3961,7 @@ end;
 function McClassifyParamAction(const S: string; AHasTag: Boolean): TTagAction;
 begin
   if TDocMarkers.IsManagedText(S) then
-  begin
-    Result:= if Trim(TDocMarkers.StripMark(S)) = '' then taEngineOwned else taPreserveStripped;
-  end
+    Result:= if Trim(TDocMarkers.StripMark(S)) = '' then taEngineOwned else taPreserveStripped
   else if SameText(Trim(S), 'TODO: describe.') then Result:= taEngineOwned
   else if AHasTag then Result:= taPreserveVerbatim
   else Result:= taEngineOwned;
@@ -4782,7 +4781,7 @@ begin
   // invariant -- exactly the case worth a loud, immediate failure over a
   // silently-wrong tag name.
   if Length(C.StandaloneSee.SeeAlso) <> Length(C.StandaloneSee.SeeAlsoIsInline) then
-    raise Exception.CreateFmt(
+    raise EInvalidOpException.CreateFmt(
       'TDocRegions.MergeComment: SeeAlso/SeeAlsoIsInline length mismatch (%d vs %d) -- ' +
       'every TParsedDoc producer must size SeeAlsoIsInline to match SeeAlso.',
       [Length(C.StandaloneSee.SeeAlso), Length(C.StandaloneSee.SeeAlsoIsInline)]);

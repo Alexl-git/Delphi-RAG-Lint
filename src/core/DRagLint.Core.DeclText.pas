@@ -36,8 +36,8 @@ type
   /// its cache. Never raises: an unreadable file answers '' for every symbol
   /// in it, and '' means UNKNOWN -- never "the clause is absent".
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Convert.PropTree.pas) ?, DRagLint.CLI.QueryFindByDecl (DRagLint.CLI.pas), DRagLint.Convert.PropTree.TPropMemberResolver.Create (DRagLint.Convert.PropTree.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.PropTree</para>
+  /// <para>Used by: declaration (DRagLint.Convert.PropTree.pas) ?, DRagLint.CLI.QueryFindByDecl (DRagLint.CLI.pas), DRagLint.Convert.PropTree.TPropMemberResolver.Create (DRagLint.Convert.PropTree.pas), DRagLint.Lint.InitSections.CollectHeavyInitialization (DRagLint.Lint.InitSections.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.PropTree, DRagLint.Lint.InitSections</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDeclTextReader = class
@@ -46,14 +46,15 @@ type
     FLines: TDictionary<Int64, TArray<string>>;
     /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
     /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: nil;
-    /// TFile.ReadAllLines(Path, TEncoding.ANSI).</returns>
+    /// ReadSourceFileLines(Path).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Core.DeclText.TDeclTextReader.TextOf (DRagLint.Core.DeclText.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath</para>
+    /// <para>Calls: DRagLint.Core.Encoding.ReadSourceFileLines, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath</para>
     /// <para>Reads: FLines, FStore</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileLines"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Create"/>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Destroy"/>
@@ -66,7 +67,7 @@ type
     /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.QueryFindByDecl (DRagLint.CLI.pas), DRagLint.Convert.PropTree.TPropMemberResolver.Create (DRagLint.Convert.PropTree.pas)</para>
+    /// <para>Called from: DRagLint.CLI.QueryFindByDecl (DRagLint.CLI.pas), DRagLint.Convert.PropTree.TPropMemberResolver.Create (DRagLint.Convert.PropTree.pas), DRagLint.Lint.InitSections.CollectHeavyInitialization (DRagLint.Lint.InitSections.pas)</para>
     /// <para>constructor</para>
     /// <para>Writes: FStore, FLines</para>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Destroy"/>
@@ -97,7 +98,7 @@ type
     /// clause is absent -- that conflation is what made a bare redeclaration
     /// ('property AutoSize;') report as having no default.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.QueryFindByDecl (DRagLint.CLI.pas), DRagLint.Convert.PropTree.TPropMemberResolver.DeclTextOf (DRagLint.Convert.PropTree.pas)</para>
+    /// <para>Called from: DRagLint.CLI.QueryFindByDecl (DRagLint.CLI.pas), DRagLint.Convert.PropTree.TPropMemberResolver.DeclTextOf (DRagLint.Convert.PropTree.pas), DRagLint.Lint.InitSections.CollectHeavyInitialization.AccessorOf (DRagLint.Lint.InitSections.pas)</para>
     /// <para>Calls: DRagLint.Core.DeclText.TDeclTextReader.LinesOf, Trim</para>
     /// <para>Returns: ''; Trim(string.Join(' ', Span))</para>
     /// <para>Pure</para>

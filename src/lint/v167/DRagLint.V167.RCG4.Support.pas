@@ -20,10 +20,16 @@ uses
 
 type
   /// <summary>Class descent with the homonyms the compiler would not see removed, for form-file classes.</summary>
-  /// <remarks>Not thread-safe. Owns its caches and a TExprTypeReader on the stores, so it must not outlive them.
+  /// <remarks>
+  /// Not thread-safe. Owns its caches and a TExprTypeReader on the stores, so it must not outlive them.
   /// One walker serves a whole run: the chain above the first library hop does not depend on the uses clause and is
   /// cached by symbol id; only the first hop from a name is resolved against the caller's uses list. Every answer is
-  /// cached per (class, ancestor, uses list).</remarks>
+  /// cached per (class, ancestor, uses list).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V167.RCG4.pas) ?, DRagLint.V167.RCG4.CheckRootInput (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.FirstProvenBase (DRagLint.V167.RCG4.pas) ?, DRagLint.V167.RCG4.NotProvenNone (DRagLint.V167.RCG4.pas) ?, DRagLint.V167.RCG4.TUnusedRun.Create (DRagLint.V167.RCG4.pas)</para>
+  /// <para>Used in units: DRagLint.V167.RCG4</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFormClassWalker = class
   strict private
     FStore : ISymbolStore;
@@ -31,15 +37,89 @@ type
     FReader: TExprTypeReader;
     FWalked: TDictionary<string, TDescent>;
     FAnswer: TDictionary<string, TDescent>;
+    /// <summary><!-- drag-lint:auto sum -->The chain from one declaration (project when
+    /// not AInLib, else library) up to the root.</summary>
+    /// <param name="AInLib"><!-- drag-lint:auto type -->Boolean</param>
+    /// <param name="AId"><!-- drag-lint:auto type -->Int64</param>
+    /// <param name="AAncestor"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AUses"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
+    /// <param name="ADepth"><!-- drag-lint:auto type -->Integer</param>
+    /// <returns><!-- drag-lint:auto -->TDescent -- Observed: tdUnknown; tdYes;
+    /// WalkFrom(AInLib, FullId, AAncestor, AUses, ADepth + 1); if SameText(Name,
+    /// ROOT_CLASS) or not SameText(AAncestor, ROOT_CLASS) then tdNo; WalkFrom(AInLib,
+    /// ParentId, AAncestor, AUses, ADepth + 1); ByName(Parent, AAncestor, AUses, ADepth +
+    /// 1).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG4.Support.TFormClassWalker.ByName (DRagLint.V167.RCG4.Support.pas), DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom (DRagLint.V167.RCG4.Support.pas)</para>
+    /// <para>Calls: DRagLint.V167.RCG4.Support.FullDeclarationOf, DRagLint.V167.RCG4.Support.LeafOfName, DRagLint.V167.RCG4.Support.OpenQuery, DRagLint.V167.RCG4.Support.TFormClassWalker.ByName, DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom, Format, IfThen, LowerCase, SameText</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 38 lines (full implementation)</para>
+    /// <para>Reads: FWalked, FLib, FStore</para>
+    /// <para>Recursive</para>
+    /// <para>SQL: reads SYMBOLS, TYPE_ANCESTORS</para>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.FullDeclarationOf"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.LeafOfName"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.OpenQuery"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.ByName"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function WalkFrom(AInLib: Boolean; AId: Int64; const AAncestor: string; const AUses: TArray<string>;
       ADepth: Integer): TDescent;
+    /// <summary><!-- drag-lint:auto sum -->A name resolved as the uses clause sees it:
+    /// project classes of that name, else the library classes declared in a used unit
+    /// (every library class of that name when no used unit declares one); all candidates
+    /// must agree.</summary>
+    /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AAncestor"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AUses"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
+    /// <param name="ADepth"><!-- drag-lint:auto type -->Integer</param>
+    /// <returns><!-- drag-lint:auto -->TDescent -- Observed: WalkFrom(InLib, Cand[0],
+    /// AAncestor, AUses, ADepth).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG4.Support.TFormClassWalker.Descends (DRagLint.V167.RCG4.Support.pas), DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom (DRagLint.V167.RCG4.Support.pas)</para>
+    /// <para>Calls: DRagLint.V167.RCG4.Support.DeclaredInUsedUnit, DRagLint.V167.RCG4.Support.OpenQuery, DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom, SameText</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 53 lines (full implementation)</para>
+    /// <para>Reads: FStore, FLib</para>
+    /// <para>SQL: reads SYMBOLS</para>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.DeclaredInUsedUnit"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.OpenQuery"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Create"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Descends"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ByName(const AName, AAncestor: string; const AUses: TArray<string>; ADepth: Integer): TDescent;
   public
     /// <summary>Opens the walker over a project index and the platform library.</summary>
     /// <param name="AStore">The project index (SQLite); not nil.</param>
     /// <param name="ALibStore">The platform library index, or nil (then a library class answers tdUnknown).</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG4.CheckRootInput (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.TUnusedRun.Create (DRagLint.V167.RCG4.pas)</para>
+    /// <para>Calls: DRagLint.Lint.RefTypeRules.TExprTypeReader.Create, DRagLint.V167.RCG4.Support.IsSql</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FStore, FLib, FReader, FWalked, FAnswer</para>
+    /// <seealso cref="DRagLint.Lint.RefTypeRules.TExprTypeReader.Create"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.IsSql"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.ByName"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Descends"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const AStore, ALibStore: ISymbolStore);
     /// <summary>Frees the caches and the reader.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FAnswer, FWalked, FReader</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.ByName"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Create"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Descends"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.WalkFrom"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>Whether AClass descends from AAncestor as the unit with uses list AUses sees AClass.</summary>
     /// <param name="AClass">The class name as the form file writes it (leaf).</param>
@@ -47,6 +127,19 @@ type
     /// <param name="AUses">Lower-case unit names of the form unit's uses clause (UsesOf); may be empty.</param>
     /// <returns>TypeDescendsFrom's answer when it is tdYes or tdNo; else the walk of the declaration a used unit
     /// declares (all candidates must agree), tdUnknown when the walk cannot finish.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG4.CheckRootInput (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.FirstProvenBase (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.NotProvenNone (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.TUnusedRun.IsControl (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.TUnusedRun.OwnedClass (DRagLint.V167.RCG4.pas)</para>
+    /// <para>Calls: DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends, DRagLint.V167.RCG4.Support.LeafOfName, DRagLint.V167.RCG4.Support.TFormClassWalker.ByName, LowerCase</para>
+    /// <para>Returns: FReader.Descends(AClass, AAncestor); ByName(LeafOfName(AClass), AAncestor, AUses, 0)</para>
+    /// <para>Reads: FAnswer, FReader</para>
+    /// <seealso cref="DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.LeafOfName"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.ByName"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Create"/>
+    /// <seealso cref="DRagLint.V167.RCG4.Support.TFormClassWalker.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Descends(const AClass, AAncestor: string; const AUses: TArray<string>): TDescent;
   end;
 
@@ -54,6 +147,15 @@ type
 /// <param name="AStore">The project index (SQLite).</param>
 /// <param name="AFileId">The unit's id in AStore; 0 gives an empty list.</param>
 /// <returns>Unit names as written, lower case; nil when none.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V167.RCG4.CheckRootInput (DRagLint.V167.RCG4.pas), DRagLint.V167.RCG4.TUnusedRun.LoadForm (DRagLint.V167.RCG4.pas)</para>
+/// <para>Calls: DRagLint.V167.RCG4.Support.IsSql, DRagLint.V167.RCG4.Support.OpenQuery, LowerCase</para>
+/// <para>SQL: reads UNIT_USES</para>
+/// <seealso cref="DRagLint.V167.RCG4.Support.IsSql"/>
+/// <seealso cref="DRagLint.V167.RCG4.Support.OpenQuery"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function UsesOf(const AStore: ISymbolStore; AFileId: Int64): TArray<string>;
 
 implementation

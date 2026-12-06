@@ -661,9 +661,7 @@ begin
 
     var Verb: string;
     if pRequest.Remove then
-    begin
-      Verb:= if Have = nil then 'absent' else 'removed';
-    end
+      Verb:= if Have = nil then 'absent' else 'removed'
     else if Have = nil then
       Verb:= 'added'
     else if SameEntry(Have, Engine, Want.GetValue('args') as TJSONArray) then

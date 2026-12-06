@@ -23,28 +23,64 @@ const
 
 type
   /// <summary>G-26 over one file: reads the attributes of the file from the index.</summary>
-  /// <remarks>Stateless; class methods only. Nothing without an index that has the attributes table.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Nothing without an index that has the attributes table.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V156.OOB2.TV156OOB2Rules.CheckFile (DRagLint.V156.OOB2.pas)</para>
+  /// <para>Used in units: DRagLint.V156.OOB2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOob2Dunitx = class
   public
     /// <summary>Reports the fixtures of ACtx.Path that break the DUnitX attribute rules.</summary>
     /// <param name="ACtx">The file; Store and FileId must be set, else nothing is reported.</param>
     /// <returns>Findings; nil when none.</returns>
-    /// <remarks>A fixture is a class that carries [TestFixture]. Three findings: a fixture with no [Test],
+    /// <remarks>
+    /// A fixture is a class that carries [TestFixture]. Three findings: a fixture with no [Test],
     /// [TestCase] or [TestCaseSource] method, no published method and no ancestor but TObject (inherited tests
     /// are not seen); an [Ignore] on a fixture or one of its methods without a reason; [Setup], [TearDown],
-    /// [SetupFixture] or [TearDownFixture] on two methods of one fixture (reported on the later ones).</remarks>
+    /// [SetupFixture] or [TearDownFixture] on two methods of one fixture (reported on the later ones).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.OOB2.TV156OOB2Rules.CheckFile (DRagLint.V156.OOB2.pas)</para>
+    /// <para>Calls: CanonAttribute, Default, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.V156.OOB2.Support.NoReason, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.InFixture, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.Load, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.MayHaveOtherTests, DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.Report, Format, IntToStr, MakeFinding, MatchStr, OpenQuery, SameText</para>
+    /// <para>Returns: nil; Findings.ToArray</para>
+    /// <para>Complexity: 20 (cyclomatic, outer body), 121 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.HasAttributes"/>
+    /// <seealso cref="DRagLint.V156.OOB2.Support.NoReason"/>
+    /// <seealso cref="DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.InFixture"/>
+    /// <seealso cref="DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.Load"/>
+    /// <seealso cref="DRagLint.V156.OOB2.Support.TOob2Dunitx.Check.MayHaveOtherTests"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Check(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
   end;
 
   /// <summary>G-30 over one parsed unit: one run, collected and checked in Check.</summary>
-  /// <remarks>Stateless; class methods only. A Variant is "proven" by a parameter, local variable, inline
+  /// <remarks>
+  /// Stateless; class methods only. A Variant is "proven" by a parameter, local variable, inline
   /// variable or function result declared Variant / OleVariant in the routine or an enclosing one; a field or a
-  /// global is not proven.</remarks>
+  /// global is not proven.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V156.OOB2.TV156OOB2Rules.CheckFile (DRagLint.V156.OOB2.pas)</para>
+  /// <para>Used in units: DRagLint.V156.OOB2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOob2Variant = class
   public
     /// <summary>Reports each assignment inside a loop whose right side does arithmetic on a proven Variant.</summary>
     /// <param name="ACtx">The file; the index is not needed.</param>
     /// <returns>Findings; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.OOB2.TV156OOB2Rules.CheckFile (DRagLint.V156.OOB2.pas)</para>
+    /// <para>Calls: DRagLint.V156.OOB2.Support.TOob2VariantRun.Create, DRagLint.V156.OOB2.Support.TOob2VariantRun.Run</para>
+    /// <para>Returns: Run.Run</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.OOB2.Support.TOob2VariantRun.Create"/>
+    /// <seealso cref="DRagLint.V156.OOB2.Support.TOob2VariantRun.Run"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Check(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
   end;
 

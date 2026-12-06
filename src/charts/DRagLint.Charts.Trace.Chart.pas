@@ -98,7 +98,7 @@ type
     /// <returns>The default caps.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.AskVerb.AskCommandOf (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.ParseAskArgs (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.TAskRun.ResolveOthers (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas) (+64 more)</para>
+    /// <para>Called from: DRagLint.Charts.AskVerb.AskCommandOf (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.ParseAskArgs (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.TAskRun.ResolveOthers (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas) (+72 more)</para>
     /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <!-- drag-lint:auto END -->
@@ -437,7 +437,7 @@ type
     procedure AddEdge(pFrom, pDest: TChartNode; const pKind: string; pNum: Integer; const pExtra: string);
     function OwnCard(const pRoutine, pLane: string): TChartNode;
     function ClassifyStep(const pSection: string; pItem: TTraceItem; const pLane: string; pPrev: TChartNode): TStepClass;
-    procedure AddRow(pNode: TChartNode; const pKind: string; pItem: TTraceItem);
+    class procedure AddRow(pNode: TChartNode; const pKind: string; pItem: TTraceItem); static;
     procedure AddStepEdge(pItem: TTraceItem; pNode, pPrev, pAnchorNode: TChartNode; const pKind, pLane: string; pIsNew: Boolean);
     procedure WalkSteps;
     function Fold(pNode: TChartNode; const pRows: TArray<TChartRow>; const pNoun: string): Boolean;
@@ -449,13 +449,13 @@ type
     procedure BuildCondCell(pTb: TStringBuilder; pNode: TChartNode; pRow: TChartRow; pCh: TTraceChild; const pPort: string);
     procedure BuildFacetCell(pTb: TStringBuilder; pNode: TChartNode; pRow: TChartRow; pCh: TTraceChild);
     function NodeHtml(pNode: TChartNode): string;
-    function NodeAttr(pNode: TChartNode): string;
+    class function NodeAttr(pNode: TChartNode): string; static;
     function HeaderHtml: string;
     function LegendHtml: string;
     procedure EmitLanes(const pNodeLines: TDictionary<string, string>);
     procedure EmitEdges;
     procedure L(const pS: string);
-    procedure CheckAscii(const pDot: string);
+    class procedure CheckAscii(const pDot: string); static;
     procedure FinishManifest;
   public
     constructor Create(pTrace: TTrace; pAnchorPaths: TDictionary<string, string>; const pCaps: TChartCaps);
@@ -1034,7 +1034,7 @@ begin
   end;
 end;
 
-procedure TChartBuilder.AddRow(pNode: TChartNode; const pKind: string; pItem: TTraceItem);
+class procedure TChartBuilder.AddRow(pNode: TChartNode; const pKind: string; pItem: TTraceItem);
 begin
   var Parts:= TList<string>.Create;
   try
@@ -1520,7 +1520,7 @@ begin
   end;
 end;
 
-function TChartBuilder.NodeAttr(pNode: TChartNode): string;
+class function TChartBuilder.NodeAttr(pNode: TChartNode): string;
 begin
   var Ink:= LaneInk(pNode.Lane);
   if pNode.Kind = KIND_COLUMN then
@@ -1652,7 +1652,7 @@ begin
       L('  ' + Src + ' -> ' + F.Id + ' [style=dashed, color="' + INK_FAIL + '"];');
 end;
 
-procedure TChartBuilder.CheckAscii(const pDot: string);
+class procedure TChartBuilder.CheckAscii(const pDot: string);
 begin
   for var I:= 1 to Length(pDot) do
   begin

@@ -12,9 +12,21 @@ uses
 
 type
   /// <summary>Raised by ExpandSelection for a field the table does not have (rule S5).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoDfmWrite.ExitCodeOf (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.DfmReadSelection.ExpandSelection (DRagLint.FieldRepo.DfmReadSelection.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfmWrite, DRagLint.FieldRepo.DfmReadSelection</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFrSelectionError = class(Exception);
 
   /// <summary>One field of the table as the selection rules see it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas), declaration (DRagLint.FieldRepo.DfmReadSelection.pas), DRagLint.CLI.RepoDfm.TableFieldsJson (DRagLint.CLI.RepoDfm.pas), DRagLint.FieldRepo.DfmReadPlan.TableFieldsOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadSelection.IndexOfField (DRagLint.FieldRepo.DfmReadSelection.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmReadSelection, DRagLint.FieldRepo.DfmWritePlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrSelectionField = record
     /// <summary>FIELD_NAME.</summary>
     Name: string;
@@ -32,9 +44,17 @@ type
 /// <returns>The expanded selection in the order of pAllFieldsOfTable, spelled as there, without duplicates.</returns>
 /// <exception cref="EFrSelectionError">A selected field, or a field a selected body names, is not in the table.</exception>
 /// <exception cref="EFrKindError">A selected body has a malformed macro.</exception>
-/// <remarks>S1: a calc / internal-calc / aggregate field adds its CalcDependencies transitively (a cycle ends, it is
+/// <remarks>
+/// S1: a calc / internal-calc / aggregate field adds its CalcDependencies transitively (a cycle ends, it is
 /// not an error here); a lookup field adds its SOURCEKEY. S2: the result always contains pSelected, so unselecting a
-/// field removes nothing else. S3: expanding an expanded selection gives the same selection. Pure.</remarks>
+/// field removes nothing else. S3: expanding an expanded selection gives the same selection. Pure.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanSelection (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadSelection.DependenciesOf, DRagLint.FieldRepo.DfmReadSelection.IndexOfField</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSelection.DependenciesOf"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSelection.IndexOfField"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ExpandSelection(const pSelected: TArray<string>;
   const pAllFieldsOfTable: TArray<TFrSelectionField>): TArray<string>;
 

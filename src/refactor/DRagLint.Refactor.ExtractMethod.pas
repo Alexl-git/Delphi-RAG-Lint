@@ -151,7 +151,7 @@ type
     /// <para>Called from: DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas)</para>
     /// <para>Calls: AssignmentTargetIndex, CollectExprUses, CollectReadsAndCallDefs, Copy, Default, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Refactor.ExtractMethod.LiveOutOfRun, DRagLint.Refactor.ExtractMethod.LocateStatementList, DRagLint.Refactor.ExtractMethod.RoutineBodyList (+7 more)</para>
     /// <para>Returns: Default(TExtractVars)</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 332 lines (full implementation)</para>
+    /// <para>Complexity: 16 (cyclomatic, outer body), 337 lines (full implementation)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get"/>
@@ -180,9 +180,9 @@ type
     /// with 'not-yet-implemented' (Tasks 3-4 add classification + synthesis).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.ExtractMethod.ArgListText, DRagLint.Refactor.ExtractMethod.ClassHasMemberNamed, DRagLint.Refactor.ExtractMethod.EmitInternalDeletions, DRagLint.Refactor.ExtractMethod.FindDeclClass (+13 more)</para>
+    /// <para>Calls: Default, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.ExtractMethod.ArgListText, DRagLint.Refactor.ExtractMethod.ClassHasMemberNamed, DRagLint.Refactor.ExtractMethod.EmitInternalDeletions, DRagLint.Refactor.ExtractMethod.FindDeclClass (+14 more)</para>
     /// <para>Returns: nil; ' + OutName + '; Edits.ToArray</para>
-    /// <para>Complexity: 30 (cyclomatic, outer body), 226 lines (full implementation)</para>
+    /// <para>Complexity: 28 (cyclomatic, outer body), 235 lines (full implementation)</para>
     /// <para>Mutates: ARefuse (out)</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.ComputePreds"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBuilder.Build"/>
@@ -227,7 +227,7 @@ type
   /// <para>Called from: DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas)</para>
   /// <para>Calls: Default, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.ExtractMethod.ByteOfLineEnd, DRagLint.Refactor.ExtractMethod.ByteOfLineStart, DRagLint.Refactor.ExtractMethod.CollectEnclosingProcs, DRagLint.Refactor.ExtractMethod.ContainsGotoOrLabel, DRagLint.Refactor.ExtractMethod.FindEscapingControlFlow, DRagLint.Refactor.ExtractMethod.InnermostProc (+13 more)</para>
   /// <para>Returns: eoRefused; eoOK</para>
-  /// <para>Complexity: 37 (cyclomatic, outer body), 224 lines (full implementation)</para>
+  /// <para>Complexity: 37 (cyclomatic, outer body), 225 lines (full implementation)</para>
   /// <para>Mutates: ASel (out), ARefuse (out)</para>
   /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.ComputePreds"/>
   /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBuilder.Build"/>
@@ -275,7 +275,7 @@ type
   /// edit does not reach, which still refuses a project that does not build. Runner:
   /// tests\autotest\run_v152_GATE2_fixers.ps1.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Called from: DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+  /// <para>Called from: DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.WriteFixerEdits (DRagLint.CLI.pas), DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas)</para>
   /// <para>Calls: DRagLint.Refactor.ExtractMethod.DbOwnProject, DRagLint.Refactor.ExtractMethod.NearestProjectOf, ExtractFileName, Format</para>
   /// <para>Returns: fgvUnbuilt; fgvRefused; fgvGated</para>
   /// <para>Mutates: pGateProject (out), pMessage (out)</para>
@@ -914,7 +914,7 @@ var
     (out/var params + Result), mirroring TLiveness.Boundary. Visited guards
     against cycles and duplicate (idempotent) contributions. }
   procedure AddExitEdge(AIdx: Integer);
-  var S, J: Integer; Blk: TCfgBlock;
+  var J: Integer; Blk: TCfgBlock;
   begin
     if (AIdx < 0) or (AIdx >= ACfg.BlockCount) then Exit;
     if Visited.IndexOf(AIdx) >= 0 then Exit;
@@ -935,7 +935,7 @@ var
           Result[J]:= True;
       Exit;
     end;
-    for S:= 0 to Blk.Succ.Count - 1 do AddExitEdge(Blk.Succ[S]);
+    for var LItem in Blk.Succ do AddExitEdge(LItem);
   end;
 
 begin
@@ -957,7 +957,7 @@ begin
         UnionInto(LiveAfterItem(ACfg, AVars, ASrc, B, LastRun))
       else
         { the run item ends its block: control leaves via successor edges }
-        for I:= 0 to Block.Succ.Count - 1 do AddExitEdge(Block.Succ[I]);
+        for var LItem in Block.Succ do AddExitEdge(LItem);
     end;
   finally
     Visited.Free;
@@ -1069,9 +1069,9 @@ var
         Ix:= R[J];
         if (not AMust[Ix]) and (Inputs.IndexOf(Ix) < 0) then Inputs.Add(Ix);
       end;
-      for J:= 0 to C.Count - 1 do
+      for var LItem in C do
       begin
-        Ix:= C[J];
+        Ix:= LItem;
         if (not AMust[Ix]) and (Inputs.IndexOf(Ix) < 0) then Inputs.Add(Ix);
         if Defs.IndexOf(Ix) < 0 then Defs.Add(Ix);
         AMust[Ix]:= True;
@@ -1348,9 +1348,9 @@ begin
     end;
 
     { ----- type check: every Input and the Output must have a known type ----- }
-    for I:= 0 to Inputs.Count - 1 do
+    for var LItem in Inputs do
     begin
-      V:= AVars.Get(Inputs[I]);
+      V:= AVars.Get(LItem);
       if Trim(V.TypeText) = '' then
       begin
         Result.Refuse:= Format('unknown type for "%s" (cannot synthesize a parameter)', [V.Name]);
@@ -1556,16 +1556,15 @@ end;
 /// validated non-empty by ClassifyVars).</summary>
 function ParamListText(AVars: TRoutineVarTable; const AIndices: TArray<Integer>): string;
 var
-  I: Integer;
   V: TRoutineVar;
   Names, GroupType: string;
 begin
   Result:= '';
   Names:= '';
   GroupType:= '';
-  for I:= 0 to High(AIndices) do
+  for var LItem in AIndices do
   begin
-    V:= AVars.Get(AIndices[I]);
+    V:= AVars.Get(LItem);
     if (Names <> '') and (not SameText(V.TypeText, GroupType)) then
     begin
       if Result <> '' then Result:= Result + '; ';  // dl:ok concat-in-loop@eae2 -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
@@ -1896,7 +1895,7 @@ begin
     if Locals.Count > 0 then
     begin
       ProcText:= ProcText + 'var' + CRLF;
-      for I:= 0 to Locals.Count - 1 do AddLocalDecl(Locals[I]);
+      for var LItem in Locals do AddLocalDecl(LItem);
     end;
     ProcText:= ProcText + 'begin' + CRLF;
     for BodyLine:= Sel.StartLine to Sel.EndLine do

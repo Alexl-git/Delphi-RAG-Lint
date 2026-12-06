@@ -1034,7 +1034,7 @@ type
 /// <para>Mutates: pInBrace (var), pInParen (var)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function CodeOnly(const pLine: string; var pInBrace, pInParen: Boolean): string;
+function CodeOnly(const pLine: string; var pInBrace, pInParen: Boolean): string;  // dl:ok duplicate-global-decl@fec6 -- v167 LOOPZERO-DL: different signature and purpose from the other CodeOnly (brace/paren state carried across lines here)
 
 /// <summary>B11: what is open at the start of each line of a file.</summary>
 /// <param name="pLines">The file.</param>
@@ -5318,7 +5318,7 @@ type
     function SubSurface(pClass: Integer): TEdgeSurface;
     function PickNames(const pGiven: TArray<string>): TArray<string>;
     procedure Overlay(const pSteps: TRecipeSteps);
-    function Merge(const pParts: TArray<TRecipeSteps>): TRecipeSteps;
+    class function Merge(const pParts: TArray<TRecipeSteps>): TRecipeSteps; static;
   public
     constructor Create(const pSource: IEdgeSurfaceSource; const pLibrary: ISymbolStore; const pSurface: TEdgeSurface;
       const pUnitScopes: TArray<string>);
@@ -5490,7 +5490,7 @@ end;
 { The merged steps: the first class's scalars, everybody's lists. An edit of a line an earlier class
   edited: a replace wins (it was made from the earlier text); an insert at the same anchor (the getter
   bodies) follows the earlier lines. }
-function TEdgeComposer.Merge(const pParts: TArray<TRecipeSteps>): TRecipeSteps;
+class function TEdgeComposer.Merge(const pParts: TArray<TRecipeSteps>): TRecipeSteps;
 var
   Edits: TList<TRecipeEdit>;
   Leaf, Cons: TList<string>;

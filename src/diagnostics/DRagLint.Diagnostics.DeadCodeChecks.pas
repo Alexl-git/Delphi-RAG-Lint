@@ -196,9 +196,9 @@ type
     /// the checker itself has no shared mutable state.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: AnsiChar, ArgsHaveNoEncoding, Byte, CallReceiverField, CharInSet, CheckBooleanFlagParam, CheckUnusedParams, ClassifyRefs, ClassImplementsInterface, ClassIsFormLike (+86 more)</para>
+    /// <para>Calls: AnsiChar, ArgsHaveNoEncoding, Byte, CallReceiverField, CharInSet, CheckBooleanFlagParam, CheckUnusedParams, ClassifyRefs, ClassImplementsInterface, ClassIsDfmStreamed (+106 more)</para>
     /// <para>Returns: nil; Deduped.ToArray</para>
-    /// <para>Complexity: 21 (cyclomatic, outer body), 3067 lines (full implementation)</para>
+    /// <para>Complexity: 21 (cyclomatic, outer body), 3375 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.AddLongLineFindings"/>
     /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.CheckPublicWritableFields"/>
     /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.CheckReferencedNeverSet"/>
@@ -3651,9 +3651,9 @@ var
         for I:= 0 to Classes.Count - 1 do
         begin
           CI:= Classes[I];
-          for J:= 0 to CI.Fields.Count - 1 do
+          for var LItem in CI.Fields do
           begin
-            FI:= CI.Fields[J];
+            FI:= LItem;
             ReadCnt := 0;
             ReadMaps[I].TryGetValue(FI.NameLower, ReadCnt);
             WriteCnt:= 0;

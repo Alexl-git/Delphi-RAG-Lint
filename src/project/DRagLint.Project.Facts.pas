@@ -125,7 +125,7 @@ type
 /// expanded; paths are reported as written.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Preprocess.Profile.DprojEffectiveDefines, DRagLint.Preprocess.Profile.DprojGroupChain, DRagLint.Preprocess.Profile.PlatformBuiltins, DRagLint.Project.Facts.AddDefines, DRagLint.Project.Facts.AttrOf, DRagLint.Project.Facts.ConditionIsActive, DRagLint.Project.Facts.GroupBody, DRagLint.Project.Facts.ImportKind, DRagLint.Project.Facts.PostProcessorNotices (+7 more)</para>
+/// <para>Calls: Default, DRagLint.Preprocess.Profile.DprojEffectiveDefines, DRagLint.Preprocess.Profile.DprojGroupChain, DRagLint.Preprocess.Profile.PlatformBuiltins, DRagLint.Project.Facts.AddDefines, DRagLint.Project.Facts.AttrOf, DRagLint.Project.Facts.ConditionIsActive, DRagLint.Project.Facts.GroupBody, DRagLint.Project.Facts.ImportKind, DRagLint.Project.Facts.PostProcessorNotices (+6 more)</para>
 /// <para>Returns: Default(TProjectFacts)</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 91 lines (full implementation)</para>
 /// <para>Catches: EInOutError (swallowed)</para>
@@ -141,11 +141,6 @@ function ReadProjectFacts(const ADprojPath, APlatform, AConfig: string): TProjec
 
 /// <summary>The post-processors ReadProjectFacts checks for.</summary>
 /// <returns>EurekaLog and madExcept.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Project.Facts.ActivePostProcessors (DRagLint.Project.Facts.pas)</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
 function KnownPostProcessors: TArray<TPostProcessor>;
 
 /// <summary>The post-processors whose define is ON in AFacts (whether or not
@@ -155,8 +150,7 @@ function KnownPostProcessors: TArray<TPostProcessor>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas), DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas)</para>
-/// <para>Calls: DRagLint.Project.Facts.KnownPostProcessors, IndexText, StartsText</para>
-/// <seealso cref="DRagLint.Project.Facts.KnownPostProcessors"/>
+/// <para>Calls: IndexText, StartsText</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ActivePostProcessors(const AFacts: TProjectFacts): TArray<TPostProcessor>;
@@ -220,7 +214,7 @@ var
   M: TMatch;
 begin
   M:= TRegEx.Match(ABody, '<' + AProperty + '>(.*?)</' + AProperty + '>', [roIgnoreCase, roSingleLine]);
-  if M.Success then Result:= Trim(M.Groups[1].Value) else Result:= '';
+  Result:= if M.Success then Trim(M.Groups[1].Value) else '';
 end;
 
 function AttrOf(const ATag, AName: string): string;
@@ -228,7 +222,7 @@ var
   M: TMatch;
 begin
   M:= TRegEx.Match(ATag, '\b' + AName + '="([^"]*)"', [roIgnoreCase]);
-  if M.Success then Result:= M.Groups[1].Value else Result:= '';
+  Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
 function ImportKind(const AProject: string): string;
@@ -402,7 +396,7 @@ begin
       Result.Imports:= Result.Imports + [Imp];
       { An option set contributes defines of its own; read it when the path is
         literal (a macro would need MSBuild to evaluate). }
-      if (Imp.Kind = 'optset') and (Pos('$(', Imp.Project) = 0) and ConditionIsActive(Imp.Condition, Labels) then
+      if (Imp.Kind = 'optset') and (not Imp.Project.Contains('$(')) and ConditionIsActive(Imp.Condition, Labels) then
       begin
         OptPath:= TPath.Combine(ExtractFilePath(ADprojPath), Imp.Project);
         if TFile.Exists(OptPath) then

@@ -25,7 +25,13 @@ uses
 
 type
   /// <summary>Halstead token counts of one routine body.</summary>
-  /// <remarks>A value type; the derived measures are computed on demand.</remarks>
+  /// <remarks>
+  /// A value type; the derived measures are computed on demand.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Halstead.pas) ?, DRagLint.Query.Halstead.THalsteadWalker.Count (DRagLint.Query.Halstead.pas), DRagLint.Query.Halstead.THalsteadWalker.CountNode (DRagLint.Query.Halstead.pas) ?</para>
+  /// <para>Used in units: DRagLint.Query.Halstead</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THalsteadCounts = record
     /// <summary>n1: distinct operators.</summary>
     DistinctOperators: Integer;
@@ -37,16 +43,52 @@ type
     TotalOperands: Integer;
     /// <summary>Halstead volume V = N * log2(n).</summary>
     /// <returns>The volume; 0 when the vocabulary n is below 2.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.Halstead.THalsteadCounts.Effort (DRagLint.Query.Halstead.pas), DRagLint.Query.Metrics.TMetricsLoader.LoadHalstead (DRagLint.Query.Metrics.pas)</para>
+    /// <para>Calls: Log2</para>
+    /// <para>Returns: if LVocabulary &lt; 2 then 0.0</para>
+    /// <para>Reads: DistinctOperators, DistinctOperands, TotalOperators, TotalOperands</para>
+    /// <seealso cref="DRagLint.Query.Halstead.THalsteadCounts.Difficulty"/>
+    /// <seealso cref="DRagLint.Query.Halstead.THalsteadCounts.Effort"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Volume: Double;
     /// <summary>Halstead difficulty D = (n1 / 2) * (N2 / n2).</summary>
     /// <returns>The difficulty; 0 when there is no operand.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.Halstead.THalsteadCounts.Effort (DRagLint.Query.Halstead.pas), DRagLint.Query.Metrics.TMetricsLoader.LoadHalstead (DRagLint.Query.Metrics.pas)</para>
+    /// <para>Returns: if DistinctOperands = 0 then 0.0</para>
+    /// <para>Reads: DistinctOperands, DistinctOperators, TotalOperands</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.Query.Halstead.THalsteadCounts.Effort"/>
+    /// <seealso cref="DRagLint.Query.Halstead.THalsteadCounts.Volume"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Difficulty: Double;
     /// <summary>Halstead effort E = D * V.</summary>
     /// <returns>The effort.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.Metrics.TMetricsLoader.LoadHalstead (DRagLint.Query.Metrics.pas)</para>
+    /// <para>Calls: DRagLint.Query.Halstead.THalsteadCounts.Difficulty, DRagLint.Query.Halstead.THalsteadCounts.Volume</para>
+    /// <para>Returns: Difficulty * Volume</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.Query.Halstead.THalsteadCounts.Difficulty"/>
+    /// <seealso cref="DRagLint.Query.Halstead.THalsteadCounts.Volume"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Effort: Double;
   end;
 
   /// <summary>The Halstead counts of one routine of a parse tree, with the lines its definition spans.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Halstead.pas) ?, DRagLint.Query.Halstead.FindHalsteadSpan (DRagLint.Query.Halstead.pas), DRagLint.Query.Halstead.HalsteadOfRoutines (DRagLint.Query.Halstead.pas) ?, DRagLint.Query.Halstead.THalsteadWalker.Collect (DRagLint.Query.Halstead.pas) ?, DRagLint.Query.Metrics.TMetricsLoader.LoadHalstead (DRagLint.Query.Metrics.pas) ?</para>
+  /// <para>Used in units: DRagLint.Query.Halstead, DRagLint.Query.Metrics</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THalsteadSpan = record
     /// <summary>1-based first line of the routine definition (its header).</summary>
     FirstLine: Integer;
@@ -60,6 +102,16 @@ type
 /// <param name="pSrc">The bytes the tree was parsed from (UTF-8).</param>
 /// <param name="pRoot">The root node of the unit.</param>
 /// <returns>The spans in source order; a routine without a begin..end body (asm) has none.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.Metrics.TMetricsLoader.LoadHalstead (DRagLint.Query.Metrics.pas)</para>
+/// <para>Calls: DRagLint.Query.Halstead.THalsteadWalker.Collect, DRagLint.Query.Halstead.THalsteadWalker.Create, TreeSitter.TTSNodeHelper.IsNull</para>
+/// <para>Returns: nil; LList.ToArray</para>
+/// <seealso cref="DRagLint.Query.Halstead.THalsteadWalker.Collect"/>
+/// <seealso cref="DRagLint.Query.Halstead.THalsteadWalker.Create"/>
+/// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HalsteadOfRoutines(const pSrc: TBytes; const pRoot: TTSNode): TArray<THalsteadSpan>;
 
 /// <summary>Finds the span of the routine whose definition starts on or contains a line.</summary>
@@ -67,6 +119,14 @@ function HalsteadOfRoutines(const pSrc: TBytes; const pRoot: TTSNode): TArray<TH
 /// <param name="pLine">1-based line of the routine's implementation header.</param>
 /// <param name="pSpan">Out: the innermost span that contains pLine.</param>
 /// <returns>False when no span contains pLine.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.Metrics.TMetricsLoader.LoadHalstead (DRagLint.Query.Metrics.pas)</para>
+/// <para>Calls: Default, InRange</para>
+/// <para>Returns: False; True</para>
+/// <para>Mutates: pSpan (out)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindHalsteadSpan(const pSpans: TArray<THalsteadSpan>; pLine: Integer; out pSpan: THalsteadSpan): Boolean;
 
 /// <summary>The maintainability index on the 0..100 scale.</summary>
@@ -74,6 +134,13 @@ function FindHalsteadSpan(const pSpans: TArray<THalsteadSpan>; pLine: Integer; o
 /// <param name="pCyclomatic">Cyclomatic complexity of the routine.</param>
 /// <param name="pLoc">Body lines of the routine.</param>
 /// <returns>max(0, (171 - 5.2 ln V - 0.23 CC - 16.2 ln LOC) * 100 / 171); V and LOC below 1 count as 1.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.Metrics.TMetricsLoader.LoadHalstead (DRagLint.Query.Metrics.pas)</para>
+/// <para>Calls: Ln, Max</para>
+/// <para>Returns: Max(0.0, LRaw * MI_SCALE / MI_BASE)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MaintainabilityIndex(pVolume: Double; pCyclomatic, pLoc: Integer): Double;
 
 implementation

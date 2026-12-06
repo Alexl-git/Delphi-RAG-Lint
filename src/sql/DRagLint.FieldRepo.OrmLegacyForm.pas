@@ -24,11 +24,21 @@ interface
 
 type
   /// <summary>One named equivalence between a legacy-generated member and today's generator.</summary>
-  /// <remarks>Declaration order = report order (OrmLegacyFormNames).</remarks>
+  /// <remarks>
+  /// Declaration order = report order (OrmLegacyFormNames).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmLegacyForm.pas), DRagLint.FieldRepo.OrmLegacyForm.OrmLegacyFormNames (DRagLint.FieldRepo.OrmLegacyForm.pas), DRagLint.FieldRepo.OrmLegacyForm.OrmLegacyMatch (DRagLint.FieldRepo.OrmLegacyForm.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmLegacyForm = (olfAutoDocLines, olfIdentifierCase, olfParamPrefix, olfEndTailComment, olfDataServiceFields,
     olfInjectAttribute);
 
   /// <summary>A set of legacy forms.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmLegacyForm.pas), DRagLint.FieldRepo.OrmAdopt.AdoptRegionsText (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmLegacyForm.FormTokens (DRagLint.FieldRepo.OrmLegacyForm.pas), DRagLint.FieldRepo.OrmLegacyForm.OrmLegacyCompareForm (DRagLint.FieldRepo.OrmLegacyForm.pas), DRagLint.FieldRepo.OrmLegacyForm.TokenPiece (DRagLint.FieldRepo.OrmLegacyForm.pas) (+2 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmLegacyForms = set of TOrmLegacyForm;
 
 const
@@ -42,6 +52,12 @@ const
 type
   /// <summary>One TableTools line form: a line the old generator wrote in some regions that today's generator writes
   /// another way (1.66 ORMT2-E).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmLegacyForm.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.OrmLegacyForm</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmLegacyLineForm = record
     /// <summary>The report name.</summary>
     Name: string;
@@ -88,6 +104,15 @@ const
 /// <param name="pNeeded">Receives the forms the match needs: those without which the two texts differ, in
 /// declaration order; [] when the result is False.</param>
 /// <returns>True when OrmLegacyCompareForm of both under ORM_LEGACY_ALL is equal.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmAdopt.AdoptRegionsText (DRagLint.FieldRepo.OrmAdopt.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmLegacyForm.OrmLegacyCompareForm, Include</para>
+/// <para>Returns: OrmLegacyCompareForm(pExisting, ORM_LEGACY_ALL) = OrmLegacyCompareForm(pGenerated, ORM_LEGACY_ALL)</para>
+/// <para>Mutates: pNeeded (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.OrmLegacyCompareForm"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLegacyForms): Boolean;
 
 /// <summary>The lines of a legacy region body that no generator form writes.</summary>
@@ -97,20 +122,37 @@ function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLe
 /// <param name="pTable">The table id (the table name with '$' as '_') the unit belongs to.</param>
 /// <param name="pColumns">The column names of the table.</param>
 /// <returns>Each such line of pOld, trimmed, in order; empty when every line is generator output.</returns>
-/// <remarks>1.66 ORMT2-E (ORM redo T3 for update-orm). A line is generator output when either
+/// <remarks>
+/// 1.66 ORMT2-E (ORM redo T3 for update-orm). A line is generator output when either
 /// (1) under ORM_LEGACY_ALL its token sequence occurs contiguously in the token stream of one pGenerated text -- so a
 /// statement wrapped over other lines, an identifier in another case, a pX parameter, an 'end; // procedure' tail,
 /// autodoc doc lines, the legacy data-service field names and the Inject spellings are no difference; or
 /// (2) it is one of the TableTools line forms of region pId (ORM_LEGACY_LINE_FORMS: a fixed line pattern over the
 /// columns and the table, compared without whitespace and case), e.g. 'fX:= X;' in region 4.
 /// A hand statement, argument, string or comment line is neither. Blank lines and lines that hold only dropped tokens
-/// are never returned. Pure.</remarks>
+/// are never returned. Pure.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions.KeepsForeign (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmLegacyForm.FormTokens, DRagLint.FieldRepo.OrmLegacyForm.LineFormsOf, DRagLint.FieldRepo.OrmLegacyForm.LineKey, DRagLint.FieldRepo.OrmLegacyForm.OrmLegacyCompareForm, DRagLint.FieldRepo.OrmLegacyForm.TokenPiece, DRagLint.FieldRepo.OrmLegacyForm.WithoutAutoDoc</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.FormTokens"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.LineFormsOf"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.LineKey"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.OrmLegacyCompareForm"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.TokenPiece"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrmLegacyForeignLines(const pId, pOld: string; const pGenerated: array of string; const pTable: string;
   const pColumns: TArray<string>): TArray<string>;
 
 /// <summary>The report names of a set of legacy forms.</summary>
 /// <param name="pForms">The forms.</param>
 /// <returns>ORM_LEGACY_FORM_NAMES of each, in declaration order; empty for [].</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmAdopt.AdoptRegionsText (DRagLint.FieldRepo.OrmAdopt.pas)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrmLegacyFormNames(pForms: TOrmLegacyForms): TArray<string>;
 
 implementation

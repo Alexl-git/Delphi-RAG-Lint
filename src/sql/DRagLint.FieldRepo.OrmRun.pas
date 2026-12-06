@@ -30,9 +30,21 @@ const
 
 type
   /// <summary>Raised when a run manifest cannot be found or read.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoPreserve.RunRepoPreserveVerb (DRagLint.CLI.RepoPreserve.pas) ?, DRagLint.FieldRepo.OrmRun.ReadRun (DRagLint.FieldRepo.OrmRun.pas), DRagLint.FieldRepo.OrmRun.ResolveOrmRunManifest (DRagLint.FieldRepo.OrmRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoPreserve, DRagLint.FieldRepo.OrmRun</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EOrmRunError = class(Exception);
 
   /// <summary>The run one ApplyOrmChangesRun recorded.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmRun.pas) ?, DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmRun.AddOrmRunLine (DRagLint.FieldRepo.OrmRun.pas) ?, DRagLint.FieldRepo.OrmRun.ApplyOrmChangesRun (DRagLint.FieldRepo.OrmRun.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.OrmAdopt, DRagLint.FieldRepo.OrmRun</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmRunInfo = record
     /// <summary>Run id (yyyymmdd-hhnnss-zzz-&lt;verb&gt;); '' when no run was recorded.</summary>
     Id: string;
@@ -45,6 +57,14 @@ type
 /// <summary>The default run folder of a repository: &lt;repository folder&gt;\dl-orm-runs.</summary>
 /// <param name="pRepoPath">The repository file.</param>
 /// <returns>The folder (not created).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: ExpandFileName, ExtractFilePath</para>
+/// <para>Returns: TPath.Combine(ExtractFilePath(ExpandFileName(pRepoPath)), ORM_RUN_FOLDER)</para>
+/// <para>Touches: file system</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrmRunDefaultDir(const pRepoPath: string): string;
 
 /// <summary>Writes a plan like ApplyOrmChanges, first recording a run in pRunDir.</summary>
@@ -54,30 +74,70 @@ function OrmRunDefaultDir(const pRepoPath: string): string;
 /// <param name="pVerb">The sub-verb, recorded in the manifest and the run id.</param>
 /// <param name="pRun">Receives the run; Id = '' when nothing was recorded (pRunDir '' or no file to write).</param>
 /// <returns>Number of files written.</returns>
-/// <remarks>The manifest and every snapshot are on disk before the first unit is written.</remarks>
+/// <remarks>
+/// The manifest and every snapshot are on disk before the first unit is written.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan (DRagLint.FieldRepo.OrmAdopt.pas)</para>
+/// <para>Calls: DateToISO8601, Default, DRagLint.FieldRepo.OrmGen.ApplyOrmChanges, DRagLint.FieldRepo.OrmRun.NewRunId, DRagLint.FieldRepo.OrmRun.Sha256Hex, ExpandFileName, IntToStr</para>
+/// <para>Returns: ApplyOrmChanges(pChanges, pBackup)</para>
+/// <para>Mutates: pRun (out)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.ApplyOrmChanges"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmRun.NewRunId"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmRun.Sha256Hex"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ApplyOrmChangesRun(const pChanges: TArray<TOrmFileChange>; pBackup: Boolean; const pRunDir, pVerb: string;
   out pRun: TOrmRunInfo): Integer;
 
 /// <summary>Adds the line 'run &lt;id&gt;: manifest &lt;path&gt;' when a run was recorded.</summary>
 /// <param name="pRun">The run ApplyOrmChangesRun returned.</param>
 /// <param name="pOut">Receives the line; nothing when pRun.Id is ''.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan (DRagLint.FieldRepo.OrmAdopt.pas)</para>
+/// <para>Calls: Format</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure AddOrmRunLine(const pRun: TOrmRunInfo; pOut: TStrings);
 
 /// <summary>Adds "run": {"id", "manifest", "files"} to a JSON plan document when a run was recorded.</summary>
 /// <param name="pRoot">The plan document (OrmPlanJson); owned by the caller.</param>
 /// <param name="pRun">The run ApplyOrmChangesRun returned; nothing is added when its Id is ''.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan (DRagLint.FieldRepo.OrmAdopt.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure AddOrmRunJson(pRoot: TJSONObject; const pRun: TOrmRunInfo);
 
-/// <summary>Finds the manifest of a run.</summary>/// <param name="pRun">A manifest file, a run folder, or a run id under pRunDir.</param>
+/// <param name="pRun"><!-- drag-lint:auto type -->const string</param>
 /// <param name="pRunDir">The run folder a bare id is looked up in; may be ''.</param>
 /// <returns>The manifest path.</returns>
 /// <exception cref="EOrmRunError">No manifest is found.</exception>
+/// <summary>Finds the manifest of a run.</summary>/// <param name="pRun">A manifest file, a run folder, or a run id under pRunDir.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoPreserve.RunManifest (DRagLint.CLI.RepoPreserve.pas)</para>
+/// <para>Calls: ExpandFileName</para>
+/// <para>Returns: ExpandFileName(pRun); TPath.Combine(pRun, ORM_RUN_MANIFEST); ExpandFileName(Result); TPath.Combine(TPath.Combine(pRunDir, pRun), ORM_RUN_MANIFEST)</para>
+/// <para>Touches: file system</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ResolveOrmRunManifest(const pRun, pRunDir: string): string;
 
 /// <summary>The verify-preserve inputs of a run: each recorded file's snapshot against its current text.</summary>
 /// <param name="pManifest">The manifest path.</param>
 /// <returns>One input per recorded file (Name = its full path); a file the run created has no before.</returns>
 /// <exception cref="EOrmRunError">The manifest cannot be read.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoPreserve.Verify (DRagLint.CLI.RepoPreserve.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.OrmRun.ReadRun</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmRun.ReadRun"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrmRunPreserveInputs(const pManifest: string): TArray<TOrmPreserveInput>;
 
 /// <summary>Plans (and with pApply performs) the restore of one run.</summary>
@@ -88,9 +148,20 @@ function OrmRunPreserveInputs(const pManifest: string): TArray<TOrmPreserveInput
 /// <returns>0 done (a dry run lists REFUSED files and still returns 0); 1 = pApply and a file was REFUSED (the
 /// others are restored).</returns>
 /// <exception cref="EOrmRunError">The manifest cannot be read.</exception>
-/// <remarks>Text: one 'restore|delete|unchanged &lt;file&gt;' or 'REFUSED &lt;file&gt;: &lt;why&gt;' line per file,
+/// <remarks>
+/// Text: one 'restore|delete|unchanged &lt;file&gt;' or 'REFUSED &lt;file&gt;: &lt;why&gt;' line per file,
 /// then 'repo restore --run &lt;id&gt;: &lt;r&gt; restore, &lt;d&gt; delete, &lt;u&gt; unchanged, &lt;f&gt; refused;
-/// dry run' (or '; applied').</remarks>
+/// dry run' (or '; applied').
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoPreserve.RunRepoPreserveVerb (DRagLint.CLI.RepoPreserve.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmRun.PlanEntry, DRagLint.FieldRepo.OrmRun.ReadRun, FillChar, Format</para>
+/// <para>Returns: if pApply and (VCounts[raRefused] &gt; 0) then EXIT_REFUSED</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 59 lines (full implementation)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmRun.PlanEntry"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmRun.ReadRun"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RestoreOrmRun(const pManifest: string; pApply, pJson: Boolean; pOut: TStrings): Integer;
 
 implementation

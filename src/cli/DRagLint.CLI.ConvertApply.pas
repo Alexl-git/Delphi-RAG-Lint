@@ -91,7 +91,7 @@ uses
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: AmbiguousReason, AppendDescendantReport, AppendInheritedReport, BackupFiles, BookChainWarnings, BookScopeKey, BoolToStr, BuildApplyPlan, BuildUnitRulesOnlyPlan, CheckFreshness (+67 more)</para>
 /// <para>Returns: FailUnit(Format('sibling .dfm not found: %s (every #convert rule needs .dfm instances to locate)', [DfmPath]), 1); Code; 1; 0; 2; RunUnit(Units[0])</para>
-/// <para>Complexity: 40 (cyclomatic, outer body), 873 lines (full implementation)</para>
+/// <para>Complexity: 40 (cyclomatic, outer body), 876 lines (full implementation)</para>
 /// <para>Catches: Exception (raises EConvertApplyWrite); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>

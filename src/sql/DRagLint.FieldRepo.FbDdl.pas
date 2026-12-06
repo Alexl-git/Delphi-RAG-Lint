@@ -25,6 +25,12 @@ uses
 
 type
   /// <summary>A statement the subset parser does not know.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.FieldRepo.FbDdl.TDdlParser.AddUnknown (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbDdl.TDdlParser.ParseAlterTable (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbDdl.TDdlParser.Statement (DRagLint.FieldRepo.FbDdl.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.FbDdl</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFbDdlUnknown = record
     /// <summary>The file it came from.</summary>
     FileName: string;
@@ -35,6 +41,12 @@ type
   end;
 
   /// <summary>The schema model plus the statements that were not understood.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.FieldRepo.FbDdl.ReadDdlFiles (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.FieldRepo.FbDdl.ReadDdlText (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.FieldRepo.FbDdl.TDdlParser.Result (DRagLint.FieldRepo.FbDdl.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.FbDdl</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFbDdlResult = record
     Model: TFbSchemaModel;
     Unknown: TArray<TFbDdlUnknown>;
@@ -44,6 +56,12 @@ type
   end;
 
   /// <summary>A malformed statement; the message starts with 'file(line): '.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.FbDdl.ReadDdlFiles (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbDdl.TDdlParser.Fail (DRagLint.FieldRepo.FbDdl.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.FbDdl</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFbDdlError = class(Exception);
 
 /// <summary>Parses the DDL of one or more files into one schema model.</summary>
@@ -51,14 +69,24 @@ type
 /// <returns>The model (Source 'ddl', Database = the file names joined with ';') and the unknown statements.</returns>
 /// <exception cref="EFbDdlError">A CREATE TABLE / ALTER TABLE ADD is malformed, a file is missing, or a line holds
 /// only ^ while ; ends statements (a ^-separated script without SET TERM ^ ;); nothing is returned.</exception>
-/// <remarks>Unquoted identifiers are upper-cased, quoted ones are kept exactly (a quoted name may contain $).
+/// <remarks>
+/// Unquoted identifiers are upper-cased, quoted ones are kept exactly (a quoted name may contain $).
 /// FIELD_LENGTH is the byte length: VARCHAR(n) CHARACTER SET UTF8 is 4n, any other charset n (the database default
 /// charset is not known offline); CHAR_LENGTH is always n. A column of a domain declared later in the files takes
 /// that domain's type at the end of the read (with its precision, charset and collation; its default stays the
 /// effective DefaultSource, never OwnDefaultSource). Schema 8: FactsVersion is 8; an identity or sequence without
 /// START WITH / INCREMENT BY gets Firebird 4's 1 / 1; a COLLATE naming the charset's default collation reads as '';
 /// a constraint's IndexName is its USING name, else its explicit CONSTRAINT name, else '' (Firebird names it);
-/// OwnerName is always ''.</remarks>
+/// OwnerName is always ''.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FbDdl.TDdlParser.Create, DRagLint.FieldRepo.FbDdl.TDdlParser.Feed, DRagLint.FieldRepo.FbDdl.TDdlParser.Result</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.FbDdl.TDdlParser.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.FbDdl.TDdlParser.Feed"/>
+/// <seealso cref="DRagLint.FieldRepo.FbDdl.TDdlParser.Result"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadDdlFiles(const pFiles: TArray<string>): TFbDdlResult;
 
 /// <summary>Parses DDL text; the file name is used in messages and in the unknown list.</summary>
@@ -66,6 +94,14 @@ function ReadDdlFiles(const pFiles: TArray<string>): TFbDdlResult;
 /// <param name="pFileName">Label of the text, e.g. the file path.</param>
 /// <returns>As ReadDdlFiles.</returns>
 /// <exception cref="EFbDdlError">As ReadDdlFiles.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: DRagLint.FieldRepo.FbDdl.TDdlParser.Create, DRagLint.FieldRepo.FbDdl.TDdlParser.Feed, DRagLint.FieldRepo.FbDdl.TDdlParser.Result</para>
+/// <seealso cref="DRagLint.FieldRepo.FbDdl.TDdlParser.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.FbDdl.TDdlParser.Feed"/>
+/// <seealso cref="DRagLint.FieldRepo.FbDdl.TDdlParser.Result"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadDdlText(const pText, pFileName: string): TFbDdlResult;  // dl:ok unused-public-symbol@60b1, doc-drift@60b1 -- REVIEWED 2026-11-22 FR-SCHEMA: public API of the schema-in-repository feature: used by the CLI / tests / lane FR-LINT, outside this project index; REVIEWED 2026-11-23: the raise is one call away -- TDdlParser.Feed reports every malformed statement through TDdlParser.Fail, which raises EFbDdlError (line 194)
 
 implementation
@@ -1579,7 +1615,7 @@ end;
 { After the last file: column and domain types borrowed from domains, FK targets resolved. }
 procedure TDdlParser.Finish;
 var
-  VIdx, VDom, VCon: Integer;
+  VIdx, VDom: Integer;
   VCol: TFbColumn;
   VFk, VKey: TFbConstraint;
   VWanted: string;
@@ -1616,9 +1652,9 @@ begin
       Continue;
     VWanted := VFk.RefConstraint;
     VFk.RefConstraint := '';
-    for VCon := 0 to FConstraints.Count - 1 do
+    for var LItem in FConstraints do
     begin
-      VKey := FConstraints[VCon];
+      VKey := LItem;
       if (VKey.TableName = VFk.RefTable) and ((VKey.Kind = 'PK') or (VKey.Kind = 'UNIQUE'))
         and ((VWanted = '') or (VWanted = '(' + string.Join(',', VKey.Columns) + ')')) then
       begin

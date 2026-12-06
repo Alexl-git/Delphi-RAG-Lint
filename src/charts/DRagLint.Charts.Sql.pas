@@ -128,7 +128,7 @@ type
   /// <remarks>
   /// Port of a Tables entry of Get-SqlTableSet. Owned by its TSqlTableSet.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Columns.pas) ?, DRagLint.Charts.Columns.ApplyOlder (DRagLint.Charts.Columns.pas) ?, DRagLint.Charts.Columns.FindQuotedColumn (DRagLint.Charts.Columns.pas) ?, DRagLint.Charts.Sql.BuildSqlTableSet (DRagLint.Charts.Sql.pas), DRagLint.Charts.Sql.TSqlTable.CopyWithout (DRagLint.Charts.Sql.pas) (+6 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Q.Consumers.pas) ?, DRagLint.Charts.Columns.ApplyOlder (DRagLint.Charts.Columns.pas) ?, DRagLint.Charts.Columns.FindQuotedColumn (DRagLint.Charts.Columns.pas) ?, DRagLint.Charts.Sql.BuildSqlTableSet (DRagLint.Charts.Sql.pas), DRagLint.Charts.Sql.TSqlTable.CopyWithout (DRagLint.Charts.Sql.pas) (+5 more)</para>
   /// <para>Used in units: DRagLint.Charts.Columns, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.LandsWhere, DRagLint.Charts.Sql</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

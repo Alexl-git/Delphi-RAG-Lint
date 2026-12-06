@@ -37,7 +37,7 @@ type
   /// <summary>One project's active build as the resolver saw it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.pas) ?, DRagLint.CLI.PlanToJson (DRagLint.CLI.pas) ?, DRagLint.CLI.ResolveIndexBuild (DRagLint.CLI.pas) ?, DRagLint.Project.DefineProfile.FallbackBuild (DRagLint.Project.DefineProfile.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas) (+11 more)</para>
+  /// <para>Used by: declaration (DRagLint.CLI.pas) ?, DRagLint.CLI.PlanToJson (DRagLint.CLI.pas) ?, DRagLint.CLI.ResolveIndexBuild (DRagLint.CLI.pas) ?, DRagLint.Project.DefineProfile.FallbackBuild (DRagLint.Project.DefineProfile.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas) (+13 more)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Project.ContextFile, DRagLint.Project.DefineProfile</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -256,7 +256,7 @@ const
 
 function NormPlatform(const APlatform: string): string;
 begin
-  if SameText(APlatform, 'Win32') then Result := 'Win32' else Result := DEFAULT_PLATFORM;
+  Result := if SameText(APlatform, 'Win32') then 'Win32' else DEFAULT_PLATFORM;
 end;
 
 function ReadTextSafe(const APath: string): string;
@@ -274,7 +274,7 @@ var
   M: TMatch;
 begin
   M := TRegEx.Match(AText, APattern, [roIgnoreCase]);
-  if M.Success then Result := Trim(M.Groups[1].Value) else Result := '';
+  Result := if M.Success then Trim(M.Groups[1].Value) else '';
 end;
 
 function ReadDprojActiveSelection(const ADproj: string; out APlatform, AConfig: string): Boolean;

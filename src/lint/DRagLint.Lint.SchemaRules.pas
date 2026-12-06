@@ -42,6 +42,12 @@ const
 
 type
   /// <summary>What one run of the schema rules produced.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V164.RepoFacts.SayOnce (DRagLint.V164.RepoFacts.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.SchemaRules, DRagLint.V154.SCHEMA.Support, DRagLint.V164.RepoFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSchemaLintResult = record
     /// <summary>The findings of both rules, after DL_EXCEPTIONS suppression.</summary>
     Findings: TArray<TLintFinding>;
@@ -62,19 +68,43 @@ type
 /// <param name="pOnlyFileId">0 = the whole index (lint-all); else only findings anchored in that
 /// file and in the .dfm beside it (lint &lt;file&gt;).</param>
 /// <returns>The findings plus the banner, or an empty result with the silence note.</returns>
-/// <remarks>Silent (no findings, Banner '') when pRepoFile is '', missing, unreadable, or holds
+/// <remarks>
+/// Silent (no findings, Banner '') when pRepoFile is '', missing, unreadable, or holds
 /// no schema facts (SchemaFacts.HasSchema). The repository is opened read-only and closed before
-/// return. Not thread-safe; one call per run.</remarks>
+/// return. Not thread-safe; one call per run.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.SchemaFacts.HasSchema, DRagLint.Lint.SchemaRules.NoSchemaFactsNote, DRagLint.Lint.SchemaRules.OpenSchemaRepository, DRagLint.Lint.SchemaRules.SchemaFactsBanner, DRagLint.Lint.SchemaRules.TSchemaScan.Create, DRagLint.Lint.SchemaRules.TSchemaScan.Run</para>
+/// <para>Returns: Default(TSchemaLintResult)</para>
+/// <seealso cref="DRagLint.FieldRepo.SchemaFacts.HasSchema"/>
+/// <seealso cref="DRagLint.Lint.SchemaRules.NoSchemaFactsNote"/>
+/// <seealso cref="DRagLint.Lint.SchemaRules.OpenSchemaRepository"/>
+/// <seealso cref="DRagLint.Lint.SchemaRules.SchemaFactsBanner"/>
+/// <seealso cref="DRagLint.Lint.SchemaRules.TSchemaScan.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunSchemaRules(const pStore: ISymbolStore; const pRepoFile: string;
   pOnlyFileId: Int64): TSchemaLintResult;
 
 /// <summary>Finds the field repository of the project this run lints.</summary>
 /// <param name="pStore">The project index; may be nil.</param>
 /// <returns>The repository file (it need not exist); '' = none configured.</returns>
-/// <remarks>For rules that have only the index: the project is --project of a lint / lint-all command line, else the
+/// <remarks>
+/// For rules that have only the index: the project is --project of a lint / lint-all command line, else the
 /// manifest section that owns the index, else &lt;dir&gt;\&lt;base&gt;.dproj for &lt;dir&gt;\_D-RAG\&lt;base&gt;.sqlite when
 /// it exists, else the project the index recorded (IndexRecordedProject). Not cached; see
-/// DRagLint.V154.SCHEMA.Support.</remarks>
+/// DRagLint.V154.SCHEMA.Support.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas), DRagLint.V164.RepoFacts.LintRepoFactsOf (DRagLint.V164.RepoFacts.pas)</para>
+/// <para>Calls: ChangeFileExt, DRagLint.FieldRepo.Locate.LocateFieldRepository/2, DRagLint.Lint.SchemaRules.ProjectOfCommandLine, DRagLint.Lint.SchemaRules.ProjectOfIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, ExpandFileName</para>
+/// <para>Returns: ''; LocateFieldRepository(VProject, '')</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.Locate.LocateFieldRepository"/>
+/// <seealso cref="DRagLint.Lint.SchemaRules.ProjectOfCommandLine"/>
+/// <seealso cref="DRagLint.Lint.SchemaRules.ProjectOfIndex"/>
+/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SchemaRepositoryOf(const pStore: ISymbolStore): string;
 
 /// <summary>The project file an index recorded about itself: the .dproj beside its one program / package file.</summary>
@@ -82,28 +112,64 @@ function SchemaRepositoryOf(const pStore: ISymbolStore): string;
 /// <returns>The expanded .dproj path when exactly one .dpr / .dpk of the index carries project settings (or, none
 /// carrying any, exactly one .dpr / .dpk is indexed) and the .dproj beside it exists; '' otherwise, also for a
 /// missing or unreadable index (never raised).</returns>
-/// <remarks>The last step of project resolution, after --project, the manifest and the _D-RAG convention: it lets a
+/// <remarks>
+/// The last step of project resolution, after --project, the manifest and the _D-RAG convention: it lets a
 /// COPY of an index (no manifest section, outside its project's _D-RAG) still reach the project's defines and field
 /// repository, which the project-dependent rules need (1.67 TAILS167-LINT: a copy dropped them silently). Two
 /// candidates (an index widened over two programs) resolve to nothing rather than to a guess. Reads only the files
-/// and project_settings tables. Thread-safe (own connection).</remarks>
+/// and project_settings tables. Thread-safe (own connection).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.IfdefProjectFile (DRagLint.CLI.pas), DRagLint.Lint.SchemaRules.ProjectOfIndex (DRagLint.Lint.SchemaRules.pas)</para>
+/// <para>Calls: ChangeFileExt, DRagLint.Storage.FileMembership.ConnectReadOnly, ExpandFileName</para>
+/// <para>Returns: ''; ExpandFileName(VPick)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IndexRecordedProject(const pDb: string): string;
 
 /// <summary>Opens a field repository read-only for lint.</summary>
 /// <param name="pRepoFile">The repository file; '' = none.</param>
 /// <param name="pNote">Receives why there is no connection; '' when there is one.</param>
 /// <returns>The connection, owned by the caller; nil when the file is not configured, missing or unreadable.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.SchemaRules.RunLocalNaming (DRagLint.Lint.SchemaRules.pas), DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V164.RepoFacts.LoadKeyed (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext2.CheckConstraints (DRagLint.V165.REPO.Ext2.pas) (+1 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.OpenRepository, Format</para>
+/// <para>Returns: nil; OpenRepository(pRepoFile, True)</para>
+/// <para>Catches: EFDException (swallowed); ERepoError (swallowed)</para>
+/// <para>Mutates: pNote (out)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.OpenRepository"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OpenSchemaRepository(const pRepoFile: string; out pNote: string): TFDConnection;
 
 /// <summary>The note for a repository that holds no schema facts.</summary>
 /// <param name="pRepoFile">The repository file.</param>
 /// <returns>One line.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas)</para>
+/// <para>Calls: ExtractFileName, Format</para>
+/// <para>Returns: Format(NOTE_NO_FACTS, [ExtractFileName(pRepoFile)])</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function NoSchemaFactsNote(const pRepoFile: string): string;
 
 /// <summary>The banner of a run against schema facts.</summary>
 /// <param name="pRepo">An open repository with schema facts.</param>
 /// <param name="pRepoFile">The repository file.</param>
 /// <returns>One line.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaFacts.SchemaInfo, ExtractFileName, Format</para>
+/// <para>Returns: Format('schema facts %s (%s) from %s', [VInfo.ReadAtUtc, VInfo.Source, ExtractFileName(pRepoFile)])</para>
+/// <seealso cref="DRagLint.FieldRepo.SchemaFacts.SchemaInfo"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SchemaFactsBanner(pRepo: TFDConnection; const pRepoFile: string): string;
 
 /// <summary>Rules 1 and 2 on locals named after a field: tDIMABBR, fldDIMABBR (owner FR-6, G-72).</summary>
@@ -111,16 +177,33 @@ function SchemaFactsBanner(pRepo: TFDConnection; const pRepoFile: string): strin
 /// <param name="pRepoFile">The field repository file; '' = none.</param>
 /// <param name="pFileId">The unit to check.</param>
 /// <returns>schema-maxlen-drift and schema-length-bound findings.</returns>
-/// <remarks>The caller asks only when the config turns schema_rules.local_naming_match on. A name counts when the part
-/// after the prefix is upper case and every column of that name has one and the same char length.</remarks>
+/// <remarks>
+/// The caller asks only when the config turns schema_rules.local_naming_match on. A name counts when the part
+/// after the prefix is upper case and every column of that name has one and the same char length.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaFacts.HasSchema, DRagLint.Lint.SchemaRules.OpenSchemaRepository, DRagLint.Lint.SchemaRules.TSchemaScan.Create, DRagLint.Lint.SchemaRules.TSchemaScan.RunLocals</para>
+/// <para>Returns: nil; VScan.RunLocals</para>
+/// <seealso cref="DRagLint.FieldRepo.SchemaFacts.HasSchema"/>
+/// <seealso cref="DRagLint.Lint.SchemaRules.OpenSchemaRepository"/>
+/// <seealso cref="DRagLint.Lint.SchemaRules.TSchemaScan.Create"/>
+/// <seealso cref="DRagLint.Lint.SchemaRules.TSchemaScan.RunLocals"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunLocalNaming(const pStore: ISymbolStore; const pRepoFile: string; pFileId: Int64): TArray<TLintFinding>;
 
 /// <summary>Says on stderr what the schema rules did: the banner, or why they stayed silent.</summary>
 /// <param name="pResult">What RunSchemaRules returned.</param>
 /// <param name="pQuiet">True suppresses everything (lint --quiet).</param>
-/// <remarks>At most one line per process, so a run over many files says it once. The banner and the note
+/// <remarks>
+/// At most one line per process, so a run over many files says it once. The banner and the note
 /// of a Broken repository always show; the ordinary silence notes only with DRAGLINT_DEBUG set.
-/// Not thread-safe; call from the main thread.</remarks>
+/// Not thread-safe; call from the main thread.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V164.RepoFacts.SayOnce (DRagLint.V164.RepoFacts.pas)</para>
+/// <para>Calls: GetEnvironmentVariable, Writeln</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure ReportSchemaRun(const pResult: TSchemaLintResult; pQuiet: Boolean);
 
 implementation

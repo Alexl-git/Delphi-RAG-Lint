@@ -224,7 +224,7 @@ type
   /// (full sync) and stored in TLiveDocuments; SYMBOL RESOLUTION still comes from the index, so the
   /// original reasoning is intact -- only the text under the caret is live.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.PickupContext (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server (DRagLint.LSP.Proxy.Merge.pas) (+11 more)</para>
+  /// <para>Used by: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteWatchedFiles (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.PickupContext (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas) (+14 more)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -471,8 +471,9 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextNotice (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: CloseHandle, CreateFile, CreateProcess, Default, DRagLint.LSP.Server.TLSPServer.ReindexFinished, ExtractFileExt, FillChar, Format, GetEnvironmentVariable, LowerCase (+8 more)</para>
-      /// <para>Complexity: 12 (cyclomatic, outer body), 90 lines (full implementation)</para>
+      /// <para>Complexity: 12 (cyclomatic, outer body), 95 lines (full implementation)</para>
       /// <para>Reads: FReindex, FStopEvent, FWorkLock, FReindexThreads</para>
+      /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ReindexFinished"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
@@ -505,7 +506,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleDidOpenOrSave (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.RefreshFileFromDisk (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ReindexFinished (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.RepublishRetargeted (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.Lint.TargetCompiler.TTargetRuleGate.Drops, DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4, DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics, DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson, DRagLint.LSP.Server.TLSPServer.AnyStoreOwns, DRagLint.LSP.Server.TLSPServer.EnsureLinter, DRagLint.LSP.Server.TLSPServer.FileContext, DRagLint.LSP.Server.TLSPServer.RunFullRulesLint, DRagLint.LSP.Server.TLSPServer.SendRawNotification, DRagLint.LSP.Server.TLSPServer.StoresForFile, DRagLint.LSP.Server.TLSPServer.TargetGateFor, Format, LowerCase, SameText, Writeln</para>
-      /// <para>Complexity: 15 (cyclomatic, outer body), 76 lines (full implementation)</para>
+      /// <para>Complexity: 14 (cyclomatic, outer body), 76 lines (full implementation)</para>
       /// <para>Reads: FPublishedTarget, FStore, FFullRules, FFullRulesSuperseded, FFixDiags</para>
       /// <seealso cref="DRagLint.Lint.TargetCompiler.TTargetRuleGate.Drops"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics"/>
@@ -567,6 +568,7 @@ type
       /// <para>Calls: FormatDateTime</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnyStoreOwns"/>
@@ -574,7 +576,7 @@ type
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function  DprojStamp(const AFile: string): string;
+      class function  DprojStamp(const AFile: string): string; static;
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->TLspFileContext -- Observed:
       /// Default(TLspFileContext).</returns>
@@ -600,6 +602,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.CallerSearchStores (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HoverExtraStores (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.OtherOwningStores (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.OwningStartupProjectDb (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.StartupLibraryPlatformOf (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: ExtractFileName, LowerCase</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnyStoreOwns"/>
@@ -607,7 +610,7 @@ type
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function  IsLibraryPath(const APath: string): Boolean;
+      class function  IsLibraryPath(const APath: string): Boolean; static;
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: ''; FStorePaths[I].</returns>
       /// <remarks>
@@ -771,6 +774,7 @@ type
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Doc.Facts.ClearDocFactsMemos, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, Format, Writeln</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent"/>
       /// <seealso cref="DRagLint.Doc.Facts.ClearDocFactsMemos"/>
@@ -778,7 +782,7 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function  OpenReaderStore(const APath: string): ISymbolStore;
+      class function  OpenReaderStore(const APath: string): ISymbolStore; static;
       /// <param name="ADbs"><!-- drag-lint:auto type -->const TLspDbSet</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;ISymbolStore&gt; -- Observed:
       /// E.Stores.</returns>
@@ -1148,7 +1152,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.CallerSearchStores (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeDefinition (DRagLint.LSP.Server.pas) (+13 more)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore, DRagLint.LSP.Server.TLSPServer.ContextNotice, DRagLint.LSP.Server.TLSPServer.DbSetFor, DRagLint.LSP.Server.TLSPServer.FileContext, DRagLint.LSP.Server.TLSPServer.StoreSet, ExtractFileExt, LowerCase, SameText</para>
-      /// <para>Complexity: 12 (cyclomatic, outer body), 42 lines (full implementation)</para>
+      /// <para>Complexity: 12 (cyclomatic, outer body), 41 lines (full implementation)</para>
       /// <para>Reads: FStores, FEphemStore, FEphemFile, FEphemStamp</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
@@ -1208,6 +1212,7 @@ type
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleCompletion (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleInitialize (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleShutdown (DRagLint.LSP.Server.pas) (+5 more)</para>
       /// <para>Calls: AnsiString, GetStdHandle, IntToStr, Move, WriteFile</para>
       /// <para>Pure</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnyStoreOwns"/>
@@ -1215,7 +1220,7 @@ type
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      procedure SendMessage        (const AObj: TJSONObject);
+      class procedure SendMessage        (const AObj: TJSONObject); static;
       /// <summary><!-- drag-lint:auto sum -->SendRawNotification sends a notification (no
       /// id) with Content-Length framing. Identical to SendMessage but semantically
       /// distinct -- used for server-pushed notifications such as
@@ -1254,6 +1259,19 @@ type
       /// <param name="AProject">Out: the client's project; '' when it named none.</param>
       /// <param name="APlatform">Out: the client's platform; '' = Win64.</param>
       /// <returns>True when the client set renameCompileGate.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.LSP.Server.TLspServerContextAdapter.RenameCompileGate (DRagLint.LSP.Server.pas)</para>
+      /// <para>Returns: FRenameCompileGate</para>
+      /// <para>Reads: FClientProject, FClientPlatform, FRenameCompileGate</para>
+      /// <para>Mutates: AProject (out), APlatform (out)</para>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnyStoreOwns"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientContext"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function RenameCompileGateFor(out AProject, APlatform: string): Boolean;
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: PathToFileUri(APath).</returns>
@@ -1262,6 +1280,7 @@ type
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.BuildRemoveUnusedSourceAction (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeExceptionFactsAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.LocationFromRef/2 (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.LocationFromSymbol/2 (DRagLint.LSP.Server.pas) (+2 more)</para>
       /// <para>Calls: DRagLint.LSP.Completion.PathToFileUri</para>
       /// <para>Pure</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.LSP.Completion.PathToFileUri"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
@@ -1269,7 +1288,7 @@ type
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientContext"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FileToUri  (const APath: string): string;
+      class function FileToUri  (const APath: string): string; static;
       /// <summary>Sends {jsonrpc, id, result} -- the envelope every request
       /// handler answers with.</summary>
       /// <param name="AId">The request id, cloned; nil omits the id pair (the
@@ -1324,8 +1343,9 @@ type
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ResolveSymbolAt (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4, SameText</para>
       /// <para>Returns: False; True</para>
-      /// <para>Complexity: 25 (cyclomatic, outer body), 120 lines (full implementation)</para>
+      /// <para>Complexity: 25 (cyclomatic, outer body), 118 lines (full implementation)</para>
       /// <para>Mutates: ASel (out)</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
       /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve"/>
@@ -1333,7 +1353,7 @@ type
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function SelectSymbolAt(const AStores: TArray<ISymbolStore>; const APath, AIdent: string; ALine0, ACol0: Integer; out ASel: TSymbolSelection): Boolean;
+      class function SelectSymbolAt(const AStores: TArray<ISymbolStore>; const APath, AIdent: string; ALine0, ACol0: Integer; out ASel: TSymbolSelection): Boolean; static;
       /// <summary>ComputeHover for an already-parsed position.</summary>
       /// <param name="APath">The local path.</param>
       /// <param name="ALine">0-based line.</param>
@@ -1345,7 +1365,7 @@ type
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHover (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverMarkdown (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Core.Model.IntrinsicSignature, DRagLint.Core.Model.IsCompilerIntrinsic, DRagLint.Doc.Facts.FormatHoverCalledFromLine, DRagLint.Doc.Facts.TDocFactsBuilder.Build (+22 more)</para>
       /// <para>Returns: False; True</para>
-      /// <para>Complexity: 42 (cyclomatic, outer body), 324 lines (full implementation)</para>
+      /// <para>Complexity: 42 (cyclomatic, outer body), 317 lines (full implementation)</para>
       /// <para>Reads: FStores, FHoverFastOnly</para>
       /// <para>Mutates: AOut (out)</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
@@ -1488,7 +1508,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: Copy, Default, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines, DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines, DRagLint.Hover.Renderer.BuildHoverModel, DRagLint.Hover.Renderer.RenderHoverJson/2, DRagLint.Index.Manifest.LoadDocComplexityMin, DRagLint.LSP.Deferred.HoverKey (+22 more)</para>
-      /// <para>Complexity: 41 (cyclomatic, outer body), 320 lines (full implementation)</para>
+      /// <para>Complexity: 41 (cyclomatic, outer body), 318 lines (full implementation)</para>
       /// <para>Reads: FStores   Writes: FHoverFastOnly</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Pure</para>
@@ -1625,15 +1645,15 @@ type
       /// drift apart.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TSymbolKindHelper.ToText, DRagLint.LSP.Server.TLSPServer.ExtraScopeStores, DRagLint.LSP.Server.TLSPServer.HandleUsages.AddRefRow, DRagLint.LSP.Server.TLSPServer.HandleUsages.GroupFor (+14 more)</para>
-      /// <para>Complexity: 43 (cyclomatic, outer body), 247 lines (full implementation)</para>
+      /// <para>Calls: Copy, Default, DRagLint.CLI.Wiring.ResolvedImpactLevels, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TSymbolKindHelper.ToText, DRagLint.LSP.Server.TLSPServer.ExtraScopeStores, DRagLint.LSP.Server.TLSPServer.HandleUsages.AddRefRow (+15 more)</para>
+      /// <para>Complexity: 46 (cyclomatic, outer body), 253 lines (full implementation)</para>
       /// <para>Reads: FUsagesGroup, FStores, FStorePaths</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.CLI.Wiring.ResolvedImpactLevels"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-      /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.ToText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleUsages         (const AId: TJSONValue; const AParams: TJSONObject);
@@ -1678,7 +1698,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.ReadBytes, DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions, DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/3, DRagLint.LSP.Completion.TLspCompletion.BuildFixActions, DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesActions, DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics, DRagLint.LSP.Server.BuildFixAllActions, DRagLint.LSP.Server.CodeActionKindRequested, DRagLint.LSP.Server.MoveDisableRuleActionsLast, DRagLint.LSP.Server.TLSPServer.BuildRemoveUnusedSourceAction (+9 more)</para>
-      /// <para>Complexity: 20 (cyclomatic, outer body), 146 lines (full implementation)</para>
+      /// <para>Complexity: 20 (cyclomatic, outer body), 143 lines (full implementation)</para>
       /// <para>Reads: FStore, FFixDiags</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadBytes"/>
@@ -1723,7 +1743,7 @@ type
       /// <para>Returns: False; (ExitCode &lt;= 1) and AJson.TrimLeft.StartsWith('[')</para>
       /// <para>Complexity: 21 (cyclomatic, outer body), 100 lines (full implementation)</para>
       /// <para>Reads: FStores, FStorePaths, FStartProject, FStartPlatform</para>
-      /// <para>Catches: Exception (swallowed)</para>
+      /// <para>Catches: Exception (empty); Exception (swallowed)</para>
       /// <para>Mutates: AJson (out)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
@@ -2044,7 +2064,7 @@ type
       /// <returns><!-- drag-lint:auto type -->string</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.PickupContext (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TrackDocument (DRagLint.LSP.Proxy.Merge.pas) (+16 more)</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteWatchedFiles (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.PickupContext (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas) (+18 more)</para>
       /// <para>Calls: Copy, DRagLint.LSP.Completion.NoteClientFileUri, StringReplace</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.LSP.Completion.NoteClientFileUri"/>
@@ -2086,16 +2106,16 @@ type
       /// writable store this server owns is the ephemeral single-unit index in
       /// %TEMP% (BuildEphemeralStore), which is never a project DB.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.LSP.Context.RegisteredLspFeatures, DRagLint.LSP.Server.TLSPServer.OpenReaderStore, DRagLint.LSP.Server.TLspServerContextAdapter.Create, GetStdHandle</para>
+      /// <para>Calls: DRagLint.LSP.Context.TLspFeature.Create, DRagLint.LSP.Context.TLspFeature.Methods, DRagLint.LSP.Server.TLSPServer.OpenReaderStore, DRagLint.LSP.Server.TLspServerContextAdapter.Create, GetStdHandle</para>
       /// <para>Overload 2 of 2</para>
       /// <para>constructor</para>
       /// <para>Reads: FStores, FStorePaths, FFeatures, FFeatureByMethod   Writes: FExceptionFacts, FStdIn, FLinter, FStores, FStorePaths, FStore, FSets, FCtxCache (+18 more)</para>
       /// <para>Directives: overload</para>
-      /// <seealso cref="DRagLint.LSP.Context.RegisteredLspFeatures"/>
+      /// <seealso cref="DRagLint.LSP.Context.TLspFeature.Create"/>
+      /// <seealso cref="DRagLint.LSP.Context.TLspFeature.Methods"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.OpenReaderStore"/>
       /// <seealso cref="DRagLint.LSP.Server.TLspServerContextAdapter.Create"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(const ADbPaths: TArray<string>); overload;
@@ -2309,8 +2329,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleDidChangeConfiguration (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleInitialize (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Server.JsonStrOf, DRagLint.Query.UsageScope.TryParseUsageScope, DRagLint.Query.UsageScope.UsageScopeChoices, Writeln</para>
-      /// <para>Writes: FUsagesScope, FUsagesGroup</para>
+      /// <para>Calls: DRagLint.LSP.Server.JsonStrOf, DRagLint.Query.UsageScope.TryParseUsageScope, DRagLint.Query.UsageScope.UsageScopeChoices, TJSONBool, Writeln</para>
+      /// <para>Writes: FUsagesScope, FUsagesGroup, FRenameCompileGate</para>
       /// <seealso cref="DRagLint.LSP.Server.JsonStrOf"/>
       /// <seealso cref="DRagLint.Query.UsageScope.TryParseUsageScope"/>
       /// <seealso cref="DRagLint.Query.UsageScope.UsageScopeChoices"/>
@@ -2510,9 +2530,9 @@ type
       /// <returns>The markdown; '' exactly when hover answers null.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLspServerContextAdapter.HoverMarkdown (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLspServerContextAdapter.HoverMarkdown (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.LSP.Server.TLSPServer.ComputeHoverAt</para>
-      /// <para>Returns: Comp.MdValue; ''</para>
+      /// <para>Returns: if ComputeHoverAt(APath, ALine0, ACol0, Comp) then Comp.MdValue</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeHoverAt"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
@@ -2779,7 +2799,7 @@ begin
     FServer.SendRawNotification(Obj);
   finally
     Obj.Free;
-    AParams.Free; { only when AddPair never ran }
+    AParams.Free; { only when AddPair never ran }  // dl:ok free-of-parameter@3dde -- v167 LOOPZERO-DL: ownership transfer by contract: the callee owns AParams and frees it when AddPair never took it
   end;
 end;
 
@@ -2788,7 +2808,7 @@ begin
   Create(TArray<string>.Create(ADbPath));
 end;
 
-function TLSPServer.OpenReaderStore(const APath: string): ISymbolStore;
+class function TLSPServer.OpenReaderStore(const APath: string): ISymbolStore;
 var
   S: ISymbolStore;
 begin
@@ -2851,7 +2871,6 @@ begin
 end; // function
 
 constructor TLSPServer.Create(const ADbPaths: TArray<string>);var
-  I   : Integer     ;
   Path: string      ;
   S   : ISymbolStore;
 begin
@@ -2861,9 +2880,9 @@ begin
   FLinter:= nil;
   SetLength(FStores    , 0);
   SetLength(FStorePaths, 0);
-  for I:= 0 to High(ADbPaths) do
+  for var LItem in ADbPaths do
   begin
-    Path:= ADbPaths[I];
+    Path:= LItem;
     if Path = '' then Continue;
     { LSP-1 CORE: the open + schema check moved to OpenReaderStore, which the
       lazily opened per-context sets use too. }
@@ -2915,8 +2934,9 @@ begin
   { LSP-1 CORE: watchers first -- each holds FWorkLock while it touches the
     stores and the linter. A child still running is left to finish: it is a
     writer completing its own work. }
-  FStopEvent.SetEvent;
-  for var T: TThread in FReindexThreads do T.WaitFor;
+  if FStopEvent <> nil then FStopEvent.SetEvent;
+  if FReindexThreads <> nil then
+    for var T: TThread in FReindexThreads do T.WaitFor;
   if FDeferred <> nil then
     while FDeferred.Count > 0 do FDeferred.Dequeue.Free;
   FDeferred.Free;
@@ -2929,8 +2949,9 @@ begin
   FStdIn.Free;
   DropEphemeralStore; { closes the ephemeral connection and removes its %TEMP% database }
   FReindexThreads.Free;
-  for var Run: TReindexRun in FReindex.Values do
-    if Run.Process <> 0 then CloseHandle(Run.Process);
+  if FReindex <> nil then
+    for var Run: TReindexRun in FReindex.Values do
+      if Run.Process <> 0 then CloseHandle(Run.Process);
   FReindex.Free;
   FOpenDocs.Free;
   FPublishedTarget.Free;
@@ -3022,7 +3043,7 @@ begin
   end; // try
 end; // function
 
-procedure TLSPServer.SendMessage(const AObj: TJSONObject);
+class procedure TLSPServer.SendMessage(const AObj: TJSONObject);
 var
   Body        : string    ;
   BodyBytes   : TBytes    ;
@@ -3035,7 +3056,7 @@ begin
   BodyBytes:= TEncoding.UTF8.GetBytes(Body);
   Header:= AnsiString('Content-Length: ' + IntToStr(Length(BodyBytes)) + #13#10#13#10);
   SetLength(HeaderBytes, Length(Header));
-  if Length(Header) > 0 then Move(Header[1], HeaderBytes[0], Length(Header));
+  if Header <> '' then Move(Header[1], HeaderBytes[0], Length(Header));
   StdOutHandle:= GetStdHandle(STD_OUTPUT_HANDLE);
   if Length(HeaderBytes) > 0 then WriteFile(StdOutHandle, HeaderBytes[0], Length(HeaderBytes), Written, nil);
   if Length(BodyBytes  ) > 0 then WriteFile(StdOutHandle, BodyBytes  [0], Length(BodyBytes  ), Written, nil);
@@ -3077,7 +3098,7 @@ begin
   try
     Reply:= TJSONObject.Create;
   except
-    AResult.Free;
+    AResult.Free;  // dl:ok free-of-parameter@02da -- v167 LOOPZERO-DL: ownership transfer by contract: the callee owns AResult and frees it when sending fails
     raise;
   end;
   try
@@ -3088,7 +3109,7 @@ begin
     SendMessage(Reply);
   finally
     Reply.Free;
-    AResult.Free; { only when the pair was never added }
+    AResult.Free; { only when the pair was never added }  // dl:ok free-of-parameter@02da -- v167 LOOPZERO-DL: ownership transfer by contract: the callee owns AResult and frees it when the pair was never added
   end;
 end;
 
@@ -3118,7 +3139,7 @@ begin
   Result:= StringReplace(Decoded, '/', '\', [rfReplaceAll]);
 end;
 
-function TLSPServer.FileToUri(const APath: string): string;
+class function TLSPServer.FileToUri(const APath: string): string;
 begin
   Result:= PathToFileUri(APath); { 148 LS: one builder; drive form follows the client }
 end;
@@ -3144,8 +3165,7 @@ var
   Path  : string     ;
 begin
   Result:= TJSONObject.Create;
-  if AStore <> nil then Path:= AStore.GetFilePath(ASym.FileId)
-  else Path:= '';
+  Path:= if AStore <> nil then AStore.GetFilePath(ASym.FileId) else '';
   Result.AddPair('uri', FileToUri(Path));
   Range:= TJSONObject.Create;
   Start:= TJSONObject.Create;
@@ -3168,8 +3188,7 @@ var
   Path  : string     ;
 begin
   Result:= TJSONObject.Create;
-  if AStore <> nil then Path:= AStore.GetFilePath(ARef.FileId)
-  else Path:= '';
+  Path:= if AStore <> nil then AStore.GetFilePath(ARef.FileId) else '';
   Result.AddPair('uri', FileToUri(Path));
   Range:= TJSONObject.Create;
   Start:= TJSONObject.Create;
@@ -3841,8 +3860,7 @@ begin
     skDestructor : Keyword:= 'destructor';
     skMethod     : { class/interface methods: tell function from procedure by whether the
         signature carries a return type. }
-      if (Sig <> '') and ((Sig[1] = ':') or (Pos('): ', Sig) > 0)) then Keyword:= 'function'
-    else Keyword:= 'procedure';
+      Keyword:= if (Sig <> '') and ((Sig[1] = ':') or (Sig.Contains('): '))) then 'function' else 'procedure';
     skProperty : Keyword:= 'property';
     skField, skVarDecl, skLocalVar: Keyword:= 'var';
     skConstDecl: Keyword:= 'const';
@@ -3881,7 +3899,7 @@ end; // function
 function DedupAndPreferSource(const ASyms: TArray<TSymbol>): TArray<TSymbol>;
   function IsSourceKind(AKind: TSymbolKind): Boolean                        ;
   begin
-    Result:= not (AKind in [skForm, skComponent]);
+    Result:= (AKind not in [skForm, skComponent]);
   end;
 var
   I        : Integer        ;
@@ -3954,8 +3972,8 @@ begin
   end;
 
   Vis:= LowerCase(Trim(ASym.Modifiers));
-  if      Pos('private'  , Vis) > 0 then Result:= 'private '   + Result
-  else if Pos('protected', Vis) > 0 then Result:= 'protected ' + Result;
+  if      Vis.Contains('private') then Result:= 'private '   + Result
+  else if Vis.Contains('protected') then Result:= 'protected ' + Result;
 end;
 
 { ---- ephemeral single-unit index -------------------------------------------
@@ -4183,7 +4201,7 @@ begin
   Result:= FDefaults;
 end;
 
-function TLSPServer.DprojStamp(const AFile: string): string;
+class function TLSPServer.DprojStamp(const AFile: string): string;
 begin
   Result:= '';
   try
@@ -4535,7 +4553,7 @@ begin
   end;
 end;
 
-function TLSPServer.IsLibraryPath(const APath: string): Boolean;
+class function TLSPServer.IsLibraryPath(const APath: string): Boolean;
 begin
   { The convention the caller-scoping rule in HandleHoverBundle has always used. }
   Result:= LowerCase(ExtractFileName(APath)).StartsWith('library-');
@@ -4816,14 +4834,19 @@ begin
     var
       Handles: array[0..1] of THandle;
     begin
-      Handles[0]:= H;
-      Handles[1]:= FStopEvent.Handle;
-      if WaitForMultipleObjects(Length(Handles), @Handles[0], False, INFINITE) <> WAIT_OBJECT_0 then Exit;
-      FWorkLock.Enter;
       try
-        ReindexFinished(Key);
-      finally
-        FWorkLock.Leave;
+        Handles[0]:= H;
+        Handles[1]:= FStopEvent.Handle;
+        if WaitForMultipleObjects(Length(Handles), @Handles[0], False, INFINITE) <> WAIT_OBJECT_0 then Exit;
+        FWorkLock.Enter;
+        try
+          ReindexFinished(Key);
+        finally
+          FWorkLock.Leave;
+        end;
+      except
+        { a TThread swallows what escapes Execute: say it, or the reindex result is lost unseen }
+        on E: Exception do Writeln(ErrOutput, 'drag-lint LSP: reindex watcher stopped: ', E.ClassName, ': ', E.Message);
       end;
     end);
   Watcher.FreeOnTerminate:= False;
@@ -5042,7 +5065,7 @@ procedure TLSPServer.QueueNotification(const AMethod: string; AParams: TJSONObje
 begin
   if not FQueueNotices then
   begin
-    AParams.Free; { proxy mode: stdout belongs to the relay, nothing may be written }
+    AParams.Free; { proxy mode: stdout belongs to the relay, nothing may be written }  // dl:ok free-of-parameter@3dde -- v167 LOOPZERO-DL: ownership transfer by contract: in proxy mode the callee owns and drops AParams (stdout belongs to the relay)
     Exit;
   end;
   var Obj: TJSONObject:= TJSONObject.Create;
@@ -5187,7 +5210,7 @@ var
 begin
   if AParams = nil then Exit;
   Settings:= AParams.GetValue('settings');
-  if not (Settings is TJSONObject) then Exit;
+  if (Settings is not TJSONObject) then Exit;
   Section:= TJSONObject(Settings).GetValue(LSP_CONFIG_SECTION);
   if Section is TJSONObject then ApplyUsageSettings(TJSONObject(Section));
   if (Section is TJSONObject) and HasContextKeys(TJSONObject(Section)) then ApplyClientContext(TJSONObject(Section))
@@ -5249,8 +5272,7 @@ begin
 
   { Cache hit: same file, same last-write time. Repeated hovers in one unit --
     which is what hovering actually looks like -- cost a single parse. }
-  if (FEphemStore = nil) or (not SameText(FEphemFile, APath)) or (FEphemStamp <> Stamp) then
-    if not BuildEphemeralStore(APath, Stamp) then Exit;
+  if ((FEphemStore = nil) or (not SameText(FEphemFile, APath)) or (FEphemStamp <> Stamp)) and (not BuildEphemeralStore(APath, Stamp)) then Exit;  // dl:ok float-equality-comparison@8fd4 -- v167 LOOPZERO-DL: file-stamp identity: the same FileAge value is compared with itself, no arithmetic in between (marker re-added: the collapsible-if autofix dropped it)
 
   { PREPENDED, not substituted. TTypeAtResolver.Resolve picks as its Primary the
     first store that owns the file, so this makes the anchor exist; the context
@@ -5276,7 +5298,7 @@ begin
   Result:= Copy(FStores);
 end;
 
-function TLSPServer.SelectSymbolAt(const AStores: TArray<ISymbolStore>; const APath, AIdent: string; ALine0, ACol0: Integer; out ASel: TSymbolSelection): Boolean;
+class function TLSPServer.SelectSymbolAt(const AStores: TArray<ISymbolStore>; const APath, AIdent: string; ALine0, ACol0: Integer; out ASel: TSymbolSelection): Boolean;
 { S0: moved out of ComputeHover unchanged, so hover and ResolveSymbolAt share
   ONE rule for which symbol a position means. Only the names changed:
   Stores/Path/Ident/Line/Col are now parameters, and the state the renderer
@@ -5311,9 +5333,7 @@ begin
     end;
   end;
   if (Length(Symbols) = 0) or (HitStore = nil) then
-  begin
     Exit;
-  end;
   // Overload disambiguation: FindSymbolsByExactName returns ALL same-named
   // symbols; pick the one whose declaration line or implementation span (in
   // THIS file) contains the cursor, so hovering the 2nd overload shows the 2nd
@@ -5409,7 +5429,7 @@ begin
   Result:= Asm_.FactLines;
 end;
 
-function TLSPServer.ComputeHoverAt(const APath: string; ALine, ACol: Integer; out AOut: THoverComputation): Boolean;  // dl:ok cyclomatic-complexity@df30, cognitive-complexity@b7e0, method-too-long@43f0 -- REVIEWED S0: the hover RENDERING half of the former ComputeHover (54 before); the selection half moved to SelectSymbolAt, further splitting is out of S0 scope (re-reviewed A5 fix: now 35; still one rendering pass, a split stays out of scope here; 151 INT re-review: 37 / 270 lines after CF's one-TypeAt-per-hover reuse, same single pass; 1.52 BK-VSHOVER re-review: 41 / 310 lines after ASYNC fast-step, HBHOVER and the Set by: lines, still one rendering pass; deep-nesting no longer fires)
+function TLSPServer.ComputeHoverAt(const APath: string; ALine, ACol: Integer; out AOut: THoverComputation): Boolean;  // dl:ok cyclomatic-complexity@93c7, cognitive-complexity@9937, method-too-long@f04e -- REVIEWED S0: the hover RENDERING half of the former ComputeHover (54 before); the selection half moved to SelectSymbolAt, further splitting is out of S0 scope (re-reviewed A5 fix: now 35; still one rendering pass, a split stays out of scope here; 151 INT re-review: 37 / 270 lines after CF's one-TypeAt-per-hover reuse, same single pass; 1.52 BK-VSHOVER re-review: 41 / 310 lines after ASYNC fast-step, HBHOVER and the Set by: lines, still one rendering pass; deep-nesting no longer fires)
 var
   Path    : string         ;
   Ident   : string         ;
@@ -5432,17 +5452,13 @@ begin
     on a path someone adds later can never carry a garbage Id into a store
     lookup. }
   if Length(FStores) = 0 then
-  begin
     Exit;
-  end;
   Path:= APath;
   Line:= ALine;
   Col := ACol ;
   Ident:= IdentifierAtPosition(Path, Line, Col);
   if Ident = '' then
-  begin
     Exit;
-  end;
   { v0.46: a compiler intrinsic has no real indexed symbol -- show it as a
     built-in with its System-unit signature (like the IDE) instead of falling
     through to a wrong library match. The "- `System.X` - line 1" row keeps the
@@ -5473,9 +5489,7 @@ begin
   var HT: TStopwatch:= TStopwatch.StartNew;
   Stores:= StoresForFile(Path);
   if not SelectSymbolAt(Stores, Path, Ident, Line, Col, Selection) then
-  begin
     Exit;
-  end;
   LapHoverTiming(HT, 'select');
   Symbols       := Selection.Symbols       ;
   var HitStore: ISymbolStore:= Selection.HitStore;
@@ -5734,8 +5748,7 @@ begin
     because the member was not found on it or any base. Report that same type
     as the bundle's subject; reporting Sel there would hand back an arbitrary
     same-named symbol -- the shape that put an FMX type in a VCL project. }
-  if HaveOwnerFloor then AOut.Sel:= OwnerFloorType
-  else                   AOut.Sel:= Sel;
+  AOut.Sel:= if HaveOwnerFloor then OwnerFloorType else Sel;
   AOut.Store    := HitStore;
   AOut.Path     := APath   ;
   AOut.HasSymbol:= True    ;
@@ -5816,8 +5829,7 @@ function TLSPServer.ComputeHoverMarkdown(const APath: string; ALine0, ACol0: Int
 var
   Comp: THoverComputation;
 begin
-  if ComputeHoverAt(APath, ALine0, ACol0, Comp) then Result:= Comp.MdValue
-  else                                                Result:= '';
+  Result:= if ComputeHoverAt(APath, ALine0, ACol0, Comp) then Comp.MdValue else '';
 end;
 
 function TLSPServer.ResolveSymbolAt(const APath: string; ALine0, ACol0: Integer; out ASym: TSymbol; out AStore: ISymbolStore): Boolean;
@@ -6657,8 +6669,7 @@ begin
           renders the name. }
         var SigTail: string:= Comp.IntrinsicSig;
         var ParenAt: Integer:= Pos('(', SigTail);
-        if ParenAt > 0 then SigTail:= Copy(SigTail, ParenAt, MaxInt)
-        else                SigTail:= '';
+        SigTail:= if ParenAt > 0 then Copy(SigTail, ParenAt, MaxInt) else '';
 
         var Syn: TSymbol:= Default(TSymbol);
         Syn.Name         := Comp.IntrinsicName;
@@ -6784,8 +6795,7 @@ begin
     var BundlePath: string;
     var BundleLine, BundleCol: Integer;
     var Search: TArray<ISymbolStore>;
-    if PositionParams(AParams, BundlePath, BundleLine, BundleCol) then Search:= CallerSearchStores(BundlePath)
-    else Search:= FStores;
+    Search:= if PositionParams(AParams, BundlePath, BundleLine, BundleCol) then CallerSearchStores(BundlePath) else FStores;
 
     { A PARAMETER or LOCAL cannot be referenced outside the routine that
       declares it, so every row must come from that routine's own body -- and
@@ -7030,15 +7040,11 @@ begin
     Reply.AddPair('jsonrpc', '2.0');
     if AId <> nil then Reply.AddPair('id', AId.Clone as TJSONValue);
     if (FStore = nil) or (AParams = nil) then
-    begin
       Exit;
-    end;
     TextDoc := AParams.GetValue('textDocument') as TJSONObject;
     Position:= AParams.GetValue('position'    ) as TJSONObject;
     if (TextDoc = nil) or (Position = nil) then
-    begin
       Exit;
-    end;
     Uri:= TextDoc.GetValue('uri').Value;
     Path:= FileFromUri(Uri);
     // LSP positions are 0-based; signatureHelp builder uses 1-based.
@@ -7284,10 +7290,7 @@ begin
     EndCol   := StrToIntDef(EndPos  .GetValue('character').Value, 0) + 1;
 
     { Get diagnostics from context if provided; otherwise build them. }
-    if (Context <> nil) and (Context.GetValue('diagnostics') is TJSONArray) then
-      Diags:= Context.GetValue('diagnostics') as TJSONArray
-    else
-      Diags:= TLspCompletion.BuildDiagnostics(EnsureLinter, Path, FStore);
+    Diags:= if (Context <> nil) and (Context.GetValue('diagnostics') is TJSONArray) then Context.GetValue('diagnostics') as TJSONArray else TLspCompletion.BuildDiagnostics(EnsureLinter, Path, FStore);
 
     try
       { Build code actions for the given range and diagnostics. }
@@ -7393,7 +7396,7 @@ begin
     disk, so the stale overlay must go -- keeping it would pin the pre-save text
     and re-create the same blindness in the opposite direction. }
   var OpenText: TJSONValue:= TextDoc.GetValue('text');
-  if (OpenText <> nil) and not (OpenText is TJSONNull) then
+  if (OpenText <> nil) and (OpenText is not TJSONNull) then
     TLiveDocuments.SetText(Path, OpenText.Value)
   else
     TLiveDocuments.Remove(Path);
@@ -7458,11 +7461,11 @@ begin
   { No store owns the file (e.g. another worktree's copy): its findings are not backed by
     a project index, so say so in the source tag. Owned files keep 'drag-lint'. }
   if not AnyStoreOwns(Path) then
-    for var K:= 0 to Diags.Count - 1 do
-      if SameText((Diags.Items[K] as TJSONObject).GetValue<string>('source', ''), 'drag-lint') then
+    for var LItem in Diags do
+      if SameText((LItem as TJSONObject).GetValue<string>('source', ''), 'drag-lint') then
       begin
-        (Diags.Items[K] as TJSONObject).RemovePair('source').Free;
-        (Diags.Items[K] as TJSONObject).AddPair('source', 'drag-lint (unowned)');
+        (LItem as TJSONObject).RemovePair('source').Free;
+        (LItem as TJSONObject).AddPair('source', 'drag-lint (unowned)');
       end;
   FFixDiags.AddOrSetValue(LowerCase(Path), Diags.ToJSON); { 1.52 VSFIX: fix-all reads the file-wide set a range-filtered context cannot give }
   Notif:= TJSONObject.Create;
@@ -7630,7 +7633,7 @@ begin
     try
       TFile.Delete(TmpPath);
     except  // dl:ok try-except-swallowed@767f -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
-      on Exception do ; { a leftover temp file is harmless; raising out of didSave is not }
+      on Exception do ; { a leftover temp file is harmless; raising out of didSave is not }  // dl:ok empty-on-handler@17b2 -- v167 LOOPZERO-DL: didSave cleanup of a temp file: a leftover temp file is harmless, raising out of didSave is not
     end;
   end;
 end; // function
@@ -7660,7 +7663,7 @@ begin
   { Take the LAST change: a client batching several full-text updates into one
     notification means the final one is the current buffer. }
   var Last: TJSONValue:= Changes.Items[Changes.Count - 1];
-  if not (Last is TJSONObject) then Exit;
+  if (Last is not TJSONObject) then Exit;
 
   if TJSONObject(Last).GetValue('range') <> nil then
   begin

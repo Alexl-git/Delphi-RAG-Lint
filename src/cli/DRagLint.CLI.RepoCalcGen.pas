@@ -14,6 +14,13 @@ const
 /// <summary>True for the sub-verb this unit runs: gen-calc.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoCalcGenVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsGridLaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_NAME)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoCalcGenSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo gen-calc --dfm FILE [--unit FILE] [--dataset NAME] [--apply | --select FILE] [--dry-run] [--json]`:
@@ -27,9 +34,19 @@ function IsRepoCalcGenSub(const pSub: string): Boolean;
 /// missing handler, a hand-edited hashed region ...), a form or unit that cannot be read, a repository that does not
 /// exist, a --select of another plan, a file that cannot be written; 2 = a usage error: no --dfm, a --select file that
 /// does not exist, has no `# plan ID` line or names an unknown id (nothing is written).</returns>
-/// <remarks>The default is a DRY RUN. --apply writes every change, --select exactly the ids its file names; --dry-run
+/// <remarks>
+/// The default is a DRY RUN. --apply writes every change, --select exactly the ids its file names; --dry-run
 /// wins over both. A refused region does not stop the others from being written. The changed unit gets a backup beside
-/// it (it keeps what a volatile region held). Not thread-safe; reads ParamStr.</remarks>
+/// it (it keeps what a volatile region held). Not thread-safe; reads ParamStr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoCalcGen.ReadOptions, DRagLint.CLI.RepoCalcGen.RunOptions, Writeln</para>
+/// <para>Returns: EXIT_USAGE; RunOptions(pPath, VOptions); if (E is EFrChangeSetError) or (E is ECalcGenUsage) then EXIT_USAGE</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoCalcGen.ReadOptions"/>
+/// <seealso cref="DRagLint.CLI.RepoCalcGen.RunOptions"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoCalcGenVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
 implementation

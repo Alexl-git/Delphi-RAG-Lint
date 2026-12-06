@@ -18,7 +18,18 @@ uses
 /// pOptions.Tables names the tables.</param>
 /// <param name="pOptions">Dirs, tables (empty = every lookup table of the repository, LookupTables), settings.</param>
 /// <returns>The unit text (CRLF, 7-bit ASCII); '' = no table to register.</returns>
-/// <remarks>Key column of a table: the repository's DESTKEY / primary key (LookupTables), 'ID' when it has none.</remarks>
+/// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.LookupLayerOrm3Server.CheckPlainIdentifiers: gen-lookup-layer:</exception>
+/// <remarks>
+/// Key column of a table: the repository's DESTKEY / primary key (LookupTables), 'ID' when it has none.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.LookupLayer.PlanLookupLayer (DRagLint.FieldRepo.LookupLayer.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupLayerOrm3Server.CheckPlainIdentifiers, DRagLint.FieldRepo.LookupLayerOrm3Server.RegionBody, DRagLint.FieldRepo.LookupLayerOrm3Server.RegisteredTables</para>
+/// <para>Returns: ''; string.Join(EOL, SERVER_HEAD_LINES) + EOL + RegionBody(Tables) + string.Join(EOL, SERVER_TAIL_LINES) + EOL</para>
+/// <seealso cref="DRagLint.FieldRepo.LookupLayerOrm3Server.CheckPlainIdentifiers"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupLayerOrm3Server.RegionBody"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupLayerOrm3Server.RegisteredTables"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function Orm3LookupServerUnit(pRepo: TFDConnection; const pOptions: TLookupLayerOptions): string;
 
 /// <summary>The ORM3 edits the tool prints and never applies: the guard + reload-all dispatch in the table-load
@@ -26,8 +37,14 @@ function Orm3LookupServerUnit(pRepo: TFDConnection; const pOptions: TLookupLayer
 /// "Reload lookup tables" action, then one `needs COMMON\OBJECTS` owner step per write path inside it.</summary>
 /// <param name="pOptions">Dirs, tables.</param>
 /// <param name="pSteps">Receives one line per edit; not owned.</param>
-/// <remarks>A write path inside COMMON\OBJECTS cannot be found from the repository: the tool prints no such step
-/// itself (the server-side facts say none exists for the default list).</remarks>
+/// <remarks>
+/// A write path inside COMMON\OBJECTS cannot be found from the repository: the tool prints no such step
+/// itself (the server-side facts say none exists for the default list).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.LookupLayer.PlanLookupLayer (DRagLint.FieldRepo.LookupLayer.pas)</para>
+/// <para>Calls: Trim, UpperCase</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure Orm3LookupOwnerSteps(const pOptions: TLookupLayerOptions; pSteps: TStrings);
 
 implementation
@@ -762,14 +779,10 @@ begin
         for J:= 0 to High(Info) do
         begin
           if SameText(Info[J].Table, Name) and (Info[J].KeyColumn <> '') then
-          begin
             Item.Key:= Info[J].KeyColumn;
-          end;
         end;
         if Name <> '' then
-        begin
           List.Add(Item);
-        end;
       end;
     end;
     Result:= List.ToArray;
@@ -831,9 +844,7 @@ begin
   Tables:= RegisteredTables(pRepo, pOptions);
   CheckPlainIdentifiers(Tables);
   if Length(Tables) = 0 then
-  begin
     Exit('');
-  end;
   Result:= string.Join(EOL, SERVER_HEAD_LINES) + EOL + RegionBody(Tables) + string.Join(EOL, SERVER_TAIL_LINES) + EOL;
 end;
 

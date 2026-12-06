@@ -59,8 +59,8 @@ type
 /// pArgs.AllowLiveDb is set: the clone-guard override is a process environment variable.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: DRagLint.Charts.Ask.AnswerIndexLines, DRagLint.Charts.Ask.BundleSlug, DRagLint.Charts.Ask.DotAnswerRows, DRagLint.Charts.Ask.IsEmptyDir, DRagLint.Charts.Ask.LastSegments, DRagLint.Charts.Ask.MetaJson, DRagLint.Charts.Ask.MoveOver, DRagLint.Charts.Ask.RegenerateText, DRagLint.Charts.Ask.ReportCommandText, DRagLint.Charts.Ask.RunEmitter (+12 more)</para>
-/// <para>Complexity: 15 (cyclomatic, outer body), 71 lines (full implementation)</para>
+/// <para>Calls: DRagLint.Charts.Ask.AnswerIndexLines, DRagLint.Charts.Ask.BundleSlug, DRagLint.Charts.Ask.DotAnswerRows, DRagLint.Charts.Ask.IsEmptyDir, DRagLint.Charts.Ask.LastSegments, DRagLint.Charts.Ask.MetaJson, DRagLint.Charts.Ask.MoveOver, DRagLint.Charts.Ask.RegenerateText, DRagLint.Charts.Ask.ReportCommandText, DRagLint.Charts.Ask.RunEmitter (+15 more)</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 76 lines (full implementation)</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Ask.AnswerIndexLines"/>
@@ -95,8 +95,10 @@ function BundleSlug(const pTarget: string): string;
 /// ParseCommandLine and names the same question.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: DRagLint.Charts.ReportHeader.TReportCommand.Get, DRagLint.Charts.ReportHeader.TReportCommand.Has, ExpandFileName</para>
-/// <para>Returns: SB.ToString</para>
+/// <para>Calls: Default, DRagLint.Charts.Ask.ReportCommandText.Keep, DRagLint.Charts.ReportHeader.BuildCommandLine, DRagLint.Charts.ReportHeader.TReportCommand.Get, DRagLint.Charts.ReportHeader.TReportCommand.Has, ExpandFileName</para>
+/// <para>Returns: 'COMMAND ' + BuildCommandLine(Shown)</para>
+/// <seealso cref="DRagLint.Charts.Ask.ReportCommandText.Keep"/>
+/// <seealso cref="DRagLint.Charts.ReportHeader.BuildCommandLine"/>
 /// <seealso cref="DRagLint.Charts.ReportHeader.TReportCommand.Get"/>
 /// <seealso cref="DRagLint.Charts.ReportHeader.TReportCommand.Has"/>
 /// <!-- drag-lint:auto END -->
@@ -111,9 +113,10 @@ function ReportCommandText(const pCmd: TReportCommand): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: DRagLint.Charts.Ask.InList, DRagLint.Charts.Question.QuestionReadsServerIndex, DRagLint.Charts.Question.QuestionReadsSqlIndex, DRagLint.Charts.ReportHeader.TReportCommand.Get, Format, IntToStr, SameText</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 19 lines (full implementation)</para>
+/// <para>Calls: DRagLint.Charts.Ask.InList, DRagLint.Charts.Ask.ReadsCounterpart, DRagLint.Charts.Question.QuestionReadsServerIndex, DRagLint.Charts.Question.QuestionReadsSqlIndex, DRagLint.Charts.ReportHeader.TReportCommand.Get, Format, IntToStr, SameText</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 24 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Ask.InList"/>
+/// <seealso cref="DRagLint.Charts.Ask.ReadsCounterpart"/>
 /// <seealso cref="DRagLint.Charts.Question.QuestionReadsServerIndex"/>
 /// <seealso cref="DRagLint.Charts.Question.QuestionReadsSqlIndex"/>
 /// <seealso cref="DRagLint.Charts.ReportHeader.TReportCommand.Get"/>
@@ -128,7 +131,8 @@ function RegenerateText(const pArgs: TQuestionArgs): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: DRagLint.Charts.Question.QuestionReadsServerIndex, DRagLint.Charts.Question.QuestionReadsSqlIndex, SameText</para>
+/// <para>Calls: DRagLint.Charts.Ask.ReadsCounterpart, DRagLint.Charts.Question.QuestionReadsServerIndex, DRagLint.Charts.Question.QuestionReadsSqlIndex</para>
+/// <seealso cref="DRagLint.Charts.Ask.ReadsCounterpart"/>
 /// <seealso cref="DRagLint.Charts.Question.QuestionReadsServerIndex"/>
 /// <seealso cref="DRagLint.Charts.Question.QuestionReadsSqlIndex"/>
 /// <!-- drag-lint:auto END -->

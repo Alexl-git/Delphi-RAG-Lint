@@ -14,6 +14,12 @@ uses
 
 type
   /// <summary>The two texts of a generated data module unit.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.CLI.RepoConstGen.WriteSources (DRagLint.CLI.RepoConstGen.pas), DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.FibConsumer.GenFibConsumer (DRagLint.FieldRepo.FibConsumer.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoConstGen, DRagLint.FieldRepo.ConstDataModule, DRagLint.FieldRepo.FibConsumer</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TConstDataModuleSource = record
     /// <summary>The unit source (7-bit ASCII, CRLF).</summary>
     Pas: string;
@@ -24,7 +30,13 @@ type
 /// <summary>Name of the TFDMemTable component that holds a table: DL_FIELDS_INFO gives mtDlFieldsInfo.</summary>
 /// <param name="pTableName">Repository table name.</param>
 /// <returns>The component name.</returns>
-/// <remarks>Pure; thread-safe.</remarks>
+/// <remarks>
+/// Pure; thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.ConstDataModule.EmitTableObject (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstDataModule.TableContent (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstDataModule.UnitText (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.FibConsumer.DfmLocator (DRagLint.FieldRepo.FibConsumer.pas)</para>
+/// <para>Calls: Copy, LowerCase, UpperCase</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ConstMemTableName(const pTableName: string): string;  // dl:ok unused-public-symbol@405b -- REVIEWED 2026-11-23 FR-PRELOAD: the naming rule a reader of the generated module needs; used by the compiled probe ConstProbe.dpr
 
 /// <summary>Generates the pre-filled data module.</summary>
@@ -34,8 +46,20 @@ function ConstMemTableName(const pTableName: string): string;  // dl:ok unused-p
 /// <returns>Unit and form source; identical bytes for identical repository content and the same FireDAC version.</returns>
 /// <exception cref="EConstGenError">A name is not an identifier, the module and the unit have the same class / unit
 /// name, or a table is unknown or refused.</exception>
-/// <remarks>Rows are in primary-key order under the FIB$ field names, types and sizes; NULL stays NULL. The generated
-/// tables are read only (EnableInsert / EnableUpdate / EnableDelete off). Not thread-safe over one connection.</remarks>
+/// <exception cref="ERepoError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.ConstMark.ConstTableMarks: the repository backup has no table</exception>
+/// <remarks>
+/// Rows are in primary-key order under the FIB$ field names, types and sizes; NULL stays NULL. The generated
+/// tables are read only (EnableInsert / EnableUpdate / EnableDelete off). Not thread-safe over one connection.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoConstGen.WriteSources (DRagLint.CLI.RepoConstGen.pas), DRagLint.FieldRepo.FibConsumer.GenFibConsumer (DRagLint.FieldRepo.FibConsumer.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstDataModule.FormText, DRagLint.FieldRepo.ConstDataModule.UnitText, DRagLint.FieldRepo.ConstGen.IsPasIdent, DRagLint.FieldRepo.ConstGen.SelectConstTables, DRagLint.FieldRepo.ConstMark.ConstTableMarks, DRagLint.FieldRepo.ConstMark.FormTextHash, SameText</para>
+/// <seealso cref="DRagLint.FieldRepo.ConstDataModule.FormText"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstDataModule.UnitText"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.IsPasIdent"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.SelectConstTables"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstMark.ConstTableMarks"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GenRepoDataModule(pConn: TFDConnection; const pOptions: TConstGenOptions;
   const pModuleName: string): TConstDataModuleSource;
 

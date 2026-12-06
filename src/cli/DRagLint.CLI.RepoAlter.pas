@@ -12,18 +12,39 @@ interface
 /// <param name="pJson">--json: one JSON object on stdout.</param>
 /// <returns>0 = ok (a dry run included, and an apply with nothing to do); 1 = bad arguments, no such table, a refused or
 /// failed apply (the report is still printed when groups ran).</returns>
-/// <remarks>An apply first makes a verified backup of the database (DRagLint.CLI.RepoBackup: --backup-dir, --backup-name <name>, --verify
+/// <remarks>
+/// An apply first makes a verified backup of the database (DRagLint.CLI.RepoBackup: --backup-dir, --backup-name <name>, --verify
 /// full|quick; --project names the project whose setting gives the folder); when that fails nothing is changed.
 /// DRY RUN unless --apply is on the command line; --select &lt;file&gt; only chooses, it does not write (with --apply
 /// it must hold the "plan &lt;hash&gt;" line of the dry run its ids come from; another plan is refused);
 /// --dry-run wins over --apply. The --connection keys are checked before anything is opened. The pre-checks run in the same call, on the same connection, before any write. A
 /// password of the connection string is masked in every message. Other flags: --safe-path, --rename OLD=NEW[,..],
-/// --order A,B, --hook NAME.</remarks>
+/// --order A,B, --hook NAME.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoAlter.AlterTable, DRagLint.CLI.RepoAlter.ArgsProblem, DRagLint.CLI.RepoAlter.ReadArgs, DRagLint.CLI.RepoBackup.RemoteBackupProblem, DRagLint.CLI.RepoBackup.ScrubSecrets, DRagLint.Sql.FbConnString.RequireFbConnectionSafe, Writeln</para>
+/// <para>Returns: EXIT_FAIL; AlterTable(VArgs, pPath, pConnection, pJson)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoAlter.AlterTable"/>
+/// <seealso cref="DRagLint.CLI.RepoAlter.ArgsProblem"/>
+/// <seealso cref="DRagLint.CLI.RepoAlter.ReadArgs"/>
+/// <seealso cref="DRagLint.CLI.RepoBackup.RemoteBackupProblem"/>
+/// <seealso cref="DRagLint.CLI.RepoBackup.ScrubSecrets"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoAlterTable(const pPath, pConnection: string; pJson: Boolean): Integer;
 
 /// <summary>True when the command line holds --to-bytetag: `repo alter-table` then runs the E3 planner
 /// (RunRepoAlterToBytetag), which reads no repository and no database.</summary>
 /// <returns>True for the E3 mode.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoAlter.CommandLineFlag</para>
+/// <para>Returns: CommandLineFlag('--to-bytetag')</para>
+/// <seealso cref="DRagLint.CLI.RepoAlter.CommandLineFlag"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsAlterToBytetag: Boolean;
 
 /// <summary>Runs `repo alter-table --to-bytetag --in &lt;enum-candidates.json&gt; --map "T.C[=TEnum][:CODE=BYTE,..][;..]"
@@ -33,10 +54,25 @@ function IsAlterToBytetag: Boolean;
 /// <param name="pOutDir">--output: the folder for the three files (created when missing).</param>
 /// <returns>0 = planned, nothing BLOCKED left out; 1 = planned, BLOCKED changes not selected; 2 = refused (bad
 /// arguments, an input that is not enum-candidates/1, a column that cannot move, an unknown --select id, --apply).</returns>
-/// <remarks>Never runs DDL and never opens a database: --apply and --connection are refused in this mode. The
+/// <remarks>
+/// Never runs DDL and never opens a database: --apply and --connection are refused in this mode. The
 /// report is also printed on standard output. The byte of a code is the repo enum-gen ordinal ('A' = 65,
 /// -1 = 255) unless --map gives another; data-losing changes (drop-old-column, a map that sends two codes to one
-/// byte) are BLOCKED until their own id is in --select.</remarks>
+/// byte) are BLOCKED until their own id is in --select.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoAlter.BytetagSelect, DRagLint.CLI.RepoAlter.CommandLineFlag, DRagLint.CLI.RepoAlter.CommandLineValue, DRagLint.CLI.RepoAlter.IsAsciiScript, DRagLint.FieldRepo.EnumAlter.TEnumAlter.AlterScript, DRagLint.FieldRepo.EnumAlter.TEnumAlter.Plan, DRagLint.FieldRepo.EnumAlter.TEnumAlter.Report, DRagLint.FieldRepo.EnumAlter.TEnumAlter.RollbackScript, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.ResultCode, ExpandFileName, Write, Writeln</para>
+/// <para>Returns: EXIT_REFUSED; VPlan.ResultCode</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 48 lines (full implementation)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoAlter.BytetagSelect"/>
+/// <seealso cref="DRagLint.CLI.RepoAlter.CommandLineFlag"/>
+/// <seealso cref="DRagLint.CLI.RepoAlter.CommandLineValue"/>
+/// <seealso cref="DRagLint.CLI.RepoAlter.IsAsciiScript"/>
+/// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlter.AlterScript"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoAlterToBytetag(const pInFile, pOutDir: string): Integer;
 
 implementation

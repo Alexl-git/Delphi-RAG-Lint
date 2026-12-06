@@ -44,7 +44,7 @@ type
   /// <remarks>
   /// Done is a MUST answer: False means "not proven", never "proven unset".
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Intra.pas) ?, declaration (DRagLint.Query.HappensBefore.pas) ?, DRagLint.Query.HappensBefore.TSolver.JudgeUse (DRagLint.Query.HappensBefore.pas) ?, DRagLint.Query.HappensBefore.TSolver.PrefixDone (DRagLint.Query.HappensBefore.pas) ?, DRagLint.Query.HappensBefore.TSolver.StateAt (DRagLint.Query.HappensBefore.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Intra.pas) ?, declaration (DRagLint.Query.HappensBefore.pas) ?, DRagLint.Query.HappensBefore.TSolver.PrefixDone (DRagLint.Query.HappensBefore.pas) ?, DRagLint.Query.HappensBefore.TSolver.ReliedIndirectOf (DRagLint.Query.HappensBefore.pas) ?, DRagLint.Query.HappensBefore.TSolver.StateAt (DRagLint.Query.HappensBefore.pas) (+1 more)</para>
   /// <para>Used in units: DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Intra</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -64,7 +64,7 @@ type
   /// <summary>Result of <see cref="SolveRoutine"/>: the bit before each query and at normal exit.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Query.HappensBefore.Fields.TFieldSolver.Solve (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Intra.SolveRoutine (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Solve (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.TopLevelSolve (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.RawSolve (DRagLint.Query.HappensBefore.pas) (+9 more)</para>
+  /// <para>Used by: DRagLint.Query.HappensBefore.Fields.TFieldSolver.Solve (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Intra.SolveShared (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Solve (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.TopLevelSolve (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.RawSolve (DRagLint.Query.HappensBefore.pas) (+11 more)</para>
   /// <para>Used in units: DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Fields, DRagLint.Query.HappensBefore.Intra, DRagLint.Query.HappensBefore.Receiver</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -100,14 +100,10 @@ type
 /// Parses through TAstParseCache (the cache owns the tree; not thread-safe, like the cache).
 /// Every doubt answers False: a wrong True is a wrong SET.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.HappensBefore.Fields.TFieldSolver.Solve (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Solve (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.TSolver.RawSolve (DRagLint.Query.HappensBefore.pas)</para>
-/// <para>Calls: Default, DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.Query.HappensBefore.Intra.LocateDefProc, DRagLint.Query.HappensBefore.Intra.TIntraSolver.Create, DRagLint.Query.HappensBefore.Intra.TIntraSolver.Run, TreeSitter.TTSNodeHelper.IsNull</para>
-/// <para>Returns: Default(THbRoutineState)</para>
-/// <seealso cref="DRagLint.Analysis.Cfg.TCfgBuilder.Build"/>
-/// <seealso cref="DRagLint.Query.HappensBefore.Intra.LocateDefProc"/>
-/// <seealso cref="DRagLint.Query.HappensBefore.Intra.TIntraSolver.Create"/>
-/// <seealso cref="DRagLint.Query.HappensBefore.Intra.TIntraSolver.Run"/>
-/// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+/// <para>Called from: DRagLint.Query.HappensBefore.Fields.TFieldSolver.Solve (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Solve (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.TSolver.RawSolve (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Verb.TEngine.MustExit (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.TEngine.StateAt (DRagLint.Query.HappensBefore.Verb.pas)</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Intra.SolveShared</para>
+/// <para>Returns: SolveShared(pStore, pRoutineId, pMarks, nil, pQueries, pEntryDone, False)</para>
+/// <seealso cref="DRagLint.Query.HappensBefore.Intra.SolveShared"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SolveRoutine(const pStore: ISymbolStore; pRoutineId: Int64; const pMarks, pQueries: TArray<THbSite>;
@@ -122,8 +118,16 @@ function SolveRoutine(const pStore: ISymbolStore; pRoutineId: Int64; const pMark
 /// <returns>False when the fact does not list the name, the routine has no fact row, or the index was
 /// written before 1.56. False is NOT a proof of the opposite: the fact leaves out a write through a
 /// var / out argument, a partial write and an inherited field (a caller then solves the routine).</returns>
-/// <remarks>The fact never lists a `:= nil` write, so it agrees with the engine's assign-nil rule
-/// (ruling HB4). Read-only; one store read per call.</remarks>
+/// <remarks>
+/// The fact never lists a `:= nil` write, so it agrees with the engine's assign-nil rule
+/// (ruling HB4). Read-only; one store read per call.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.HappensBefore.Fields.TFieldSolver.ComputeMustF (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.ComputeMustF (DRagLint.Query.HappensBefore.Receiver.pas)</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, SameText, Trim</para>
+/// <para>Returns: False</para>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HbFactMustWrites(const pStore: ISymbolStore; pRoutineId: Int64; const pName: string): Boolean;
 
 /// <summary>Forward must-analysis of "A is IN FORCE" inside one routine (1.56 lane HB6): as
@@ -140,9 +144,17 @@ function HbFactMustWrites(const pStore: ISymbolStore; pRoutineId: Int64; const p
 /// inside the protected body of a try..except (the handler can be entered from the middle of a
 /// block). A query is False when its own CFG item holds a clear at another position, when the item
 /// is inside a `with`, and inside a finally whose try body holds a clear.</returns>
-/// <remarks>An item that holds a mark AND a clear ends cleared. A clear counts wherever it stands
+/// <remarks>
+/// An item that holds a mark AND a clear ends cleared. A clear counts wherever it stands
 /// (inside a `with`, a short-circuit operand, an if-expression); a mark only where SolveRoutine
-/// counts one. Parses through TAstParseCache; not thread-safe. Every doubt answers False.</remarks>
+/// counts one. Parses through TAstParseCache; not thread-safe. Every doubt answers False.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.HappensBefore.Verb.TEngine.SolveInForce (DRagLint.Query.HappensBefore.Verb.pas)</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Intra.SolveShared</para>
+/// <para>Returns: SolveShared(pStore, pRoutineId, pMarks, pClears, pQueries, False, True)</para>
+/// <seealso cref="DRagLint.Query.HappensBefore.Intra.SolveShared"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SolveRoutineInForce(const pStore: ISymbolStore; pRoutineId: Int64;
   const pMarks, pClears, pQueries: TArray<THbSite>): THbRoutineState;
 
@@ -156,7 +168,7 @@ function SolveRoutineInForce(const pStore: ISymbolStore; pRoutineId: Int64;
 /// pSrc = the bytes the tree was parsed from: node byte columns are mapped to the index's
 /// CHARACTER columns (1.52 EXTGAPS2) before they are compared with pSite.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.HappensBefore.Intra.TIntraSolver.ApplyMarks (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.Intra.TIntraSolver.Occurrences (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.Intra.TIntraSolver.Run (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.Intra.WalkTo (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.MarkIsMust (DRagLint.Query.HappensBefore.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.Query.HappensBefore.Intra.TIntraSolver.ApplyClears (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.Intra.TIntraSolver.ApplyMarks (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.Intra.TIntraSolver.Occurrences (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.Intra.TIntraSolver.QueryBlocked (DRagLint.Query.HappensBefore.Intra.pas), DRagLint.Query.HappensBefore.Intra.TIntraSolver.Run (DRagLint.Query.HappensBefore.Intra.pas) (+3 more)</para>
 /// <para>Calls: DRagLint.Core.Encoding.Utf8ByteColToCharCol, InRange, Integer, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.StartByte, TreeSitter.TTSNodeHelper.StartPoint</para>
 /// <para>Returns: AfterStart and BeforeEnd</para>
 /// <seealso cref="DRagLint.Core.Encoding.Utf8ByteColToCharCol"/>

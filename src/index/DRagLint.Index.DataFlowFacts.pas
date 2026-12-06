@@ -86,7 +86,8 @@ type
   /// another class) the class of this unit's `function Total: Currency`. The var/out
   /// masks stay name-keyed.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.DataFlowFacts.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Index.DataFlowFacts.TCollector.Create (DRagLint.Index.DataFlowFacts.pas) ?, DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.Collect (DRagLint.Index.DataFlowFacts.pas) ? (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.Index.DataFlowFacts.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Index.DataFlowFacts.TCollector.Create (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.RecvScope (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.DataFlowFacts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDataFlowCallees = class(TDictionary<string, TArray<Boolean>>)
@@ -95,21 +96,92 @@ type
       FDeclType : TDictionary<string, string>;
       FTypeScope: TDictionary<string, string>;
       FUnitScope: string;
+      /// <summary><!-- drag-lint:auto sum -->One declaration of ALowerName in group
+      /// AGroup of scope AScope has class ACls ('' = not a scalar) and type ALowerType. A
+      /// second declaration IN THE SAME SCOPE with another class (an overload) leaves ''
+      /// for good: the name claims nothing.</summary>
+      /// <param name="AGroup"><!-- drag-lint:auto type -->Char</param>
+      /// <param name="AScope"><!-- drag-lint:auto type -->const string</param>
+      /// <param name="ALowerName"><!-- drag-lint:auto type -->const string</param>
+      /// <param name="ACls"><!-- drag-lint:auto type -->const string</param>
+      /// <param name="ALowerType"><!-- drag-lint:auto type -->const string</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Reads: FDeclCls, FDeclType   Writes: FDeclCls, FDeclType</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure NoteDeclared(AGroup: Char; const AScope, ALowerName, ACls, ALowerType: string);
+      /// <summary><!-- drag-lint:auto sum -->A class / record / interface of this unit; a
+      /// second type of the same bare name claims nothing.</summary>
+      /// <param name="ALowerTypeName"><!-- drag-lint:auto type -->const string</param>
+      /// <param name="AScope"><!-- drag-lint:auto type -->const string</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Reads: FTypeScope   Writes: FTypeScope</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure NoteType(const ALowerTypeName, AScope: string);
     public
       /// <summary>Frees the declared-class tables with the dictionary.</summary>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Reads: FDeclCls, FDeclType, FTypeScope</para>
+      /// <para>Directives: override</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       destructor Destroy; override;
       /// <summary>The scope a symbol is declared in: its qualified name without the last
       /// segment, lower case ('uOrders.TOrder.FTotal' gives 'uorders.torder').</summary>
       /// <param name="AQualifiedName">TSymbol.QualifiedName, as parsed.</param>
       /// <returns>The scope key; '' when the name has no qualifier.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.Create (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: Copy, LastDelimiter, LowerCase</para>
+      /// <para>Returns: if Cut &gt; 1 then LowerCase(Copy(AQualifiedName, 1, Cut - 1))</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class function ScopeOf(const AQualifiedName: string): string; static;
       /// <summary>The bare lower-case name of a type as written in a declaration: generic
       /// arguments and a unit qualifier are dropped ('Generics.TList&lt;TFoo&gt;' gives
       /// 'tlist').</summary>
       /// <param name="ATypeText">The type text of a variable, parameter or field.</param>
       /// <returns>The bare name, lower case; '' for an empty text.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.RecvScope (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Calls: Copy, LastDelimiter, LowerCase, Pos, Trim</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class function BareTypeName(const ATypeText: string): string; static;
       /// <summary>The DF_VAL_* class of the ONE declaration of a name in a scope.</summary>
       /// <param name="AGroup">DF_DECL_FIELD ('f', a class / record field), DF_DECL_GLOBAL ('g', a
@@ -119,23 +191,71 @@ type
       /// <returns>The class; '' when that scope declares no such name, when its type is no scalar
       /// (TAINT_SCALAR_TYPES), or when two declarations of the name IN THAT SCOPE differ in class
       /// (overloads: a disagreement claims nothing).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.BareResultCls (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.GlobalCls (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.ScopedCls (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Returns: ''</para>
+      /// <para>Reads: FDeclCls</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function DeclaredClass(AGroup: Char; const AScope, ALowerName: string): string;
       /// <summary>True when the scope declares the name in the group at all, scalar or not.</summary>
       /// <param name="AGroup">As for DeclaredClass.</param>
       /// <param name="AScope">The declaring scope.</param>
       /// <param name="ALowerName">The bare name, lower case.</param>
       /// <returns>False when DeclaredClass would answer '' for want of a declaration.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.BareResultCls (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Returns: (FDeclCls &lt;&gt; nil) and FDeclCls.ContainsKey(AGroup + AScope + DF_SCOPE_SEP + ALowerName)</para>
+      /// <para>Reads: FDeclCls</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function Declares(AGroup: Char; const AScope, ALowerName: string): Boolean;
       /// <summary>The declared type of a field or unit variable, as a bare type name.</summary>
       /// <param name="AGroup">DF_DECL_FIELD or DF_DECL_GLOBAL.</param>
       /// <param name="AScope">The declaring scope.</param>
       /// <param name="ALowerName">The bare name, lower case.</param>
       /// <returns>BareTypeName of the declared type; '' when the scope declares no such name.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.RecvScope (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Returns: ''</para>
+      /// <para>Reads: FDeclType</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function DeclaredType(AGroup: Char; const AScope, ALowerName: string): string;
       /// <summary>The scope of a class / record / interface THIS unit declares.</summary>
       /// <param name="ALowerTypeName">BareTypeName of the type.</param>
       /// <returns>The scope its members are declared in; '' when the unit declares no such type or
       /// declares two of that bare name (nested types).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowFacts.TCollector.RecvScope (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Returns: ''</para>
+      /// <para>Reads: FTypeScope</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredClass"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.DeclaredType"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Declares"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.Destroy"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function ScopeOfType(const ALowerTypeName: string): string;
       /// <summary>The scope of the unit's own variables and plain routines; '' when the symbols
       /// held no unit / program symbol.</summary>
@@ -144,11 +264,17 @@ type
 
   /// <summary>1.56: the value of one expression as the data-flow walk sees it: the sources
   /// that may / must reach it and its inferred scalar class.</summary>
-  /// <remarks>Opaque to a hook: build one with TDataFlowSite.ValueOf / NewSource / Merge and
+  /// <remarks>
+  /// Opaque to a hook: build one with TDataFlowSite.ValueOf / NewSource / Merge and
   /// hand it back unchanged. May = sorted encoded source elements, Must = sorted source ids
   /// (both private to the walk of ONE routine; never keep a value across routines).
   /// Cls = one of DF_VAL_* when the expression's type is known to be that scalar class,
-  /// else ''.</remarks>
+  /// else ''.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowExc.CtxSource (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.ExceptReadHook (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowFacts.TCollector.NewSource (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.ValueOf (DRagLint.Index.DataFlowFacts.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.Index.DataFlowExc, DRagLint.Index.DataFlowFacts, DRagLint.Index.FieldLineage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDataFlowValue = record
     /// <summary>Sources reaching on at least one path (encoded; opaque).</summary>
     May : TArray<Integer>;
@@ -160,32 +286,94 @@ type
 
   /// <summary>1.56 seam (lanes EXT-B2, EXT-B3): what a registered hook may ask of the
   /// data-flow walk of the routine it is called for.</summary>
-  /// <remarks>Valid only during the hook call; owned by the walk. Not thread-safe. A hook is
+  /// <remarks>
+  /// Valid only during the hook call; owned by the walk. Not thread-safe. A hook is
   /// called on EVERY pass of the fixpoint, not once per site: it must be deterministic and
   /// keep no state of its own; EmitRow writes only on the recording pass. A hook may ADD
   /// sources and rows of the 1.56 kinds (DF_SRC_DSFIELD, DF_SRC_EXCEPT, DF_DST_DSFIELD,
   /// DF_DST_RAISE); it must not create a source of a pre-1.56 kind with an empty value
-  /// class, because rows of the old kinds with ValClass '' are the pre-1.56 row set.</remarks>
+  /// class, because rows of the old kinds with ValClass '' are the pre-1.56 row set.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Index.DataFlowExc.AddHandlerCtx (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.CollectCtxs (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.Ensure (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.IsCastLike (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.Rebuild (DRagLint.Index.DataFlowExc.pas) (+13 more)</para>
+  /// <para>Used in units: DRagLint.Index.DataFlowExc, DRagLint.Index.DataFlowFacts, DRagLint.Index.FieldLineage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDataFlowSite = class abstract
     public
       /// <summary>The source text of a node.</summary>
       /// <param name="ANode">Any node of the routine's tree; a null node gives ''.</param>
       /// <returns>The text, as written.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowExc.AddHandlerCtx (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.ChainRoot (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.CtorShape (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.ExceptionObjectAt (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.IsCastLike (DRagLint.Index.DataFlowExc.pas) (+6 more)</para>
+      /// <para>Overridden by: DRagLint.Index.DataFlowFacts.TCollector.NodeText</para>
+      /// <para>abstract</para>
+      /// <para>virtual</para>
+      /// <para>Directives: virtual; abstract</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.EmitRow"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.IsRecording"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.Merge"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.NewSource"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.ValueOf"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function NodeText(const ANode: TTSNode): string; virtual; abstract;
       /// <summary>True on the pass that writes rows (the passes before it only move state).</summary>
       /// <returns>False during the fixpoint iteration.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowExc.RaiseStmtHook (DRagLint.Index.DataFlowExc.pas)</para>
+      /// <para>Overridden by: DRagLint.Index.DataFlowFacts.TCollector.IsRecording</para>
+      /// <para>abstract</para>
+      /// <para>virtual</para>
+      /// <para>Directives: virtual; abstract</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.EmitRow"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.Merge"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.NewSource"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.NodeText"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.ValueOf"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function IsRecording: Boolean; virtual; abstract;
       /// <summary>The identity of this walk: one number per routine walk, never used twice in a
       /// process (FIXR-B, REV-1 #2).</summary>
       /// <returns>A value greater than 0; every pass of the same walk returns the same one.</returns>
-      /// <remarks>What a hook keys a memo of the routine's TREE on: a tree address or a node id
-      /// can be reused by a later parse, this cannot.</remarks>
+      /// <remarks>
+      /// What a hook keys a memo of the routine's TREE on: a tree address or a node id
+      /// can be reused by a later parse, this cannot.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowExc.Ensure (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowExc.Rebuild (DRagLint.Index.DataFlowExc.pas)</para>
+      /// <para>Overridden by: DRagLint.Index.DataFlowFacts.TCollector.WalkId</para>
+      /// <para>abstract</para>
+      /// <para>virtual</para>
+      /// <para>Directives: virtual; abstract</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.EmitRow"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.IsRecording"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.Merge"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.NewSource"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.NodeText"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function WalkId: UInt64; virtual; abstract;
       /// <summary>Evaluates an expression in the state at the hook's site, exactly as the walk
       /// itself would (argument rows of calls inside it are recorded, expression hooks run).</summary>
       /// <param name="AExpr">An expression node; never the node the running expression hook was
       /// called for (that recurses without end).</param>
       /// <returns>Its value; empty for a null node.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowExc.RaiseStmtHook (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowFacts.SelfTestStmtHook (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.FieldLineage.IsWalkVariable (DRagLint.Index.FieldLineage.pas)</para>
+      /// <para>Overridden by: DRagLint.Index.DataFlowFacts.TCollector.ValueOf</para>
+      /// <para>abstract</para>
+      /// <para>virtual</para>
+      /// <para>Directives: virtual; abstract</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.EmitRow"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.IsRecording"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.Merge"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.NewSource"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.NodeText"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function ValueOf(const AExpr: TTSNode): TDataFlowValue; virtual; abstract;
       /// <summary>A value made of ONE new source.</summary>
       /// <param name="AKind">The row's src_kind: a 1.56 DF_SRC_* constant.</param>
@@ -194,11 +382,39 @@ type
       /// <param name="AName">The row's src_name.</param>
       /// <param name="AValClass">The value class of the source (DF_VAL_* or '').</param>
       /// <returns>The value; the same arguments give the same source on every pass.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowExc.CtxSource (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowFacts.SelfTestExprHook (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.FieldLineage.LineageExprHook (DRagLint.Index.FieldLineage.pas)</para>
+      /// <para>Overridden by: DRagLint.Index.DataFlowFacts.TCollector.NewSource</para>
+      /// <para>abstract</para>
+      /// <para>virtual</para>
+      /// <para>Directives: virtual; abstract</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.EmitRow"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.IsRecording"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.Merge"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.NodeText"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.ValueOf"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function NewSource(const AKind: string; AIndex: Integer; const APos: TTSNode; const AName, AValClass: string): TDataFlowValue; virtual; abstract;
       /// <summary>The union of two values (a value fed by both).</summary>
       /// <param name="A">The first value; its Cls is kept.</param>
       /// <param name="B">The second value.</param>
       /// <returns>The sources of both.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowExc.ExceptReadHook (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowFacts.SelfTestExprHook (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.FieldLineage.LineageExprHook (DRagLint.Index.FieldLineage.pas)</para>
+      /// <para>Overridden by: DRagLint.Index.DataFlowFacts.TCollector.Merge</para>
+      /// <para>abstract</para>
+      /// <para>virtual</para>
+      /// <para>Directives: virtual; abstract</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.EmitRow"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.IsRecording"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.NewSource"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.NodeText"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.ValueOf"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function Merge(const A, B: TDataFlowValue): TDataFlowValue; virtual; abstract;
       /// <summary>Records one data_flows row per source of AValue (deduplicated like the walk's
       /// own rows). Does nothing before the recording pass.</summary>
@@ -208,6 +424,18 @@ type
       /// <param name="AName">The row's dst_name.</param>
       /// <param name="AReceiver">The row's dst_receiver.</param>
       /// <param name="AValue">The value reaching the destination.</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowExc.RaiseStmtHook (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowFacts.SelfTestStmtHook (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.SelfTestWriteHook (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.FieldLineage.LineageWriteHook (DRagLint.Index.FieldLineage.pas)</para>
+      /// <para>Overridden by: DRagLint.Index.DataFlowFacts.TCollector.EmitRow</para>
+      /// <para>Directives: virtual; abstract</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.IsRecording"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.Merge"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.NewSource"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.NodeText"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowSite.ValueOf"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure EmitRow(const ADstKind: string; const APos: TTSNode; AIndex: Integer; const AName, AReceiver: string;
                         const AValue: TDataFlowValue); virtual; abstract;
   end;
@@ -217,17 +445,32 @@ type
   /// <param name="ASite">The walk; valid during the call only.</param>
   /// <param name="ANode">The evaluated expression node.</param>
   /// <param name="AValue">Its value; replace it with ASite.Merge(AValue, ASite.NewSource(..)) to add a source.</param>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterExprHook (DRagLint.Index.DataFlowFacts.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDataFlowExprHook = procedure(ASite: TDataFlowSite; const ANode: TTSNode; var AValue: TDataFlowValue);
   /// <summary>1.56 seam: called at every assignment, before the walk's own handling of the
   /// left side (B14-2: a dataset-field write that has no 'write' row).</summary>
   /// <param name="ASite">The walk; valid during the call only.</param>
   /// <param name="ALhs">The assignment's left-side node (any shape).</param>
   /// <param name="AValue">The value of the right side.</param>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterWriteHook (DRagLint.Index.DataFlowFacts.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDataFlowWriteHook = procedure(ASite: TDataFlowSite; const ALhs: TTSNode; const AValue: TDataFlowValue);
   /// <summary>1.56 seam: called when the walk reaches a statement node of the registered node
   /// type, before its own handling of it (B4: `raise`).</summary>
   /// <param name="ASite">The walk; valid during the call only.</param>
   /// <param name="ANode">The statement node.</param>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterStmtHook (DRagLint.Index.DataFlowFacts.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDataFlowStmtHook = procedure(ASite: TDataFlowSite; const ANode: TTSNode);
 
   /// <summary>Computes the data_flows rows of one routine from its tree-sitter
@@ -235,8 +478,8 @@ type
   /// (the indexer's per-file loop is single-threaded).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-  /// <para>Used in units: DRagLint.Core.Indexer</para>
+  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Index.DataFlowExc.initialization (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowFacts.initialization (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.FieldLineage.TFieldLineage.RegisterHooks (DRagLint.Index.FieldLineage.pas)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.DataFlowExc, DRagLint.Index.DataFlowFacts, DRagLint.Index.FieldLineage</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDataFlowFacts = class
@@ -338,15 +581,16 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Index.DataFlowFacts.VarOutMask, LastDelimiter, LowerCase, Pos</para>
+      /// <para>Calls: Copy, DRagLint.Index.DataFlowFacts.ResultTypeOf, DRagLint.Index.DataFlowFacts.ScalarClass, DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName, DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared, DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteType, DRagLint.Index.DataFlowFacts.TDataFlowCallees.ScopeOf, DRagLint.Index.DataFlowFacts.VarOutMask, LastDelimiter, LowerCase, Pos, Trim</para>
       /// <para>Returns: TDataFlowCallees.Create</para>
+      /// <para>Complexity: 13 (cyclomatic, outer body), 35 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Directives: static</para>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.VarOutMask"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.CappedCount"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.Collect"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.CollectMainBlock"/>
-      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.FallbackCount"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.ResultTypeOf"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.ScalarClass"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.BareTypeName"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteDeclared"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowCallees.NoteType"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BuildCallees(const ASymbols: TArray<TSymbol>): TDataFlowCallees; static;
@@ -362,6 +606,7 @@ type
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.CappedCount"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.Collect"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.CollectMainBlock"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterExprHook"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function FallbackCount: Integer; static;
@@ -376,6 +621,7 @@ type
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.Collect"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.CollectMainBlock"/>
       /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.FallbackCount"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterExprHook"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CappedCount: Integer; static;
@@ -383,18 +629,51 @@ type
       /// ('exprDot', 'exprCall', 'exprSubscript', 'identifier', ...).</summary>
       /// <param name="ANodeType">The node type, as the grammar spells it.</param>
       /// <param name="AHook">The hook; nil is ignored.</param>
-      /// <remarks>Call from a unit's initialization (process-wide, never removed, not
+      /// <remarks>
+      /// Call from a unit's initialization (process-wide, never removed, not
       /// thread-safe). Hooks of one node type run in registration order. Registering a hook
-      /// is extraction: an extractor change.</remarks>
+      /// is extraction: an extractor change.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowExc.initialization (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowFacts.initialization (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.FieldLineage.TFieldLineage.RegisterHooks (DRagLint.Index.FieldLineage.pas)</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.CappedCount"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.Collect"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.CollectMainBlock"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.FallbackCount"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class procedure RegisterExprHook(const ANodeType: string; AHook: TDataFlowExprHook); static;
       /// <summary>1.56 seam: registers a hook called at every assignment.</summary>
       /// <param name="AHook">The hook; nil is ignored.</param>
-      /// <remarks>As RegisterExprHook.</remarks>
+      /// <remarks>
+      /// As RegisterExprHook.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowFacts.initialization (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.FieldLineage.TFieldLineage.RegisterHooks (DRagLint.Index.FieldLineage.pas)</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.CappedCount"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.Collect"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.CollectMainBlock"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.FallbackCount"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class procedure RegisterWriteHook(AHook: TDataFlowWriteHook); static;
       /// <summary>1.56 seam: registers a statement hook for one node type ('raise', ...).</summary>
       /// <param name="ANodeType">The node type, as the grammar spells it.</param>
       /// <param name="AHook">The hook; nil is ignored.</param>
-      /// <remarks>As RegisterExprHook. A statement nested in a `with` body is not walked.</remarks>
+      /// <remarks>
+      /// As RegisterExprHook. A statement nested in a `with` body is not walked.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.DataFlowExc.initialization (DRagLint.Index.DataFlowExc.pas), DRagLint.Index.DataFlowFacts.initialization (DRagLint.Index.DataFlowFacts.pas)</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.BuildCallees"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.CappedCount"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.Collect"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.CollectMainBlock"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.FallbackCount"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class procedure RegisterStmtHook(const ANodeType: string; AHook: TDataFlowStmtHook); static;
   end;
 
@@ -700,10 +979,10 @@ type
     FCapped     : Boolean;
     function Text(const N: TTSNode): string;
     function Tok(const AKind: string; AIndex, ALine, ACol: Integer; const AName: string; const ACls: string = ''): Integer;
-    function TokVal(ATok: Integer): TExprVal;
+    class function TokVal(ATok: Integer): TExprVal; static;
     function SlotOf(const N: TTSNode): Integer;
     function BaseIdent(const N: TTSNode): TTSNode;
-    function CopyVal(const A: TTaintVal): TTaintVal;
+    class function CopyVal(const A: TTaintVal): TTaintVal; static;
     procedure AddRow(const AKind: string; ALine, ACol, AIndex: Integer; const AName, ARecv: string;
                      ATok: Integer; AVia, ACond: Boolean);
     procedure RecordDst(const AKind: string; const APos: TTSNode; AIndex: Integer; const AName, ARecv: string;
@@ -1227,7 +1506,7 @@ begin
   FTokIdx.Add(Key, Result);
 end;
 
-function TCollector.TokVal(ATok: Integer): TExprVal;
+class function TCollector.TokVal(ATok: Integer): TExprVal;
 begin
   Result.May := [ATok * 2];
   Result.Must:= [ATok];
@@ -1413,7 +1692,7 @@ begin
   end;
 end;
 
-function TCollector.CopyVal(const A: TTaintVal): TTaintVal;
+class function TCollector.CopyVal(const A: TTaintVal): TTaintVal;
 begin
   Result.Reached:= A.Reached;
   Result.May    := Copy(A.May);
@@ -1763,14 +2042,14 @@ end;
 function TCollector.EvalNoFlowCall(var ASt: TTaintVal; const ACallee: string; const AArgs: TTSNode;
                                    const AArgVals: TArray<TExprVal>; ABare: Boolean): TExprVal;
 var
-  I, Slot: Integer;
+  Slot: Integer;
   All    : TExprVal;
 begin
   Result:= ExprEmpty;
   if NoFlowClass(ACallee) <> '' then
   begin
     All:= ExprEmpty;
-    for I:= 0 to High(AArgVals) do All:= ExprUnion(All, AArgVals[I]);
+    for var LItem in AArgVals do All:= ExprUnion(All, LItem);
     Result:= Reclass(All, NoFlowClass(ACallee));
     if ACallee = DF_INTTOSTR then Result.Cls:= '';
   end
@@ -2287,12 +2566,11 @@ end;
 procedure TCollector.RunWriteHooks(var ASt: TTaintVal; const ALhs: TTSNode; const AV: TExprVal);
 var
   Save: PTaintVal;
-  I   : Integer;
 begin
   Save:= FCur;
   FCur:= @ASt;
   try
-    for I:= 0 to High(GWriteHooks) do GWriteHooks[I](Self, ALhs, AV);
+    for var LItem in GWriteHooks do LItem(Self, ALhs, AV);
   finally
     FCur:= Save;
   end;

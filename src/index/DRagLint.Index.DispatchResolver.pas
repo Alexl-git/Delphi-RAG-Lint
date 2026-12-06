@@ -206,6 +206,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.CollectByName (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveOverrides (DRagLint.Index.DispatchResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.SignatureArityRange, Trim</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureArityRange"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
@@ -213,7 +214,7 @@ type
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function  ArityMatches(const ABaseSig, AImplSig: string): Boolean;
+    class function  ArityMatches(const ABaseSig, AImplSig: string): Boolean; static;
     /// <param name="ABaseSig"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AHits"><!-- drag-lint:auto type -->TList&lt;Int64&gt;</param>
     /// <param name="AHitSigs"><!-- drag-lint:auto type -->TList&lt;string&gt;</param>
@@ -221,6 +222,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveImplements (DRagLint.Index.DispatchResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.ParamTypeKey</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Index.CallResolver.ParamTypeKey"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddClause"/>
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.AddEdge"/>
@@ -228,7 +230,7 @@ type
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure NarrowByParamTypes(const ABaseSig: string; AHits: TList<Int64>; AHitSigs: TList<string>);
+    class procedure NarrowByParamTypes(const ABaseSig: string; AHits: TList<Int64>; AHitSigs: TList<string>); static;
     /// <param name="ABase"><!-- drag-lint:auto type -->Int64</param>
     /// <param name="AImpl"><!-- drag-lint:auto type -->Int64</param>
     /// <param name="AKind"><!-- drag-lint:auto type -->const string</param>
@@ -711,7 +713,7 @@ begin
   end;
 end;
 
-function TDispatchResolver.ArityMatches(const ABaseSig, AImplSig: string): Boolean;
+class function TDispatchResolver.ArityMatches(const ABaseSig, AImplSig: string): Boolean;
 var
   BMin, BMax, IMin, IMax: Integer;
   BKnown, IKnown        : Boolean;
@@ -733,7 +735,7 @@ begin
   Result:= not (BKnown and IKnown) or ((BMin = IMin) and (BMax = IMax));
 end;
 
-procedure TDispatchResolver.NarrowByParamTypes(const ABaseSig: string; AHits: TList<Int64>; AHitSigs: TList<string>);
+class procedure TDispatchResolver.NarrowByParamTypes(const ABaseSig: string; AHits: TList<Int64>; AHitSigs: TList<string>);
 var
   Key : string;
   Keep: Int64;
@@ -923,7 +925,7 @@ begin
         end;
     while Todo.Count > 0 do
     begin
-      var Cur:= Todo[Todo.Count - 1];
+      var Cur:= Todo.Last;
       Todo.Delete(Todo.Count - 1);
       if Result.ContainsKey(Cur) then Continue;
       Result.Add(Cur, True);
@@ -1018,7 +1020,7 @@ begin
       Todo.AddRange(Direct);
       while Todo.Count > 0 do
       begin
-        Intf:= Todo[Todo.Count - 1];
+        Intf:= Todo.Last;
         Todo.Delete(Todo.Count - 1);
         if Seen.ContainsKey(Intf) then Continue;
         Seen.Add(Intf, True);

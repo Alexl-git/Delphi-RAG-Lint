@@ -33,6 +33,13 @@ const
 /// <param name="pFrom">First byte, zero based.</param>
 /// <param name="pTo">One past the last byte.</param>
 /// <returns>The text.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.Raw (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.Seal (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWriteProps.BlockLines (DRagLint.FieldRepo.GridWriteProps.pas), DRagLint.FieldRepo.GridWriteProps.ColumnsLiteral (DRagLint.FieldRepo.GridWriteProps.pas)</para>
+/// <para>Calls: Char</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BytesText(const pBytes: TBytes; pFrom, pTo: Integer): string;
 
 /// <summary>The lines of an object block, from the start of its first line to its `end`.</summary>
@@ -40,38 +47,93 @@ function BytesText(const pBytes: TBytes; pFrom, pTo: Integer): string;
 /// <param name="pStart">Start byte of the object.</param>
 /// <param name="pFinish">End byte of the object.</param>
 /// <returns>The lines, CR removed.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.ScratchLines (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.TextIndex (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridWriteProps.BytesText, DRagLint.FieldRepo.GridWriteProps.TextLines</para>
+/// <para>Returns: TextLines(BytesText(pBytes, VFrom, pFinish))</para>
+/// <seealso cref="DRagLint.FieldRepo.GridWriteProps.BytesText"/>
+/// <seealso cref="DRagLint.FieldRepo.GridWriteProps.TextLines"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BlockLines(const pBytes: TBytes; pStart, pFinish: Integer): TArray<string>;
 
 /// <summary>A DFM value as the user reads it: the string of a string literal, else the trimmed text.</summary>
 /// <param name="pValue">The DFM value text.</param>
 /// <returns>The shown value.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEditorRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanPositionRows (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmLiteralText, Trim</para>
+/// <para>Returns: if pValue.StartsWith('''') or pValue.StartsWith('#') then DfmLiteralText(pValue)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.DfmLiteralText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ShownValue(const pValue: string): string;
 
 /// <summary>Section-3 compare: strings exact, integers numeric, identifiers / booleans / sets case-insensitive.</summary>
 /// <param name="pA">First DFM value.</param>
 /// <param name="pB">Second DFM value.</param>
 /// <returns>True when they are the same value.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEditorRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanPositionRows (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmLiteralText, SameText, Trim, TryStrToInt64</para>
+/// <para>Returns: pA = pB; DfmLiteralText(pA) = DfmLiteralText(pB); VA = VB; SameText(pA.Replace(' ', ''), pB.Replace(' ', ''))</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.DfmLiteralText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SameDfmValue(const pA, pB: string): Boolean;
 
 /// <summary>The `Properties.X = value` entries of an editor text, each with its continuation lines.</summary>
 /// <param name="pText">The editor text.</param>
 /// <returns>The entries.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEditorRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWriteProps.ComposeEditor (DRagLint.FieldRepo.GridWriteProps.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmEditorText, DRagLint.FieldRepo.GridWriteProps.TextLines</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.DfmEditorText"/>
+/// <seealso cref="DRagLint.FieldRepo.GridWriteProps.TextLines"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EditorEntries(const pText: string): TArray<string>;
 
 /// <summary>The property name of an editor entry.</summary>
 /// <param name="pEntry">An entry of EditorEntries.</param>
 /// <returns>The text before the first '=', trimmed.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEditorRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanPositionRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWriteProps.EntryIndex (DRagLint.FieldRepo.GridWriteProps.pas)</para>
+/// <para>Calls: Copy, Pos, Trim</para>
+/// <para>Returns: Trim(Copy(pEntry, 1, Pos('=', pEntry) - 1))</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EntryKey(const pEntry: string): string;
 
 /// <summary>The value of an editor entry.</summary>
 /// <param name="pEntry">An entry of EditorEntries.</param>
 /// <returns>The text after the first '=', trimmed.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEditorRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanPositionRows (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Calls: Copy, Pos, Trim</para>
+/// <para>Returns: Trim(Copy(pEntry, Pos('=', pEntry) + 1, MaxInt))</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EntryValue(const pEntry: string): string;
 
 /// <summary>The index of the entry named pKey.</summary>
 /// <param name="pEntries">The entries.</param>
 /// <param name="pKey">The property name; compared case-insensitively.</param>
 /// <returns>The zero-based index, -1 = none.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEditorRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanPositionRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWriteProps.ComposeEditor (DRagLint.FieldRepo.GridWriteProps.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridWriteProps.EntryKey, SameText</para>
+/// <para>Returns: 0 to High(pEntries) do; -1</para>
+/// <seealso cref="DRagLint.FieldRepo.GridWriteProps.EntryKey"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EntryIndex(const pEntries: TArray<string>; const pKey: string): Integer;
 
 /// <summary>The value of a TDBGrid's Columns, as SetProp takes it: the old items byte for byte except the chosen
@@ -84,6 +146,14 @@ function EntryIndex(const pEntries: TArray<string>; const pKey: string): Integer
 /// <param name="pItems">The new items.</param>
 /// <returns>The literal.</returns>
 /// <exception cref="EDfmWriteError">An edited item does not exist.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridWrite.AddPlacementObjects (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWriteProps.RecordPropEdits (DRagLint.FieldRepo.GridWriteProps.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridWriteProps.BytesText, DRagLint.FieldRepo.GridWriteProps.EditGridItem, SameText</para>
+/// <seealso cref="DRagLint.FieldRepo.GridWriteProps.BytesText"/>
+/// <seealso cref="DRagLint.FieldRepo.GridWriteProps.EditGridItem"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ColumnsLiteral(const pBytes: TBytes; pDoc: TDfmDocument; pGrid: Integer; const pProp: string;
   const pEdits: TArray<TGridWritePropRow>; const pItems: TArray<string>): string;
 
@@ -96,6 +166,18 @@ function ColumnsLiteral(const pBytes: TBytes; pDoc: TDfmDocument; pGrid: Integer
 /// <param name="pRows">The chosen property rows.</param>
 /// <param name="pNewItems">New Columns items (TDBGrid).</param>
 /// <exception cref="EDfmWriteError">A named column does not exist.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridWrite.ApplyGridWrite (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.ScratchLines (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveProp, DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetEditor, DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp, DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryEditor, DRagLint.FieldRepo.GridWriteProps.ColumnsLiteral, DRagLint.FieldRepo.GridWriteProps.ComposeEditor, DRagLint.FieldRepo.GridWriteProps.CxPropOrder, MatchText, SameText</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 42 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.RemoveProp"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetEditor"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryEditor"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure RecordPropEdits(pDoc: TDfmDocument; const pBytes: TBytes; pView: Integer; pDbGrid: Boolean;
   const pRows: TArray<TGridWritePropRow>; const pNewItems: TArray<string>);
 
@@ -103,6 +185,13 @@ procedure RecordPropEdits(pDoc: TDfmDocument; const pBytes: TBytes; pView: Integ
 /// <param name="pA">First list.</param>
 /// <param name="pB">Second list.</param>
 /// <returns>True when equal.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.CheckPropRows (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Returns: False; True</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SameLines(const pA, pB: TArray<string>): Boolean;
 
 /// <summary>The hunk turning pBefore into pAfter (common head and tail kept).</summary>
@@ -111,6 +200,14 @@ function SameLines(const pA, pB: TArray<string>): Boolean;
 /// <param name="pAfter">The new lines.</param>
 /// <param name="pHunk">The hunk.</param>
 /// <returns>False when the lists are equal.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.CheckPropRows (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Calls: Copy, Default</para>
+/// <para>Returns: (pHunk.LineTo &gt;= pHunk.From) or (Length(pHunk.Lines) &gt; 0)</para>
+/// <para>Mutates: pHunk (out)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DiffHunk(pId: Integer; const pBefore, pAfter: TArray<string>; out pHunk: TGridWriteHunk): Boolean;
 
 /// <summary>pBefore with the hunks applied: in From order, an insertion before a replacement at the same line, else
@@ -118,6 +215,13 @@ function DiffHunk(pId: Integer; const pBefore, pAfter: TArray<string>; out pHunk
 /// <param name="pBefore">The old lines.</param>
 /// <param name="pHunks">The hunks.</param>
 /// <returns>The new lines.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.CheckPropRows (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridWriteProps.ComposeHunks.Before, Insert</para>
+/// <seealso cref="DRagLint.FieldRepo.GridWriteProps.ComposeHunks.Before"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ComposeHunks(const pBefore: TArray<string>; const pHunks: TArray<TGridWriteHunk>): TArray<string>;
 
 implementation

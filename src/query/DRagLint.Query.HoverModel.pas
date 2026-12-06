@@ -185,7 +185,7 @@ procedure AttachProjectNotes(var ANotes: TProjectNotes; var AAsm: THoverAssembly
 /// and the cache. LSP: call it in the deferred second step only (it can take a solve).</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.HoverSetByLines (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Model.JsonEscape, DRagLint.Query.HappensBefore.CheckInit, DRagLint.Query.HoverModel.BuildSetBy, DRagLint.Query.HoverModel.SetByMaxRoutines, DRagLint.Query.HoverModel.SetByMaxSeconds, FloatToStr, Format, FormatDateTime, LowerCase</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Model.JsonEscape, DRagLint.Query.HappensBefore.CheckInit, DRagLint.Query.HoverModel.BuildSetBy, DRagLint.Query.HoverModel.SetByMaxRoutines, DRagLint.Query.HoverModel.SetByMaxSeconds, FloatToStr, Format, FormatDateTime, LowerCase, Max</para>
 /// <para>Catches: EHbUsage (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
@@ -503,9 +503,7 @@ begin
         survives. }
       ParamMod:= ModifierOf(Owner.Signature, ASym.Name);
       if ASym.Signature <> '' then
-      begin
-        Doc2Sig:= if ParamMod <> '' then ParamMod + ' ' + ASym.Name + ': ' + ASym.Signature else ASym.Name + ': ' + ASym.Signature;
-      end
+        Doc2Sig:= if ParamMod <> '' then ParamMod + ' ' + ASym.Name + ': ' + ASym.Signature else ASym.Name + ': ' + ASym.Signature
       else if ParamMod <> '' then Doc2Sig:= ParamMod + ' ' + ASym.Name   { untyped var/out }
       else Doc2Sig:= '';
     end;

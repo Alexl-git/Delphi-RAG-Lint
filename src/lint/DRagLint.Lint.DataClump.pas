@@ -30,10 +30,24 @@ const
 /// <param name="AStore">The project index; nil, or a store without an on-disk file, yields no findings.</param>
 /// <returns>One 'hint' finding per parameter group that recurs across routines, anchored at the first routine of the
 /// group; the message lists the parameters and up to five of the routines.</returns>
-/// <remarks>Project-wide (lint-all and lint --project). Reads the index file again through LoadMetrics (read-only), so
+/// <remarks>
+/// Project-wide (lint-all and lint --project). Reads the index file again through LoadMetrics (read-only), so
 /// the cost is one metrics pass; hence OFF by default. An index LoadMetrics cannot read yields no findings. Routines whose
 /// parameter list a contract mandates (event handler with Sender, interface method or its implementation, override) are
-/// dropped from a group first; the metrics section still lists the whole group. Not thread-safe.</remarks>
+/// dropped from a group first; the metrics section still lists the whole group. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.DataClump.FreeCarriers, DRagLint.Query.Metrics.DefaultMetricsOptions, DRagLint.Query.Metrics.LoadMetrics, Format</para>
+/// <para>Returns: nil; Findings.ToArray</para>
+/// <para>Catches: EMetricsError (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
+/// <seealso cref="DRagLint.Core.Model.TLintFinding.SortByLocation"/>
+/// <seealso cref="DRagLint.Lint.DataClump.FreeCarriers"/>
+/// <seealso cref="DRagLint.Query.Metrics.DefaultMetricsOptions"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CollectDataClump(const AStore: ISymbolStore): TArray<TLintFinding>;
 
 implementation

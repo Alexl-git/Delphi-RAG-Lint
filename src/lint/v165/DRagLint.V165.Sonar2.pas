@@ -36,16 +36,44 @@ const
 
 type
   /// <summary>The two Sonar rules of lane S2a over one parsed unit.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckFile (DRagLint.V165.Sonar2.pas)</para>
+  /// <para>Used in units: DRagLint.V165.Sonar2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSonar2Checks = class
   public
     /// <summary>True when AValue (the decoded text of one string literal) has a known secret shape.</summary>
     /// <param name="AValue">Literal text, quotes removed.</param>
     /// <returns>True when secret-literal-value must fire; False for a documentation placeholder.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.Sonar2.TSonar2Checks.Check.Walk (DRagLint.V165.Sonar2.pas)</para>
+    /// <para>Calls: ContainsText, DRagLint.V165.Sonar2.HasRepeatedRun</para>
+    /// <para>Returns: False; True</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.Sonar2.HasRepeatedRun"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.Check"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.HandlerIgnoresException"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function IsSecretShaped(const AValue: string): Boolean; static;
     /// <summary>True when an `on ... do` handler is a catch-all that does nothing with the exception.</summary>
     /// <param name="AHandlerText">Source text of the whole exceptionHandler node.</param>
     /// <returns>True when catch-all-not-handled must fire; False for a specific class, an empty body, a raise, a use of the variable or a logging call.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.Sonar2.TSonar2Checks.Check.Walk (DRagLint.V165.Sonar2.pas)</para>
+    /// <para>Calls: DRagLint.V165.Sonar2.StripCommentsAndStrings, LowerCase, Trim</para>
+    /// <para>Returns: False; True</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.Sonar2.StripCommentsAndStrings"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.Check"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.IsSecretShaped"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function HandlerIgnoresException(const AHandlerText: string): Boolean; static;
     /// <summary>Runs the wanted rules over one unit.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
@@ -54,35 +82,113 @@ type
     /// <param name="ASecret">Compute secret-literal-value.</param>
     /// <param name="ACatchAll">Compute catch-all-not-handled.</param>
     /// <returns>Findings in source order per rule; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckFile (DRagLint.V165.Sonar2.pas)</para>
+    /// <para>Calls: CmpFinding, CmpText, DRagLint.V165.Sonar2.TSonar2Checks.Check.Walk, HandlerIgnoresException, IsSecretShaped</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.Check.Walk"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.HandlerIgnoresException"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.IsSecretShaped"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode;
       ASecret, ACatchAll: Boolean): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v165 lane S2a; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV165Sonar2Rules = class
   public
     /// <summary>Declares every rule id this lane may emit (secret-literal-value ON, catch-all-not-handled OFF).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: the rules this run enabled, from the parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings; nil when none, when no rule is enabled or the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V165.Sonar2.TSonar2Checks.Check, DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Returns: nil; TSonar2Checks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, LSecret, LCatchAll)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TSonar2Checks.Check"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckFile.Enabled"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.Catalog"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.Sonar2.TV165Sonar2Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

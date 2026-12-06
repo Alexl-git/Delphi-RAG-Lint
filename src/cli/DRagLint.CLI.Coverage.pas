@@ -24,6 +24,12 @@ uses
 
 type
   /// <summary>One routine record of a coverage report.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Coverage.FinishMethod (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Coverage.LoadCoverageSidecar (DRagLint.CLI.Coverage.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Coverage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TCoverageRoutine = record
     /// <summary>The source file as the report writes it (base name or path).</summary>
     FileName: string;
@@ -36,6 +42,12 @@ type
   end;
 
   /// <summary>A parsed coverage report.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.Coverage.pas) ?, DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas) ?, DRagLint.CLI.Coverage.LoadCoverageSidecar (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Coverage.ParseCoverageReport (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Coverage.SaveCoverageSidecar (DRagLint.CLI.Coverage.pas) ? (+3 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.Risk, DRagLint.CLI.Coverage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TCoverageData = record
     /// <summary>The report file that was imported.</summary>
     Source: string;
@@ -45,6 +57,12 @@ type
   end;
 
   /// <summary>An indexed routine and the coverage record matched to it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.Coverage.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Coverage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRoutineCoverage = record
     /// <summary>The metrics row of the routine.</summary>
     Row: TMetricRow;
@@ -55,6 +73,12 @@ type
   end;
 
   /// <summary>The result of matching a report against an index.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.Coverage.MatchCoverage (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Coverage.WriteSummary (DRagLint.CLI.Coverage.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.Coverage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TCoverageMatch = record
     /// <summary>Every indexed routine, in the order given, with its record when one matched.</summary>
     Routines: TArray<TRoutineCoverage>;
@@ -70,13 +94,35 @@ type
 /// <returns>0 = imported (unmatched records are reported, not an error); 1 = the sidecar could not be
 /// written; 2 = usage error or refusal (no --file / --db, a missing file, an unreadable index, a report
 /// with no routine records); 3 = an unknown flag.</returns>
-/// <remarks>Writes only <db>.coverage.json. The summary goes to stdout (text, or one JSON document with --json).</remarks>
+/// <remarks>
+/// Writes only <db>.coverage.json. The summary goes to stdout (text, or one JSON document with --json).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.Coverage.Execute, DRagLint.CLI.Coverage.ParseArgs, DRagLint.CLI.Coverage.Usage, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, FileExists, ParamStr, Writeln</para>
+/// <para>Returns: CExitUnknownFlag; Usage(Err); CExitOk; Usage('give --in &lt;report.xml&gt;'); Usage('give --db &lt;file.sqlite&gt;'); Usage('report not found: ' + Opts.FilePath); Execute(Opts)</para>
+/// <seealso cref="DRagLint.CLI.Coverage.Execute"/>
+/// <seealso cref="DRagLint.CLI.Coverage.ParseArgs"/>
+/// <seealso cref="DRagLint.CLI.Coverage.Usage"/>
+/// <seealso cref="DRagLint.Core.CliError.CommandLineWantsJson"/>
+/// <seealso cref="DRagLint.Core.CliError.WriteCliError"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunCoverageVerb: Integer;
 
 /// <summary>Reads the sidecar of an index.</summary>
 /// <param name="pDbPath">The index file.</param>
 /// <param name="pData">The stored records on success.</param>
 /// <returns>False when there is no sidecar or it is not a coverage/1 document.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.Coverage.CoverageSidecarPath, FileExists</para>
+/// <para>Returns: False; True</para>
+/// <para>Mutates: pData (out)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.Coverage.CoverageSidecarPath"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadCoverageSidecar(const pDbPath: string; out pData: TCoverageData): Boolean;
 
 /// <summary>Matches report records to indexed routines.</summary>
@@ -84,7 +130,17 @@ function LoadCoverageSidecar(const pDbPath: string; out pData: TCoverageData): B
 /// <param name="pIndexedFiles">The file paths of the index, for the unmatched-file list.</param>
 /// <param name="pData">The report.</param>
 /// <returns>One entry per routine plus the lists of what did not match; no record is dropped.</returns>
-/// <remarks>A record is used at most once; the first routine in order wins an ambiguous name.</remarks>
+/// <remarks>
+/// A record is used at most once; the first routine in order wins an ambiguous name.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.Coverage.BaseKey, DRagLint.CLI.Coverage.NamesMatch</para>
+/// <para>Returns: Default(TCoverageMatch)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 42 lines (full implementation)</para>
+/// <seealso cref="DRagLint.CLI.Coverage.BaseKey"/>
+/// <seealso cref="DRagLint.CLI.Coverage.NamesMatch"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MatchCoverage(const pRoutines: TArray<TMetricRow>; const pIndexedFiles: TArray<string>;
   const pData: TCoverageData): TCoverageMatch;
 

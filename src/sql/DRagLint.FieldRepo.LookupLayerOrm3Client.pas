@@ -13,7 +13,13 @@ uses
 /// <summary>The text of uDLLookupLayer_ORM3_CLIENT.PAS for these options.</summary>
 /// <param name="pOptions">Dirs, tables, resolver (the client unit does not depend on them).</param>
 /// <returns>The unit text: byte-equal to the ORM3 CLIENT file, CRLF, 7-bit ASCII, ends with one CRLF.</returns>
-/// <remarks>It uses DLLookupLayerIntf (DL_LOOKUP_LAYER_UNIT), which PlanLookupLayer writes beside it.</remarks>
+/// <remarks>
+/// It uses DLLookupLayerIntf (DL_LOOKUP_LAYER_UNIT), which PlanLookupLayer writes beside it.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.LookupLayer.PlanLookupLayer (DRagLint.FieldRepo.LookupLayer.pas)</para>
+/// <para>Returns: string.Join(EOL, CLIENT_UNIT_LINES) + EOL</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function Orm3LookupClientUnit(const pOptions: TLookupLayerOptions): string;
 
 implementation

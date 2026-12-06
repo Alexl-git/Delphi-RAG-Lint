@@ -27,9 +27,15 @@ uses
 type
   /// <summary>1.56 B14: emits the field-lineage facts of one routine and registers the hooks that
   /// produce them during an index run.</summary>
-  /// <remarks>Stateless; every method is a class method. The unit's initialization calls
+  /// <remarks>
+  /// Stateless; every method is a class method. The unit's initialization calls
   /// RegisterHooks, so linking the unit into an engine is what turns the facts on (an extraction
-  /// change: the extractor version must move with it).</remarks>
+  /// change: the extractor version must move with it).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Index.FieldLineage.initialization (DRagLint.Index.FieldLineage.pas), DRagLint.Index.FieldLineage.TFieldLineage.RegisterHooks (DRagLint.Index.FieldLineage.pas)</para>
+  /// <para>Used in units: DRagLint.Index.FieldLineage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFieldLineage = class
     public
       /// <summary>The routine-facts hook: appends the routine's ds_field_accesses and loop_facts rows
@@ -40,14 +46,38 @@ type
       /// dst_kind DF_DST_DSFIELD and Cond = True.</param>
       /// <param name="AFacts">The file's 1.56 facts; rows are only appended. A loop's Parent is the
       /// index of its enclosing loop in AFacts.LoopFacts, -1 = none.</param>
-      /// <remarks>Runs inside the file transaction; does not raise on an unexpected tree shape (a
-      /// node it cannot classify gives no row). Not thread-safe per ACtx; no shared state.</remarks>
+      /// <remarks>
+      /// Runs inside the file transaction; does not raise on an unexpected tree shape (a
+      /// node it cannot classify gives no row). Not thread-safe per ACtx; no shared state.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.FieldLineage.TFieldLineage.RegisterHooks (DRagLint.Index.FieldLineage.pas)</para>
+      /// <para>Calls: DRagLint.Index.FieldLineage.TRoutinePass.Create, DRagLint.Index.FieldLineage.TRoutinePass.GetAccesses, DRagLint.Index.FieldLineage.TRoutinePass.GetFlows, DRagLint.Index.FieldLineage.TRoutinePass.GetFoundAccesses, DRagLint.Index.FieldLineage.TRoutinePass.GetFoundFlows, DRagLint.Index.FieldLineage.TRoutinePass.GetFoundLoops, DRagLint.Index.FieldLineage.TRoutinePass.GetLoops, DRagLint.Index.FieldLineage.TRoutinePass.Run</para>
+      /// <para>Mutates: AFlows (var)</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Index.FieldLineage.TRoutinePass.Create"/>
+      /// <seealso cref="DRagLint.Index.FieldLineage.TRoutinePass.GetAccesses"/>
+      /// <seealso cref="DRagLint.Index.FieldLineage.TRoutinePass.GetFlows"/>
+      /// <seealso cref="DRagLint.Index.FieldLineage.TRoutinePass.GetFoundAccesses"/>
+      /// <seealso cref="DRagLint.Index.FieldLineage.TRoutinePass.GetFoundFlows"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class procedure CollectRoutine(const ACtx: TRoutineFactsCtx; var AFlows: TArray<TDataFlowRow>;
         var AFacts: TExtFileFacts); static;
       /// <summary>Registers CollectRoutine with the indexer and the B14-2 / B14-3 hooks with the
       /// data-flow walk.</summary>
-      /// <remarks>Idempotent: a second call registers nothing. Process-wide, not thread-safe; called
-      /// from this unit's initialization.</remarks>
+      /// <remarks>
+      /// Idempotent: a second call registers nothing. Process-wide, not thread-safe; called
+      /// from this unit's initialization.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.FieldLineage.initialization (DRagLint.Index.FieldLineage.pas)</para>
+      /// <para>Calls: DRagLint.Core.Indexer.TIndexer.RegisterRoutineFactsHook, DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterExprHook, DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterWriteHook, DRagLint.Index.FieldLineage.TFieldLineage.CollectRoutine</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.Indexer.TIndexer.RegisterRoutineFactsHook"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterExprHook"/>
+      /// <seealso cref="DRagLint.Index.DataFlowFacts.TDataFlowFacts.RegisterWriteHook"/>
+      /// <seealso cref="DRagLint.Index.FieldLineage.TFieldLineage.CollectRoutine"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class procedure RegisterHooks; static;
   end;
 
@@ -140,7 +170,7 @@ type
       function TextOf(const ANode: TTSNode): string;
       function Line(const ANode: TTSNode): Integer;
       function Col(const ANode: TTSNode): Integer;
-      function EndLine(const ANode: TTSNode): Integer;
+      class function EndLine(const ANode: TTSNode): Integer; static;
       function EndCol(const ANode: TTSNode): Integer;
   end;
 
@@ -166,7 +196,7 @@ type
       function GetLoops: TArray<TLoopFactRow>;
       procedure ScanInlineDefs(const ANode: TTSNode; ADepth: Integer);
       function IsLocal(const AIdent: TTSNode): Boolean;
-      function InNames(const ANames: TArray<string>; const ALower: string): Boolean;
+      class function InNames(const ANames: TArray<string>; const ALower: string): Boolean; static;
       procedure LoadFields;
       procedure RootOf(const ASite: TDsSite; AInWith: Boolean; out AKind, AName: string; out AIndex: Integer);
       procedure EmitAccess(const ANode: TTSNode; const ASite: TDsSite; const AWithCtx: string);
@@ -221,7 +251,7 @@ begin
   Result:= if ANode.IsNull then 0 else Utf8ByteColToCharCol(FSrc, ANode.StartByte, ANode.StartPoint.Column) + 1;
 end;
 
-function TSrcText.EndLine(const ANode: TTSNode): Integer;
+class function TSrcText.EndLine(const ANode: TTSNode): Integer;
 begin
   Result:= if ANode.IsNull then 0 else Integer(ANode.EndPoint.Row) + 1;
 end;
@@ -773,7 +803,7 @@ begin
   Result:= FLoops.ToArray;
 end;
 
-function TRoutinePass.InNames(const ANames: TArray<string>; const ALower: string): Boolean;
+class function TRoutinePass.InNames(const ANames: TArray<string>; const ALower: string): Boolean;
 var
   S: string;
 begin

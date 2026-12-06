@@ -14,6 +14,12 @@ uses
 
 type
   /// <summary>Raised when the repository cannot give the schema-8 facts the regeneration needs.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.RegenRepoRead.Int32Of (DRagLint.FieldRepo.RegenRepoRead.pas), DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel (DRagLint.FieldRepo.RegenRepoRead.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenRepoRead</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ERgRepoReadError = class(Exception);
 
 /// <summary>Reads the stored schema of a repository: domains, table columns, constraints, sequences, tables and
@@ -23,9 +29,21 @@ type
 /// as SortSchemaModel sorts it, FactsVersion 8.</returns>
 /// <exception cref="ERgRepoReadError">The repository is older than schema 8, or DL_META schema_facts_version is not 8
 /// (the facts were never captured: run repo refresh-schema first).</exception>
-/// <remarks>Columns are the DL_FIELDS_INFO rows of a real table column: FIELD_TYPE set, not calculated, not lookup,
+/// <remarks>
+/// Columns are the DL_FIELDS_INFO rows of a real table column: FIELD_TYPE set, not calculated, not lookup,
 /// FIELD_KIND 1 or NULL. DefaultSource is the column's own default, else its domain's. Identity generators are facts
-/// of their column, not sequences. Not thread-safe.</remarks>
+/// of their column, not sequences. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.FbSchemaRead.SortSchemaModel, DRagLint.FieldRepo.RegenRepoRead.ReadColumns, DRagLint.FieldRepo.RegenRepoRead.ReadConstraints, DRagLint.FieldRepo.RegenRepoRead.ReadDomains, DRagLint.FieldRepo.RegenRepoRead.ReadGenerators, DRagLint.FieldRepo.RegenRepoRead.ReadIndices, DRagLint.FieldRepo.RegenRepoRead.ReadTables, DRagLint.FieldRepo.Schema.GetRepoMeta, DRagLint.FieldRepo.Schema.RepoSchemaVersion, IntToStr</para>
+/// <para>Returns: Default(TFbSchemaModel)</para>
+/// <seealso cref="DRagLint.FieldRepo.FbSchemaRead.SortSchemaModel"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenRepoRead.ReadColumns"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenRepoRead.ReadConstraints"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenRepoRead.ReadDomains"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenRepoRead.ReadGenerators"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadRepoSchemaModel(pRepo: TFDConnection): TFbSchemaModel;
 
 implementation

@@ -15,6 +15,14 @@ const
 
 type
   /// <summary>Runs one ORM generator verb the way RunOrmGenVerb does; a test seam of MicroniteOrmFollowUp.</summary>
+  /// <param name="pOptions"><!-- drag-lint:auto type -->const TOrmVerbOptions</param>
+  /// <param name="pOut"><!-- drag-lint:auto type -->TStrings</param>
+  /// <returns><!-- drag-lint:auto type -->Integer</returns>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaHookMicronite.pas), DRagLint.FieldRepo.SchemaHookMicronite.MicroniteOrmFollowUp (DRagLint.FieldRepo.SchemaHookMicronite.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmDryRun = reference to function(const pOptions: TOrmVerbOptions; pOut: TStrings): Integer;
 
 /// <summary>The follow-up of a successful 'repo alter-table --apply --hook micronite' (owner Q-ALTER-3 = B): 'repo update-orm'
@@ -31,8 +39,17 @@ type
 /// generator REFUSED (a hand-edited region, markers that cannot be trusted) is counted in the summary and named too, so that
 /// "0 unit(s) would change" never hides one; or a "warning:" line when the dry run failed (a missing --code-dir included).
 /// nil when there is no follow-up.</returns>
-/// <remarks>Never writes: Apply is forced to False. A failure only warns; the caller's result and exit code stay as the apply
-/// left them. Never raises.</remarks>
+/// <remarks>
+/// Never writes: Apply is forced to False. A failure only warns; the caller's result and exit code stay as the apply
+/// left them. Never raises.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb, Format, pRun, SameText, Trim</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 58 lines (full implementation)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MicroniteOrmFollowUp(const pHook: string; pApplied: Boolean; const pRepo, pTable, pCodeDir, pServerDir, pClientDir: string;
   const pRun: TOrmDryRun = nil): TArray<string>;
 implementation

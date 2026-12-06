@@ -18,7 +18,7 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoDumpParseUses (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoLintTree (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas) (+4 more)</para>
+  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoDumpParseUses (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoLintTree (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas) (+5 more)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.UsesReconcile, DRagLint.Format.Yadf, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -32,7 +32,7 @@ type
       /// <summary><!-- drag-lint:auto sum -->TDelphi13Parser</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoDumpParseUses (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoLintTree (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas) (+4 more)</para>
+      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoDumpParseUses (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoLintTree (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas) (+5 more)</para>
       /// <para>Calls: DRagLint.Parser.Delphi13.tree_sitter_delphi13</para>
       /// <para>constructor</para>
       /// <para>Writes: FLanguage</para>
@@ -72,15 +72,15 @@ type
       /// <exception cref="ETreeSitterException"><!-- drag-lint:auto exc -->via TreeSitter.TTSParser.SetLanguage: Failed to set parser language to 0x%p</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: ChangeFileExt, Default, DRagLint.Parser.Delphi13.CollectParseErrors, DRagLint.Parser.Delphi13.HarvestAttributes, DRagLint.Parser.Delphi13.HarvestStringLiterals, DRagLint.Parser.Delphi13.TWalkState.Create, DRagLint.Parser.Delphi13.Walk, DRagLint.Preprocess.Types.NormalizeLoneCR, ExtractFileName, Integer (+6 more)</para>
+      /// <para>Calls: ChangeFileExt, Default, DRagLint.Parser.Delphi13.CollectParseErrors, DRagLint.Parser.Delphi13.EmitNoReturnExtras, DRagLint.Parser.Delphi13.FilterConstCandidates, DRagLint.Parser.Delphi13.HarvestAttributes, DRagLint.Parser.Delphi13.HarvestStringLiterals, DRagLint.Parser.Delphi13.TV163Collector.Create, DRagLint.Parser.Delphi13.TV163Collector.Run, DRagLint.Parser.Delphi13.TWalkState.Create (+10 more)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IParser.Parse</para>
       /// <para>Reads: FLanguage, EmitUsageRefs</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Parser.Delphi13.CollectParseErrors"/>
+      /// <seealso cref="DRagLint.Parser.Delphi13.EmitNoReturnExtras"/>
+      /// <seealso cref="DRagLint.Parser.Delphi13.FilterConstCandidates"/>
       /// <seealso cref="DRagLint.Parser.Delphi13.HarvestAttributes"/>
       /// <seealso cref="DRagLint.Parser.Delphi13.HarvestStringLiterals"/>
-      /// <seealso cref="DRagLint.Parser.Delphi13.TWalkState.Create"/>
-      /// <seealso cref="DRagLint.Parser.Delphi13.Walk"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Parse(const ASource: TBytes; const AFilePath: string): TParseResult;
@@ -625,8 +625,7 @@ begin
   Sym.Directives   := ADirectives;  { v22: every routine directive, canonical, declaration order; '' = none }
   Sym.VisExplicit  := AVisExplicit; { v22: False only for a member in an UNLABELLED class section }
   Sym.GenericParams:= AGenericParams; { v23: 'T: class' / 'K, V' as written, brackets stripped; '' = not generic }
-  if AParentSymbolIdx >= 0 then Sym.ParentId:= AParentSymbolIdx
-  else Sym.ParentId:= -1;
+  Sym.ParentId:= if AParentSymbolIdx >= 0 then AParentSymbolIdx else -1;
   if not ARangeNode.IsNull then
   begin
     Sym.StartLine:= Integer(ARangeNode.StartPoint.row   ) + 1;
@@ -2001,8 +2000,7 @@ begin
     and the grammar never produces `strict` without one of the four keywords. }
   AExplicit:= Vis <> '';
   if Vis = '' then Vis:= 'public';
-  if IsStrict and ((Vis = 'private') or (Vis = 'protected')) then Result:= 'strict ' + Vis
-  else Result:= Vis;
+  Result:= if IsStrict and ((Vis = 'private') or (Vis = 'protected')) then 'strict ' + Vis else Vis;
 end; // function
 
 // v11 (M1): collapse a class/interface node's ancestor list to raw source text,
@@ -2047,8 +2045,7 @@ begin
     end;
     Clean:= Trim(Clean);
     if Clean = '' then Continue;
-    if Result = '' then Result:= Clean
-    else Result:= Result + ', ' + Clean;
+    Result:= if Result = '' then Clean else Result + ', ' + Clean;
   end;
 end; // function
 
@@ -2142,17 +2139,14 @@ begin
     type: (type (declClass ...))), declHelper is the direct `type` field child
     itself -- type: (declHelper ...), no wrapper. Mirrors how TryWalkAlias
     special-cases TypeWrapNode.NodeType = 'typeref' directly below. }
-  if TypeWrapNode.NodeType = 'declHelper' then HelperNode:= TypeWrapNode
-  else HelperNode:= FindNamedChildOfType(TypeWrapNode, 'declHelper');
+  HelperNode:= if TypeWrapNode.NodeType = 'declHelper' then TypeWrapNode else FindNamedChildOfType(TypeWrapNode, 'declHelper');
   if HelperNode.IsNull then Exit;
   NameNode:= ADeclTypeNode.ChildByField('name');
   if NameNode.IsNull then Exit;
   TypeName:= NodeText(NameNode, AState.Source);
   if TypeName = '' then Exit;
-  if AParentQualifiedName <> '' then QName:= AParentQualifiedName + '.' + TypeName
-  else QName:= TypeName;
-  if HelperNodeIsRecord(HelperNode) then Kind:= skRecord
-  else Kind:= skClass;
+  QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
+  Kind:= if HelperNodeIsRecord(HelperNode) then skRecord else skClass;
   Target:= HelperTargetOf(HelperNode, AState.Source);
   TypeIdx:= AState.Emit(Kind, TypeName, QName, AParentSymbolIdx, ADeclTypeNode, '', '', Target, False, True);
   { Same member-walk convention as TryWalkClassOrRecord: default visibility
@@ -2196,10 +2190,8 @@ begin
   var GenParams: string;
   SplitGenericName(NodeText(NameNode, AState.Source), TypeName, GenParams);
   if TypeName = '' then Exit;
-  if AParentQualifiedName <> '' then QName:= AParentQualifiedName + '.' + TypeName
-  else QName:= TypeName;
-  if ClassNodeIsRecord(ClassNode) then Kind:= skRecord
-  else Kind:= skClass;
+  QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
+  Kind:= if ClassNodeIsRecord(ClassNode) then skRecord else skClass;
   { E-IS-NEVER-TRUE: a class has directives too. 1.68 EXT168-CLSABSTRACT: 'class abstract' stores
     'abstract' the same way (the grammar allows one of the two, never both). }
   var ClassDirective: string:= '';
@@ -2245,8 +2237,7 @@ begin
   var GenParams: string;
   SplitGenericName(NodeText(NameNode, AState.Source), TypeName, GenParams);
   if TypeName = '' then Exit;
-  if AParentQualifiedName <> '' then QName:= AParentQualifiedName + '.' + TypeName
-  else QName:= TypeName;
+  QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   { v151 EXT: the GUID clause, verbatim between its brackets (a quoted literal or a constant's
     name), is the interface's signature -- the fact a cross-unit duplicate-GUID rule reads.
     '' when the interface has none. }
@@ -2291,8 +2282,7 @@ begin
   if NameNode.IsNull then Exit;
   TypeName:= NodeText(NameNode, AState.Source);
   if TypeName = '' then Exit;
-  if AParentQualifiedName <> '' then QName:= AParentQualifiedName + '.' + TypeName
-  else QName:= TypeName;
+  QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   // X4 (INBOX-new-rules A3): the SCOPEDENUMS state in force at the declaration
   // travels as directives = 'scopedenums' on the enum TYPE (never on its
   // values); '' when unscoped. enum-bare-read-scoped reads it.
@@ -2489,8 +2479,7 @@ begin
   if TypeName = '' then Exit;
   Target:= CollapseWhitespace(NodeText(WrapNode, AState.Source));
   if Target = '' then Exit;
-  if AParentQualifiedName <> '' then QName:= AParentQualifiedName + '.' + TypeName
-  else QName:= TypeName;
+  QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   AState.Emit(skTypeAlias, TypeName, QName, AParentSymbolIdx, ADeclTypeNode, Target);
   { W5-ext: walk the target so `= type TBase` records a type_use for TBase, as
     the plain alias now does (run_alias_rhs_refs.ps1). }
@@ -2536,8 +2525,7 @@ begin
   Result:= False;
   TypeWrapNode:= ADeclTypeNode.ChildByField('type');
   if TypeWrapNode.IsNull then Exit;
-  if TypeWrapNode.NodeType = 'declProcRef' then RefNode:= TypeWrapNode
-  else RefNode:= FindNamedChildOfType(TypeWrapNode, 'declProcRef');
+  RefNode:= if TypeWrapNode.NodeType = 'declProcRef' then TypeWrapNode else FindNamedChildOfType(TypeWrapNode, 'declProcRef');
   if RefNode.IsNull then Exit;
   NameNode:= ADeclTypeNode.ChildByField('name');
   if NameNode.IsNull then Exit;
@@ -2547,8 +2535,7 @@ begin
   { A parameter list can wrap across lines; collapse runs of whitespace so the
     stored signature is one readable line, as TypeTextOf already does for fields. }
   Target:= CollapseWhitespace(NodeTextSansComments(RefNode, AState.Source));
-  if AParentQualifiedName <> '' then QName:= AParentQualifiedName + '.' + TypeName
-  else QName:= TypeName;
+  QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   AState.Emit(skTypeAlias, TypeName, QName, AParentSymbolIdx, ADeclTypeNode, Target, '', '', False, False, '', '', True, GenParams);
   { Lane REFTYPE (2026-10-27): the SIGNATURE is a type use. This handler Exits
     the dispatch, so nothing else visits the declProcRef -- the parameter and
@@ -2580,16 +2567,14 @@ begin
   Result:= False;
   TypeWrapNode:= ADeclTypeNode.ChildByField('type');
   if TypeWrapNode.IsNull then Exit;
-  if TypeWrapNode.NodeType = 'typeref' then RefNode:= TypeWrapNode
-  else RefNode:= FindNamedChildOfType(TypeWrapNode, 'typeref');
+  RefNode:= if TypeWrapNode.NodeType = 'typeref' then TypeWrapNode else FindNamedChildOfType(TypeWrapNode, 'typeref');
   if RefNode.IsNull then Exit;
   NameNode:= ADeclTypeNode.ChildByField('name');
   if NameNode.IsNull then Exit;
   TypeName:= NodeText(NameNode, AState.Source);
   if TypeName = '' then Exit;
   Target:= Trim(NodeText(RefNode, AState.Source));
-  if AParentQualifiedName <> '' then QName:= AParentQualifiedName + '.' + TypeName
-  else QName:= TypeName;
+  QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   { MEMBER C. Also carry the target into HERITAGE, so ResolveAncestry can build
     the ordinal-0 type_ancestors row that lets CallResolver climb from an
     alias-typed receiver to the real method. Measured before: `TAliased = TBase;
@@ -2717,8 +2702,7 @@ begin
   if TypeName = '' then Exit;
   Target:= CollapseWhitespace(NodeText(TypeWrapNode, AState.Source));
   if Target = '' then Exit;
-  if AParentQualifiedName <> '' then QName:= AParentQualifiedName + '.' + TypeName
-  else QName:= TypeName;
+  QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   { E1 (1.25.0 extractor, spec 2026-10-26-extract-polymorphic-form-launches):
     `TFormClass = class of TForm` reaches THIS walker (no earlier one claims a
     class reference) and used to be emitted as a plain alias with no heritage,
@@ -2828,7 +2812,7 @@ begin
   { A hex literal is an integer even though it can contain 'E'; test for the
     '$' prefix FIRST or $1E5 reads as an exponent and types as Extended. }
   if (AText <> '') and (AText[Low(string)] = '$') then Result:= 'Integer'
-  else if (Pos('.', AText) > 0) or (Pos('e', LowerCase(AText)) > 0) then Result:= 'Extended'
+  else if (AText.Contains('.')) or (LowerCase(AText).Contains('e')) then Result:= 'Extended'
   else Result:= 'Integer';
 end;
 
@@ -2913,12 +2897,10 @@ begin
   { The DECLARED type always wins over the inferred one -- it is the source's
     own word, and for `Scaled: Double = 2.5` the literal would have said
     Extended, which is a different type. }
-  if DeclType <> '' then Result:= DeclType
-  else Result:= Inferred;
+  Result:= if DeclType <> '' then DeclType else Inferred;
 
   if ValText <> '' then
-    if Result <> '' then Result:= Result + ' = ' + ValText
-    else Result:= '= ' + ValText;
+    Result:= if Result <> '' then Result + ' = ' + ValText else '= ' + ValText;
 end; // function
 
 // v0.42: full Pascal signature for a declProc node = the parameter list
@@ -2939,8 +2921,7 @@ begin
   RetType:= TypeTextOf(ANode, ASource);
   if RetType <> '' then
   begin
-    if ArgsText <> '' then Result:= ArgsText + ': ' + RetType
-    else Result:= ': ' + RetType;
+    Result:= if ArgsText <> '' then ArgsText + ': ' + RetType else ': ' + RetType;
   end
   else Result:= ArgsText;
 end; // function
@@ -3131,8 +3112,7 @@ begin
       if Child.NodeType <> 'identifier' then Continue;
       ParamName:= NodeText(Child, AState.Source);
       if ParamName = '' then Continue;
-      if ARoutineQualifiedName <> '' then ParamQN:= ARoutineQualifiedName + '.' + ParamName
-      else ParamQN:= ParamName;
+      ParamQN:= if ARoutineQualifiedName <> '' then ARoutineQualifiedName + '.' + ParamName else ParamName;
       // Range = the param-name identifier; parent = the routine; Signature =
       // the declared type text (empty when untyped).
       { 1.56 EXT-A1 (B8): every parameter gets its mode and 0-based declared position. }
@@ -3283,12 +3263,10 @@ begin
     else if FirstTok.NodeType = 'kConstructor' then Kind:= skConstructor
     else if FirstTok.NodeType = 'kDestructor'  then Kind:= skDestructor;
   end;
-  if AAsMethod and not (Kind in [skConstructor, skDestructor]) then Kind:= skMethod;
-  if AParentQualifiedName <> '' then QName:= AParentQualifiedName + '.' + MethName
-  else QName:= MethName;
+  if AAsMethod and (Kind not in [skConstructor, skDestructor]) then Kind:= skMethod;
+  QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + MethName else MethName;
   { Methods carry their class visibility (UML glyphs); free procs do not. }
-  if AAsMethod then Modifiers:= AState.CurrentVisibility
-  else Modifiers:= '';
+  Modifiers:= if AAsMethod then AState.CurrentVisibility else '';
   { Record the message directive alongside the visibility so dead-code rules can
     exempt VCL-dispatched handlers (see ProcIsMessageHandler). }
   if ProcIsMessageHandler(ANode) then
@@ -3334,13 +3312,12 @@ end; // procedure
 function FreeRoutineSymbolExists(const AState: TWalkState; const AName: string): Boolean;
 var
   Cands: TList<Integer>;
-  c    : Integer;
 begin
   Result:= False;
   Cands := AState.RoutineCandidates(AName); { 1.63 F3: same-leaf routines only (existence: order free) }
   if Cands = nil then Exit;
-  for c:= 0 to Cands.Count - 1 do
-    if (AState.Symbols.List[Cands[c]].Kind in [skProcedure, skFunction]) and (AState.Symbols.List[Cands[c]].ImplStartLine = 0) then Exit(True);
+  for var LItem in Cands do
+    if (AState.Symbols.List[LItem].Kind in [skProcedure, skFunction]) and (AState.Symbols.List[LItem].ImplStartLine = 0) then Exit(True);
 end;
 
 { v9: stamp a routine's implementation body span onto its symbol so "which routine
@@ -3475,9 +3452,9 @@ begin
   LastSeg:= Copy(ADottedName, LastDelimiter('.', ADottedName) + 1, MaxInt);
   var Cands:= AState.RoutineCandidates(LastSeg); { 1.63 F3: same-leaf routines only (existence: order free) }
   if Cands = nil then Exit;
-  for var c:= 0 to Cands.Count - 1 do
+  for var LItem in Cands do
   begin
-    var Sym:= AState.Symbols[Cands[c]];
+    var Sym:= AState.Symbols[LItem];
     if (Sym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) and (Sym.ImplStartLine = 0)
        and SameText(Sym.Name, LastSeg)
        and (SameText(Sym.QualifiedName, ADottedName) or Sym.QualifiedName.EndsWith('.' + ADottedName, True)) then Exit(True);
@@ -3514,7 +3491,7 @@ var
 begin
   if AName = '' then Exit;
   LastSeg:= AName;
-  if Pos('.', LastSeg) > 0 then LastSeg:= Copy(LastSeg, LastDelimiter('.', LastSeg) + 1, MaxInt);
+  if LastSeg.Contains('.') then LastSeg:= Copy(LastSeg, LastDelimiter('.', LastSeg) + 1, MaxInt);
   ShapeKey   := '';
   if ASignature <> '' then ShapeKey:= ParamShapeKey(ASignature);
   ShapeIdx   := -1;
@@ -3584,7 +3561,7 @@ begin
   Result:= -1;
   if AName = '' then Exit;
   LastSeg:= AName;
-  if Pos('.', LastSeg) > 0 then LastSeg:= Copy(LastSeg, LastDelimiter('.', LastSeg) + 1, MaxInt);
+  if LastSeg.Contains('.') then LastSeg:= Copy(LastSeg, LastDelimiter('.', LastSeg) + 1, MaxInt);
   Cands:= AState.RoutineCandidates(LastSeg); { 1.63 F3: same-leaf routines only, highest index first }
   if Cands = nil then Exit;
   for c:= Cands.Count - 1 downto 0 do
@@ -3715,8 +3692,7 @@ procedure EmitRoutineLocals(const ADefProcNode: TTSNode; const AState: TWalkStat
       if Child.NodeType <> 'identifier' then Continue;
       VarName:= NodeText(Child, AState.Source);
       if VarName = '' then Continue;
-      if ARoutineQualifiedName <> '' then VarQN:= ARoutineQualifiedName + '.' + VarName
-      else VarQN:= VarName;
+      VarQN:= if ARoutineQualifiedName <> '' then ARoutineQualifiedName + '.' + VarName else VarName;
       // Range = the var-name identifier; parent = the routine; Signature =
       // the declared type text.
       var VarIdx:= AState.Emit(skLocalVar, VarName, VarQN, ARoutineIdx, Child, TypeText);
@@ -4709,8 +4685,7 @@ begin
       if PName <> '' then
       begin
         var PQName: string;
-        if AParentQualifiedName <> '' then PQName:= AParentQualifiedName + '.' + PName
-        else PQName:= PName;
+        PQName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + PName else PName;
         { v17 (Task 6/R1): derive the read/write accessor shape from the declProp
           grammar's 'getter' (read) / 'setter' (write) fields
           (tree-sitter-delphi13 grammar.js: seq($.kRead, field('getter', $._ref)) /
@@ -4765,8 +4740,7 @@ begin
       if KName <> '' then
       begin
         var KQName: string;
-        if AParentQualifiedName <> '' then KQName:= AParentQualifiedName + '.' + KName
-        else KQName:= KName;
+        KQName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + KName else KName;
         { EXT-E4: a TYPED constant (a `type` field) carries the 'typed' modifier;
           the signature text stays as it was, so no consumer re-pins. }
         var KMods: string:= if ANode.ChildByField('type').IsNull then '' else 'typed';
@@ -4833,8 +4807,7 @@ begin
       var VName:= NodeText(VChild, AState.Source);
       if VName = '' then Continue;
       var VQName: string;
-      if AParentQualifiedName <> '' then VQName:= AParentQualifiedName + '.' + VName
-      else VQName:= VName;
+      VQName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + VName else VName;
       var VIdx:= AState.Emit(skVarDecl, VName, VQName, AParentSymbolIdx, VChild, VTypeText);
       if VFirstIdx < 0 then
       begin
@@ -4914,9 +4887,7 @@ begin
           var RetTypeNode:= HdrNode.ChildByField('type');
           if not RetTypeNode.IsNull then Walk(RetTypeNode, AState, AParentSymbolIdx, AParentQualifiedName);
           if (HdrName <> '') and (Pos('.', HdrName) = 0) and not FreeRoutineSymbolExists(AState, HdrName) then
-          begin
             WalkDeclProc(HdrNode, AState, AParentSymbolIdx, AParentQualifiedName, False);
-          end;
           { v151 INC: a METHOD body in an include fragment (`procedure THost.Run;` in a .inc
             whose class lives in the host unit) has no declaration in this file, so it had no
             symbol: no locals, no enclosing routine for the refs of its body. Emit it as a
@@ -5514,7 +5485,7 @@ var
   var Anc: TTSNode; AncT: string;
   begin
     Result:= 'literal';
-    if Pos('%', ADecoded) > 0 then Result:= 'format';
+    if ADecoded.Contains('%') then Result:= 'format';
     Anc:= N.Parent;
     while not Anc.IsNull do
     begin
@@ -5869,10 +5840,10 @@ type
     FStringExprs : TList<TStringExprPartRow>;
     FMemberWrites: TList<TMemberStringWriteRow>;
     function PosKey(const ANode: TTSNode): Int64;
-    function NodeKey(const ANode: TTSNode): Int64;
-    function Unparen(const ANode: TTSNode): TTSNode;
-    function IsPlus(const ANode: TTSNode): Boolean;
-    function MemberNameOf(const ANode: TTSNode): TTSNode;
+    class function NodeKey(const ANode: TTSNode): Int64; static;
+    class function Unparen(const ANode: TTSNode): TTSNode; static;
+    class function IsPlus(const ANode: TTSNode): Boolean; static;
+    class function MemberNameOf(const ANode: TTSNode): TTSNode; static;
     function CalleeNameOf(const ACall: TTSNode): string;
     function ParamsOf(const AHeader: TTSNode): TArray<string>;
     function FoldStr(const ANode: TTSNode; const AParams: TArray<string>; out AText: string): Boolean;
@@ -5947,25 +5918,25 @@ begin
   Result:= (Int64(ANode.StartPoint.row + 1) shl V163_KEY_SHIFT) or NodeStartCharCol(ANode, FState.Source);
 end;
 
-function TV163Collector.NodeKey(const ANode: TTSNode): Int64;
+class function TV163Collector.NodeKey(const ANode: TTSNode): Int64;
 begin
   Result:= (Int64(ANode.StartByte) shl V163_KEY_SHIFT) or ANode.EndByte;
 end;
 
-function TV163Collector.Unparen(const ANode: TTSNode): TTSNode;
+class function TV163Collector.Unparen(const ANode: TTSNode): TTSNode;
 begin
   Result:= ANode;
   while (not Result.IsNull) and (Result.NodeType = 'exprParens') and (Result.NamedChildCount > 0) do
     Result:= Result.NamedChild(0);
 end;
 
-function TV163Collector.IsPlus(const ANode: TTSNode): Boolean;
+class function TV163Collector.IsPlus(const ANode: TTSNode): Boolean;
 begin
   Result:= (not ANode.IsNull) and (ANode.NodeType = 'exprBinary') and (ANode.ChildByField('operator').NodeType = 'kAdd');
 end;
 
 { The member name node of a member path `X.Y` (Y), or the null node for anything else. }
-function TV163Collector.MemberNameOf(const ANode: TTSNode): TTSNode;
+class function TV163Collector.MemberNameOf(const ANode: TTSNode): TTSNode;
 begin
   Result:= Default(TTSNode);
   if ANode.IsNull or (ANode.NodeType <> 'exprDot') then Exit;

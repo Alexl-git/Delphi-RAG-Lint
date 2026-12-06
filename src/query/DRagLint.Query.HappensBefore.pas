@@ -104,10 +104,10 @@ const
 /// &lt;anchor&gt;\_D-RAG\drag-lint-project.json next to pDbPath) replaces the warning; a DB outside a
 /// _D-RAG folder or a missing / malformed file records nothing.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HoverModel.AttachHoverSetBy (DRagLint.Query.HoverModel.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Create, DRagLint.Query.HappensBefore.AddReason, DRagLint.Query.HappensBefore.AddWriterReasons, DRagLint.Query.HappensBefore.AnswerEveryUse, DRagLint.Query.HappensBefore.ApplyCalleeMarkers, DRagLint.Query.HappensBefore.Events.CollectEvents, DRagLint.Query.HappensBefore.Events.HbIsNeverSet, DRagLint.Query.HappensBefore.Fields.CheckInstanceField, DRagLint.Query.HappensBefore.FinishLimits (+12 more)</para>
+/// <para>Called from: DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HappensBefore.Verb.CheckInitProves (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HoverModel.AttachHoverSetBy (DRagLint.Query.HoverModel.pas)</para>
+/// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Create, DRagLint.Query.HappensBefore.AddReason, DRagLint.Query.HappensBefore.AddWriterReasons, DRagLint.Query.HappensBefore.AnswerEveryUse, DRagLint.Query.HappensBefore.ApplyCalleeMarkers, DRagLint.Query.HappensBefore.Events.CollectEvents, DRagLint.Query.HappensBefore.Events.HbIsNeverSet, DRagLint.Query.HappensBefore.Fields.CheckInstanceField, DRagLint.Query.HappensBefore.FinishLimits (+16 more)</para>
 /// <para>Returns: Default(THbAnswer); CheckInstanceField(Index, Store, Events, MaxR)</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 78 lines (full implementation)</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 93 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Create"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.AddReason"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.AddWriterReasons"/>
@@ -130,9 +130,21 @@ function CheckInit(const pDbPath, pTarget, pAt: string; const pOptions: THbOptio
 /// Reasons say why, in check-init's words: "writer" = a mark, "use" = the query). Budget is filled;
 /// an exhausted or timed-out solve proves nothing (no hvSet). Target, Writers and Summary are not
 /// filled.</returns>
-/// <remarks>Read-only. Not thread-safe. Does NOT start the wall clock: it honours the one the caller
+/// <remarks>
+/// Read-only. Not thread-safe. Does NOT start the wall clock: it honours the one the caller
 /// started (HbStartClock). A proof can lean on the handler-order heuristic or on indirect-call
-/// edges: the use then carries hrReliedOnHandlerOrder / hrReliedOnIndirectEdges.</remarks>
+/// edges: the use then carries hrReliedOnHandlerOrder / hrReliedOnIndirectEdges.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.HappensBefore.Verb.OrderProves (DRagLint.Query.HappensBefore.Verb.pas)</para>
+/// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Create, DRagLint.Query.HappensBefore.PlaceMainBlockSites, DRagLint.Query.HappensBefore.TSolver.Create, DRagLint.Query.HappensBefore.TSolver.Run, DRagLint.Query.HappensBefore.Types.HbTimedOut, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create</para>
+/// <para>Returns: Default(THbAnswer)</para>
+/// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Create"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.PlaceMainBlockSites"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.TSolver.Create"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.TSolver.Run"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.Types.HbTimedOut"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HbOrderSolve(const pDbPath: string; const pMarks, pQueries: TArray<THbSite>; pMaxRoutines: Integer): THbAnswer;
 
 implementation
@@ -254,7 +266,7 @@ type
     FRunSites: TDictionary<Int64, THbSite>;
     FIndirect: THbIndirectFacts;
     function SlotOnly(pId: Int64): Boolean;
-    function IndirectCallSites(const pSites: TArray<THbIndirectSite>): TArray<TCallSite>;
+    class function IndirectCallSites(const pSites: TArray<THbIndirectSite>): TArray<TCallSite>; static;
     function ReliedIndirectOf(const pUse: THbSite; const pIds: TArray<Int64>; const pRoots: THashSet<Int64>;
       const pEntry: TDictionary<Int64, Boolean>): string;
     function HandlerOrder(const pProg: TProgramView; pId: Int64; out pOrder: THbHandlerOrder): Boolean;
@@ -274,12 +286,12 @@ type
     function QueriesOf(pId: Int64): TArray<THbSite>;
     function RawSolve(pId: Int64; pEntry: Boolean): THbRoutineState;
     function Solve(pId: Int64; pEntry: Boolean): THbRoutineState;
-    function StateAt(const pState: THbRoutineState; pLine, pCol: Integer; out pQuery: THbQueryState): Boolean;
+    class function StateAt(const pState: THbRoutineState; pLine, pCol: Integer; out pQuery: THbQueryState): Boolean; static;
     procedure ComputeReachA;
     procedure ComputeMustA;
     procedure LoadPrograms;
     function InProgram(const pProg: TProgramView; pId: Int64): Boolean;
-    function ChainPos(const pProg: TProgramView; pId: Int64): Integer;
+    class function ChainPos(const pProg: TProgramView; pId: Int64): Integer; static;
     function ChainEntry(const pProg: TProgramView; pPos: Integer): Boolean;
     function IsRoot(const pProg: TProgramView; pId: Int64; out pEntry: Boolean; out pNote: string): Boolean;
     function JudgeUse(const pProg: TProgramView; const pUse: THbSite): TUseInProgram;
@@ -697,7 +709,7 @@ end;
 
 { The indirect_edges rows that have a call site, as call sites of the solver: never Certain, so such a
   call is a query position and a caller, never a mark. }
-function TSolver.IndirectCallSites(const pSites: TArray<THbIndirectSite>): TArray<TCallSite>;
+class function TSolver.IndirectCallSites(const pSites: TArray<THbIndirectSite>): TArray<TCallSite>;
 begin
   Result:= nil;
   for var E in pSites do
@@ -870,7 +882,7 @@ begin
   end;
 end;
 
-function TSolver.StateAt(const pState: THbRoutineState; pLine, pCol: Integer; out pQuery: THbQueryState): Boolean;
+class function TSolver.StateAt(const pState: THbRoutineState; pLine, pCol: Integer; out pQuery: THbQueryState): Boolean;
 begin
   for var Q in pState.Queries do
     if (Q.Site.Line = pLine) and (Q.Site.Col = pCol) then
@@ -894,7 +906,7 @@ begin
       'stopped' (Run checks HbTimeUp first), so the short set never decides a verdict }
     while (Work.Count > 0) and not HbTimeUp do
     begin
-      var Cur:= Work[Work.Count - 1];
+      var Cur:= Work.Last;
       Work.Delete(Work.Count - 1);
       for var C in CallersOf(Cur) do
         if (C.CallerId <> 0) and FReachA.Add(C.CallerId) then Work.Add(C.CallerId);
@@ -988,7 +1000,7 @@ begin
   Result:= TArray.BinarySearch<Int64>(pProg.Files, F, Idx);
 end;
 
-function TSolver.ChainPos(const pProg: TProgramView; pId: Int64): Integer;
+class function TSolver.ChainPos(const pProg: TProgramView; pId: Int64): Integer;
 begin
   for var K:= 0 to High(pProg.ChainIds) do
     if pProg.ChainIds[K] = pId then Exit(K);

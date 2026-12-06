@@ -10,6 +10,12 @@ interface
 
 type
   /// <summary>One cell of a grid.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Charts.Adapter.Grid.pas) ?, DRagLint.Charts.Adapter.Grid.GridDot (DRagLint.Charts.Adapter.Grid.pas)</para>
+  /// <para>Used in units: DRagLint.Charts.Adapter.Grid</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridCell = record
     /// <summary>Plain text shown in the cell; '' = an empty cell.</summary>
     Text: string;
@@ -20,6 +26,12 @@ type
   end;
 
   /// <summary>One row of a grid: its label, where the label clicks through to, and its cells.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Charts.Adapter.Grid.pas) ?, DRagLint.Charts.Adapter.Grid.GridDot (DRagLint.Charts.Adapter.Grid.pas) ?, DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.DepMatrix.Emit (DRagLint.Charts.Q.DepMatrix.pas)</para>
+  /// <para>Used in units: DRagLint.Charts.Adapter.Grid, DRagLint.Charts.Q.ChangeCoupling, DRagLint.Charts.Q.DepMatrix, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridRow = record
     /// <summary>Plain row label (the item's name, numbered by the caller).</summary>
     Caption: string;
@@ -35,7 +47,16 @@ type
 /// <param name="pColumns">Plain column header texts, left to right.</param>
 /// <param name="pRows">The rows, top to bottom.</param>
 /// <returns>A complete digraph holding one plaintext node whose label is the table.</returns>
-/// <remarks>Pure; every text is XML-escaped. Rows shorter than pColumns are padded, never truncated.</remarks>
+/// <remarks>
+/// Pure; every text is XML-escaped. Rows shorter than pColumns are padded, never truncated.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.DepMatrix.Emit (DRagLint.Charts.Q.DepMatrix.pas)</para>
+/// <para>Calls: Default, DRagLint.Charts.Adapter.Grid.CellOpen, DRagLint.Charts.Text.XmlText, Format</para>
+/// <para>Returns: Sb.ToString</para>
+/// <seealso cref="DRagLint.Charts.Adapter.Grid.CellOpen"/>
+/// <seealso cref="DRagLint.Charts.Text.XmlText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GridDot(const pGraphName, pCorner: string; const pColumns: TArray<string>; const pRows: TArray<TGridRow>): string;
 
 implementation

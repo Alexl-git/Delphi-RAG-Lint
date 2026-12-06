@@ -759,7 +759,7 @@ begin
     machine wrote "done in 0,3s" and every parser of that output (the battery's
     own stage-marker, summary and contrast checks among them) read nothing.
     Decimal '.', thousands ','. Dates keep the OS format; nothing parses them. }
-  FormatSettings.DecimalSeparator := '.';
-  FormatSettings.ThousandSeparator := ',';
+  FormatSettings.DecimalSeparator := '.';  // dl:ok global-formatsettings-modified@b707 -- v167 LOOPZERO-DL: program startup, before any thread exists: the CLI's machine-readable output needs an invariant decimal separator
+  FormatSettings.ThousandSeparator := ',';  // dl:ok global-formatsettings-modified@5da9 -- v167 LOOPZERO-DL: program startup, before any thread exists: the CLI's machine-readable output needs an invariant thousands separator
   ExitCode := DRagLint.CLI.Run;
 end.

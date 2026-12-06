@@ -46,6 +46,12 @@ const
 
 type
   /// <summary>Options of one `repo gen-lookup-layer` run.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupLayer.pas) ?, DRagLint.CLI.RepoLookupLayer.ReadOptions (DRagLint.CLI.RepoLookupLayer.pas), DRagLint.CLI.RepoLookupLayer.RunRepoLookupLayerVerb (DRagLint.CLI.RepoLookupLayer.pas) ?, DRagLint.FieldRepo.LookupLayer.CheckOptions (DRagLint.FieldRepo.LookupLayer.pas) ?, DRagLint.FieldRepo.LookupLayer.PlanLookupLayer (DRagLint.FieldRepo.LookupLayer.pas) ? (+6 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookupLayer, DRagLint.FieldRepo.LookupLayer, DRagLint.FieldRepo.LookupLayerOrm3Client, DRagLint.FieldRepo.LookupLayerOrm3Server</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupLayerOptions = record
     /// <summary>Folder of the client units.</summary>
     ClientDir: string;
@@ -63,6 +69,12 @@ type
 
 /// <summary>The text of DLLookupLayerIntf.pas (spec 5.3, byte-exact, CRLF).</summary>
 /// <returns>The unit text, byte-equal to ORM3 CLIENT DLLookupLayerIntf.pas (hg 72cf2930cb82).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.LookupLayer.LookupLayerPlan (DRagLint.FieldRepo.LookupLayer.pas), DRagLint.FieldRepo.LookupLayer.PlanLookupLayer (DRagLint.FieldRepo.LookupLayer.pas)</para>
+/// <para>Returns: string.Join(EOL, LAYER_UNIT_LINES) + EOL</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LookupLayerInterfaceUnit: string;  // dl:ok unused-public-symbol@8be9 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 /// <summary>One line of the DL-LOOKUP-WIRE region.</summary>
@@ -70,6 +82,13 @@ function LookupLayerInterfaceUnit: string;  // dl:ok unused-public-symbol@8be9 -
 /// <param name="pField">The lookup field.</param>
 /// <param name="pTable">The lookup table.</param>
 /// <returns>The line, without indent: '&lt;pDataset&gt;&lt;pField&gt;.LookupDataSet := DLLookupLayer.LookupTable(''&lt;pTable&gt;'');'.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.LookupLayer.LookupLayerPlan (DRagLint.FieldRepo.LookupLayer.pas)</para>
+/// <para>Calls: QuotedStr</para>
+/// <para>Returns: pDataset + pField + '.LookupDataSet := DLLookupLayer.LookupTable(' + QuotedStr(pTable) + ');'</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LookupWireLine(const pDataset, pField, pTable: string): string;  // dl:ok unused-public-symbol@f515 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 /// <summary>The DL-LOOKUP-WIRE region of a form.</summary>
@@ -77,6 +96,13 @@ function LookupWireLine(const pDataset, pField, pTable: string): string;  // dl:
 /// <param name="pLines">The wire lines.</param>
 /// <returns>The DLFR region (marker lines with their hash, CRLF) holding the method DLWireLookups of pFormClass; '' when
 /// pLines is empty.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: DRagLint.FieldRepo.HandlersRegions.RenderDlfrRegion</para>
+/// <para>Returns: ''; RenderDlfrRegion(DL_LOOKUP_WIRE_REGION, Body, '', EOL)</para>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.RenderDlfrRegion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LookupWireRegion(const pFormClass: string; const pLines: TArray<string>): string;  // dl:ok unused-public-symbol@ea97 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 /// <summary>The file changes of `repo gen-lookup-layer`.</summary>
@@ -86,13 +112,30 @@ function LookupWireRegion(const pFormClass: string; const pLines: TArray<string>
 /// <returns>The changes: the interface unit in ClientDir, then the ORM3 units for Impl = 'orm3'.</returns>
 /// <exception cref="EOrmGenError">Impl = 'orm3' and a dir contains \COMMON\OBJECTS (E7), or Impl is not none / orm3, or
 /// ClientDir is empty.</exception>
-/// <remarks>Calls the ORM3 generators only for Impl = 'orm3' and skips an empty text.</remarks>
+/// <remarks>
+/// Calls the ORM3 generators only for Impl = 'orm3' and skips an empty text.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoLookupLayer.RunRepoLookupLayerVerb (DRagLint.CLI.RepoLookupLayer.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupLayer.CheckOptions, DRagLint.FieldRepo.LookupLayer.LookupLayerInterfaceUnit, DRagLint.FieldRepo.LookupLayer.PlanFile, DRagLint.FieldRepo.LookupLayerOrm3Client.Orm3LookupClientUnit, DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupOwnerSteps, DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupServerUnit, SameText</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.LookupLayer.CheckOptions"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupLayer.LookupLayerInterfaceUnit"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupLayer.PlanFile"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupLayerOrm3Client.Orm3LookupClientUnit"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupOwnerSteps"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanLookupLayer(pRepo: TFDConnection; const pOptions: TLookupLayerOptions;
   pOwnerSteps: TStrings): TArray<TOrmFileChange>;
 
 /// <summary>The tier 3 probe.</summary>
 /// <param name="pSettings">The project's lookup settings.</param>
 /// <returns>The probe: Kind 'layer'; Available when the tier is 3 (the interface unit is always generatable).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: Default</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LookupLayerProbe(const pSettings: TLookupSettings): TLookupFallbackProbe;  // dl:ok unused-public-symbol@6005 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 /// <summary>The tier 3 plan: the interface unit and the form's wire region.</summary>
@@ -100,6 +143,15 @@ function LookupLayerProbe(const pSettings: TLookupSettings): TLookupFallbackProb
 /// <param name="pClientDir">Folder of the client units.</param>
 /// <returns>The plan callback: the interface unit (nil when pClientDir is '' or the tier is not 3) and pWireLine =
 /// LookupWireLine.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: DRagLint.FieldRepo.LookupLayer.LookupLayerInterfaceUnit, DRagLint.FieldRepo.LookupLayer.LookupWireLine, DRagLint.FieldRepo.LookupLayer.PlanFile</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.LookupLayer.LookupLayerInterfaceUnit"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupLayer.LookupWireLine"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupLayer.PlanFile"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LookupLayerPlan(const pSettings: TLookupSettings; const pClientDir: string): TLookupFallbackPlan;  // dl:ok unused-public-symbol@e715 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 implementation

@@ -118,13 +118,6 @@ type
     Assumed: Boolean;
   end;
 
-  /// <summary>Lane INC3: everything a preprocess run learned besides its bytes.</summary>
-  /// <remarks>
-  /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs (DRagLint.Diagnostics.ParseCache.pas) ?, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan (DRagLint.Index.PPUnitSource.pas) ?, DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas), DRagLint.Preprocess.Preprocess/3 (DRagLint.Preprocess.pas), DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas) (+2 more)</para>
-  /// <para>Used in units: DRagLint.Diagnostics.ParseCache, DRagLint.Index.PPUnitSource, DRagLint.Preprocess</para>
-  /// <!-- drag-lint:auto END -->
-  /// </remarks>
   /// <summary>149 EX2 (F6): one branch of a conditional-compilation region of
   /// the TOP-LEVEL file (never inside an include), as the run evaluated it.</summary>
   /// <remarks>
@@ -153,10 +146,11 @@ type
     Active   : Boolean;
   end;
 
+  /// <summary>Lane INC3: everything a preprocess run learned besides its bytes.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas), DRagLint.Preprocess.Preprocess/3 (DRagLint.Preprocess.pas), DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas) (+4 more)</para>
-  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Diagnostics.ParseCache, DRagLint.Index.PPUnitSource, DRagLint.Preprocess</para>
+  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas), DRagLint.Preprocess.Preprocess/3 (DRagLint.Preprocess.pas), DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Diagnostics.ParseCache, DRagLint.Index.Closure, DRagLint.Index.PPUnitSource, DRagLint.Preprocess</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPPReport = record
@@ -240,7 +234,7 @@ function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions): TBytes; ov
 /// Each site's Resolved bytes are the child output the recursion
 /// already produced -- no second preprocess.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoPreprocessFile (DRagLint.CLI.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.HostIncludeSites (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Index.Closure.TClosureResolver.TryPreprocessWithSites (DRagLint.Index.Closure.pas)</para>
+/// <para>Called from: DRagLint.CLI.DoPreprocessFile (DRagLint.CLI.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.HostIncludeSites (DRagLint.Diagnostics.ParseCache.pas)</para>
 /// <para>Calls: Default, DRagLint.Preprocess.PreprocessWithSites</para>
 /// <para>Returns: PreprocessWithSites(AUtf8, AOptions, Sites, Report)</para>
 /// <para>Overload 3 of 3</para>
@@ -270,7 +264,7 @@ function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions;
 /// result, result without the symbol table, unresolved names, expression) --
 /// a measurement aid.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan (DRagLint.Index.PPUnitSource.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Index.Closure.TClosureResolver.TryPreprocessWithSites (DRagLint.Index.Closure.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan (DRagLint.Index.PPUnitSource.pas)</para>
 /// <para>Calls: Default, DRagLint.Preprocess.PreprocessWithSites</para>
 /// <para>Returns: PreprocessWithSites(AUtf8, AOptions, Sites, AReport)</para>
 /// <para>Mutates: AReport (out)</para>
@@ -316,9 +310,17 @@ procedure PPTraceAppend(const ALine: string);
 /// <param name="ANearSearch">TPPOptions.NearSearch of the run.</param>
 /// <param name="ASearchPaths">TPPOptions.SearchPaths of the run.</param>
 /// <returns>The absolute path of the file that answers, '' when none does.</returns>
-/// <remarks>The same routine the run calls: ABaseDir, then ASearchPaths in
+/// <remarks>
+/// The same routine the run calls: ABaseDir, then ASearchPaths in
 /// order, then (ANearSearch) the nearest-first widened search. Directory
-/// listings of the widened search are cached for the process lifetime.</remarks>
+/// listings of the widened search are cached for the process lifetime.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Index.Closure.TClosureResolver.ResolveIncludeOnce (DRagLint.Index.Closure.pas), DRagLint.Storage.SQLite.RecordedIncludesChanged (DRagLint.Storage.SQLite.pas)</para>
+/// <para>Calls: DRagLint.Preprocess.ResolveInclude</para>
+/// <para>Returns: ResolveInclude(AName, ABaseDir, ANearSearch, ASearchPaths)</para>
+/// <seealso cref="DRagLint.Preprocess.ResolveInclude"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PPResolveInclude(const AName, ABaseDir: string; ANearSearch: Boolean;
   const ASearchPaths: TArray<string>): string;
 

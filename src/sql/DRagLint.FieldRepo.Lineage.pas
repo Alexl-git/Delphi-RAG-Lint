@@ -58,12 +58,24 @@ const
 
 type
   /// <summary>Raised when the index cannot answer at all: it does not open, or it has no B14 facts.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.DfmReadDerived.PlanDerivedFields (DRagLint.FieldRepo.DfmReadDerived.pas) ?, DRagLint.FieldRepo.Lineage.TFieldLineageModel.Create (DRagLint.FieldRepo.Lineage.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.Lineage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ELineageError = class(Exception);
 
   /// <summary>One dataset field a written value is computed from.</summary>
-  /// <remarks>Dataset + FieldName are set when the field is named in the source (FieldByName('F')) or its
+  /// <remarks>
+  /// Dataset + FieldName are set when the field is named in the source (FieldByName('F')) or its
   /// component is declared in the unit's DFM. A component of another module, or of an ancestor form, has only
-  /// Component (as written, with its qualifier).</remarks>
+  /// Component (as written, with its qualifier).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadDerived.pas) ?, DRagLint.FieldRepo.DfmReadDerived.Macros (DRagLint.FieldRepo.DfmReadDerived.pas) ?, DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Place (DRagLint.FieldRepo.DfmReadDerived.pas) ?, DRagLint.FieldRepo.DfmReadDerived.Unplaced (DRagLint.FieldRepo.DfmReadDerived.pas) ?, DRagLint.FieldRepo.Lineage.AddInput (DRagLint.FieldRepo.Lineage.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.Lineage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLineageInput = record
     /// <summary>Dataset component as written ('qryCust'); '' when not known.</summary>
     Dataset: string;
@@ -79,10 +91,24 @@ type
     ViaLocal: Boolean;
     /// <summary>'Dataset.FieldName' when both are known, else the component, else the bare field name.</summary>
     /// <returns>A display name; never ''.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.Macros (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Place (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.PlaceAll (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.Unplaced (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
+    /// <para>Returns: Dataset + '.' + FieldName; Component; FieldName</para>
+    /// <para>Reads: Dataset, FieldName, Component</para>
+    /// <para>Effect-free (proven)</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function DisplayName: string;
   end;
 
   /// <summary>One statement that writes a field from at least one input or untraceable value.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Lineage.pas) ?, DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Block (DRagLint.FieldRepo.DfmReadDerived.pas) ?, DRagLint.FieldRepo.Lineage.AddInput (DRagLint.FieldRepo.Lineage.pas) ?, DRagLint.FieldRepo.Lineage.TUnitReader.AddRefSource (DRagLint.FieldRepo.Lineage.pas) ?, DRagLint.FieldRepo.Lineage.TUnitReader.BuildWrite (DRagLint.FieldRepo.Lineage.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.Lineage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLineageWrite = record
     /// <summary>Qualified name of the writing routine ('uLinDirect.TfLinDirect.tblOrdersAfterOpen').</summary>
     Routine: string;
@@ -109,7 +135,13 @@ type
   end;
 
   /// <summary>The answer for one dataset field of one unit.</summary>
-  /// <remarks>A field no statement of the unit writes is not in TLineageUnit.Fields at all.</remarks>
+  /// <remarks>
+  /// A field no statement of the unit writes is not in TLineageUnit.Fields at all.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadDerived.pas) ?, DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Block (DRagLint.FieldRepo.DfmReadDerived.pas) ?, DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.PlanField (DRagLint.FieldRepo.DfmReadDerived.pas) ?, DRagLint.FieldRepo.Lineage.TLineageUnit.Find (DRagLint.FieldRepo.Lineage.pas), DRagLint.FieldRepo.Lineage.TUnitReader.ProcessWrite (DRagLint.FieldRepo.Lineage.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.Lineage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLineageField = record
     /// <summary>Dataset component ('tblOrders'); '' when not known; 'B|A' for a write inside `with A, B do`.</summary>
     Dataset: string;
@@ -133,6 +165,12 @@ type
   end;
 
   /// <summary>A write whose field name is built at run time: it marks NO named field (SPEC-LIN DL-6, U1).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Lineage.pas) ?, DRagLint.FieldRepo.Lineage.TUnitReader.Create (DRagLint.FieldRepo.Lineage.pas) ?, DRagLint.FieldRepo.Lineage.TUnitReader.ProcessWrite (DRagLint.FieldRepo.Lineage.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Lineage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLineageRuntimeWrite = record
     /// <summary>Dataset as written; '' when not known.</summary>
     Dataset: string;
@@ -145,6 +183,12 @@ type
   end;
 
   /// <summary>Everything the model knows about the field writes of one unit.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Lineage.pas) ?, DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.ReadDataset (DRagLint.FieldRepo.DfmReadDerived.pas) ?, DRagLint.FieldRepo.Lineage.TFieldLineageModel.Create (DRagLint.FieldRepo.Lineage.pas) ?, DRagLint.FieldRepo.Lineage.TFieldLineageModel.ReadUnit (DRagLint.FieldRepo.Lineage.pas), DRagLint.FieldRepo.Lineage.TUnitReader.Run (DRagLint.FieldRepo.Lineage.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.Lineage</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLineageUnit = record
     /// <summary>The unit's path as asked.</summary>
     UnitPath: string;
@@ -164,30 +208,104 @@ type
     /// <param name="pFieldName">Field name of the dataset.</param>
     /// <param name="pField">The entry when found; a not-derived record naming the field otherwise.</param>
     /// <returns>True when a statement of the unit writes the field.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.ReadDataset (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.Lineage.TFieldLineageModel.FieldLineage (DRagLint.FieldRepo.Lineage.pas)</para>
+    /// <para>Calls: Default, IndexText, SameText</para>
+    /// <para>Returns: False; True</para>
+    /// <para>Reads: Fields</para>
+    /// <para>Mutates: pField (out)</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Find(const pDataset, pFieldName: string; out pField: TLineageField): Boolean;
   end;
 
   /// <summary>Read-only lineage model over one project index.</summary>
-  /// <remarks>Not thread-safe. Owns its connection (the engine's shared reader open, ConnectReadOnly of
+  /// <remarks>
+  /// Not thread-safe. Owns its connection (the engine's shared reader open, ConnectReadOnly of
   /// DRagLint.Storage.FileMembership, in Create; closed in Destroy). Unit
-  /// answers are cached per path for the life of the object; create a new model after a reindex.</remarks>
+  /// answers are cached per path for the life of the object; create a new model after a reindex.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadDerived.pas) ?, DRagLint.FieldRepo.DfmReadDerived.PlanDerivedFields (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Create (DRagLint.FieldRepo.DfmReadDerived.pas) ?</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadDerived</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFieldLineageModel = class
   private
     FConn: TFDConnection;
     FCache: TDictionary<string, TLineageUnit>;
+    /// <param name="pPath"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pSha"><!-- drag-lint:auto type -->out string</param>
+    /// <returns><!-- drag-lint:auto -->Int64 -- Observed: 0;
+    /// Q.FieldByName('id').AsLargeInt.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.Lineage.TFieldLineageModel.ExternalWriters (DRagLint.FieldRepo.Lineage.pas), DRagLint.FieldRepo.Lineage.TFieldLineageModel.ReadUnit (DRagLint.FieldRepo.Lineage.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.Lineage.OpenQuery</para>
+    /// <para>Reads: FConn</para>
+    /// <para>SQL: reads FILES</para>
+    /// <para>Mutates: pSha (out)</para>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.OpenQuery"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.ExternalWriters"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.FieldLineage"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FileIdOf(const pPath: string; out pSha: string): Int64;
   public
     /// <summary>Opens the index read-only.</summary>
     /// <param name="pIndexDb">Path of a project index (`resolve-dbs`); must exist.</param>
     /// <exception cref="ELineageError">The file is missing, does not open, or has no ds_field_accesses /
     /// loop_facts table (indexed by an engine older than 1.56).</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.PlanDerivedFields (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.Lineage.OpenQuery, DRagLint.Storage.FileMembership.ConnectReadOnly</para>
+    /// <para>constructor</para>
+    /// <para>Reads: FConn   Writes: FCache, FConn</para>
+    /// <para>Catches: EDatabaseError (raises ELineageError)</para>
+    /// <para>SQL: reads SQLITE_MASTER</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.OpenQuery"/>
+    /// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.ExternalWriters"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.FieldLineage"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const pIndexDb: string);
     /// <summary>Closes the index.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FConn, FCache</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.ExternalWriters"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.FieldLineage"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.ReadUnit"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>The written fields of one unit.</summary>
     /// <param name="pUnitPath">Full path of the .pas file, as indexed (case-insensitive).</param>
     /// <returns>See TLineageUnit: Indexed False for a unit the index does not hold, Stale True with no
     /// fields when the file changed after indexing.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.ReadDataset (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.Lineage.TFieldLineageModel.FieldLineage (DRagLint.FieldRepo.Lineage.pas)</para>
+    /// <para>Calls: ChangeFileExt, Default, DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf, DRagLint.FieldRepo.Lineage.TUnitReader.Create, DRagLint.FieldRepo.Lineage.TUnitReader.Run, Format, LowerCase, SameText</para>
+    /// <para>Returns: Default(TLineageUnit)</para>
+    /// <para>Reads: FCache, FConn</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TUnitReader.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TUnitReader.Run"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ReadUnit(const pUnitPath: string): TLineageUnit;
     /// <summary>The answer for one field of one unit.</summary>
     /// <param name="pUnitPath">Full path of the .pas file.</param>
@@ -195,6 +313,16 @@ type
     /// <param name="pFieldName">Field name of the dataset.</param>
     /// <returns>The field's entry; Derived False (Kind '') when the unit never writes it. For a stale unit:
     /// Derived False with the stale reason in Unknown.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.FieldRepo.Lineage.TFieldLineageModel.ReadUnit, DRagLint.FieldRepo.Lineage.TLineageUnit.Find</para>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.ReadUnit"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TLineageUnit.Find"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.ExternalWriters"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FieldLineage(const pUnitPath, pDataset, pFieldName: string): TLineageField;
     /// <summary>Routines of OTHER units that write a persistent field component of this unit's form
     /// (`fLinWhere.tblOrdersX.AsFloat := ...`); they never mark the field (owner answer DL-3 A).</summary>
@@ -202,6 +330,18 @@ type
     /// <param name="pComponent">The field component ('tblOrdersX').</param>
     /// <returns>Qualified routine names, sorted, without duplicates. When the unit has an indexed DFM the
     /// qualifier must be its root object name; without one every `X.pComponent` write counts.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: ChangeFileExt, Copy, DRagLint.FieldRepo.Lineage.LastSegment, DRagLint.FieldRepo.Lineage.OpenQuery, DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf, EndsText, IndexStr, SameText</para>
+    /// <para>Reads: FConn</para>
+    /// <para>SQL: reads DFM_OBJECTS, DS_FIELD_ACCESSES, SYMBOLS</para>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.LastSegment"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.OpenQuery"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ExternalWriters(const pUnitPath, pComponent: string): TArray<string>;
   end;
 
@@ -338,7 +478,7 @@ type
     procedure AddVia(const pFlow: TFlow; const pAcc: TAccess; var pWrite: TLineageWrite);
     function BuildWrite(const pAcc: TAccess; const pTarget: TLineageField; pWithCount: Integer): TLineageWrite;
     procedure ProcessWrite(const pAcc: TAccess);
-    procedure Summarise(var pField: TLineageField);
+    class procedure Summarise(var pField: TLineageField); static;
   public
     constructor Create(pConn: TFDConnection; pFileId, pDfmFileId: Int64; const pLines: TArray<string>);
     destructor Destroy; override;
@@ -1068,7 +1208,7 @@ begin
   FFields[Idx] := Target;
 end;
 
-procedure TUnitReader.Summarise(var pField: TLineageField);
+class procedure TUnitReader.Summarise(var pField: TLineageField);
 var
   W: TLineageWrite;
   Input: TLineageInput;

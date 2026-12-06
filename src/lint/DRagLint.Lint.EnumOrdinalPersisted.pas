@@ -49,9 +49,10 @@ function DefaultEnumPersistSinks: TArray<string>;  // dl:ok unused-public-symbol
 /// exists but cannot be read propagates TFile.ReadAllLines' exception.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted (DRagLint.Lint.EnumOrdinalPersisted.pas)</para>
-/// <para>Calls: DRagLint.Lint.EnumOrdinalPersisted.DefaultEnumPersistSinks, Trim</para>
+/// <para>Calls: DRagLint.Core.Encoding.ReadSourceFileLines, DRagLint.Lint.EnumOrdinalPersisted.DefaultEnumPersistSinks, Trim</para>
 /// <para>Returns: Acc.ToArray</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileLines"/>
 /// <seealso cref="DRagLint.Lint.EnumOrdinalPersisted.DefaultEnumPersistSinks"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -95,15 +96,16 @@ function CountImplicitOrdinals(const pDeclText: string; out pTotal: Integer): In
 /// sees cast-out sites only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.CollectWholeGraphRule (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Copy, CountImplicitOrdinals, DeclTextOf, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted.Report, DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted.ScanFile, DRagLint.Lint.EnumOrdinalPersisted.LoadEnumPersistSinks, DRagLint.Lint.UnusedEnumValue.DeclaredTypeName, Format, LowerCase, Offer, ParamStr, SameText</para>
+/// <para>Calls: Copy, CountImplicitOrdinals, DeclTextOf, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted.Report, DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted.ScanFile, DRagLint.Lint.EnumOrdinalPersisted.LoadEnumPersistSinks, DRagLint.Lint.UnusedEnumValue.DeclaredTypeName (+8 more)</para>
 /// <para>Returns: Findings.ToArray</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 180 lines (full implementation)</para>
 /// <para>Catches: EEncodingError (swallowed); EInOutError (swallowed); EStreamError (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
 /// <seealso cref="DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted.Report"/>
 /// <seealso cref="DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted.ScanFile"/>
-/// <seealso cref="DRagLint.Lint.EnumOrdinalPersisted.LoadEnumPersistSinks"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectEnumOrdinalPersisted(const AStore: ISymbolStore;

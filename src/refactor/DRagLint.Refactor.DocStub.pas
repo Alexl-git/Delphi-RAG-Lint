@@ -93,7 +93,7 @@ function ExtractParamList(const ASig: string): string;
 /// only locates where a <c>//</c> comment starts.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
-/// <para>Calls: DRagLint.Analysis.Purity.StripCommentsAndStrings, DRagLint.Refactor.DocStub.CollapseSpaces, DRagLint.Refactor.DocStub.CutLineComments, DRagLint.Refactor.DocStub.LineCommentPos, Pos</para>
+/// <para>Calls: DRagLint.Analysis.Purity.StripCommentsAndStrings, DRagLint.Refactor.DocStub.CollapseSpaces, DRagLint.Refactor.DocStub.CutLineComments, DRagLint.Refactor.DocStub.LineCommentPos</para>
 /// <seealso cref="DRagLint.Analysis.Purity.StripCommentsAndStrings"/>
 /// <seealso cref="DRagLint.Refactor.DocStub.CollapseSpaces"/>
 /// <seealso cref="DRagLint.Refactor.DocStub.CutLineComments"/>
@@ -187,8 +187,8 @@ function SignatureHasReturn(const ASig: string): Boolean;
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.CollectDiscardedEffectFreeResult (DRagLint.Lint.ProjectRules.pas), DRagLint.Refactor.DocStub.TDocStubGenerator.Generate (DRagLint.Refactor.DocStub.pas)</para>
-/// <para>Calls: Copy, Pos, Trim</para>
-/// <para>Returns: Pos(':', Copy(S, i, MaxInt)) &gt; 0</para>
+/// <para>Calls: Copy, Trim</para>
+/// <para>Returns: Copy(S, i, MaxInt).Contains(':')</para>
 /// <para>Pure</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -233,7 +233,7 @@ function SignatureIsConstructor(const ASig: string): Boolean;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.MineParamNotes (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.SourceParamListWithComments (DRagLint.Doc.Facts.pas), DRagLint.Refactor.DocStub.ParseParamDecls (DRagLint.Refactor.DocStub.pas)</para>
 /// <para>Calls: Copy, Trim</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 49 lines (full implementation)</para>
+/// <para>Complexity: 19 (cyclomatic, outer body), 52 lines (full implementation)</para>
 /// <para>Mutates: ARest (out)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

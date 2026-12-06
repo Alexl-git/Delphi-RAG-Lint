@@ -159,7 +159,7 @@ type
     function RefTouch(const pRef: TTmRef; const pRefs: TArray<TTmRef>; var pTouch: TTmTouch): Boolean;
     procedure ScanRoutine(pEntry: TTmEntry; const pRoutine: TTmSym; pHops: Integer; pQueue: TQueue<TPair<Int64, Integer>>;
       pSeen: TDictionary<Int64, Boolean>);
-    procedure AddTouch(pEntry: TTmEntry; const pTouch: TTmTouch);
+    class procedure AddTouch(pEntry: TTmEntry; const pTouch: TTmTouch); static;
     procedure FilterAndCap;
     procedure WriteCsv;
     function BuildDot: string;
@@ -648,7 +648,7 @@ begin
   end;
 end;
 
-procedure TThreadMap.AddTouch(pEntry: TTmEntry; const pTouch: TTmTouch);
+class procedure TThreadMap.AddTouch(pEntry: TTmEntry; const pTouch: TTmTouch);
 begin
   for var K:= 0 to pEntry.Touches.Count - 1 do
   begin

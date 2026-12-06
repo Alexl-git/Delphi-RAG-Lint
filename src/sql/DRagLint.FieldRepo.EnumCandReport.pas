@@ -51,6 +51,12 @@ const
 
 type
   /// <summary>One code site of a candidate.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.CandidateJson (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.ScoreCode (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.TCollectRun.AddSubject (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToText (DRagLint.FieldRepo.EnumCandReport.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumCandReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumCandSiteRef = record
     /// <summary>Source file as the index stores it.</summary>
     FilePath: string;
@@ -65,6 +71,12 @@ type
   end;
 
   /// <summary>A fixed value list of one DFM control or grid column bound to the field.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.CandidateJson (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.TCollectRun.AddDfmLists (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.TEnumCandidate.AllValues (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToText (DRagLint.FieldRepo.EnumCandReport.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumCandReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumCandDfmList = record
     /// <summary>The .dfm as the index stores it.</summary>
     FilePath: string;
@@ -81,6 +93,12 @@ type
   end;
 
   /// <summary>One database value of a column and how many rows hold it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandDb.ReadValues (DRagLint.FieldRepo.EnumCandDb.pas), DRagLint.FieldRepo.EnumCandReport.DbValuesJson (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.DbValuesText (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.ScoreDb (DRagLint.FieldRepo.EnumCandReport.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumCandDb, DRagLint.FieldRepo.EnumCandReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumCandDbValue = record
     /// <summary>The value as text (CHAR right-trimmed); '' with IsNull for NULL.</summary>
     Value: string;
@@ -89,6 +107,12 @@ type
   end;
 
   /// <summary>One column a candidate maps to, with its type and (with --connection) its database values.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumCandReport.pas) ?, DRagLint.FieldRepo.EnumCandDb.AddDbColumns (DRagLint.FieldRepo.EnumCandDb.pas), DRagLint.FieldRepo.EnumCandDb.ReadValues (DRagLint.FieldRepo.EnumCandDb.pas) ?, DRagLint.FieldRepo.EnumCandReport.TCollectRun.AddIndexColumns (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.TCollectRun.AddRepoColumns (DRagLint.FieldRepo.EnumCandReport.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumCandDb, DRagLint.FieldRepo.EnumCandReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumCandColumn = record
     /// <summary>Table name, upper case.</summary>
     TableName: string;
@@ -119,6 +143,12 @@ type
   end;
 
   /// <summary>One enum candidate: a column (by field name), a resolved symbol, or an unresolved unit-local subject.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumCandDb.pas) ?, DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas) ?, DRagLint.CLI.RepoEnumGen.CollectJson (DRagLint.CLI.RepoEnumGen.pas) ?, DRagLint.FieldRepo.EnumCandDb.AddDbColumns (DRagLint.FieldRepo.EnumCandDb.pas) ?, DRagLint.FieldRepo.EnumCandReport.TCollectRun.IndexOf (DRagLint.FieldRepo.EnumCandReport.pas) (+18 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoEnumCand, DRagLint.CLI.RepoEnumGen, DRagLint.FieldRepo.EnumCandDb, DRagLint.FieldRepo.EnumCandReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumCandidate = record
     /// <summary>FIELD:NAME, SYM:qualified.name, COMP:name or TEXT:unit:key (see the ENUM_ID_* constants).</summary>
     Identity: string;
@@ -152,10 +182,24 @@ type
     Reasons: TArray<string>;
     /// <summary>The code values followed by the DFM values not among them.</summary>
     /// <returns>The candidate's whole known value set, first-seen order.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EnumCandReport.CandidateJson (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.ScoreDb (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.SingleValued (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToText (DRagLint.FieldRepo.EnumCandReport.pas)</para>
+    /// <para>Calls: Copy, DRagLint.FieldRepo.EnumCandReport.AddDistinct</para>
+    /// <para>Reads: CodeValues, DfmLists</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.AddDistinct"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AllValues: TArray<string>;
   end;
 
   /// <summary>What Collect reads.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumCandReport.pas) ?, DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.CollectJson (DRagLint.CLI.RepoEnumGen.pas), DRagLint.FieldRepo.EnumCandReport.TCollectRun.Create (DRagLint.FieldRepo.EnumCandReport.pas) ?, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect (DRagLint.FieldRepo.EnumCandReport.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.RepoEnumCand, DRagLint.CLI.RepoEnumGen, DRagLint.FieldRepo.EnumCandReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumCandOptions = record
     /// <summary>Project index DBs (SQLite); at least one.</summary>
     ProjectDbs: TArray<string>;
@@ -168,6 +212,12 @@ type
   end;
 
   /// <summary>Counters of one Collect run.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumCandReport.pas) ?, DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas) ?, DRagLint.CLI.RepoEnumGen.CollectJson (DRagLint.CLI.RepoEnumGen.pas) ?, DRagLint.FieldRepo.EnumCandReport.TCollectRun.Create (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect (DRagLint.FieldRepo.EnumCandReport.pas) ? (+2 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoEnumCand, DRagLint.CLI.RepoEnumGen, DRagLint.FieldRepo.EnumCandReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumCandStats = record
     /// <summary>Units parsed.</summary>
     Units: Integer;
@@ -178,7 +228,13 @@ type
   end;
 
   /// <summary>E1: collects, scores and prints the enum candidates of one or more project indexes.</summary>
-  /// <remarks>Stateless; class methods only. Read-only on every input. Not thread-safe (uses the shared parse cache).</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Read-only on every input. Not thread-safe (uses the shared parse cache).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.CollectJson (DRagLint.CLI.RepoEnumGen.pas), DRagLint.FieldRepo.EnumCandDb.AddDbColumns (DRagLint.FieldRepo.EnumCandDb.pas), DRagLint.FieldRepo.EnumCandReport.TCollectRun.AddIndexColumns (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.TCollectRun.AddRepoColumns (DRagLint.FieldRepo.EnumCandReport.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoEnumCand, DRagLint.CLI.RepoEnumGen, DRagLint.FieldRepo.EnumCandDb, DRagLint.FieldRepo.EnumCandReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumCandReport = class
   public
     /// <summary>Evidence (a), (b) and (c) of every subject and DFM value list of the indexes, scored.</summary>
@@ -187,25 +243,89 @@ type
     /// <returns>Every candidate, NOT scored yet: add the database values with TEnumCandDb.Fill when wanted,
     /// then call Score (which drops the ones without positive evidence and sorts).</returns>
     /// <exception cref="Exception">Raised when an index or the repository cannot be opened.</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.CollectJson (DRagLint.CLI.RepoEnumGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumCandReport.TCollectRun.Create, DRagLint.FieldRepo.EnumCandReport.TCollectRun.Run</para>
+    /// <para>Returns: LRun.Run</para>
+    /// <para>Mutates: AStats (out)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TCollectRun.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TCollectRun.Run"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.FbTypeText"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Score"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToJson"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Collect(const AOptions: TEnumCandOptions; out AStats: TEnumCandStats): TArray<TEnumCandidate>; static;
     /// <summary>(Re)computes Score, Confidence, Reasons and each column's OutOfSet, drops candidates scoring below
     /// ENUM_SCORE_KEEP and candidates with exactly one distinct value (an enum needs two), and sorts best first.</summary>
     /// <param name="ACands">Candidates; replaced by the kept ones.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.CollectJson (DRagLint.CLI.RepoEnumGen.pas)</para>
+    /// <para>Calls: CompareText, DRagLint.FieldRepo.EnumCandReport.ScoreOne, DRagLint.FieldRepo.EnumCandReport.SingleValued</para>
+    /// <para>Mutates: ACands (var)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.ScoreOne"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.SingleValued"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.FbTypeText"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToJson"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Score(var ACands: TArray<TEnumCandidate>); static;
     /// <summary>The candidates as one JSON object (format ENUM_CAND_FORMAT).</summary>
     /// <param name="ACands">Scored candidates.</param>
     /// <param name="AStats">Counters of the run.</param>
     /// <returns>{"format":..,"units":..,"candidates":[..]}.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.CollectJson (DRagLint.CLI.RepoEnumGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumCandReport.CandidateJson, DRagLint.FieldRepo.EnumCandReport.JsonStr, Format</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.CandidateJson"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.JsonStr"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.FbTypeText"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Score"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ToJson(const ACands: TArray<TEnumCandidate>; const AStats: TEnumCandStats): string; static;
     /// <summary>The candidates as text, one block per candidate.</summary>
     /// <param name="ACands">Scored candidates.</param>
     /// <param name="AStats">Counters of the run.</param>
     /// <returns>Lines ending in CRLF.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumCand.TEnumCandScan.ValuesText, DRagLint.FieldRepo.EnumCandReport.DbValuesText, DRagLint.FieldRepo.EnumCandReport.TEnumCandidate.AllValues, Format, UpperCase</para>
+    /// <para>Returns: LBuilder.ToString</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.ValuesText"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.DbValuesText"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandidate.AllValues"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.FbTypeText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ToText(const ACands: TArray<TEnumCandidate>; const AStats: TEnumCandStats): string; static;
     /// <summary>The SQL type text of a Firebird RDB$FIELD_TYPE code.</summary>
     /// <param name="AFieldType">RDB$FIELD_TYPE.</param>
     /// <param name="ACharLength">Length in characters (CHAR / VARCHAR), else ignored.</param>
     /// <returns>CHAR(n), VARCHAR(n), SMALLINT, INTEGER, BIGINT, BOOLEAN, ... or 'TYPE n'.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EnumCandDb.AddDbColumns (DRagLint.FieldRepo.EnumCandDb.pas), DRagLint.FieldRepo.EnumCandReport.TCollectRun.AddIndexColumns (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.TCollectRun.AddRepoColumns (DRagLint.FieldRepo.EnumCandReport.pas)</para>
+    /// <para>Calls: Format</para>
+    /// <para>Returns: 'SMALLINT'; 'INTEGER'; 'BIGINT'; 'BOOLEAN'; Format('CHAR(%d)', [ACharLength]); Format('VARCHAR(%d)', [ACharLength]); Format('TYPE %d', [AFieldType])</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Score"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToJson"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function FbTypeText(AFieldType, ACharLength: Integer): string; static;
   end;
 
@@ -294,7 +414,7 @@ type
     function Wanted(const AField: string): Boolean;
     function IndexOf(const AIdentity: string): Integer;
     procedure LoadPersistentFields(ADb: TFDConnection);
-    procedure LoadFileFacts(ADb: TFDConnection; AFileId: Int64; ADs: TList<TDsRow>; ARefs: TList<TRefRow>);
+    class procedure LoadFileFacts(ADb: TFDConnection; AFileId: Int64; ADs: TList<TDsRow>; ARefs: TList<TRefRow>); static;
     function PersistentColumn(const AName: string): string;
     function DsIdentity(const AFile: string; const ASite: TEnumSite; ADs: TList<TDsRow>; out AField: string): string;
     function RefIdentity(const AFile: string; const ASite: TEnumSite; ARefs: TList<TRefRow>; out AField: string): string;
@@ -460,7 +580,7 @@ begin
   end;
 end;
 
-procedure TCollectRun.LoadFileFacts(ADb: TFDConnection; AFileId: Int64; ADs: TList<TDsRow>; ARefs: TList<TRefRow>);
+class procedure TCollectRun.LoadFileFacts(ADb: TFDConnection; AFileId: Int64; ADs: TList<TDsRow>; ARefs: TList<TRefRow>);
 var
   LQuery: TFDQuery;
   LDs: TDsRow;

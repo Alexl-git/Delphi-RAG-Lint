@@ -320,10 +320,10 @@ begin
     if Cur <> '' then List.Add(Cur);
 
     SetLength(Result, 0);
-    for I:= 0 to List.Count - 1 do
-      if not InArray(LowerCase(List[I]), STOPWORDS)
-         and not IsIllegalLiteral(List[I]) then
-        Result:= Result + [List[I]];
+    for var LItem in List do
+      if not InArray(LowerCase(LItem), STOPWORDS)
+         and not IsIllegalLiteral(LItem) then
+        Result:= Result + [LItem];
   finally
     List.Free;
   end;

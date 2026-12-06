@@ -104,7 +104,7 @@ type
     FNow, FOld: TFmKeyCounts;
     FRules: TObjectDictionary<Integer, TDictionary<string, Integer>>;
     FOutside, FFindings, FHidden, FExpected: Integer;
-    function ReadDocument(const pPath: string): TJSONArray;
+    class function ReadDocument(const pPath: string): TJSONArray; static;
     function RunLintAll: TJSONArray;
     function TileOf(const pFilePath: string): Integer;
     procedure LoadUnits;
@@ -230,7 +230,7 @@ begin
     '(a bare JSON array of {rule, severity, file_path, ...}); write one with: drag-lint lint-all --db <idx> --json > f.json');
 end;
 
-function TFindingsMap.ReadDocument(const pPath: string): TJSONArray;
+class function TFindingsMap.ReadDocument(const pPath: string): TJSONArray;
 begin
   if not TFile.Exists(pPath) then
     raise EChartsQuestion.CreateFmt('findings-map: cannot read the findings document "%s" (no such file). ' +

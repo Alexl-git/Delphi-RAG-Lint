@@ -20,6 +20,18 @@ interface
 /// default the four registry tables), --datamodule (name of the data module; the unit name then defaults to the
 /// --output base name and the form is written beside it), --dry-run (prints the row counts, writes nothing).
 /// The repository is opened read only. Not thread-safe; main thread only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoConstGen.CommandLineFlag, DRagLint.CLI.RepoConstGen.CommandLineValue, DRagLint.CLI.RepoConstGen.Generate, DRagLint.CLI.RepoConstGen.ReadOptions, DRagLint.CLI.RepoConstGen.UsageError, ExpandFileName, Writeln</para>
+/// <para>Returns: EXIT_FAIL; EXIT_USAGE; Generate(pRepoPath, if pOutFile = '' then '' else ExpandFileName(pOutFile), VModule, VOpt, VDry)</para>
+/// <para>Catches: EConstGenError (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoConstGen.CommandLineFlag"/>
+/// <seealso cref="DRagLint.CLI.RepoConstGen.CommandLineValue"/>
+/// <seealso cref="DRagLint.CLI.RepoConstGen.Generate"/>
+/// <seealso cref="DRagLint.CLI.RepoConstGen.ReadOptions"/>
+/// <seealso cref="DRagLint.CLI.RepoConstGen.UsageError"/>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRepoGenConst(const pRepoPath, pOutFile: string): Integer;
 
@@ -27,8 +39,19 @@ function RunRepoGenConst(const pRepoPath, pOutFile: string): Integer;
 /// <param name="pRepoPath">Resolved repository file (from --repo or --project).</param>
 /// <returns>0 = current; 1 = stale (one line per changed table, or the edited / missing form);
 /// 2 = the check could not be made (no --unit-file, file or repository missing, no repository mark in the file).</returns>
-/// <remarks>--unit-file is read from the command line here. Never writes; every exception is exit 2, so a pre-build
-/// step never takes a failed check for a verdict. Not thread-safe; main thread only.</remarks>
+/// <remarks>
+/// --unit-file is read from the command line here. Never writes; every exception is exit 2, so a pre-build
+/// step never takes a failed check for a verdict. Not thread-safe; main thread only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoConstGen.CheckUnitFile, DRagLint.CLI.RepoConstGen.CommandLineValue, ExpandFileName, Writeln</para>
+/// <para>Returns: EXIT_USAGE; CheckUnitFile(pRepoPath, ExpandFileName(VFile))</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoConstGen.CheckUnitFile"/>
+/// <seealso cref="DRagLint.CLI.RepoConstGen.CommandLineValue"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoCheckConst(const pRepoPath: string): Integer;
 
 implementation

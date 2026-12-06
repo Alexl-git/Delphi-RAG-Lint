@@ -49,7 +49,7 @@ function PairedManifestPath(const ACfgPath: string): string;
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.MigrateDbs.DbIsLocked, DRagLint.CLI.MigrateDbs.DbLooksHealthy, DRagLint.CLI.MigrateDbs.FindHgRoot, DRagLint.CLI.MigrateDbs.MirrorPairedManifest, DRagLint.CLI.MigrateDbs.MoveDbSet, DRagLint.Index.Manifest.ExpandSectionDb, DRagLint.Index.Manifest.SectionProjectFile, DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, DRagLint.Index.Manifest.TManifestIO.ParseText, DRagLint.Index.Manifest.TManifestIO.SaveEdits (+8 more)</para>
 /// <para>Returns: 0; 2; 1</para>
-/// <para>Complexity: 22 (cyclomatic, outer body), 208 lines (full implementation)</para>
+/// <para>Complexity: 22 (cyclomatic, outer body), 211 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>SQL: reads FILES</para>
 /// <para>Touches: file system</para>

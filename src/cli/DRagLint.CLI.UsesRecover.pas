@@ -141,7 +141,7 @@ type
     FMapOnly : TArray<string>;
     FAliases : TDictionary<string, string>;
     FAliasUses: TArray<TAliasUse>;
-    function InSet(const pSet: TDictionary<string, Boolean>; const pName: string): Boolean;
+    class function InSet(const pSet: TDictionary<string, Boolean>; const pName: string): Boolean; static;
     function Classify(const pName: string): string;
     function FindHeader(const pName: string; out pCanonical: string): string;
   public
@@ -261,7 +261,7 @@ begin
   inherited Destroy;
 end;
 
-function TUsesRecoverRun.InSet(const pSet: TDictionary<string, Boolean>; const pName: string): Boolean;
+class function TUsesRecoverRun.InSet(const pSet: TDictionary<string, Boolean>; const pName: string): Boolean;
 var
   LScope: string;
 begin

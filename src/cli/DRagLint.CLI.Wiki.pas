@@ -22,7 +22,7 @@ uses
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Wiki.CollectWikiTopics, DRagLint.CLI.Wiki.PrintWikiTopic, DRagLint.CLI.Wiki.ResolveSeeCode, DRagLint.CLI.Wiki.WikiTopicToJson, DRagLint.Doc.Wiki.TWikiParser.CompareRanked, DRagLint.Doc.Wiki.TWikiParser.MatchScore, Format, LowerCase, SameText, Trim, Writeln</para>
-/// <para>Returns: 2; 0; 1</para>
+/// <para>Returns: 2; 0; if Matched = 0 then 1</para>
 /// <para>Complexity: 35 (cyclomatic, outer body), 212 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
@@ -130,7 +130,7 @@ end; // function
 /// that cries wolf gets switched off.
 /// <para>Driven off the indexed exact-name lookup of the LAST segment, so it
 /// stays a keyed read rather than a scan.</para></remarks>
-function ResolveSeeCode(AStore: ISymbolStore; const AEntry: string; out AHit: TSymbol): Boolean;
+function ResolveSeeCode(const AStore: ISymbolStore; const AEntry: string; out AHit: TSymbol): Boolean;
 var
   Hits: TArray<TSymbol>;
   Leaf: string         ;
@@ -186,9 +186,7 @@ begin
   begin
     Line:= '   see: ' + Entry;
     if AStore <> nil then
-    begin
       Line:= if ResolveSeeCode(AStore, Entry, Hit) then Line + '  -> ' + AStore.GetFilePath(Hit.FileId) + ':' + IntToStr(Hit.StartLine) else Line + '  -> MISSING';
-    end;
     Writeln(Line);
   end;
   if ATopic.Body <> '' then

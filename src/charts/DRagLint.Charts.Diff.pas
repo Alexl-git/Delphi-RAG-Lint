@@ -17,8 +17,8 @@ type
   /// that wants case-blind matching lowercases its key. PS trap handled: PowerShell's -eq
   /// is case-insensitive and would not have told two keys apart by case; this does.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Adapter.FormsCsv.pas) ?, declaration (DRagLint.Charts.Adapter.Graph.pas) ?, DRagLint.Charts.Adapter.FormsCsv.FormsCsvItems (DRagLint.Charts.Adapter.FormsCsv.pas), DRagLint.Charts.Adapter.Graph.GraphItems (DRagLint.Charts.Adapter.Graph.pas), DRagLint.Charts.Adapter.Text.ReportItems (DRagLint.Charts.Adapter.Text.pas) (+6 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Adapter.FormsCsv, DRagLint.Charts.Adapter.Graph, DRagLint.Charts.Adapter.Text, DRagLint.Charts.Adapters, DRagLint.Charts.Compare, DRagLint.Charts.Diff</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Adapter.FormsCsv.pas) ?, DRagLint.Charts.Adapter.FormsCsv.FormsCsvItems (DRagLint.Charts.Adapter.FormsCsv.pas), DRagLint.Charts.Adapter.Graph.GraphItems (DRagLint.Charts.Adapter.Graph.pas), DRagLint.Charts.Adapter.Text.ReportItems (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.Q.ArchDelta.GraphItems (DRagLint.Charts.Q.ArchDelta.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Adapter.FormsCsv, DRagLint.Charts.Adapter.Graph, DRagLint.Charts.Adapter.Text, DRagLint.Charts.Adapters, DRagLint.Charts.Compare, DRagLint.Charts.Diff, DRagLint.Charts.Q.ArchDelta</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDiffItem = record
@@ -32,7 +32,7 @@ type
     /// <returns>The item.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Adapter.FormsCsv.FormsCsvItems (DRagLint.Charts.Adapter.FormsCsv.pas), DRagLint.Charts.Adapter.Graph.GraphItems (DRagLint.Charts.Adapter.Graph.pas), DRagLint.Charts.Adapter.Text.ReportItems (DRagLint.Charts.Adapter.Text.pas)</para>
+    /// <para>Called from: DRagLint.Charts.Adapter.FormsCsv.FormsCsvItems (DRagLint.Charts.Adapter.FormsCsv.pas), DRagLint.Charts.Adapter.Graph.GraphItems (DRagLint.Charts.Adapter.Graph.pas), DRagLint.Charts.Adapter.Text.ReportItems (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.Q.ArchDelta.GraphItems (DRagLint.Charts.Q.ArchDelta.pas)</para>
     /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <!-- drag-lint:auto END -->
@@ -43,7 +43,7 @@ type
   /// <summary>Kind of one edit-script step.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Diff.pas), DRagLint.Charts.Diff.MakeEdit (DRagLint.Charts.Diff.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Diff.pas), DRagLint.Charts.Diff.MakeEdit (DRagLint.Charts.Diff.pas), DRagLint.Charts.Q.ArchDelta.EdgeLine (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.ArchDelta.NodeLine (DRagLint.Charts.Q.ArchDelta.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDiffOp = (doEqual, doDelete, doInsert);
@@ -103,7 +103,7 @@ type
 /// insertion (D3). Memory is O((N+M)D) for the trace -- fine for report-sized inputs.
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Compare.DiffSides (DRagLint.Charts.Compare.pas)</para>
+/// <para>Called from: DRagLint.Charts.Compare.DiffSides (DRagLint.Charts.Compare.pas), DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas)</para>
 /// <para>Calls: Copy, DRagLint.Charts.Diff.MakeEdit, DRagLint.Charts.Diff.StepsDown</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 88 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Diff.MakeEdit"/>

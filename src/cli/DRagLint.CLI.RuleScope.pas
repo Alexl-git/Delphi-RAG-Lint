@@ -64,6 +64,14 @@ function RunRuleScope(const pAction, pRuleId, pScope, pFile: string; pLine: Inte
 /// <summary>The nearest drag-lint-lint.json walking up from pDir: in each folder, then in its _D-RAG.</summary>
 /// <param name="pDir">The folder to start in.</param>
 /// <returns>The config path, or '' when none exists up to the drive root.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.ConfigAnchor.ConfigAboveAnchor (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.ConfigAnchor.ConfigPathOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.RuleScope.ResolveConfigPath (DRagLint.CLI.RuleScope.pas)</para>
+/// <para>Calls: ExcludeTrailingPathDelimiter, ExtractFilePath, IncludeTrailingPathDelimiter, SameText</para>
+/// <para>Returns: TPath.Combine(Dir, CONFIG_NAME); TPath.Combine(TPath.Combine(Dir, STATE_DIR), CONFIG_NAME); ''</para>
+/// <para>Touches: file system</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindConfigAbove(const pDir: string): string;
 
 implementation

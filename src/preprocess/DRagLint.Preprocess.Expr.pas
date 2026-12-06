@@ -62,8 +62,8 @@ type
   /// string. Kind says which field is meaningful.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LookupInUnit (DRagLint.Index.PPUnitSource.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.Token (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Expr.BoolVal (DRagLint.Preprocess.Expr.pas) (+27 more)</para>
-  /// <para>Used in units: DRagLint.Index.PPUnitSource, DRagLint.Preprocess, DRagLint.Preprocess.Decls, DRagLint.Preprocess.Expr</para>
+  /// <para>Used by: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LookupInUnit (DRagLint.Index.PPUnitSource.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.FinishConst (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.HandleDecl (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.TPPDeclScanner.Token (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Expr.BoolVal (DRagLint.Preprocess.Expr.pas) (+31 more)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.Closure, DRagLint.Index.PPUnitSource, DRagLint.Preprocess, DRagLint.Preprocess.Decls, DRagLint.Preprocess.Expr</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPPValue = record
@@ -88,7 +88,7 @@ type
   /// (a feature test names what the current compiler usually has) and reports the
   /// assumption; as a bare name in an expression it is simply unresolved.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.PPUnitSource.pas), declaration (DRagLint.Preprocess.Decls.pas), declaration (DRagLint.Preprocess.Expr.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.EvalInUnit (DRagLint.Index.PPUnitSource.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LookupInUnit (DRagLint.Index.PPUnitSource.pas) (+3 more)</para>
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas), declaration (DRagLint.Index.Closure.pas), declaration (DRagLint.Index.PPUnitSource.pas), DRagLint.Core.Indexer.TRecordingUnitSource.LookupInUnit (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TCountingUnitSource.LookupInUnit (DRagLint.Index.Closure.pas) (+7 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPPNameKind = (pnkUnknown, pnkDeclared, pnkConst, pnkTypedConst, pnkNoEvidence);
@@ -359,7 +359,7 @@ function Truthy(const V: TPPValue): Boolean;
 begin
   case V.Kind of
     pvkInt : Result:= V.Int <> 0;
-    pvkReal: Result:= V.Real <> 0;
+    pvkReal: Result:= V.Real <> 0;  // dl:ok float-equality-comparison@7ff5 -- v167 LOOPZERO-DL: preprocessor truthiness is exactly the compiler's rule: a real constant is True iff it is not 0
     pvkStr : Result:= V.Str <> '';
   else
     Result:= V.Bool;

@@ -78,7 +78,7 @@ type
     FFile    : string;
     FSrc     : TBytes;
     FStore   : ISymbolStore;
-    FFileId  : Integer;
+    FFileId  : Int64;
     FFindings: TList<TLintFinding>;
     FParents : TDictionary<string, TArray<string>>;
     FVirt    : TObjectDictionary<string, TDictionary<string, Boolean>>;
@@ -92,8 +92,8 @@ type
     class function StripGeneric(const S: string): string; static;
     class function LastSegment(const S: string): string; static;
     class function HasKeyword(const N: TTSNode; const AKinds: array of string): Boolean; static;
-    function IsDotRhs(const N: TTSNode): Boolean;
-    function IsAssignLhs(const N: TTSNode): Boolean;
+    class function IsDotRhs(const N: TTSNode): Boolean; static;
+    class function IsAssignLhs(const N: TTSNode): Boolean; static;
     function ClassNameOf(const ADeclType: TTSNode; out ACls: TTSNode): string;
     procedure GatherMembers(const N: TTSNode; AList: TList<TTSNode>);
     procedure CollectClass(const ACls: TTSNode; const AName: string);
@@ -222,7 +222,7 @@ begin
   end;
 end;
 
-function TParityRun.IsDotRhs(const N: TTSNode): Boolean;
+class function TParityRun.IsDotRhs(const N: TTSNode): Boolean;
 var
   P, R: TTSNode;
 begin
@@ -232,7 +232,7 @@ begin
   Result:= (not R.IsNull) and (R.StartByte = N.StartByte) and (R.EndByte = N.EndByte);
 end;
 
-function TParityRun.IsAssignLhs(const N: TTSNode): Boolean;
+class function TParityRun.IsAssignLhs(const N: TTSNode): Boolean;
 var
   P, L: TTSNode;
 begin

@@ -34,7 +34,7 @@ uses
 /// (ASCII is valid UTF-8, so this returns the input unchanged). Pure function;
 /// thread-safe (no shared state; the CP1252 encoding it allocates is freed).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.ValidateAndResolve (DRagLint.Analysis.LintTree.pas), DRagLint.CLI.ApplyLineMarkers.LineIsPreprocessorInactive (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.LinesOf (DRagLint.CLI.pas), DRagLint.CLI.MarkedRuleIds (DRagLint.CLI.pas) (+28 more)</para>
+/// <para>Called from: DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.ValidateAndResolve (DRagLint.Analysis.LintTree.pas), DRagLint.CLI.ApplyLineMarkers.LineIsPreprocessorInactive (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.LinesOf (DRagLint.CLI.pas), DRagLint.CLI.MarkedRuleIds (DRagLint.CLI.pas) (+36 more)</para>
 /// <para>Calls: DRagLint.Core.Encoding.IsValidUtf8, Move</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 54 lines (full implementation)</para>
 /// <para>Pure</para>
@@ -53,9 +53,9 @@ function EnsureUtf8Bytes(const ABytes: TBytes): TBytes;
 /// one by the SAME rule the indexer uses in EnsureUtf8Bytes.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Encoding.EnsureUtf8Bytes (DRagLint.Core.Encoding.pas), DRagLint.Refactor.TextEdit.TTextFileFormat.Decode (DRagLint.Refactor.TextEdit.pas)</para>
-/// <para>Calls: Cardinal</para>
+/// <para>Calls: Cardinal, InRange</para>
 /// <para>Returns: True; False</para>
-/// <para>Complexity: 22 (cyclomatic, outer body), 64 lines (full implementation)</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 64 lines (full implementation)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsValidUtf8(const ABytes: TBytes): Boolean;
@@ -73,7 +73,7 @@ function IsValidUtf8(const ABytes: TBytes): Boolean;
 /// literals, data_flows, with scopes) is a CHARACTER column -- the column a reader of the source line
 /// counts. Pure; thread-safe. Pinned by tests\autotest\run_extgaps2_extraction.ps1.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Doc.Facts.CatchSpansOf.AddTry (DRagLint.Doc.Facts.pas), DRagLint.Index.CallResolver.CollectWithStatements (DRagLint.Index.CallResolver.pas), DRagLint.Index.DataFlowFacts.TCollector.AssignSlot (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.EmitExitRows (DRagLint.Index.DataFlowFacts.pas) (+34 more)</para>
+/// <para>Called from: DRagLint.Core.Indexer.IncludePatchSpots (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Doc.Facts.CatchSpansOf.AddTry (DRagLint.Doc.Facts.pas), DRagLint.Index.CallResolver.CollectWithStatements (DRagLint.Index.CallResolver.pas), DRagLint.Index.DataFlowFacts.TCollector.AssignSlot (DRagLint.Index.DataFlowFacts.pas) (+38 more)</para>
 /// <para>Calls: Cardinal, Integer</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -102,22 +102,41 @@ function Utf8CharColToByteCol(const ASource: TBytes; ALineStart, ACharCol: Integ
 /// <param name="APath">The source file; it must exist.</param>
 /// <returns>One string per line, CR / LF / CRLF breaks removed, no trailing empty line for a final
 /// line break (the TFile.ReadAllLines shape).</returns>
-/// <remarks>TFile.ReadAllBytes' own exceptions (file missing / unreadable) propagate unchanged. GitHub #16 (1.52): TFile.ReadAllLines(APath, TEncoding.ANSI) kept a UTF-8 BOM as the
+/// <remarks>
+/// TFile.ReadAllBytes' own exceptions (file missing / unreadable) propagate unchanged. GitHub #16 (1.52): TFile.ReadAllLines(APath, TEncoding.ANSI) kept a UTF-8 BOM as the
 /// text (three ANSI characters) and decoded every UTF-8 character as two ANSI ones, so context printed
-/// mojibake for a unit saved as UTF-8. Thread-safe. Pinned by tests\autotest\run_v152_GH16.ps1.</remarks>
+/// mojibake for a unit saved as UTF-8. Thread-safe. Pinned by tests\autotest\run_v152_GH16.ps1.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.DeclText.TDeclTextReader.LinesOf (DRagLint.Core.DeclText.pas), DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines (DRagLint.Core.LiveDocs.pas), DRagLint.Doc.Drift.FileLinesCached (DRagLint.Doc.Drift.pas), DRagLint.Doc.Drift.ReadDeclLineRaw (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.SourceLines (DRagLint.Doc.Facts.pas) (+25 more)</para>
+/// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes</para>
+/// <para>Returns: Lines.ToStringArray</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadSourceFileLines(const APath: string): TArray<string>;
 
 /// <summary>The whole text of a source file decoded as ReadSourceFileLines decodes it (BOM honoured
 /// and dropped, BOM-less valid UTF-8 as UTF-8, else Windows-1252); line breaks are kept as in the file.</summary>
 /// <param name="APath">The source file; it must exist.</param>
 /// <returns>The decoded text, without a BOM.</returns>
-/// <remarks>TFile.ReadAllBytes' own exceptions (file missing / unreadable) propagate unchanged. GitHub #16 follow-up (1.52): replaces TFile.ReadAllText(APath, TEncoding.ANSI) in the
-/// read-only source readers. Thread-safe. The decoder it shares with ReadSourceFileLines is pinned by tests\autotest\run_v152_GH16.ps1.</remarks>
+/// <remarks>
+/// TFile.ReadAllBytes' own exceptions (file missing / unreadable) propagate unchanged. GitHub #16 follow-up (1.52): replaces TFile.ReadAllText(APath, TEncoding.ANSI) in the
+/// read-only source readers. Thread-safe. The decoder it shares with ReadSourceFileLines is pinned by tests\autotest\run_v152_GH16.ps1.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.DeriveSharedPeers (DRagLint.CLI.pas), DRagLint.CLI.DoBenchContext (DRagLint.CLI.pas), DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas) (+12 more)</para>
+/// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes</para>
+/// <para>Returns: TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(APath)))</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadSourceFileText(const APath: string): string;
 
 implementation
 
 uses
+  System.Math,
   System.IOUtils;
 const
   CP_ANSI_LATIN = 1252; { Windows-1252, the ANSI fallback for bytes that are not valid UTF-8 }
@@ -147,21 +166,21 @@ begin
       Inc(I);
       Continue;
     end
-    else if (B0 >= $C2) and (B0 <= $DF) then
+    else if InRange(B0, $C2, $DF) then
     begin
       { 110xxxxx -- 2-byte sequence. C0/C1 are always overlong -> excluded above. }
       Extra := 1;
       CP    := B0 and $1F;
       MinCP := $80;
     end
-    else if (B0 >= $E0) and (B0 <= $EF) then
+    else if InRange(B0, $E0, $EF) then
     begin
       { 1110xxxx -- 3-byte sequence. }
       Extra := 2;
       CP    := B0 and $0F;
       MinCP := $800;
     end
-    else if (B0 >= $F0) and (B0 <= $F4) then
+    else if InRange(B0, $F0, $F4) then
     begin
       { 11110xxx -- 4-byte sequence. F5..F7 would exceed U+10FFFF. }
       Extra := 3;
@@ -185,7 +204,7 @@ begin
 
     { Reject overlong encodings, surrogates, and out-of-range code points. }
     if CP < MinCP then Exit(False);
-    if (CP >= $D800) and (CP <= $DFFF) then Exit(False);
+    if InRange(CP, $D800, $DFFF) then Exit(False);
     if CP > $10FFFF then Exit(False);
 
     Inc(I, Extra + 1);

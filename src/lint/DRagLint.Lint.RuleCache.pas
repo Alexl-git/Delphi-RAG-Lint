@@ -226,7 +226,7 @@ type
     /// is left alone (a running writer owns it); so is this process's own. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Common.AcquireIndexLock (DRagLint.CLI.Common.pas), DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Cardinal, CloseHandle, Copy, DeleteFile, DRagLint.Lint.RuleCache.TRuleCache.PathFor, ExtractFileDir, ExtractFileName, OpenProcess, PChar, StrToIntDef</para>
+    /// <para>Calls: Cardinal, CloseHandle, Copy, DeleteFile, DRagLint.Lint.RuleCache.TRuleCache.PathFor, ExtractFileDir, ExtractFileName, OpenProcess, PChar, StrToIntDef, WaitForSingleObject</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>

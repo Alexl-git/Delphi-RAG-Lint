@@ -43,9 +43,18 @@ const
 /// <param name="pSeverity">Default severity of the rule.</param>
 /// <returns>One finding per place (the enter of the second lock, or the call that leads to it), by
 /// file, line, column; nil when the project has no inversion.</returns>
-/// <remarks>Read-only. One scan of the lock sites; call it once per run. Known false negative: a common third
+/// <remarks>
+/// Read-only. One scan of the lock sites; call it once per run. Known false negative: a common third
 /// lock (gate) is matched by the text of its key, exact or not, so two instances whose keys spell the same
-/// silence a real inversion.</remarks>
+/// silence a real inversion.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V156.THR.TV156THRRules.CheckProject (DRagLint.V156.THR.pas)</para>
+/// <para>Calls: DRagLint.V156.THR.Support.TLockOrderRun.Create, DRagLint.V156.THR.Support.TLockOrderRun.Run</para>
+/// <para>Returns: nil; Run.Run(pCfg, pRuleId, pSeverity)</para>
+/// <seealso cref="DRagLint.V156.THR.Support.TLockOrderRun.Create"/>
+/// <seealso cref="DRagLint.V156.THR.Support.TLockOrderRun.Run"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LockOrderInversions(const pStore: ISymbolStore; const pCfg: TLintConfig;
   const pRuleId, pSeverity: string): TArray<TLintFinding>;
 
@@ -136,8 +145,8 @@ type
     function OwnAcquires(pRoutineId: Int64): TArray<TAcquire>;
     function CalleesOf(pRoutineId: Int64): TArray<Int64>;
     function Reach(pRoutineId: Int64): TArray<TAcquire>;
-    procedure HeldRegions(const pRoutine: TRoutineLockSites; pLine, pCol: Integer;
-      out pAllKeys: TArray<string>; out pOuter: TArray<Integer>);
+    class procedure HeldRegions(const pRoutine: TRoutineLockSites; pLine, pCol: Integer;
+      out pAllKeys: TArray<string>; out pOuter: TArray<Integer>); static;
     procedure AddEdges(const pRoutine: TRoutineLockSites; const pOuter: TArray<Integer>;
       const pAllKeys: TArray<string>; pLine, pCol: Integer; const pTaken: TAcquire; const pViaQName: string);
     procedure CollectNames;
@@ -305,7 +314,7 @@ end;
 
 { The locks held at a position of pRoutine: pAllKeys = every region's key (exact or not, tried or not),
   pOuter = the regions an order edge may start from (exact, entered by a blocking enter). }
-procedure TLockOrderRun.HeldRegions(const pRoutine: TRoutineLockSites; pLine, pCol: Integer;
+class procedure TLockOrderRun.HeldRegions(const pRoutine: TRoutineLockSites; pLine, pCol: Integer;
   out pAllKeys: TArray<string>; out pOuter: TArray<Integer>);
 begin
   pAllKeys:= nil;

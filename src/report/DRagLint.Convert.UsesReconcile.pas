@@ -712,7 +712,7 @@ type
     function WatchedBy(const AEntry: string): Boolean;
     procedure Degrade(const AReason: string);
     procedure Reconcile;
-    procedure CollectNames(const AText: string; const AParse: TParseResult; ADict: TDictionary<string, TNameUse>);
+    class procedure CollectNames(const AText: string; const AParse: TParseResult; ADict: TDictionary<string, TNameUse>); static;
     function ComponentUnits(const AClass: string): TArray<TUsesCandidate>;
     procedure DecideWatch(const ADfm: TParseResult; ADfmOk: Boolean);
     procedure BuildPostPlan;
@@ -791,7 +791,7 @@ end;
 { Every name a ref of AParse names, with its first line, whether one
   occurrence is BARE (the character before it, blanks skipped, is not a '.')
   and whether one sits above 'implementation'. }
-procedure TReconciler.CollectNames(const AText: string; const AParse: TParseResult;
+class procedure TReconciler.CollectNames(const AText: string; const AParse: TParseResult;
   ADict: TDictionary<string, TNameUse>);
 var
   Lines  : TArray<string>;

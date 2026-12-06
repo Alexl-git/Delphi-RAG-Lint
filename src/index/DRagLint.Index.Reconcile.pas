@@ -150,7 +150,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas)</para>
       /// <para>Calls: Copy, DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember, LowerCase, Pos, SameText</para>
-      /// <para>Complexity: 16 (cyclomatic, outer body), 106 lines (full implementation)</para>
+      /// <para>Complexity: 16 (cyclomatic, outer body), 105 lines (full implementation)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.ResolveMember"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
@@ -184,12 +184,13 @@ type
       /// <summary><!-- drag-lint:auto sum -->Resolve a path token relative to ABaseDir.</summary>
       /// <param name="AToken"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ABaseDir"><!-- drag-lint:auto type -->const string</param>
-      /// <returns><!-- drag-lint:auto -->string -- Observed: '';
-      /// TPath.GetFullPath(AToken); TPath.GetFullPath(TPath.Combine(ABaseDir, AToken)).</returns>
+      /// <returns><!-- drag-lint:auto -->string -- Observed: ''; if
+      /// TPath.IsPathRooted(AToken) then TPath.GetFullPath(AToken).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers (DRagLint.Index.Reconcile.pas), DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers (DRagLint.Index.Reconcile.pas)</para>
       /// <para>Touches: file system</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Apply"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers"/>
@@ -197,7 +198,7 @@ type
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function ResolveMember(const AToken, ABaseDir: string): string;
+      class function ResolveMember(const AToken, ABaseDir: string): string; static;
 
       // Build a relative path from ABase to AFile (backslash sep).
       /// <summary><!-- drag-lint:auto sum -->Build a relative path from ABase to AFile
@@ -211,6 +212,7 @@ type
       /// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas), DRagLint.Index.Reconcile.TProjectReconciler.Apply (DRagLint.Index.Reconcile.pas)</para>
       /// <para>Calls: Copy, ExtractRelativePath, SameText</para>
       /// <para>Touches: file system</para>
+      /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Apply"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers"/>
@@ -218,7 +220,7 @@ type
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function MakeRelPath(const AFile, ABase: string): string;
+      class function MakeRelPath(const AFile, ABase: string): string; static;
       /// <summary>True when AFile lies under one of the library roots (the same test the closure uses to leave library files out).</summary>
       /// <param name="AFile">The file to test.</param>
       /// <returns>True for a file under a library root.</returns>
@@ -263,19 +265,19 @@ type
       /// AProjectFile may be a .dpr or .dproj; the sibling file is auto-detected.</summary>
       /// <param name="AProjectFile">Absolute or relative path to .dpr or .dproj.</param>
       /// <returns>TReconcileResult with populated Missing, Extra, and Stale arrays.</returns>
-      /// <exception cref="Exception"><!-- drag-lint:auto exc -->Project file not found: %s; via DRagLint.Index.Closure.TClosureResolver.Resolve: Project file not found: %s</exception>
+      /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->Project file not found: %s; via DRagLint.Index.Closure.TClosureResolver.Resolve: Project file not found: %s</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas)</para>
-      /// <para>Calls: DRagLint.Index.Closure.TClosureResolver.Create, DRagLint.Index.Closure.TClosureResolver.Resolve, DRagLint.Index.Reconcile.IsStaleName, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, DRagLint.Index.Reconcile.TProjectReconciler.UnderLibraryRoot, LowerCase, SameText</para>
-      /// <para>Complexity: 12 (cyclomatic, outer body), 128 lines (full implementation)</para>
+      /// <para>Calls: DRagLint.Index.Closure.TClosureResolver.Create, DRagLint.Index.Closure.TClosureResolver.Resolve, DRagLint.Index.Reconcile.DprojMainSource, DRagLint.Index.Reconcile.StaleNameReason, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, DRagLint.Index.Reconcile.TProjectReconciler.UnderLibraryRoot, LowerCase, SameText</para>
+      /// <para>Complexity: 13 (cyclomatic, outer body), 131 lines (full implementation)</para>
       /// <para>Reads: FLibraryRoots, FStaleGlobs</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Resolve"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.IsStaleName"/>
+      /// <seealso cref="DRagLint.Index.Reconcile.DprojMainSource"/>
+      /// <seealso cref="DRagLint.Index.Reconcile.StaleNameReason"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Analyze(const AProjectFile: string): TReconcileResult;
@@ -295,15 +297,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas)</para>
-      /// <para>Calls: Default, DRagLint.Index.Reconcile.EditDpr, DRagLint.Index.Reconcile.EditDproj, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, LowerCase, SameText</para>
+      /// <para>Calls: Default, DRagLint.Index.Reconcile.DprojMainSource, DRagLint.Index.Reconcile.EditDpr, DRagLint.Index.Reconcile.EditDproj, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, LowerCase, SameText</para>
       /// <para>Returns: Default(TReconcileApplyResult)</para>
-      /// <para>Complexity: 11 (cyclomatic, outer body), 103 lines (full implementation)</para>
+      /// <para>Complexity: 13 (cyclomatic, outer body), 105 lines (full implementation)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Index.Reconcile.DprojMainSource"/>
       /// <seealso cref="DRagLint.Index.Reconcile.EditDpr"/>
       /// <seealso cref="DRagLint.Index.Reconcile.EditDproj"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Apply(const AProjectFile: string; const AResult: TReconcileResult): TReconcileApplyResult;
@@ -321,11 +323,9 @@ type
 /// <returns>True if the name looks stale.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas)</para>
-/// <para>Calls: DRagLint.Index.Glob.TGlob.Matches</para>
-/// <para>Returns: False</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.Index.Glob.TGlob.Matches"/>
+/// <para>Calls: DRagLint.Index.Reconcile.StaleNameReason</para>
+/// <para>Returns: StaleNameReason(AFileName, AExtraGlobs) &lt;&gt; ''</para>
+/// <seealso cref="DRagLint.Index.Reconcile.StaleNameReason"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsStaleName(const AFileName: string; const AExtraGlobs: TArray<string>): Boolean;
@@ -405,15 +405,14 @@ begin
   FStaleGlobs  := AStaleGlobs;
 end;
 
-function TProjectReconciler.ResolveMember(const AToken, ABaseDir: string): string;
+class function TProjectReconciler.ResolveMember(const AToken, ABaseDir: string): string;
 begin
   if AToken = '' then
   begin
     Result:= '';
     Exit;
   end;
-  if TPath.IsPathRooted(AToken) then Result:= TPath.GetFullPath(AToken)
-  else Result:= TPath.GetFullPath(TPath.Combine(ABaseDir, AToken));
+  Result:= if TPath.IsPathRooted(AToken) then TPath.GetFullPath(AToken) else TPath.GetFullPath(TPath.Combine(ABaseDir, AToken));
 end;
 
 function TProjectReconciler.UnderLibraryRoot(const AFile: string): Boolean;
@@ -423,7 +422,7 @@ begin
   Result:= False;
 end;
 
-function TProjectReconciler.MakeRelPath(const AFile, ABase: string): string;
+class function TProjectReconciler.MakeRelPath(const AFile, ABase: string): string;
 var
   NormFile: string;
   NormBase: string;
@@ -546,8 +545,7 @@ begin
       // No `in 'path'` -- look for <UnitName>.pas in the project dir.
       FileName:= UName + '.pas';
       Resolved:= TPath.Combine(BaseDir, FileName);
-      if TFile.Exists(Resolved) then Resolved:= TPath.GetFullPath(Resolved)
-      else Resolved:= '';
+      Resolved:= if TFile.Exists(Resolved) then TPath.GetFullPath(Resolved) else '';
     end;
 
     if (Resolved <> '') and TFile.Exists(Resolved) then AMembers.AddOrSetValue(LowerCase(Resolved), UName);
@@ -598,7 +596,7 @@ var
   StaleList  : TList<TReconcileItem>       ;
 begin
   ProjectAbs:= TPath.GetFullPath(AProjectFile);
-  if not TFile.Exists(ProjectAbs) then raise Exception.CreateFmt('Project file not found: %s', [ProjectAbs]);
+  if not TFile.Exists(ProjectAbs) then raise EFileNotFoundException.CreateFmt('Project file not found: %s', [ProjectAbs]);
 
   BaseDir:= TPath.GetDirectoryName(ProjectAbs);
   Ext:= LowerCase(TPath.GetExtension(ProjectAbs));
@@ -917,7 +915,7 @@ begin
     if Blanked[K] = ',' then begin LastComma:= K; Break; end;
 
   var SplicePos: Integer;
-  if LastComma > 0 then SplicePos:= LastComma else SplicePos:= SemiPos;
+  SplicePos:= if LastComma > 0 then LastComma else SemiPos;
 
   // Splice into the ORIGINAL content at the positions found in the blanked copy.
   Before:= Copy(Content, 1, SplicePos - 1);
@@ -1109,14 +1107,12 @@ begin
     A single `and` would be safe only under short-circuit evaluation, which is
     the default but is a per-project switch ($BOOLEVAL) this unit does not set
     and cannot see. Nesting makes the guard independent of it. }
-  if TFile.Exists(DprPath) then
-    if EditDpr(DprPath, ProjectRelMissing) then Result.Edited:= Result.Edited + [DprPath];
+  if (TFile.Exists(DprPath)) and (EditDpr(DprPath, ProjectRelMissing)) then Result.Edited:= Result.Edited + [DprPath];
 
   // -- Edit .dproj DCCReference ItemGroup ------------------------------------
   // Independent of the .dpr arm: a .dproj insertion must still happen when the
   // .dpr already listed everything.
-  if TFile.Exists(DprojPath) then
-    if EditDproj(DprojPath, ProjectRelMissing) then Result.Edited:= Result.Edited + [DprojPath];
+  if (TFile.Exists(DprojPath)) and (EditDproj(DprojPath, ProjectRelMissing)) then Result.Edited:= Result.Edited + [DprojPath];
 
   Result.Applied:= Length(Result.Edited) > 0;
 end; // function

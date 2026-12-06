@@ -30,8 +30,20 @@ type
 
   /// <summary>Answers whether the linted file's program is a console program.</summary>
   /// <returns>True = console program; False = GUI program, library, package, or not decidable.</returns>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V151.APP.Support.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.ProgramConsoleProbe (DRagLint.CLI.pas), DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.WritelnInGuiApp (DRagLint.V151.APP.Support.pas) (+3 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TProgramConsoleProbe = reference to function: Boolean;
   /// <summary>Answers whether this run reports a rule (catalog default, --enable/--disable, --rule): the CLI's RuleKeptByRun.</summary>
+  /// <param name="ARuleId"><!-- drag-lint:auto type -->const string</param>
+  /// <returns><!-- drag-lint:auto type -->Boolean</returns>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V151.Api.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRuleKeptProbe = reference to function(const ARuleId: string): Boolean;
 
   /// <summary>One rule id a v151 lane unit may emit.</summary>
@@ -41,8 +53,8 @@ type
   /// surface (catalog, `lint`, `lint-all`, LSP completion): the catalog's
   /// BUILTIN_RULES_OFF_BY_DEFAULT folds every provider row declared OFF.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.Api.pas) ?, declaration (DRagLint.V151.APP.pas) ?, DRagLint.V151.Api.V151Host (DRagLint.V151.Api.pas), DRagLint.V151.Api.V151Rule (DRagLint.V151.Api.pas), DRagLint.V151.APP.TV151APPRules.Catalog (DRagLint.V151.APP.pas) ? (+54 more)</para>
-  /// <para>Used in units: DRagLint.V151.Api, DRagLint.V151.APP, DRagLint.V151.CMP, DRagLint.V151.DFMA, DRagLint.V151.DFMB, DRagLint.V151.Dispatch, DRagLint.V151.DS, DRagLint.V151.EXC, DRagLint.V151.MEM, DRagLint.V151.OO (+18 more)</para>
+  /// <para>Used by: declaration (DRagLint.V151.Api.pas) ?, declaration (DRagLint.V151.APP.pas) ?, DRagLint.V151.Api.V151Host (DRagLint.V151.Api.pas), DRagLint.V151.Api.V151Rule (DRagLint.V151.Api.pas), DRagLint.V151.APP.TV151APPRules.Catalog (DRagLint.V151.APP.pas) ? (+142 more)</para>
+  /// <para>Used in units: DRagLint.V151.Api, DRagLint.V151.APP, DRagLint.V151.CMP, DRagLint.V151.DFMA, DRagLint.V151.DFMB, DRagLint.V151.Dispatch, DRagLint.V151.DS, DRagLint.V151.EXC, DRagLint.V151.MEM, DRagLint.V151.OO (+61 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TV151RuleDecl = record
@@ -62,8 +74,8 @@ type
   /// with no index, or a stale library) and FileId is 0 then: a store-backed
   /// check must degrade to "no finding", never raise.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.APP.pas) ?, DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V151.Api.TV151FileCtx.Make (DRagLint.V151.Api.pas), DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas) ? (+132 more)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.V151.Api, DRagLint.V151.APP, DRagLint.V151.CMP, DRagLint.V151.DFMA, DRagLint.V151.DFMB, DRagLint.V151.Dispatch, DRagLint.V151.DS, DRagLint.V151.EXC, DRagLint.V151.MEM (+20 more)</para>
+  /// <para>Used by: declaration (DRagLint.V151.APP.pas) ?, DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V151.Api.TV151FileCtx.Make (DRagLint.V151.Api.pas), DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas) ? (+355 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.V151.Api, DRagLint.V151.APP, DRagLint.V151.CMP, DRagLint.V151.DFMA, DRagLint.V151.DFMB, DRagLint.V151.Dispatch, DRagLint.V151.DS, DRagLint.V151.EXC, DRagLint.V151.MEM (+71 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TV151FileCtx = record
@@ -86,7 +98,7 @@ type
     /// Also marks the start of ARuleId's time slice for that budget: call it right
     /// before computing the rule.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V151.CMP.TCmpRun.CheckPaintRoutines (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.Run (DRagLint.V151.CMP.pas), DRagLint.V151.DFMA.TV151DFMARules.CheckDfm (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.TV151DFMARules.CheckFile (DRagLint.V151.DFMA.pas) (+19 more)</para>
+    /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V151.CMP.TCmpRun.CheckPaintRoutines (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.Run (DRagLint.V151.CMP.pas), DRagLint.V151.DFMA.TV151DFMARules.CheckDfm (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.TV151DFMARules.CheckFile (DRagLint.V151.DFMA.pas) (+64 more)</para>
     /// <para>Calls: DRagLint.Core.LintBudget.RuleBudgetEnter, SameText</para>
     /// <para>Returns: ((NarrowRule = '') or SameText(NarrowRule, ARuleId)) and RuleBudgetEnter(ARuleId)</para>
     /// <para>Reads: NarrowRule</para>
@@ -123,8 +135,8 @@ type
   /// may be nil. FilePaths = every .pas lint-all walked; ProjectPath = the
   /// --project argument or ''.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.Api.pas) ?, declaration (DRagLint.V151.APP.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V151.Api.TV151ProjectCtx.Make (DRagLint.V151.Api.pas), DRagLint.V151.APP.TV151APPRules.CheckProject (DRagLint.V151.APP.pas) ? (+52 more)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.V151.Api, DRagLint.V151.APP, DRagLint.V151.CMP, DRagLint.V151.DFMA, DRagLint.V151.DFMB, DRagLint.V151.Dispatch, DRagLint.V151.DS, DRagLint.V151.EXC, DRagLint.V151.MEM (+19 more)</para>
+  /// <para>Used by: declaration (DRagLint.V151.Api.pas) ?, declaration (DRagLint.V151.APP.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V151.Api.TV151ProjectCtx.Make (DRagLint.V151.Api.pas), DRagLint.V151.APP.TV151APPRules.CheckProject (DRagLint.V151.APP.pas) ? (+142 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.V151.Api, DRagLint.V151.APP, DRagLint.V151.CMP, DRagLint.V151.DFMA, DRagLint.V151.DFMB, DRagLint.V151.Dispatch, DRagLint.V151.DS, DRagLint.V151.EXC, DRagLint.V151.MEM (+63 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TV151ProjectCtx = record
@@ -156,10 +168,11 @@ type
     /// <returns>False when --rule names another rule, or when the run does not report ARuleId: --disable / config disabled it, or it is OFF by default and not enabled (FIX165 item 4; RuleKept, else Cfg alone).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.OO.TV151OORules.CheckProject (DRagLint.V151.OO.pas), DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckProject (DRagLint.V151.RTLCOLL.pas), DRagLint.V152.APP2.TV152APP2Rules.CheckProject (DRagLint.V152.APP2.pas), DRagLint.V152.ATLA.TV152ATLARules.CheckProject (DRagLint.V152.ATLA.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas) (+1 more)</para>
-    /// <para>Calls: SameText</para>
-    /// <para>Returns: (NarrowRule = '') or SameText(NarrowRule, ARuleId)</para>
-    /// <para>Reads: NarrowRule</para>
+    /// <para>Called from: DRagLint.V151.OO.TV151OORules.CheckProject (DRagLint.V151.OO.pas), DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckProject (DRagLint.V151.RTLCOLL.pas), DRagLint.V152.APP2.TV152APP2Rules.CheckProject (DRagLint.V152.APP2.pas), DRagLint.V152.ATLA.TV152ATLARules.CheckProject (DRagLint.V152.ATLA.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas) (+12 more)</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ShouldKeep, RuleKept, SameText</para>
+    /// <para>Returns: (NarrowRule = '') or SameText(NarrowRule, ARuleId); if Assigned(RuleKept) then RuleKept(ARuleId)</para>
+    /// <para>Reads: NarrowRule, RuleKept, Cfg</para>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ShouldKeep"/>
     /// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Make"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -196,7 +209,7 @@ type
 /// <returns>The declaration to Add to the lane's Catalog list.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.APP.TV151APPRules.Catalog (DRagLint.V151.APP.pas), DRagLint.V151.CMP.TV151CMPRules.Catalog (DRagLint.V151.CMP.pas), DRagLint.V151.DFMA.TV151DFMARules.Catalog (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMB.TV151DFMBRules.Catalog (DRagLint.V151.DFMB.pas), DRagLint.V151.DS.TV151DSRules.Catalog (DRagLint.V151.DS.pas) (+16 more)</para>
+/// <para>Called from: DRagLint.V151.APP.TV151APPRules.Catalog (DRagLint.V151.APP.pas), DRagLint.V151.CMP.TV151CMPRules.Catalog (DRagLint.V151.CMP.pas), DRagLint.V151.DFMA.TV151DFMARules.Catalog (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMB.TV151DFMBRules.Catalog (DRagLint.V151.DFMB.pas), DRagLint.V151.DS.TV151DSRules.Catalog (DRagLint.V151.DS.pas) (+60 more)</para>
 /// <para>Calls: Default</para>
 /// <para>Returns: Default(TV151RuleDecl)</para>
 /// <para>Effect-free (proven)</para>
@@ -210,7 +223,7 @@ function V151Rule(const AId, ACategory, ASeverity, ATitle: string; AEnabled: Boo
 /// <returns>The declaration to Add to the lane's Catalog list.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.CMP.TV151CMPRules.Catalog (DRagLint.V151.CMP.pas), DRagLint.V151.DFMA.TV151DFMARules.Catalog (DRagLint.V151.DFMA.pas), DRagLint.V151.DS.TV151DSRules.Catalog (DRagLint.V151.DS.pas), DRagLint.V151.MEM.TV151MEMRules.Catalog (DRagLint.V151.MEM.pas), DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.Catalog (DRagLint.V151.RTLCOLL.pas) (+5 more)</para>
+/// <para>Called from: DRagLint.V151.CMP.TV151CMPRules.Catalog (DRagLint.V151.CMP.pas), DRagLint.V151.DFMA.TV151DFMARules.Catalog (DRagLint.V151.DFMA.pas), DRagLint.V151.DS.TV151DSRules.Catalog (DRagLint.V151.DS.pas), DRagLint.V151.MEM.TV151MEMRules.Catalog (DRagLint.V151.MEM.pas), DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.Catalog (DRagLint.V151.RTLCOLL.pas) (+9 more)</para>
 /// <para>Calls: Default</para>
 /// <para>Returns: Default(TV151RuleDecl)</para>
 /// <para>Effect-free (proven)</para>

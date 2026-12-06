@@ -28,13 +28,13 @@ uses
 /// under the header, as the md card falls back to the signature.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Hover.DoHover (DRagLint.CLI.Hover.pas), DRagLint.CLI.Hover.RenderHoverPlain (DRagLint.CLI.Hover.pas)</para>
-/// <para>Calls: DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.Doc.Wiki.TWikiParser.StripTopics, DRagLint.Hover.Renderer.HoverHeaderName, DRagLint.Hover.Renderer.UnescapeJsonText, DRagLint.Hover.Renderer.WikiIndicatorLines, Trim</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 74 lines (full implementation)</para>
+/// <para>Calls: DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.Doc.Wiki.TWikiParser.StripTopics, DRagLint.Hover.Renderer.HasAnyParamDescription, DRagLint.Hover.Renderer.HoverHeaderName, DRagLint.Hover.Renderer.UnescapeJsonText, DRagLint.Hover.Renderer.WikiIndicatorLines, Trim</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 79 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.StripForDisplay"/>
 /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.StripTopics"/>
+/// <seealso cref="DRagLint.Hover.Renderer.HasAnyParamDescription"/>
 /// <seealso cref="DRagLint.Hover.Renderer.HoverHeaderName"/>
 /// <seealso cref="DRagLint.Hover.Renderer.UnescapeJsonText"/>
-/// <seealso cref="DRagLint.Hover.Renderer.WikiIndicatorLines"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderHoverPlain(const ASym: TSymbol; const ADoc: TParsedDoc; const ADeclaredType: string = ''): string;
@@ -106,7 +106,7 @@ function RenderHoverJson(const ASym: TSymbol; const ADoc: TParsedDoc): string; o
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Hover.Renderer.RenderHoverMarkdown (DRagLint.Hover.Renderer.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas)</para>
 /// <para>Calls: Copy, DRagLint.Hover.Renderer.LastTopLevelColon, DRagLint.Hover.Renderer.SplitTopLevel, Format, Pos, StartsText, Trim</para>
-/// <para>Complexity: 17 (cyclomatic, outer body), 82 lines (full implementation)</para>
+/// <para>Complexity: 17 (cyclomatic, outer body), 90 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Hover.Renderer.LastTopLevelColon"/>
 /// <seealso cref="DRagLint.Hover.Renderer.SplitTopLevel"/>
 /// <!-- drag-lint:auto END -->
@@ -117,8 +117,8 @@ function RenderSignatureParamsMarkdown(const ASignature: string): string;
   /// const/var/out modifier (if any), the parameter name, and its type text.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Hover.Renderer.pas), DRagLint.Diagnostics.FlowChecks.ModeOf (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TMethodArgModes.MethodMode (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Hover.Renderer.ParseSignatureParams (DRagLint.Hover.Renderer.pas)</para>
-  /// <para>Used in units: DRagLint.Diagnostics.FlowChecks, DRagLint.Hover.Renderer</para>
+  /// <para>Used by: declaration (DRagLint.Hover.Renderer.pas), DRagLint.Diagnostics.FlowChecks.ModeOf (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TMethodArgModes.MethodMode (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Hover.Renderer.ParseSignatureParams (DRagLint.Hover.Renderer.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.Diagnostics.FlowChecks, DRagLint.Hover.Renderer, DRagLint.V154.ParamModes</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
 type
@@ -201,10 +201,10 @@ type
 /// <returns>One TParamPart per parameter name, in declaration order.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Diagnostics.FlowChecks.ModeOf (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TMethodArgModes.MethodMode (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Hover.Renderer.BuildHoverModel (DRagLint.Hover.Renderer.pas)</para>
+/// <para>Called from: DRagLint.Diagnostics.FlowChecks.ModeOf (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TMethodArgModes.MethodMode (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Hover.Renderer.BuildHoverModel (DRagLint.Hover.Renderer.pas), DRagLint.V154.ParamModes.V154ParamsOf (DRagLint.V154.ParamModes.pas)</para>
 /// <para>Calls: Copy, DRagLint.Hover.Renderer.LastTopLevelColon, DRagLint.Hover.Renderer.SplitTopLevel, Pos, StartsText, Trim</para>
 /// <para>Returns: Parts.ToArray</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 47 lines (full implementation)</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 69 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Hover.Renderer.LastTopLevelColon"/>
 /// <seealso cref="DRagLint.Hover.Renderer.SplitTopLevel"/>

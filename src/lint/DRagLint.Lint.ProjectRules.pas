@@ -84,15 +84,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
-    /// <para>Calls: AddExport, AWholeGraph, ChangeFileExt, CollectFrom, CollectWholeGraphRule, CompareDottedVersions, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName (+76 more)</para>
+    /// <para>Calls: AddExport, AWholeGraph, CanonUnit, ChangeFileExt, CollectFrom, CollectWholeGraphRule, CompareDottedVersions, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols (+96 more)</para>
     /// <para>Returns: TDictionary&lt;string, Boolean&gt;.Create; Flags &lt;&gt; 0; InfoIn(AStore, Found); InfoIn(ALibraryStore, Found); nil; Findings.ToArray</para>
-    /// <para>Complexity: 148 (cyclomatic, outer body), 1143 lines (full implementation)</para>
+    /// <para>Complexity: 175 (cyclomatic, outer body), 1414 lines (full implementation)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAttributes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Run(const AStore: ISymbolStore; const ARuleId: string = '';
@@ -140,7 +140,7 @@ type
     /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
     /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine, DRagLint.Core.Model.TUnitUse.IncludeSuffix, DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering.LayerOf, Format (+6 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
-    /// <para>Complexity: 29 (cyclomatic, outer body), 139 lines (full implementation)</para>
+    /// <para>Complexity: 29 (cyclomatic, outer body), 140 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
@@ -153,7 +153,6 @@ type
     class function CheckLayering(const AStore: ISymbolStore; const AConfigPath: string): TArray<TLintFinding>;
   end;
 
-type
   /// <summary>One circular-uses cycle: the finding a tool consumes, plus the
   /// human narrative explaining what to extract to break it.</summary>
   /// <remarks>
@@ -189,9 +188,9 @@ type
 /// implementation; the finding-only view is a projection of this. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.Lint.ProjectRules.CollectCircularUses (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectCycleEdgeInIncludeRule (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectCycleParticipants (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: BareUsesBinding, ChangeFileExt, Copy, CouplingLines, CycleFixPointer, CycleUsesLine, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath (+13 more)</para>
+/// <para>Calls: BareUsesBinding, ChangeFileExt, Copy, CouplingLines, CycleFixPointer, CycleUsesLine, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath (+12 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
-/// <para>Complexity: 15 (cyclomatic, outer body), 425 lines (full implementation)</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 432 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
@@ -212,9 +211,7 @@ function CollectCircularUsesDetailed(const AStore: ISymbolStore): TArray<TCycleC
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.CollectCircularUsesDetailed.StrongConnect (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.WithCycleFixPointer (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Pos</para>
 /// <para>Returns: CCycleFixPointerHead + Proj + ' --unit ' + pStem</para>
-/// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CycleFixPointer(const pProject, pStem: string): string;  // dl:ok unused-public-symbol@9543 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -230,7 +227,6 @@ function CycleFixPointer(const pProject, pStem: string): string;  // dl:ok unuse
 /// <para>Called from: DRagLint.CLI.CircularUsesForFile (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
 /// <para>Calls: Copy, DRagLint.Lint.ProjectRules.CycleFixPointer, Pos</para>
 /// <para>Returns: (if At &gt; 0 then Copy(pMessage, 1, At - 1) else pMessage) + CycleFixPointer(pProject, pStem)</para>
-/// <para>Effect-free (proven)</para>
 /// <seealso cref="DRagLint.Lint.ProjectRules.CycleFixPointer"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -308,7 +304,6 @@ const
   CInitDepNeeded = 1;
   CInitDepDead   = 2;
 
-const
   CCycleFixPointerHead = ' fix: drag-lint cycles --fix --project ';
 
 function CycleFixPointer(const pProject, pStem: string): string;
@@ -679,7 +674,7 @@ var
                          '         unit; there is no interface edge here that must go.'];
   end;
 
-  procedure StrongConnect(V: Int64);  // dl:ok deep-nesting@64d6, cognitive-complexity@3c96 -- REVIEWED 2026-11-21 SLZ-S05: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure StrongConnect(V: Int64);  // dl:ok deep-nesting@64d6, cognitive-complexity@44d4 -- SLZ-S05: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     W  : Int64;
     Lst: TList<Int64>;
@@ -706,7 +701,7 @@ var
       var Comp: TList<Int64>:= TList<Int64>.Create;
       try
         repeat
-          W:= Stack[Stack.Count - 1];
+          W:= Stack.Last;
           Stack.Delete(Stack.Count - 1);
           OnStack[W]:= False;
           Comp.Add(W);
@@ -732,7 +727,7 @@ var
               Names:= Names + Sorted[Idx];  // dl:ok concat-in-loop@8a2a -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
             end;
           { Anchor at the alphabetically-first unit's fid. }
-          var Anchor: Int64:= Comp[Comp.Count - 1];
+          var Anchor: Int64:= Comp.Last;
           if Sorted.Count > 0 then
           begin
             var FirstName: string:= Sorted[0];
@@ -793,14 +788,14 @@ var
             for var Cj: Integer:= 0 to Comp.Count - 1 do
               if (Ci <> Cj) and EdgeHasIntf.ContainsKey(IntToStr(Comp[Ci]) + '|' + IntToStr(Comp[Cj])) then
                 CC.HasIntfEdge:= True;
-          for Idx:= 0 to Sorted.Count - 1 do
+          for var LItem in Sorted do
           begin
             var Mf: Int64;
-            if not FileOfUnit.TryGetValue(LowerCase(Sorted[Idx]), Mf) then Continue;
+            if not FileOfUnit.TryGetValue(LowerCase(LItem), Mf) then Continue;
             var Ml: Integer:= 1;
             UnitLine.TryGetValue(Mf, Ml);
             CC.MemberPaths:= CC.MemberPaths + [AStore.GetFilePath(Mf)];
-            CC.MemberNames:= CC.MemberNames + [Sorted[Idx]];
+            CC.MemberNames:= CC.MemberNames + [LItem];
             CC.MemberLines:= CC.MemberLines + [Ml];
           end;
           Findings.Add(CC);
@@ -1332,12 +1327,12 @@ var
       for I:= 0 to SL.Count - 1 do
         if Trim(SL[I]) <> '' then Inc(ACount);
       var Shown: Integer:= 0;
-      for I:= 0 to SL.Count - 1 do
+      for var LItem in SL do
       begin
-        if Trim(SL[I]) = '' then Continue;
+        if Trim(LItem) = '' then Continue;
         if Shown >= CNameCap then Break;
         if Result <> '' then Result:= Result + ', ';  // dl:ok concat-in-loop@788e -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-        Result:= Result + Trim(SL[I]);  // dl:ok concat-in-loop@76fc -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+        Result:= Result + Trim(LItem);  // dl:ok concat-in-loop@5627 -- SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         Inc(Shown);
       end;
       if ACount > Shown then
@@ -3211,7 +3206,7 @@ var
   var
     Dfm, Line: string;
     SL       : TStringList;
-    I, C     : Integer;
+    C     : Integer;
   begin
     ARoot:= '';
     ARootClass:= '';
@@ -3226,9 +3221,9 @@ var
           handful of findings and a read error here is not the user's question. }
         Exit;
       end;
-      for I:= 0 to SL.Count - 1 do
+      for var LItem in SL do
       begin
-        Line:= Trim(SL[I]);
+        Line:= Trim(LItem);
         if not StartsText('object ', Line) then Continue;
         Line:= Trim(Copy(Line, 8, MaxInt));  // dl:ok magic-literal@ccc0 -- REVIEWED 2026-11-21 SLZ-S05: literal 8; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
         C:= Pos(':', Line);
@@ -3322,7 +3317,7 @@ var
           if E > P then Names.Add(Copy(Line, P, E - P));
         end;
       end;
-      for I:= 0 to Names.Count - 1 do Result:= Result + [Names[I]];
+      for var LItem in Names do Result:= Result + [LItem];
     finally
       Names.Free;
       SL   .Free;
@@ -4529,8 +4524,8 @@ type
     FLibStore: ISymbolStore;
     FFacts   : TObjectDictionary<string, TInlineUnitFacts>;
     function FactsFor(const pUnitName: string): TInlineUnitFacts;
-    procedure Scan(const pFrom: ISymbolStore; const pUnitName: string; pFacts: TInlineUnitFacts);
-    procedure Load(pFacts: TInlineUnitFacts);
+    class procedure Scan(const pFrom: ISymbolStore; const pUnitName: string; pFacts: TInlineUnitFacts); static;
+    class procedure Load(pFacts: TInlineUnitFacts); static;
   public
     constructor Create(const pStore, pLibStore: ISymbolStore);
     destructor Destroy; override;
@@ -4586,7 +4581,7 @@ begin
   if Result.FStore = nil then Scan(FLibStore, pUnitName, Result);
 end;
 
-procedure TInlineNeeds.Scan(const pFrom: ISymbolStore; const pUnitName: string; pFacts: TInlineUnitFacts);
+class procedure TInlineNeeds.Scan(const pFrom: ISymbolStore; const pUnitName: string; pFacts: TInlineUnitFacts);
 
   procedure AddTrigger(const pName: string; pId: Int64);
   var
@@ -4651,7 +4646,7 @@ begin
   end;
 end;
 
-procedure TInlineNeeds.Load(pFacts: TInlineUnitFacts);
+class procedure TInlineNeeds.Load(pFacts: TInlineUnitFacts);
 var
   StemOfFile : TDictionary<Int64, string>;
   FileOfSym  : TDictionary<Int64, Int64>;
@@ -6202,12 +6197,11 @@ var
 
   function LayerOf(const AUnit: string): string;
   var
-    I   : Integer    ;
     Pats: TStringList;
   begin
     Result:= '';
-    for I:= 0 to LayerNames.Count - 1 do
-      if LayerPats.TryGetValue(LayerNames[I], Pats) and TGlob.MatchesAny(AUnit, Pats.ToStringArray) then Exit(LayerNames[I]);
+    for var LItem in LayerNames do
+      if LayerPats.TryGetValue(LItem, Pats) and TGlob.MatchesAny(AUnit, Pats.ToStringArray) then Exit(LItem);
   end;
 
 begin

@@ -613,7 +613,12 @@ function LastSegment(const AName: string): string;
 function MakeFinding(const ARule, APath: string; ALine, ACol: Integer; const ASeverity, AMessage: string): TLintFinding;
 
 /// <summary>Forgets the run-level .dpr caches: the store -> .dpr-paths map (keyed by the store's address) and the parsed .dpr files.</summary>
-/// <remarks>1.66 INPROC: an in-process host opens a new store where an old one lived; DRagLint.CLI.Run calls this after every command. Not thread-safe.</remarks>
+/// <remarks>
+/// 1.66 INPROC: an in-process host opens a new store where an old one lived; DRagLint.CLI.Run calls this after every command. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure ResetDfmaRunCaches;
 
 implementation

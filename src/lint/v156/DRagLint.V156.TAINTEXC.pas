@@ -36,15 +36,29 @@ uses
 type
   /// <summary>Taint that reaches a sink through raise / except: the part of the taint check that
   /// reads the exception data flows.</summary>
-  /// <remarks>Stateless between runs except for the one-shot configuration of UseConfig; class
-  /// methods only. Not thread-safe (one store connection).</remarks>
+  /// <remarks>
+  /// Stateless between runs except for the one-shot configuration of UseConfig; class
+  /// methods only. Not thread-safe (one store connection).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Lint.TaintRules.TTaintRules.Check (DRagLint.Lint.TaintRules.pas)</para>
+  /// <para>Used in units: DRagLint.Lint.TaintRules</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV156TaintExc = class
   public
     /// <summary>Hands the merged taint configuration of the running check to the next Check call.</summary>
     /// <param name="ACfg">A DRagLint.Lint.TaintRules.TTaintConfig (untyped: that unit uses this one
     /// in its interface, so the type cannot be named here). Copied; consumed by the next Check.</param>
-    /// <remarks>Without it Check loads the built-in catalogues only (rules\taint-*.json beside the
-    /// exe): entries of a lint config's `taint` object are then unknown to the exception check.</remarks>
+    /// <remarks>
+    /// Without it Check loads the built-in catalogues only (rules\taint-*.json beside the
+    /// exe): entries of a lint config's `taint` object are then unknown to the exception check.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Lint.TaintRules.TTaintRules.Check (DRagLint.Lint.TaintRules.pas)</para>
+    /// <para>Calls: TTaintConfig</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.TV156TaintExc.Check"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure UseConfig(const ACfg); static;
     /// <summary>Findings for tainted values carried by an exception object into a handler's sink.</summary>
     /// <param name="AStore">The project index; nil gives no findings.</param>
@@ -54,9 +68,22 @@ type
     /// <returns>ONE finding per handler sink site and rule under the existing taint rule ids, its
     /// message starting with TAINT_MSG_PREFIX and its Path running source -> raise -> handler ->
     /// sink; nil when none, when the store has no data_flows, or when called from its own inner walk.</returns>
-    /// <remarks>Read-only. Called once per TTaintRules.Check run, after the ordinary walk; runs
+    /// <remarks>
+    /// Read-only. Called once per TTaintRules.Check run, after the ordinary walk; runs
     /// TTaintRules.Check once itself (re-entrancy is cut by a guard) only when a handler hit has a
-    /// joined raise site.</remarks>
+    /// joined raise site.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Lint.TaintRules.TTaintRules.Check (DRagLint.Lint.TaintRules.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows, DRagLint.Lint.TaintRules.TTaintRules.LoadConfig, DRagLint.V156.TAINTEXC.TExcRun.Create, DRagLint.V156.TAINTEXC.TExcRun.Execute</para>
+    /// <para>Returns: nil; Run.Execute(AScopeFileIds)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows"/>
+    /// <seealso cref="DRagLint.Lint.TaintRules.TTaintRules.LoadConfig"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.TExcRun.Create"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.TExcRun.Execute"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.TV156TaintExc.UseConfig"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>): TArray<TLintFinding>; static;
   end;
 

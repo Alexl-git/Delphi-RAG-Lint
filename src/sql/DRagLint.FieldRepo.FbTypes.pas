@@ -35,7 +35,6 @@ type
 /// sub_type-1 keys of 14, 37 and 261.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.FbTypes.FindEntry (DRagLint.FieldRepo.FbTypes.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.FbTypes.Entry</para>
 /// <para>Effect-free (proven)</para>
 /// <seealso cref="DRagLint.FieldRepo.FbTypes.Entry"/>
@@ -51,7 +50,7 @@ function FbTypeEntries: TArray<TFbTypeEntry>;  // dl:ok unused-public-symbol@0d3
 /// raised in both cases).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.SchemaSeed.TSeedRun.UpdateFields (DRagLint.FieldRepo.SchemaSeed.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.SchemaSeed.TSeedRun.ComputeValues (DRagLint.FieldRepo.SchemaSeed.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.FbTypes.FindEntry</para>
 /// <para>Returns: FindEntry(pType, pSubType, Item)</para>
 /// <para>Mutates: pAccessor (out)</para>
@@ -69,7 +68,7 @@ function TryFbFieldAccessor(pType, pSubType: Integer; out pAccessor: string): Bo
 /// <returns>False under the same conditions as TryFbFieldAccessor.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.SchemaSeed.TSeedRun.UpdateFields (DRagLint.FieldRepo.SchemaSeed.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.SchemaSeed.TSeedRun.ComputeValues (DRagLint.FieldRepo.SchemaSeed.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.FbTypes.FindEntry</para>
 /// <para>Returns: FindEntry(pType, pSubType, Item)</para>
 /// <para>Mutates: pVarType (out)</para>

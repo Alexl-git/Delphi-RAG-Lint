@@ -18,7 +18,7 @@ uses
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: ChangeFileExt, CharInSet, DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml, DRagLint.CLI.Graph.DoGraph.SanitizeId, DRagLint.CLI.Graph.DoGraph.UnitName, DRagLint.Core.Model.JsonEscape, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Storage.FileMembership.ConnectReadOnly, ExtractFileName, GraphTextNodesHtml (+6 more)</para>
 /// <para>Returns: 2; 0</para>
-/// <para>Complexity: 16 (cyclomatic, outer body), 137 lines (full implementation)</para>
+/// <para>Complexity: 17 (cyclomatic, outer body), 144 lines (full implementation)</para>
 /// <para>SQL: reads FILES, REFS, SYMBOLS</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Graph.DoGraph.GraphJsonOrHtml"/>
@@ -57,8 +57,8 @@ function DoArchDiagram(const AArgs: TArgs): Integer;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.Storage.FileMembership.ConnectReadOnly, Format, Writeln</para>
-/// <para>Returns: 0</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 104 lines (full implementation)</para>
+/// <para>Returns: 2; 0</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 140 lines (full implementation)</para>
 /// <para>SQL: reads SYMBOLS</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
@@ -73,8 +73,8 @@ function DoDiff(const AArgs: TArgs): Integer;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: Copy, Default, Format, StringReplace, Trim, UpperCase, Writeln</para>
-/// <para>Returns: 0</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 108 lines (full implementation)</para>
+/// <para>Returns: 2; 0</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 110 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <!-- drag-lint:auto END -->

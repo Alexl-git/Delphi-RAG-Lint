@@ -131,23 +131,23 @@ const
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.Core.ControlChannel.BatchChannelOpen (DRagLint.Core.ControlChannel.pas), DRagLint.Refactor.CompileGate.OpenGateStandDown (DRagLint.Refactor.CompileGate.pas)</para>
 /// <para>Pure</para>
-/// <para>Calls: SameText</para>
-/// <para>Returns: SameText(ACommand, 'lsp') or SameText(ACommand, 'cycles') or SameText(ACommand, 'index')</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 9 lines (full implementation)</para>
+/// <para>Calls: MatchText</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ControlChannelEnabledFor(const ACommand: string): Boolean;
 
 /// <summary>Marks this process as an IN-PROCESS host of DRagLint.CLI.Run: from now on no control
 /// channel is opened (ControlChannelEnabledFor and BeatChannelEnabledFor answer False for every verb).</summary>
-/// <remarks>1.66 TAILS166-D. An in-process host (the DLTester exes) calls DRagLint.CLI.Run many times in
+/// <remarks>
+/// 1.66 TAILS166-D. An in-process host (the DLTester exes) calls DRagLint.CLI.Run many times in
 /// ITS OWN process. A channel opened there carries the host's pid, so `stop-now` / `shutdown` from any
 /// session of the user reaches it -- build\stage-engine.ps1 sends `stop-now` on every deploy -- and the
 /// index stand-down gate ends the run with Halt(CONTROL_EXIT_STOOD_DOWN), i.e. it ends the HOST: a full
 /// DLTester1 run died silently mid-battery (no RUN-END). The status-only heartbeat pipe also stayed
 /// listening for the host's lifetime (it closes in finalization), so `shutdown --force` could
 /// TerminateProcess the host. Call once at start-up, before the first Run; there is no way back
-/// (a host is a host for its whole life). Not thread-safe against a Run in flight.</remarks>
+/// (a host is a host for its whole life). Not thread-safe against a Run in flight.
+/// </remarks>
 procedure SetInProcessHost;  // dl:ok unused-public-symbol@c8c0 -- REVIEWED 2026-12-04 TAILS166-D: called by tests\dltester\common\DLT.Engine (the in-process host), which drag-lint.dproj does not index
 
 /// <summary>The current user's SID as a string (<c>S-1-5-21-...</c>).</summary>
@@ -323,7 +323,7 @@ procedure BeatBegin(const AAction: string);
 /// <remarks>
 /// Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.Execute (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.Stage (DRagLint.CLI.pas), DRagLint.CLI.TLintPhaseProfiler.Phase (DRagLint.CLI.pas), DRagLint.Refactor.CompileGate.ReportWaitProgress (DRagLint.Refactor.CompileGate.pas), DRagLint.Storage.SQLite.BeatStreamOpen (DRagLint.Storage.SQLite.pas)</para>
+/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.Execute (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.Stage (DRagLint.CLI.pas), DRagLint.CLI.TLintPhaseProfiler.Phase (DRagLint.CLI.pas), DRagLint.Refactor.CompileGate.ReportWaitProgress (DRagLint.Refactor.CompileGate.pas), DRagLint.Storage.SQLite.BeatStreamOpen (DRagLint.Storage.SQLite.pas) (+2 more)</para>
 /// <para>Calls: DRagLint.Core.ControlChannel.BeatMarkLocked</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.BeatMarkLocked"/>
 /// <!-- drag-lint:auto END -->
@@ -336,8 +336,8 @@ procedure BeatStep(const AStep: string; ATotal: Int64 = 0);
 /// <remarks>
 /// Thread-safe; safe to call from hot loops (one critical section, no allocation).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: [drag-lint]DRagLint.Analysis.PurityStage.TPurityRun.ScanFiles (DRagLint.Analysis.PurityStage.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BeatTestHold (DRagLint.Core.ControlChannel.pas), [drag-lint]DRagLint.Core.Indexer.TIndexer.ReportProgress (DRagLint.Core.Indexer.pas), [drag-lint]DRagLint.Storage.SQLite.ResolveLog (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveEnumValueRefs (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveLibraryReadRefs (DRagLint.Storage.SQLite.pas),
-/// [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveMemberReadRefs (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveParenlessCallRefs (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveValueReadRefs (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveWriteRefs (DRagLint.Storage.SQLite.pas)</para>
+/// <para>Called from: [drag-lint]DRagLint.Analysis.PurityStage.TPurityRun.ScanFiles (DRagLint.Analysis.PurityStage.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BeatTestHold (DRagLint.Core.ControlChannel.pas), [drag-lint]DRagLint.Core.Indexer.TIndexer.ReportProgress (DRagLint.Core.Indexer.pas), [drag-lint]DRagLint.Storage.SQLite.ResolveLog (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch.WriteRows (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveEnumValueRefs (DRagLint.Storage.SQLite.pas),
+/// [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveLibraryReadRefs (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveMemberReadRefs (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveParenlessCallRefs (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveValueReadRefs (DRagLint.Storage.SQLite.pas), [drag-lint]DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveWriteRefs (DRagLint.Storage.SQLite.pas)</para>
 /// <para>Calls: DRagLint.Core.ControlChannel.BeatMarkLocked</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.BeatMarkLocked"/>
 /// <!-- drag-lint:auto END -->
@@ -377,6 +377,11 @@ procedure BeatTestHold;
 /// v163 HOTFIX-RANGE: run_argwrite_source_drift_guard edits a source file at gate 'argwrites' -- after the
 /// binding streams, before PersistGlobalArgWrites re-reads the sources from disk. Not thread-safe across
 /// two gates of one name; the index runs one resolve pass at a time.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Storage.SQLite.PersistGlobalArgWrites (DRagLint.Storage.SQLite.pas)</para>
+/// <para>Calls: FileExists, GetEnvironmentVariable, Sleep</para>
+/// <para>Touches: file system</para>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure TestGate(const AName: string);
 
@@ -523,8 +528,9 @@ type
   /// <para>Thread-safety: the host hooks are interlocked; the listener owns
   /// the pipe handles exclusively.</para>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [dclDragLintWizard,drag-lint]declaration (DRagLint.Core.ControlChannel.pas) ?, [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]declaration (DRagLint.Refactor.CompileGate.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BatchChannelOpen (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BeatChannelOpen (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.TControlListener.Create (DRagLint.Core.ControlChannel.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.TControlListener.ServeStandDown (DRagLint.Core.ControlChannel.pas), [drag-lint]DRagLint.Refactor.CompileGate.OpenGateStandDown (DRagLint.Refactor.CompileGate.pas)</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.CycleFix, [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel, [drag-lint]DRagLint.LSP.Server, [drag-lint]DRagLint.Refactor.CompileGate</para>
+  /// <para>Used by: [dclDragLintWizard,drag-lint]declaration (DRagLint.Core.ControlChannel.pas) ?, [drag-lint]declaration (DRagLint.LSP.Proxy.pas) ?, [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]declaration (DRagLint.Refactor.CompileGate.pas) ?, [drag-lint]DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BatchChannelOpen (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BeatChannelOpen (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.TControlListener.Create (DRagLint.Core.ControlChannel.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.TControlListener.ServeStandDown (DRagLint.Core.ControlChannel.pas),
+  /// [drag-lint]DRagLint.LSP.Proxy.StartStandDownWatcher (DRagLint.LSP.Proxy.pas) ?, [drag-lint]DRagLint.Refactor.CompileGate.OpenGateStandDown (DRagLint.Refactor.CompileGate.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.CycleFix, [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel, [drag-lint]DRagLint.LSP.Proxy, [drag-lint]DRagLint.LSP.Server, [drag-lint]DRagLint.Refactor.CompileGate</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TControlChannel = class
@@ -596,7 +602,7 @@ type
       /// <exception cref="EInvalidOperation">Not called on the main thread.</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [dclDragLintWizard]DRagLint.Core.ControlChannel.BatchChannelOpen (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard]DRagLint.Core.ControlChannel.BeatChannelOpen (DRagLint.Core.ControlChannel.pas)</para>
+      /// <para>Called from: [drag-lint]DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BatchChannelOpen (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BeatChannelOpen (DRagLint.Core.ControlChannel.pas), [drag-lint]DRagLint.Refactor.CompileGate.OpenGateStandDown (DRagLint.Refactor.CompileGate.pas)</para>
       /// <para>Calls: Copy, DRagLint.Core.ControlChannel.BeatPipeNameFor, DRagLint.Core.ControlChannel.ControlPipeNameFor, DRagLint.Core.ControlChannel.CurrentUserSidString</para>
       /// <para>Pure</para>
       /// <para>constructor</para>
@@ -631,7 +637,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: [drag-lint]DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BatchChannelOpen (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BeatChannelOpen (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard]DragLint.Plugin.About.StartBackgroundSelfInfoFetch (DragLint.Plugin.About.pas) ?, [dclDragLintWizard]DragLint.Plugin.Editor.InvokeReverseCallTreeMessages (DragLint.Plugin.Editor.pas) ?, [dclDragLintWizard]DragLint.Plugin.Editor.RunCompileDiagnoseAsync (DragLint.Plugin.Editor.pas) ?, [dclDragLintWizard]DragLint.Plugin.Editor.RunFullCompileSweepAsync (DragLint.Plugin.Editor.pas) ?, [dclDragLintWizard]DragLint.Plugin.Editor.RunGhostCheckAsync (DragLint.Plugin.Editor.pas) ?,
-      /// [dclDragLintWizard]DragLint.Plugin.Editor.RunGhostRecoverFor (DragLint.Plugin.Editor.pas) ?, [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TLiveRunner.OnTick (DragLint.Plugin.LiveDiagnostics.pas) ?, [drag-lint]DRagLint.Refactor.CompileGate.OpenGateStandDown (DRagLint.Refactor.CompileGate.pas)</para>
+      /// [dclDragLintWizard]DragLint.Plugin.Editor.RunGhostRecoverFor (DragLint.Plugin.Editor.pas) ?, [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TLiveRunner.OnTick (DragLint.Plugin.LiveDiagnostics.pas) ?, [drag-lint]DRagLint.Refactor.CompileGate.OpenGateStandDown (DRagLint.Refactor.CompileGate.pas), [drag-lint]DRagLint.Site.Model.TSiteLoader.ReadCallers (DRagLint.Site.Model.pas) ?</para>
       /// <para>Calls: DRagLint.Core.ControlChannel.ConvertStringSecurityDescriptorToSecurityDescriptorW, DRagLint.Core.ControlChannel.TControlChannel.CreatePipeInstance, DRagLint.Core.ControlChannel.TControlListener.Create, DuplicateHandle, PChar, SysErrorMessage</para>
       /// <para>Returns: False; True</para>
       /// <para>Mutates: AError (out)</para>
@@ -656,7 +662,7 @@ type
       /// then takes the request with StandDownRequested. Taking it commits the
       /// host to exiting; the event stays set from then on.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), DRagLint.Refactor.CompileGate.RunBounded (DRagLint.Refactor.CompileGate.pas)</para>
+      /// <para>Called from: DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), DRagLint.LSP.Proxy.StartStandDownWatcher (DRagLint.LSP.Proxy.pas), DRagLint.Refactor.CompileGate.RunBounded (DRagLint.Refactor.CompileGate.pas)</para>
       /// <para>Returns: FRequested.Handle</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.BeginWork"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.Create"/>
@@ -671,7 +677,7 @@ type
       /// <returns>True when the host must leave its loop.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), DRagLint.Core.ControlChannel.BatchStandDownTaken (DRagLint.Core.ControlChannel.pas), DRagLint.LSP.Server.TLSPServer.StandDownTaken (DRagLint.LSP.Server.pas), DRagLint.Refactor.CompileGate.TakeStandDown (DRagLint.Refactor.CompileGate.pas)</para>
+      /// <para>Called from: DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), DRagLint.Core.ControlChannel.BatchStandDownTaken (DRagLint.Core.ControlChannel.pas), DRagLint.LSP.Proxy.StartStandDownWatcher (DRagLint.LSP.Proxy.pas), DRagLint.LSP.Server.TLSPServer.StandDownTaken (DRagLint.LSP.Server.pas), DRagLint.Refactor.CompileGate.TakeStandDown (DRagLint.Refactor.CompileGate.pas)</para>
       /// <para>Calls: InterlockedCompareExchange</para>
       /// <para>Returns: InterlockedCompareExchange(FState, ST_TAKEN, ST_REQUESTED) = ST_REQUESTED</para>
       /// <para>Pure</para>
@@ -742,7 +748,7 @@ type
       /// <summary>Host hook: every store is closed; the `exiting` reply may go.</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: [drag-lint]DRagLint.CLI.CycleFix.RunCycleFix (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BatchChannelClose (DRagLint.Core.ControlChannel.pas), [drag-lint]DRagLint.Refactor.CompileGate.CloseGateStandDown (DRagLint.Refactor.CompileGate.pas) ?</para>
+      /// <para>Called from: [drag-lint]DRagLint.CLI.CycleFix.RunCycleFix (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.BatchChannelClose (DRagLint.Core.ControlChannel.pas), [drag-lint]DRagLint.LSP.Proxy.StartStandDownWatcher (DRagLint.LSP.Proxy.pas), [drag-lint]DRagLint.Refactor.CompileGate.CloseGateStandDown (DRagLint.Refactor.CompileGate.pas) ?</para>
       /// <para>Calls: DRagLint.Core.ControlChannel.HangStoreCloseForTests, InterlockedCompareExchange</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.HangStoreCloseForTests"/>
@@ -805,7 +811,7 @@ function BatchStandDownTaken: Boolean;
 procedure BatchChannelClose;
 
 /// <summary>Pipe name of the open batch channel, '' when none.</summary>
-/// <returns><!-- drag-lint:auto -->string -- Observed: ''.</returns>
+/// <returns><!-- drag-lint:auto -->string -- Observed: if GBatchChannel = nil then ''.</returns>
 function BatchChannelPipeName: string;
 implementation
 
@@ -945,7 +951,7 @@ end;
 
 function BatchChannelPipeName: string;
 begin
-  if GBatchChannel = nil then Result:= '' else Result:= GBatchChannel.PipeName;
+  Result:= if GBatchChannel = nil then '' else GBatchChannel.PipeName;
 end;
 
 { ---- heartbeat (1.40) ------------------------------------------------------ }
@@ -1569,7 +1575,7 @@ begin
     FListener.Terminate;
     if InterlockedCompareExchange(FState, ST_TAKEN, ST_TAKEN) = ST_TAKEN then
       { a request is being honoured: the listener is writing `exiting`; let it }
-      FReplied.WaitFor(CC_REPLY_JOIN_MS)
+      FReplied.WaitFor(CC_REPLY_JOIN_MS)  // dl:ok waitfor-result-ignored@a5d2 -- v167 LOOPZERO-DL: bounded shutdown join: after CC_REPLY_JOIN_MS the listener is torn down either way, a timeout changes nothing
     else
     begin
       { Wake it out of ConnectNamedPipe with a throwaway client (the
@@ -1826,8 +1832,7 @@ begin
   repeat
     { Cancel the host's stdin read -- and ONLY that read: never while it is
       inside a handler, where the synchronous I/O in flight would be SQLite's. }
-    if (not Cancelled) and (InterlockedCompareExchange(FOwner.FInRead, 1, 1) = 1) then
-      if CancelSynchronousIo(FOwner.FMainThread) then Cancelled:= True;
+    if ((not Cancelled) and (InterlockedCompareExchange(FOwner.FInRead, 1, 1) = 1)) and (CancelSynchronousIo(FOwner.FMainThread)) then Cancelled:= True;
     if FOwner.FDone.WaitFor(CC_POLL_MS) = wrSignaled then Break;
     { F5 (2026-10-25): leave as soon as the read is cancelled -- the host IS
       leaving, and the store-close grace below bounds the rest. The old exit
@@ -1896,16 +1901,21 @@ var
   Err : string ;
 begin
   NameThreadForDebugging('drag-lint control channel');
-  { The first instance was created synchronously by Start, so the pipe already
-    existed when the engine announced it. Every later instance is ours to make. }
-  Pipe:= FOwner.FFirstPipe;
-  FOwner.FFirstPipe:= INVALID_HANDLE_VALUE;
-  if (Pipe <> INVALID_HANDLE_VALUE) and not Terminated then AcceptAndServe(Pipe);
-  while not Terminated do
-  begin
-    Pipe:= FOwner.CreatePipeInstance(Err);
-    if Pipe = INVALID_HANDLE_VALUE then Sleep(CC_RETRY_MS) { transient; the name is ours, retry }
-    else AcceptAndServe(Pipe);
+  try
+    { The first instance was created synchronously by Start, so the pipe already
+      existed when the engine announced it. Every later instance is ours to make. }
+    Pipe:= FOwner.FFirstPipe;
+    FOwner.FFirstPipe:= INVALID_HANDLE_VALUE;
+    if (Pipe <> INVALID_HANDLE_VALUE) and not Terminated then AcceptAndServe(Pipe);
+    while not Terminated do
+    begin
+      Pipe:= FOwner.CreatePipeInstance(Err);
+      if Pipe = INVALID_HANDLE_VALUE then Sleep(CC_RETRY_MS) { transient; the name is ours, retry }
+      else AcceptAndServe(Pipe);
+    end;
+  except
+    { a TThread swallows what escapes Execute: say it, or the channel just goes quiet }
+    on E: Exception do StderrLine('drag-lint: control channel listener stopped: ' + E.ClassName + ': ' + E.Message);
   end;
 end;
 

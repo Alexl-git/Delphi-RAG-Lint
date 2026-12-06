@@ -41,7 +41,13 @@ const
 
 type
   /// <summary>The two per-file RC-B rules over one parsed unit.</summary>
-  /// <remarks>Stateless; class methods only. Reads the index only for class ancestry.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Reads the index only for class ancestry.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V165.RCB.TV165RCBRules.CheckFile (DRagLint.V165.RCB.pas), DRagLint.V165.RCB.TV165RCBRules.CheckProject (DRagLint.V165.RCB.pas)</para>
+  /// <para>Used in units: DRagLint.V165.RCB</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcbChecks = class
   public
     /// <summary>Runs thread-configured-after-start and thread-start-in-constructor over one unit.</summary>
@@ -53,40 +59,130 @@ type
     /// <param name="AWantCfg">True to run thread-configured-after-start.</param>
     /// <param name="AWantCtor">True to run thread-start-in-constructor.</param>
     /// <returns>Findings in source order; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.RCB.TV165RCBRules.CheckFile (DRagLint.V165.RCB.pas)</para>
+    /// <para>Calls: DRagLint.V165.RCB.TRcbRun.Create, DRagLint.V165.RCB.TRcbRun.Run</para>
+    /// <para>Returns: LRun.Run(ARoot, AWantCfg, AWantCtor)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCB.TRcbRun.Create"/>
+    /// <seealso cref="DRagLint.V165.RCB.TRcbRun.Run"/>
+    /// <seealso cref="DRagLint.V165.RCB.TRcbChecks.CheckDeadlock"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; const AStore,
       ALibStore: ISymbolStore; AWantCfg, AWantCtor: Boolean): TArray<TLintFinding>; static;
     /// <summary>Runs waitfor-synchronize-deadlock over a whole index.</summary>
     /// <param name="AStore">The project index; a store that is not SQLite answers nil.</param>
     /// <param name="ALibStore">The platform library index, or nil.</param>
     /// <returns>Findings ordered by file and line; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.RCB.TV165RCBRules.CheckProject (DRagLint.V165.RCB.pas)</para>
+    /// <para>Calls: DRagLint.V165.RCB.TRcbDeadlock.Create, DRagLint.V165.RCB.TRcbDeadlock.Run</para>
+    /// <para>Returns: LRun.Run</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCB.TRcbDeadlock.Create"/>
+    /// <seealso cref="DRagLint.V165.RCB.TRcbDeadlock.Run"/>
+    /// <seealso cref="DRagLint.V165.RCB.TRcbChecks.Check"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDeadlock(const AStore, ALibStore: ISymbolStore): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v165 lane RC-B; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV165RCBRules = class
   public
     /// <summary>Declares the three RC-B rule ids (bug-patterns warnings; the deadlock rule OFF).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: the two per-file thread rules when this run enabled them.</summary>
     /// <param name="ACtx">The file being linted; Store nil means no finding.</param>
     /// <returns>Findings; nil when none, when no RC-B rule is enabled, without an index or when the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V165.RCB.TRcbChecks.Check, DRagLint.V165.RCB.TV165RCBRules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Returns: nil; TRcbChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, ACtx.Store, ACtx.LibStore, LCfg, LCtor)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V165.RCB.TRcbChecks.Check"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckFile.Enabled"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.Catalog"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check: waitfor-synchronize-deadlock when this run enabled it.</summary>
     /// <param name="ACtx">The project; Store is never nil in lint-all.</param>
     /// <returns>Findings; nil when none or when the rule is not enabled.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V165.RCB.TRcbChecks.CheckDeadlock, SameText</para>
+    /// <para>Returns: nil; TRcbChecks.CheckDeadlock(ACtx.Store, ACtx.LibStore)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
+    /// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Wants"/>
+    /// <seealso cref="DRagLint.V165.RCB.TRcbChecks.CheckDeadlock"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckDfm"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 
@@ -260,7 +356,7 @@ type
     function ExecutesOf(const AClass: string): TArray<Int64>;
     function SyncSite(const AClass: string): string;
     function FreesItself(const AClass: string): Boolean;
-    function LeafOf(const AQName: string): string;
+    class function LeafOf(const AQName: string): string; static;
     function ReadSites: TArray<TRcbSite>;
     function Judge(const ASite: TRcbSite; out AMsg: string): Boolean;
   public
@@ -503,7 +599,7 @@ begin
   FLines.Add(APath, Result);
 end;
 
-function TRcbDeadlock.LeafOf(const AQName: string): string;
+class function TRcbDeadlock.LeafOf(const AQName: string): string;
 begin
   Result:= AQName;
   var P: Integer:= Result.LastIndexOf('.');

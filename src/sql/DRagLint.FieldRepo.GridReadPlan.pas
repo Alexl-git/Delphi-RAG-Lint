@@ -16,6 +16,12 @@ uses
 
 type
   /// <summary>Which repository table a dataset of the form maps to (from the read-dfm resolver).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoGridRead.pas), declaration (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.CLI.RepoGridRead.GridDatasetTables (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.GridReadPlan.GridTableOfDataset (DRagLint.FieldRepo.GridReadPlan.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.GridReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrDatasetTable = record
     /// <summary>The dataset's component name in the DFM.</summary>
     Dataset: string;
@@ -24,6 +30,12 @@ type
   end;
 
   /// <summary>What one change of a grid-read plan writes; parallel to the change set.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.MakeContainerItem (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.MakeItem (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.MergedView (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.Add (DRagLint.FieldRepo.GridReadPlan.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrGridReadItem = record
     /// <summary>Index into Form.Views.</summary>
     ViewIndex: Integer;
@@ -39,6 +51,12 @@ type
   end;
 
   /// <summary>The plan of one grid read.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoGridRead.ChosenChanges (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.CLI.RepoGridRead.PrintJson (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.CLI.RepoGridRead.PrintText (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.FieldRepo.GridReadPlan.TPlanner.Run (DRagLint.FieldRepo.GridReadPlan.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.GridReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrGridReadPlan = record
     /// <summary>The form as read, with TableName set on every view and column and the unbound kinds the repository
     /// decides (a dataset without persistent fields).</summary>
@@ -61,6 +79,13 @@ type
 /// <param name="pTables">The pairs of the read-dfm resolver (DRagLint.CLI.RepoGridRead.GridDatasetTables).</param>
 /// <param name="pDataset">The dataset's component name (case-insensitive); '' = none.</param>
 /// <returns>Its TableName; '' when it is not listed or is unresolved.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridWrite.ResolvedTable (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.Run (DRagLint.FieldRepo.GridReadPlan.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: VPair.TableName; ''</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GridTableOfDataset(const pTables: TArray<TFrDatasetTable>; const pDataset: string): string;
 
 /// <summary>Plans a grid read against the repository.</summary>
@@ -72,16 +97,34 @@ function GridTableOfDataset(const pTables: TArray<TFrDatasetTable>; const pDatas
 /// insert and update is checked; a delete is unchecked; nothing is blocked.</returns>
 /// <exception cref="EFrGridModelError">The repository is below schema 6, or below schema 7 while pForm holds a banded or
 /// layout view (run repo migrate --apply).</exception>
-/// <remarks>Reads only. The cells compared: TABLE_NAME, FIELD_NAME, COLUMN_INDEX, PROPERTIES_CLASS_NAME, PROPERTIES,
+/// <remarks>
+/// Reads only. The cells compared: TABLE_NAME, FIELD_NAME, COLUMN_INDEX, PROPERTIES_CLASS_NAME, PROPERTIES,
 /// VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES; for a banded or layout view also CONTAINER_NAME, ROW_INDEX, COL_INDEX
 /// (empty when the column has no container), LAYOUT, and per container CONTAINER_KIND, CONTAINER_INDEX, PARENT_NAME,
-/// CAPTION, WIDTH, PROPERTIES. An existing unbound entry is never changed.</remarks>
+/// CAPTION, WIDTH, PROPERTIES. An existing unbound entry is never changed.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.FrViewClassName, DRagLint.FieldRepo.GridReadPlan.HasPlacement, DRagLint.FieldRepo.GridReadPlan.TPlanner.Create, DRagLint.FieldRepo.GridReadPlan.TPlanner.Run, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <para>Returns: VPlanner.Run(pForm, pTables)</para>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.FrViewClassName"/>
+/// <seealso cref="DRagLint.FieldRepo.GridReadPlan.HasPlacement"/>
+/// <seealso cref="DRagLint.FieldRepo.GridReadPlan.TPlanner.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.GridReadPlan.TPlanner.Run"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanGridRead(pConn: TFDConnection; const pForm: TFrGridReadForm;
   const pTables: TArray<TFrDatasetTable>): TFrGridReadPlan;
 
 /// <summary>The changes a plan applies without a --select file: checked and not blocked.</summary>
 /// <param name="pPlan">A plan of PlanGridRead.</param>
 /// <returns>The changes in id order.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridRead.ChosenChanges (DRagLint.CLI.RepoGridRead.pas)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GridReadDefaultChanges(const pPlan: TFrGridReadPlan): TArray<TFrChange>;
 
 /// <summary>Resolves a --select file against a plan.</summary>
@@ -90,6 +133,14 @@ function GridReadDefaultChanges(const pPlan: TFrGridReadPlan): TArray<TFrChange>
 /// <returns>The selected changes (SelectChanges).</returns>
 /// <exception cref="EFrChangeSetError">No `# plan ID` line, a plan id other than pPlan.PlanId, or what SelectChanges
 /// refuses.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridRead.ChosenChanges (DRagLint.CLI.RepoGridRead.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, QuotedStr, SameText, Trim</para>
+/// <para>Returns: SelectChanges(pPlan.ChangeSet, pLines)</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.SelectChanges"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SelectGridRead(const pPlan: TFrGridReadPlan; const pLines: TArray<string>): TArray<TFrChange>;
 
 /// <summary>Writes the chosen changes of a plan in one transaction.</summary>
@@ -98,9 +149,23 @@ function SelectGridRead(const pPlan: TFrGridReadPlan; const pLines: TArray<strin
 /// <param name="pChosen">Changes of pPlan (GridReadDefaultChanges or SelectGridRead).</param>
 /// <returns>The number of changes written.</returns>
 /// <exception cref="EFrGridModelError">What SaveGridView / SaveUnboundEntry refuse; nothing is written then.</exception>
-/// <remarks>Unbound entries are saved first, then every view a chosen change names: its stored columns with the
+/// <remarks>
+/// Unbound entries are saved first, then every view a chosen change names: its stored columns with the
 /// chosen inserts added, the chosen cells copied and the chosen deletes removed, through SaveGridView; the same for
-/// its stored containers through SaveGridContainers when a chosen change names one of them.</remarks>
+/// its stored containers through SaveGridContainers when a chosen change names one of them.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.SaveGridContainers, DRagLint.FieldRepo.GridModel.SaveGridView, DRagLint.FieldRepo.GridModel.SaveUnboundEntry, DRagLint.FieldRepo.GridReadPlan.EntryOf, DRagLint.FieldRepo.GridReadPlan.HasView, DRagLint.FieldRepo.GridReadPlan.MergedContainers, DRagLint.FieldRepo.GridReadPlan.MergedView</para>
+/// <para>Returns: 0; Length(pChosen)</para>
+/// <para>Catches: Exception (re-raise)</para>
+/// <para>Transaction: starts, commits, rolls back</para>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.SaveGridContainers"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.SaveGridView"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.SaveUnboundEntry"/>
+/// <seealso cref="DRagLint.FieldRepo.GridReadPlan.EntryOf"/>
+/// <seealso cref="DRagLint.FieldRepo.GridReadPlan.HasView"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ApplyGridRead(pConn: TFDConnection; const pPlan: TFrGridReadPlan; const pChosen: TArray<TFrChange>): Integer;
 
 implementation

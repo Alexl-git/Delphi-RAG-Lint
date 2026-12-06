@@ -11,13 +11,30 @@ uses
 
 type
   /// <summary>Raised when a backup, its verification or the manifest fails.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoBackup.BackupBeforeApply (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoBackup.ManifestFile (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoBackup.RunPurge (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoBackup.RunRepoDbBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoBackup.SettingBackupDir (DRagLint.CLI.RepoBackup.pas) (+16 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoBackup, DRagLint.FieldRepo.BackupManifest, DRagLint.FieldRepo.FbBackup</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFrBackupError = class(Exception);
 
   /// <summary>How far a backup was verified. fbvFull = restored and compared; fbvQuick = only written; fbvRemote = made by a server on another machine, nothing checked; fbvFailed = the
   /// verification failed.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.BackupManifest.pas) ?, DRagLint.FieldRepo.BackupManifest.ReadEntry (DRagLint.FieldRepo.BackupManifest.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrBackupVerified = (fbvFailed, fbvQuick, fbvFull, fbvRemote);
 
   /// <summary>One backup file drag-lint made.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoBackup.EntriesOf (DRagLint.CLI.RepoBackup.pas) ?, DRagLint.CLI.RepoBackup.EntryText (DRagLint.CLI.RepoBackup.pas) ?, DRagLint.CLI.RepoBackup.EntryToJson (DRagLint.CLI.RepoBackup.pas) ?, DRagLint.FieldRepo.BackupManifest.ReadEntry (DRagLint.FieldRepo.BackupManifest.pas), DRagLint.FieldRepo.FbBackup.WriteBackup (DRagLint.FieldRepo.FbBackup.pas) (+21 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoBackup, DRagLint.FieldRepo.BackupManifest, DRagLint.FieldRepo.FbBackup, DRagLint.FieldRepo.RegenVerify</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrBackupEntry = record
     FileName: string;
     /// <summary>The database file on the server; backups are kept and purged per database.</summary>
@@ -36,13 +53,29 @@ type
   end;
 
   /// <summary>The file behind an entry: as recorded, different, or gone.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.BackupManifest.pas), DRagLint.FieldRepo.BackupManifest.BackupFileState (DRagLint.FieldRepo.BackupManifest.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrBackupFileState = (ffsMatch, ffsChanged, ffsMissing, ffsRemote);
 
   /// <summary>What a purge does with an entry. fpaSkip = the file is not as recorded and is left alone; fpaForget = the
   /// file is gone, only the entry goes.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.BackupManifest.pas), DRagLint.FieldRepo.BackupManifest.PlanBackupPurge (DRagLint.FieldRepo.BackupManifest.pas), DRagLint.FieldRepo.BackupManifest.PurgeExclusion (DRagLint.FieldRepo.BackupManifest.pas), DRagLint.FieldRepo.BackupManifest.PurgeItem (DRagLint.FieldRepo.BackupManifest.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrPurgeAction = (fpaKeep, fpaDelete, fpaSkip, fpaForget);
 
   /// <summary>One line of a purge plan.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.BackupManifest.pas), DRagLint.CLI.RepoBackup.PrintPurge (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoBackup.RunPurge (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.BackupManifest.DecideDatabase (DRagLint.FieldRepo.BackupManifest.pas), DRagLint.FieldRepo.BackupManifest.PurgeItem (DRagLint.FieldRepo.BackupManifest.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoBackup, DRagLint.FieldRepo.BackupManifest</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrPurgeItem = record
     Entry: TFrBackupEntry;
     Action: TFrPurgeAction;
@@ -63,29 +96,70 @@ const
 /// <param name="pManifest">The manifest file; a missing file is an empty list.</param>
 /// <returns>The entries in file order.</returns>
 /// <exception cref="EFrBackupError">The file is not a manifest; it is never overwritten then.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoBackup.EntriesOf (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoBackup.MakeBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoRegen.SwapRuleHolds (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.BackupManifest.AddToBackupManifest (DRagLint.FieldRepo.BackupManifest.pas), DRagLint.FieldRepo.BackupManifest.PurgeBackups (DRagLint.FieldRepo.BackupManifest.pas) (+1 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.BackupManifest.Malformed, DRagLint.FieldRepo.BackupManifest.ReadEntry, TJSONArray, TJSONObject</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.Malformed"/>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.ReadEntry"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadBackupManifest(const pManifest: string): TArray<TFrBackupEntry>;
 
 /// <summary>Records one backup.</summary>
 /// <param name="pManifest">The manifest file; created when missing.</param>
 /// <param name="pEntry">The backup.</param>
 /// <exception cref="EFrBackupError">The manifest is malformed or locked by another run.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FbBackup.Recorded (DRagLint.FieldRepo.FbBackup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.BackupManifest.LockManifest, DRagLint.FieldRepo.BackupManifest.ReadBackupManifest, DRagLint.FieldRepo.BackupManifest.WriteManifest</para>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.LockManifest"/>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.ReadBackupManifest"/>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.WriteManifest"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure AddToBackupManifest(const pManifest: string; const pEntry: TFrBackupEntry);
 
 /// <summary>Name of the mutex a writer of the manifest holds.</summary>
 /// <param name="pManifest">The manifest file.</param>
 /// <returns>A mutex name of this machine, the same in every Windows session.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.BackupManifest.LockManifest (DRagLint.FieldRepo.BackupManifest.pas)</para>
+/// <para>Calls: ExpandFileName</para>
+/// <para>Returns: 'Global\drag-lint-backups-' + THashSHA2.GetHashString(ExpandFileName(pManifest).ToLower)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BackupManifestLockName(const pManifest: string): string;  // dl:ok unused-public-symbol@8054 -- REVIEWED 2026-11-23 ALTERBK: the pure part is the test seam; BackupTests.dpr (outside the indexed project) calls it
 
 /// <summary>Compares the file of an entry with what was recorded.</summary>
 /// <param name="pEntry">The entry.</param>
 /// <returns>ffsRemote for an entry with a Host (the file is on another machine and is never looked at); else ffsMatch only when size
 /// and last write time are unchanged.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoBackup.RunList (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.BackupManifest.PurgeExclusion (DRagLint.FieldRepo.BackupManifest.pas), DRagLint.FieldRepo.BackupManifest.TotalBackupSize (DRagLint.FieldRepo.BackupManifest.pas)</para>
+/// <para>Calls: MilliSecondsBetween</para>
+/// <para>Returns: ffsRemote; ffsMissing</para>
+/// <para>Touches: file system</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BackupFileState(const pEntry: TFrBackupEntry): TFrBackupFileState;
 
 /// <summary>Bytes of the recorded backups whose file is still as recorded.</summary>
 /// <param name="pEntries">The entries.</param>
 /// <param name="pFiles">How many files that are.</param>
 /// <returns>The sum.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoBackup.MakeBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoBackup.RunList (DRagLint.CLI.RepoBackup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.BackupManifest.BackupFileState</para>
+/// <para>Mutates: pFiles (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.BackupFileState"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TotalBackupSize(const pEntries: TArray<TFrBackupEntry>; out pFiles: Integer): Int64;
 
 /// <summary>Decides, per database, what a purge keeps.</summary>
@@ -93,11 +167,22 @@ function TotalBackupSize(const pEntries: TArray<TFrBackupEntry>; out pFiles: Int
 /// <param name="pKeep">How many of the newest backups of each database stay (1 or more); see remarks.</param>
 /// <returns>One item per entry, newest first per database.</returns>
 /// <exception cref="EFrBackupError">pKeep is below 1.</exception>
-/// <remarks>Only reads attributes, size and date of the files. Kept per database: the newest backup whatever its state;
+/// <remarks>
+/// Only reads attributes, size and date of the files. Kept per database: the newest backup whatever its state;
 /// the newest pKeep fully verified ones; the newest pKeep that did not fail; and, while there is no fully verified one, the
 /// newest failed one. An entry is skipped, and counts for nothing, when its file differs, its folder is not there, its path
 /// is not a full, unambiguous path with the name drag-lint gives a backup of that database, a part of the path is a
-/// reparse point, or the file is listed more than once.</remarks>
+/// reparse point, or the file is listed more than once.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.BackupManifest.PurgeBackups (DRagLint.FieldRepo.BackupManifest.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.BackupManifest.CountFiles, DRagLint.FieldRepo.BackupManifest.DecideDatabase, DRagLint.FieldRepo.BackupManifest.FileIdentity, DRagLint.FieldRepo.BackupManifest.NewestFirst, DRagLint.FieldRepo.BackupManifest.PurgeExclusion, DRagLint.FieldRepo.BackupManifest.PurgeItem, SameText</para>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.CountFiles"/>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.DecideDatabase"/>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.FileIdentity"/>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.NewestFirst"/>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.PurgeExclusion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanBackupPurge(const pEntries: TArray<TFrBackupEntry>; pKeep: Integer): TArray<TFrPurgeItem>;  // dl:ok unused-public-symbol@4f0f -- REVIEWED 2026-11-23 ALTERBK: the pure part is the test seam; BackupTests.dpr (outside the indexed project) calls it
 
 /// <summary>Purges the backups of one database: deletes the files PlanBackupPurge names and drops their entries.</summary>
@@ -109,8 +194,20 @@ function PlanBackupPurge(const pEntries: TArray<TFrBackupEntry>; pKeep: Integer)
 /// <returns>The plan for that database; Error is set where a deletion failed (that entry stays).</returns>
 /// <exception cref="EFrBackupError">The manifest is malformed or locked, pKeep is below 1, pApply without a database, or the
 /// manifest could not be written afterwards (the message names the deleted files).</exception>
-/// <remarks>An entry with a Host (a backup on another machine) is always skipped: it is shown, never deleted. Attributes, size and date are checked again on the handle the file is deleted through, so a file that
-/// was swapped after the plan is not deleted.</remarks>
+/// <remarks>
+/// An entry with a Host (a backup on another machine) is always skipped: it is shown, never deleted. Attributes, size and date are checked again on the handle the file is deleted through, so a file that
+/// was swapped after the plan is not deleted.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoBackup.RunPurge (DRagLint.CLI.RepoBackup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.BackupManifest.DeleteItem, DRagLint.FieldRepo.BackupManifest.LockManifest, DRagLint.FieldRepo.BackupManifest.PlanBackupPurge, DRagLint.FieldRepo.BackupManifest.PurgeBackups.Mine, DRagLint.FieldRepo.BackupManifest.ReadBackupManifest, DRagLint.FieldRepo.BackupManifest.WritePurged, pBeforeDelete, SameText</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 52 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.DeleteItem"/>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.LockManifest"/>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.PlanBackupPurge"/>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.PurgeBackups.Mine"/>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.ReadBackupManifest"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PurgeBackups(const pManifest, pDatabase: string; pKeep: Integer; pApply: Boolean;
   const pBeforeDelete: TProc<string> = nil): TArray<TFrPurgeItem>;
 
@@ -121,12 +218,26 @@ function PurgeBackups(const pManifest, pDatabase: string; pKeep: Integer; pApply
 /// <returns>DLFR_BACKUP_&lt;database&gt;_yyyymmdd_hhnnss.fbk (from 1.55; before it &lt;database&gt;-yyyymmdd-hhnnsszzz.fbk).
 /// A purge deletes entries made under either form, with or without the _&lt;n&gt; suffix, and files named by --backup-name
 /// only when the entry says so (TFrBackupEntry.Named).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FbBackup.ChooseFile (DRagLint.FieldRepo.FbBackup.pas), DRagLint.FieldRepo.FbBackup.RemoteBackupFile (DRagLint.FieldRepo.FbBackup.pas)</para>
+/// <para>Calls: ChangeFileExt, ExtractFileName, FormatDateTime, IntToStr</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BackupFileName(const pDatabase: string; pNow: TDateTime; pSuffix: Integer = 0): string;
 
 /// <summary>Checks a --backup-name and gives the file name it makes.</summary>
 /// <param name="pName">The name as typed: a name, not a path.</param>
 /// <param name="pFile">The file name: pName with .fbk added when it does not end in it. '' when refused.</param>
 /// <returns>'' = usable; else what is wrong (empty, a path or drive in it, characters Windows refuses, a trailing dot).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoBackup.BackupArgsProblem (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.FbBackup.ChooseFile (DRagLint.FieldRepo.FbBackup.pas)</para>
+/// <para>Calls: SameText, Trim</para>
+/// <para>Returns: ''; 'the name is empty'; 'give a name, not a path: it has a path separator or a drive (--backup-dir picks the folder)'; 'the name has a character a file name cannot have'; 'the name ends in a dot or a space'; 'the name is only the extension'</para>
+/// <para>Mutates: pFile (out)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ResolveBackupName(const pName: string; out pFile: string): string;
 
 implementation

@@ -169,7 +169,7 @@ type
       /// feature exists to accept.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.Wiki.DoWiki (DRagLint.CLI.Wiki.pas), DRagLint.Context.Bundler.TContextBundler.Build.MatchWikiTopics (DRagLint.Context.Bundler.pas)</para>
-      /// <para>Calls: DRagLint.Doc.Wiki.TWikiParser.ContainsWholeWord, LowerCase, Pos, StartsStr, Trim</para>
+      /// <para>Calls: DRagLint.Doc.Wiki.TWikiParser.ContainsWholeWord, LowerCase, StartsStr, Trim</para>
       /// <para>Returns: 0; S</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 25 lines (full implementation)</para>
       /// <para>Pure</para>
@@ -287,8 +287,8 @@ type
       /// verb still showed, or leave one it did not.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Doc.Wiki.TWikiParser.ParseRawBlock (DRagLint.Doc.Wiki.pas), DRagLint.Doc.Wiki.TWikiParser.StripTopics (DRagLint.Doc.Wiki.pas)</para>
-      /// <para>Calls: CharInSet, Copy, Default, DRagLint.Doc.Wiki.TWikiParser.HasMarker, DRagLint.Doc.Wiki.TWikiParser.IsMarkupOnly, DRagLint.Doc.Wiki.TWikiParser.SplitList, DRagLint.Doc.Wiki.TWikiParser.Walk.Flush, DRagLint.Doc.Wiki.TWikiParser.Walk.Keep, DRagLint.Doc.Wiki.TWikiParser.Walk.StartTopic, DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned, LowerCase, Pos, StartsStr, StartsText, Trim</para>
-      /// <para>Complexity: 16 (cyclomatic, outer body), 133 lines (full implementation)</para>
+      /// <para>Calls: CharInSet, Copy, Default, DRagLint.Doc.Wiki.TWikiParser.HasMarker, DRagLint.Doc.Wiki.TWikiParser.IsMarkupOnly, DRagLint.Doc.Wiki.TWikiParser.SplitList, DRagLint.Doc.Wiki.TWikiParser.Walk.Flush, DRagLint.Doc.Wiki.TWikiParser.Walk.Keep, DRagLint.Doc.Wiki.TWikiParser.Walk.StartTopic, DRagLint.Parser.DocComments.TDocCommentParser.BuildCleaned, LowerCase, StartsStr, StartsText, Trim</para>
+      /// <para>Complexity: 16 (cyclomatic, outer body), 155 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.HasMarker"/>

@@ -29,18 +29,36 @@ uses
 type
   /// <summary>Raised when a write cannot be planned or applied: the view is missing or of another class, an id the
   /// plan does not have, a blocked change, a --select file of another plan.</summary>
-  /// <remarks>Nothing has been changed then. A DFM or unit this model cannot read raises EDfmWriteError instead.</remarks>
+  /// <remarks>
+  /// Nothing has been changed then. A DFM or unit this model cannot read raises EDfmWriteError instead.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoGridWrite.LoadForm (DRagLint.CLI.RepoGridWrite.pas), DRagLint.CLI.RepoGridWrite.LoadRequest (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.GridWrite.CheckIds (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.SelectGridWrite (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.OpenView (DRagLint.FieldRepo.GridWrite.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EGridWriteError = class(Exception);
 
   /// <summary>1.62 GRIDPROP: a usage error of the column selection: `--columns` names a column the view does not have
   /// (the message lists the view's columns), or a --select file names a property change without the changes it
   /// requires.</summary>
-  /// <remarks>Nothing has been changed then; the CLI exits 2.</remarks>
+  /// <remarks>
+  /// Nothing has been changed then; the CLI exits 2.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoGridWrite.RunRepoGridWriteVerb (DRagLint.CLI.RepoGridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.CheckRequires (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.SelectedColumns (DRagLint.FieldRepo.GridWrite.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EGridWriteSelectError = class(EGridWriteError);
 
   /// <summary>One row the repository offers for a column: a data, calculated or lookup field of the table, or one of
   /// its unbound entries. Made by LoadGridWriteRows (or by a test).</summary>
-  /// <remarks>A value type.</remarks>
+  /// <remarks>
+  /// A value type.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.LoadGridWriteRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanBanded (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanLayout (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.RowOfColumn (DRagLint.FieldRepo.GridWrite.pas) (+13 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridWriteRow = record
     /// <summary>FIELD_NAME: the field a bound column shows, or the name of the unbound entry.</summary>
     FieldName: string;
@@ -81,10 +99,24 @@ type
     WidthSource: string;
     /// <summary>True for an unbound entry.</summary>
     /// <returns>UnboundKind &lt;&gt; fukNone.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddCxRow (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddGridRow (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.FieldNote (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanProviderHandler (DRagLint.FieldRepo.GridWrite.pas)</para>
+    /// <para>Returns: UnboundKind &lt;&gt; fukNone</para>
+    /// <para>Reads: UnboundKind</para>
+    /// <para>Effect-free (proven)</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function IsUnbound: Boolean;
   end;
 
   /// <summary>What to write.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.CLI.RepoGridWrite.LoadRequest (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.GridWrite.PlanGridWrite (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.Plan (DRagLint.FieldRepo.GridWrite.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridWriteRequest = record
     /// <summary>Component name of the TcxGridDBTableView or TDBGrid that gets the columns.</summary>
     View: string;
@@ -104,9 +136,15 @@ type
 
 
   /// <summary>1.62 GRIDPROP: the text of one DFM object a plan changes, and the hunks of its changes.</summary>
-  /// <remarks>The hunks of one object never overlap; applying the hunks of the chosen ids, in From order (id order at one
+  /// <remarks>
+  /// The hunks of one object never overlap; applying the hunks of the chosen ids, in From order (id order at one
   /// insertion point), to Before gives the object text ApplyGridWrite writes. A new column has an empty Before and one
-  /// whole-block hunk.</remarks>
+  /// whole-block hunk.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.DfmTextJson (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.PlanJson (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddInsertTexts (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.TextIndex (DRagLint.FieldRepo.GridWrite.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridWriteDfmText = record
     /// <summary>Component name and class of the object.</summary>
     ObjectName: string;
@@ -117,6 +155,12 @@ type
   end;
 
   /// <summary>One object block a new layout view item needs: its TcxGridLayoutItem, or a TdxLayoutGroup it sits in.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.AddPlacementObjects (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanGroups (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanLayout (DRagLint.FieldRepo.GridWrite.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridWriteBlock = record
     /// <summary>Component name and class of the new object.</summary>
     Name: string;
@@ -126,6 +170,12 @@ type
   end;
 
   /// <summary>One Bands item a new banded column needs.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.AddPlacementObjects (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.BandItem (DRagLint.FieldRepo.GridWrite.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridWriteBand = record
     /// <summary>Its index in Bands (Band&lt;Index&gt;).</summary>
     Index: Integer;
@@ -134,6 +184,12 @@ type
   end;
 
   /// <summary>One handler a new column gets.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.ApplyGridWrite (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddCxRow (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanHandler (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanProviderHandler (DRagLint.FieldRepo.GridWrite.pas) ?</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridWriteHandler = record
     /// <summary>OnGetDisplayText or OnCustomDrawCell.</summary>
     Event: string;
@@ -144,6 +200,12 @@ type
   end;
 
   /// <summary>How ApplyGridWrite carries out one change. Made by PlanGridWrite; read-only for callers.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddCxRow (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddGridRow (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.BandItem (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanBanded (DRagLint.FieldRepo.GridWrite.pas) ? (+6 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridWriteStep = record
     /// <summary>Id of the change.</summary>
     ChangeId: Integer;
@@ -170,8 +232,14 @@ type
   end;
 
   /// <summary>The plan of one write.</summary>
-  /// <remarks>A value: it owns nothing but its arrays. The same form bytes and request always give the same change
-  /// ids and the same PlanId.</remarks>
+  /// <remarks>
+  /// A value: it owns nothing but its arrays. The same form bytes and request always give the same change
+  /// ids and the same PlanId.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.CLI.RepoGridWrite.ChosenIds (DRagLint.CLI.RepoGridWrite.pas) ?, DRagLint.CLI.RepoGridWrite.PrintResult (DRagLint.CLI.RepoGridWrite.pas) ?, DRagLint.CLI.RepoGridWrite.RunOptions (DRagLint.CLI.RepoGridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.Plan (DRagLint.FieldRepo.GridWrite.pas) (+14 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridWritePlan = record
     /// <summary>The form the plan was made from.</summary>
     Form: TGridCopyForm;
@@ -226,6 +294,18 @@ type
 /// (`TABLE=X|BLOBS=0|WHERE=`, the MicroniteTable / DragLintRepo key syntax; upper case); '' when the view has no data source of this form, the dataset states none of them (a query has
 /// only SQL), or the form has no such view.</returns>
 /// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
+/// <exception cref="EGridWriteError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.GridWrite.TGridWritePlanner.OpenView: :; via DRagLint.FieldRepo.GridWrite.TGridWritePlanner.OpenView: : no grid view</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridWrite.LoadRequest (DRagLint.CLI.RepoGridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.Create, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.OpenView, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.TableName</para>
+/// <para>Returns: if VPlanner.OpenView(pView, False) then VPlanner.TableName</para>
+/// <para>Mutates: pFormName (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.GridWrite.TGridWritePlanner.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.GridWrite.TGridWritePlanner.OpenView"/>
+/// <seealso cref="DRagLint.FieldRepo.GridWrite.TGridWritePlanner.TableName"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GridWriteTableOf(const pForm: TGridCopyForm; const pView: string; out pFormName: string): string;
 
 /// <summary>The rows the repository offers for one view, in repository order.</summary>
@@ -239,8 +319,19 @@ function GridWriteTableOf(const pForm: TGridCopyForm; const pView: string; out p
 /// with that row's COLUMN_NAME, its CAPTION and WIDTH when stated and its editor; then the other rows in rowid order.
 /// Empty when the table has no such row.</returns>
 /// <exception cref="EFrGridModelError">The repository is below schema 6, or an UNBOUND_KIND cell is unknown.</exception>
-/// <remarks>1.61: a stored row also carries its placement (ContainerName, RowIndex, ColIndex, Layout; empty on a
-/// schema-6 repository).</remarks>
+/// <exception cref="EFrKindError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Kinds.FrKindFromCode: unknown FIELD_KIND code %d</exception>
+/// <remarks>
+/// 1.61: a stored row also carries its placement (ContainerName, RowIndex, ColIndex, Layout; empty on a
+/// schema-6 repository).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridWrite.LoadRequest (DRagLint.CLI.RepoGridWrite.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.GridModel.FrUnboundKindFromName, DRagLint.FieldRepo.GridModel.LoadGridColumns, DRagLint.FieldRepo.Kinds.FrKindFromCode, SameText</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 73 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.FrUnboundKindFromName"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.LoadGridColumns"/>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.FrKindFromCode"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadGridWriteRows(pConn: TFDConnection; const pFormName, pViewName, pTableName: string): TArray<TGridWriteRow>;
 
 /// <summary>The bands or layout groups the repository holds for a view: TGridWriteRequest.Containers of a banded or
@@ -251,6 +342,14 @@ function LoadGridWriteRows(pConn: TFDConnection; const pFormName, pViewName, pTa
 /// <returns>The DL_GRID_CONTAINERS rows of the view (LoadGridContainers); empty when it has none.</returns>
 /// <exception cref="EFrGridModelError">The repository is below schema 7: a banded or layout view is stored from schema
 /// 7 on; run `repo migrate --apply`.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridWrite.LoadRequest (DRagLint.CLI.RepoGridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.LoadGridContainers</para>
+/// <para>Returns: LoadGridContainers(pConn, pFormName, pViewName)</para>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.LoadGridContainers"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadGridWriteContainers(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrGridContainer>;
 
 /// <summary>Plans a write; nothing is written. 1.61: a TcxGridDBBandedTableView (TcxGridDBBandedColumn with
@@ -292,12 +391,29 @@ function LoadGridWriteContainers(pConn: TFDConnection; const pFormName, pViewNam
 /// belongs to a frame instance.</exception>
 /// <exception cref="EGridWriteSelectError">pRequest.Columns names a column the view does not have.</exception>
 /// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridWrite.LoadRequest (DRagLint.CLI.RepoGridWrite.pas), DRagLint.CLI.RepoGridWrite.RunOptions (DRagLint.CLI.RepoGridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.Create, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.Plan</para>
+/// <para>Returns: VPlanner.Plan(pRequest)</para>
+/// <seealso cref="DRagLint.FieldRepo.GridWrite.TGridWritePlanner.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.GridWrite.TGridWritePlanner.Plan"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanGridWrite(const pForm: TGridCopyForm; const pRequest: TGridWriteRequest): TGridWritePlan;
 
 /// <summary>The ids of the changes a plan applies by default: every insert that is not blocked (1.62: never a property
 /// row -- `--apply` alone adds columns only).</summary>
 /// <param name="pPlan">The plan.</param>
 /// <returns>The ids in order.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridWrite.ChosenIds (DRagLint.CLI.RepoGridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridWrite.IsPropId</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="DRagLint.FieldRepo.GridWrite.IsPropId"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GridWriteDefaultIds(const pPlan: TGridWritePlan): TArray<Integer>;
 
 /// <summary>Resolves the lines of a --select file against a plan.</summary>
@@ -308,7 +424,15 @@ function GridWriteDefaultIds(const pPlan: TGridWritePlan): TArray<Integer>;
 /// <exception cref="EGridWriteError">A `# plan` line names another plan.</exception>
 /// <exception cref="EFrChangeSetError">An unknown id, a bad line, or a blocked change named by id.</exception>
 /// <exception cref="EGridWriteSelectError">1.62: a property row is chosen without a row it requires.</exception>
-/// <remarks>`all` takes the property rows too (ChangeSet semantics).</remarks>
+/// <remarks>
+/// `all` takes the property rows too (ChangeSet semantics).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridWrite.ChosenIds (DRagLint.CLI.RepoGridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, DRagLint.FieldRepo.GridWrite.CheckRequires, SameText</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.SelectChanges"/>
+/// <seealso cref="DRagLint.FieldRepo.GridWrite.CheckRequires"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SelectGridWrite(const pPlan: TGridWritePlan; const pLines: TArray<string>): TArray<Integer>;
 
 /// <summary>The new bytes of the files a plan changes; no file is written.</summary>
@@ -320,9 +444,21 @@ function SelectGridWrite(const pPlan: TGridWritePlan; const pLines: TArray<strin
 /// <exception cref="EGridWriteSelectError">1.62: a property row without a row it requires.</exception>
 /// <exception cref="EDfmWriteError">The text around a change is not one item per line, or the RTL cannot convert the
 /// new DFM text to binary (the new bytes are checked before they are returned).</exception>
-/// <remarks>1.62: the chosen property rows are recorded first on the same document (a column's editor rows as one
+/// <remarks>
+/// 1.62: the chosen property rows are recorded first on the same document (a column's editor rows as one
 /// SetEditor; a TDBGrid's rows and new items as one Columns value), then the new columns. Property rows alone leave the
-/// unit as it is (no unit output).</remarks>
+/// unit as it is (no unit output).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridWrite.RunOptions (DRagLint.CLI.RepoGridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmTextToBinary, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddField, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddMethod, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output, DRagLint.FieldRepo.GridWrite.AddPlacementObjects, DRagLint.FieldRepo.GridWrite.CheckIds, DRagLint.FieldRepo.GridWrite.IndexOfId, DRagLint.FieldRepo.GridWriteProps.RecordPropEdits</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 88 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.DfmTextToBinary"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddField"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ApplyGridWrite(const pPlan: TGridWritePlan; const pIds: TArray<Integer>): TArray<TDfmwOutput>;
 
 /// <summary>A plan as ASCII text.</summary>
@@ -330,6 +466,15 @@ function ApplyGridWrite(const pPlan: TGridWritePlan; const pIds: TArray<Integer>
 /// <returns>`# plan ID`, `write-grid TABLE -> VIEW (CLASS) in FILE: N changes, B blocked`, the lines of
 /// RenderChangeSetText (direction repo-to-dfm), a `  NOTE: text` line after a change that has a note, then one
 /// `NOTE: text` line per remark.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridWrite.PrintResult (DRagLint.CLI.RepoGridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.RenderChangeSetText, DRagLint.FieldRepo.GridWrite.BlockedCount, DRagLint.FieldRepo.GridWrite.PlanClassName, ExtractFileName, Format</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.RenderChangeSetText"/>
+/// <seealso cref="DRagLint.FieldRepo.GridWrite.BlockedCount"/>
+/// <seealso cref="DRagLint.FieldRepo.GridWrite.PlanClassName"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderGridWriteText(const pPlan: TGridWritePlan): TArray<string>;
 
 /// <summary>A plan as the JSON object of CONTRACTS.md section 5, without the run fields.</summary>
@@ -342,6 +487,14 @@ function RenderGridWriteText(const pPlan: TGridWritePlan): TArray<string>;
 /// "requires" (only when non-empty),"blocked","note"}]) and `dfmText` ([{"object","class","before":[lines],
 /// "hunks":[{"id","from","to","lines"}]}]) -- always present, empty without --columns; the plan id leaves them out
 /// then, so it is the 1.61 one.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridWrite.PrintResult (DRagLint.CLI.RepoGridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridWrite.PlanJson</para>
+/// <para>Returns: PlanJson(pPlan, True)</para>
+/// <seealso cref="DRagLint.FieldRepo.GridWrite.PlanJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderGridWriteJson(const pPlan: TGridWritePlan): string;
 
 /// <summary>1.63 FR3-WRITE: expands the field macros of a stored grid-event body in the FDGridProvider dialect. A
@@ -358,10 +511,22 @@ function RenderGridWriteJson(const pPlan: TGridWritePlan): string;
 /// `.Value` / `.AsVariant` = the value, `.IsNull` = `VarIsNull(v)`, `.AsString` / `.Text` / `.DisplayText` =
 /// `VarToStr(v)`, `.AsInteger` / `.AsLargeInt` / `.AsFloat` / `.AsCurrency` / `.AsBoolean` / `.AsDateTime` = the value
 /// converted, 0 / False when Null (Delphi 13 `if` expression); a macro with no member is the Variant itself.</returns>
-/// <remarks>False (the reason names it) for: a macro that is written (`{{F}} :=`, `{{F}}.AsX :=`: grid events read the
+/// <remarks>
+/// False (the reason names it) for: a macro that is written (`{{F}} :=`, `{{F}}.AsX :=`: grid events read the
 /// row), any other member (`.Clear`, `.FieldName`, ...), a field pFields lacks, `{{ALIAS.F}}` (as the TField dialect:
 /// not before repo compose-sql) and a malformed macro. A macro in a string or a comment is text. Pure; the caller
-/// checks that the unit uses `System.Variants` when the code calls VarIsNull / VarToStr.</remarks>
+/// checks that the unit uses `System.Variants` when the code calls VarIsNull / VarToStr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.ProviderBody (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanProviderHandler (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.GridWrite.ProviderMacroText, DRagLint.FieldRepo.Kinds.ForeignMacros, DRagLint.FieldRepo.Kinds.ParseMacros, Format, MatchText, QuotedStr</para>
+/// <para>Returns: False; True</para>
+/// <para>Catches: EFrKindError (swallowed)</para>
+/// <para>Mutates: pCode (out), pReason (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.GridWrite.ProviderMacroText"/>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.ForeignMacros"/>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.ParseMacros"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ProviderMacroBody(const pBody, pView, pRecord: string; const pFields: TArray<string>;
   out pCode, pReason: string): Boolean;
 

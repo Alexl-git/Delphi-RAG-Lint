@@ -171,9 +171,9 @@ type
     procedure BuildAnchor;
     procedure AddNotWalked(pSec: TTraceSection; pStop: TTraceItem; const pDir: string);
     function ItemNumber(pItem: TTraceItem): Integer;
-    function WithText(pSrv: TServerHandling): string;
+    class function WithText(pSrv: TServerHandling): string; static;
     function BackStep(pXing: TTraceItem; pSrv: TServerHandling; const pNote: string): TTraceItem;
-    procedure PlaceServerItems(pSrv: TServerHandling; pSec: TTraceSection);
+    class procedure PlaceServerItems(pSrv: TServerHandling; pSec: TTraceSection); static;
     procedure WalkWrite;
     procedure WriteThroughCrossing(pClient: TObjectList<TTraceItem>; pXi: Integer);
     procedure WalkRead(pRoutes: TObjectList<TFillRoute>);
@@ -408,7 +408,7 @@ end;
 { ---- the shared pieces of the two halves ---- }
 
 { the WITH facet of a response: what the server handler answers, or why that is unknown (PS :212, :260) }
-function TRoundTripRun.WithText(pSrv: TServerHandling): string;
+class function TRoundTripRun.WithText(pSrv: TServerHandling): string;
 begin
   if not pSrv.Walked then
     Result:= UNKNOWN_RSP
@@ -428,7 +428,7 @@ begin
 end;
 
 { the server's items into a section, the CONTRACT facet already on the crossing; the server result keeps no item }
-procedure TRoundTripRun.PlaceServerItems(pSrv: TServerHandling; pSec: TTraceSection);
+class procedure TRoundTripRun.PlaceServerItems(pSrv: TServerHandling; pSec: TTraceSection);
 begin
   for var I in pSrv.Items do
     pSec.Items.Add(I);  // dl:ok missing-begin-update@d95a -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)

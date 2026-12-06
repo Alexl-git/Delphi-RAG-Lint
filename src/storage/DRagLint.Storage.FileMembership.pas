@@ -137,7 +137,7 @@ procedure ArmBusyTimeout(AConn: TFDConnection; ABusyTimeoutMs: Integer = DEFAULT
 /// run_store_trailing_space.ps1 (B1, C1).
 /// Thread-safe: touches only AConn.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CountStaleFilesWithoutCallEdges (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestSchema (DRagLint.CLI.pas), DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoQueryHints (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoTop (DRagLint.CLI.Export.pas) (+11 more)</para>
+/// <para>Called from: DRagLint.CLI.CountStaleFilesWithoutCallEdges (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestSchema (DRagLint.CLI.pas), DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoQueryHints (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoTop (DRagLint.CLI.Export.pas) (+16 more)</para>
 /// <para>Calls: DRagLint.Storage.FileMembership.ArmBusyTimeout, DRagLint.Storage.FileMembership.HeaderSaysWal</para>
 /// <seealso cref="DRagLint.Storage.FileMembership.ArmBusyTimeout"/>
 /// <seealso cref="DRagLint.Storage.FileMembership.HeaderSaysWal"/>

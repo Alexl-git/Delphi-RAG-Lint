@@ -88,8 +88,8 @@ type
     FNested   : Boolean;
     FProcCount: TDictionary<string, Integer>;
     function Txt(const N: TTSNode): string;
-    function IsTrivia(const N: TTSNode): Boolean;
-    function IsLoop(const N: TTSNode): Boolean;
+    class function IsTrivia(const N: TTSNode): Boolean; static;
+    class function IsLoop(const N: TTSNode): Boolean; static;
     procedure EmitAt(const ANode: TTSNode; const ARuleId, AMessage, ASeverity: string);
     procedure Stmts(const N: TTSNode; AList: TList<TTSNode>);
     function LastStmt(const N: TTSNode): TTSNode;
@@ -154,7 +154,7 @@ begin
   Result:= TEncoding.UTF8.GetString(FSrc, S, E - S);
 end;
 
-function TCfRun.IsTrivia(const N: TTSNode): Boolean;
+class function TCfRun.IsTrivia(const N: TTSNode): Boolean;
 var
   T: string;
 begin
@@ -163,7 +163,7 @@ begin
     or ((Length(T) > 1) and (T[1] = 'k') and CharInSet(T[2], ['A'..'Z']));
 end;
 
-function TCfRun.IsLoop(const N: TTSNode): Boolean;
+class function TCfRun.IsLoop(const N: TTSNode): Boolean;
 var
   T: string;
 begin
@@ -211,7 +211,7 @@ begin
   L:= TList<TTSNode>.Create;
   try
     Stmts(N, L);
-    Result:= if L.Count > 0 then L[L.Count - 1] else Default(TTSNode);
+    Result:= if L.Count > 0 then L.Last else Default(TTSNode);
   finally
     L.Free;
   end;
@@ -718,7 +718,7 @@ begin
   try
     Stmts(Body, L);
     if L.Count = 0 then Exit;
-    Last:= L[L.Count - 1];
+    Last:= L.Last;
     if BareWord(Last, 'Exit') then
       EmitAt(Last, 'redundant-continue-exit', 'Exit as the last statement of the routine does nothing', 'hint');
 

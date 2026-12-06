@@ -166,8 +166,8 @@ type
   /// <summary>One SINK catalogue row (rules\taint-sinks.json "sinks"[]).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.SinkShapeMatches (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.SinkMatches (DRagLint.Lint.TaintRules.pas) ? (+1 more)</para>
-  /// <para>Used in units: DRagLint.Lint.TaintRules</para>
+  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.SinkShapeMatches (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.V156.TAINTEXC.TExcRun.AddSink (DRagLint.V156.TAINTEXC.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.Lint.TaintRules, DRagLint.V156.TAINTEXC</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTaintSinkEntry = record
@@ -226,8 +226,8 @@ type
   /// object of the lint config (see the unit remarks for the JSON shape).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintConfig.Defaults (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.Lint.TaintRules</para>
+  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintConfig.Defaults (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.Lint.TaintRules, DRagLint.V156.TAINTEXC</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTaintConfig = record
@@ -276,8 +276,8 @@ type
   /// `taint: sinks N, keys N, rows read N, library hops N, hits N, partial keys N, depth caps N, N ms`.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.Check (DRagLint.Lint.TaintRules.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.TaintRules</para>
+  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.Check (DRagLint.Lint.TaintRules.pas), DRagLint.V156.TAINTEXC.TExcRun.Execute (DRagLint.V156.TAINTEXC.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.TaintRules, DRagLint.V156.TAINTEXC</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTaintStats = record
@@ -317,8 +317,8 @@ type
   /// <summary>The three taint rules over a store's data_flows facts.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas), DRagLint.V156.TAINTEXC.TExcRun.Execute (DRagLint.V156.TAINTEXC.pas), DRagLint.V156.TAINTEXC.TV156TaintExc.Check (DRagLint.V156.TAINTEXC.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.V156.TAINTEXC</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTaintRules = class
@@ -339,7 +339,7 @@ type
       /// ONE stderr note per process naming it, so an empty catalogue never reads as a clean
       /// run.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas), DRagLint.V156.TAINTEXC.TV156TaintExc.Check (DRagLint.V156.TAINTEXC.pas)</para>
       /// <para>Calls: DRagLint.Lint.TaintRules.AppendEntries, DRagLint.Lint.TaintRules.ApplyScalars, DRagLint.Lint.TaintRules.InStrs, DRagLint.Lint.TaintRules.ParseObject, DRagLint.Lint.TaintRules.TTaintConfig.Defaults, IfThen, ParamStr, Writeln</para>
       /// <para>Returns: TTaintConfig.Defaults</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 67 lines (full implementation)</para>
@@ -374,15 +374,15 @@ type
       /// ACfg.MaxRounds times until nothing grows (AStats.PartialKeys counts sinks still
       /// growing at the cap). Not thread-safe.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows, DRagLint.Lint.TaintRules.TTaintWalker.Create, DRagLint.Lint.TaintRules.TTaintWalker.Run</para>
-      /// <para>Returns: nil; W.Run(AScopeFileIds)</para>
+      /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas), DRagLint.V156.TAINTEXC.TExcRun.Execute (DRagLint.V156.TAINTEXC.pas)</para>
+      /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows, DRagLint.Lint.TaintRules.MergeExcFindings, DRagLint.Lint.TaintRules.TTaintWalker.Create, DRagLint.Lint.TaintRules.TTaintWalker.Run, DRagLint.V156.TAINTEXC.TV156TaintExc.Check, DRagLint.V156.TAINTEXC.TV156TaintExc.UseConfig</para>
       /// <para>Mutates: AStats (out)</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows"/>
+      /// <seealso cref="DRagLint.Lint.TaintRules.MergeExcFindings"/>
       /// <seealso cref="DRagLint.Lint.TaintRules.TTaintWalker.Create"/>
       /// <seealso cref="DRagLint.Lint.TaintRules.TTaintWalker.Run"/>
-      /// <seealso cref="DRagLint.Lint.TaintRules.TTaintRules.LoadConfig"/>
+      /// <seealso cref="DRagLint.V156.TAINTEXC.TV156TaintExc.Check"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>;
@@ -545,8 +545,8 @@ type
     function  BodyMentions(AStore: Integer; const S: TSymbol; const ANames: string): Boolean;
     function  FieldTagOf(AStore: Integer; const T: TSymbol; const ARow: TDataFlowRow): string;
     function  FieldPruned(const H: THit; const ASink: TSymbol): Boolean;
-    procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean = False);
-    function  Tagged(const ASum: TSummary; const ATag: string): TSummary;
+    class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean = False); static;
+    class function  Tagged(const ASum: TSummary; const ATag: string): TSummary; static;
     function  PathOf(AStore: Integer; AFileId: Int64): string;
     function  CallArgText(AStore: Integer; AFileId: Int64; ALine, ACol: Integer): string;
     function  ShortName(AStore: Integer; const ASym: TSymbol): string;
@@ -558,7 +558,7 @@ type
                         const AIdx: TArray<Integer>): TArray<TDataFlowRow>;
     function  ProjectHasRoutine(const AName: string): Boolean;
     function  LibRoutinesNamed(const AName, ARecvType: string): TArray<TSymbol>;
-    function  IsRoutine(const S: TSymbol): Boolean;
+    class function  IsRoutine(const S: TSymbol): Boolean; static;
     function  DeclaredTypeOf(AStore: Integer; const X: TSymbol; const AIdent: string): string;
     function  TypeIs(AStore: Integer; AFileId: Int64; const AType, AWanted: string): Boolean;
     function  ReceiverTypeOf(AStore: Integer; const ARefs: TArray<TReference>): string;
@@ -1357,7 +1357,7 @@ end;
 { SLZ-TAINTFP: ASum with every hit and parameter narrowed to fields ATag of an out
   parameter ('' leaves it as it is). A hit already narrowed deeper keeps its first TagAt
   and gains the names: either set may be what a later reader has to name. }
-function TTaintWalker.Tagged(const ASum: TSummary; const ATag: string): TSummary;
+class function TTaintWalker.Tagged(const ASum: TSummary; const ATag: string): TSummary;
 var
   I: Integer;
 begin
@@ -1543,7 +1543,7 @@ begin
       Result:= Result + [Row];
 end;
 
-function TTaintWalker.IsRoutine(const S: TSymbol): Boolean;
+class function TTaintWalker.IsRoutine(const S: TSymbol): Boolean;
 begin
   Result:= S.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
 end;
@@ -1876,7 +1876,7 @@ end;
 
 { SLZ-TAINTFP: a parameter reaching only fields ATag ('' = the whole value); the whole
   value wins over any tag, two tags unite. }
-procedure TTaintWalker.AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean);
+class procedure TTaintWalker.AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean);
 var
   I: Integer;
 begin

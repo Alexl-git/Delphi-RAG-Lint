@@ -30,11 +30,17 @@ const
 
 type
   /// <summary>The stored noreturn fact of the index, asked per call statement of one file.</summary>
-  /// <remarks>Create once per parsed file, hand <see cref="Oracle"/> to TCfgBuilder.Build, Free
+  /// <remarks>
+  /// Create once per parsed file, hand <see cref="Oracle"/> to TCfgBuilder.Build, Free
   /// after the last graph is built: the oracle holds this object, it does not own it. Not
   /// thread-safe. Answers False whenever the callee is not known for certain: with no store, for a
   /// callee the index did not resolve whose name is not exclusively a noreturn routine, and for
-  /// anything but a plain or dotted call statement.</remarks>
+  /// anything but a plain or dotted call statement.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V156.FACTA.Support.pas) ?, DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check (DRagLint.Diagnostics.FlowChecks.pas) ?, DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.V156.FACTA.Support.TNoReturnRun.Create (DRagLint.V156.FACTA.Support.pas), DRagLint.V166.VariantPunning.TVrpRun.Analyse (DRagLint.V166.VariantPunning.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.Diagnostics.FlowChecks, DRagLint.V156.FACTA.Support, DRagLint.V166.VariantPunning</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TNoReturnFacts = class
   strict private
     FStore   : ISymbolStore;
@@ -49,11 +55,114 @@ type
     FImplNoRet: TDictionary<Int64, Boolean>;
     FProcs   : TArray<TTSNode>;
     FProcsRead: Boolean;
+    /// <summary><!-- drag-lint:auto sum -->The certain call edges of the file, read once:
+    /// call site -&gt; callee.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.V156.FACTA.Support.SiteKey</para>
+    /// <para>Reads: FEdges, FStore, FFileId   Writes: FEdges</para>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.SiteKey"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure LoadEdges;
+    /// <summary><!-- drag-lint:auto sum -->The name node of the callee and, for a dotted
+    /// call, what stands before the last dot.</summary>
+    /// <param name="AStatement"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="AName"><!-- drag-lint:auto type -->out TTSNode</param>
+    /// <param name="AOwner"><!-- drag-lint:auto type -->out string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: Node.NodeType =
+    /// NODE_IDENTIFIER.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText (DRagLint.V156.FACTA.Support.pas), DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.FACTA.Support.FlatText, DRagLint.V156.FACTA.Support.NodeText, DRagLint.V156.FACTA.Support.Unwrapped, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Reads: FSrc</para>
+    /// <para>Mutates: AOwner (out), AName (out)</para>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.FlatText"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.NodeText"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.Unwrapped"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Callee(const AStatement: TTSNode; out AName: TTSNode; out AOwner: string): Boolean;
+    /// <param name="AId"><!-- drag-lint:auto type -->Int64</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed:
+    /// FStore.GetSymbolExtra(AId).NoReturn &lt;&gt; NORETURN_NONE.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra</para>
+    /// <para>Reads: FById, FStore</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function SymbolNeverReturns(AId: Int64): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->1.66 R5: the callee is a routine of THIS file
+    /// declared apart from its body (forward or interface), the call comes after the
+    /// body's header, and that header carries noreturn. The index stores the directives
+    /// of the declaration only (an extractor fact for 1.68); the parse tree has the
+    /// header.</summary>
+    /// <param name="AId"><!-- drag-lint:auto type -->Int64</param>
+    /// <param name="ACallLine"><!-- drag-lint:auto type -->Integer</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False;
+    /// HeaderHasNoReturn(Proc.ChildByField(FIELD_HEADER)).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.CfgFindProcs, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V156.FACTA.Support.HeaderHasNoReturn, Integer, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 25 lines (full implementation)</para>
+    /// <para>Reads: FFileId, FStore, FImplNoRet, FProcsRead, FPath, FSrc, FProcs   Writes: FProcsRead, FProcs</para>
+    /// <seealso cref="DRagLint.Analysis.Cfg.CfgFindProcs"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.HeaderHasNoReturn"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ImplHeaderNoReturn(AId: Int64; ACallLine: Integer): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->Every symbol of the name, in both indexes, is
+    /// a routine that carries the fact: a variable, a field or a routine that returns
+    /// under the same name makes the answer False.</summary>
+    /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto type -->Boolean</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra, LowerCase</para>
+    /// <para>Reads: FByName, FStore, FLibStore</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function NameNeverReturns(const AName: string): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->A finally body is emitted once per way out of
+    /// its try, so one statement can be asked about twice.</summary>
+    /// <param name="AStatement"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Reads: FHits</para>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure AddHit(const AStatement: TTSNode);
   public
     /// <summary>Binds the facts to one file.</summary>
@@ -62,24 +171,84 @@ type
     /// <param name="AFileId">files.id of APath in AStore; 0 = the file is not indexed (callees are then matched by name only).</param>
     /// <param name="APath">The .pas the nodes come from (for character columns).</param>
     /// <param name="ASrc">The parsed bytes of APath (TParsedFile.Src).</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.V156.FACTA.Support.TNoReturnRun.Create (DRagLint.V156.FACTA.Support.pas), DRagLint.V166.VariantPunning.TVrpRun.Analyse (DRagLint.V166.VariantPunning.pas)</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FStore, FLibStore, FFileId, FPath, FSrc, FById, FByName, FHits (+1 more)</para>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const APath: string; const ASrc: TBytes);
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FImplNoRet, FHits, FByName, FById, FEdges</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>True when the call statement never returns to its caller.</summary>
     /// <param name="AStatement">A statement / exprCall / exprDot / identifier node in statement position.</param>
     /// <returns>True when the exact callee (a certain call edge) carries the noreturn fact, or --
     /// with no certain edge, for a bare or RTL-unit-qualified name -- when every symbol of that name
     /// in both stores is a routine carrying it. A True answer is also recorded in <see cref="Hits"/>.</returns>
-    /// <remarks>1.66 R5: a certain callee of THIS file whose declaration (forward or interface) lacks
+    /// <remarks>
+    /// 1.66 R5: a certain callee of THIS file whose declaration (forward or interface) lacks
     /// the directive but whose implementation header carries it -- System.RunErrorAt has this shape,
     /// and the index keeps the directives of the declaration only -- never returns once the call
-    /// comes after that header, as for dcc64 37.0 (W1080 before it, none after).</remarks>
+    /// comes after that header, as for dcc64 37.0 (W1080 before it, none after).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.Oracle (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.V156.FACTA.Support.NodeText, DRagLint.V156.FACTA.Support.SiteKey, DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit, DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee, DRagLint.V156.FACTA.Support.TNoReturnFacts.ImplHeaderNoReturn, DRagLint.V156.FACTA.Support.TNoReturnFacts.LoadEdges, DRagLint.V156.FACTA.Support.TNoReturnFacts.NameNeverReturns, DRagLint.V156.FACTA.Support.TNoReturnFacts.SymbolNeverReturns, Integer, MatchStr, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Returns: False; SymbolNeverReturns(Id) or ImplHeaderNoReturn(Id, Integer(Name.StartPoint.Row) + 1); NameNeverReturns(NodeText(Name, FSrc))</para>
+    /// <para>Reads: FStore, FPath, FEdges, FSrc</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.NodeText"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.SiteKey"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function CallNeverReturns(const AStatement: TTSNode): Boolean;
     /// <summary>CallNeverReturns as the oracle TCfgBuilder.Build takes.</summary>
     /// <returns>A reference that is valid until this object is freed.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check.CheckRoutine (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas), DRagLint.V166.VariantPunning.TVrpRun.Analyse (DRagLint.V166.VariantPunning.pas)</para>
+    /// <para>Calls: DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns</para>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Oracle: TCfgNoReturnCall;
     /// <summary>The callee of a call statement as written, '' when it is not a plain or dotted call.</summary>
     /// <param name="AStatement">As for CallNeverReturns.</param>
     /// <returns>The last name of the callee, e.g. 'Fail' for <c>UOther.Fail('x');</c>.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.FACTA.Support.NodeText, DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee</para>
+    /// <para>Returns: if Callee(AStatement, Name, Owner) then NodeText(Name, FSrc)</para>
+    /// <para>Reads: FSrc</para>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.NodeText"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Callee"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.AddHit"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function CalleeText(const AStatement: TTSNode): string;
     /// <summary>Every statement CallNeverReturns answered True for since the list was last cleared, once each, in asking order.</summary>
     /// <remarks>Owned by this object; the caller may Clear it between routines.</remarks>
@@ -87,11 +256,17 @@ type
   end;
 
   /// <summary>One run of noreturn-contract over one parsed unit.</summary>
-  /// <remarks>Create, Check, read Findings, Free. Not thread-safe. Silent without a project index.
+  /// <remarks>
+  /// Create, Check, read Findings, Free. Not thread-safe. Silent without a project index.
   /// 1.66 R5: "declared noreturn but falls off" follows dcc64 37.0's W1080 -- silent where the
   /// warning is switched off ({$WARN INVALID_NORETURN OFF}, {$WARNINGS OFF}, restored by
   /// {$POPOPT}), silent when the only way on is the finally of a try whose body never completes,
-  /// and the directive on an implementation header counts as declared.</remarks>
+  /// and the directive on an implementation header counts as declared.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V156.FACTA.TV156FACTARules.CheckFile (DRagLint.V156.FACTA.pas)</para>
+  /// <para>Used in units: DRagLint.V156.FACTA</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TNoReturnRun = class  // dl:ok high-response@7dba -- REVIEWED 2026-11-26 v156 FA-1: one walker per file run; its two checks share the tree helpers and the facts
   strict private
     FCtx     : TV151FileCtx;
@@ -102,28 +277,305 @@ type
     FFacts   : TNoReturnFacts;
     FFindings: TList<TLintFinding>;
     FDirectiveKnown: Integer;
+    /// <param name="ASeverity"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AMessage"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="ASymbolName"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, Integer, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Reads: FCtx, FFindings</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.EndPoint"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.StartPoint"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Emit(const ASeverity, AMessage, ASymbolName: string; const ANode: TTSNode);
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: NodeText(ANode, FSrc).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas), DRagLint.V156.FACTA.Support.TNoReturnRun.IsDeclaredNoReturn (DRagLint.V156.FACTA.Support.pas), DRagLint.V156.FACTA.Support.TNoReturnRun.KeepsCompilerQuiet (DRagLint.V156.FACTA.Support.pas), DRagLint.V156.FACTA.Support.TNoReturnRun.MayBeMarked (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.FACTA.Support.NodeText</para>
+    /// <para>Reads: FSrc</para>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.NodeText"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Text(const ANode: TTSNode): string;
-    function NextStatement(const AStatement: TTSNode; out ANext: TTSNode): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->The statement that follows AStatement in the
+    /// same statement list.</summary>
+    /// <param name="AStatement"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="ANext"><!-- drag-lint:auto type -->out TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.FACTA.Support.IsNoCode, MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Mutates: ANext (out)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.IsNoCode"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class function NextStatement(const AStatement: TTSNode; out ANext: TTSNode): Boolean; static;
+    /// <param name="ANext"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="ARoutineName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: (Target = RESULT_NAME) or
+    /// (Target = LowerCase(ARoutineName)).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.StatementKeyword, DRagLint.V156.FACTA.Support.FlatText, DRagLint.V156.FACTA.Support.TNoReturnRun.Text, DRagLint.V156.FACTA.Support.Unwrapped, LowerCase, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Reads: FSrc</para>
+    /// <seealso cref="DRagLint.Analysis.Cfg.StatementKeyword"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.FlatText"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Text"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.Unwrapped"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function KeepsCompilerQuiet(const ANext: TTSNode; const ARoutineName: string): Boolean;
-    function NeverReturns(ACfg: TCfg): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->Something reachable leaves the routine, and
+    /// everything that does is a raise, Halt, Abort or a call that never returns. A
+    /// routine that only loops forever has no way out at all: False.</summary>
+    /// <param name="ACfg"><!-- drag-lint:auto type -->TCfg</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Create"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class function NeverReturns(ACfg: TCfg): Boolean; static;
+    /// <summary><!-- drag-lint:auto sum -->The mirror of NeverReturns: some reachable
+    /// block reaches the routine's end without a raise, Halt, Abort or noreturn call (a
+    /// plain Exit counts: it returns). Reuses the CFG's NoReturn mark. 1.66 R5: the
+    /// builder's edge into a finally body from a try body that never completes is not
+    /// followed (IsFinallyEntryEdge): that finally runs on the way OUT of the routine,
+    /// under the exception, and dcc64 37.0 gives no W1080 for `try Fail; finally .. end`
+    /// at the end.</summary>
+    /// <param name="ACfg"><!-- drag-lint:auto type -->TCfg</param>
+    /// <returns><!-- drag-lint:auto type -->Boolean</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.FACTA.Support.TNoReturnRun.IsFinallyEntryEdge</para>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.IsFinallyEntryEdge"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FallsOffEnd(ACfg: TCfg): Boolean;
-    function IsFinallyEntryEdge(ACfg: TCfg; AFrom, ATo: Integer): Boolean;
+    /// <param name="ACfg"><!-- drag-lint:auto type -->TCfg</param>
+    /// <param name="AFrom"><!-- drag-lint:auto type -->Integer</param>
+    /// <param name="ATo"><!-- drag-lint:auto type -->Integer</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: (Source.Items.Count = 0) or
+    /// not NodeWithin(Source.Items[Source.Items.Count - 1].Node, Body).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto -->1.66 R5: AFrom -&gt; ATo enters a finally body from OUTSIDE it, and
+    /// AFrom does not complete the try body normally: AFrom never returns, or its own flow goes on
+    /// elsewhere too (a try body that always diverts gets this edge from its region entry only "to
+    /// keep the finally reachable", see TCfgBuilder; the normal-completion edge comes from the
+    /// body's single last block). An edge that stays inside one finally, or a finally whose first
+    /// statement is compound (an entry block with no item of its own), is followed as before.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.FallsOffEnd (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.FACTA.Support.FinallyBodyOf, DRagLint.V156.FACTA.Support.NodeWithin, TreeSitter.TTSNodeHelper.IsNull</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.FinallyBodyOf"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.NodeWithin"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class function IsFinallyEntryEdge(ACfg: TCfg; AFrom, ATo: Integer): Boolean; static;
+    /// <summary><!-- drag-lint:auto sum -->1.66 R5: W1080 is switched off at AOffset of
+    /// the file: the last $WARN INVALID_NORETURN switch before it says OFF, or $WARNINGS
+    /// OFF holds; $PUSHOPT / $POPOPT save and restore both. Reads the bytes on disk (the
+    /// preprocessor blanks directives in Src). A switch in an inactive $IFDEF branch or
+    /// in an include file is not told apart -- the first makes the rule silent, the
+    /// second is not seen.</summary>
+    /// <param name="AOffset"><!-- drag-lint:auto type -->Integer</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: NoRetOff or WarnOff.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: Min, Odd, StartsStr, UpperCase</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 38 lines (full implementation)</para>
+    /// <para>Reads: FRawSrc</para>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Create"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function NoReturnWarningOff(AOffset: Integer): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->The index knows the routine and it carries the
+    /// noreturn directive (as written or as stored).</summary>
+    /// <param name="ARoutine"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False;
+    /// MatchStr(NO_RETURN_DIRECTIVE, SplitString(LowerCase(Symbol.Directives), ' ')).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra, DRagLint.V156.FACTA.Support.HeaderHasNoReturn, DRagLint.V156.FACTA.Support.LastName, DRagLint.V156.FACTA.Support.TNoReturnRun.Text, Integer, LowerCase, MatchStr, SameText, SplitString, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 15 lines (full implementation)</para>
+    /// <para>Reads: FCtx</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.HeaderHasNoReturn"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.LastName"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Text"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function IsDeclaredNoReturn(const ARoutine: TTSNode): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->The indexed RTL declares Abort with the
+    /// directive: the code base is compiled by a compiler that has it (Delphi 13). Asked
+    /// once per run.</summary>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: FDirectiveKnown = KNOWN_YES.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra</para>
+    /// <para>Reads: FDirectiveKnown, FCtx   Writes: FDirectiveKnown</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function CompilerKnowsDirective: Boolean;
+    /// <summary><!-- drag-lint:auto sum -->The class, or one of its ancestors, lists an
+    /// interface: a method may implement an interface method, and then the interface
+    /// dictates its directives (E2211).</summary>
+    /// <param name="AClassId"><!-- drag-lint:auto type -->Int64</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.MayBeMarked (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, DRagLint.V156.FACTA.Support.IsInterfaceName, DRagLint.V156.FACTA.Support.LastName, Trim</para>
+    /// <para>Reads: FCtx</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.IsInterfaceName"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.LastName"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasInterfaces(AClassId: Int64): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->The routine is one whose declaration its
+    /// author is free to change: the index knows it, it does not carry the directive yet,
+    /// and no ancestor, interface, form file or event type dictates it.</summary>
+    /// <param name="ARoutine"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="AName"><!-- drag-lint:auto type -->out TTSNode</param>
+    /// <returns><!-- drag-lint:auto type -->Boolean</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: ContainsStr, DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra, DRagLint.V156.FACTA.Support.AnyFixed, DRagLint.V156.FACTA.Support.FlatText, DRagLint.V156.FACTA.Support.HeaderHasNoReturn, DRagLint.V156.FACTA.Support.LastName, DRagLint.V156.FACTA.Support.TNoReturnRun.HasInterfaces, DRagLint.V156.FACTA.Support.TNoReturnRun.Text, Integer (+7 more)</para>
+    /// <para>Complexity: 16 (cyclomatic, outer body), 19 lines (full implementation)</para>
+    /// <para>Reads: FCtx</para>
+    /// <para>Mutates: AName (out)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.AnyFixed"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.FlatText"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.HeaderHasNoReturn"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function MayBeMarked(const ARoutine: TTSNode; out AName: TTSNode): Boolean;
+    /// <param name="ARoutine"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnRun.Check (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.V156.FACTA.Support.LastName, DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText, DRagLint.V156.FACTA.Support.TNoReturnFacts.Oracle, DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective, DRagLint.V156.FACTA.Support.TNoReturnRun.Emit, DRagLint.V156.FACTA.Support.TNoReturnRun.FallsOffEnd, DRagLint.V156.FACTA.Support.TNoReturnRun.IsDeclaredNoReturn, DRagLint.V156.FACTA.Support.TNoReturnRun.KeepsCompilerQuiet, DRagLint.V156.FACTA.Support.TNoReturnRun.MayBeMarked (+8 more)</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 27 lines (full implementation)</para>
+    /// <para>Reads: FFacts, FSrc</para>
+    /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBuilder.Build"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.LastName"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.CalleeText"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Oracle"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure CheckRoutine(const ARoutine: TTSNode);
   public
     /// <summary>Parses nothing itself: takes the tree of ACtx.Path from the parse cache.</summary>
     /// <param name="ACtx">The file being linted.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.TV156FACTARules.CheckFile (DRagLint.V156.FACTA.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V156.FACTA.Support.TNoReturnFacts.Create, TreeSitter.TTSTree.RootNode</para>
+    /// <para>constructor</para>
+    /// <para>Reads: FParsed, FSrc   Writes: FCtx, FFindings, FParsed, FSrc, FRawSrc, FRoot, FFacts</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnFacts.Create"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const ACtx: TV151FileCtx);
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FFacts, FFindings</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Create"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Emit"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>Checks every routine of the unit.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.TV156FACTARules.CheckFile (DRagLint.V156.FACTA.pas)</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.CfgFindProcs, DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Reads: FParsed, FCtx, FRoot</para>
+    /// <seealso cref="DRagLint.Analysis.Cfg.CfgFindProcs"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Check;
     /// <summary>The findings of Check.</summary>
     /// <returns>Empty when there are none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.TV156FACTARules.CheckFile (DRagLint.V156.FACTA.pas)</para>
+    /// <para>Returns: FFindings.ToArray</para>
+    /// <para>Reads: FFindings</para>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Check"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CompilerKnowsDirective"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Create"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Findings: TArray<TLintFinding>;
   end;
 
@@ -521,7 +973,7 @@ begin
 end;
 
 { The statement that follows AStatement in the same statement list. }
-function TNoReturnRun.NextStatement(const AStatement: TTSNode; out ANext: TTSNode): Boolean;
+class function TNoReturnRun.NextStatement(const AStatement: TTSNode; out ANext: TTSNode): Boolean;
 var
   List: TTSNode;
   I   : Integer;
@@ -556,7 +1008,7 @@ end;
 
 { Something reachable leaves the routine, and everything that does is a raise, Halt, Abort or a
   call that never returns. A routine that only loops forever has no way out at all: False. }
-function TNoReturnRun.NeverReturns(ACfg: TCfg): Boolean;
+class function TNoReturnRun.NeverReturns(ACfg: TCfg): Boolean;
 var
   Seen: TList<Integer>;
   I, Next: Integer;
@@ -616,7 +1068,7 @@ end;
   TCfgBuilder; the normal-completion edge comes from the body's single last block). An edge that
   stays inside one finally, or a finally whose first statement is compound (an entry block with no
   item of its own), is followed as before. }
-function TNoReturnRun.IsFinallyEntryEdge(ACfg: TCfg; AFrom, ATo: Integer): Boolean;
+class function TNoReturnRun.IsFinallyEntryEdge(ACfg: TCfg; AFrom, ATo: Integer): Boolean;
 var
   Source, Target: TCfgBlock;
   Body: TTSNode;

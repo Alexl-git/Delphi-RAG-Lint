@@ -538,7 +538,7 @@ procedure ThrCheckSynchronizeInDestructor(const AScan: TThrScan; const APath: st
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.THRA.TV151THRARules.CheckFile (DRagLint.V151.THRA.pas)</para>
 /// <para>Calls: ConstCond, DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated.CheckLoops, DRagLint.V151.THRA.Support.TThrScan.Count, DRagLint.V151.THRA.Support.TThrScan.EnclosingRoutine, DRagLint.V151.THRA.Support.TThrScan.IsThreadClass, DRagLint.V151.THRA.Support.TThrScan.L, DRagLint.V151.THRA.Support.TThrScan.Routines, DRagLint.V151.THRA.Support.TThrScan.Tok, DRagLint.V151.THRA.Support.TThrScan.TryGetClass, StmtEnd, ThrFinding</para>
-/// <para>Complexity: 29 (cyclomatic, outer body), 172 lines (full implementation)</para>
+/// <para>Complexity: 28 (cyclomatic, outer body), 172 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated.CheckLoops"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.Count"/>
 /// <seealso cref="DRagLint.V151.THRA.Support.TThrScan.EnclosingRoutine"/>
@@ -1144,7 +1144,7 @@ begin
       end;
       if L(J) = '.' then Inc(J) else Break;
     end;
-    if Parts.Count > 0 then R.NameLow:= Parts[Parts.Count - 1];
+    if Parts.Count > 0 then R.NameLow:= Parts.Last;
     if Parts.Count > 1 then R.OwnerLow:= Parts[Parts.Count - 2];
     D:= 0;
     while J < N do
@@ -1541,7 +1541,7 @@ end;
 
 { Rule: thread-loop-without-terminated ------------------------------------- }
 
-procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: string; const AOut: TList<TLintFinding>);  // dl:ok deep-nesting@5172, cognitive-complexity@8152 -- v151 THR-A: single-pass token scanner; the branches are the grammar of the construct (REVIEWED 2026-11-18 INT13: nesting re-measured 6, same scanner shape)
+procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: string; const AOut: TList<TLintFinding>);  // dl:ok deep-nesting@5172, cognitive-complexity@5702 -- v151 THR-A: single-pass token scanner; the branches are the grammar of the construct INT13: nesting re-measured 6, same scanner shape)
 
   function StmtEnd(AFrom, ALimit: Integer): Integer;
   var
@@ -1650,7 +1650,7 @@ procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: stri
   end;
 
 var
-  Idx, Sub, Cand, Caller, K, C: Integer;
+  Idx, Sub, Cand, Caller, K: Integer;
   Cls: TThrClass;
   Included: TList<Integer>;
   Changed, External, HasCaller, OnlyIncluded, IsPrivate: Boolean;
@@ -1704,9 +1704,9 @@ begin
           end;
         end;
       end;
-      for C:= 0 to Included.Count - 1 do
+      for var LItem in Included do
       begin
-        Sub:= Included[C];
+        Sub:= LItem;
         CheckLoops(AScan.Routines[Sub].BodyBeg + 1, AScan.Routines[Sub].BodyEnd - 1);
       end;
     finally

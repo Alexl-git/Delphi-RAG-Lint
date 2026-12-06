@@ -9,6 +9,13 @@ interface
 /// <summary>True for the sub-verbs this unit runs: migrate, check.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoModelVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsImplementedSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: MatchText</para>
+/// <para>Returns: MatchText(pSub, [SUB_MIGRATE, SUB_CHECK])</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoModelSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo migrate` or `repo check` on a resolved repository path.</summary>
@@ -16,7 +23,17 @@ function IsRepoModelSub(const pSub: string): Boolean;
 /// <param name="pPath">The repository file (already resolved from --repo / --project).</param>
 /// <param name="pJson">--json: machine-readable output (check).</param>
 /// <returns>0 = success / clean; 1 = findings (check), a missing file or a usage error.</returns>
-/// <remarks>migrate is a dry run unless `--apply` is on the command line. Not thread-safe.</remarks>
+/// <remarks>
+/// migrate is a dry run unless `--apply` is on the command line. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoModel.RunCheck, DRagLint.CLI.RepoModel.RunMigrate, SameText, Writeln</para>
+/// <para>Returns: EXIT_FAIL; RunMigrate(pPath); RunCheck(pPath, pJson)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoModel.RunCheck"/>
+/// <seealso cref="DRagLint.CLI.RepoModel.RunMigrate"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoModelVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
 implementation

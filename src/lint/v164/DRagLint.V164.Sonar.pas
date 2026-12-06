@@ -38,17 +38,46 @@ const
 
 type
   /// <summary>The two Sonar rules over one parsed unit.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V164.Sonar.TSonarRun.CheckTls (DRagLint.V164.Sonar.pas), DRagLint.V164.Sonar.TSonarRun.FormatCallInjectable (DRagLint.V164.Sonar.pas), DRagLint.V164.Sonar.TV164SonarRules.CheckFile (DRagLint.V164.Sonar.pas)</para>
+  /// <para>Used in units: DRagLint.V164.Sonar</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSonarChecks = class
   public
     /// <summary>True when ASql is a statement text that is not provably safe once %s values are spliced in.</summary>
     /// <param name="AFormat">The decoded format-string literal (quotes removed, '' folded).</param>
     /// <param name="AValueArgs">The top-level elements of the Format array argument, source text.</param>
     /// <returns>True when sql-injection-format must fire for this Format call.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.Sonar.TSonarRun.FormatCallInjectable (DRagLint.V164.Sonar.pas)</para>
+    /// <para>Calls: DRagLint.V164.Sonar.IsSafeValue, DRagLint.V164.Sonar.LooksLikeSql, DRagLint.V164.Sonar.ScanSpecifiers</para>
+    /// <para>Returns: False</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.Sonar.IsSafeValue"/>
+    /// <seealso cref="DRagLint.V164.Sonar.LooksLikeSql"/>
+    /// <seealso cref="DRagLint.V164.Sonar.ScanSpecifiers"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TSonarChecks.Check"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TSonarChecks.NamesWeakProtocol"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function FormatIsInjectable(const AFormat: string; const AValueArgs: TArray<string>): Boolean; static;
     /// <summary>True when AText (an assigned set / enum / call argument) names a protocol older than TLS 1.2.</summary>
     /// <param name="AText">Source text of the right-hand side or the argument.</param>
     /// <returns>True when SSLv2, SSLv3, TLS 1.0 or TLS 1.1 is named.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.Sonar.TSonarRun.CheckTls (DRagLint.V164.Sonar.pas)</para>
+    /// <para>Calls: CharInSet, Copy, LowerCase</para>
+    /// <para>Returns: False</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.Sonar.TSonarChecks.Check"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TSonarChecks.FormatIsInjectable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function NamesWeakProtocol(const AText: string): Boolean; static;
     /// <summary>Runs the wanted Sonar rules over one unit.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
@@ -57,35 +86,114 @@ type
     /// <param name="AFormat">Compute sql-injection-format.</param>
     /// <param name="ATls">Compute weak-tls-version.</param>
     /// <returns>Findings in source order per rule; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.Sonar.TV164SonarRules.CheckFile (DRagLint.V164.Sonar.pas)</para>
+    /// <para>Calls: DRagLint.V164.Sonar.TSonarRun.Create, DRagLint.V164.Sonar.TSonarRun.Run</para>
+    /// <para>Returns: LRun.Run(AFormat, ATls)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.Sonar.TSonarRun.Create"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TSonarRun.Run"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TSonarChecks.FormatIsInjectable"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TSonarChecks.NamesWeakProtocol"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode;
       AFormat, ATls: Boolean): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v164 lane S1; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV164SonarRules = class
   public
     /// <summary>Declares every rule id this lane may emit (both ON by default, severity warning).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: the Sonar rules this run enabled, from the parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings; nil when none, when no Sonar rule is enabled or the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V164.Sonar.TSonarChecks.Check, DRagLint.V164.Sonar.TV164SonarRules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Returns: nil; TSonarChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, LFormat, LTls)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TSonarChecks.Check"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckFile.Enabled"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.Catalog"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.Catalog"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.Catalog"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.Catalog"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.Sonar.TV164SonarRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 
@@ -314,7 +422,7 @@ type
     FRoot: TTSNode;
     FOut: TList<TLintFinding>;
     class procedure Collect(const N: TTSNode; const AType: string; AOut: TList<TTSNode>); static;
-    function FormatCallInjectable(const AText: string): Boolean;
+    class function FormatCallInjectable(const AText: string): Boolean; static;
     procedure CheckFormat;
     procedure CheckTls;
   public
@@ -346,7 +454,7 @@ begin
     Collect(N.NamedChild(I), AType, AOut);
 end;
 
-function TSonarRun.FormatCallInjectable(const AText: string): Boolean;
+class function TSonarRun.FormatCallInjectable(const AText: string): Boolean;
 begin
   var LFormat: string;
   var LValues: TArray<string>;

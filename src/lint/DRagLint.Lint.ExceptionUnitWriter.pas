@@ -160,7 +160,7 @@ function RenderExceptionBlock(const AEntries: TArray<TExcEntry>; const ARoot: st
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
 /// <para>Calls: AIsTakenElsewhere, DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName, DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName, Trim</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 88 lines (full implementation)</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 90 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName"/>
 /// <seealso cref="DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName"/>
@@ -184,7 +184,7 @@ procedure PlanExceptionEntries(const AExisting: TArray<TExcEntry>;
 /// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
 /// <para>Calls: ContainsText, Copy, DRagLint.Lint.ExceptionUnitWriter.SplitLines, SameText, StartsStr, Trim</para>
 /// <para>Returns: SB.ToString</para>
-/// <para>Complexity: 20 (cyclomatic, outer body), 52 lines (full implementation)</para>
+/// <para>Complexity: 20 (cyclomatic, outer body), 58 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ExceptionUnitWriter.SplitLines"/>
 /// <!-- drag-lint:auto END -->
@@ -214,7 +214,7 @@ function SpliceExceptionBlock(const AUnitText, ABody: string): string;
 /// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.Lint.ExceptionUnitWriter.MentionsUnit, DRagLint.Lint.ExceptionUnitWriter.SplitLines, LowerCase, Pos, SameText, Trim</para>
 /// <para>Returns: AUnitText; SB.ToString</para>
-/// <para>Complexity: 15 (cyclomatic, outer body), 55 lines (full implementation)</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 60 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ExceptionUnitWriter.MentionsUnit"/>
 /// <seealso cref="DRagLint.Lint.ExceptionUnitWriter.SplitLines"/>

@@ -516,8 +516,8 @@ var
 function IsIn(const pS: string; const pSet: array of string): Boolean;
 begin
   Result:= False;
-  for var I:= 0 to High(pSet) do
-    if SameStr(pS, pSet[I]) then
+  for var LItem in pSet do
+    if SameStr(pS, LItem) then
       Exit(True);
 end;
 
@@ -1003,10 +1003,10 @@ begin
     var S: string;
     if Stm.Count = 1 then
       S:= Stm[0]
-    else if Lines[Lines.Count - 1] > MAX_QUOTED_LINES then
+    else if Lines.Last > MAX_QUOTED_LINES then
       S:= Stm[0] + ' ...'
     else
-      S:= Stm[0] + ' ... ' + Stm[Stm.Count - 1];
+      S:= Stm[0] + ' ... ' + Stm.Last;
     Result:= NewShimResult(pX, 'except', KW_UNLESS, S + ' raises', Ex.L, Ex.L, FindBlockEnd(pX.Stripped, Tr.L, Tr.C), '', Tr.L, Tr.C);
   finally
     Lines.Free;

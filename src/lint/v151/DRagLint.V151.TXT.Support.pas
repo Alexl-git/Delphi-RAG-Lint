@@ -88,13 +88,13 @@ function TxtSanitizeUtf8(const AUtf8: TBytes): TBytes;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
-/// <para>Calls: CharInSet, Copy, DRagLint.V151.TXT.Support.ExcludedCallee, DRagLint.V151.TXT.Support.IsHumanText, DRagLint.V151.TXT.Support.IsIdChar, DRagLint.V151.TXT.Support.IsIdStart, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.TodoMarker, LowerCase</para>
-/// <para>Complexity: 98 (cyclomatic, outer body), 206 lines (full implementation)</para>
+/// <para>Calls: CharInSet, Copy, DRagLint.V151.TXT.Support.CodeLocationOutsideDialog, DRagLint.V151.TXT.Support.ExcludedCallee, DRagLint.V151.TXT.Support.FlushStatement, DRagLint.V151.TXT.Support.IsHumanText, DRagLint.V151.TXT.Support.IsIdChar, DRagLint.V151.TXT.Support.IsIdStart, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.StartsSqlWord, DRagLint.V151.TXT.Support.TodoContinuesProse, DRagLint.V151.TXT.Support.TodoMarker, LowerCase, MatchStr</para>
+/// <para>Complexity: 109 (cyclomatic, outer body), 225 lines (full implementation)</para>
+/// <seealso cref="DRagLint.V151.TXT.Support.CodeLocationOutsideDialog"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.ExcludedCallee"/>
+/// <seealso cref="DRagLint.V151.TXT.Support.FlushStatement"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.IsHumanText"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.IsIdChar"/>
-/// <seealso cref="DRagLint.V151.TXT.Support.IsIdStart"/>
-/// <seealso cref="DRagLint.V151.TXT.Support.MakeFinding"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>);
@@ -112,10 +112,12 @@ procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Bo
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
-/// <para>Calls: DRagLint.V151.TXT.Support.FindTemplate, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.SplitTrimmedLines, Format</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 28 lines (full implementation)</para>
+/// <para>Calls: DRagLint.V151.TXT.Support.FindTemplate, DRagLint.V151.TXT.Support.HeaderOptionIsText, DRagLint.V151.TXT.Support.HeaderOptionPath, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.SplitTrimmedLines, ExtractFileName, Format</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 52 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.V151.TXT.Support.FindTemplate"/>
+/// <seealso cref="DRagLint.V151.TXT.Support.HeaderOptionIsText"/>
+/// <seealso cref="DRagLint.V151.TXT.Support.HeaderOptionPath"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.MakeFinding"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.SplitTrimmedLines"/>
 /// <!-- drag-lint:auto END -->
@@ -609,7 +611,7 @@ begin
   APending.Clear;
 end;
 
-procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>);  // dl:ok deep-nesting@2330, cyclomatic-complexity@7de0, cognitive-complexity@6060, too-many-locals@cb16 -- REVIEWED 2026-11-20 v1522 INT: one hand-written scanner over the source text; each branch is one lexical shape, splitting it would scatter the scanner state
+procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>);  // dl:ok deep-nesting@2330, cyclomatic-complexity@7de0, cognitive-complexity@6355, too-many-locals@cb16 -- v1522 INT: one hand-written scanner over the source text; each branch is one lexical shape, splitting it would scatter the scanner state
 var
   S: string;
   I, N, Line, LineStart, Depth, J, StartLine, StartCol, NTodo, NHard, K: Integer;
@@ -690,8 +692,8 @@ begin
             and (PrevOp <> '=') and (PrevOp <> '<>') then
           begin
             InExcluded:= CodeLocationOutsideDialog(Content, Parens);
-            for K:= 0 to Parens.Count - 1 do
-              if ExcludedCallee(Parens[K]) then InExcluded:= True;
+            for var LItem in Parens do
+              if ExcludedCallee(LItem) then InExcluded:= True;
             if not InExcluded then
             begin
               Snippet:= Copy(Content, 1, CSNIPPET_MAX);

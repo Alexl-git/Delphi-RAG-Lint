@@ -29,6 +29,12 @@ const
 
 type
   /// <summary>One member adopt-regions wraps in a region.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmAdopt.pas) ?, DRagLint.FieldRepo.OrmAdopt.AdoptRegionsText (DRagLint.FieldRepo.OrmAdopt.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.OrmAdopt</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmAdoptedRegion = record
     /// <summary>Region id, 'A-' + the upper-case member name ('A-CREATE', 'A-TDATASERVICE_X_SERVER'); '-2', '-3' ...
     /// behind a name the unit already uses.</summary>
@@ -51,6 +57,12 @@ type
   end;
 
   /// <summary>One member the generator writes that adopt-regions leaves unmarked.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmAdopt.pas) ?, DRagLint.FieldRepo.OrmAdopt.AdoptRegionsText (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmAdopt.DifferenceOf (DRagLint.FieldRepo.OrmAdopt.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.OrmAdopt</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmKeptMember = record
     /// <summary>The member as the unit names it.</summary>
     Member: string;
@@ -67,6 +79,12 @@ type
   end;
 
   /// <summary>The adopt-regions plan of one unit.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmAdopt.pas) ?, DRagLint.FieldRepo.OrmAdopt.AddAdoptJson (DRagLint.FieldRepo.OrmAdopt.pas) ?, DRagLint.FieldRepo.OrmAdopt.AdoptRegionsText (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions (DRagLint.FieldRepo.OrmAdopt.pas) ?, DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions.One (DRagLint.FieldRepo.OrmAdopt.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.OrmAdopt</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmAdoptUnit = record
     /// <summary>The file change (NewText = OldText plus the marker lines; ockUnchanged when nothing is adopted).</summary>
     Change: TOrmFileChange;
@@ -90,8 +108,22 @@ type
 /// <param name="pIncludeEdited">Passed to AdoptRegionsText (--include-edited).</param>
 /// <returns>One entry per existing, not refused unit, in table order (i, u, _SERVER, _CLIENT).</returns>
 /// <exception cref="EOrmGenError">A named table is not in the repository.</exception>
-/// <remarks>The generated forms compared: GenerateNewTableObject for i / u; the fat (TableTools) and the thin (1.59)
-/// GenerateNewServerObject / GenerateNewClientObject for _SERVER / _CLIENT. Reads files only.</remarks>
+/// <remarks>
+/// The generated forms compared: GenerateNewTableObject for i / u; the fat (TableTools) and the thin (1.59)
+/// GenerateNewServerObject / GenerateNewClientObject for _SERVER / _CLIENT. Reads files only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
+/// <para>Calls: AdoptRegionsText, DRagLint.FieldRepo.OrmAdopt.CheckedTables, DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions.One, DRagLint.FieldRepo.OrmGen.OrmJoinLines, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, Format, IfThen, ReadSourceFileText</para>
+/// <para>Returns: VList.ToArray</para>
+/// <para>Catches: EOrmRegionError (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmAdopt.CheckedTables"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions.One"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmJoinLines"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.RefuseTypeless"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanAdoptRegions(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;
   const pTables: TArray<string>; pSkipped: TStrings; pIncludeEdited: Boolean = False): TArray<TOrmAdoptUnit>;
 
@@ -104,11 +136,23 @@ function PlanAdoptRegions(pRepo: TFDConnection; const pCodeDir, pServerDir, pCli
 /// <param name="pSkipped">The skipped lines of the plan.</param>
 /// <param name="pOut">Receives the output; not cleared.</param>
 /// <param name="pRunDir">1.66 ORMT2-B (T10): with pApply, the folder the run is recorded in (ApplyOrmChangesRun); '' = none.</param>
-/// <remarks>Text: per unit 'new|changed|unchanged &lt;file&gt;', then '  adopt &lt;id&gt;: lines a-b (n line(s))',
-/// '  keep &lt;member&gt;: &lt;reason&gt;' and '  hand members: n (not written by the generator, left unmarked)'; then
+/// <remarks>
+/// Text: per unit 'new|changed|unchanged &lt;file&gt;', then ' adopt &lt;id&gt;: lines a-b (n line(s))',
+/// ' keep &lt;member&gt;: &lt;reason&gt;' and ' hand members: n (not written by the generator, left unmarked)'; then
 /// 'skipped &lt;line&gt;', the diffs (dry run), and 'repo adopt-regions: &lt;n&gt; new, &lt;c&gt; changed, &lt;u&gt;
 /// unchanged, &lt;s&gt; skipped; &lt;a&gt; region(s) to adopt, &lt;k&gt; member(s) kept; dry run' (or '...; &lt;w&gt;
-/// written').</remarks>
+/// written').
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.OrmAdopt.AddAdoptJson, DRagLint.FieldRepo.OrmGen.OrmChangeDiff, DRagLint.FieldRepo.OrmGen.OrmSplitLines, DRagLint.FieldRepo.OrmPlanJson.OrmPlanJson, DRagLint.FieldRepo.OrmRun.AddOrmRunJson, DRagLint.FieldRepo.OrmRun.AddOrmRunLine, DRagLint.FieldRepo.OrmRun.ApplyOrmChangesRun, Format</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 65 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmAdopt.AddAdoptJson"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmChangeDiff"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmSplitLines"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmPlanJson.OrmPlanJson"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmRun.AddOrmRunJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure ReportAdoptPlan(const pUnits: TArray<TOrmAdoptUnit>; pApply, pBackup, pJson: Boolean; pSkipped, pOut: TStrings;
   const pRunDir: string = '');
 

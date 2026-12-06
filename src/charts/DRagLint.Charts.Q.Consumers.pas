@@ -305,7 +305,7 @@ type
     function SqlIndexRows(const pName: string): TArray<TIdxRow>;
     function SqlLineText(const pPath: string; pLine: Integer; out pText: string): Boolean;
     function NewRow(const pCaption, pFile: string; pLine: Integer; const pTip, pNote: string): TDotRow;
-    function RoutineLabel(const pRt: TRoutineInfo): string;
+    class function RoutineLabel(const pRt: TRoutineInfo): string; static;
     function NewRoutineRow(pKey: Integer; const pSide: string; pLitBag: TDictionary<Integer, TLitEntry>; pCertain: Boolean): TDotRow;
     function SortKeys(const pKeys: TArray<Integer>): TArray<Integer>;
     function RoutineRows(const pKeys: TArray<Integer>; const pSide: string; pLitBag: TDictionary<Integer, TLitEntry>;
@@ -685,7 +685,7 @@ begin
 end;
 
 { Get-RoutineLabel }
-function TConsumersChart.RoutineLabel(const pRt: TRoutineInfo): string;
+class function TConsumersChart.RoutineLabel(const pRt: TRoutineInfo): string;
 begin
   Result:= ShortName(pRt.Q, UnitNameOf(pRt.Path));
 end;

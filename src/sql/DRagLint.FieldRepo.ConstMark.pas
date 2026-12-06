@@ -18,6 +18,12 @@ const
 
 type
   /// <summary>The mark of one generated table.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.ConstGen.pas) ?, DRagLint.FieldRepo.ConstDataModule.UnitText (DRagLint.FieldRepo.ConstDataModule.pas) ?, DRagLint.FieldRepo.ConstGen.ConstHeaderComment (DRagLint.FieldRepo.ConstGen.pas) ?, DRagLint.FieldRepo.ConstGen.GenRepoConstUnit (DRagLint.FieldRepo.ConstGen.pas) ?, DRagLint.FieldRepo.ConstMark.TryParseTable (DRagLint.FieldRepo.ConstMark.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.ConstDataModule, DRagLint.FieldRepo.ConstGen, DRagLint.FieldRepo.ConstMark</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TConstTableMark = record
     /// <summary>Repository table name.</summary>
     Table: string;
@@ -28,6 +34,12 @@ type
   end;
 
   /// <summary>What a generated unit file says about itself.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.ConstMark.pas) ?, DRagLint.FieldRepo.ConstMark.CheckConstUnit (DRagLint.FieldRepo.ConstMark.pas) ?, DRagLint.FieldRepo.ConstMark.CheckForm (DRagLint.FieldRepo.ConstMark.pas) ?, DRagLint.FieldRepo.ConstMark.CheckTables (DRagLint.FieldRepo.ConstMark.pas) ?, DRagLint.FieldRepo.ConstMark.ParseConstMark (DRagLint.FieldRepo.ConstMark.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.ConstMark</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TConstUnitMark = record
     /// <summary>The overall hash of the header; '' when the file carries no mark.</summary>
     Overall: string;
@@ -40,9 +52,20 @@ type
   end;
 
   /// <summary>Verdict of CheckConstUnit: current, stale, or the check itself could not be made.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.ConstMark.pas), DRagLint.FieldRepo.ConstMark.AddReason (DRagLint.FieldRepo.ConstMark.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TConstCheckState = (ccsCurrent, ccsStale, ccsError);
 
   /// <summary>Verdict plus one line per reason.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.ConstMark.pas) ?, DRagLint.CLI.RepoConstGen.CheckUnitFile (DRagLint.CLI.RepoConstGen.pas) ?, DRagLint.FieldRepo.ConstMark.AddReason (DRagLint.FieldRepo.ConstMark.pas) ?, DRagLint.FieldRepo.ConstMark.CheckConstUnit (DRagLint.FieldRepo.ConstMark.pas), DRagLint.FieldRepo.ConstMark.CheckTables (DRagLint.FieldRepo.ConstMark.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoConstGen, DRagLint.FieldRepo.ConstMark</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TConstCheck = record
     /// <summary>The verdict.</summary>
     State: TConstCheckState;
@@ -55,32 +78,69 @@ type
 /// <param name="pTables">Tables to mark, as RepoTablesFor returns them.</param>
 /// <returns>One mark per table, in the given order.</returns>
 /// <exception cref="ERepoError">A table of pTables is not in the repository's backup text.</exception>
-/// <remarks>Reads the whole repository once. Deterministic over the content. Not thread-safe over one connection.</remarks>
+/// <remarks>
+/// Reads the whole repository once. Deterministic over the content. Not thread-safe over one connection.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.GenRepoConstUnit (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstMark.CheckTables (DRagLint.FieldRepo.ConstMark.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstMark.LayoutText, DRagLint.FieldRepo.ConstMark.TableSection, DRagLint.FieldRepo.Schema.RepoRowCount, DRagLint.FieldRepo.TextBackup.BackupRepositoryToStrings</para>
+/// <seealso cref="DRagLint.FieldRepo.ConstMark.LayoutText"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstMark.TableSection"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoRowCount"/>
+/// <seealso cref="DRagLint.FieldRepo.TextBackup.BackupRepositoryToStrings"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ConstTableMarks(pConn: TFDConnection; const pTables: TArray<TRepoTable>): TArray<TConstTableMark>;
 
 /// <summary>The overall hash: SHA-256 over "TABLE=hash" of every mark in order.</summary>
 /// <param name="pMarks">Marks in generation order.</param>
 /// <returns>64 lower-case hex digits.</returns>
-/// <remarks>Pure; thread-safe.</remarks>
+/// <remarks>
+/// Pure; thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.ConstDataModule.UnitText (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.GenRepoConstUnit (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstMark.CheckConstUnit (DRagLint.FieldRepo.ConstMark.pas), DRagLint.FieldRepo.ConstMark.ConstMarkHeader (DRagLint.FieldRepo.ConstMark.pas)</para>
+/// <para>Returns: THashSHA2.GetHashString(VText)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ConstMarkHash(const pMarks: TArray<TConstTableMark>): string;
 
 /// <summary>The header comment lines that carry the mark (read back by ParseConstMark).</summary>
 /// <param name="pMarks">Marks in generation order.</param>
 /// <param name="pFormHash">FormTextHash of the .dfm text; '' for a constant unit.</param>
 /// <returns>CRLF-terminated comment lines.</returns>
-/// <remarks>Pure; thread-safe.</remarks>
+/// <remarks>
+/// Pure; thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.ConstGen.ConstHeaderComment (DRagLint.FieldRepo.ConstGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstMark.ConstMarkHash, IntToStr</para>
+/// <seealso cref="DRagLint.FieldRepo.ConstMark.ConstMarkHash"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ConstMarkHeader(const pMarks: TArray<TConstTableMark>; const pFormHash: string): string;
 
 /// <summary>SHA-256 of a form text with every CR removed, so a line-end conversion by version control is not a change.</summary>
 /// <param name="pText">The .dfm text.</param>
 /// <returns>64 lower-case hex digits.</returns>
-/// <remarks>Pure; thread-safe.</remarks>
+/// <remarks>
+/// Pure; thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstMark.CheckForm (DRagLint.FieldRepo.ConstMark.pas)</para>
+/// <para>Returns: THashSHA2.GetHashString(pText.Replace(#13, ''))</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FormTextHash(const pText: string): string;
 
 /// <summary>Reads the mark out of a generated unit's source.</summary>
 /// <param name="pSource">The .pas text.</param>
 /// <returns>The mark; Overall is '' when the source carries none.</returns>
-/// <remarks>Pure; thread-safe. Reads up to the mark constant only, never the data below it.</remarks>
+/// <remarks>
+/// Pure; thread-safe. Reads up to the mark constant only, never the data below it.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.ConstMark.CheckConstUnit (DRagLint.FieldRepo.ConstMark.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.ConstMark.TryParseTable, Trim</para>
+/// <para>Returns: Default(TConstUnitMark)</para>
+/// <seealso cref="DRagLint.FieldRepo.ConstMark.TryParseTable"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParseConstMark(const pSource: string): TConstUnitMark;  // dl:ok unused-public-symbol@fb9f -- REVIEWED 2026-11-23 FR-PRELOAD: the inverse of ConstMarkHeader, asserted directly by tests/fieldrepo/ConstGenTests.dpr
 
 /// <summary>Compares a generated unit file with the repository.</summary>
@@ -88,7 +148,20 @@ function ParseConstMark(const pSource: string): TConstUnitMark;  // dl:ok unused
 /// <param name="pUnitFile">The generated .pas file; for a data module the .dfm beside it is checked too.</param>
 /// <returns>ccsCurrent; ccsStale with the changed tables (or the edited / missing form) named; ccsError when the
 /// file is missing or carries no mark.</returns>
-/// <remarks>Never writes. Not thread-safe over one connection.</remarks>
+/// <remarks>
+/// Never writes. Not thread-safe over one connection.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoConstGen.CheckUnitFile (DRagLint.CLI.RepoConstGen.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.ConstMark.AddReason, DRagLint.FieldRepo.ConstMark.CheckForm, DRagLint.FieldRepo.ConstMark.CheckTables, DRagLint.FieldRepo.ConstMark.ConstMarkHash, DRagLint.FieldRepo.ConstMark.ParseConstMark, ExtractFileName</para>
+/// <para>Returns: Default(TConstCheck)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.ConstMark.AddReason"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstMark.CheckForm"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstMark.CheckTables"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstMark.ConstMarkHash"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstMark.ParseConstMark"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckConstUnit(pConn: TFDConnection; const pUnitFile: string): TConstCheck;
 
 implementation

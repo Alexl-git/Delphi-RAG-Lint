@@ -160,7 +160,7 @@ function PATypeName(pType: TPAFieldType): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ParamArray.AddPairLine (DRagLint.FieldRepo.ParamArray.pas), DRagLint.FieldRepo.ParamArray.MissingValue (DRagLint.FieldRepo.ParamArray.pas), DRagLint.FieldRepo.ParamArray.Prepare.TPrepareRun.ParamDataLines (DRagLint.FieldRepo.ParamArray.Prepare.pas)</para>
-/// <para>Returns: pftString; pftInteger; pftByte; pftBlob; pftFloat; pftTimeStamp</para>
+/// <para>Returns: pftString; pftInteger; pftByte; pftBlob; pftFloat; pftTimeStamp; pType; pftVariant</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -172,7 +172,7 @@ function PAGeneralType(pType: TPAFieldType): TPAFieldType;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ParamArray.AddPairLine (DRagLint.FieldRepo.ParamArray.pas)</para>
-/// <para>Returns: 'AsString'; 'AsInteger'; 'AsLargeInt'; 'AsFloat'; 'AsCurrency'; 'AsBcd'</para>
+/// <para>Returns: 'AsString'; 'AsInteger'; 'AsLargeInt'; 'AsFloat'; 'AsCurrency'; 'AsBcd'; 'AsFMTBcd'; 'AsBoolean'; 'AsDate'; 'AsTime'; 'AsDateTime'; 'AsDateTimeOffset'; 'AsByte'; 'AsBlob'; 'AsStream'; 'AsGUID'; 'AsVariant'</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 39 lines (full implementation)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -185,7 +185,7 @@ function PASourceAccessor(pType: TPAFieldType): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ParamArray.AddPairLine (DRagLint.FieldRepo.ParamArray.pas), DRagLint.FieldRepo.ParamArray.PABuildBlock (DRagLint.FieldRepo.ParamArray.pas)</para>
-/// <para>Returns: 'AsWideStrings'; 'AsIntegers'; 'AsBytes'; 'AsLargeInts'; 'AsFloats'; 'AsCurrencys'</para>
+/// <para>Returns: 'AsWideStrings'; 'AsIntegers'; 'AsBytes'; 'AsLargeInts'; 'AsFloats'; 'AsCurrencys'; 'AsBcds'; 'AsFMTBcds'; 'AsBooleans'; 'AsDates'; 'AsSQLTimeIntervals'; 'AsSQLTimeStamps'; 'AsSQLTimeStampOffsets'; 'AsBlobs'; 'AsStreams'; 'AsGUIDs'; 'AsVariants'</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 39 lines (full implementation)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -239,7 +239,7 @@ function PADiscoverFromDfm(const pDfm: string; out pQueryName, pTableName: strin
 /// <para>Called from: DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas), DRagLint.FieldRepo.ParamArray.PADiscoverFromDfm (DRagLint.FieldRepo.ParamArray.pas)</para>
 /// <para>Calls: Copy, DRagLint.FieldRepo.ParamArray.AddColumn, DRagLint.FieldRepo.ParamArray.PATypeFromDfmToken, DRagLint.FieldRepo.ParamArray.PickNamed, DRagLint.FieldRepo.ParamArray.RememberComponent, DRagLint.FieldRepo.ParamArray.UnquoteValue, EndsStr, Pos, SameText, StartsText, Trim</para>
 /// <para>Returns: (LCurTable &lt;&gt; '') and (LGoodQuery &lt;&gt; '')</para>
-/// <para>Complexity: 37 (cyclomatic, outer body), 134 lines (full implementation)</para>
+/// <para>Complexity: 36 (cyclomatic, outer body), 134 lines (full implementation)</para>
 /// <para>Mutates: pQueryName (out), pTableName (out), pSrc (out), pDst (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.ParamArray.AddColumn"/>
 /// <seealso cref="DRagLint.FieldRepo.ParamArray.PATypeFromDfmToken"/>
@@ -587,7 +587,7 @@ begin
     pName := pWant;
 end;
 
-function PADiscoverNamed(const pDfm, pWantQuery, pWantTable: string; out pQueryName, pTableName: string; // dl:ok cyclomatic-complexity@f7fe -- REVIEWED 2026-11-18: one line-oriented DFM scanner; the branches are the DFM line kinds (object, item, end, property) sharing one scope stack
+function PADiscoverNamed(const pDfm, pWantQuery, pWantTable: string; out pQueryName, pTableName: string; // dl:ok cyclomatic-complexity@d584 -- one line-oriented DFM scanner; the branches are the DFM line kinds (object, item, end, property) sharing one scope stack
   out pSrc, pDst: TPAColumns): Boolean;
 var
   LTablesByName, LQueriesByName: TDictionary<string, TPAColumns>;
@@ -595,7 +595,7 @@ var
   LStack: TList<TDfmScope>;
   LScope: TDfmScope;
   LLine, LProp, LVal, LName, LParamName: string;
-  LColon, LEq, LIdx: Integer;
+  LColon, LEq: Integer;
   LCurTable, LCurQuery: string;
   LTableFields, LQueryParams: TPAColumns;
   LFieldNamePending, LGoodQuery: string;
@@ -621,9 +621,9 @@ begin
   LQueriesByName := TDictionary<string, TPAColumns>.Create;
   try
     LLines.Text := pDfm;
-    for LIdx := 0 to LLines.Count - 1 do
+    for var LItem in LLines do
     begin
-      LLine := Trim(LLines[LIdx]);
+      LLine := Trim(LItem);
       if StartsText('object ', LLine) or StartsText('inherited ', LLine) or
         StartsText('inline ', LLine) then
       begin
@@ -665,7 +665,7 @@ begin
       begin
         if LStack.Count > 0 then
         begin
-          LScope := LStack[LStack.Count - 1];
+          LScope := LStack.Last;
           if (LScope.Kind = 'i') and SameText(LScope.ListProp, 'ParamData') and
             (LStack.Count >= 2) and (LParamName <> '') and
             (LStack[LStack.Count - 2].Name = LCurQuery) then
@@ -689,7 +689,7 @@ begin
       LVal := Copy(LLine, LEq + EQ_LEN, MaxInt);
       if EndsStr('<', LVal) then
         LProp := LName;
-      if (LStack.Count > 0) and (LStack[LStack.Count - 1].Kind = 'i') then
+      if (LStack.Count > 0) and (LStack.Last.Kind = 'i') then
       begin
         if SameText(LName, 'Name') then
           LParamName := UnquoteValue(LVal)
@@ -1048,7 +1048,6 @@ function PABuildPlan(const pUnitName, pSource, pBlock: string): string;
 var
   LPos, LLine: Integer;
   LText: TStringList;
-  LIdx: Integer;
   LOut: TStringList;
 begin
   Result := '';
@@ -1063,8 +1062,8 @@ begin
     LOut.Add('--- a/' + pUnitName + '.pas');
     LOut.Add('+++ b/' + pUnitName + '.pas');
     LOut.Add(Format('@@ -%d,0 +%d,%d @@', [LLine, LLine, LText.Count]));
-    for LIdx := 0 to LText.Count - 1 do
-      LOut.Add('+' + LText[LIdx]);
+    for var LItem in LText do
+      LOut.Add('+' + LItem);
     Result := LOut.Text;
   finally
     LOut.Free;

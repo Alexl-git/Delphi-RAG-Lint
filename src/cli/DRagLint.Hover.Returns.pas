@@ -1013,11 +1013,10 @@ end;
 function HasResultMutation(const ACodeOnly: TArray<string>): Boolean;
 var
   Ln, Low, Rhs: string ;
-  I           : Integer;
 begin
-  for I:= 0 to High(ACodeOnly) do
+  for var LItem in ACodeOnly do
   begin
-    Ln:= ACodeOnly[I];
+    Ln:= LItem;
     Low:= LowerCase(Ln);
     if CallsIntrinsicOnResult(Low, 'inc')       then Exit(True);
     if CallsIntrinsicOnResult(Low, 'dec')       then Exit(True);

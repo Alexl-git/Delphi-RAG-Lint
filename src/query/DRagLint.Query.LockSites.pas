@@ -34,27 +34,48 @@ uses
 
 type
   /// <summary>What kind of lock a site works on, decided by the declared type of the lock.</summary>
-  /// <remarks>lskCriticalSection: TCriticalSection and descendants. lskMonitor: TMonitor.Enter(Obj).
+  /// <remarks>
+  /// lskCriticalSection: TCriticalSection and descendants. lskMonitor: TMonitor.Enter(Obj).
   /// lskWinapiCs: TRTLCriticalSection through EnterCriticalSection or its record helper.
   /// lskReadWrite: TMultiReadExclusiveWriteSynchronizer, TLightweightMREW, IReadWriteSync.
-  /// lskMutex: TMutex. lskSpinLock: TSpinLock. lskThreadList: TThreadList.LockList.</remarks>
+  /// lskMutex: TMutex. lskSpinLock: TSpinLock. lskThreadList: TThreadList.LockList.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.LockSites.pas), DRagLint.Query.LockSites.LockSiteKindName (DRagLint.Query.LockSites.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLockSiteKind = (lskCriticalSection, lskMonitor, lskWinapiCs, lskReadWrite, lskMutex, lskSpinLock, lskThreadList);
 
   /// <summary>What a site does to its lock.</summary>
-  /// <remarks>lsoTryEnter takes the lock only when the call answers True; the region it opens is
-  /// therefore conditional, and a caller that needs certainty skips it.</remarks>
+  /// <remarks>
+  /// lsoTryEnter takes the lock only when the call answers True; the region it opens is
+  /// therefore conditional, and a caller that needs certainty skips it.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.LockSites.pas), DRagLint.Query.LockSites.LockSiteOpName (DRagLint.Query.LockSites.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLockSiteOp = (lsoEnter, lsoTryEnter, lsoLeave);
 
   /// <summary>How well the lock of a site is known.</summary>
-  /// <remarks>liSelfField: a field of the routine's own object (no receiver, or Self). liGlobal: a
+  /// <remarks>
+  /// liSelfField: a field of the routine's own object (no receiver, or Self). liGlobal: a
   /// unit-level variable. liSelf: the object itself (TMonitor.Enter(Self)). These three are EXACT.
   /// liOtherField: a field of another object. liLocal / liParam: a local variable / a parameter.
-  /// liProperty: a property. liExpression: anything else, or a receiver the index did not resolve.</remarks>
+  /// liProperty: a property. liExpression: anything else, or a receiver the index did not resolve.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.LockSites.pas), DRagLint.Query.LockSites.LockIdentityName (DRagLint.Query.LockSites.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLockIdentity = (liSelfField, liGlobal, liSelf, liOtherField, liLocal, liParam, liProperty, liExpression);
 
   /// <summary>One call that takes or releases a lock.</summary>
-  /// <remarks>A plain value; no ownership. Line and Col are 1-based and point at the call name
-  /// (`Enter` in `FLock.Enter`), as refs.start_line / start_col do.</remarks>
+  /// <remarks>
+  /// A plain value; no ownership. Line and Col are 1-based and point at the call name
+  /// (`Enter` in `FLock.Enter`), as refs.start_line / start_col do.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.LockSites.pas) ?, DRagLint.Query.LockSites.SetIdentity (DRagLint.Query.LockSites.pas) ?, DRagLint.Query.LockSites.TLockSiteLoader.ArgLock (DRagLint.Query.LockSites.pas) ?, DRagLint.Query.LockSites.TLockSiteLoader.Load (DRagLint.Query.LockSites.pas) ?, DRagLint.Query.LockSites.TLockSiteLoader.ReadSite (DRagLint.Query.LockSites.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.Query.LockSites</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLockSite = record
     /// <summary>refs.id of the call; join call_edges / member_accesses on it.</summary>
     RefId: Int64;
@@ -92,8 +113,14 @@ type
   end;
 
   /// <summary>The stretch of one routine a lock is held over: from an enter to its leave.</summary>
-  /// <remarks>Positions are those of the two call names. Open = no leave in the routine: the region
-  /// then ends at the last line of the routine body.</remarks>
+  /// <remarks>
+  /// Positions are those of the two call names. Open = no leave in the routine: the region
+  /// then ends at the last line of the routine body.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.LockSites.pas) ?, DRagLint.Query.LockSites.OpenRegion (DRagLint.Query.LockSites.pas), DRagLint.Query.LockSites.RegionJson (DRagLint.Query.LockSites.pas) ?</para>
+  /// <para>Used in units: DRagLint.Query.LockSites</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLockRegion = record
     /// <summary>LockKey of the enter site.</summary>
     LockKey: string;
@@ -117,12 +144,28 @@ type
     /// <param name="pLine">1-based line.</param>
     /// <param name="pCol">1-based column.</param>
     /// <returns>False for the two call positions themselves.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoUsesFix.UnitsDefining (DRagLint.CLI.pas) ?, DRagLint.CLI.DoUsesFixSweep.UnitsDefining (DRagLint.CLI.pas) ?, DRagLint.CLI.ErrorSignatures (DRagLint.CLI.pas) ?, DRagLint.Query.LockSites.CallNameList (DRagLint.Query.LockSites.pas) ?, DRagLint.Query.LockSites.TRoutineLockSites.HeldAt (DRagLint.Query.LockSites.pas)</para>
+    /// <para>Calls: DRagLint.Query.LockSites.Before</para>
+    /// <para>Returns: Before(StartLine, StartCol, pLine, pCol) and Before(pLine, pCol, EndLine, EndCol)</para>
+    /// <para>Reads: StartLine, StartCol, EndLine, EndCol</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.Query.LockSites.Before"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Contains(pLine, pCol: Integer): Boolean;
   end;
 
   /// <summary>Every lock site of one routine, in source order, with the regions they form.</summary>
-  /// <remarks>RoutineId is refs.enclosing_symbol_id of the sites; 0 for code outside any routine
-  /// (a unit's initialization part).</remarks>
+  /// <remarks>
+  /// RoutineId is refs.enclosing_symbol_id of the sites; 0 for code outside any routine
+  /// (a unit's initialization part).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.LockSites.pas) ?, declaration (DRagLint.V156.THR.Support.pas) ?, DRagLint.Query.LockSites.LockSitesOfRoutine (DRagLint.Query.LockSites.pas), DRagLint.V156.THR.Support.TLockOrderRun.AddEdges (DRagLint.V156.THR.Support.pas) ?, DRagLint.V156.THR.Support.TLockOrderRun.HeldRegions (DRagLint.V156.THR.Support.pas) ? (+8 more)</para>
+  /// <para>Used in units: DRagLint.Query.LockSites, DRagLint.V156.THR.Support</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRoutineLockSites = record
     /// <summary>symbols.id of the routine.</summary>
     RoutineId: Int64;
@@ -140,32 +183,71 @@ type
     /// <param name="pLine">1-based line.</param>
     /// <param name="pCol">1-based column.</param>
     /// <returns>Indexes into Regions; nil when no lock is held there.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.THR.Support.TLockOrderRun.HeldRegions (DRagLint.V156.THR.Support.pas)</para>
+    /// <para>Calls: DRagLint.Query.LockSites.TLockRegion.Contains</para>
+    /// <para>Reads: Regions</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.Query.LockSites.TLockRegion.Contains"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HeldAt(pLine, pCol: Integer): TArray<Integer>;
   end;
 
 /// <summary>The lock sites of every routine in the index.</summary>
 /// <param name="pStore">An open project index; nil or a store that is not SQLite answers nil.</param>
 /// <returns>One entry per routine that has at least one site, by file path then first site.</returns>
-/// <remarks>Read-only. One scan of refs; call it once per run and keep the result.</remarks>
+/// <remarks>
+/// Read-only. One scan of refs; call it once per run and keep the result.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V156.THR.Support.TLockOrderRun.Run (DRagLint.V156.THR.Support.pas)</para>
+/// <para>Calls: DRagLint.Query.LockSites.LoadSites</para>
+/// <para>Returns: LoadSites(pStore, '')</para>
+/// <seealso cref="DRagLint.Query.LockSites.LoadSites"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LockSitesOfProject(const pStore: ISymbolStore): TArray<TRoutineLockSites>;
 
 /// <summary>The lock sites of the routines of one file.</summary>
 /// <param name="pStore">An open project index; nil answers nil.</param>
 /// <param name="pFileId">files.id.</param>
 /// <returns>One entry per routine of the file that has at least one site, by first site.</returns>
-/// <remarks>Read-only.</remarks>
+/// <remarks>
+/// Read-only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: DRagLint.Query.LockSites.LoadSites, Format</para>
+/// <para>Returns: LoadSites(pStore, Format(SCOPE_FILE, [pFileId]))</para>
+/// <seealso cref="DRagLint.Query.LockSites.LoadSites"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LockSitesOfFile(const pStore: ISymbolStore; pFileId: Int64): TArray<TRoutineLockSites>;  // dl:ok unused-public-symbol@47c9 -- LINTFIX-A: the documented lock-site API; called by the THRS driver (tests\fixtures\lock-sites), not by the verbs
 
 /// <summary>The lock sites of one routine.</summary>
 /// <param name="pStore">An open project index; nil answers an empty record.</param>
 /// <param name="pRoutineId">symbols.id of the routine (the id call_edges.target_symbol_id names).</param>
 /// <returns>The routine's sites and regions; Sites = nil when it has none. RoutineId is always pRoutineId.</returns>
-/// <remarks>Read-only.</remarks>
+/// <remarks>
+/// Read-only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: Default, DRagLint.Query.LockSites.LoadSites, Format</para>
+/// <para>Returns: Default(TRoutineLockSites); Found[0]</para>
+/// <seealso cref="DRagLint.Query.LockSites.LoadSites"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LockSitesOfRoutine(const pStore: ISymbolStore; pRoutineId: Int64): TRoutineLockSites;  // dl:ok unused-public-symbol@e413 -- LINTFIX-A: the documented lock-site API; called by the THRS driver (tests\fixtures\lock-sites), not by the verbs
 
 /// <summary>Renders lock sites as one JSON document: {"routines":[{routine, file, sites[], regions[]}]}.</summary>
 /// <param name="pRoutines">Any result of the three queries.</param>
 /// <returns>Compact JSON; enum values as lower-case words (LockSiteKindName and the others).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: DRagLint.Query.LockSites.RegionJson, DRagLint.Query.LockSites.SiteJson</para>
+/// <para>Returns: Doc.ToJSON</para>
+/// <seealso cref="DRagLint.Query.LockSites.RegionJson"/>
+/// <seealso cref="DRagLint.Query.LockSites.SiteJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LockSitesJson(const pRoutines: TArray<TRoutineLockSites>): string;  // dl:ok unused-public-symbol@7da1 -- LINTFIX-A: the documented lock-site API; called by the THRS driver and run_v156_THRS_lock_sites.ps1, not by the verbs
 
 implementation

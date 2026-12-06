@@ -8,12 +8,23 @@ interface
 
 type
   /// <summary>Where a chosen caption came from.</summary>
-  /// <remarks>coNone = no source has a caption (the result is ''); coRepository = the repository caption kept;
-  /// coOther = the other source's caption replaces a default repository caption.</remarks>
+  /// <remarks>
+  /// coNone = no source has a caption (the result is ''); coRepository = the repository caption kept;
+  /// coOther = the other source's caption replaces a default repository caption.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.CaptionRule.pas), DRagLint.FieldRepo.CaptionRule.ChooseCaption (DRagLint.FieldRepo.CaptionRule.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TCaptionOrigin = (coNone, coRepository, coOther);
 
   /// <summary>One caption another source states for a field, with how many components state it.</summary>
-  /// <remarks>Count &gt;= 1; the read-dfm planner counts the TField components of every read form.</remarks>
+  /// <remarks>
+  /// Count &gt;= 1; the read-dfm planner counts the TField components of every read form.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.CaptionRule.pas), DRagLint.FieldRepo.CaptionRule.BestCaption (DRagLint.FieldRepo.CaptionRule.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanCaption (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.CaptionRule, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TCaptionCandidate = record
     /// <summary>The caption text as the source states it.</summary>
     Caption: string;
@@ -25,15 +36,29 @@ type
 /// <param name="pFieldName">The field (column) name.</param>
 /// <param name="pCaption">The caption to test.</param>
 /// <returns>True when Trim(pCaption) is empty or equals Trim(pFieldName) ignoring case.</returns>
-/// <remarks>OQ3: compared TRIMMED and CASE-INSENSITIVE. Spaces and underscores are NOT folded: 'ORDER NO' for
-/// ORDER_NO is a real caption (ORM3-FILL.0 counted 50 such labels as real).</remarks>
+/// <remarks>
+/// OQ3: compared TRIMMED and CASE-INSENSITIVE. Spaces and underscores are NOT folded: 'ORDER NO' for
+/// ORDER_NO is a real caption (ORM3-FILL.0 counted 50 such labels as real).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.CaptionRule.BestCaption (DRagLint.FieldRepo.CaptionRule.pas), DRagLint.FieldRepo.CaptionRule.ChooseCaption (DRagLint.FieldRepo.CaptionRule.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanCaption (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadField (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: SameText, Trim</para>
+/// <para>Returns: (Trim(pCaption) = '') or SameText(Trim(pCaption), Trim(pFieldName))</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsDefaultCaption(const pFieldName, pCaption: string): Boolean;
 
 /// <summary>A caption another source states, in the form the repository stores it.</summary>
 /// <param name="pCaption">The raw caption (a DFM DisplayLabel, a grid caption, a FIB$ caption).</param>
 /// <returns>pCaption trimmed, every '~' (the old M2022 line break) turned into a space, runs of spaces collapsed to
 /// one.</returns>
-/// <remarks>Applied to candidates only, never to a stored repository caption.</remarks>
+/// <remarks>
+/// Applied to candidates only, never to a stored repository caption.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.CaptionRule.BestCaption (DRagLint.FieldRepo.CaptionRule.pas), DRagLint.FieldRepo.CaptionRule.ChooseCaption (DRagLint.FieldRepo.CaptionRule.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanCaption (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadField (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: Trim</para>
+/// <para>Returns: VBuilder.ToString</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function NormaliseCaption(const pCaption: string): string;
 
 /// <summary>OQ3: the repository caption wins, EXCEPT when it is a default caption and pOther is not -- then pOther
@@ -44,7 +69,16 @@ function NormaliseCaption(const pCaption: string): string;
 /// <param name="pOrigin">Receives where the result came from.</param>
 /// <returns>pRepoCaption unchanged when it is not default; else NormaliseCaption(pOther) when that is not default;
 /// else pRepoCaption when it is not empty after trimming (coRepository); else '' (coNone).</returns>
-/// <remarks>Never asks. Pure.</remarks>
+/// <remarks>
+/// Never asks. Pure.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: DRagLint.FieldRepo.CaptionRule.IsDefaultCaption, DRagLint.FieldRepo.CaptionRule.NormaliseCaption, Trim</para>
+/// <para>Returns: pRepoCaption; VOther; ''</para>
+/// <para>Mutates: pOrigin (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.CaptionRule.IsDefaultCaption"/>
+/// <seealso cref="DRagLint.FieldRepo.CaptionRule.NormaliseCaption"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ChooseCaption(const pFieldName, pRepoCaption, pOther: string; out pOrigin: TCaptionOrigin): string;  // dl:ok unused-public-symbol@64d5 -- REVIEWED 2026-11-30 public API pinned by tests\fieldrepo\CaptionRuleTests.dpr and kept for LOOKUP-SPEC (stub signature), outside the cli project closure
 
 /// <summary>The best of several captions other sources state for one field whose repository caption is default
@@ -53,7 +87,16 @@ function ChooseCaption(const pFieldName, pRepoCaption, pOther: string; out pOrig
 /// <param name="pCandidates">The candidates, compared after NormaliseCaption.</param>
 /// <returns>The index of the winner in pCandidates: the highest Count, then the ordinally first normalised caption;
 /// -1 when every candidate is default (or there is none).</returns>
-/// <remarks>Pure; deterministic whatever the order of pCandidates (only the index depends on it).</remarks>
+/// <remarks>
+/// Pure; deterministic whatever the order of pCandidates (only the index depends on it).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanCaption (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: CompareStr, DRagLint.FieldRepo.CaptionRule.IsDefaultCaption, DRagLint.FieldRepo.CaptionRule.NormaliseCaption</para>
+/// <para>Returns: -1; VI</para>
+/// <seealso cref="DRagLint.FieldRepo.CaptionRule.IsDefaultCaption"/>
+/// <seealso cref="DRagLint.FieldRepo.CaptionRule.NormaliseCaption"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BestCaption(const pFieldName: string; const pCandidates: TArray<TCaptionCandidate>): Integer;
 
 implementation

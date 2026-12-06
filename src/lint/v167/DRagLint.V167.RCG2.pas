@@ -37,7 +37,13 @@ const
 
 type
   /// <summary>The three RC-G2 coded checks over one unit.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile (DRagLint.V167.RCG2.pas)</para>
+  /// <para>Used in units: DRagLint.V167.RCG2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcg2Checks = class
   public
     /// <summary>G2.1: switch directives set to a non-default value after the first routine and never set back.</summary>
@@ -45,50 +51,171 @@ type
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>One finding per directive node, on the directive, in source order; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile (DRagLint.V167.RCG2.pas)</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V151.CMP.Support.CmpText, DRagLint.V167.RCG2.DefaultOf, DRagLint.V167.RCG2.ParseDirective, DRagLint.V167.RCG2.RawBytes, IfThen, TreeSitter.TTSNodeHelper.StartByte, Trim</para>
+    /// <para>Returns: nil; LOut.ToArray</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 56 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpCollect"/>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpText"/>
+    /// <seealso cref="DRagLint.V167.RCG2.DefaultOf"/>
+    /// <seealso cref="DRagLint.V167.RCG2.ParseDirective"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function DirectiveNotRestored(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
     /// <summary>G2.2: ReportMemoryLeaksOnShutdown := True with no positive DEBUG conditional around it.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>One finding per unguarded assignment, in source order; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile (DRagLint.V167.RCG2.pas)</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCG2.IsLeaksTarget, DRagLint.V167.RCG2.RawBytes, DRagLint.V167.RCG2.TRcg2Checks.IsDebugGuarded, Integer, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpCollect"/>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
+    /// <seealso cref="DRagLint.V167.RCG2.IsLeaksTarget"/>
+    /// <seealso cref="DRagLint.V167.RCG2.RawBytes"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TRcg2Checks.IsDebugGuarded"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ReportLeaksInRelease(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
     /// <summary>G2.3: case statements over literal labels that have no else branch.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>One finding per such case, on the `case` keyword; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile (DRagLint.V167.RCG2.pas)</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCG2.HasLiteralLabel, TreeSitter.TTSNodeHelper.Child, TreeSitter.TTSNodeHelper.ChildCount, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 34 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpCollect"/>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
+    /// <seealso cref="DRagLint.V167.RCG2.HasLiteralLabel"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.Child"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildCount"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CaseWithoutElse(const AFile: string; const ARoot: TTSNode): TArray<TLintFinding>; static;
     /// <summary>Guard test of G2.2 on a prefix of the raw source: is the position under a positive DEBUG conditional.</summary>
     /// <param name="APrefix">Source text from offset 0 up to (not including) the assignment.</param>
     /// <returns>True when an open conditional entry is (DEBUG, +), (RELEASE or NDEBUG, -) or an IF holding DEFINED(DEBUG).</returns>
-    /// <remarks>Public so the lexer can be tested on text without a parse tree.</remarks>
+    /// <remarks>
+    /// Public so the lexer can be tested on text without a parse tree.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG2.TRcg2Checks.ReportLeaksInRelease (DRagLint.V167.RCG2.pas)</para>
+    /// <para>Calls: Copy, DRagLint.V167.RCG2.ApplyConditional, DRagLint.V167.RCG2.EntryGuards, Pos, Trim</para>
+    /// <para>Returns: False</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 47 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCG2.ApplyConditional"/>
+    /// <seealso cref="DRagLint.V167.RCG2.EntryGuards"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TRcg2Checks.CaseWithoutElse"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TRcg2Checks.DirectiveNotRestored"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TRcg2Checks.ReportLeaksInRelease"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function IsDebugGuarded(const APrefix: string): Boolean; static;
   end;
 
   /// <summary>Checker entry points of v167 lane RC-G2; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV167RCG2Rules = class
   public
     /// <summary>Declares the three coded rule ids (all default OFF).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas / .dpr: the rules this run enabled, from the parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings; nil when none, when no RC-G2 rule is enabled or the file does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V167.RCG2.TRcg2Checks.CaseWithoutElse, DRagLint.V167.RCG2.TRcg2Checks.DirectiveNotRestored, DRagLint.V167.RCG2.TRcg2Checks.ReportLeaksInRelease, DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TRcg2Checks.CaseWithoutElse"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TRcg2Checks.DirectiveNotRestored"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TRcg2Checks.ReportLeaksInRelease"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile.Enabled"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCG2.TV167RCG2Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 
@@ -370,7 +497,7 @@ begin
   begin
     if AStack.Count > 0 then
     begin
-      LEntry:= AStack[AStack.Count - 1];
+      LEntry:= AStack.Last;
       LEntry.Positive:= not LEntry.Positive;
       AStack[AStack.Count - 1]:= LEntry;
     end;

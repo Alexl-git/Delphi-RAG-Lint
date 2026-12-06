@@ -60,9 +60,9 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoTypeAt (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.SelectSymbolAt (DRagLint.LSP.Server.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4 (DRagLint.Resolver.TypeAt.pas), DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveMemberScope (DRagLint.Resolver.TypeAt.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindContainingSymbol, DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Interfaces.ISymbolStore.GuiFrameworkInUse, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Resolver.TypeAt.BindFromIndexedRef (+12 more)</para>
+      /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindContainingSymbol, DRagLint.Core.Interfaces.ISymbolStore.FindEnclosingRoutineByImpl, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Interfaces.ISymbolStore.GuiFrameworkInUse, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines (+14 more)</para>
       /// <para>Overload 1 of 2</para>
-      /// <para>Complexity: 44 (cyclomatic, outer body), 259 lines (full implementation)</para>
+      /// <para>Complexity: 44 (cyclomatic, outer body), 258 lines (full implementation)</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: overload</para>
@@ -170,9 +170,9 @@ type
       /// for a local, else generic-base unwrap.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas)</para>
-      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Resolver.TypeAt.FindGenericBaseAnywhere, DRagLint.Resolver.TypeAt.FindTypeWithMembersAnywhere, DRagLint.Resolver.TypeAt.InferLocalVarType, DRagLint.Resolver.TypeAt.ParseGenericBase, DRagLint.Resolver.TypeAt.TTypeAtResolver.ExtractTokenAt, DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4, DRagLint.Resolver.TypeAt.TypeIdentOfSignature, FillChar</para>
+      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Resolver.TypeAt.FindGenericBaseAnywhere, DRagLint.Resolver.TypeAt.FindTypeWithMembersAnywhere, DRagLint.Resolver.TypeAt.InferLocalVarType, DRagLint.Resolver.TypeAt.ParseGenericBase, DRagLint.Resolver.TypeAt.TTypeAtResolver.ExtractTokenAt, DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4, DRagLint.Resolver.TypeAt.TypeIdentOfSignature, FillChar, InRange</para>
       /// <para>Returns: Res.Resolved; FindTypeWithMembersAnywhere(AStores, VT, AStore); BaseSym</para>
-      /// <para>Complexity: 19 (cyclomatic, outer body), 68 lines (full implementation)</para>
+      /// <para>Complexity: 18 (cyclomatic, outer body), 65 lines (full implementation)</para>
       /// <para>Mutates: AStore (out)</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Readable"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
@@ -210,6 +210,7 @@ implementation
 uses
   DRagLint.Doc.Regions
   , DRagLint.Core.LiveDocs  { v(live-buffer): unsaved editor text, consulted before disk }
+  , System.Math
   ;
 
 class function TTypeAtResolver.ExtractTokenAt(const ALine: string; ACol: Integer; out APrecedingDot: Boolean; out ALhs: string): string;
@@ -621,7 +622,7 @@ function FindTypeWithMembersAnywhere(const AStores: TArray<ISymbolStore>; const 
   candidate with members, in store priority order. Right for
   project-before-library, wrong for a genuine cross-unit name clash. }
 var
-  I, J     : Integer      ;
+  I     : Integer      ;
   Cands    : TArray<TSymbol>;
   Sym      : TSymbol      ;
   Best     : TSymbol      ;
@@ -632,9 +633,9 @@ var
   WithMembers     : TSymbol     ;
   WithMembersStore: ISymbolStore;
 begin
-  FillChar(Result     , SizeOf(Result     ), 0);
-  FillChar(Best       , SizeOf(Best       ), 0);
-  FillChar(WithMembers, SizeOf(WithMembers), 0);
+  Result     := Default(TSymbol);
+  Best       := Default(TSymbol);
+  WithMembers:= Default(TSymbol);
   AStore:= nil;
   BestStore:= nil;
   WithMembersStore:= nil;
@@ -644,10 +645,10 @@ begin
   begin
     if AStores[I] = nil then Continue;
     Cands:= AStores[I].FindSymbolsByNameAnyCase(AName); { 1.67 STORE-CASE: a same-spelled parameter never hides the type }
-    for J:= 0 to High(Cands) do
+    for var LItem in Cands do
     begin
-      Sym:= Cands[J];
-      if not (Sym.Kind in [skClass, skRecord, skInterface, skTypeAlias]) then Continue;
+      Sym:= LItem;
+      if (Sym.Kind not in [skClass, skRecord, skInterface, skTypeAlias]) then Continue;
 
       { The project's framework excludes the other one OUTRIGHT. Delphi does not
         mix VCL and FMX in one project, so an FMX.* candidate in a VCL project
@@ -975,7 +976,7 @@ begin
     Cands:= AStores[I].FindSymbolsByPrefix(ABaseName + '<', 200);
     for J:= 0 to High(Cands) do
     begin
-      if not (Cands[J].Kind in [skClass, skInterface]) then Continue;
+      if (Cands[J].Kind not in [skClass, skInterface]) then Continue;
       if GenericArityOfName(Cands[J].Name) <> AArity then Continue;
       if not HaveBest then
       begin
@@ -1153,11 +1154,10 @@ begin
       declared TYPE (from its signature) so the member lookup runs against the type.
       If the type name does not resolve, LhsSym becomes empty and the source-scan
       inference below takes over. A direct type LHS (`TFoo.Bar`) skips this. }
-    if (LhsSym.Id > 0) and not (LhsSym.Kind in [skClass, skRecord, skInterface, skTypeAlias]) then
+    if (LhsSym.Id > 0) and (LhsSym.Kind not in [skClass, skRecord, skInterface, skTypeAlias]) then
     begin
       var VT: string:= TypeIdentOfSignature(LhsSym.Signature);
-      var TS: TSymbol;
-      FillChar(TS, SizeOf(TS), 0);
+      var TS: TSymbol:= Default(TSymbol);
       { ...WithMembers: a bare first-match lookup lands on whichever
         same-named symbol the index happens to return first, and for a widely
         re-declared name that is usually a member-less shell -- which then makes
@@ -1334,10 +1334,7 @@ begin
   if Res.HasResolved and (Res.Resolved.Kind in [skClass, skRecord, skInterface, skTypeAlias]) then
   begin
     Result:= Res.Resolved;
-    if (Res.ResolvedStoreIndex >= 0) and (Res.ResolvedStoreIndex <= High(AStores)) then
-      AStore:= AStores[Res.ResolvedStoreIndex]
-    else
-      AStore:= AStores[0];
+    AStore:= if (Res.ResolvedStoreIndex >= 0) and (Res.ResolvedStoreIndex <= High(AStores)) then AStores[Res.ResolvedStoreIndex] else AStores[0];
   end
   { 2. The LHS is a VALUE -- param, local, field, var. THIS is the step that was
        missing: Resolved.Kind is skParam/skLocalVar/skField here and never a class
@@ -1353,7 +1350,7 @@ begin
   if (Result.Id <= 0) and TLiveDocuments.Readable(AFile) then
   begin
     Lines:= TLiveDocuments.ReadLines(AFile);
-    if (ALine >= 1) and (ALine <= Length(Lines)) then
+    if InRange(ALine, 1, Length(Lines)) then
     begin
       LhsTok:= ExtractTokenAt(Lines[ALine - 1], ALhsEndCol, Dot, Ignored);
       if LhsTok <> '' then
@@ -1458,7 +1455,7 @@ class function TTypeAtResolver.RenderJson( const AResult: TTypeAtResult): string
 var
   Fb: string;
 begin
-  if AResult.OwnerTypeFallback then Fb:= 'true' else Fb:= 'false';
+  Fb:= if AResult.OwnerTypeFallback then 'true' else 'false';
   Result:= Format(
     '{"file":"%s","line":%d,"col":%d,"token":"%s",' + '"containing":"%s","resolved":"%s","signature":"%s","note":"%s",' + '"owner_type_fallback":%s}', [
       StringReplace(AResult.FileName, '\', '/', [rfReplaceAll]), AResult.Line, AResult.Col, AResult.Token, AResult.Containing.QualifiedName, AResult.Resolved.QualifiedName,

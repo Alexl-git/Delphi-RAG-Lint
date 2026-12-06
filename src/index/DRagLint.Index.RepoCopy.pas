@@ -266,14 +266,14 @@ type
     FIsField: TArray<Boolean>;
     FLinkQuery: TFDQuery;
     FFileId: Int64;
-    function NewQuery(pConn: TFDConnection; const pSql: string): TFDQuery;
-    function TableExists(pConn: TFDConnection; const pName: string): Boolean;
+    class function NewQuery(pConn: TFDConnection; const pSql: string): TFDQuery; static;
+    class function TableExists(pConn: TFDConnection; const pName: string): Boolean; static;
     function ReadRow: TRepoRow;
     procedure WriteRow(const pRow: TRepoRow);
     function FilesStamp: string;
     procedure LoadRepository(const pPath: string; pFields: Boolean; out pVersion: Integer);
     procedure WriteRepositoryPart;
-    procedure InsertText(pQuery: TFDQuery; const pPlace, pKind, pTable, pField, pText: string; pUses: Integer);
+    class procedure InsertText(pQuery: TFDQuery; const pPlace, pKind, pTable, pField, pText: string; pUses: Integer); static;
     procedure LoadCaptions;
     procedure WriteDerivedPart;
     procedure LoadFormRows(pFileId: Int64);
@@ -463,7 +463,7 @@ begin
   inherited;
 end;
 
-function TRepoCopyRun.NewQuery(pConn: TFDConnection; const pSql: string): TFDQuery;
+class function TRepoCopyRun.NewQuery(pConn: TFDConnection; const pSql: string): TFDQuery;
 begin
   Result := TFDQuery.Create(nil);
   Result.Connection := pConn;
@@ -474,7 +474,7 @@ begin
   Result.SQL.Text := pSql;
 end;
 
-function TRepoCopyRun.TableExists(pConn: TFDConnection; const pName: string): Boolean;
+class function TRepoCopyRun.TableExists(pConn: TFDConnection; const pName: string): Boolean;
 begin
   Result := pConn.ExecSQLScalar(SQL_TABLE_EXISTS, [pName]) > 0;
 end;
@@ -630,7 +630,7 @@ begin
   end;
 end;
 
-procedure TRepoCopyRun.InsertText(pQuery: TFDQuery; const pPlace, pKind, pTable, pField, pText: string; pUses: Integer);
+class procedure TRepoCopyRun.InsertText(pQuery: TFDQuery; const pPlace, pKind, pTable, pField, pText: string; pUses: Integer);
 begin
   pQuery.ParamByName('place').AsString := pPlace;
   pQuery.ParamByName('kind').AsString := pKind;

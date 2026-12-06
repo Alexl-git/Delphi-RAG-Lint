@@ -129,7 +129,6 @@ type
   /// </remarks>
   TQueryCallerRows = TArray<TQueryCallerRow>;
 
-type
   /// <summary>Counts of caller/callee rows per derived resolution kind, for the text
   /// totals `12 callers (9 exact, 1 ambiguous, 2 name-only)` and the context JSON
   /// `caller_resolution` object.</summary>
@@ -149,7 +148,7 @@ type
     /// <param name="AKind"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.Charts.ArchDiagram.DiagramSvg (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.PrintReferenceLines (DRagLint.CLI.pas), DRagLint.Context.Bundler.TContextBundler.RenderJson (DRagLint.Context.Bundler.pas) (+839 more)</para>
+    /// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.Charts.ArchDiagram.DiagramSvg (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.PrintReferenceLines (DRagLint.CLI.pas), DRagLint.Context.Bundler.TContextBundler.RenderJson (DRagLint.Context.Bundler.pas) (+1174 more)</para>
     /// <para>Writes: Exact, Ambiguous, External, NameOnly</para>
     /// <seealso cref="DRagLint.Query.Callers.TResolutionTally.ToText"/>
     /// <!-- drag-lint:auto END -->
@@ -247,7 +246,7 @@ function ResolvedCallersForName(const AStore: ISymbolStore; const AName: string;
 /// edge's confidence is ViaEdge, and an 'ambiguous' edge is marked by the
 /// renderers.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas), DRagLint.Context.Bundler.TContextBundler.Build (DRagLint.Context.Bundler.pas), DRagLint.LSP.Server.HoverResolvedCallers (DRagLint.LSP.Server.pas), DRagLint.Query.Callers.ResolvedCallersForName (DRagLint.Query.Callers.pas), DRagLint.Query.CrossImpact.AnswerLocalDispatch (DRagLint.Query.CrossImpact.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas), DRagLint.Context.Bundler.TContextBundler.Build (DRagLint.Context.Bundler.pas), DRagLint.LSP.Server.HoverResolvedCallers (DRagLint.LSP.Server.pas), DRagLint.Query.Callers.ResolvedCallersForName (DRagLint.Query.Callers.pas), DRagLint.Query.CrossImpact.AnswerLocalDispatch (DRagLint.Query.CrossImpact.pas) (+2 more)</para>
 /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Callers.RowOfCaller</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers"/>
@@ -367,6 +366,12 @@ function CollapseRefsAtSameSite(const ARefs: TArray<TReference>): TArray<TRefere
 
 type
   /// <summary>1.65 ORMQ165 (T14): one resolved call site of `find-callers --receiver-type`.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Callers.pas), DRagLint.CLI.DoFindCallersByReceiverType (DRagLint.CLI.pas), DRagLint.CLI.Repo.LoadAssignICallerSites (DRagLint.CLI.Repo.pas), DRagLint.MCP.Server.TMCPServer.ReceiverCallersText (DRagLint.MCP.Server.pas), DRagLint.Query.Callers.ReceiverTypedCallersForName (DRagLint.Query.Callers.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.Repo, DRagLint.MCP.Server, DRagLint.Query.Callers</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TReceiverCallerRow = record
     /// <summary>Qualified name of the routine that holds the site; '(unit level)' when unknown.</summary>
     CallerQName      : string ;
@@ -390,6 +395,12 @@ type
   end;
 
   /// <summary>1.65 ORMQ165 (T14): what `find-callers --receiver-type` left out, for its total line.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Callers.pas) ?, DRagLint.CLI.DoFindCallersByReceiverType (DRagLint.CLI.pas), DRagLint.CLI.Repo.LoadAssignICallerSites (DRagLint.CLI.Repo.pas), DRagLint.MCP.Server.TMCPServer.ReceiverCallersText (DRagLint.MCP.Server.pas), DRagLint.Query.Callers.ReceiverTypedCallersForName (DRagLint.Query.Callers.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.Repo, DRagLint.MCP.Server, DRagLint.Query.Callers</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TReceiverCallerTally = record
     /// <summary>Resolved sites whose receiver type is known and does not match the mask.</summary>
     OtherType: Integer;
@@ -404,11 +415,20 @@ type
 /// <param name="AMask">The receiver type mask (see ReceiverTypeMatches); must not be ''.</param>
 /// <param name="ATally">Accumulates the sites left out; the caller initialises it (several stores add up).</param>
 /// <returns>The kept sites ordered by file path, line, column.</returns>
-/// <remarks>Reads call_edges (ref, target, receiver_type_symbol_id) joined to refs / symbols / files: facts
+/// <remarks>
+/// Reads call_edges (ref, target, receiver_type_symbol_id) joined to refs / symbols / files: facts
 /// the index already stores, so no extraction change. The type is the receiver's STATIC type, not the
 /// class that declares the target: `Bar.Assign` with Bar: TGenBar (a TGenFoo descendant that does not
 /// override Assign) has receiver type TGenBar and target TGenFoo.Assign. Calls only -- no property or
-/// field accesses. Read-only; not thread-shared.</remarks>
+/// field accesses. Read-only; not thread-shared.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoFindCallersByReceiverType (DRagLint.CLI.pas), DRagLint.CLI.Repo.LoadAssignICallerSites (DRagLint.CLI.Repo.pas), DRagLint.MCP.Server.TMCPServer.ReceiverCallersText (DRagLint.MCP.Server.pas)</para>
+/// <para>Calls: DRagLint.Query.Callers.ReceiverTypeMatches, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, Format, Trim, TSQLiteSymbolStore</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 73 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Query.Callers.ReceiverTypeMatches"/>
+/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReceiverTypedCallersForName(const AStore: ISymbolStore; const AName, AMask: string;
   var ATally: TReceiverCallerTally): TArray<TReceiverCallerRow>;
 

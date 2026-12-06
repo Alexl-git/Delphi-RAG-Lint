@@ -28,10 +28,23 @@ uses
 
 type
   /// <summary>Loads (or returns from the caller's cache) the parsed DFM of a file.</summary>
-  /// <remarks>May raise EDfmReadError; the ancestry catches it and notes the file as not read.</remarks>
+  /// <param name="pFile"><!-- drag-lint:auto type -->const string</param>
+  /// <returns><!-- drag-lint:auto type -->TDfmrForm</returns>
+  /// <remarks>
+  /// May raise EDfmReadError; the ancestry catches it and notes the file as not read.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.NewDfmrAncestry/1 (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.NewDfmrAncestry/2 (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.Create (DRagLint.FieldRepo.DfmReadInherit.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrFormLoader = reference to function(const pFile: string): TDfmrForm;
 
   /// <summary>The first object line of a DFM.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadInherit.pas) ?, DRagLint.FieldRepo.DfmReadInherit.BinaryHead (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.ReadDfmRootHead (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.ResolveAncestor (DRagLint.FieldRepo.DfmReadInherit.pas) ?, DRagLint.FieldRepo.DfmReadInherit.TDfmrModuleFinder.Pick (DRagLint.FieldRepo.DfmReadInherit.pas) ?</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadInherit</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrRootHead = record
     /// <summary>object, inherited or inline, lower case; '' = the file has no readable root.</summary>
     Kind: string;
@@ -42,13 +55,27 @@ type
   end;
 
   /// <summary>Resolves datasets through the ancestor DFM chain of a form; caches what it read.</summary>
-  /// <remarks>Not thread-safe: one instance per read, used from one thread. Holds no file open.</remarks>
+  /// <remarks>
+  /// Not thread-safe: one instance per read, used from one thread. Holds no file open.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadInherit.pas), declaration (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadInherit.NewDfmrAncestry/1 (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.NewDfmrAncestry/2 (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.LookupSource.AncestorTest (DRagLint.FieldRepo.LookupSource.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadInherit, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.LookupSource</para>
+  /// <para>Implemented by: TDfmrAncestry</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IDfmrAncestry = interface
     ['{6C0B6C0E-6B5B-4D6F-9A40-2B0F5F4E7C31}']
     /// <summary>The DFM of the ancestor class of a DFM whose root is `inherited`.</summary>
     /// <param name="pFile">Path of a DFM.</param>
     /// <returns>Full path of the ancestor's DFM; '' when the root is not `inherited` or the ancestor is not found
     /// (the reason is then in Notes, once per file).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.CodeForm (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.FormChain (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewDatasetSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupSource.AncestorFiles (DRagLint.FieldRepo.LookupSource.pas) (+1 more)</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrAncestry.FindDataset"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrAncestry.Notes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AncestorFile(const pFile: string): string;
     /// <summary>The dataset of a form as the form has it at run time: declared in its own DFM, or declared in an
     /// ancestor's DFM and completed with what the descendants change.</summary>
@@ -57,16 +84,37 @@ type
     /// <param name="pDataset">The dataset; an `inherited` one whose ancestor is not found is returned as its own DFM
     /// states it.</param>
     /// <returns>True when the form or one of its ancestors has the dataset.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LinkedSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LookupTarget (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewDatasetSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupSource.AncestorTest (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrAncestry.AncestorFile"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrAncestry.Notes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FindDataset(const pForm: TDfmrForm; const pName: string; out pDataset: TDfmrDataset): Boolean;
     /// <summary>What was followed and what could not be, one line each, in the order found, no line twice.</summary>
     /// <returns>The notes; empty when no inherited form was met.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupSource.AncestorTest (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrAncestry.AncestorFile"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrAncestry.FindDataset"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Notes: TArray<string>;
   end;
 
   /// <summary>Finds the DFM of a form or data module a form names (`dmX` of `dmX.tblY`) outside the form's own
   /// folder; caches the folders and units it read (1.56 GCR-2).</summary>
-  /// <remarks>Not thread-safe: one instance per read, used from one thread. Files are only read; no file is held
-  /// open.</remarks>
+  /// <remarks>
+  /// Not thread-safe: one instance per read, used from one thread. Files are only read; no file is held
+  /// open.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadInherit.pas), declaration (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadInherit.NewDfmrAncestry/2 (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.NewDfmrModuleFinder (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.Create (DRagLint.FieldRepo.DfmReadInherit.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadInherit, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <para>Implemented by: TDfmrModuleFinder</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IDfmrModuleFinder = interface
     ['{8CA3F4AE-9B5F-431F-A00E-84E3F87FFB93}']
     /// <summary>The DFM whose root CLASS is pClass, among the DFMs of the units the form's unit uses (the ancestor of
@@ -74,22 +122,52 @@ type
     /// <param name="pDfm">Path of the form's DFM.</param>
     /// <param name="pClass">Root class name, case-insensitive.</param>
     /// <returns>Full path of the one such DFM, searched like ModuleFile; '' when none or two qualify (a note names two).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.ResolveAncestor (DRagLint.FieldRepo.DfmReadInherit.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrModuleFinder.ModuleFile"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrModuleFinder.Notes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ClassFile(const pDfm, pClass: string): string;
     /// <summary>The DFM whose root object is pRoot, among the DFMs of the units the form's unit uses.</summary>
     /// <param name="pDfm">Path of the form's DFM; the unit of the same name beside it gives the used units.</param>
     /// <param name="pRoot">Root object name of the module, case-insensitive.</param>
     /// <returns>Full path of the one such DFM in the project folder tree (see the unit header); '' when the form has
     /// no unit, uses no unit with such a DFM, or two DFMs qualify (then a note names them: never a pick).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.SiblingForm (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrModuleFinder.ClassFile"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrModuleFinder.Notes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ModuleFile(const pDfm, pRoot: string): string;
     /// <summary>One line per module that was not picked because two DFMs qualify, in the order found, no line
     /// twice.</summary>
     /// <returns>The notes; empty when nothing was ambiguous.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrModuleFinder.ClassFile"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrModuleFinder.ModuleFile"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Notes: TArray<string>;
   end;
 
 /// <summary>Reads the first object line of a text or binary DFM without parsing the file.</summary>
 /// <param name="pFile">Path of a DFM.</param>
 /// <returns>Kind, name and class of the root; all '' when the file is missing, unreadable or holds no object.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.ResolveAncestor (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.Roots (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.TDfmrModuleFinder.Pick (DRagLint.FieldRepo.DfmReadInherit.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.DfmReadInherit.BinaryHead, DRagLint.FieldRepo.DfmReadInherit.HeadOf, LowerCase</para>
+/// <para>Returns: Default(TDfmrRootHead); BinaryHead(VHead)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.BinaryHead"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.HeadOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadDfmRootHead(const pFile: string): TDfmrRootHead;  // dl:ok unused-public-symbol@7af7 -- REVIEWED 2026-11-27 GCR-2: tested on its own by tests/fieldrepo/DfmReadInheritTests.dpr, which is outside this project index
 
 /// <summary>The ancestor class a unit declares for a class: `TClass = class(TAncestor, ...)`.</summary>
@@ -97,6 +175,13 @@ function ReadDfmRootHead(const pFile: string): TDfmrRootHead;  // dl:ok unused-p
 /// <param name="pClass">Class name, case-insensitive.</param>
 /// <returns>The ancestor's bare name (unit qualifier and type arguments removed); '' when the unit does not declare
 /// the class with an ancestor.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.ResolveAncestor (DRagLint.FieldRepo.DfmReadInherit.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.HandlersRegions.ScanPascal, Format</para>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.ScanPascal"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function AncestorClassOf(const pUnitText, pClass: string): string;  // dl:ok unused-public-symbol@0ca5 -- REVIEWED 2026-11-27 GCR-2: tested on its own by tests/fieldrepo/DfmReadInheritTests.dpr, which is outside this project index
 
 /// <summary>An `inherited` dataset completed from its ancestor's.</summary>
@@ -105,16 +190,40 @@ function AncestorClassOf(const pUnitText, pClass: string): string;  // dl:ok unu
 /// <returns>The ancestor's dataset with pOwn's name, class and kind; UpdateTableName, TableName, Sql, OnCalcFields
 /// and AttachedTo are pOwn's where pOwn states one; Fields = the ancestor's, then the fields pOwn adds;
 /// InheritedFields = pOwn's overridden fields the ancestor does not have.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.Find (DRagLint.FieldRepo.DfmReadInherit.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadInherit.HasField</para>
+/// <para>Returns: pAncestor</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.HasField"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MergeInherited(const pOwn, pAncestor: TDfmrDataset): TDfmrDataset;  // dl:ok unused-public-symbol@8449 -- REVIEWED 2026-11-27 GCR-2: tested on its own by tests/fieldrepo/DfmReadInheritTests.dpr, which is outside this project index
 
 /// <summary>The units a unit names in its uses clauses, interface and implementation.</summary>
 /// <param name="pUnitText">Unit source; comments, strings (the path of `in '...'`) and directives are not read, so a
 /// unit inside a conditional block counts.</param>
 /// <returns>The unit names as written (`System.Classes`, `uMod`), in source order.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadInherit.TDfmrModuleFinder.UsedBy (DRagLint.FieldRepo.DfmReadInherit.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.HandlersRegions.ScanPascal</para>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.ScanPascal"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function UsedUnitsOf(const pUnitText: string): TArray<string>;  // dl:ok unused-public-symbol@89f9 -- REVIEWED 2026-11-27 GCR-2: tested on its own by tests/fieldrepo/DfmReadGcr2Tests.dpr (M1, M2), which is outside this project index
 
 /// <summary>A new module finder.</summary>
 /// <returns>The finder.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupSource.AncestorFiles (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.AncestorTest (DRagLint.FieldRepo.LookupSource.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadInherit.TDfmrModuleFinder.Create</para>
+/// <para>Returns: TDfmrModuleFinder.Create</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.TDfmrModuleFinder.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function NewDfmrModuleFinder: IDfmrModuleFinder;
 
 /// <summary>A new ancestry over a form loader that also looks for an ancestor outside the form's folder.</summary>
@@ -122,11 +231,32 @@ function NewDfmrModuleFinder: IDfmrModuleFinder;
 /// <param name="pFinder">Finds the ancestor's DFM in the project folder tree and the search path; may be nil (the
 /// ancestor is then looked for in the form's folder only).</param>
 /// <returns>The ancestry.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupSource.AncestorFiles (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.AncestorTest (DRagLint.FieldRepo.LookupSource.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.Create</para>
+/// <para>Returns: TDfmrAncestry.Create(pLoad, pFinder)</para>
+/// <para>Overload 1 of 2</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function NewDfmrAncestry(const pLoad: TDfmrFormLoader; const pFinder: IDfmrModuleFinder): IDfmrAncestry; overload;
 
 /// <summary>A new ancestry over a form loader.</summary>
 /// <param name="pLoad">Loads a DFM; must not be nil. The ancestry keeps the reference, not the forms.</param>
 /// <returns>The ancestry.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.Create</para>
+/// <para>Returns: TDfmrAncestry.Create(pLoad, nil)</para>
+/// <para>Overload 2 of 2</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function NewDfmrAncestry(const pLoad: TDfmrFormLoader): IDfmrAncestry; overload;
 
 implementation

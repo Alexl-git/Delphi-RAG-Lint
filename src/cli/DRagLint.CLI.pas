@@ -76,9 +76,12 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, main block (drag-lint.dpr)</para>
-/// <para>Calls: DRagLint.CLI.RunCommand, DRagLint.CLI.StdoutReaderGone, MatchText, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.EndCliRunState, DRagLint.CLI.ConsumerDbs.ResetConsumerNotes, DRagLint.CLI.RunCommand, DRagLint.CLI.StdoutReaderGone, DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear, DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearIncludeContexts, DRagLint.Doc.Document.ReportSkippedCallers, DRagLint.Doc.Document.ResetExistingDocMemo, DRagLint.Doc.Facts.ClearDocFactsMemos, DRagLint.Doc.SharedFacts.ResetSharedFactsRunState, DRagLint.V151.DFMA.Support.ResetDfmaRunCaches, MatchText, Writeln</para>
+/// <seealso cref="DRagLint.CLI.Common.EndCliRunState"/>
+/// <seealso cref="DRagLint.CLI.ConsumerDbs.ResetConsumerNotes"/>
 /// <seealso cref="DRagLint.CLI.RunCommand"/>
 /// <seealso cref="DRagLint.CLI.StdoutReaderGone"/>
+/// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function Run: Integer;
@@ -205,7 +208,6 @@ uses
   , DRagLint.LSP        .Server
   , DRagLint.LSP        .Proxy   // v1.7 Task 1: `lsp --proxy` relay in front of DelphiLSP
   , Vcl.Graphics // v0.95 Task 1: clBlack/clRed for DoContrastSelfTest
-  , DRagLint.Hover      .Returns
   , DRagLint.Context    .Bundler
   , DRagLint.Resolver   .TypeAt
   , DRagLint.Refactor   .Rename
@@ -273,7 +275,6 @@ uses
   , DRagLint.Index      .Drift
   , DRagLint.Index      .Freshness { ProbeIndexFreshness -- the 2026-08-13 staleness ruling }
   , DRagLint.Index      .Coverage
-  , DRagLint.Index      .CallResolver
   , DRagLint.Output.Sarif
   , DRagLint.Output.ExitCode
   , DRagLint.Lint  .Baseline
@@ -738,7 +739,7 @@ begin
   while Dir <> '' do
   begin
     if TFile.Exists(TPath.Combine(Dir, '.drag-lint.json')) then begin Candidate:= TPath.Combine(Dir, '.drag-lint.json'); Break; end;
-    if Dir = ExtractFilePath(Dir.TrimRight(['\','/'])) then Break;
+    if SameText(Dir, ExtractFilePath(Dir.TrimRight(['\','/']))) then Break;
     Dir:= ExtractFilePath(Dir.TrimRight(['\','/']));
   end;
   if Candidate = '' then Exit;
@@ -1959,7 +1960,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--fix-callers') then { 1.66 ORMT2-D: upgrade-orm-headers switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--tests-dir') and (i < ParamCount) then Inc(i) { 1.66 ORMT2-C: gen-orm-tests, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
-    else raise Exception.Create(UNKNOWN_ARG_PREFIX + A);
+    else raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A);
     Inc(i);
   end; // while
   ApplyPositionalProjectPrecedence(Result);
@@ -2001,8 +2002,7 @@ end;
 /// <returns>`  [name-only]` | `  [ambiguous]` | `  [external]`; '' for exact or unknown.</returns>
 function ResolutionSuffix(const AResolution: string): string;
 begin
-  if (AResolution = '') or (AResolution = RESOLUTION_EXACT) then Result:= ''
-  else Result:= '  [' + AResolution + ']';
+  Result:= if (AResolution = '') or (AResolution = RESOLUTION_EXACT) then '' else '  [' + AResolution + ']';
 end; // function
 
 /// <summary>Appends one JSON object per reference to AJArr: id, kind,
@@ -2589,8 +2589,7 @@ var
   Plat: string;
 begin
   Plat:= EffectiveIndexPlatform(APlatform, ADproj); // ruling a3: the project's platform, else Win32
-  if ADproj <> '' then Result:= ProfileFromDproj(ADproj, Plat, AConfig)
-  else Result:= Default(TDefineProfile);
+  Result:= if ADproj <> '' then ProfileFromDproj(ADproj, Plat, AConfig) else Default(TDefineProfile);
   if ADproj = '' then Result:= BuiltinsProfile(Plat); // lane INC2: + CompilerVersion and the default switches
 end;
 
@@ -2651,7 +2650,7 @@ var
 begin
   Result:= '';
   if ABuild.Dproj = '' then Exit;
-  if ABuild.Source = dsDelphiLsp then Cfg:= '<json>' else Cfg:= LowerCase(ABuild.Config);
+  Cfg:= if ABuild.Source = dsDelphiLsp then '<json>' else LowerCase(ABuild.Config);
   Result:= Format(';cfg=%s;defs=%s', [Cfg, ABuild.Digest]);
 end;
 
@@ -2664,7 +2663,7 @@ const SOURCE_NAMES: array[TDefineSource] of string = ('builtins', 'dproj', 'delp
 var
   Cfg: string;
 begin
-  if ABuild.Source = dsDelphiLsp then Cfg:= '<json>' else Cfg:= ABuild.Config;
+  Cfg:= if ABuild.Source = dsDelphiLsp then '<json>' else ABuild.Config;
   Result:= Format('defines cfg=%s source=%s defs=%s', [Cfg, SOURCE_NAMES[ABuild.Source], ABuild.Digest]);
 end;
 
@@ -3504,14 +3503,13 @@ function DocCodeSkeleton(const AText: string): string;
 var
   L    : TStringList;
   Keep : TStringList;
-  I    : Integer;
 begin
   L   := TStringList.Create;
   Keep:= TStringList.Create;
   try
     L.Text:= AText;
-    for I:= 0 to L.Count - 1 do
-      if not StartsText('///', TrimLeft(L[I])) or IsBannerSlashLine(L[I]) then Keep.Add(L[I]);
+    for var LItem in L do
+      if not StartsText('///', TrimLeft(LItem)) or IsBannerSlashLine(LItem) then Keep.Add(LItem);
     Result:= Keep.Text;
   finally
     Keep.Free;
@@ -4993,9 +4991,7 @@ begin
   // v0.46: CLI --max-file-kb overrides the filter on every plan item.
   // 0 = unlimited (explicit opt-out); positive = new limit.
   if AArgs.MaxFileKBSet then
-  begin
     for i:= 0 to High(Plan.Items) do begin var PS2:= Plan.Items[i]; PS2.Filter.MaxFileKB:= AArgs.MaxFileKB; Plan.Items[i]:= PS2; end;
-  end;
 
   // Apply --only filter: keep only items whose Name is in OnlySections.
   if Length(AArgs.OnlySections) > 0 then
@@ -5554,8 +5550,7 @@ begin
             OutDir:= AManifest.OutDir;
             if OutDir <> '' then
             begin
-              if TPath.IsPathRooted(OutDir) then BestDb:= TPath.Combine(OutDir, DbRaw)
-              else BestDb:= TPath.Combine(TPath.Combine(AManifest.RootDir, OutDir), DbRaw);
+              BestDb:= if TPath.IsPathRooted(OutDir) then TPath.Combine(OutDir, DbRaw) else TPath.Combine(TPath.Combine(AManifest.RootDir, OutDir), DbRaw);
             end
             else BestDb:= TPath.Combine(AManifest.RootDir, DbRaw);
           end
@@ -6414,13 +6409,9 @@ begin
     Exit(2);
   end;
   if AArgs.Path <> '' then
-  begin
     if not (TDirectory.Exists(AArgs.Path) or TFile.Exists(AArgs.Path)) then begin Writeln('ERROR: path does not exist: ', AArgs.Path); Exit(2); end;
-  end;
   if AArgs.ProjectPath <> '' then
-  begin
     if not TFile.Exists(AArgs.ProjectPath) then begin Writeln('ERROR: .dproj not found: ', AArgs.ProjectPath); Exit(2); end;
-  end;
 
   { The manifest search starts at what is being indexed: the positional path,
     else the --project file, else the CWD. }
@@ -6613,8 +6604,7 @@ begin
     and usage-refs would ~double the 1.3 GB library DB). --deep/--shallow wins.
     Set on the concrete parser before it's held as IParser. }
   var DP: TDelphi13Parser:= TDelphi13Parser.Create;
-  if AArgs.DeepExplicit then DP.EmitUsageRefs:= AArgs.Deep
-  else DP.EmitUsageRefs:= not AArgs.ScanLibraries;
+  DP.EmitUsageRefs:= if AArgs.DeepExplicit then AArgs.Deep else not AArgs.ScanLibraries;
   Writeln('Usage refs (deep): ', BoolToStr(DP.EmitUsageRefs, True));
   Parser:= DP;
   // v0.16 Task 13: pass docs config from .drag-lint.json so the indexer
@@ -6661,9 +6651,7 @@ begin
     call is free on a normal Win64 run. Emitted BEFORE the walk, while the
     warning can still change what the operator does. }
   begin
-    var IdxGuardMB: Integer:= 1500;
-    if AArgs.SizeGuardMBSet then IdxGuardMB:= AArgs.SizeGuardMB
-    else IdxGuardMB:= CwdManifest.Settings.SizeGuardMB;
+    var IdxGuardMB: Integer:= if AArgs.SizeGuardMBSet then AArgs.SizeGuardMB else CwdManifest.Settings.SizeGuardMB;
     SizeGuardCheck(ResolvedDb, IdxGuardMB, AArgs.Force32);
   end;
   if not NoPp then Writeln('Preprocess: ON  (per-config directive resolution; platform=', PpPlatform, ')')
@@ -7731,8 +7719,7 @@ begin
         { v0.42: Signature now carries the full param list (+ return type).
           A function's sig already begins with ': ' (e.g. ': Boolean'), so
           only inject the separator when it doesn't start with '(' or ':'. }
-        if (Sym.Signature[1] = '(') or (Sym.Signature[1] = ':') then Line:= Line + ' ' + Sym.Signature
-        else Line:= Line + ' : ' + Sym.Signature;
+        Line:= if (Sym.Signature[1] = '(') or (Sym.Signature[1] = ':') then Line + ' ' + Sym.Signature else Line + ' : ' + Sym.Signature;
       end;
       { WHERE it is, as (path:line) -- the text form used to name the symbol and
         never its file, so every answer needed a second search to open it. Placed
@@ -7883,7 +7870,7 @@ begin
       'NOTE: candidate scan hit its cap of %d -- this answer is INCOMPLETE. Narrow further with --kind/--name/--unit.',
       [DECL_SCAN_CAP]));
 
-  if Hits = 0 then Result:= 1 else Result:= 0;
+  Result:= if Hits = 0 then 1 else 0;
 end;
 
 // v0.16: query find --doc-tag X | --doc-contains Y | --decl-contains Z | --no-docs [--kind K] [--public]
@@ -7961,8 +7948,7 @@ begin
 
   for S in Syms do begin FilePath:= Store.GetFilePath(S.FileId); Writeln(System.SysUtils.Format('%s  [%s]  %s:%d', [S.QualifiedName, S.Kind.ToText, FilePath, S.StartLine])); end;
 
-  if Length(Syms) = 0 then Result:= 1
-  else Result:= 0;
+  Result:= if Length(Syms) = 0 then 1 else 0;
 end; // function
 
 { resolve-uses: "which unit defines this symbol, and which should I add to my
@@ -7995,7 +7981,7 @@ type
     L: string;
   begin
     L:= LowerCase(P);
-    Result:= (Pos('\embarcadero\', L) > 0) or (Pos('\program files', L) > 0) or (Pos('\dcc\', L) > 0);
+    Result:= (L.Contains('\embarcadero\')) or (L.Contains('\program files')) or (L.Contains('\dcc\'));
   end;
 
 var
@@ -8116,8 +8102,7 @@ begin
       if UnitName = '' then
       begin
         DotPos:= Pos('.', S.QualifiedName);
-        if DotPos > 0 then UnitName:= Copy(S.QualifiedName, 1, DotPos - 1)
-        else UnitName:= S.QualifiedName;
+        UnitName:= if DotPos > 0 then Copy(S.QualifiedName, 1, DotPos - 1) else S.QualifiedName;
       end;
       if UnitName = '' then Continue;
 
@@ -8199,7 +8184,7 @@ begin
       if Hits[0].HasUsable and (not Hits[0].AlreadyUsed) then Writeln(Format('Suggestion: add "%s" to your uses clause.', [Hits[0].UnitName]));
     end; // else
 
-    if Length(Hits) = 0 then Result:= 1 else Result:= 0;
+    Result:= if Length(Hits) = 0 then 1 else 0;
   finally
     Map.Free;
     UsedUnits.Free;
@@ -9047,7 +9032,7 @@ begin
   if AArgs.TextSubstring then Mode:= 'substring'
   else if AArgs.TextAnyOrder then Mode:= 'anyorder'
   else Mode:= 'phrase';
-  if AArgs.Limit > 0 then Lim:= AArgs.Limit else Lim:= 200;
+  Lim:= if AArgs.Limit > 0 then AArgs.Limit else 200;
   NearOn:= AArgs.NearQName <> '';
   if (not NearOn) and ((AArgs.HopsRaw <> '') or AArgs.HopsUses or AArgs.NearBoost) then
   begin
@@ -9239,7 +9224,7 @@ begin
     end;
     LogReaderUsage('query', PathsToScan[0], (TextChars + USAGE_BYTES_PER_TOKEN - 1) div USAGE_BYTES_PER_TOKEN, UsagePaths);
   end;
-  if Length(AllMatches) > 0 then Result:= 0 else Result:= 1;
+  Result:= if Length(AllMatches) > 0 then 0 else 1;
 end; // function
 
 { INBOX converter-editor-phase-g 2.5, product half. Puts the rows declared by
@@ -9330,7 +9315,7 @@ begin
     Writeln('ERROR: query --concept requires words');
     Exit(2);
   end;
-  if AArgs.Limit > 0 then Lim:= AArgs.Limit else Lim:= CONCEPT_DEFAULT_LIMIT;
+  Lim:= if AArgs.Limit > 0 then AArgs.Limit else CONCEPT_DEFAULT_LIMIT;
   PathsToScan:= ResolveConsumerDbs(AArgs);
   if (Length(PathsToScan) = 0) or not TFile.Exists(PathsToScan[0]) then
   begin
@@ -9404,7 +9389,7 @@ begin
       Writeln(Format('  %d  %.2f  %-10s %s   %s:%d   [%s]', [Rank, H.Score, H.Kind, H.QualifiedName, H.FilePath, H.Line, H.Matched]));
     end;
   end;
-  if Length(Hits) > 0 then Result:= 0 else Result:= 1;
+  Result:= if Length(Hits) > 0 then 0 else 1;
 end; // function
 
 { ---------------------------------------------------------------------------
@@ -9729,7 +9714,6 @@ var
   Store         : ISymbolStore                    ;
   PathsToScan   : TArray<string>                  ;
   S             : TSymbol                         ;
-  LastStore     : ISymbolStore                    ;
   EffSizeGuardMB: Integer                         ;
   Places        : TSearchPlaces                   ; { v156 TS-N: --place }
   RepoRows      : TArray<TRepoNameRow>            ; { v156 TS-N: the repository place's rows }
@@ -9801,9 +9785,7 @@ begin
   // v0.45 Task 9: resolve DB list (explicit --db or manifest-driven).
   PathsToScan:= ResolveConsumerDbs(AArgs);
   for DbPath in PathsToScan do
-  begin
     if not TFile.Exists(DbPath) then begin Writeln('ERROR: database not found: ', DbPath); Writeln('Run "drag-lint index <path>" first.'); Exit (2 ); end;
-  end;
   { 1.67 COND-READ: every loop below MERGES the stores' rows; a library row of a file a project index
     holds as a conditional copy is dropped (the copy answers). Empty set = unchanged answers. }
   var Shadow: ICopyShadow:= LoadShadow(PathsToScan);
@@ -9836,7 +9818,6 @@ begin
 
   SetLength(AllSymbols, 0);
   SetLength(AllRefs   , 0);
-  LastStore:= nil;
 
   // For find-callers we need to render with the store that owns each ref
   // (for GetFilePath). Easiest: iterate DBs, accumulate, render once we know
@@ -10035,8 +10016,7 @@ begin
         if not NameKnown then NameKnown:= Length(Store.FindSymbolsByExactName(AArgs.Name)) > 0;
         if SizeNote = '' then SizeNote:= OversizeSkippedNote(Store);
         // v0.17: use context variant if --context N is provided
-        if AArgs.ContextLines > 0 then Refs:= Store.FindCallersByNameWithContext(AArgs.Name, AArgs.ContextLines)
-        else Refs:= Store.FindCallersByName(AArgs.Name);
+        Refs:= if AArgs.ContextLines > 0 then Store.FindCallersByNameWithContext(AArgs.Name, AArgs.ContextLines) else Store.FindCallersByName(AArgs.Name);
         { v156 IDX-U (INBOX-find-callers-field-write-sites): the plain WRITE sites of a field (refs.kind 'write') are
           part of "who touches X". DropRefsThatCannotBeCallers drops every write (it is shared with the charts), so the
           writes are read back from the same rows, minus those that hit a local variable / parameter of the enclosing
@@ -10290,7 +10270,7 @@ begin
     finally
       Names.Free;
     end;
-    if Found = 0 then Result:= 1 else Result:= 0;
+    Result:= if Found = 0 then 1 else 0;
     Exit;
   end; // if
 
@@ -10394,7 +10374,7 @@ begin
         name and there is nothing to guess. Tried only AFTER the bare lookup
         misses, so a symbol legitimately named with a dot (none today) would
         still win. }
-      if (Length(Symbols) = 0) and (Pos('.', AArgs.Name) > 0) then
+      if (Length(Symbols) = 0) and (AArgs.Name.Contains('.')) then
         Symbols:= Store.FindSymbolsByQualifiedName(AArgs.Name);
     end;
     Symbols:= KeepSymbols(Shadow, DbPath, Store, Symbols); { 1.67 COND-READ }
@@ -10406,7 +10386,6 @@ begin
       AllPaths[High(AllPaths)]:= Store.GetFilePath(S.FileId);
       NotePlace(S, AllPaths[High(AllPaths)], DbPath); { v156 TS-N }
     end;
-    LastStore:= Store;
   end; // for
 
   { INBOX 2.4: --exact suppresses the fuzzy fallback entirely, so "no rows" means
@@ -10532,8 +10511,7 @@ begin
 
   var ActiveDb: string:= '';
   var ActClaimants: TArray<string>:= nil;
-  if AArgs.ProjectPath <> '' then
-    if ResolveProjectDb(AManifest, AArgs.ProjectPath, ActiveDb, ActClaimants) <> pdmUnique then ActiveDb:= '';
+  if (AArgs.ProjectPath <> '') and (ResolveProjectDb(AManifest, AArgs.ProjectPath, ActiveDb, ActClaimants) <> pdmUnique) then ActiveDb:= '';
   Paths:= OrderDbsByMembership(Paths, ActiveDb, AArgs.InFile, DbContainsFile);
 
   { MEMBERSHIP FIRST, FOLDERS ONLY AS A FALLBACK. ResolveReadDbs answers from
@@ -11348,8 +11326,7 @@ begin
   Width:= LowerCase(AArgs.Width);
   if Width = '' then Width:= 'narrow';
 
-  if Width = 'very-wide' then Depth:= AArgs.Depth
-  else Depth:= 2;
+  Depth:= if Width = 'very-wide' then AArgs.Depth else 2;
   if Depth <= 0 then Depth:= USAGES_FALLBACK_DEPTH;
 
   PathsToScan:= AArgs.DbPaths;
@@ -12719,7 +12696,6 @@ var
     ApplyRunTargetCompiler, or a run at the default target, takes no new path. }
   GRunTargetGate: TTargetRuleGate;
 
-var
   GLegacyAssumptionNoted: Boolean = False;
 
 /// <summary>D5-COMPILERVER: says on stderr, once per run, that "auto" found nothing
@@ -13174,12 +13150,12 @@ var
   var T: string;
   begin
     T:= LowerCase(AText);
-    while Pos('  ', T) > 0 do T:= StringReplace(T, '  ', ' ', [rfReplaceAll]);
+    while T.Contains('  ') do T:= StringReplace(T, '  ', ' ', [rfReplaceAll]);
     T:= StringReplace(T, ' = ', '=', [rfReplaceAll]);
     T:= StringReplace(T, '= ' , '=', [rfReplaceAll]);
     T:= StringReplace(T, ' =' , '=', [rfReplaceAll]);
-    Result:= (Pos('classtype=exception', T) > 0) or
-             (Pos('classnameis(''exception'')', T) > 0);
+    Result:= (T.Contains('classtype=exception')) or
+             (T.Contains('classnameis(''exception'')'));
   end;
 
 begin
@@ -13232,7 +13208,7 @@ begin
     if Files.Count = 0 then Exit;
 
     Linter.ExceptionsUnit:= Cfg.ExceptionsUnit;
-    for I:= 0 to Files.Count - 1 do Linter.HarvestFile(Files[I]);
+    for var LItem in Files do Linter.HarvestFile(LItem);
 
     for F in AFindings do
     begin
@@ -13296,7 +13272,7 @@ begin
         begin
           Low:= LowerCase(Lines[J]);
           if (Pos(LowerCase(Cfg.ExceptionsUnit), Low) > 0) and
-             ((Pos('uses', Low) > 0) or (Trim(Lines[J]).StartsWith(Cfg.ExceptionsUnit, True))) then
+             ((Low.Contains('uses')) or (Trim(Lines[J]).StartsWith(Cfg.ExceptionsUnit, True))) then
             begin K:= J; Break; end;
         end;
         if K < 0 then
@@ -13364,7 +13340,7 @@ begin
   Result    := False;
   AInClosure:= nil;
   if AStore = nil then Exit;
-  var Target: string:= IfThen(AArgs.Path <> '', AArgs.Path, AArgs.InFile);
+  var Target: string:= if AArgs.Path <> '' then AArgs.Path else AArgs.InFile;
   if (Target = '') or (not TDirectory.Exists(Target)) then Exit;
   AInClosure:= TDictionary<string, Boolean>.Create;
   for var Fid: Int64 in AStore.GetAllFileIds do
@@ -15185,7 +15161,7 @@ begin
       for var Line: string in TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(Path))).Replace(#13#10, #10).Split([#10]) do
       begin
         var Low: string:= LowerCase(Line);
-        if Pos('dl:ok', Low) > 0 then
+        if Low.Contains('dl:ok') then
           for var M: TReviewMarker in TReviewMarkers.Parse(Line) do
             Seen.AddOrSetValue(LowerCase(M.RuleId), True);
         var IPos: Integer:= Pos(IGNORE_MARK, Low);
@@ -16429,7 +16405,7 @@ begin
     otherwise fall back to AArgs.InFile (--file/--in). Computed once and used for
     every path check below so the whole `lint` command honours --file, not just
     the fix path. }
-  EffPath:= IfThen(AArgs.Path <> '', AArgs.Path, AArgs.InFile);
+  EffPath:= if AArgs.Path <> '' then AArgs.Path else AArgs.InFile;
   if (EffPath = '') and (AArgs.ProjectPath = '') then begin ReportNotFound(AArgs, 'ERROR: lint requires a <path> or --project <file.dproj>'); Exit(2); end;
   { --stand-in-for: analyse the snapshot's TEXT under the REAL file's IDENTITY.
 
@@ -16487,7 +16463,7 @@ begin
         the write is confined to the temp directory by CHECKING, so any future
         path shape that fools the split fails the lint instead of the tree. }
       if not StartsText(SiDir, ExpandFileName(SiFile)) then
-        raise Exception.CreateFmt(
+        raise EInvalidOpException.CreateFmt(
           'stand-in materialisation would write outside %s (computed %s) -- refusing', [SiDir, SiFile]);
       if not SameText(SiFile, EffPath) then TFile.Copy(EffPath, SiFile, True);
       { THE SIBLING .dfm TRAVELS WITH IT. `Only analyse form units -- a sibling
@@ -17343,7 +17319,7 @@ begin
       end;
       if (FlowStore <> nil) and (FlowFid > 0) and AArgs.ProjectRules then
       begin
-        var DocDb: string := IfThen(FlowDb <> '', FlowDb, AArgs.DbPath);
+        var DocDb: string := if FlowDb <> '' then FlowDb else AArgs.DbPath;
         if LintRuleWants(NarrowRule, LINT_GATE_DOC_DRIFT) then
           for F in DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(
                      FlowStore, DocRenderOptionsFor(AArgs, DocDb), FlowFid) do
@@ -17690,7 +17666,6 @@ var
   Syms          : TArray<TSymbol>            ;
   Sym           : TSymbol                    ;
   N             : Integer                    ;
-  i             : Integer                    ;
   Bundle        : TContextBundle             ;
   FilePath      : string                     ;
   FileCache     : TDictionary<string, string>;
@@ -17720,9 +17695,9 @@ begin
   TotalBaseline:= 0;
   Count        := 0;
   try
-    for i:= 0 to High(Syms) do
+    for var LItem in Syms do
     begin
-      Sym:= Syms[i];
+      Sym:= LItem;
       FilePath:= Store.GetFilePath(Sym.FileId);
       if (FilePath = '') or (not TFile.Exists(FilePath)) then Continue;
 
@@ -17756,8 +17731,7 @@ begin
   var AvgBundle  := TotalBundle   / Count;
   var AvgBaseline:= TotalBaseline / Count;
   var Reduction: Double;
-  if AvgBundle > 0 then Reduction:= AvgBaseline / AvgBundle
-  else Reduction:= 0;
+  Reduction:= if AvgBundle > 0 then AvgBaseline / AvgBundle else 0;
 
   Writeln(Format('Bench: %s (N=%d)', [AArgs.DbPath, Count]));
   Writeln(Format('  Average bundle tokens:    %d', [Round(AvgBundle  )]));
@@ -17779,8 +17753,7 @@ begin
     Writeln(ErrOutput, 'fb-snapshot: --connection "Database=...;User=...;Password=...;DriverID=FB" required');
     Exit(2);
   end;
-  if Length(AArgs.DbPaths) > 0 then DbPath:= AArgs.DbPaths[0]
-  else DbPath:= AArgs.DbPath;
+  DbPath:= if Length(AArgs.DbPaths) > 0 then AArgs.DbPaths[0] else AArgs.DbPath;
   if DbPath = '' then begin Writeln(ErrOutput, 'fb-snapshot: --db <sql.sqlite> required'); Exit(2); end;
   { 1.40 IDX-LOCK: this verb writes the index -- take <db>.indexing.lock like `index` does. }
   if ConfigDbRedirectsWrite('fb-snapshot', AArgs, '') then Exit(2);
@@ -17970,8 +17943,7 @@ var
 begin
   try
     Lang:= AGetLanguage();
-    if Lang = nil then Result:= 'unknown'
-    else Result:= IntToStr(Lang.Version);
+    Result:= if Lang = nil then 'unknown' else IntToStr(Lang.Version);
   except  // dl:ok bare-except@c8fc -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
     Result:= 'unknown';
   end;
@@ -18450,8 +18422,7 @@ begin
   Result:= 0;
   UseJson:= AArgs.AsJson or SameText(AArgs.Format, 'json');
   ExePath:= ParamStr(0);
-  if FileAge(ExePath, Age) then BuildDate:= FormatDateTime('yyyy-mm-dd hh:nn:ss', Age)
-  else BuildDate:= 'unknown';
+  BuildDate:= if FileAge(ExePath, Age) then FormatDateTime('yyyy-mm-dd hh:nn:ss', Age) else 'unknown';
   {$IFDEF WIN64} Plat:= 'Win64'; {$ELSE} Plat:= 'Win32'; {$ENDIF}
   Fts5:= ProbeFts5Available;                                    { small helper: try/except the FTS5 create, mirrors DoSelfTestFts5 }
   TsDelphi:= TreeSitterGrammarVersion(tree_sitter_delphi13);     { returns 'N' or 'unknown' }
@@ -18843,8 +18814,7 @@ begin
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'generate-docs', AArgs.DbPath) then Exit(2);
-  if SameText(AArgs.Format, 'pasdoc') then Fmt:= dsfPasDoc
-  else Fmt:= dsfXmlDoc;
+  Fmt:= if SameText(AArgs.Format, 'pasdoc') then dsfPasDoc else dsfXmlDoc;
   Stub:= TDocStubGenerator.Generate(Store, AArgs.QName, Fmt);
   if Stub = '' then begin Writeln(Format('No stub generated for %s (symbol not found)', [AArgs.QName])); Exit(1); end;
   Writeln(Stub);
@@ -20807,8 +20777,7 @@ begin
   Symbols:= WithoutCopySymbols(Store, Symbols); { 1.67 COND-SEL: a copy's unused members are the library's }
   if Length(Symbols) > 0 then Writeln(TDeadCodeFinder.RenderText(Symbols, Store));
   Writeln(Format('Found %d dead-code candidate(s)', [Length(Symbols)]));
-  if Length(Symbols) > 0 then Result:= 0
-  else Result:= 1;
+  Result:= if Length(Symbols) > 0 then 0 else 1;
 end; // function
 
 const
@@ -21607,11 +21576,7 @@ begin
     end,
     function(const AExtension: string): IParser
     begin
-      if SameText(AExtension, '.pas') or SameText(AExtension, '.dpr')
-         or SameText(AExtension, '.dpk') then
-        Result:= TDelphi13Parser.Create
-      else
-        Result:= nil;
+      Result:= if SameText(AExtension, '.pas') or SameText(AExtension, '.dpr') or SameText(AExtension, '.dpk') then TDelphi13Parser.Create else nil;
     end,
     function(const AUtf8: TBytes; const AFile: string): TBytes
     begin
@@ -21808,7 +21773,7 @@ begin
   Result:= False;
   if (ALibDb = '') or (not TFile.Exists(ALibDb)) then Exit;
   try
-    var Probe: ISymbolStore:= TSQLiteSymbolStore.Create(ALibDb, {AReadOnly=}True);
+    var Probe: ISymbolStore:= TSQLiteSymbolStore.Create(ALibDb, {AReadOnly=}True);  // dl:ok write-only-local@f46f -- v167 LOOPZERO-DL: open-and-release probe: constructing the store IS the check (it raises on an unreadable DB); the reference is dropped at once
     Probe:= nil;
   except
     on E: Exception do
@@ -23795,7 +23760,6 @@ var
   Rec : TCompilerFinding            ;
   Key : string                      ;
   P   : string                      ;
-var
   BaseDir: string;
 begin
   { The caller derives ABaseDir via ExtractFilePath(ProjectPath). Delphi's
@@ -23890,11 +23854,7 @@ begin
   if (ATarget = '') or (ProjArg = '') then Exit;
 
   try
-    if AArgs.WorkspaceConfig <> '' then
-      Manifest:= TManifestIO.ParseText(TFile.ReadAllText(AArgs.WorkspaceConfig),
-                   ExtractFilePath(TPath.GetFullPath(AArgs.WorkspaceConfig)))
-    else
-      Manifest:= LoadManifestForProject(ExtractFilePath(ParamStr(0)), ProjArg);
+    Manifest:= if AArgs.WorkspaceConfig <> '' then TManifestIO.ParseText(TFile.ReadAllText(AArgs.WorkspaceConfig), ExtractFilePath(TPath.GetFullPath(AArgs.WorkspaceConfig))) else LoadManifestForProject(ExtractFilePath(ParamStr(0)), ProjArg);
   except
     { A manifest that will not load is not a reason to throw away a compile that
       already succeeded -- the caller wants dcc's answer, not ours. }
@@ -24015,8 +23975,7 @@ begin
     Writeln(Format('Findings: %d errors, %d warnings, %d hints', [ErrCount, WarnCount, HintCount]));
   end;
 
-  if ErrCount > 0 then Result:= 1
-  else Result:= 0;
+  Result:= if ErrCount > 0 then 1 else 0;
 end; // function
 
 /// <summary>Compile-and-capture core shared by refresh-findings and
@@ -24151,7 +24110,7 @@ begin
   // Step 9: summary (suppressed when the caller owns the output stream).
   if AEmitSummary then
   begin
-    if AFullBuild then ModeStr:= 'full' else ModeStr:= 'incremental';
+    ModeStr:= if AFullBuild then 'full' else 'incremental';
     if AJson then
       Writeln(Format('{"mode":"%s","compiled":%d,"stale":%d,"stamped":%d,"findings":%d,"exitCode":%d}',
         [ModeStr, IfThen(CompileFailed, 0, 1), Length(AStale), StampedCount, FindingCount, Res.ExitCode]))
@@ -24163,7 +24122,7 @@ begin
     end;
   end;
 
-  if HasErrorFind then Result:= 1 else Result:= 0;
+  Result:= if HasErrorFind then 1 else 0;
 end; // function
 
 // fresh compiler findings: drag-lint refresh-findings --project <X.dproj|.dpr>
@@ -24321,6 +24280,7 @@ var
   H: THandle;
 begin
   Result:= False;
+  AFT:= Default(TFileTime);
   H:= CreateFile(PChar(APath), GENERIC_READ, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, nil, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
   if H = INVALID_HANDLE_VALUE then Exit;
   try Result:= GetFileTime(H, nil, nil, @AFT); finally CloseHandle(H); end;
@@ -24384,7 +24344,7 @@ begin
     rather than reverting on a guess. }
   E.HaveOvlFT:= ReadFileWriteTime(E.RealPath, E.OvlFT);
   if E.HaveOvlFT then
-  try TFile.AppendAllText(E.Journal, 'ovlft=' + IntToStr(FileTimeToI64(E.OvlFT)) + sLineBreak); except end;
+  try TFile.AppendAllText(E.Journal, 'ovlft=' + IntToStr(FileTimeToI64(E.OvlFT)) + sLineBreak); except end;  // dl:ok try-except-swallowed@f795, empty-except@f795 -- v167 LOOPZERO-DL: best-effort journal append: the overlay still works without the ovlft line, and a journal write error must not abort the compile check
   if (E.DcuPath <> '') and TFile.Exists(E.DcuPath) then
   try TFile.Delete(E.DcuPath); except end;  // dl:ok stat-gated-destructive@d5d0, empty-except@d5d0, try-except-swallowed@d5d0 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
 end; // procedure
@@ -24554,8 +24514,7 @@ begin
       E.BufBytes:= TFile.ReadAllBytes(E.BufPath);
       E.OrigBak:= TPath.Combine(DragDir, ExtractFileName(E.RealPath) + '.ghost-orig'   );
       E.Journal:= TPath.Combine(DragDir, ExtractFileName(E.RealPath) + '.ghost-journal');
-      if SameText(ExtractFileExt(E.RealPath), '.pas') then E.DcuPath:= ResolveGhostDcu(Dproj, E.RealPath, AArgs.CheckPlatform)
-      else E.DcuPath:= '';
+      E.DcuPath:= if SameText(ExtractFileExt(E.RealPath), '.pas') then ResolveGhostDcu(Dproj, E.RealPath, AArgs.CheckPlatform) else '';
       Entries[i]:= E;
     end; // for
 
@@ -24697,7 +24656,7 @@ begin
       Writeln(Format('Findings: %d errors, %d warnings, %d hints', [ErrCount, WarnCount, HintCount]));
     end;
 
-    if ErrCount > 0 then Result:= 1 else Result:= 0;
+    Result:= if ErrCount > 0 then 1 else 0;
   finally
     Entries.Free;
   end; // try
@@ -24785,9 +24744,7 @@ begin
         TFile.Copy(OrigBak, UnitPath, True);
         if (FtStr <> '') and TryStrToInt64(FtStr, FtVal) then
         begin
-          if not SetFileWriteTime(UnitPath, I64ToFileTime(FtVal)) then
-            if MtimeStr <> '' then
-            try TFile.SetLastWriteTime(UnitPath, TDateTime(StrToFloat(MtimeStr, TFormatSettings.Invariant))); except end;  // dl:ok try-except-swallowed@1530, empty-except@1530 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
+          if (not SetFileWriteTime(UnitPath, I64ToFileTime(FtVal))) and (MtimeStr <> '') then try TFile.SetLastWriteTime(UnitPath, TDateTime(StrToFloat(MtimeStr, TFormatSettings.Invariant))); except end;  // dl:ok try-except-swallowed@b0d9, empty-except@b0d9 -- SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
         end
         else if MtimeStr <> '' then
         try TFile.SetLastWriteTime(UnitPath, TDateTime(StrToFloat(MtimeStr, TFormatSettings.Invariant))); except end;  // dl:ok empty-except@1530, try-except-swallowed@1530 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
@@ -24863,7 +24820,7 @@ begin
       Usable:= S.Section <> 'implementation';
       AlreadyUsed:= UsedUnits.ContainsKey(LowerCase(UnitName));
       LP:= LowerCase(FilePath);
-      IsLib:= (Pos('\embarcadero\', LP) > 0) or (Pos('\program files', LP) > 0);
+      IsLib:= (LP.Contains('\embarcadero\')) or (LP.Contains('\program files'));
 
       Score:= 0;
       if Usable then Inc(Score, 10000);
@@ -24906,7 +24863,7 @@ begin
   if Rel = '' then Exit;
   Rel:= StringReplace(Rel, '$(Platform)', APlatform, [rfReplaceAll, rfIgnoreCase]);
   Rel:= StringReplace(Rel, '$(Config)'  , AConfig  , [rfReplaceAll, rfIgnoreCase]);
-  if Pos('$(', Rel) > 0 then Exit;   { an unexpanded macro is not a usable path }
+  if Rel.Contains('$(') then Exit;   { an unexpanded macro is not a usable path }
   Result:= TPath.GetFullPath(TPath.Combine(ExtractFilePath(ADprojPath), Rel));
   if not TDirectory.Exists(Result) then Result:= '';
 end;
@@ -24962,18 +24919,7 @@ end; // function
 // each "Undeclared identifier" error is annotated with the unit to add.
 function DoCheckUnit(const AArgs: TArgs): Integer;
 var
-  Resolver     : DRagLint.Project.Resolver.TProjectResolver;
-  Folders      : TArray<string>                            ;
-  P            : string                                    ;
-  UPath        : string                                    ;
-  Namespaces   : string                                    ;
-  CompileTarget: string                                    ;
   TargetBase   : string                                    ;
-  TmpRoot      : string                                    ;
-  IncPath      : string                                    ;
-  CfgDir       : string                                    ;
-  DcuDir       : string                                    ;
-  RsVars       : string                                    ;
   Cmd          : string                                    ;
   Disp         : string                                    ;
   Ident        : string                                    ;
@@ -25079,7 +25025,7 @@ begin
     Sb.Free;
   end; // try
 
-  if ErrCount > 0 then Result:= 1 else Result:= 0;
+  Result:= if ErrCount > 0 then 1 else 0;
 end; // function
 
 // v0.43: drag-lint cycles --db <sqlite> [--edges] [--format json|text]
@@ -25124,9 +25070,9 @@ var
     L: string;
   begin
     L:= LowerCase(APath);
-    if Pos('\common\', L) > 0 then Result:= 'COMMON'
-    else if Pos('\client\', L) > 0 then Result:= 'CLIENT'
-    else if Pos('\server\', L) > 0 then Result:= 'SERVER'
+    if L.Contains('\common\') then Result:= 'COMMON'
+    else if L.Contains('\client\') then Result:= 'CLIENT'
+    else if L.Contains('\server\') then Result:= 'SERVER'
     else Result:= '';
   end;
 
@@ -25586,8 +25532,7 @@ begin
                 if not InComp then Continue;
 
                 var Sect: string;
-                if IntfEdges.ContainsKey(A + '->' + B) then Sect:= 'interface  <-- move-to-implementation candidate'
-                else Sect:= 'implementation';
+                Sect:= if IntfEdges.ContainsKey(A + '->' + B) then 'interface  <-- move-to-implementation candidate' else 'implementation';
 
                 var PathA, PathB, Lay: string;
                 UnitFile.TryGetValue(A, PathA);
@@ -25783,7 +25728,7 @@ begin
   if ShadowFull <> '' then UPath:= ShadowFull;
 
   if TDirectory.Exists(LibRelease) then
-    if UPath = '' then UPath:= LibRelease else UPath:= UPath + ';' + LibRelease;
+    UPath:= if UPath = '' then LibRelease else UPath + ';' + LibRelease;
 
   { THE PROJECT'S OWN PREBUILT DCUs, right after the shadow. Micronite2027 keeps
     1,465 of them (281 MB) in .\Win64\Debug\DCU, which is a DCU OUTPUT dir and
@@ -25794,7 +25739,7 @@ begin
     stop discarding the DCUs each other just built. }
   var ProjDcu: string:= ProjectDcuOutputDir(ProjFull, PlatDir, 'Debug');
   if ProjDcu <> '' then
-    if UPath = '' then UPath:= ProjDcu else UPath:= UPath + ';' + ProjDcu;
+    UPath:= if UPath = '' then ProjDcu else UPath + ';' + ProjDcu;
 
   { DROP RTL/VCL *SOURCE* DIRS -- THE SIBLING check-unit PATH HAS ALWAYS DONE
     THIS AND THIS ONE NEVER DID. The two drifted, and this is the copy tier 3
@@ -25846,7 +25791,7 @@ begin
       if IsCloud then Continue;
       if Keep.IndexOf(P) >= 0 then Continue;
       Keep.Add(P);
-      if UPath = '' then UPath:= P else UPath:= UPath + ';' + P;
+      UPath:= if UPath = '' then P else UPath + ';' + P;
     end;
 
     { THE INCLUDE PATH, and it is why tier 3 returned 219 findings and no real
@@ -25863,7 +25808,7 @@ begin
       Built from the SAME filtered list, so the cloud roots that stalled dcc for
       13 minutes when -I was first attempted cannot return through this door. }
     for P in Keep do
-      if IncPath = '' then IncPath:= P else IncPath:= IncPath + ';' + P;
+      IncPath:= if IncPath = '' then P else IncPath + ';' + P;
   finally
     Keep.Free;
   end;
@@ -25878,7 +25823,7 @@ begin
     DCUs the next one could not see. Last on the path: after the shadow and
     after the project's own DCUs, so neither is displaced. }
   var SearchPath: string:= UPath;
-  if SearchPath = '' then SearchPath:= DcuDir else SearchPath:= SearchPath + ';' + DcuDir;
+  SearchPath:= if SearchPath = '' then DcuDir else SearchPath + ';' + DcuDir;
   TFile.WriteAllText(TPath.Combine(CfgDir, DccExe + '.cfg'), Format('-U"%s"'#13#10'-I"%s"'#13#10'-NS%s'#13#10'-NU"%s"'#13#10'-Q'#13#10, [SearchPath, IncPath, Namespaces, DcuDir]));
 
   RsVars:= TStudioEnv.RsvarsBat;
@@ -26927,8 +26872,7 @@ begin
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'generate-test', AArgs.DbPath) then Exit(2);
-  if SameText(AArgs.TestFramework, 'dunit') then Framework:= tfDUnit
-  else Framework:= tfDUnitX;
+  Framework:= if SameText(AArgs.TestFramework, 'dunit') then tfDUnit else tfDUnitX;
   Stub:= TTestStubGenerator.Generate(Store, AArgs.QName, Framework);
   if Stub = '' then begin Writeln(Format('No stub generated for %s', [AArgs.QName])); Exit(1); end;
   Writeln(Stub);
@@ -27007,8 +26951,7 @@ begin
   Refs:= Store.GetReferencesFromFile(FileId);
   for R in Refs do
   begin
-    if R.EnclosingSymbolId > 0 then EnclNm:= Store.GetSymbolById(R.EnclosingSymbolId).Name
-    else EnclNm:= '';
+    EnclNm:= if R.EnclosingSymbolId > 0 then Store.GetSymbolById(R.EnclosingSymbolId).Name else '';
     Writeln(Format('%s|%d|%d|%s', [R.NameText, R.StartLine, R.EnclosingSymbolId, EnclNm]));
   end;
   Result:= 0;
@@ -27112,7 +27055,7 @@ begin
   Chunks:= LexDirectives(Src);
   for C in Chunks do
   begin
-    if C.Kind = ckDirective then KindS:= 'directive' else KindS:= 'text';
+    KindS:= if C.Kind = ckDirective then 'directive' else 'text';
     // Escape both CR and LF so each chunk stays on one output line. The value
     // field for a directive is its Args; for text it is the raw slice text.
     Esc:= C.Value;
@@ -27223,7 +27166,7 @@ end;
 /// PpIncludeMode (--include-mode) the include strategy; PpTolerances
 /// (--tolerances, v1.2.1 #5) opts into the dcc-tolerance ';' replacement pass
 /// (offset-identity preserved -- replacement, never insertion).</param>
-/// <returns>0 on success, 2 on usage error / missing file.</returns>
+/// <returns>0 on success, 1 when the stdout write fails or is short, 2 on usage error / missing file.</returns>
 
 function DoPreprocessFile(const AArgs: TArgs): Integer;
 var
@@ -27251,6 +27194,7 @@ begin
 
   // Build the define profile: each --define lowercased into Defines; each
   // --numeric 'K=V' (integer V) into NumericDefines (K lowercased on use).
+  Options:= Default(TPPOptions); { a local record: every field starts known, not stack garbage }
   for D in AArgs.PpDefines do
     if D <> '' then
     begin
@@ -27273,8 +27217,7 @@ begin
 
   // PP-Task-6: include handling. Default 'off' preserves Task-4/5 behavior; the
   // BaseDir is the source file's directory so a relative {$I} resolves beside it.
-  if AArgs.PpIncludeMode <> '' then Options.IncludeMode:= AArgs.PpIncludeMode
-  else Options.IncludeMode:= 'off';
+  Options.IncludeMode:= if AArgs.PpIncludeMode <> '' then AArgs.PpIncludeMode else 'off';
   Options.BaseDir:= TPath.GetDirectoryName(TPath.GetFullPath(AArgs.InFile));
   // v1.2.1 port change #2: nearest-first include resolution is ON by default
   // (matching the JS oracle's options.nearSearch !== false); --no-near-search
@@ -27303,8 +27246,7 @@ begin
   // translation / encoding change touches them (Writeln would corrupt the
   // byte-exact compare against the oracle).
   StdOut:= GetStdHandle(STD_OUTPUT_HANDLE);
-  if Length(OutBytes) > 0 then
-    WriteFile(StdOut, OutBytes[0], Length(OutBytes), Written, nil);
+  if (Length(OutBytes) > 0) and ((not WriteFile(StdOut, OutBytes[0], Length(OutBytes), Written, nil)) or (Integer(Written) <> Length(OutBytes))) then Exit(1); { a failed or short write must not report success to the byte-exact oracle compare }
   Result:= 0;
 end; // function
 
@@ -28137,7 +28079,7 @@ var
       Inc(Count);
       Found:= D;
     end;
-    if Count = 1 then Result:= Found else Result:= '';
+    Result:= if Count = 1 then Found else '';
   end;
 
 var
@@ -28153,8 +28095,7 @@ begin
   begin
     try
       Manifest:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
-      if ResolveProjectDb(Manifest, AArgs.ProjectPath, ProjDb, Claimants) = pdmUnique then
-        if (ProjDb <> '') and TFile.Exists(ProjDb) then Exit(ProjDb);
+      if (ResolveProjectDb(Manifest, AArgs.ProjectPath, ProjDb, Claimants) = pdmUnique) and ((ProjDb <> '') and TFile.Exists(ProjDb)) then Exit(ProjDb);
     except
       { A manifest that will not load leaves the run with no project context,
         which is the same answer as "no project named" and needs no report --
@@ -28393,8 +28334,7 @@ end; // function
   inventing an answer here would be inventing behaviour nothing asked for. }
 function LintLibraryDb(const AArgs: TArgs): string;
 begin
-  if Length(AArgs.LibraryDbs) > 0 then Result:= AArgs.LibraryDbs[0]
-  else Result:= ResolveLibraryDb(AArgs);
+  Result:= if Length(AArgs.LibraryDbs) > 0 then AArgs.LibraryDbs[0] else ResolveLibraryDb(AArgs);
 end;
 
 function ResolveLibraryDb(const AArgs: TArgs): string;
@@ -28664,7 +28604,6 @@ begin
     Writeln(ErrOutput, 'ERROR: config file not found: ', AArgs.WorkspaceConfig);
     Exit(2);
   end;
-  AllPaths:= nil;
 
   // --- --in <file>: what would a READER open, with this project active? ----
   // Mirrors the IDE's read-side resolution (hover / Find Usages / LSP) exactly:
@@ -29305,8 +29244,8 @@ begin
     GotX:= False; GotZ:= False; FalsePos:= False;
     for F in Findings do
     begin
-      if Pos('UnusedX', F.Message) > 0 then GotX:= True
-      else if Pos('UnusedZ', F.Message) > 0 then GotZ:= True
+      if F.Message.Contains('UnusedX') then GotX:= True
+      else if F.Message.Contains('UnusedZ') then GotZ:= True
       else FalsePos:= True; // any OTHER var flagged = false positive
     end;
     Writeln(Format('unused-locals: findings=%d (want UnusedX + UnusedZ only)', [Length(Findings)]));
@@ -29394,7 +29333,6 @@ var
   FileIds: TArray<Int64>   ;
   FileId : Int64           ;
   Finding: TCompilerFinding;
-  Stale  : TArray<Int64>   ;
 begin
   Result:= 1;
   if AArgs.DbPath = '' then begin Writeln('ERROR: test-store-freshness requires --db'); Exit(2); end;
@@ -29439,7 +29377,7 @@ begin
   // GetStaleFileIds: must return without raising (contents not asserted --
   // staleness depends on mtime_unix vs. the timestamp just written above).
   try
-    Stale:= Store.GetStaleFileIds;
+    Store.GetStaleFileIds; { the call is the check: it must not raise }
   except
     on E: Exception do
     begin
@@ -29447,7 +29385,6 @@ begin
       Exit(1);
     end;
   end;
-  if Length(Stale) < 0 then ; // no-op: silences unused-variable warning, keeps Stale referenced
 
   Writeln('PASS: test-store-freshness');
   Result:= 0;
@@ -29593,7 +29530,7 @@ begin
   M.Sections[0].SqlOnlyMS     := True;
   TManifestIO.Save(M, Path);
   Before:= TFile.ReadAllText(Path);
-  if Pos('Sentinel', Before) = 0 then
+  if not Before.Contains('Sentinel') then
     begin Writeln('SAVEATOMIC-FAIL: initial save did not persist'); Exit; end;
 
   { THE FORM OF THE FILE IS PART OF THE CONTRACT, not decoration.
@@ -29613,7 +29550,7 @@ begin
   if (Length(RawBytes) >= 3) and (RawBytes[0] = $EF) and (RawBytes[1] = $BB) and
      (RawBytes[2] = $BF) then
     begin Writeln('SAVEATOMIC-FAIL: manifest was written with a UTF-8 BOM'); Exit; end;
-  if Pos(#10, Before) = 0 then
+  if not Before.Contains(#10) then
     begin Writeln('SAVEATOMIC-FAIL: manifest was minified onto one line'); Exit; end;
 
   { Force the atomic swap to fail -- deterministically, no timing required:
@@ -29639,7 +29576,7 @@ begin
   After:= TFile.ReadAllText(Path);
   if After <> Before then
     begin Writeln('SAVEATOMIC-FAIL: original content was altered by a failed save'); Exit; end;
-  if Pos('ChangedButShouldNotLand', After) > 0 then
+  if After.Contains('ChangedButShouldNotLand') then
     begin Writeln('SAVEATOMIC-FAIL: the failed save''s new content leaked into the target'); Exit; end;
 
   TFile.Delete(Path);
@@ -30217,7 +30154,7 @@ begin
     Exit('Applied: nothing to write -- every selected folder is already a library include (or nothing was selected).');
   if Length(ARes.Refused) = 0 then
     Exit('Applied: nothing to write -- every MISSING unit was already listed.');
-  if Length(ARes.Refused) = 1 then Suffix:= 'y' else Suffix:= 'ies';
+  Suffix:= if Length(ARes.Refused) = 1 then 'y' else 'ies';
   Result:= Format('Applied: nothing to write -- %d closure entr%s refused as non-unit ' +
                   '(listed below); no MISSING unit remained to add.',
                   [Length(ARes.Refused), Suffix]);
@@ -30716,7 +30653,7 @@ begin
           only after the write. The header's "will be added" is not true of a
           $I include, and an unmarked include is exactly the name someone
           would hand to --only and then wonder why nothing happened. }
-        var NotAUnit: string:= '';
+        var NotAUnit: string;
         if not SameText(TPath.GetExtension(Item.FilePath), '.pas') then
           NotAUnit:= '   [not a unit -- refused by --apply]'
         else if ReconcileSuggestedFix(Own, Item) = RECONCILE_FIX_LIBRARY then
@@ -30747,6 +30684,7 @@ begin
 
       // Coherence summary line (only when --db ran the phase).
       if HaveCoh then
+      begin
         Writeln(Format('coherence: members=%d incoherent=%d '
                      + '(notIndexed=%d indexStale=%d compileStale=%d) '
                      + 'scanned=%d recompiled=%s',
@@ -30756,6 +30694,7 @@ begin
           Writeln('           (compile-stale only: every member is indexed and fresh. '
                 + 'A full reindex resets compile-freshness, so this is expected '
                 + 'straight after one.)');
+      end;
 
       { --apply already wrote (above). Report WHAT HAPPENED, not what was
         asked for: the old unconditional line claimed units had been added to
@@ -30892,8 +30831,7 @@ begin
     Resolver.Free;
   end; // try
 
-  if TotalMiss > 0 then Result:= 2
-  else Result:= 0;
+  Result:= if TotalMiss > 0 then 2 else 0;
 end; // function
 
 // Hidden self-test verb for Auto-Document Phase 2 Task 1 (symbol_facts
@@ -31369,8 +31307,7 @@ begin
       end;
       GRuleCacheWarm:= WarmMode;
       try
-        if Args.IndexAll then Result:= DoIndexAll(Args)
-        else Result:= DoIndex(Args);
+        Result:= if Args.IndexAll then DoIndexAll(Args) else DoIndex(Args);
       finally
         GFileTxGate:= nil;
         BatchChannelClose; { DEC-13: every store is closed by now }

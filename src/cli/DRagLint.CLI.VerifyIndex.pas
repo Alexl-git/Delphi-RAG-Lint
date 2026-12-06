@@ -26,18 +26,41 @@ const
 
 type
   /// <summary>A bad value for one of the verb's own flags; the CLI hub maps it to exit 3.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.VerifyIndex.FlagInt (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.RunVerifyIndexVerb (DRagLint.CLI.VerifyIndex.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.VerifyIndex</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EVerifyUsage = class(Exception);
 
   /// <summary>Outcome of one sampled reference (spec "Outcomes").</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.ClassifyLocations (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.Tally (DRagLint.CLI.VerifyIndex.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TVerifyOutcome = (voSampled, voMatch, voMismatch, voEmpty, voError, voSkipped);
 
   /// <summary>One location of an LSP definition answer; Line is 1-based.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.ClassifyLocations (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.LocationOf (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.LspText (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.ParseDefinitionLocations (DRagLint.CLI.VerifyIndex.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.VerifyIndex</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TVerifyLocation = record
     Path: string;
     Line: Integer;
   end;
 
   /// <summary>One sampled reference and drag-lint's expected target.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.ClassifyLocations (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.LspText (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.SkipReason (DRagLint.CLI.VerifyIndex.pas) ? (+7 more)</para>
+  /// <para>Used in units: DRagLint.CLI.VerifyIndex</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TVerifyRow = record
     RefId   : Int64;
     Kind    : string;
@@ -56,6 +79,12 @@ type
   end;
 
   /// <summary>Per-outcome counts of a run.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.MismatchRate (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.ReportJson (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndex (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.SummaryLine (DRagLint.CLI.VerifyIndex.pas) ? (+2 more)</para>
+  /// <para>Used in units: DRagLint.CLI.VerifyIndex</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TVerifyCounts = record
     Match   : Integer;
     Mismatch: Integer;
@@ -65,6 +94,12 @@ type
   end;
 
   /// <summary>Options of one run; 0 (or '') selects the default except WarmupMs, where 0 is a real value and a negative number selects the default.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.Render (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.ReportJson (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.ResolveSetup (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndexVerb (DRagLint.CLI.VerifyIndex.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.CLI.VerifyIndex</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TVerifyOptions = record
     DbPath       : string;
     ProjectPath  : string;
@@ -81,32 +116,67 @@ type
   end;
 
 /// <summary>The sampling SELECT (AC1-AC3): candidate references only, ordered by a seeded hash so the same DB, sample and seed give the same rows in the same order.</summary>
-/// <returns>The SELECT text.</returns>
 /// <param name="pSample">Row cap (LIMIT).</param>
 /// <param name="pSeed">Seed mixed into the ordering hash.</param>
+/// <returns>The SELECT text.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas)</para>
+/// <para>Calls: IntToStr</para>
+/// <para>SQL: reads CALL_EDGES, FILES, REFS, SYMBOLS</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function VerifySampleSql(pSample, pSeed: Integer): string;  // dl:ok unused-public-symbol@0956 -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
 
 /// <summary>Location | Location[] | LocationLink[] | null -> locations (AC11); nil, null and [] give no location.</summary>
 /// <param name="pResult">The response's result; not owned.</param>
 /// <returns>Locations in answer order; Line is 1-based.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.VerifyIndex.AskDefinition (DRagLint.CLI.VerifyIndex.pas)</para>
+/// <para>Calls: DRagLint.CLI.VerifyIndex.LocationOf, TJSONArray, TJSONObject</para>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.LocationOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParseDefinitionLocations(const pResult: TJSONValue): TArray<TVerifyLocation>;  // dl:ok unused-public-symbol@1322 -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
 
 /// <summary>match / mismatch for a non-empty location list (AC5-AC7); voEmpty for an empty one.</summary>
 /// <param name="pRow">The sampled reference with drag-lint's expected target.</param>
 /// <param name="pLocs">The locations DelphiLSP answered with.</param>
 /// <returns>voMatch, voMismatch or voEmpty.</returns>
-/// <remarks>Paths are compared after ExpandFileName, case-insensitively.</remarks>
+/// <remarks>
+/// Paths are compared after ExpandFileName, case-insensitively.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.VerifyIndex.AskDefinition (DRagLint.CLI.VerifyIndex.pas)</para>
+/// <para>Calls: ExpandFileName, InRange, SameText</para>
+/// <para>Returns: voMatch; voMismatch</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ClassifyLocations(const pRow: TVerifyRow; const pLocs: TArray<TVerifyLocation>): TVerifyOutcome;  // dl:ok unused-public-symbol@8d0d -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
 
 /// <summary>AC10: '' when the line text is usable for the row, else the skip reason ('moved' or 'non-ascii').</summary>
 /// <param name="pRow">The sampled reference.</param>
 /// <param name="pLineText">The 1-based line pRow.Line of the file as it is on disk now.</param>
 /// <returns>'' when usable, 'moved' or 'non-ascii'.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.VerifyIndex.RowIsAskable (DRagLint.CLI.VerifyIndex.pas)</para>
+/// <para>Calls: Copy, SameText</para>
+/// <para>Returns: if SameText(Copy(pLineText, pRow.Col, Length(pRow.Name)), pRow.Name) and (pRow.Name &lt;&gt; '') then ''</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SkipReason(const pRow: TVerifyRow; const pLineText: string): string;  // dl:ok unused-public-symbol@5a3c -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
 
 /// <summary>AC14: mismatch / (match + mismatch); 0 when that denominator is 0.</summary>
 /// <param name="pCounts">The run's outcome counts.</param>
 /// <returns>The mismatch rate, 0..1.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.VerifyIndex.ReportJson (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.SummaryLine (DRagLint.CLI.VerifyIndex.pas)</para>
+/// <para>Returns: pCounts.Mismatch / Den</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MismatchRate(const pCounts: TVerifyCounts): Double;  // dl:ok unused-public-symbol@4f1b -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
 
 /// <summary>AC12 first line.</summary>
@@ -115,11 +185,25 @@ function MismatchRate(const pCounts: TVerifyCounts): Double;  // dl:ok unused-pu
 /// <param name="pSeed">The seed used.</param>
 /// <param name="pCounts">The run's outcome counts.</param>
 /// <returns>The summary line (no line break).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.VerifyIndex.Render (DRagLint.CLI.VerifyIndex.pas)</para>
+/// <para>Calls: DRagLint.CLI.VerifyIndex.MismatchRate, Format, FormatFloat</para>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.MismatchRate"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SummaryLine(const pDb: string; pSample, pSeed: Integer; const pCounts: TVerifyCounts): string;
 
 /// <summary>AC12 row line (tab-separated).</summary>
 /// <param name="pRow">A classified row.</param>
 /// <returns>The row line (no line break).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.VerifyIndex.Render (DRagLint.CLI.VerifyIndex.pas)</para>
+/// <para>Calls: DRagLint.CLI.VerifyIndex.LspText, Format, IntToStr</para>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.LspText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RowLine(const pRow: TVerifyRow): string;
 
 /// <summary>AC13 document.</summary>
@@ -128,18 +212,52 @@ function RowLine(const pRow: TVerifyRow): string;
 /// <param name="pCounts">The run's outcome counts.</param>
 /// <param name="pRows">The rows to list (every non-match row, or every sampled row for --dry-run).</param>
 /// <returns>A new object; the caller frees it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.VerifyIndex.Render (DRagLint.CLI.VerifyIndex.pas)</para>
+/// <para>Calls: DRagLint.CLI.VerifyIndex.MismatchRate, RoundTo</para>
+/// <para>Returns: TJSONObject.Create</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.MismatchRate"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReportJson(const pOpts: TVerifyOptions; const pExe: string; const pCounts: TVerifyCounts;  // dl:ok unused-public-symbol@f2e4 -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
   const pRows: TArray<TVerifyRow>): TJSONObject;
 
 /// <summary>Runs the verb (AC15-AC23).</summary>
 /// <param name="pOpts">The options; 0 or '' selects the default except WarmupMs.</param>
 /// <returns>0 = no mismatch, 1 = at least one mismatch, 2 = setup error (one ERROR line on stderr, nothing on stdout).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.VerifyIndex.RunVerifyIndexVerb (DRagLint.CLI.VerifyIndex.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.VerifyIndex.AskAll, DRagLint.CLI.VerifyIndex.Fail, DRagLint.CLI.VerifyIndex.LoadSample, DRagLint.CLI.VerifyIndex.Render, DRagLint.CLI.VerifyIndex.ResolveSetup, DRagLint.CLI.VerifyIndex.StartSession, DRagLint.CLI.VerifyIndex.Tally, DRagLint.LSP.VerifyClient.TLspVerifyClient.Create, DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown</para>
+/// <para>Returns: 0; if Counts.Mismatch &gt; 0 then 1</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 42 lines (full implementation)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.AskAll"/>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.Fail"/>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.LoadSample"/>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.Render"/>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.ResolveSetup"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunVerifyIndex(const pOpts: TVerifyOptions): Integer;  // dl:ok unused-public-symbol@82b0 -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
 
 /// <summary>Entry point for the CLI hub: reads the verb's own flags (--sample, --seed, --warmup-ms, --delphi-lsp-config) from ParamStr and runs.</summary>
 /// <param name="pArgs">The parsed command line; DbPath is already resolved by the hub.</param>
 /// <returns>0 = no mismatch, 1 = at least one mismatch, 2 = setup error.</returns>
 /// <exception cref="EVerifyUsage">A flag value that is not a whole number (the hub maps it to exit 3).</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.VerifyIndex.FlagInt, DRagLint.CLI.VerifyIndex.FlagValue, DRagLint.CLI.VerifyIndex.RunVerifyIndex, SameText</para>
+/// <para>Returns: RunVerifyIndex(Opts)</para>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.FlagInt"/>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.FlagValue"/>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.RunVerifyIndex"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunVerifyIndexVerb(const pArgs: TArgs): Integer;
 
 implementation
@@ -550,7 +668,7 @@ begin
 end;
 
 { Starts the child and performs the LSP handshake plus the warm-up wait (AC16). '' = ready. }
-function StartSession(pClient: TLspVerifyClient; const pOpts: TVerifyOptions; pSett: string): string;
+function StartSession(pClient: TLspVerifyClient; const pOpts: TVerifyOptions; const pSett: string): string;
 var
   Res    : TJSONValue;
   Err    : string;

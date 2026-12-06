@@ -47,7 +47,7 @@ type
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->TWorkspaceConfig -- Observed:
       /// Default(TWorkspaceConfig).</returns>
-      /// <exception cref="Exception"><!-- drag-lint:auto exc -->Invalid JSON in workspace config: %s</exception>
+      /// <exception cref="EJSONException"><!-- drag-lint:auto exc -->Invalid JSON in workspace config: %s</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: [drag-lint]DRagLint.CLI.DoCycles.IntfEdgeSymbols (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas), [dclDragLintWizard]DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.SpawnIndexer (DragLint.Plugin.ProjectNotifier.pas)</para>
@@ -111,7 +111,7 @@ begin
 
   Content:= TFile.ReadAllText(APath, TEncoding.UTF8);
   Root:= TJSONObject.ParseJSONValue(Content) as TJSONObject;
-  if Root = nil then raise Exception.CreateFmt('Invalid JSON in workspace config: %s', [APath]);
+  if Root = nil then raise EJSONException.CreateFmt('Invalid JSON in workspace config: %s', [APath]);
   try
     V:= Root.GetValue('name');
     if (V <> nil) and (V.Value <> '') then Result.Name:= V.Value;

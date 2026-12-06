@@ -30,11 +30,22 @@ const
 
 type
   /// <summary>Why a file is left out of a project lint run.</summary>
-  /// <remarks>srOwn = it is not left out. srExcludePaths is decided by the caller
-  /// (TLintConfig.IsPathExcluded) and only counted here.</remarks>
+  /// <remarks>
+  /// srOwn = it is not left out. srExcludePaths is decided by the caller
+  /// (TLintConfig.IsPathExcluded) and only counted here.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.OutsideFixScope (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.TOwnFilter.Classify (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.TOwnFilter.Create (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.TOwnFilter.Judge (DRagLint.Lint.OwnFilter.pas) (+4 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSkipReason = (srOwn, srExcludePaths, srExcludeRoots, srOutsideOwnRoots, srVendoredFolder, srLibraryPath, srOutsideFixScope);
 
   /// <summary>The library folders the run knows, split by how sure they are.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.pas) ?, declaration (DRagLint.Lint.OwnFilter.pas) ?, DRagLint.CLI.OwnFilterLibraryScope (DRagLint.CLI.pas) ?, DRagLint.CLI.SetOwnFilterCallbacks (DRagLint.CLI.pas) ?, DRagLint.Lint.OwnFilter.MakeLibraryScope (DRagLint.Lint.OwnFilter.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.OwnFilter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLibraryScope = record
     /// <summary>Folders the index manifest declares as a library ("include" of its Library section).</summary>
     Declared: TArray<string>;
@@ -48,43 +59,146 @@ type
   end;
 
   /// <summary>Judges files of one lint run and counts what the judgement dropped.</summary>
-  /// <remarks>Not thread-safe; one instance per run. Reference-counted, so it needs no Free.</remarks>
+  /// <remarks>
+  /// Not thread-safe; one instance per run. Reference-counted, so it needs no Free.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Lint.OwnFilter.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Lint.OwnFilter.MakeOwnFilter (DRagLint.Lint.OwnFilter.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.OwnFilter</para>
+  /// <para>Implemented by: TOwnFilter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IOwnFilter = interface
     ['{B8B0B9A0-5B6C-4C0B-9D64-2F6E0B7C1A54}']
     /// <summary>The reason AFilePath is left out, or srOwn.</summary>
     /// <param name="AFilePath">Absolute source path; '' (a run-level finding) is srOwn.</param>
     /// <returns>srOwn for every file when the project has no anchor or the run shows third-party code.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.NoteFile"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Judge(const AFilePath: string): TSkipReason;
     /// <summary>Counts a file the scan left out, or (AReason srOwn) one it admitted.</summary>
     /// <param name="AFilePath">The file.</param>
     /// <param name="AReason">srExcludePaths, or what Judge answered.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure NoteFile(const AFilePath: string; AReason: TSkipReason);
     /// <summary>Counts a project-wide finding that was dropped.</summary>
     /// <param name="AFilePath">Where the finding is located.</param>
     /// <param name="ARuleId">Its rule; counted only when TOwnFilterSetup.Counts says the run would report it.</param>
     /// <param name="AReason">srExcludePaths, or what Judge answered.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure NoteFinding(const AFilePath, ARuleId: string; AReason: TSkipReason);
     /// <summary>The skip block: totals, one line per reason, the rules of the dropped findings.</summary>
     /// <returns>nil when nothing was skipped.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function SummaryLines: TArray<string>;
     /// <summary>The tail of the one-line summary, e.g. '; 3 third-party file(s) skipped'.</summary>
     /// <returns>'' when no third-party file was skipped.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function SummarySuffix: string;
     /// <summary>The note row for a --json report.</summary>
     /// <returns>A new object the caller owns, or nil when no third-party file or finding was skipped.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.NoteFile"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function JsonRow: TJSONObject;
     /// <summary>Files outside the project folder that were admitted because nothing marks them third-party.</summary>
     /// <returns>0 when the own roots are declared.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.NoteFile"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function KeptOutside: Integer;
     /// <summary>The sentence for a drag-lint-project.json that exists but does not parse as a JSON object.</summary>
     /// <returns>'' when the file is absent, readable, or the roots are declared: a malformed file silently defaults to the project folder, which widens the report.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.NoteFile"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function MalformedNote: string;
     /// <summary>The note row for a --json report saying the declaration was malformed.</summary>
     /// <returns>A new object the caller owns, or nil when MalformedNote is ''.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.NoteFile"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function MalformedRow: TJSONObject;
   end;
 
   /// <summary>What a lint run hands to the filter.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Lint.OwnFilter.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.SetOwnFilterCallbacks (DRagLint.CLI.pas) ?, DRagLint.Lint.OwnFilter.MakeOwnFilter (DRagLint.Lint.OwnFilter.pas) ?, DRagLint.Lint.OwnFilter.TOwnFilter.Create (DRagLint.Lint.OwnFilter.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.OwnFilter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOwnFilterSetup = record
     /// <summary>The project's declaration (or its default).</summary>
     Own: TOwnRoots;
@@ -108,6 +222,15 @@ type
 /// <summary>Creates the filter of one lint run.</summary>
 /// <param name="ASetup">The run's inputs, copied.</param>
 /// <returns>A fresh filter with zero counts.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Lint.OwnFilter.TOwnFilter.Create</para>
+/// <para>Returns: TOwnFilter.Create(ASetup)</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="DRagLint.Lint.OwnFilter.TOwnFilter.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MakeOwnFilter(const ASetup: TOwnFilterSetup): IOwnFilter;
 
 /// <summary>The library folders of a project, split into declared and registry ones.</summary>
@@ -116,6 +239,16 @@ function MakeOwnFilter(const ASetup: TOwnFilterSetup): IOwnFilter;
 /// <param name="AProjectFile">The .dproj / .dpr / .dpk; its listed units are read from it and its
 /// sibling program file. When one cannot be read, the registry roots are dropped.</param>
 /// <returns>The scope for TOwnFilterSetup.Libraries.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.OwnFilterLibraryScope (DRagLint.CLI.pas)</para>
+/// <para>Calls: ChangeFileExt, Default, DRagLint.Lint.OwnFilter.AddListedDir, DRagLint.Lint.OwnFilter.TryReadText, ExtractFileExt, ExtractFilePath, LowerCase, MatchText, SameText</para>
+/// <para>Returns: Default(TLibraryScope)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Lint.OwnFilter.AddListedDir"/>
+/// <seealso cref="DRagLint.Lint.OwnFilter.TryReadText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MakeLibraryScope(const AAll, ADeclared: TArray<string>; const AProjectFile: string): TLibraryScope;
 
 implementation

@@ -111,7 +111,6 @@ var
   /// path is exactly the old behaviour, statement for statement.</para></remarks>
   CaseSensitiveLookups: Boolean = False;
 
-var
   /// <summary>TEST HOOK (B2, 2026-10-25): when True, Migrate treats the FTS5
   /// trigram tokenizer as unavailable without probing, so a test can simulate
   /// an sqlite3.dll older than 3.34 on a build that has it.</summary>
@@ -151,7 +150,7 @@ function IsDuplicateColumnError(const pError: Exception): Boolean;
 /// Migrate stamps schema_version only AFTER every such statement, so a
 /// raise here leaves the OLD version in place and the next open retries.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.TryExec (DRagLint.Storage.SQLite.pas)</para>
+/// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.TryExec (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetIndexerFingerprint (DRagLint.Storage.SQLite.pas)</para>
 /// <para>Calls: DRagLint.Storage.SQLite.IsDuplicateColumnError</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <seealso cref="DRagLint.Storage.SQLite.IsDuplicateColumnError"/>
@@ -215,8 +214,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.CheckInit.DbUsable (DRagLint.CLI.CheckInit.pas), DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.AnyDbSchemaCurrent (DRagLint.CLI.Common.pas) (+123 more)</para>
-  /// <para>Used in units: DRagLint.Charts.AskVerb, DRagLint.Charts.Compare, DRagLint.Charts.Index, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.Cycles, DRagLint.Charts.Q.Hierarchy, DRagLint.Charts.Q.Implementors, DRagLint.Charts.Q.MemberAccess (+41 more)</para>
+  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.CheckInit.DbUsable (DRagLint.CLI.CheckInit.pas), DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.AnyDbSchemaCurrent (DRagLint.CLI.Common.pas) (+193 more)</para>
+  /// <para>Used in units: DRagLint.Charts.AskVerb, DRagLint.Charts.Compare, DRagLint.Charts.Index, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.Cycles, DRagLint.Charts.Q.Hierarchy, DRagLint.Charts.Q.Implementors, DRagLint.Charts.Q.MemberAccess (+72 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSQLiteSymbolStore = class(TInterfacedObject, ISymbolStore)
@@ -502,14 +501,14 @@ type
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: not Q.Eof.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CallEdgesNeedRebuild (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ConceptSearchReady (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindUnresolvedNameCallers (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasTestCaseAncestryNames (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasTestRoutineMarkers (DRagLint.Storage.SQLite.pas) (+1 more)</para>
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CallEdgesNeedRebuild (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ConceptSearchReady (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CorrectFtsShadowStats (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindUnresolvedNameCallers (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasTestCaseAncestryNames (DRagLint.Storage.SQLite.pas) (+2 more)</para>
       /// <para>Reads: FConn</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ProbeExists(const ASQL: string): Boolean;
@@ -532,9 +531,9 @@ type
       /// <para>Reads: FConn</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.MarkForeignTypedCallers.DeclaredHere"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.MarkForeignTypedCallers.Load"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure MarkForeignTypedCallers(const AOwnerTypeName: string; AList: TList<TResolvedCaller>; ARtyList: TList<string>);
@@ -547,13 +546,13 @@ type
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ScopedResolveDeclineReason</para>
       /// <para>Effect-free (proven)</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ScopedResolveDeclineReason"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function ScopedResolveIsSound: Boolean;
+      function ScopedResolveIsSound: Boolean;  // dl:ok unused-private-member@8548 -- v167 LOOPZERO-DL: anchor of the scoped-resolve soundness argument that 8 comments cite; kept as the single named statement of that invariant
       /// <returns><!-- drag-lint:auto -->string -- Observed: 'DRAGLINT_NO_SCOPED_RESOLVE
       /// is set'; RESOLVE_REASON_NO_WRITES; Format('%d of %d indexed file(s) changed --
       /// at or above the 1-in-3 scoping limit', [FScopeFiles.Count, Total]); 'the
@@ -570,7 +569,7 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CallEdgesNeedRebuild"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CountFiles"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.RemovalsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ScopedResolveDeclineReason: string;
@@ -587,11 +586,11 @@ type
       /// <para>Calls: GetEnvironmentVariable, LowerCase, Trim</para>
       /// <para>Returns: 'widened'; 'off'</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTrigrams"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function AdditionsHatch: string;
@@ -605,13 +604,14 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch, Format, LowerCase</para>
-      /// <para>Reads: FScopeWhole, FConn, FScopeTypesAfter, FScopeTypesBefore, FScopeNames</para>
+      /// <para>Complexity: 10 (cyclomatic, outer body), 60 lines (full implementation)</para>
+      /// <para>Reads: FScopeWhole, FConn, FScopeTypesAfter, FScopeTypesBefore, FScopeReshaped, FScopeNames</para>
       /// <para>SQL: reads CHAIN, SYMBOLS, TYPE_ANCESTORS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ResolveLog"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WidenScopeThroughAddedTypes;
@@ -622,14 +622,14 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.TSQLiteSymbolStore.RemovalsHatch, Format, LowerCase</para>
-      /// <para>Complexity: 10 (cyclomatic, outer body), 62 lines (full implementation)</para>
-      /// <para>Reads: FScopeWhole, FConn, FScopeTypesBefore, FScopeTypesAfter, FScopeTypeAncestors, FScopeNames</para>
+      /// <para>Complexity: 11 (cyclomatic, outer body), 62 lines (full implementation)</para>
+      /// <para>Reads: FScopeWhole, FConn, FScopeTypesBefore, FScopeTypesAfter, FScopeReshaped, FScopeTypeAncestors, FScopeNames</para>
       /// <para>SQL: reads CHAIN, SYMBOLS, TYPE_ANCESTORS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ResolveLog"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.RemovalsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WidenScopeThroughRemovedTypes;
@@ -640,29 +640,32 @@ type
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ScopedResolveDeclineReason (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.WidenScopeThroughRemovedTypes (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: GetEnvironmentVariable, LowerCase, Trim</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function RemovalsHatch: string;
       /// <summary>Materializes the recorded scope into connection-local temp
       /// tables; returns the `refs` predicate that selects the affected rows.</summary>
-      /// <returns><!-- drag-lint:auto type -->string</returns>
+      /// <returns><!-- drag-lint:auto -->string -- Observed: 'refs.id IN (SELECT r FROM
+      /// temp.dl_scope_refs)'.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Reads: FConn, FScopeFiles, FScopeNames</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.ScopedLocalNamesForced, DRagLint.Storage.SQLite.TestScopeNoNames, DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CountOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FillDepRoutines, Format</para>
+      /// <para>Complexity: 18 (cyclomatic, outer body), 116 lines (full implementation)</para>
+      /// <para>Reads: FConn, FScopeFiles, FScopeIncludeTouched, FScopeNames, FScopeLocalNames, FScopeFollowRound, FSymIdFiles, FScopeTypeUsers (+4 more)</para>
       /// <para>Catches: Exception (re-raise)</para>
-      /// <para>SQL: writes TEMP.DL_SCOPE_FILES, TEMP.DL_SCOPE_NAMES</para>
+      /// <para>SQL: reads TEMP.DL_SCOPE_REFS; writes TEMP.DL_RUN_FILES, TEMP.DL_SCOPE_FILES, TEMP.DL_SCOPE_NAMES, TEMP.DL_SCOPE_REFS</para>
       /// <para>Transaction: starts, commits, rolls back</para>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.ResolveLog"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.ScopedLocalNamesForced"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TestScopeNoNames"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function MaterializeResolveScope: string;
@@ -786,7 +789,7 @@ type
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.UpsertCallEdge"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveParenlessCallRefs(AResolver: TCallResolver;
@@ -826,7 +829,7 @@ type
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteMemberAccess"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveMemberReadRefs(AResolver: TCallResolver;
@@ -846,11 +849,11 @@ type
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveEnumValueRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveMemberReadRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveValueReadRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveWriteRefs (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: SameText</para>
       /// <para>Reads: FQSetRefSymbol, FQInsertMemberAccess, FQInsertCallEdge</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WriteMemberAccess(ARefId: Int64; const AEdge: TCallEdge);
@@ -912,7 +915,7 @@ type
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveWriteEdge"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteMemberAccess"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveWriteRefs(AResolver: TCallResolver;
@@ -975,7 +978,7 @@ type
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.HasLibraryStore"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveLibraryReadRefs(AResolver: TCallResolver; const AScopeWhere, AStaleWhere: string);
@@ -1015,9 +1018,9 @@ type
       /// <para>SQL: writes REFS</para>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeUse"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveTypeUseRefs(AResolver: TCallResolver;
@@ -1044,9 +1047,9 @@ type
       /// <para>SQL: writes REFS</para>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveExceptionType"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveExceptionTypeRefs(AResolver: TCallResolver;
@@ -1067,6 +1070,17 @@ type
       /// IDENTITY ONLY, no call edge. No other writer binds an `attribute` row, so NULLing
       /// them in scope first can never erase another stream's answer. An attribute class the
       /// DB does not hold (a project DB and Spring.Container.Common) stays NULL.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.ResolveAttribute, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream</para>
+      /// <para>Reads: FConn</para>
+      /// <para>SQL: writes REFS</para>
+      /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveAttribute"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveAttributeRefs(AResolver: TCallResolver;
         const AScopeWhere, AStaleWhere: string;
@@ -1085,16 +1099,16 @@ type
       /// Writes nothing but refs.symbol_id; the caller clears its own
       /// universe first.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveEnumCastRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveExceptionTypeRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeReadRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeUseRefs (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveAttributeRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveEnumCastRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveExceptionTypeRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeReadRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeUseRefs (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: ABind, Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Storage.SQLite.BeatStreamOpen</para>
       /// <para>Reads: FConn, FQSetRefSymbol</para>
       /// <para>SQL: reads REFS</para>
       /// <para>Mutates: ACandidates (out), ABound (out)</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatProgress"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure BindRefStream(const AUniverse, AKind, ASuffix: string;
@@ -1123,9 +1137,9 @@ type
       /// <para>SQL: writes REFS</para>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveEnumCast"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveEnumCastRefs(AResolver: TCallResolver;
@@ -1156,9 +1170,9 @@ type
       /// <para>SQL: writes REFS</para>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeRead"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveTypeReadRefs(AResolver: TCallResolver;
@@ -1170,42 +1184,419 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.DeleteFilesByIds (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.OpenFileTx (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: DRagLint.Storage.SQLite.IsTypeDeclaringKind, DRagLint.Storage.SQLite.ScopedReceiverClosureOff, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CountFiles, Format, LowerCase</para>
-      /// <para>Complexity: 15 (cyclomatic, outer body), 123 lines (full implementation)</para>
-      /// <para>Reads: FScopeWhole, FScopeFiles, FScopeMaxFiles, FScopeCorpusBefore, FScopeNames, FScopeTypesBefore, FScopeTypeAncestors, FScopeTypesAfter (+1 more)   Writes: FScopeCorpusBefore, FScopeMaxFiles, FScopeWhole, FScopeWholeByShare, FScopeWholeWhy</para>
-      /// <para>SQL: reads CALL_EDGES, MEMBER_ACCESSES, REFS, SYMBOLS, TYPE_ANCESTORS</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.IsLocalScopedKind, DRagLint.Storage.SQLite.IsTypeDeclaringKind, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectScopeReach, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CountFiles, Format, LowerCase, TSymbolClaimMap</para>
+      /// <para>Complexity: 19 (cyclomatic, outer body), 132 lines (full implementation)</para>
+      /// <para>Reads: FScopeWhole, FScopeFiles, FScopeMaxFiles, FScopeCorpusBefore, FScopeNames, FScopeLocalNames, FScopeOldUsers, FScopeTypesBefore (+8 more)   Writes: FPurPending, FScopeCorpusBefore, FScopeMaxFiles, FScopeWhole, FScopeWholeByShare, FScopeWholeWhy, FScopeIncludeTouched</para>
+      /// <para>SQL: reads SYMBOLS, TYPE_ANCESTORS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.IsLocalScopedKind"/>
       /// <seealso cref="DRagLint.Storage.SQLite.IsTypeDeclaringKind"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.ScopedReceiverClosureOff"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectScopeReach"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CountFiles"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure NoteScopeRemoval(AFileId: Int64);
       { 1.53.0 GH18 symbol-id reuse (private; see SYMBOL_ID_COLUMN_CLASSES above OpenFileTx). }
+      /// <summary><!-- drag-lint:auto sum -->1.53.0 GH18 symbol-id reuse (private; see
+      /// SYMBOL_ID_COLUMN_CLASSES above OpenFileTx).</summary>
+      /// <param name="AIdSetSql"><!-- drag-lint:auto type -->const string</param>
+      /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CommitSymbolClaimScope (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.NoteScopeRemoval (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.ScopedReceiverClosureOff, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses, LowerCase</para>
+      /// <para>Reads: FConn, FScopeNames, FScopeOldUsers</para>
+      /// <para>SQL: reads CALL_EDGES, REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.ScopedReceiverClosureOff"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure CollectScopeReach(const AIdSetSql: string; AFileId: Int64);
+      /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.OpenFileTx (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.FieldsByName, DRagLint.Storage.SQLite.FieldsDigest, DRagLint.Storage.SQLite.SymbolFingerprintFields, DRagLint.Storage.SQLite.SymbolTupleKey, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PropertySpecDigests, DRagLint.Storage.SQLite.TSymbolClaimMap.Create, IntToStr</para>
+      /// <para>Reads: FConn   Writes: FClaims</para>
+      /// <para>Catches: Exception (re-raise)</para>
+      /// <para>SQL: reads SYMBOLS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.FieldsByName"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.FieldsDigest"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.SymbolFingerprintFields"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.SymbolTupleKey"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.PropertySpecDigests"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure LoadSymbolClaims(AFileId: Int64);
+      /// <summary><!-- drag-lint:auto sum -->Class E (symbol-keyed) and P rows of the
+      /// file's OLD ids, cleared because a claimed id no longer cascades them away. Same
+      /// state as the 1.52 delete leaves for a re-inserted row: no docs, no facts, no
+      /// search row, no data flows.</summary>
+      /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.OpenFileTx (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists</para>
+      /// <para>Reads: FConn</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure ClearEmitOwnedSymbolRows(AFileId: Int64);
+      /// <summary><!-- drag-lint:auto sum -->The parameters FQInsertSymbol and
+      /// FQUpdateSymbol share (all but :fid / :id).</summary>
+      /// <param name="AQ"><!-- drag-lint:auto type -->TFDQuery</param>
+      /// <param name="ASlots"><!-- drag-lint:auto type -->var TArray&lt;Integer&gt;</param>
+      /// <param name="ASymbol"><!-- drag-lint:auto type -->const TSymbol</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.UpsertSymbol (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Core.Model.TSymbolKindHelper.ToText</para>
+      /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.ToText"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure BindSymbolParams(AQ: TFDQuery; var ASlots: TArray<Integer>; const ASymbol: TSymbol);
+      /// <summary><!-- drag-lint:auto sum -->Load AIds into temp.dl_symid_ids -- the id
+      /// set the reach queries and the unclaimed delete read (a temp table, not an IN
+      /// literal).</summary>
+      /// <param name="AIds"><!-- drag-lint:auto type -->const TList&lt;Int64&gt;</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectTypeUsers (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CommitSymbolClaimScope (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Reads: FConn</para>
+      /// <para>SQL: writes TEMP.DL_SYMID_IDS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure FillSymIdSet(const AIds: TList<Int64>);
       { SEARCHFAST: see the notes at the bodies. }
+      /// <summary><!-- drag-lint:auto sum -->SEARCHFAST: see the notes at the bodies.</summary>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ProbeExists, DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists</para>
+      /// <para>Reads: FConn</para>
+      /// <para>Catches: Exception (swallowed)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.ResolveLog"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ProbeExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure CorrectFtsShadowStats;
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Reads: FConn</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure DropSearchTriggers;
+      /// <summary><!-- drag-lint:auto sum -->Second half of the bulk fill: rebuild the
+      /// FTS5 index from symbol_search and restore what DropSearchTriggers removed.
+      /// Inside the caller's transaction. TEST SEAM: DRAGLINT_TEST_SEARCH_HOLD_MS holds
+      /// the fill complete but not committed, so a guard can kill the process or read
+      /// beside it.</summary>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Core.ControlChannel.BeatStep, StrToIntDef</para>
+      /// <para>Reads: FConn</para>
+      /// <para>SQL: writes SYMBOL_SEARCH_FTS</para>
+      /// <seealso cref="DRagLint.Core.ControlChannel.BeatStep"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure RebuildSearchFts;
       { 1.65 X13: the call pass's read memo; see the notes at the bodies. }
+      /// <summary><!-- drag-lint:auto sum -->1.65 X13: the call pass's read memo; see the
+      /// notes at the bodies.</summary>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Reads: FPassMemoDepth   Writes: FPassMemoDepth, FPassSymRows, FPassHelpers</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure BeginPassReadMemo;
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: FreeAndNil</para>
+      /// <para>Reads: FPassMemoDepth, FPassSymRows, FPassHelpers   Writes: FPassMemoDepth</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure EndPassReadMemo;
+      /// <summary><!-- drag-lint:auto sum -->True when the memo answered: the row read
+      /// with its file's block. False (the caller reads the one row as before) when the
+      /// block holds no row with that id.</summary>
+      /// <param name="AId"><!-- drag-lint:auto type -->Int64</param>
+      /// <param name="ASymbol"><!-- drag-lint:auto type -->out TSymbol</param>
+      /// <returns><!-- drag-lint:auto -->Boolean -- Observed:
+      /// FPassSymRows.TryGetValue(AId, ASymbol).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetSymbolById (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.ReadSymbolFromQuery</para>
+      /// <para>Reads: FPassSymRows, FQSymFileBlock, FConn   Writes: FQSymFileBlock</para>
+      /// <para>SQL: reads SYMBOLS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function PassSymbolById(AId: Int64; out ASymbol: TSymbol): Boolean;
+      /// <summary><!-- drag-lint:auto sum -->End of the symbol phase of a reuse write:
+      /// decide removed / changed, collect the reach of the removed and changed ids while
+      /// their foreign rows still point at them, then delete the unclaimed rows (their
+      /// foreign rows get the FK actions of 1.52). Runs at the first non-symbol write of
+      /// the file tx (a ref, the uses, the facts, a containing-symbol probe) or at
+      /// CommitFileTx, whichever is first: the string-literal pass asks
+      /// FindContainingSymbol by POSITION and must not see a stale row. Idempotent;
+      /// inside the file's savepoint.</summary>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CommitFileTx (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.DeleteStringLiteralsForFile (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.DeleteUnitUsesForFile (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindContainingSymbol (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.UpsertDiBinding (DRagLint.Storage.SQLite.pas) (+1 more)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.FieldsDigest, DRagLint.Storage.SQLite.SymbolFingerprintFields, DRagLint.Storage.SQLite.TestSymIdNoFp, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectScopeReach, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectTypeUsers, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DetachSymbolIds, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FillSymIdSet, TSymbolClaimMap</para>
+      /// <para>Complexity: 14 (cyclomatic, outer body), 75 lines (full implementation)</para>
+      /// <para>Reads: FClaims, FConn, FScopeWhole   Writes: FSymIdFiles, FSymIdKept, FSymIdChanged, FSymIdAdded, FSymIdRemoved</para>
+      /// <para>SQL: reads SYMBOLS; writes SYMBOLS, TEMP.DL_SYMID_TYPED</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.FieldsDigest"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.SymbolFingerprintFields"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TestSymIdNoFp"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectScopeReach"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectTypeUsers"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure FinishSymbolClaims;
+      /// <summary><!-- drag-lint:auto sum -->The names half of the resolve scope for a
+      /// reuse write (UpsertSymbol and NoteScopeRemoval collect it for a 1.52 write):
+      /// only REMOVED, ADDED and CHANGED symbols' names enter FScopeNames /
+      /// FScopeLocalNames / FScopeTypesBefore / FScopeTypesAfter. A file that hosts or is
+      /// an include, before or after this write, puts every old and new name in, as in
+      /// 1.52 (spec A7).</summary>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CommitFileTx (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TestSymIdNoFp, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectScopeReach, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectTypeUsers, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CommitSymbolClaimScope.AddName, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DetachSymbolIds, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FillSymIdSet, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PropertySpecDigests, IsLocalScopedKind, IsTypeDeclaringKind, LowerCase, SameText, TSymbolClaimMap</para>
+      /// <para>Complexity: 14 (cyclomatic, outer body), 83 lines (full implementation)</para>
+      /// <para>Reads: FClaims, FScopeWhole, FConn, FScopeTypesBefore, FScopeTypesAfter   Writes: FSymIdChanged, FSymIdKept, FScopeIncludeTouched</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TestSymIdNoFp"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectScopeReach"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectTypeUsers"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CommitSymbolClaimScope.AddName"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DetachSymbolIds"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure CommitSymbolClaimScope;
+      /// <summary><!-- drag-lint:auto sum -->A CHANGED symbol keeps its id but must look
+      /// to every foreign row exactly as the 1.52 delete left it: each FK on symbols(id)
+      /// gets its own action (SET NULL or CASCADE) for the ids in temp.dl_symid_ids, read
+      /// from pragma foreign_key_list once. So the scoped pass's before / after pictures,
+      /// the NULL-type widening (WidenDerivedScope) and the purity old users see the 1.52
+      /// state, and the pass rebinds the rows to the same id instead of a new one. Not
+      /// applied: the file's own child rows (symbols.parent_id) and the class E rows this
+      /// emission already wrote or keeps (docs, trigrams). ASkipEmitOwned (a detach at
+      /// CommitFileTx, after the file's own rows are written) also skips every class E /
+      /// P column.</summary>
+      /// <param name="ASkipEmitOwned"><!-- drag-lint:auto type -->Boolean</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CommitSymbolClaimScope (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.SymbolIdColumnIsEmitOwned, LowerCase, MatchText, UpperCase</para>
+      /// <para>Reads: FSymIdFkActions, FConn   Writes: FSymIdFkActions</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.SymbolIdColumnIsEmitOwned"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure DetachSymbolIds(ASkipEmitOwned: Boolean);
+      /// <summary><!-- drag-lint:auto sum -->1. RECEIVER TEXT (AddReceiverChainRefs).
+      /// refs.receiver_text is the whole receiver expression, so every hop of a chain,
+      /// and every argument inside it, is in the text: a ref whose receiver text holds a
+      /// moved name as an identifier is in scope. One scan, no closure, no length limit.
+      /// 2. DEPENDENTS WITHOUT A RECEIVER TEXT (AddDependentRefs), inside a routine that
+      /// used a removed or changed symbol that HAS a type (FScopeTypeUsers, read before
+      /// the delete): an inline var whose type its initializer decides and a with target
+      /// -- then every ref of the routine -- and an argument of an overloaded call --
+      /// then the routine's calls of overloaded names. 3. A NEW BINDING
+      /// (CollectFollowUpRefs). An ADDED symbol can take over a ref elsewhere (a nearer
+      /// field, a better overload); which refs is known only after the pass, from the
+      /// before / after picture the purity scope already takes. Their routines'
+      /// dependents (as 2) that the pass did not cover get a follow-up pass. Normally
+      /// there are none.</summary>
+      /// <param name="AIds"><!-- drag-lint:auto type -->const TList&lt;Int64&gt;</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CommitSymbolClaimScope (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FillSymIdSet, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses</para>
+      /// <para>Reads: FConn, FScopeTypeUsers</para>
+      /// <para>SQL: reads CALL_EDGES, REFS; writes TEMP.DL_SYMID_IDS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FillSymIdSet"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure CollectTypeUsers(const AIds: TList<Int64>);
+      /// <summary><!-- drag-lint:auto sum -->Part 1 above: adds to temp.dl_scope_refs. A
+      /// write target and its twins carry no receiver text of their own, so the other
+      /// refs at the same position go in with the one that does.</summary>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.MaterializeResolveScope (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: CharInSet, Copy, LowerCase</para>
+      /// <para>Reads: FScopeChain, FConn</para>
+      /// <para>SQL: reads REFS; writes TEMP.DL_SCOPE_CHAIN, TEMP.DL_SCOPE_REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTrigrams"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure AddReceiverChainRefs;
+      /// <summary><!-- drag-lint:auto sum -->Loads the routines AddDependentRefs works
+      /// over.</summary>
+      /// <param name="AIds"><!-- drag-lint:auto type -->const TEnumerable&lt;Int64&gt;</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectFollowUpRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.MaterializeResolveScope (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Reads: FConn</para>
+      /// <para>SQL: writes TEMP.DL_DEP_ROUTINES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure FillDepRoutines(const AIds: TEnumerable<Int64>);
+      /// <summary><!-- drag-lint:auto sum -->Part 2 above: adds to temp.dl_scope_refs the
+      /// refs that can depend on a typed symbol used in the routines of
+      /// temp.dl_dep_routines. A rewritten file's own routines are in scope already.</summary>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectFollowUpRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.MaterializeResolveScope (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FillDepRoutines, DRagLint.Storage.SQLite.TSQLiteSymbolStore.RoutineHasWith</para>
+      /// <para>Reads: FConn</para>
+      /// <para>SQL: reads FILES, SYMBOLS; writes TEMP.DL_SCOPE_REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FillDepRoutines"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.RoutineHasWith"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure AddDependentRefs;
+      /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
+      /// <param name="AFromLine"><!-- drag-lint:auto type -->Integer</param>
+      /// <param name="AToLine"><!-- drag-lint:auto type -->Integer</param>
+      /// <param name="ACache"><!-- drag-lint:auto type -->TObjectDictionary&lt;string, TStringList&gt;</param>
+      /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: CharInSet, LowerCase, Max, Min, Pos</para>
+      /// <para>Catches: EStreamError (swallowed)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function  RoutineHasWith(const APath: string; AFromLine, AToLine: Integer; ACache: TObjectDictionary<string, TStringList>): Boolean;
+      /// <summary><!-- drag-lint:auto sum -->Part 3 above. Called by a scoped pass after
+      /// its last write, while the before / after picture (temp.dl_pur_*) is live: leaves
+      /// in temp.dl_scope_follow the refs a follow-up pass must re-resolve (empty =
+      /// none). temp.dl_scope_done holds what the run already covered.</summary>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FillDepRoutines, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses</para>
+      /// <para>Reads: FConn, FScopeFollowRound</para>
+      /// <para>SQL: writes TEMP.DL_SCOPE_DONE, TEMP.DL_SCOPE_FOLLOW</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FillDepRoutines"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure CollectFollowUpRefs;
+      /// <summary><!-- drag-lint:auto sum -->The one number a SELECT answers.</summary>
+      /// <param name="ASql"><!-- drag-lint:auto type -->const string</param>
+      /// <returns><!-- drag-lint:auto -->Int64 -- Observed: FConn.ExecSQLScalar(ASql).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.MaterializeResolveScope (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Reads: FConn</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function  CountOf(const ASql: string): Int64;
+      /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
+      /// <returns><!-- drag-lint:auto -->TDictionary&lt;Int64, string&gt; -- Observed:
+      /// TDictionary&lt;Int64, string&gt;.Create.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto -->A property's accessors (`read FA write SetA`) are not a symbols
+      /// column: the extractor emits them as the file's own 'property-spec' refs on the declaration
+      /// lines. Fingerprint channel R4: per property row of the file, the property-spec ref names
+      /// inside its line span, in order -- read at OpenFileTx (old rows, old refs) and at
+      /// CommitFileTx (the emission). The caller owns the result.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CommitSymbolClaimScope (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.LoadSymbolClaims (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Reads: FConn</para>
+      /// <para>Catches: Exception (re-raise)</para>
+      /// <para>SQL: reads REFS, SYMBOLS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function PropertySpecDigests(AFileId: Int64): TDictionary<Int64, string>;
       /// <summary>Forget everything the resolve scope recorded: the scoped file
       /// and name sets, the whole-database latch and its reason, and the share
@@ -1227,11 +1618,11 @@ type
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads SYMBOLS; writes REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ResolveSectionEnclosing: Int64;
@@ -1240,9 +1631,22 @@ type
       /// unbound reached ref that is not a System intrinsic writes the '?' row -- and stamps
       /// INIT_DEPS_META_KEY.</summary>
       /// <returns>The number of rows written.</returns>
-      /// <remarks>Runs inside the calls pass's transaction, after every binding stream
+      /// <remarks>
+      /// Runs inside the calls pass's transaction, after every binding stream
       /// (it reads refs.symbol_id and enclosing_symbol_id). Spec
-      /// docs\superpowers\specs\2026-11-19-init-dependency-facts-design.md.</remarks>
+      /// docs\superpowers\specs\2026-11-19-init-dependency-facts-design.md.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetMetaValue</para>
+      /// <para>Reads: FConn</para>
+      /// <para>SQL: writes INIT_DEPS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetMetaValue"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function RebuildInitDeps: Int64;
       /// <summary>B9 F1 (resolver 1.20.0-alpha): the calls stage's LAST stream.
       /// Writes one ref_types row per read / write / member-access / call ref
@@ -1262,16 +1666,16 @@ type
       /// goes with its ref by FK cascade when a file is re-emitted.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.RefElementType, DRagLint.Index.CallResolver.TCallResolver.RefStaticType, DRagLint.Storage.SQLite.BeatStreamOpen</para>
-      /// <para>Complexity: 15 (cyclomatic, outer body), 93 lines (full implementation)</para>
+      /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.RefElementType, DRagLint.Index.CallResolver.TCallResolver.RefStaticType, DRagLint.Index.CallResolver.TCallResolver.RefSubscriptType, DRagLint.Storage.SQLite.BeatStreamOpen</para>
+      /// <para>Complexity: 18 (cyclomatic, outer body), 111 lines (full implementation)</para>
       /// <para>Reads: FConn</para>
-      /// <para>SQL: reads CALL_EDGES, REFS; writes REF_ELEMENT_TYPES, REF_TYPES</para>
+      /// <para>SQL: reads CALL_EDGES, REFS; writes REF_ELEMENT_TYPES, REF_SUBSCRIPT_TYPES, REF_TYPES</para>
       /// <para>Mutates: ACandidates (out), ABound (out)</para>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.RefElementType"/>
       /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.RefStaticType"/>
+      /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.RefSubscriptType"/>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveRefTypes(AResolver: TCallResolver;
@@ -1302,9 +1706,9 @@ type
       /// <para>Mutates: ACandidates (out), ABound (out)</para>
       /// <seealso cref="DRagLint.Storage.SQLite.BeatStreamOpen"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveRefReceivers.Offer"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveRefReceivers(const AScopeWhere, AStaleWhere: string;
@@ -1334,11 +1738,11 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: writes TEMP.DL_SCOPE_RT, TEMP.DL_SCOPE_RT_FILES</para>
       /// <para>Mutates: ATypesWhere (out), AReceiversWhere (out)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WidenDerivedScope(const AScopeWhere: string; out ATypesWhere, AReceiversWhere: string);
@@ -1349,12 +1753,12 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Reads: FScopeFiles, FScopeNames, FScopeTypesBefore, FScopeTypeAncestors, FScopeTypesAfter   Writes: FScopeWhole, FScopeWholeWhy, FScopeWholeByShare, FScopeMaxFiles, FScopeCorpusBefore, FScopeWrites, FScopeNewWrites, FScopeRemovals</para>
+      /// <para>Reads: FScopeFiles, FScopeNames, FScopeLocalNames, FScopeOldUsers, FScopeTypesBefore, FScopeTypeAncestors, FScopeTypesAfter, FScopeChain (+3 more)   Writes: FScopeIncludeTouched, FScopeFollowRound, FScopeWhole, FScopeWholeWhy, FScopeWholeByShare, FScopeMaxFiles, FScopeCorpusBefore, FScopeWrites (+11 more)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResetResolveScope;
@@ -1368,8 +1772,8 @@ type
       /// <seealso cref="DRagLint.Storage.FileMembership.ArmBeatAwareWait"/>
       /// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
       /// <seealso cref="DRagLint.Storage.FileMembership.ConnectWriter"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure Connect(const ADbPath: string; AReadOnly: Boolean);
@@ -1377,13 +1781,13 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ConfigureUnitUseStatements, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PrepareStatements.NewQuery, DRagLint.Storage.SQLite.TSQLiteSymbolStore.SymbolFactsSelectCols</para>
-      /// <para>Reads: FStatementsPrepared, FQUpsertSymbolDoc, FQPutSymbolFacts, FQInsertCompilerFinding, FQDeleteFileUnitUses   Writes: FQFileStamp, FQUpsertFile, FQInsertFile, FQInsertSymbol, FQInsertTrigram, FQInsertRef, FQInsertCallEdge, FQSetRefSymbol (+39 more)</para>
+      /// <para>Reads: FStatementsPrepared, FQUpsertSymbolDoc, FQPutSymbolFacts, FQInsertCompilerFinding, FQDeleteFileUnitUses   Writes: FQFileStamp, FQUpsertFile, FQInsertFile, FQInsertSymbol, FQUpdateSymbol, FQInsertTrigram, FQInsertRef, FQInsertCallEdge (+40 more)</para>
       /// <para>SQL: reads COMPILER_FINDINGS, FILES, REFS, SYMBOL_DOCS, SYMBOLS; writes CALL_EDGES, COMPILER_FINDINGS, DI_BINDINGS, FILES, MEMBER_ACCESSES, REFS, STRING_LITERALS, SYMBOL_DOCS (+4 more)</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ConfigureUnitUseStatements"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.PrepareStatements.NewQuery"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.SymbolFactsSelectCols"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PrepareStatements;
@@ -1406,11 +1810,11 @@ type
       /// <para>Reads: FQBySql, FConn</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <para>Mutates: AOwned (out)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function CachedQuery(const ASql: string; out AOwned: Boolean): TFDQuery;
@@ -1428,7 +1832,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CanonicalizeFilePaths.Beats, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CanonicalizeFilePaths.CanonForStored, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DeleteStringLiteralsForFile, Format, LowerCase, NormalizeStoredPath, NormalizeStoredPathSpelling, Writeln</para>
-      /// <para>Complexity: 19 (cyclomatic, outer body), 153 lines (full implementation)</para>
+      /// <para>Complexity: 19 (cyclomatic, outer body), 156 lines (full implementation)</para>
       /// <para>Reads: FReadOnly, FConn</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <para>SQL: reads FILES; writes FILES</para>
@@ -1436,8 +1840,8 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CanonicalizeFilePaths.Beats"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CanonicalizeFilePaths.CanonForStored"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DeleteStringLiteralsForFile"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure CanonicalizeFilePaths;
@@ -1465,8 +1869,8 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.ResolveLog"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DeleteStringLiteralsForFile"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.NoteScopeRemoval"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure DeleteFilesByIds(const AIds: TList<Int64>);
@@ -1482,11 +1886,11 @@ type
       /// <para>Reads: FNocaseWarned, FConn   Writes: FNocaseWarned</para>
       /// <para>Catches: Exception (empty)</para>
       /// <para>SQL: reads SQLITE_MASTER</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WarnIfNocaseIndexMissing;
@@ -1505,10 +1909,10 @@ type
       /// <para>SQL: reads SYMBOLS; writes SYMBOL_TRIGRAMS</para>
       /// <para>Transaction: starts, commits, rolls back</para>
       /// <seealso cref="DRagLint.Query.Fuzzy.Trigrams"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure EnsureTrigramTablePopulated;
@@ -1525,10 +1929,10 @@ type
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Fts5TableExists: Boolean;
@@ -1537,16 +1941,16 @@ type
       /// <returns>True when a table of that name exists in this database.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ConceptSearchReady (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Fts5TableExists (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetProjectSettings (DRagLint.Storage.SQLite.pas) (+12 more)</para>
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ClearEmitOwnedSymbolRows (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ConceptSearchReady (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CorrectFtsShadowStats (DRagLint.Storage.SQLite.pas) (+16 more)</para>
       /// <para>Returns: False; not Q.IsEmpty</para>
       /// <para>Reads: FConn</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>SQL: reads SQLITE_MASTER</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function TableExists(const pName: string): Boolean;
@@ -1556,14 +1960,14 @@ type
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: FHasMemberAccesses = 1.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ClearCallEdges (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.DumpAllMemberAccesses (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindAccessorEchoUses (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindCallersByName (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindReferencesTo (DRagLint.Storage.SQLite.pas) (+2 more)</para>
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ClearCallEdges (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectFollowUpRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectPurityScope (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectScopeReach (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CollectTypeUsers (DRagLint.Storage.SQLite.pas) (+8 more)</para>
       /// <para>Reads: FHasMemberAccesses, FConn   Writes: FHasMemberAccesses</para>
       /// <para>SQL: reads SQLITE_MASTER</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasMemberAccesses: Boolean;
@@ -1583,11 +1987,11 @@ type
       /// <para>Returns: FHasEffectCols = 1</para>
       /// <para>Reads: FHasEffectCols, FConn   Writes: FHasEffectCols</para>
       /// <para>SQL: reads SQLITE_MASTER</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasEffectCols: Boolean;
@@ -1603,11 +2007,11 @@ type
       /// <para>Returns: FHasUseOriginCols = 1</para>
       /// <para>Reads: FHasUseOriginCols, FConn   Writes: FHasUseOriginCols</para>
       /// <para>SQL: reads SQLITE_MASTER</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasUseOriginCols: Boolean;
@@ -1622,10 +2026,10 @@ type
       /// <para>Reads: FQInsertUnitUse, FQGetFileUnitUses, FQFindUsersOfUnit</para>
       /// <para>SQL: writes UNIT_USES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasUseOriginCols"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ConfigureUnitUseStatements;
@@ -1637,13 +2041,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetAllSymbolFacts (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.PrepareStatements (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasEffectCols</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasEffectCols, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMustWrites</para>
       /// <para>Effect-free (proven)</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasEffectCols"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMustWrites"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function SymbolFactsSelectCols: string;
@@ -1677,10 +2081,10 @@ type
       /// AFound through IsSchemaReadable, or use OpenReadable) and emit the actionable
       /// stale-schema message rather than query an index below SCHEMA_READ_MIN (150 SC). Not thread-safe; single owning thread only.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.CheckInit.DbUsable (DRagLint.CLI.CheckInit.pas), DRagLint.CLI.Common.AnyDbSchemaCurrent (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.OpenReadOnlyStore (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.OpenWritableStore (DRagLint.CLI.Common.pas) (+28 more)</para>
+      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.CheckInit.DbUsable (DRagLint.CLI.CheckInit.pas), DRagLint.CLI.Common.AnyDbSchemaCurrent (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.OpenReadOnlyStore (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.OpenWritableStore (DRagLint.CLI.Common.pas) (+39 more)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.TFlowOracleCache.Create, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Connect, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Fts5TableExists, DRagLint.Storage.SQLite.TSQLiteSymbolStore.IsSchemaCurrent, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PrepareStatements, DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists</para>
       /// <para>constructor</para>
-      /// <para>Reads: FReadOnly, FFts5Available   Writes: FReadOnly, FHasMemberAccesses, FHasEffectCols, FHasUseOriginCols, FHasDataFlows, FHasFileFacts, FHasPpDirectives, FHasDfmNav (+25 more)</para>
+      /// <para>Reads: FReadOnly, FFts5Available   Writes: FReadOnly, FHasMemberAccesses, FHasEffectCols, FHasUseOriginCols, FHasDataFlows, FHasFileFacts, FHasPpDirectives, FHasDfmNav (+42 more)</para>
       /// <seealso cref="DRagLint.Core.Interfaces.TFlowOracleCache.Create"/>
       /// <seealso cref="DRagLint.Storage.Schema.IsSchemaReadable"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Connect"/>
@@ -1691,16 +2095,16 @@ type
       constructor Create(const ADbPath: string; AReadOnly: Boolean = False);
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Storage.FileMembership.DisarmBeatAwareWait, DRagLint.Storage.SQLite.TSQLiteSymbolStore.EndFileBatch, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTextIndex</para>
-      /// <para>Reads: FScopeFiles, FScopeNames, FScopeTypesBefore, FScopeTypeAncestors, FScopeTypesAfter, FLateAncCache, FQInsertFile, FQUpsertFile (+50 more)</para>
+      /// <para>Calls: DRagLint.Storage.FileMembership.DisarmBeatAwareWait, DRagLint.Storage.SQLite.TSQLiteSymbolStore.EndFileBatch, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTextIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTrigrams</para>
+      /// <para>Reads: FScopeFiles, FScopeNames, FScopeLocalNames, FScopeOldUsers, FPurEnclosing, FPurNames, FPurFiles, FScopeTypesBefore (+69 more)</para>
       /// <para>Pure</para>
       /// <para>Catches: Exception (empty)</para>
       /// <para>Directives: override</para>
       /// <seealso cref="DRagLint.Storage.FileMembership.DisarmBeatAwareWait"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.EndFileBatch"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTrigrams"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
@@ -1709,18 +2113,18 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoFbSnapshot (DRagLint.CLI.pas), DRagLint.FormsMap.GenerateFormsCsvCore (DRagLint.FormsMap.pas), DRagLint.Sql.OrmLinker.TOrmLinker.Run (DRagLint.Sql.OrmLinker.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.OpenReadable.OpenEmptyStore (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CanonicalizeFilePaths, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ConfigureUnitUseStatements, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTextIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.IsSchemaCurrent, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.DropStringLiteralTriggers, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.DropTriggerVerbose, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.PrintTriggerCount, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.ProbeFts5, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.ProbeTrigram, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.SqliteVersion (+10 more)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CanonicalizeFilePaths, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ConfigureUnitUseStatements, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CorrectFtsShadowStats, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTextIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTrigrams, DRagLint.Storage.SQLite.TSQLiteSymbolStore.IsSchemaCurrent, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.DropStringLiteralTriggers, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.DropTriggerVerbose, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.PrintTriggerCount, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.ProbeFts5 (+11 more)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.Migrate</para>
-      /// <para>Complexity: 16 (cyclomatic, outer body), 821 lines (full implementation)</para>
-      /// <para>Reads: FConn, FFts5Available, FTrigramAvailable, FQGetSymbolFacts   Writes: FFts5Available, FTrigramAvailable, FHasEffectCols, FHasUseOriginCols</para>
+      /// <para>Complexity: 20 (cyclomatic, outer body), 886 lines (full implementation)</para>
+      /// <para>Reads: FConn, FFts5Available, FTrigramAvailable, FQGetSymbolFacts   Writes: FFts5Available, FTrigramAvailable, FHasMustWrites, FHasEffectCols, FHasUseOriginCols, FHasV156Facts, FHasIndirectEdges, FHasConceptTables (+3 more)</para>
       /// <para>Catches: Exception (empty); Exception (re-raise); Exception (swallowed)</para>
       /// <para>SQL: reads SQLITE_MASTER; writes SCHEMA_META, STRING_FTS_TRI</para>
       /// <para>Transaction: starts, commits, rolls back</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CanonicalizeFilePaths"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ConfigureUnitUseStatements"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CorrectFtsShadowStats"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.IsSchemaCurrent"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate.DropStringLiteralTriggers"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTrigrams"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure Migrate;
@@ -1733,7 +2137,7 @@ type
       /// <returns>True when AFound &gt;= AExpected (current enough to read).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.UsesRecover.ApplyRecovered (DRagLint.CLI.UsesRecover.pas), DRagLint.CLI.UsesRecover.LoadSourceNames (DRagLint.CLI.UsesRecover.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate (DRagLint.Storage.SQLite.pas) (+1 more)</para>
+      /// <para>Called from: DRagLint.CLI.Sbom.TSbomRun.LoadIndex (DRagLint.CLI.Sbom.pas), DRagLint.CLI.UsesRecover.ApplyRecovered (DRagLint.CLI.UsesRecover.pas), DRagLint.CLI.UsesRecover.LoadSourceNames (DRagLint.CLI.UsesRecover.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable (DRagLint.Storage.SQLite.pas) (+2 more)</para>
       /// <para>Calls: StrToIntDef</para>
       /// <para>Returns: AFound &gt;= AExpected</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent</para>
@@ -1741,11 +2145,11 @@ type
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>SQL: reads SCHEMA_META</para>
       /// <para>Mutates: AExpected (out), AFound (out)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IsSchemaCurrent(out AFound, AExpected: Integer): Boolean;
@@ -1794,7 +2198,7 @@ type
       /// Create's own exceptions (missing file, lock, corrupt header) propagate unchanged.
       /// Never use on a write path that calls Migrate: an older index is upgraded there, not refused.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Compare.IndexFactFor (DRagLint.Charts.Compare.pas), DRagLint.Charts.Index.TChartsIndex.Create (DRagLint.Charts.Index.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestFiles (DRagLint.CLI.pas) (+20 more)</para>
+      /// <para>Called from: DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Compare.IndexFactFor (DRagLint.Charts.Compare.pas), DRagLint.Charts.Index.TChartsIndex.Create (DRagLint.Charts.Index.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestFiles (DRagLint.CLI.pas) (+26 more)</para>
       /// <para>Calls: DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.Schema.SchemaUnreadableReason, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.IsSchemaCurrent</para>
       /// <para>Returns: TSQLiteSymbolStore.Create(ADbPath, AReadOnly)</para>
       /// <para>Directives: static</para>
@@ -1802,7 +2206,7 @@ type
       /// <seealso cref="DRagLint.Storage.Schema.SchemaUnreadableReason"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.IsSchemaCurrent"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CreateReadable(const ADbPath: string; AReadOnly: Boolean = True): TSQLiteSymbolStore; static;
@@ -1818,10 +2222,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.NormalizeStoredPath"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FileIsUpToDate(const APath: string; AMtimeUnix: Int64; const ASha: string): Boolean                          ;
@@ -1838,10 +2242,10 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FileStampIsCurrent</para>
       /// <para>Reads: FQFileStamp</para>
       /// <seealso cref="DRagLint.Storage.SQLite.NormalizeStoredPath"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FileStampIsCurrent(const APath: string; AMtimeUnix, ASize: Int64): Boolean;
@@ -1855,10 +2259,10 @@ type
       /// <para>Reads: FReadOnly, FConn</para>
       /// <para>SQL: writes FILES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.NormalizeStoredPath"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure RecordFileSize(const APath: string; ASize: Int64);
@@ -1874,11 +2278,11 @@ type
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>SQL: writes SCHEMA_META</para>
       /// <para>Transaction: starts, commits, rolls back</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTrigrams"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure BeginDeferredTextIndex;
@@ -1893,10 +2297,10 @@ type
       /// <para>Reads: FFtsDeferred, FConn   Writes: FFtsTargeted</para>
       /// <para>SQL: writes TEMP.DL_FTS_FILES, TEMP.DL_FTS_GONE</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure BeginTargetedTextIndex;
@@ -1909,8 +2313,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Checkpoint (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Destroy (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.ResolveSecs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetMetaValue, Format, Integer</para>
-      /// <para>Complexity: 17 (cyclomatic, outer body), 51 lines (full implementation)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.ResolveSecs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetMetaValue, Format, InRange, Integer</para>
+      /// <para>Complexity: 16 (cyclomatic, outer body), 51 lines (full implementation)</para>
       /// <para>Reads: FReadOnly, FFts5Available, FFtsDeferred, FTrigramAvailable, FFtsTargeted, FConn   Writes: FFtsDeferred, FFtsTargeted</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <para>SQL: reads SQLITE_MASTER; writes SCHEMA_META</para>
@@ -1918,8 +2322,8 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.ResolveLog"/>
       /// <seealso cref="DRagLint.Storage.SQLite.ResolveSecs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetMetaValue"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure FinishDeferredTextIndex;
@@ -1933,17 +2337,43 @@ type
       /// transaction as the index drops, so a run that dies mid-load is settled by
       /// the next writer's Migrate. Best-effort: a failure leaves the load row by row.
       /// Not thread-safe; the owning writer connection only.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.OpenFileTx (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: Integer</para>
+      /// <para>Reads: FTriDeferred, FReadOnly, FConn   Writes: FTriDeferred</para>
+      /// <para>Catches: Exception (swallowed)</para>
+      /// <para>SQL: writes SCHEMA_META</para>
+      /// <para>Transaction: starts, commits, rolls back</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure BeginDeferredTrigrams;
       /// <summary>Settles a deferred symbol_trigrams load: derives every symbol's
       /// trigrams once, inserts them in (trigram, symbol_id) order, recreates the two
       /// secondary indexes and clears the debt, all in one transaction.</summary>
+      /// <exception cref="Exception">Any database error; the transaction is rolled back and the debt stays recorded.</exception>
       /// <remarks>
       /// The resulting rows are exactly those UpsertSymbol would have written one by
       /// one (INSERT OR IGNORE on the primary key). No-op when nothing is owed and on a
       /// read-only handle.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Checkpoint (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Destroy (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Query.Fuzzy.Trigrams, DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.ResolveSecs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTrigrams.Flush, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetMetaValue, Format</para>
+      /// <para>Reads: FReadOnly, FTriDeferred, FConn   Writes: FTriDeferred</para>
+      /// <para>Catches: Exception (re-raise)</para>
+      /// <para>SQL: reads SYMBOLS; writes SCHEMA_META, SYMBOL_TRIGRAMS, TEMP.DL_TRI_STAGE</para>
+      /// <para>Transaction: starts, commits, rolls back</para>
+      /// <seealso cref="DRagLint.Query.Fuzzy.Trigrams"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.ResolveLog"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.ResolveSecs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTrigrams.Flush"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetMetaValue"/>
+      /// <!-- drag-lint:auto END -->
       /// </remarks>
-      /// <exception cref="Exception">Any database error; the transaction is rolled back and the debt stays recorded.</exception>
       procedure FinishDeferredTrigrams;
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ASha"><!-- drag-lint:auto type -->const string</param>
@@ -1955,10 +2385,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.NormalizeStoredPath"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FileShaMatches(const APath: string; const ASha: string): Boolean;
@@ -1971,10 +2401,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: writes FILES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.NormalizeStoredPath"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure RefreshFileMtime(const APath: string; AMtimeUnix: Int64);
@@ -1992,7 +2422,7 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.NormalizeStoredPath"/>
       /// <seealso cref="DRagLint.Storage.SQLite.RecordedIncludesChanged"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasUseOriginCols"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IncludeOriginsChanged(const APath: string): Boolean;
@@ -2009,9 +2439,9 @@ type
       /// <para>SQL: writes SCHEMA_META</para>
       /// <seealso cref="DRagLint.Storage.SQLite.NormalizeStoredPath"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetMetaValue"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure SetFileIncludes(const AHostPath: string; const AIncludes: TArray<string>);
@@ -2023,16 +2453,16 @@ type
       /// <returns><!-- drag-lint:auto -->string -- Observed: ''; Q.Fields[0].AsString.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.InstallIndexStandDownGate (DRagLint.CLI.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ExtraStoresDeclineReason (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTextIndex (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteExternalStores (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Called from: DRagLint.CLI.InstallIndexStandDownGate (DRagLint.CLI.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ExtraStoresDeclineReason (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTextIndex (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTrigrams (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetInitDeps (DRagLint.Storage.SQLite.pas) (+3 more)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue</para>
       /// <para>Reads: FConn</para>
       /// <para>Catches: Exception (empty)</para>
       /// <para>SQL: reads SCHEMA_META</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetMetaValue(const AKey: string): string                                                                     ;
@@ -2041,6 +2471,21 @@ type
       /// <param name="AUnitSymbolId">The unit's skUnit symbol id in this store.</param>
       /// <param name="ATargets">Out: distinct target unit names; '?' = an unbound reached ref.</param>
       /// <returns>False when the store has no INIT_DEPS_META_KEY stamp (no facts).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetMetaValue</para>
+      /// <para>Returns: GetMetaValue(INIT_DEPS_META_KEY) = INIT_DEPS_FORMAT</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetInitDeps</para>
+      /// <para>Reads: FConn</para>
+      /// <para>SQL: reads INIT_DEPS</para>
+      /// <para>Mutates: ATargets (out)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetMetaValue"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function GetInitDeps(const AUnitSymbolId: Int64; out ATargets: TArray<string>): Boolean;
       /// <summary><!-- drag-lint:auto sum -->INBOX 2.3: generic schema_meta writer.
       /// schema_meta is created by the schema DDL, so an absent table here means a
@@ -2051,16 +2496,16 @@ type
       /// <param name="AValue"><!-- drag-lint:auto type -->const string</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.InstallIndexStandDownGate (DRagLint.CLI.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ClearAllFiles (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetFileIncludes (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteExternalStores (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Called from: DRagLint.CLI.InstallIndexStandDownGate (DRagLint.CLI.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ClearAllFiles (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.RebuildInitDeps (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetFileIncludes (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.WriteExternalStores (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.SetMetaValue</para>
       /// <para>Reads: FConn</para>
       /// <para>Catches: Exception (empty)</para>
       /// <para>SQL: writes SCHEMA_META</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure SetMetaValue(const AKey, AValue: string)                                                                    ;
@@ -2101,15 +2546,15 @@ type
       /// checkpointed (read-only, or a non-WAL DB) must not fail the run that produced the data.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CloseForStandDown (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Checkpoint.RunPragma, DRagLint.Storage.SQLite.TSQLiteSymbolStore.EndFileBatch, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTextIndex, Writeln</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Checkpoint.RunPragma, DRagLint.Storage.SQLite.TSQLiteSymbolStore.EndFileBatch, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTextIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTrigrams, Writeln</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.Checkpoint</para>
       /// <para>Catches: Exception (empty); Exception (swallowed)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Checkpoint.RunPragma"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.EndFileBatch"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishDeferredTrigrams"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure Checkpoint                                                                                                  ;
@@ -2120,11 +2565,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch</para>
       /// <para>Reads: FBatchOpen, FReadOnly, FConn   Writes: FBatchOpen, FBatchFiles, FBatchStamp</para>
       /// <para>Transaction: starts</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure BeginFileBatch                                                                                              ;
@@ -2137,11 +2582,11 @@ type
       /// <para>Reads: FBatchOpen, FConn   Writes: FBatchOpen</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <para>Transaction: commits, rolls back</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure EndFileBatch                                                                                                ;
@@ -2152,10 +2597,10 @@ type
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.Checkpoint</para>
       /// <para>Reads: FConn</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Checkpoint"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure CloseForStandDown;
@@ -2164,13 +2609,13 @@ type
       /// <param name="ASha"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ALanguage"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto type -->TFileTxToken</returns>
-      /// <exception cref="Exception"><!-- drag-lint:auto exc -->File row not found after upsert: %s</exception>
+      /// <exception cref="EDatabaseError"><!-- drag-lint:auto exc -->File row not found after upsert: %s</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Core.FileTime.NowUnixUtc, DRagLint.Storage.SQLite.NormalizeStoredPath, DRagLint.Storage.SQLite.RollFileBatch, DRagLint.Storage.SQLite.StringLiteralsEmpty, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CountFiles, DRagLint.Storage.SQLite.TSQLiteSymbolStore.NoteScopeRemoval, GFileTxGate</para>
+      /// <para>Calls: DRagLint.Core.FileTime.NowUnixUtc, DRagLint.Storage.SQLite.NormalizeStoredPath, DRagLint.Storage.SQLite.RollFileBatch, DRagLint.Storage.SQLite.StringLiteralsEmpty, DRagLint.Storage.SQLite.SymbolIdReuseOff, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTrigrams, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ClearEmitOwnedSymbolRows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CountFiles, DRagLint.Storage.SQLite.TSQLiteSymbolStore.LoadSymbolClaims, DRagLint.Storage.SQLite.TSQLiteSymbolStore.NoteScopeRemoval, FreeAndNil, GFileTxGate</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.OpenFileTx</para>
-      /// <para>Complexity: 11 (cyclomatic, outer body), 84 lines (full implementation)</para>
-      /// <para>Reads: FBatchOpen, FFtsDeferChecked, FFts5Available, FReadOnly, FConn, FBatchFiles, FBatchStamp, FScopeCorpusBefore (+5 more)   Writes: FFtsDeferChecked, FScopeCorpusBefore, FScopeNewWrites, FScopeWrites</para>
+      /// <para>Complexity: 16 (cyclomatic, outer body), 100 lines (full implementation)</para>
+      /// <para>Reads: FBatchOpen, FFtsDeferChecked, FFts5Available, FReadOnly, FConn, FTriDeferChecked, FBatchFiles, FBatchStamp (+7 more)   Writes: FFtsDeferChecked, FTriDeferChecked, FScopeCorpusBefore, FScopeNewWrites, FScopeWrites</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <para>SQL: reads FILES</para>
       /// <para>Transaction: starts, rolls back</para>
@@ -2178,25 +2623,27 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.NormalizeStoredPath"/>
       /// <seealso cref="DRagLint.Storage.SQLite.RollFileBatch"/>
       /// <seealso cref="DRagLint.Storage.SQLite.StringLiteralsEmpty"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.SymbolIdReuseOff"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function OpenFileTx(const APath: string; AMtimeUnix: Int64; const ASha: string; const ALanguage: string): TFileTxToken;
       /// <param name="AToken"><!-- drag-lint:auto type -->const TFileTxToken</param>
       /// <param name="ASymbol"><!-- drag-lint:auto type -->const TSymbol</param>
-      /// <returns><!-- drag-lint:auto -->Int64 -- Observed:
+      /// <returns><!-- drag-lint:auto -->Int64 -- Observed: OldId;
       /// FConn.GetLastAutoGenValue('').</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Core.Model.TSymbolKindHelper.ToText, DRagLint.Query.Fuzzy.Trigrams, DRagLint.Storage.SQLite.IsTypeDeclaringKind, LowerCase</para>
+      /// <para>Calls: DRagLint.Core.Model.TSymbolKindHelper.ToText, DRagLint.Query.Fuzzy.Trigrams, DRagLint.Storage.SQLite.IsTypeDeclaringKind, DRagLint.Storage.SQLite.SymbolBoundDigest, DRagLint.Storage.SQLite.SymbolPosDigest, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindSymbolParams, DRagLint.Storage.SQLite.TSymbolClaimMap.NewKey, DRagLint.Storage.SQLite.TSymbolClaimMap.NoteEmitted, LowerCase, TSymbolClaimMap</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.UpsertSymbol</para>
-      /// <para>Reads: FScopeWhole, FScopeNames, FScopeTypesAfter, FQInsertSymbol, FConn, FQInsertTrigram</para>
+      /// <para>Complexity: 23 (cyclomatic, outer body), 122 lines (full implementation)</para>
+      /// <para>Reads: FClaims, FScopeWhole, FScopeLocalNames, FScopeNames, FScopeTypesAfter, FQUpdateSymbolPos, FConn, FQUpdateSymbol (+3 more)   Writes: FPurPending, FEmitSymSame, FQUpdateSymbolPos, FEmitSymWritten</para>
       /// <para>Pure</para>
+      /// <para>SQL: writes SYMBOL_TRIGRAMS, SYMBOLS</para>
       /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.ToText"/>
       /// <seealso cref="DRagLint.Query.Fuzzy.Trigrams"/>
       /// <seealso cref="DRagLint.Storage.SQLite.IsTypeDeclaringKind"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.SymbolBoundDigest"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.SymbolPosDigest"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function UpsertSymbol(const AToken: TFileTxToken; const ASymbol: TSymbol): Int64                                      ;
@@ -2204,14 +2651,15 @@ type
       /// <param name="ARef"><!-- drag-lint:auto type -->const TReference</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.UpsertReference</para>
-      /// <para>Reads: FQInsertRef</para>
+      /// <para>Reads: FClaims, FQInsertRef</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure UpsertReference(const AToken: TFileTxToken; const ARef    : TReference   );
@@ -2219,14 +2667,15 @@ type
       /// <param name="ABinding"><!-- drag-lint:auto type -->const TDiBindingRow</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.UpsertDiBinding</para>
-      /// <para>Reads: FQUpsertDiBinding</para>
+      /// <para>Reads: FClaims, FQUpsertDiBinding</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure UpsertDiBinding(const AToken: TFileTxToken; const ABinding: TDiBindingRow);
@@ -2236,11 +2685,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.DeleteDiBindingsForFile</para>
       /// <para>Reads: FQDeleteFileDiBindings</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure DeleteDiBindingsForFile(AFileId: Int64);
@@ -2251,11 +2700,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.UpsertStringLiteral</para>
       /// <para>Reads: FFts5Available, FQUpsertStringLiteral</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure UpsertStringLiteral(const AToken: TFileTxToken; const ALit: TStringLiteral);
@@ -2263,15 +2712,16 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CanonicalizeFilePaths (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.DeleteFilesByIds (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.DeleteStringLiteralsForFile</para>
-      /// <para>Reads: FFts5Available, FFtsTargeted, FConn, FQDeleteFileStringLiterals</para>
+      /// <para>Reads: FClaims, FFts5Available, FFtsTargeted, FConn, FQDeleteFileStringLiterals</para>
       /// <para>Pure</para>
       /// <para>SQL: writes TEMP.DL_FTS_FILES, TEMP.DL_FTS_GONE</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure DeleteStringLiteralsForFile(AFileId: Int64);
@@ -2293,8 +2743,8 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.CanonicalizeSweepRoots"/>
       /// <seealso cref="DRagLint.Storage.SQLite.PathIsUnderSweepRoot"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DeleteFilesByIds"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function PruneMissingFiles(const ARoots: TArray<string>; ADryRun: Boolean = False): TArray<string>;
@@ -2322,7 +2772,7 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.NormalizeStoredPath"/>
       /// <seealso cref="DRagLint.Storage.SQLite.PathIsUnderSweepRoot"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DeleteFilesByIds"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function EvictOutOfScopeFiles(const ARoots, AInScopeAbsPaths: TArray<string>;
@@ -2340,9 +2790,9 @@ type
       /// <para>Transaction: starts, commits, rolls back</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetMetaValue"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ClearAllFiles: Integer;
@@ -2358,14 +2808,14 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: Copy, Default, DRagLint.Storage.SQLite.TSQLiteSymbolStore.SearchText.QuotePhrase, SameText, StringReplace</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.SearchText</para>
-      /// <para>Complexity: 17 (cyclomatic, outer body), 149 lines (full implementation)</para>
+      /// <para>Complexity: 17 (cyclomatic, outer body), 159 lines (full implementation)</para>
       /// <para>Reads: FFts5Available, FConn, FTrigramAvailable</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.SearchText.QuotePhrase"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function SearchText(const AQuery: string; AMode: string; const ASource: string; ALimit: Integer;
@@ -2380,11 +2830,11 @@ type
       /// <para>Returns: List.ToArray</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithinHops</para>
       /// <para>Reads: FConn</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindSymbolsWithinHops(ASeedId: Int64; AHops: Integer;
@@ -2404,11 +2854,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.UpsertCallEdge</para>
       /// <para>Reads: FQInsertCallEdge, FQSetRefSymbol</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure UpsertCallEdge(const AToken: TFileTxToken; const AEdge: TCallEdge);
@@ -2421,9 +2871,9 @@ type
       /// <para>SQL: writes CALL_EDGES, MEMBER_ACCESSES, REF_HOST_BINDINGS, REFS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasRefHostBindings"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ClearCallEdges;
@@ -2434,13 +2884,13 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: Default, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CachedQuery, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasRefHostBindings, ExtractFileName</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers</para>
-      /// <para>Complexity: 15 (cyclomatic, outer body), 157 lines (full implementation)</para>
+      /// <para>Complexity: 15 (cyclomatic, outer body), 156 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CachedQuery"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasRefHostBindings"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindResolvedCallers(ATargetSymbolId: Int64): TArray<TResolvedCaller>;
@@ -2456,10 +2906,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILES, MEMBER_ACCESSES, REFS, SYMBOLS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindAccessorEchoUses(AAccessorSymbolId: Int64): TArray<TAccessorEchoUse>;
@@ -2485,14 +2935,14 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: Default, DRagLint.Core.Model.CallSiteRefKindSql, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CachedQuery, DRagLint.Storage.SQLite.TSQLiteSymbolStore.MarkForeignTypedCallers, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ProbeExists, ExtractFileName, Trim</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindUnresolvedNameCallers</para>
-      /// <para>Complexity: 18 (cyclomatic, outer body), 203 lines (full implementation)</para>
+      /// <para>Complexity: 18 (cyclomatic, outer body), 196 lines (full implementation)</para>
       /// <para>Reads: FRtyColumn   Writes: FRtyColumn</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.Model.CallSiteRefKindSql"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CachedQuery"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.MarkForeignTypedCallers"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ProbeExists"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindUnresolvedNameCallers(const AName: string;
@@ -2507,11 +2957,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads CALL_EDGES, REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetCallEdgesFromSymbol(AEnclosingSymbolId: Int64): TArray<TCallEdge>;
@@ -2525,10 +2975,10 @@ type
     /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks</para>
     /// <para>Reads: FConn</para>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDispatchEdges"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FindDispatchLinks(ASymbolId: Int64; AToBases: Boolean): TArray<TDispatchLink>;
@@ -2542,11 +2992,11 @@ type
     /// <para>Complexity: 10 (cyclomatic, outer body), 56 lines (full implementation)</para>
     /// <para>Reads: FConn</para>
     /// <para>SQL: reads REFS</para>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GetUnresolvedCallsFromSymbol(AEnclosingSymbolId: Int64): TArray<TReference>;
@@ -2557,11 +3007,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.CountCallEdges</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads CALL_EDGES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function CountCallEdges: Int64;
@@ -2573,16 +3023,16 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads SYMBOLS; writes SYMBOLS</para>
       /// <para>Transaction: commits</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function PurgeLocals: Int64;
       /// <returns><!-- drag-lint:auto -->TArray&lt;TSymbol&gt; -- Observed: List.ToArray.</returns>
-      /// <exception cref="Exception"><!-- drag-lint:auto exc -->via DRagLint.Core.Model.TSymbolKindHelper.FromText: Unknown symbol kind: "%s"</exception>
+      /// <exception cref="EArgumentException"><!-- drag-lint:auto exc -->via DRagLint.Core.Model.TSymbolKindHelper.FromText: Unknown symbol kind: "%s"</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: Default, DRagLint.Core.Model.TSymbolKindHelper.FromText</para>
@@ -2590,10 +3040,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads SYMBOLS</para>
       /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.FromText"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetTypeCandidates: TArray<TSymbol>;
@@ -2604,11 +3054,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetUnitScopeEdges</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads UNIT_USES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetUnitScopeEdges: TArray<TFileScopeEdge>;
@@ -2620,11 +3070,11 @@ type
     /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetDependentFiles</para>
     /// <para>Reads: FConn</para>
     /// <para>Pure</para>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GetDependentFiles(AFileId: Int64): TArray<TDependentFile>;
@@ -2638,17 +3088,17 @@ type
     /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetLiteralsByKind</para>
     /// <para>Reads: FConn</para>
     /// <para>SQL: reads STRING_LITERALS</para>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
     /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GetLiteralsByKind(AFileId: Int64;
                                const AKind: string): TArray<TStringLiteral>;
       /// <returns><!-- drag-lint:auto -->TArray&lt;TSymbol&gt; -- Observed: List.ToArray.</returns>
-      /// <exception cref="Exception"><!-- drag-lint:auto exc -->via DRagLint.Core.Model.TSymbolKindHelper.FromText: Unknown symbol kind: "%s"</exception>
+      /// <exception cref="EArgumentException"><!-- drag-lint:auto exc -->via DRagLint.Core.Model.TSymbolKindHelper.FromText: Unknown symbol kind: "%s"</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: Default, DRagLint.Core.Model.TSymbolKindHelper.FromText</para>
@@ -2656,10 +3106,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads SYMBOLS</para>
       /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.FromText"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetUnitLevelRoutines: TArray<TSymbol>;
@@ -2676,11 +3126,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetEnumValueSymbols</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads SYMBOLS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetEnumValueSymbols: TArray<TEnumValueDecl>;
@@ -2690,7 +3140,7 @@ type
       /// index whose extractor wrote no program symbol).</summary>
       /// <returns>Empty when the index holds none; otherwise one TSymbol per
       /// row with Id, FileId, ParentId, Kind, Name, Signature, Section set.</returns>
-      /// <exception cref="Exception">via TSymbolKindHelper.FromText when a kind
+      /// <exception cref="EArgumentException">via TSymbolKindHelper.FromText when a kind
       /// text in the database is not one this build knows.</exception>
       /// <remarks>
       /// SQL: reads SYMBOLS (self-joined on parent).
@@ -2702,10 +3152,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads SYMBOLS</para>
       /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.FromText"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetUnitLevelValueDecls: TArray<TSymbol>;
@@ -2721,11 +3171,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.DumpAllCallEdges</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads CALL_EDGES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function DumpAllCallEdges: TArray<TCallEdge>;
@@ -2736,16 +3186,16 @@ type
       /// <exception cref="EArgumentException"><!-- drag-lint:auto exc -->via DRagLint.Core.Model.CallSiteRefKindSql: CallSiteRefKindSql: ARefAlias must name a table or alias</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: Default, DRagLint.Core.Model.CallSiteRefKindSql, ExtractFileName</para>
+      /// <para>Calls: Default, DRagLint.Core.Model.CallSiteRefKindSql, ExtractFileName, QuotedStr</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetAmbiguousCalls</para>
       /// <para>Reads: FConn</para>
       /// <para>Pure</para>
       /// <para>SQL: reads CALL_EDGES, FILES, REFS, SYMBOLS</para>
       /// <seealso cref="DRagLint.Core.Model.CallSiteRefKindSql"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetAmbiguousCalls(const AQName, AFilePath: string): TArray<TResolvedCaller>;
@@ -2758,11 +3208,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindImplementationsOf</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads DI_BINDINGS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindImplementationsOf( const AInterfaceName: string): TArray<TDiBindingRow>;
@@ -2779,11 +3229,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindDiBindingsForImpl</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads DI_BINDINGS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindDiBindingsForImpl( const AImplName: string): TArray<TDiBindingRow>;
@@ -2806,11 +3256,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindOrmDatasetLinks</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FB_COLUMNS, FB_RELATIONS, ORM_LINKS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindOrmDatasetLinks(ASymbolId: Int64; AMaxColumns: Integer = 4): TArray<TOrmDatasetLink>;
@@ -2823,11 +3273,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindDiResolveSites</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindDiResolveSites   ( const AInterfaceName: string): TArray<TReference   >;
@@ -2839,11 +3289,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindDiUnresolved</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindDiUnresolved: TArray<TReference>                                       ;
@@ -2858,8 +3308,8 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindAllChildSymbols"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindCallersByName"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolByExactNameAnywhere"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindEventHandlersForForm( const AFormName: string): TArray<TReference>     ;
@@ -2869,25 +3319,26 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.UpsertChunk</para>
       /// <para>Effect-free (proven)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure UpsertChunk(const AToken: TFileTxToken; const AChunk: TChunk);
       /// <param name="AToken"><!-- drag-lint:auto type -->const TFileTxToken</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CommitSymbolClaimScope, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims, FreeAndNil</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.CommitFileTx</para>
-      /// <para>Reads: FIndexerFingerprint, FQStampFileFingerprint, FConn</para>
+      /// <para>Reads: FClaims, FIndexerFingerprint, FQStampFileFingerprint, FConn</para>
       /// <para>Transaction: commits</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CommitSymbolClaimScope"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure CommitFileTx  (const AToken: TFileTxToken);
@@ -2895,13 +3346,14 @@ type
       /// <remarks>
       /// Implements: DRagLint.Core.Interfaces.ISymbolStore.SetIndexerFingerprint
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Storage.SQLite.ExecAdditiveDDL</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.SetIndexerFingerprint</para>
-      /// <para>Writes: FIndexerFingerprint</para>
+      /// <para>Reads: FReadOnly, FConn   Writes: FIndexerFingerprint</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.ExecAdditiveDDL"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure SetIndexerFingerprint(const AFingerprint: string);
@@ -2915,10 +3367,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.NormalizeStoredPath"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FileIndexedFingerprint(const AFilePath: string): string;
@@ -2932,25 +3384,26 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.CountFilesNotStampedWith</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function CountFilesNotStampedWith(const AFingerprint: string): Int64;
       /// <param name="AToken"><!-- drag-lint:auto type -->const TFileTxToken</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: FreeAndNil</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.RollbackFileTx</para>
-      /// <para>Reads: FConn</para>
+      /// <para>Reads: FClaims, FConn</para>
       /// <para>Transaction: rolls back</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure RollbackFileTx(const AToken: TFileTxToken);
@@ -2959,8 +3412,8 @@ type
       /// <returns><!-- drag-lint:auto type -->TArray&lt;TSymbol&gt;</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolByExactNameAnywhere (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeCategoryDepth (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeNameToClass.PickCandidate (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeSymbolId (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.TypeCandidateIds (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: DRagLint.Core.Model.LastTopLevelSegment, DRagLint.Core.Model.SplitGenericName, DRagLint.Core.Model.StripGenericSegments, DRagLint.Storage.SQLite.PreferArity, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByExactName.CollectByName, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByExactName.KeepQualifiedSuffix, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FoldStubs, EndsStr, EndsText, Pos, ReadSymbolFromQuery, SameText</para>
+      /// <para>Called from: DRagLint.Diagnostics.FlowChecks.TypeIsRefCountedOrValue (DRagLint.Diagnostics.FlowChecks.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolByExactNameAnywhere (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeCategoryDepth (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeSymbolId (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.TypeCandidateIds (DRagLint.Storage.SQLite.pas) (+1 more)</para>
+      /// <para>Calls: DRagLint.Core.Model.LastTopLevelSegment, DRagLint.Core.Model.SplitGenericName, DRagLint.Core.Model.StripGenericSegments, DRagLint.Storage.SQLite.PreferArity, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByExactName.CollectByName, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByExactName.KeepQualifiedSuffix, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FoldStubs, EndsStr, EndsText, ReadSymbolFromQuery, SameText</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.Model.LastTopLevelSegment"/>
@@ -3005,9 +3458,9 @@ type
       /// <para>SQL: reads SYMBOLS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveFileIdTolerant"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindSymbolsByFile         (const APath : string): TArray<TSymbol>;
@@ -3021,10 +3474,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads MEMBER_ACCESSES, REFS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindReferencesTo(ASymbolId: Int64): TArray<TReference>                        ;
@@ -3036,13 +3489,13 @@ type
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindCallersByNameWithContext (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindEventHandlersForForm (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: Default, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasRefHostBindings, SameText</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName</para>
-      /// <para>Complexity: 22 (cyclomatic, outer body), 106 lines (full implementation)</para>
+      /// <para>Complexity: 27 (cyclomatic, outer body), 130 lines (full implementation)</para>
       /// <para>Reads: FConn</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasRefHostBindings"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindCallersByName(const ACalleeName: string): TArray<TReference>              ;
@@ -3057,11 +3510,11 @@ type
       /// <para>Calls: IntToStr</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.CountCallerSitesByNames</para>
       /// <para>Reads: FConn</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function CountCallerSitesByNames(const ANames: TArray<string>): TArray<Integer>        ;
@@ -3074,10 +3527,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads MEMBER_ACCESSES, REFS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetReferencedSymbolIds: TArray<Int64>                                         ;
@@ -3089,11 +3542,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetReferencedNamesLower</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetReferencedNamesLower: TArray<string>                                       ;
@@ -3108,10 +3561,10 @@ type
       /// <para>Reads: FTestMarkersKnown, FTestMarkersValue   Writes: FTestMarkersValue, FTestMarkersKnown</para>
       /// <para>SQL: reads FILES, TYPE_ANCESTORS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ProbeExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasTestRoutineMarkers: Boolean                                                ;
@@ -3126,10 +3579,10 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.HasTestCaseAncestryNames</para>
       /// <para>SQL: reads SYMBOLS, TYPE_ANCESTORS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ProbeExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasTestCaseAncestryNames: Boolean;
@@ -3152,19 +3605,18 @@ type
       /// </remarks>
       function FindSymbolsFuzzy(const APattern: string; ATopK: Integer = 10): TArray<TSymbol>;
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
-      /// <returns><!-- drag-lint:auto -->string -- Observed: '';
-      /// Q.FieldByName('path').AsString.</returns>
+      /// <returns><!-- drag-lint:auto -->string -- Observed: if Q.IsEmpty then ''.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindCallersByNameWithContext (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindGlobalOnlyUsesEdges.HasSecondLink (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetClassSurface (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetSymbolSlice (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetFilePath(AFileId: Int64): string                                           ;
@@ -3172,14 +3624,15 @@ type
       /// <returns>The path as opened, or '' when there is no connection.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Lint.SchemaRules.SchemaRepositoryOf (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V164.RepoFacts.FormFor (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.LintRepoFactsOf (DRagLint.V164.RepoFacts.pas)</para>
       /// <para>Returns: if FConn = nil then ''</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.DbPath</para>
       /// <para>Reads: FConn</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function DbPath: string;
@@ -3189,11 +3642,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetAllFileIds: TArray<Int64>                                                  ;
@@ -3204,11 +3657,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetAllFileStamps: TArray<TFileStamp>                                          ;
@@ -3219,14 +3672,14 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: Default</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile</para>
-      /// <para>Complexity: 12 (cyclomatic, outer body), 56 lines (full implementation)</para>
+      /// <para>Complexity: 12 (cyclomatic, outer body), 64 lines (full implementation)</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetReferencesFromFile(AFileId: Int64): TArray<TReference>                     ;
@@ -3243,11 +3696,11 @@ type
       /// <para>Complexity: 10 (cyclomatic, outer body), 36 lines (full implementation)</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindReferenceAt(AFileId: Int64; ALine, ACol: Integer): TReference;
@@ -3261,11 +3714,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindRefsNamingInFiles(const AFileIds: TArray<Int64>; const ALowerNames: TArray<string>): TArray<TReference>;
@@ -3276,11 +3729,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.CountSymbols</para>
       /// <para>Reads: FQCountSymbols</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function CountSymbols   : Int64;
@@ -3292,11 +3745,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.CountReferences</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function CountReferences: Int64;
@@ -3308,11 +3761,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.CountFiles</para>
       /// <para>Reads: FQCountFiles</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function CountFiles     : Int64;
@@ -3322,15 +3775,15 @@ type
       /// <param name="ADoc"><!-- drag-lint:auto type -->const TParsedDoc</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Core.Model.DocFormatToStr, DRagLint.Core.Model.ExceptionsToJson, DRagLint.Core.Model.ParamsToJson, DRagLint.Core.Model.SeeAlsoToJson, DRagLint.Storage.SQLite.TSQLiteSymbolStore.UpsertSymbolDoc.SetNullableText</para>
+      /// <para>Calls: DocFormatToStr, DRagLint.Storage.SQLite.TSQLiteSymbolStore.UpsertSymbolDoc.BindDoc, ExceptionsToJson, ParamsToJson, SeeAlsoToJson, SetNullableText, StringReplace</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.UpsertSymbolDoc</para>
-      /// <para>Reads: FQUpsertSymbolDoc</para>
+      /// <para>Reads: FQInsSymbolDoc, FConn, FQUpsertSymbolDoc   Writes: FQInsSymbolDoc</para>
       /// <para>Pure</para>
-      /// <seealso cref="DRagLint.Core.Model.DocFormatToStr"/>
-      /// <seealso cref="DRagLint.Core.Model.ExceptionsToJson"/>
-      /// <seealso cref="DRagLint.Core.Model.ParamsToJson"/>
-      /// <seealso cref="DRagLint.Core.Model.SeeAlsoToJson"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.UpsertSymbolDoc.SetNullableText"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.UpsertSymbolDoc.BindDoc"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure UpsertSymbolDoc(const AToken: TFileTxToken; ASymbolId: Int64; const ADoc: TParsedDoc);
@@ -3342,11 +3795,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc</para>
       /// <para>Reads: FQGetSymbolDoc</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetSymbolDoc(ASymbolId: Int64): TParsedDoc;
@@ -3364,25 +3817,26 @@ type
       /// <para>Reads: FQGetSymbolFacts</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFactsFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetSymbolFacts(ASymbolId: Int64): TSymbolFacts;
       /// <param name="AFacts"><!-- drag-lint:auto type -->const TSymbolFacts</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutSymbolFacts.SetNullableText</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMustWrites, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutSymbolFacts.BindFacts, SetNullableText, StringReplace</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.PutSymbolFacts</para>
-      /// <para>Reads: FQPutSymbolFacts</para>
+      /// <para>Reads: FQInsSymbolFacts, FConn, FQPutSymbolFacts, FQPutMustWrites   Writes: FQInsSymbolFacts, FQPutMustWrites</para>
       /// <para>Pure</para>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutSymbolFacts.SetNullableText"/>
+      /// <para>SQL: writes SYMBOL_FACTS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMustWrites"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutSymbolFacts.BindFacts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PutSymbolFacts(const AFacts: TSymbolFacts);
@@ -3398,17 +3852,17 @@ type
       /// <remarks>
       /// Implements ISymbolStore.PutEffectFacts.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasEffectCols</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasEffectCols, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResetPurityScope</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.PutEffectFacts</para>
       /// <para>Reads: FConn</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <para>SQL: writes SYMBOL_FACTS</para>
       /// <para>Transaction: starts, commits, rolls back</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasEffectCols"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResetPurityScope"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PutEffectFacts(const ARows: TArray<TEffectFactRow>);
@@ -3418,14 +3872,14 @@ type
       /// <remarks>
       /// Implements ISymbolStore.PutDataFlows. No-op when the table is absent.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlowValClass</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.PutDataFlows</para>
       /// <para>Reads: FQPutDataFlows, FConn   Writes: FQPutDataFlows</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlowValClass"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PutDataFlows(const AToken: TFileTxToken; const ARows: TArray<TDataFlowRow>);
@@ -3439,10 +3893,10 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows</para>
       /// <para>Reads: FHasDataFlows   Writes: FHasDataFlows</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasDataFlows: Boolean;
@@ -3461,7 +3915,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasAttributes, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCommentFacts, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDfmProperties, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasFileFacts, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasPpDirectives, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutFileFacts.Prepared, MatchText</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.PutFileFacts</para>
-      /// <para>Complexity: 20 (cyclomatic, outer body), 183 lines (full implementation)</para>
+      /// <para>Complexity: 20 (cyclomatic, outer body), 182 lines (full implementation)</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasAttributes"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCommentFacts"/>
@@ -3485,10 +3939,10 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.HasAttributes</para>
       /// <para>Reads: FHasAttributes   Writes: FHasAttributes</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasAttributes: Boolean;
@@ -3503,10 +3957,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads ATTRIBUTES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasAttributes"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetAttributes(AFileId: Int64): TArray<TAttributeRow>;
@@ -3514,11 +3968,38 @@ type
       /// (symbol_extras, ds_field_accesses, loop_facts, call_literal_args); probed once.</summary>
       /// <returns>False on an index no 1.56 writer has opened (read-only open of an older index):
       /// PutExtFacts is then a no-op and every Get* of these tables answers empty.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindCallLiteralArgs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetCallLiteralArgs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetDsFieldAccesses (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetLoopFacts (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetSymbolExtra (DRagLint.Storage.SQLite.pas) (+2 more)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist</para>
+      /// <para>Returns: FHasV156Facts = 1</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.HasV156Facts</para>
+      /// <para>Reads: FHasV156Facts   Writes: FHasV156Facts</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function HasV156Facts: Boolean;
       /// <summary>1.63 EXT163-EMIT: True when this database has the three per-file 1.63 fact tables
       /// (V163_FILE_FACT_TABLES); probed once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.63 writer has opened: PutExtFacts then writes none of
       /// their rows. NOT the reader probe of contract R2 (that one also checks the fingerprint).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist</para>
+      /// <para>Returns: FHasV163Tables = 1</para>
+      /// <para>Reads: FHasV163Tables   Writes: FHasV163Tables</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function HasV163Tables: Boolean;
       /// <summary>1.56: REPLACES the file's rows of symbol_extras, ds_field_accesses, loop_facts and
       /// call_literal_args with AFacts, inside the open file transaction; 1.63: also string_exprs,
@@ -3530,14 +4011,29 @@ type
       /// <param name="ASymbolIds">Parse index -> symbols.id (the indexer's IdxToId); maps
       /// TSymbolExtraRow.SymbolIdx. A row whose index has no id is skipped. May be nil when
       /// AFacts.SymbolExtras is empty.</param>
-      /// <remarks>No-op when HasV156Facts is False; the 1.63 tables are skipped when HasV163Tables is
+      /// <exception cref="EArgumentOutOfRangeException"><!-- drag-lint:auto exc -->PutExtFacts: no statement %d; via DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.Prepared: PutExtFacts: no statement %d</exception>
+      /// <remarks>
+      /// No-op when HasV156Facts is False; the 1.63 tables are skipped when HasV163Tables is
       /// False. Two symbol_extras rows for one symbol: the later wins (likewise two call_arg_counts
       /// rows at one position, and two string_exprs rows with one (Ordinal, PartIndex)). A SymbolId
       /// of 0 is stored NULL.
       /// 1.61 EMIT: the end state is that of a delete + re-insert, but only the rows that differ are
       /// written (upsert on the row key, then the stale rows deleted), so re-emitting an unchanged
       /// file writes nothing. Written / unchanged rows are counted for the calls-stage
-      /// "in-place emit" line (tests\autotest\run_v161_EMIT_inplace.ps1).</remarks>
+      /// "in-place emit" line (tests\autotest\run_v161_EMIT_inplace.ps1).
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: BindSid, Copy, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV163Tables, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.Prepared, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutCallArgCounts, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutMemberStringWrites, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutStringExprs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.Tally, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.TrimTail, ExtFactsSql, Int64, MatchText</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.PutExtFacts</para>
+      /// <para>Complexity: 14 (cyclomatic, outer body), 340 lines (full implementation)</para>
+      /// <para>Writes: FEmitExtWritten</para>
+      /// <para>Catches: Exception (re-raise)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV163Tables"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.Prepared"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutCallArgCounts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutExtFacts.PutMemberStringWrites"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure PutExtFacts(const AToken: TFileTxToken; const AFacts: TExtFileFacts;
         const ASymbolIds: TDictionary<Integer, Int64>);
       /// <summary>1.56 B1 / B2 / B8: the symbol_extras row of one symbol.</summary>
@@ -3546,72 +4042,263 @@ type
       /// NoReturn NORETURN_NONE, VariantPart 0, VariantTag False, ParamMode '', ParamIndex -1, VariantPath ''
       /// (also '' on a row of an index no 1.63 writer opened: HasVariantPath False).
       /// SymbolIdx is -1, SymbolId is ASymbolId.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: Default, DRagLint.Storage.SQLite.ReadSymbolExtraRow, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts, DRagLint.Storage.SQLite.TSQLiteSymbolStore.NewExtQuery, DRagLint.Storage.SQLite.TSQLiteSymbolStore.SymbolExtrasSelectCols</para>
+      /// <para>Returns: Default(TSymbolExtraRow); ReadSymbolExtraRow(Q)</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtra</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolExtraRow"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.NewExtQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.SymbolExtrasSelectCols"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function GetSymbolExtra(ASymbolId: Int64): TSymbolExtraRow;
       /// <summary>1.56 B1 / B2 / B8: every symbol_extras row of one file, by symbol id.</summary>
       /// <param name="AFileId">files.id.</param>
       /// <returns>Empty when the file has none or HasV156Facts is False.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Storage.SQLite.ReadSymbolExtraRow, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts, DRagLint.Storage.SQLite.TSQLiteSymbolStore.NewExtQuery, DRagLint.Storage.SQLite.TSQLiteSymbolStore.SymbolExtrasSelectCols</para>
+      /// <para>Returns: nil; L.ToArray</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolExtras</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolExtraRow"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.NewExtQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.SymbolExtrasSelectCols"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function GetSymbolExtras(AFileId: Int64): TArray<TSymbolExtraRow>;
       /// <summary>1.56 B14-1: ds_field_accesses rows of a file or of one routine, in ordinal order.</summary>
       /// <param name="AFileId">files.id; 0 = any file (then ASymbolId must be given).</param>
       /// <param name="ASymbolId">symbols.id of the enclosing routine; 0 = every routine of the file.</param>
       /// <returns>Empty when both are 0, nothing matches, or HasV156Facts is False.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: Default, DRagLint.Storage.SQLite.ByRoutineWhere, DRagLint.Storage.SQLite.TRowCursor.Big, DRagLint.Storage.SQLite.TRowCursor.Int, DRagLint.Storage.SQLite.TRowCursor.Start, DRagLint.Storage.SQLite.TRowCursor.Str, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts, DRagLint.Storage.SQLite.TSQLiteSymbolStore.NewExtQuery</para>
+      /// <para>Returns: nil; L.ToArray</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetDsFieldAccesses</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.ByRoutineWhere"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TRowCursor.Big"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TRowCursor.Int"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TRowCursor.Start"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TRowCursor.Str"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function GetDsFieldAccesses(AFileId, ASymbolId: Int64): TArray<TDsFieldAccessRow>;
       /// <summary>1.56 B14-5: loop_facts rows of a file or of one routine, in ordinal order.</summary>
       /// <param name="AFileId">files.id; 0 = any file (then ASymbolId must be given).</param>
       /// <param name="ASymbolId">symbols.id of the enclosing routine; 0 = every routine of the file.</param>
       /// <returns>Empty when both are 0, nothing matches, or HasV156Facts is False.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: Default, DRagLint.Storage.SQLite.ByRoutineWhere, DRagLint.Storage.SQLite.TRowCursor.Big, DRagLint.Storage.SQLite.TRowCursor.Int, DRagLint.Storage.SQLite.TRowCursor.Start, DRagLint.Storage.SQLite.TRowCursor.Str, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts, DRagLint.Storage.SQLite.TSQLiteSymbolStore.NewExtQuery</para>
+      /// <para>Returns: nil; L.ToArray</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetLoopFacts</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.ByRoutineWhere"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TRowCursor.Big"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TRowCursor.Int"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TRowCursor.Start"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TRowCursor.Str"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function GetLoopFacts(AFileId, ASymbolId: Int64): TArray<TLoopFactRow>;
       /// <summary>1.56 C-1: the literal arguments of one call, or of every call of a file.</summary>
       /// <param name="AFileId">files.id.</param>
       /// <param name="ACallLine">Line of the call ref (refs.start_line); 0 = every call of the file.</param>
       /// <param name="ACallCol">Column of the call ref; ignored when ACallLine is 0.</param>
       /// <returns>Rows in ordinal order; empty when none or HasV156Facts is False.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Storage.SQLite.ReadCallLiteralArgRows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts, DRagLint.Storage.SQLite.TSQLiteSymbolStore.NewExtQuery</para>
+      /// <para>Returns: nil; ReadCallLiteralArgRows(Q)</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetCallLiteralArgs</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.ReadCallLiteralArgRows"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.NewExtQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function GetCallLiteralArgs(AFileId: Int64; ACallLine, ACallCol: Integer): TArray<TCallLiteralArgRow>;
       /// <summary>1.56 C-1: every call of a routine NAME with a literal argument, across the index
       /// (`FieldByName` + 'TOTAL').</summary>
       /// <param name="ACalleeName">Leaf callee name, compared without case.</param>
       /// <param name="AValue">The literal value, compared without case; '' = any value.</param>
       /// <returns>Rows ordered by file, then ordinal; empty when none or HasV156Facts is False.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Storage.SQLite.ReadCallLiteralArgRows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts</para>
+      /// <para>Returns: nil; ReadCallLiteralArgRows(Q)</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindCallLiteralArgs</para>
+      /// <para>Reads: FConn</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.ReadCallLiteralArgRows"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function FindCallLiteralArgs(const ACalleeName, AValue: string): TArray<TCallLiteralArgRow>;
       /// <summary>1.56 B5: True when this database has the indirect_edges table; probed once.</summary>
       /// <returns>False on an index no 1.56 writer has opened.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetIndirectEdges (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReplaceIndirectEdges (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveDispatch (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists</para>
+      /// <para>Returns: FHasIndirectEdges = 1</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.HasIndirectEdges</para>
+      /// <para>Reads: FHasIndirectEdges   Writes: FHasIndirectEdges</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function HasIndirectEdges: Boolean;
       /// <summary>1.56 B5: replaces the WHOLE indirect_edges table with ARows, in one transaction
       /// of its own.</summary>
       /// <param name="ARows">Every edge of the index; an empty array empties the table. RefId /
       /// CallerId of 0 are stored NULL.</param>
-      /// <remarks>No-op on a read-only store or when HasIndirectEdges is False. Called by
-      /// ResolveDispatch with the rows of the registered TIndexPassHooks indirect-edges hook.</remarks>
+      /// <remarks>
+      /// No-op on a read-only store or when HasIndirectEdges is False. Called by
+      /// ResolveDispatch with the rows of the registered TIndexPassHooks indirect-edges hook.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveDispatch (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasIndirectEdges</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.ReplaceIndirectEdges</para>
+      /// <para>Reads: FReadOnly, FConn</para>
+      /// <para>Catches: Exception (re-raise)</para>
+      /// <para>SQL: writes INDIRECT_EDGES</para>
+      /// <para>Transaction: starts, commits, rolls back</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasIndirectEdges"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure ReplaceIndirectEdges(const ARows: TArray<TIndirectEdgeRow>);
       /// <summary>1.56 B5: indirect_edges rows by calling routine and / or target routine.</summary>
       /// <param name="ACallerId">symbols.id of the routine holding the call site; 0 = any.</param>
       /// <param name="ATargetId">symbols.id of the routine that may run; 0 = any.</param>
       /// <returns>Rows in id order (both 0 = the whole table); empty when HasIndirectEdges is False.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: Default, DRagLint.Storage.SQLite.ByRoutineWhere, DRagLint.Storage.SQLite.TRowCursor.Big, DRagLint.Storage.SQLite.TRowCursor.Int, DRagLint.Storage.SQLite.TRowCursor.Start, DRagLint.Storage.SQLite.TRowCursor.Str, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasIndirectEdges, DRagLint.Storage.SQLite.TSQLiteSymbolStore.NewExtQuery</para>
+      /// <para>Returns: nil; L.ToArray</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetIndirectEdges</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.ByRoutineWhere"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TRowCursor.Big"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TRowCursor.Int"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TRowCursor.Start"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TRowCursor.Str"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function GetIndirectEdges(ACallerId, ATargetId: Int64): TArray<TIndirectEdgeRow>;
       /// <summary>1.56 CONCEPT: True when this database has repo_copy, concept_fields, concept_texts
       /// and concept_links; probed once.</summary>
       /// <returns>False on an index written before 1.56 ("repository: not copied yet").</returns>
-      /// <remarks>The FTS5 mirror concept_texts_fts is NOT part of this answer (absent on a SQLite
-      /// build without FTS5); its readers probe for it themselves.</remarks>
+      /// <remarks>
+      /// The FTS5 mirror concept_texts_fts is NOT part of this answer (absent on a SQLite
+      /// build without FTS5); its readers probe for it themselves.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist</para>
+      /// <para>Returns: FHasConceptTables = 1</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.HasConceptTables</para>
+      /// <para>Reads: FHasConceptTables   Writes: FHasConceptTables</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function HasConceptTables: Boolean;
       /// <summary>1.56 (lane EXT-S): True when table ATable has a column AColumn (pragma_table_info;
       /// issues no DDL, safe on a read-only open).</summary>
       /// <param name="ATable">Table name.</param>
       /// <param name="AColumn">Column name, compared without case.</param>
       /// <returns>False when the table or the column is absent.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlowValClass (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMustWrites (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasVariantPath (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Returns: not Q.IsEmpty</para>
+      /// <para>Reads: FConn</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function ColumnExists(const ATable, AColumn: string): Boolean;
       /// <summary>1.56 (lane EXT-S): True when every table of ATables exists.</summary>
       /// <param name="ATables">Table names.</param>
       /// <returns>False as soon as one is absent.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasConceptTables (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV156Facts (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasV163Tables (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists</para>
+      /// <para>Returns: True</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function AllTablesExist(const ATables: array of string): Boolean;
       /// <summary>1.56 B3: True when data_flows has the val_class column; probed once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.56 writer has opened: rows then read ValClass ''.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.DataFlowSelectCols (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutDataFlows (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ColumnExists</para>
+      /// <para>Returns: FHasDataFlowValClass = 1</para>
+      /// <para>Reads: FHasDataFlowValClass   Writes: FHasDataFlowValClass</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ColumnExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function HasDataFlowValClass: Boolean;
       /// <summary>1.56 B5: True when symbol_facts has the must_writes column; probed once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.56 writer has opened: facts then read MustWrites ''.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutSymbolFacts (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.SymbolFactsSelectCols (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ColumnExists</para>
+      /// <para>Returns: FHasMustWrites = 1</para>
+      /// <para>Reads: FHasMustWrites   Writes: FHasMustWrites</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ColumnExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function HasMustWrites: Boolean;
       /// <summary>1.63 F8: True when symbol_extras has the variant_path column; probed once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.63 writer has opened: rows then read VariantPath ''.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.SymbolExtrasSelectCols (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ColumnExists</para>
+      /// <para>Returns: FHasVariantPath = 1</para>
+      /// <para>Reads: FHasVariantPath   Writes: FHasVariantPath</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ColumnExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function HasVariantPath: Boolean;
       /// <summary>1.68 READ168 (GitHub #24): True when call_edges has the edge_kind column; a positive
       /// answer is cached, an absent one is re-probed (an index Migrate upgrades mid-session).</summary>
@@ -3620,14 +4307,52 @@ type
       /// <summary>1.63 F8: the symbol_extras SELECT list ReadSymbolExtraRow maps positionally:
       /// SYMBOL_EXTRAS_COLS, then variant_path (NULL AS variant_path on an older index).</summary>
       /// <returns>The column list.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetSymbolExtra (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetSymbolExtras (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasVariantPath</para>
+      /// <para>Returns: SYMBOL_EXTRAS_COLS + (if HasVariantPath then ', variant_path' else ', NULL AS variant_path')</para>
+      /// <para>Effect-free (proven)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasVariantPath"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function SymbolExtrasSelectCols: string;
       /// <summary>1.56 B3: the data_flows SELECT list: DATA_FLOWS_COLS, plus val_class when the DB has it.</summary>
       /// <returns>The column list ReadDataFlowRows maps positionally.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetDataFlowsAt (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetDataFlowsOf (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetFieldWriters (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetGlobalWriters (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlowValClass</para>
+      /// <para>Effect-free (proven)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlowValClass"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function DataFlowSelectCols: string;
       /// <summary>1.56 (lane EXT-S): builds a read query whose parameters are all integers (not opened).</summary>
       /// <param name="ASql">The SELECT.</param>
       /// <param name="AParams">Values for the statement's distinct parameter names, in order of first appearance.</param>
       /// <returns>A query the caller opens and frees.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetCallLiteralArgs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetDsFieldAccesses (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetIndirectEdges (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetLoopFacts (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetSymbolExtra (DRagLint.Storage.SQLite.pas) (+1 more)</para>
+      /// <para>Returns: TFDQuery.Create(nil)</para>
+      /// <para>Reads: FConn</para>
+      /// <para>Catches: Exception (re-raise)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function NewExtQuery(const ASql: string; const AParams: array of Int64): TFDQuery;
       /// <summary>151 ST: implements ISymbolStore.HasDfmProperties.</summary>
       /// <returns>True when the dfm_properties table exists (probed once).</returns>
@@ -3639,10 +4364,10 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.HasDfmProperties</para>
       /// <para>Reads: FHasDfmProps   Writes: FHasDfmProps</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasDfmProperties: Boolean;
@@ -3658,10 +4383,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads DFM_PROPERTIES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDfmProperties"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetDfmProperties(AFileId: Int64): TArray<TDfmPropertyRow>;
@@ -3675,10 +4400,10 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.HasCommentFacts</para>
       /// <para>Reads: FHasCommentFacts   Writes: FHasCommentFacts</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasCommentFacts: Boolean;
@@ -3693,10 +4418,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads COMMENT_FACTS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCommentFacts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetCommentFacts(AFileId: Int64): TArray<TCommentFactRow>;
@@ -3714,10 +4439,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: writes PROJECT_SETTINGS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PutProjectSettings(const AToken: TFileTxToken; const ASetting: string; const AValues: TArray<string>);
@@ -3733,10 +4458,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads PROJECT_SETTINGS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetProjectSettings(const ASetting: string; AFileId: Int64 = 0): TArray<string>;
@@ -3750,10 +4475,10 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.HasPpDirectives</para>
       /// <para>Reads: FHasPpDirectives   Writes: FHasPpDirectives</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasPpDirectives: Boolean;
@@ -3768,10 +4493,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads PP_DIRECTIVES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasPpDirectives"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetPpDirectives(AFileId: Int64): TArray<TPpDirectiveRow>;
@@ -3785,10 +4510,10 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.HasFileFacts</para>
       /// <para>Reads: FHasFileFacts   Writes: FHasFileFacts</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasFileFacts: Boolean;
@@ -3804,10 +4529,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads DFM_OBJECTS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasFileFacts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetDfmObjects(AFileId: Int64): TArray<TDfmObjectRow>;
@@ -3821,10 +4546,10 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.HasDfmNav</para>
       /// <para>Reads: FHasDfmNav   Writes: FHasDfmNav</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasDfmNav: Boolean;
@@ -3839,10 +4564,10 @@ type
       /// <para>Returns: FHasRefHostBindings = 1</para>
       /// <para>Reads: FHasRefHostBindings   Writes: FHasRefHostBindings</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasRefHostBindings: Boolean;
@@ -3861,10 +4586,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: writes REF_HOST_BINDINGS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasRefHostBindings"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function WriteRefHostBindings(const ARows: TArray<TRefHostBinding>): Integer;
@@ -3879,10 +4604,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads REF_HOST_BINDINGS, REFS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasRefHostBindings"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetHostBoundRefIds(ASymbolId: Int64): TArray<Int64>;
@@ -3895,10 +4620,10 @@ type
       /// <para>Returns: FHasIncVariants = 1</para>
       /// <para>Reads: FHasIncVariants   Writes: FHasIncVariants</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasIncVariants: Boolean;
@@ -3913,9 +4638,9 @@ type
       /// <para>SQL: writes INC_VARIANTS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.NormalizeStoredPath"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasIncVariants"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PutIncVariants(const AToken: TFileTxToken; const ARows: TArray<TIncVariantRow>);
@@ -3963,8 +4688,8 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.NormalizeStoredPath"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasFileFacts"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasIncVariants"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetIncVariantHosts(const AIncPath: string): TArray<TIncVariantRow>;
@@ -3979,10 +4704,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: writes SYMBOLS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasIncVariants"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure TagSymbolIncVariant(const AToken: TFileTxToken; ASymbolId: Int64; AVariant: Integer);
@@ -3996,10 +4721,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: writes REFS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasIncVariants"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure TagLastRefIncVariant(const AToken: TFileTxToken; AVariant: Integer);
@@ -4011,10 +4736,10 @@ type
       /// <para>Returns: ReadIncVariantHosts('refs')</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetIncVariantRefHosts</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadIncVariantHosts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetIncVariantRefHosts: TArray<TIncVariantHost>;
@@ -4026,10 +4751,10 @@ type
       /// <para>Returns: ReadIncVariantHosts('symbols')</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetIncVariantSymbolHosts</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadIncVariantHosts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetIncVariantSymbolHosts: TArray<TIncVariantHost>;
@@ -4044,10 +4769,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads INC_VARIANTS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasIncVariants"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ReadIncVariantHosts(const ATable: string): TArray<TIncVariantHost>;
@@ -4062,10 +4787,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: writes DFM_NAV_NODES, DFM_NAV_PROPS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDfmNav"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PutDfmNav(const AToken: TFileTxToken; const ANodes: TArray<TDfmNavNodeRow>;
@@ -4085,10 +4810,10 @@ type
       /// <para>SQL: reads DFM_NAV_NODES, DFM_NAV_PROPS</para>
       /// <para>Mutates: ANodes (out), AProps (out)</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDfmNav"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetDfmNav(AFileId: Int64; out ANodes: TArray<TDfmNavNodeRow>;
@@ -4104,10 +4829,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads PP_REGIONS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasFileFacts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetPpRegions(AFileId: Int64): TArray<TPpRegionRow>;
@@ -4122,10 +4847,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILE_INCLUDES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasFileFacts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetIncludeSites(AFileId: Int64): TArray<TFileIncludeRow>;
@@ -4139,10 +4864,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILE_INCLUDES, FILES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasFileFacts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetIncludeHosts: TArray<TIncludeHostRow>;
@@ -4157,16 +4882,16 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILE_INCLUDES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasFileFacts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IncludeIsUsesFragment(const AIncPath: string): Boolean;
       /// <summary>152c RINC: implements ISymbolStore.GetIncludeTopLevelSymbols.</summary>
       /// <returns>The parentless declarations of code-include files.</returns>
-      /// <exception cref="Exception"><!-- drag-lint:auto exc -->via DRagLint.Core.Model.TSymbolKindHelper.FromText: Unknown symbol kind: "%s"</exception>
+      /// <exception cref="EArgumentException"><!-- drag-lint:auto exc -->via DRagLint.Core.Model.TSymbolKindHelper.FromText: Unknown symbol kind: "%s"</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: Default, DRagLint.Core.Model.TSymbolKindHelper.FromText, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasFileFacts</para>
@@ -4176,9 +4901,9 @@ type
       /// <para>SQL: reads SYMBOLS</para>
       /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.FromText"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasFileFacts"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetIncludeTopLevelSymbols: TArray<TSymbol>;
@@ -4190,15 +4915,15 @@ type
       /// <returns>Implements ISymbolStore.GetDataFlowsAt.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDataFlowRows</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.DataFlowSelectCols, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDataFlowRows</para>
       /// <para>Returns: nil; ReadDataFlowRows(Q)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetDataFlowsAt</para>
       /// <para>Reads: FConn</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DataFlowSelectCols"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDataFlowRows"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetDataFlowsAt(AFileId: Int64; ALine, ACol: Integer; const ADstKind: string): TArray<TDataFlowRow>;
@@ -4208,15 +4933,15 @@ type
       /// <returns>Implements ISymbolStore.GetDataFlowsOf.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDataFlowRows</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.DataFlowSelectCols, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDataFlowRows</para>
       /// <para>Returns: nil; ReadDataFlowRows(Q)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetDataFlowsOf</para>
       /// <para>Reads: FConn</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DataFlowSelectCols"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDataFlowRows"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetDataFlowsOf(ASymbolId: Int64; const ADstKind: string): TArray<TDataFlowRow>;
@@ -4226,15 +4951,15 @@ type
       /// <returns>Implements ISymbolStore.GetFieldWriters.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDataFlowRows, IntToStr</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.DataFlowSelectCols, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDataFlowRows, IntToStr, StringReplace</para>
       /// <para>Returns: nil; ReadDataFlowRows(Q)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetFieldWriters</para>
       /// <para>Reads: FConn</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DataFlowSelectCols"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDataFlowRows"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetFieldWriters(const AOwnerIds: TArray<Int64>; const AName: string): TArray<TDataFlowRow>;
@@ -4244,15 +4969,15 @@ type
       /// <returns>Implements ISymbolStore.GetGlobalWriters.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDataFlowRows</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.DataFlowSelectCols, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDataFlowRows</para>
       /// <para>Returns: nil; ReadDataFlowRows(Q)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetGlobalWriters</para>
       /// <para>Reads: FConn</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DataFlowSelectCols"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDataFlows"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDataFlowRows"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetGlobalWriters(const AName: string; AFileId: Int64): TArray<TDataFlowRow>;
@@ -4264,11 +4989,11 @@ type
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetDataFlowsAt (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetDataFlowsOf (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetFieldWriters (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetGlobalWriters (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: Default</para>
       /// <para>Returns: L.ToArray</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ReadDataFlowRows(AQ: TFDQuery): TArray<TDataFlowRow>;
@@ -4288,9 +5013,9 @@ type
       /// <para>SQL: reads SYMBOL_FACTS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasEffectCols"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ProbeExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function PurityNeedsRun: Boolean;
@@ -4298,56 +5023,203 @@ type
       /// <param name="AScope">Receives the accumulated scope.</param>
       /// <returns>True when every call-target pass since the last PutEffectFacts
       /// ran scoped and nothing was written after the last one.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: Default</para>
+      /// <para>Returns: (FPurState = PUR_SCOPED) and not FPurPending</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.LastCallsScope</para>
+      /// <para>Reads: FPurState, FPurPending, FPurFiles, FPurNames, FPurEnclosing</para>
+      /// <para>Mutates: AScope (out)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function LastCallsScope(out AScope: TCallsScope): Boolean;
       /// <summary>Implements ISymbolStore.CallerRoutinesOf.</summary>
       /// <param name="ATargetId">symbols.id of the called routine.</param>
       /// <returns>The distinct routines that hold a CALL edge to it (1.67: an
       /// 'address' edge -- the routine's address taken -- makes no caller).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Returns: List.ToArray</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.CallerRoutinesOf</para>
+      /// <para>Reads: FConn</para>
+      /// <para>SQL: reads CALL_EDGES, REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function CallerRoutinesOf(ATargetId: Int64): TArray<Int64>;
       /// <summary>Implements ISymbolStore.DumpCallerTargets.</summary>
       /// <returns>Distinct (caller routine, target) pairs over CALL edges (1.67:
       /// 'address' edges left out, as in CallerRoutinesOf).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Returns: List.ToArray</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.DumpCallerTargets</para>
+      /// <para>Reads: FConn</para>
+      /// <para>SQL: reads CALL_EDGES, REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function DumpCallerTargets: TArray<TCallerTarget>;
       /// <summary>Implements ISymbolStore.DumpCallEdgesInFiles.</summary>
       /// <param name="AFileIds">files.id values.</param>
       /// <returns>The call_edges rows of those files' refs, every kind, with
       /// TCallEdge.EdgeKind filled ('' on an index written before 1.67).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: Default, DRagLint.Storage.SQLite.PurityIdList</para>
+      /// <para>Returns: nil; List.ToArray</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.DumpCallEdgesInFiles</para>
+      /// <para>Reads: FConn</para>
+      /// <para>SQL: reads CALL_EDGES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.PurityIdList"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function DumpCallEdgesInFiles(const AFileIds: TArray<Int64>): TArray<TCallEdge>;
       /// <summary>Implements ISymbolStore.DumpMemberAccessesInFiles.</summary>
       /// <param name="AFileIds">files.id values.</param>
       /// <returns>The member_accesses rows of those files' refs.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: Default, DRagLint.Storage.SQLite.PurityIdList, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses</para>
+      /// <para>Returns: nil; List.ToArray</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.DumpMemberAccessesInFiles</para>
+      /// <para>Reads: FConn</para>
+      /// <para>SQL: reads MEMBER_ACCESSES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.PurityIdList"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function DumpMemberAccessesInFiles(const AFileIds: TArray<Int64>): TArray<TCallEdge>;
       /// <summary>INCR18 step 4: creates the TEMP tables and triggers that keep
       /// the first old value of every binding a scoped call-target pass writes.</summary>
-      /// <remarks>Called inside the pass's transaction, after the scope is
-      /// materialised; DropPurityMoveTriggers ends it.</remarks>
+      /// <remarks>
+      /// Called inside the pass's transaction, after the scope is
+      /// materialised; DropPurityMoveTriggers ends it.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.DropPurityMoveTriggers, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses</para>
+      /// <para>Reads: FConn</para>
+      /// <para>SQL: writes TEMP.DL_PUR_EDGES, TEMP.DL_PUR_MEMBERS, TEMP.DL_PUR_REFS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DropPurityMoveTriggers"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure InstallPurityMoveTriggers;
       /// <summary>INCR18 step 4: drops the triggers InstallPurityMoveTriggers
       /// created; a no-op when there are none.</summary>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.InstallPurityMoveTriggers (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Reads: FConn</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure DropPurityMoveTriggers;
       /// <summary>INCR18 step 4: adds what the scoped pass about to commit moved
       /// to the accumulated purity scope (see FPurState).</summary>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses, LowerCase</para>
+      /// <para>Reads: FScopeFiles, FPurFiles, FScopeOldUsers, FPurEnclosing, FConn, FPurNames</para>
+      /// <para>SQL: reads REFS, TEMP.DL_PUR_EDGES, TEMP.DL_PUR_REFS, TEMP.DL_SCOPE_NAMES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure CollectPurityScope;
       /// <summary>INCR18 step 4: forgets the accumulated purity scope; called
       /// when the purity stage has written its verdicts.</summary>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.PutEffectFacts (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Reads: FPurFiles, FPurNames, FPurEnclosing   Writes: FPurState</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure ResetPurityScope;
       /// <summary>Implements ISymbolStore.LoadClosureCache (see there).</summary>
       /// <param name="AFingerprint">Receives the stored fingerprint.</param>
       /// <returns>The stored rows.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetMetaValue, TryStrToInt64</para>
+      /// <para>Returns: nil; List.ToArray</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.LoadClosureCache</para>
+      /// <para>Reads: FConn</para>
+      /// <para>Catches: Exception (swallowed)</para>
+      /// <para>SQL: reads CLOSURE_CACHE</para>
+      /// <para>Mutates: AFingerprint (out)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetMetaValue"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function LoadClosureCache(out AFingerprint: string): TArray<TClosureCacheRow>;
       /// <summary>Implements ISymbolStore.SaveClosureCache (see there).</summary>
       /// <param name="AFingerprint">The walk's scan fingerprint.</param>
       /// <param name="ARows">The scans to store or drop.</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetMetaValue</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.SaveClosureCache</para>
+      /// <para>Reads: FReadOnly, FConn</para>
+      /// <para>Catches: Exception (re-raise)</para>
+      /// <para>SQL: writes CLOSURE_CACHE, SCHEMA_META</para>
+      /// <para>Transaction: starts, commits, rolls back</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetMetaValue"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure SaveClosureCache(const AFingerprint: string; const ARows: TArray<TClosureCacheRow>);
       /// <summary>Concept-search stage: syncs symbol_search with symbols.</summary>
       /// <returns>Rows inserted.</returns>
       /// <remarks>
       /// Implements ISymbolStore.BuildSymbolSearch (see there).
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.BeatStep, DRagLint.Query.IdentWords.SplitIdentifierWords, DRagLint.Storage.SQLite.ConceptStripDocMarkup, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch.FlushBlock, DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists, IntToStr</para>
+      /// <para>Calls: DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.BeatStep, DRagLint.Query.IdentWords.SplitIdentifierWords, DRagLint.Storage.SQLite.ConceptStripDocMarkup, DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.ResolveSecs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch.FlushBlock, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch.WantBulk, DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch.WriteRows, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DropSearchTriggers (+6 more)</para>
       /// <para>Returns: 0; Rows.Count</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch</para>
-      /// <para>Complexity: 20 (cyclomatic, outer body), 207 lines (full implementation)</para>
+      /// <para>Complexity: 22 (cyclomatic, outer body), 245 lines (full implementation)</para>
       /// <para>Reads: FFts5Available, FConn</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <para>SQL: reads STRING_LITERALS, SYMBOL_DOCS, SYMBOLS; writes SYMBOL_SEARCH</para>
@@ -4356,7 +5228,7 @@ type
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatStep"/>
       /// <seealso cref="DRagLint.Query.IdentWords.SplitIdentifierWords"/>
       /// <seealso cref="DRagLint.Storage.SQLite.ConceptStripDocMarkup"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BuildSymbolSearch.FlushBlock"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.ResolveLog"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function BuildSymbolSearch: Integer;
@@ -4373,9 +5245,9 @@ type
       /// <para>SQL: reads SYMBOLS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ProbeExists"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ConceptSearchReady: Boolean;
@@ -4393,8 +5265,8 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.ConceptTerms"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ConceptSearchReady"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.SearchConcept.RunPass"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function SearchConcept(const AWords: string; ALimit: Integer; const AKinds: string = ''): TArray<TConceptHit>;
@@ -4410,9 +5282,9 @@ type
       /// <para>Reads: FConn</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFactsFromQuery"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.SymbolFactsSelectCols"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetAllSymbolFacts: TArray<TSymbolFacts>;
@@ -4428,10 +5300,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads SYMBOL_FACTS, SYMBOLS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindSymbolsWithFacts: TArray<TSymbol>;
@@ -4448,10 +5320,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads MEMBER_ACCESSES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasMemberAccesses"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function DumpAllMemberAccesses: TArray<TCallEdge>;
@@ -4467,11 +5339,11 @@ type
       /// <para>Reads: FFlowOracles</para>
       /// <para>Owns returned: borrowed</para>
       /// <para>Effect-free (proven)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FlowOracles: TFlowOracleCache;
@@ -4489,22 +5361,23 @@ type
       /// <seealso cref="DRagLint.Core.Model.UnitUseSectionToStr"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasUseOriginCols"/>
       /// <seealso cref="DRagLint.Storage.SQLite.UnitNameNorm"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure UpsertUnitUse(const AToken: TFileTxToken; const AUse: TUnitUse);
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.DeleteUnitUsesForFile</para>
-      /// <para>Reads: FQDeleteFileUnitUses</para>
+      /// <para>Reads: FClaims, FQDeleteFileUnitUses</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure DeleteUnitUsesForFile(AFileId: Int64);
@@ -4518,10 +5391,10 @@ type
       /// <para>Reads: FQGetFileUnitUses</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.Model.StrToUnitUseSection"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetUnitUsesForFile(AFileId: Int64): TArray<TUnitUse>          ;
@@ -4535,10 +5408,10 @@ type
       /// <para>Reads: FQFindUsersOfUnit</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.Model.StrToUnitUseSection"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindUsersOfUnit(const AUnitNameNorm: string): TArray<TUnitUse>;
@@ -4552,10 +5425,10 @@ type
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindGlobalOnlyUsesEdges.HasSecondLink"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindGlobalOnlyUsesEdges: TArray<TGlobalOnlyEdge>;
@@ -4567,10 +5440,10 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindDuplicateGlobalDecls</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDeclSiteRows"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindDuplicateGlobalDecls: TArray<TDuplicateDeclSite>;
@@ -4583,10 +5456,10 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindGlobalDeclSites</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReadDeclSiteRows"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindGlobalDeclSites: TArray<TDuplicateDeclSite>;
@@ -4597,14 +5470,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindDuplicateGlobalDecls (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindGlobalDeclSites (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: LowerCase</para>
       /// <para>Reads: FConn</para>
-      /// <para>Catches: Exception (swallowed)</para>
+      /// <para>Catches: Exception (re-raise)</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ReadDeclSiteRows(const ASQL: string): TArray<TDuplicateDeclSite>;
@@ -4618,11 +5492,11 @@ type
       /// <para>Reads: FConn</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindUsesGlobalCensus: TArray<TUsesCensusEdge>;
@@ -4641,19 +5515,19 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads UNIT_USES</para>
       /// <seealso cref="DRagLint.Core.Model.IsGuiFrameworkPrefix"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GuiFrameworkInUse: string;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.UsesRecoverWrite.WriteRecoveredHeaders (DRagLint.Index.UsesRecoverWrite.pas)</para>
-      /// <para>Calls: ChangeFileExt, Copy, DRagLint.Core.Model.IsGuiFrameworkPrefix, DRagLint.Core.Model.UnitFrameworkPrefix, DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.ResolveSecs, ExtractFileExt, ExtractFileName, Format, LastDelimiter, LowerCase, Pos, SameText</para>
+      /// <para>Calls: ChangeFileExt, Copy, DRagLint.Core.Model.IsGuiFrameworkPrefix, DRagLint.Core.Model.UnitFrameworkPrefix, DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.ResolveSecs, ExtractFileExt, ExtractFileName, Format, LastDelimiter, LowerCase, SameText</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.ResolveUnitUseTargets</para>
-      /// <para>Complexity: 25 (cyclomatic, outer body), 308 lines (full implementation)</para>
+      /// <para>Complexity: 25 (cyclomatic, outer body), 310 lines (full implementation)</para>
       /// <para>Reads: FConn</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <para>SQL: reads FILES, UNIT_USES; writes UNIT_USES</para>
@@ -4662,7 +5536,7 @@ type
       /// <seealso cref="DRagLint.Core.Model.UnitFrameworkPrefix"/>
       /// <seealso cref="DRagLint.Storage.SQLite.ResolveLog"/>
       /// <seealso cref="DRagLint.Storage.SQLite.ResolveSecs"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveUnitUseTargets;
@@ -4693,13 +5567,13 @@ type
       /// </remarks>
       function ReplaceHeaderUnits(const AUnits: TArray<THeaderUnitRow>): Integer;
       // v11 (M1): type & hierarchy resolution (see ISymbolStore).
-      /// <exception cref="Exception"><!-- drag-lint:auto exc -->via DRagLint.Core.Model.TSymbolKindHelper.FromText: Unknown symbol kind: "%s"</exception>
+      /// <exception cref="EArgumentException"><!-- drag-lint:auto exc -->via DRagLint.Core.Model.TSymbolKindHelper.FromText: Unknown symbol kind: "%s"</exception>
       /// <remarks>
       /// <!-- drag-lint:auto -->v11 (M1): type &amp; hierarchy resolution (see ISymbolStore).
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: Default, DRagLint.Core.Interfaces.TFlowOracleCache.Clear, DRagLint.Core.Model.GenericArity, DRagLint.Core.Model.TSymbolKindHelper.FromText, DRagLint.Core.Model.TSymbolKindHelper.ToText, DRagLint.Storage.SQLite.FilterCandidatesByArity, DRagLint.Storage.SQLite.NormalizeAncestorName/2, DRagLint.Storage.SQLite.PickAncestorCandidateByScope, DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.ResolveSecs, DRagLint.Storage.SQLite.SplitHeritageList, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveAncestry.NoteScopeName, Format, LowerCase</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.ResolveAncestry</para>
-      /// <para>Complexity: 29 (cyclomatic, outer body), 337 lines (full implementation)</para>
+      /// <para>Complexity: 29 (cyclomatic, outer body), 341 lines (full implementation)</para>
       /// <para>Reads: FAnchorCache, FFlowOracles, FConn</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <para>SQL: reads SYMBOLS, UNIT_USES; writes TYPE_ANCESTORS</para>
@@ -4715,12 +5589,12 @@ type
       /// <summary>v15: populate the type_helpers table (record/class helper targets).
       /// Analogous to ResolveAncestry (resolves each helper's target type name
       /// cross-unit via the in-scope uses graph). Run after ResolveAncestry.</summary>
-      /// <exception cref="Exception"><!-- drag-lint:auto exc -->via DRagLint.Core.Model.TSymbolKindHelper.FromText: Unknown symbol kind: "%s"</exception>
+      /// <exception cref="EArgumentException"><!-- drag-lint:auto exc -->via DRagLint.Core.Model.TSymbolKindHelper.FromText: Unknown symbol kind: "%s"</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: Default, DRagLint.Core.Model.TSymbolKindHelper.FromText, DRagLint.Storage.SQLite.NormalizeAncestorName/1, DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.ResolveSecs, DRagLint.Storage.SQLite.SplitHeritageList, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveHelpers.CandInScope, Format, LowerCase</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.ResolveHelpers</para>
-      /// <para>Complexity: 16 (cyclomatic, outer body), 160 lines (full implementation)</para>
+      /// <para>Complexity: 16 (cyclomatic, outer body), 170 lines (full implementation)</para>
       /// <para>Reads: FConn</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <para>SQL: reads SYMBOLS, UNIT_USES; writes TYPE_HELPERS</para>
@@ -4740,12 +5614,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto -->v14 (D5): whole-DB call-resolution pass (see ISymbolStore).
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.BeatTestHold, DRagLint.Core.Model.CallSiteRefKindSql, DRagLint.Index.CallResolver.TCallResolver.Create, DRagLint.Index.CallResolver.TCallResolver.FileIsStaleProbe, DRagLint.Index.CallResolver.TCallResolver.HostBindings, DRagLint.Index.CallResolver.TCallResolver.OracleStats, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd (+41 more)</para>
+      /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
+      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BeatProgress, DRagLint.Core.ControlChannel.BeatTestHold, DRagLint.Core.Model.CallSiteRefKindSql, DRagLint.Index.CallResolver.TCallResolver.Create, DRagLint.Index.CallResolver.TCallResolver.FileIsStaleProbe, DRagLint.Index.CallResolver.TCallResolver.HostBindings, DRagLint.Index.CallResolver.TCallResolver.OracleStats, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd (+52 more)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.ResolveCallTargets</para>
-      /// <para>Complexity: 71 (cyclomatic, outer body), 906 lines (full implementation)</para>
-      /// <para>Reads: FScopeFiles, FConn, FQSetRefSymbol</para>
+      /// <para>Complexity: 81 (cyclomatic, outer body), 971 lines (full implementation)</para>
+      /// <para>Reads: FPurState, FScopeFiles, FConn, FScopeFollowRound, FQSetRefSymbol, FSymIdFiles, FEmitSymWritten, FEmitSymSame (+2 more)   Writes: FPurState, FPurPending, FScopeFollowRound, FScopeWhole, FScopeWholeWhy</para>
+      /// <para>Recursive</para>
       /// <para>Catches: Exception (re-raise); Exception (swallowed)</para>
-      /// <para>SQL: reads REFS, SYMBOLS; writes CALL_EDGES, MEMBER_ACCESSES, REF_HOST_BINDINGS, REFS</para>
+      /// <para>SQL: reads REFS, SYMBOLS, TEMP.DL_SCOPE_FOLLOW; writes CALL_EDGES, MEMBER_ACCESSES, REF_HOST_BINDINGS, REFS</para>
       /// <para>Transaction: starts, commits, rolls back</para>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatProgress"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatTestHold"/>
@@ -4770,8 +5646,8 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ExternalStoresJson"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetMetaValue"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.SetMetaValue"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WriteExternalStores(const AExtraStores: TArray<ISymbolStore>; AScoped: Boolean);
@@ -4786,9 +5662,9 @@ type
       /// <para>Returns: '[' + string.Join(',', Parts) + ']'</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ExternalStoresJson.J"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ExternalStoresJson(const AExtraStores: TArray<ISymbolStore>): string;
@@ -4809,7 +5685,7 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ExternalStoresJson"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetMetaValue"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ScopedResolveDeclineReason"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ExtraStoresDeclineReason(const AExtraStores: TArray<ISymbolStore>): string;
@@ -4821,17 +5697,17 @@ type
       /// Logs `dispatch: overrides=N implements=N classref-args=N` plus the
       /// decline counts. A read-only store or a DB without the tables does nothing.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Index.DispatchResolver.TDispatchResolver.Create, DRagLint.Index.DispatchResolver.TDispatchResolver.Run, DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.ResolveSecs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDispatchEdges, Format</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.TIndexPassHooks.CollectIndirectEdges, DRagLint.Core.Interfaces.TIndexPassHooks.IndirectEdgesRegistered, DRagLint.Index.DispatchResolver.TDispatchResolver.Create, DRagLint.Index.DispatchResolver.TDispatchResolver.Run, DRagLint.Storage.SQLite.ResolveLog, DRagLint.Storage.SQLite.ResolveSecs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDispatchEdges, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasIndirectEdges, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ReplaceIndirectEdges, Format</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.ResolveDispatch</para>
       /// <para>Reads: FReadOnly, FConn</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <para>SQL: writes CLASSREF_ARGS, DISPATCH_EDGES</para>
       /// <para>Transaction: starts, commits, rolls back</para>
+      /// <seealso cref="DRagLint.Core.Interfaces.TIndexPassHooks.CollectIndirectEdges"/>
+      /// <seealso cref="DRagLint.Core.Interfaces.TIndexPassHooks.IndirectEdgesRegistered"/>
       /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.Create"/>
       /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.Run"/>
       /// <seealso cref="DRagLint.Storage.SQLite.ResolveLog"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.ResolveSecs"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasDispatchEdges"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveDispatch(const AExtraStores: TArray<ISymbolStore>);
@@ -4845,10 +5721,10 @@ type
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists</para>
       /// <para>Returns: TableExists('dispatch_edges')</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TableExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasDispatchEdges: Boolean;
@@ -4865,9 +5741,9 @@ type
       /// <para>SQL: reads REFS</para>
       /// <seealso cref="DRagLint.Core.Model.CallSiteRefKindSql"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ProbeExists"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function CallEdgesNeedRebuild: Boolean;
@@ -4879,7 +5755,7 @@ type
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetVirtualMethodsIncludingAncestors (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ImplementsInterface (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.IsDescendantOf (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.UnresolvedAncestorNames (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: Default, DRagLint.Core.Model.CrossesGuiFramework, DRagLint.Core.Model.GenericArity, DRagLint.Core.Model.TSymbolKindHelper.ToText, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CachedQuery, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetSymbolById, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeNameToClass, IntToStr, LowerCase, SameText, Trim</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors</para>
-      /// <para>Complexity: 23 (cyclomatic, outer body), 171 lines (full implementation)</para>
+      /// <para>Complexity: 22 (cyclomatic, outer body), 171 lines (full implementation)</para>
       /// <para>Reads: FLateAncCache</para>
       /// <para>SQL: reads TYPE_ANCESTORS</para>
       /// <seealso cref="DRagLint.Core.Model.CrossesGuiFramework"/>
@@ -4902,8 +5778,8 @@ type
       /// <seealso cref="DRagLint.Core.Model.TTypeAncestor.MatchesName"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetTransitiveAncestors"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TypeCandidateIds"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IsDescendantOf(const AClassName, AAncestorName: string; AFileId: Int64): Boolean;
@@ -4922,9 +5798,9 @@ type
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetTransitiveAncestors"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TypeCandidateIds"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function UnresolvedAncestorNames(const AClassName: string; AFileId: Int64): TArray<string>;
@@ -4937,11 +5813,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames</para>
       /// <para>Reads: FConn</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindDescendantNames(const AAncestorName: string): TArray<string>;
@@ -4955,11 +5831,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNamesOfKind</para>
       /// <para>Reads: FConn</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindDescendantNamesOfKind(const AAncestorName, AKind: string): TArray<string>;
@@ -4975,8 +5851,8 @@ type
       /// <seealso cref="DRagLint.Core.Model.TTypeAncestor.MatchesName"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetTransitiveAncestors"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.TypeCandidateIds"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ImplementsInterface(const AClassName, AInterfaceName: string; AFileId: Int64): Boolean;
@@ -4990,10 +5866,10 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.ResolveTypeCategory</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeCategoryDepth"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ResolveTypeCategory(const ATypeName: string; AFileId: Int64): TTypeCategory;
@@ -5010,8 +5886,8 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetTransitiveAncestors"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetVirtualMethodsIncludingAncestors.CollectFor"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeSymbolId"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetVirtualMethodsIncludingAncestors(const AClassName: string; AFileId: Int64): TArray<string>;
@@ -5031,10 +5907,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads SYMBOLS, TYPE_HELPERS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadHelperEdges"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindHelpersOfType(const ATargetName: string): TArray<THelperEdge>;
@@ -5056,13 +5932,13 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: DRagLint.Storage.SQLite.ReadHelperEdges</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindHelpersOfTypeSymbol</para>
-      /// <para>Reads: FConn</para>
+      /// <para>Reads: FPassMemoDepth, FPassHelpers, FConn</para>
       /// <para>SQL: reads SYMBOLS, TYPE_HELPERS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadHelperEdges"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindHelpersOfTypeSymbol(ATargetSymbolId: Int64): TArray<THelperEdge>;
@@ -5073,11 +5949,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindHelperMemberNamesInUnit</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads SYMBOLS, TYPE_HELPERS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindHelperMemberNamesInUnit(AUnitSymbolId: Int64): TArray<string>;
@@ -5093,15 +5969,15 @@ type
       /// <returns><!-- drag-lint:auto -->TFDConnection -- Observed: FConn.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.ReadRefTypeFact (DRagLint.CLI.pas), DRagLint.CLI.Schema.DoSchema (DRagLint.CLI.Schema.pas), DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas), DRagLint.CLI.UsesRecover.ApplyRecovered (DRagLint.CLI.UsesRecover.pas), DRagLint.CLI.UsesRecover.LoadSourceNames (DRagLint.CLI.UsesRecover.pas) (+43 more)</para>
+      /// <para>Called from: DRagLint.CLI.ReadRefTypeFact (DRagLint.CLI.pas), DRagLint.CLI.RepoWiki.AttachProject (DRagLint.CLI.RepoWiki.pas), DRagLint.CLI.Sbom.TSbomRun.LoadIndex (DRagLint.CLI.Sbom.pas), DRagLint.CLI.Schema.DoSchema (DRagLint.CLI.Schema.pas), DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas) (+79 more)</para>
       /// <para>Reads: FConn</para>
       /// <para>Owns returned: borrowed</para>
       /// <para>Effect-free (proven)</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetConnection: TFDConnection;
@@ -5115,10 +5991,10 @@ type
       /// <para>Reads: FQFindByDocTag</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindByDocTag(const ATag: string): TArray<TSymbol>                           ;
@@ -5132,10 +6008,10 @@ type
       /// <para>Reads: FQFindUndocumented</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindUndocumented(const AKind: string; APublicOnly: Boolean): TArray<TSymbol>;
@@ -5151,10 +6027,10 @@ type
       /// <para>Reads: FQFindSymbolsByKind</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindSymbolsByKind(const AKind: string; APublicOnly: Boolean;
@@ -5168,10 +6044,10 @@ type
       /// <para>Reads: FQFindByDocContains</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindByDocContains(const ASubstring: string): TArray<TSymbol>                ;
@@ -5181,11 +6057,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.DeleteFileDocs</para>
       /// <para>Reads: FQDeleteFileDocs</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure DeleteFileDocs(AFileId: Int64);
@@ -5202,10 +6078,10 @@ type
       /// <para>Reads: FQListDocumentedSymbols</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ListDocumentedSymbols(ALimit: Integer): TArray<TSymbol>;
@@ -5219,15 +6095,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.FormsMap.CaptionForHandler (DRagLint.FormsMap.pas)</para>
-      /// <para>Calls: Default, DRagLint.Storage.SQLite.ReadSymbolFromQuery</para>
+      /// <para>Calls: Default, DRagLint.Storage.SQLite.ReadSymbolFromQuery, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindContainingSymbol</para>
-      /// <para>Reads: FQFindContaining</para>
+      /// <para>Reads: FClaims, FQFindContaining</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FinishSymbolClaims"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindContainingSymbol(AFileId: Int64; ALine: Integer): TSymbol        ;
@@ -5237,15 +6113,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.FormsMap.FindComponent (DRagLint.FormsMap.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetTransitiveAncestors (DRagLint.Storage.SQLite.pas)</para>
-      /// <para>Calls: Default, DRagLint.Storage.SQLite.ReadSymbolFromQuery</para>
+      /// <para>Calls: Default, DRagLint.Storage.SQLite.ReadSymbolFromQuery, DRagLint.Storage.SQLite.TSQLiteSymbolStore.PassSymbolById</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById</para>
-      /// <para>Reads: FQGetSymbolById, FConn</para>
+      /// <para>Reads: FPassMemoDepth, FQGetSymbolById, FConn</para>
       /// <para>SQL: reads SYMBOLS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.PassSymbolById"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetSymbolById(AId: Int64): TSymbol                                   ;
@@ -5262,10 +6138,10 @@ type
       /// <para>Pure</para>
       /// <para>SQL: reads FILES</para>
       /// <seealso cref="DRagLint.Storage.SQLite.LongPathOf"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindFileIdByPath             (const APath: string): Int64;
@@ -5278,10 +6154,10 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolByExactNameAnywhere</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByExactName"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindSymbolByExactNameAnywhere(const AName: string): TSymbol;
@@ -5296,10 +6172,10 @@ type
       /// <para>Reads: FQFindChildByName</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindChildSymbolByName(AParentId: Int64; const AName: string): TSymbol;
@@ -5323,8 +6199,8 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.ParseFirstTypeToken"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeNameToClass.LoadScopeNames"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeNameToClass.PickCandidate"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ResolveTypeNameToClass(const ATypeName: string; AScopeFileId: Int64; AArity: Integer = -1): TSymbol;
@@ -5339,11 +6215,11 @@ type
       /// <para>Reads: FReadOnly, FConn</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>SQL: writes SYMBOLS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function MemoizePropertyType(ASymbolId: Int64; const ATypeName: string): Boolean;
@@ -5358,10 +6234,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads SYMBOLS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindPropertyFillCandidates(ASinceUnix: Int64): TArray<TSymbol>;
@@ -5376,10 +6252,10 @@ type
       /// <para>Reads: FQFindEnclRoutine</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindEnclosingRoutineByImpl(AFileId: Int64; ALine: Integer): TSymbol;
@@ -5397,9 +6273,9 @@ type
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FoldStubs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindSymbolsByPrefix(const APrefix: string; ALimit: Integer): TArray<TSymbol>;
@@ -5413,10 +6289,10 @@ type
       /// <para>Reads: FQFindAllChildren</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindAllChildSymbols(AParentId: Int64): TArray<TSymbol>                      ;
@@ -5433,10 +6309,10 @@ type
       /// <para>Reads: FQFindNoCallers</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindSymbolsWithNoCallers(const AKind: string; AIncludePrivate: Boolean): TArray<TSymbol>;
@@ -5452,11 +6328,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindCompilerFindingsForFile</para>
       /// <para>Reads: FQFindCompilerFindings</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindCompilerFindingsForFile(AFileId: Int64): TArray<TCompilerFinding>;
@@ -5465,11 +6341,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.ClearCompilerFindings</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: writes COMPILER_FINDINGS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ClearCompilerFindings;
@@ -5481,10 +6357,10 @@ type
       /// <para>Reads: FQInsertCompilerFinding</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.FileTime.NowUnixUtc"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure InsertCompilerFinding(const AFinding: TCompilerFinding);
@@ -5494,11 +6370,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.ClearCompilerFindingsForFile</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: writes COMPILER_FINDINGS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ClearCompilerFindingsForFile(AFileId: Int64);
@@ -5509,11 +6385,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.SetFileCompiledAt</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: writes FILES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure SetFileCompiledAt(AFileId: Int64; AUnix: Int64);
@@ -5524,11 +6400,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetFileCompiledAt</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetFileCompiledAt(AFileId: Int64): Int64;
@@ -5539,11 +6415,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetFileMTime</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetFileMTime(AFileId: Int64): Int64;
@@ -5553,11 +6429,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetStaleFileIds</para>
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads FILES</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetStaleFileIds: TArray<Int64>;
@@ -5574,11 +6450,11 @@ type
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers</para>
       /// <para>Reads: FConn</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindTransitiveCallers(const ASymbolName: string; ADepth: Integer): TArray<TImpactLevel>            ;
@@ -5589,15 +6465,15 @@ type
       /// Acc.ToArray.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: Default, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByQualifiedName, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetFilePath, SameText, Trim</para>
+      /// <para>Calls: Default, DRagLint.Core.Encoding.ReadSourceFileLines, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByQualifiedName, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetFilePath, SameText, Trim</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface</para>
       /// <para>Complexity: 17 (cyclomatic, outer body), 61 lines (full implementation)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileLines"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByQualifiedName"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetFilePath"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetClassSurface(const AQName: string; AIncludeImpl, AAllVisibility: Boolean): TArray<TSurfaceLine> ;
@@ -5606,15 +6482,15 @@ type
       /// Chunks.ToArray.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: CharInSet, Default, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindChildSymbols, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindImplEnd, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindImplLine, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByQualifiedName, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetFilePath, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetSymbolSlice.AnchorNamesSymbol, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetSymbolSlice.JoinLines, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetSymbolSlice.StaleAnchorChunk (+6 more)</para>
+      /// <para>Calls: CharInSet, Default, DRagLint.Core.Encoding.ReadSourceFileLines, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindChildSymbols, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindImplEnd, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindImplLine, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByQualifiedName, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetFilePath, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetSymbolSlice.AnchorNamesSymbol, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetSymbolSlice.JoinLines (+8 more)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolSlice</para>
       /// <para>Complexity: 24 (cyclomatic, outer body), 217 lines (full implementation)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileLines"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindChildSymbols"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindImplEnd"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindImplLine"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByQualifiedName"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetFilePath"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetSymbolSlice(const AQName: string): TArray<TSliceChunk>                                          ;
@@ -5623,15 +6499,15 @@ type
       /// <returns><!-- drag-lint:auto -->TArray&lt;TReference&gt; -- Observed: Refs.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindCallersByName, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetFilePath, Format, Max, Min</para>
+      /// <para>Calls: DRagLint.Core.Encoding.ReadSourceFileLines, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindCallersByName, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetFilePath, Format, InRange, Max, Min</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.FindCallersByNameWithContext</para>
-      /// <para>Complexity: 13 (cyclomatic, outer body), 66 lines (full implementation)</para>
+      /// <para>Complexity: 12 (cyclomatic, outer body), 66 lines (full implementation)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileLines"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindCallersByName"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetFilePath"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindCallersByNameWithContext(const ACalleeName: string; AContextLines: Integer): TArray<TReference>;
@@ -5652,15 +6528,15 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoQueryNameLike (DRagLint.CLI.pas)</para>
       /// <para>Calls: DRagLint.Query.Fuzzy.Trigrams, DRagLint.Storage.SQLite.ReadSymbolFromQuery, IntToStr, LowerCase, Trim</para>
-      /// <para>Complexity: 11 (cyclomatic, outer body), 68 lines (full implementation)</para>
+      /// <para>Complexity: 11 (cyclomatic, outer body), 61 lines (full implementation)</para>
       /// <para>Reads: FConn</para>
       /// <para>Pure</para>
       /// <para>SQL: reads SYMBOL_TRIGRAMS, SYMBOLS</para>
       /// <seealso cref="DRagLint.Query.Fuzzy.Trigrams"/>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindByNameLike(const ATerm, AKind: string; ALimit: Integer): TArray<TSymbol>;
@@ -5687,11 +6563,11 @@ type
       /// <para>Reads: FConn</para>
       /// <para>Pure</para>
       /// <para>SQL: reads FILES, SYMBOL_DOCS, SYMBOLS</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindWikiDocBlocks: TArray<TWikiDocRow>;
@@ -5710,9 +6586,9 @@ type
       /// <para>Calls: DRagLint.Core.ForwardStub.FoldForwardStubs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindAllChildSymbols</para>
       /// <seealso cref="DRagLint.Core.ForwardStub.FoldForwardStubs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindAllChildSymbols"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FoldStubs(const ARows: TArray<TSymbol>): TArray<TSymbol>;
@@ -5752,15 +6628,15 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveTypeNameToClass.PickCandidate (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: DRagLint.Core.Model.DeclaringUnitOfQName, DRagLint.Core.Model.IsGuiFrameworkPrefix, DRagLint.Core.Model.UnitFrameworkPrefix, SameText</para>
-      /// <para>Returns: ''</para>
+      /// <para>Returns: ''; if Mixed then ''</para>
       /// <para>Complexity: 16 (cyclomatic, outer body), 120 lines (full implementation)</para>
       /// <para>Reads: FAnchorCache, FDerivingAnchor, FConn   Writes: FDerivingAnchor</para>
       /// <para>SQL: reads SYMBOLS, TYPE_ANCESTORS</para>
       /// <seealso cref="DRagLint.Core.Model.DeclaringUnitOfQName"/>
       /// <seealso cref="DRagLint.Core.Model.IsGuiFrameworkPrefix"/>
       /// <seealso cref="DRagLint.Core.Model.UnitFrameworkPrefix"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FrameworkAnchorForFile(AFileId: Int64): string;
@@ -5774,16 +6650,16 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByFile (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindFileIdByPath, SameText</para>
-      /// <para>Complexity: 11 (cyclomatic, outer body), 65 lines (full implementation)</para>
+      /// <para>Complexity: 11 (cyclomatic, outer body), 67 lines (full implementation)</para>
       /// <para>Reads: FConn</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>SQL: reads FILES</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindFileIdByPath"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ResolveFileIdTolerant(const APath: string): Int64;
@@ -5801,10 +6677,10 @@ type
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByExactName</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByExactName"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ResolveTypeSymbolId(const AName: string; AFileId: Int64): Int64;
@@ -5825,10 +6701,10 @@ type
       /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByExactName</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByExactName"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function TypeCandidateIds(const AName: string; AFileId: Int64): TArray<Int64>;
@@ -5851,8 +6727,8 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.IntrinsicCategory"/>
       /// <seealso cref="DRagLint.Storage.SQLite.NormalizeAncestorName"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsByExactName"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ResolveTypeCategoryDepth(const ATypeName: string; AFileId: Int64; ADepth: Integer): TTypeCategory;
@@ -5867,10 +6743,10 @@ type
       /// <para>Reads: FConn</para>
       /// <para>SQL: reads SYMBOLS</para>
       /// <seealso cref="DRagLint.Storage.SQLite.ReadSymbolFromQuery"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindChildSymbols(AParentId: Int64): TArray<TSymbol>;
@@ -5891,11 +6767,11 @@ type
       /// <para>Calls: Copy, Trim, UpperCase</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function FindImplLine(const ALines: TArray<string>; const APattern: string): Integer; static;
@@ -5907,18 +6783,19 @@ type
       // NOTE: handles single-line "begin ... end;" bodies correctly.
       /// <param name="ALines"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
       /// <param name="AStartLine"><!-- drag-lint:auto type -->Integer</param>
-      /// <returns><!-- drag-lint:auto -->Integer -- Observed: High(ALines); AStartLine.</returns>
+      /// <returns><!-- drag-lint:auto -->Integer -- Observed: if High(ALines) &gt;=
+      /// AStartLine then High(ALines).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetSymbolSlice (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: CharInSet, Copy, Trim, UpperCase</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddDependentRefs"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AdditionsHatch"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AddReceiverChainRefs"/>
+      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.AllTablesExist"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginDeferredTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginFileBatch"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BeginTargetedTextIndex"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.BindRefStream"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function FindImplEnd(const ALines: TArray<string>; AStartLine: Integer): Integer; static;
@@ -6539,7 +7416,6 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
 
   function Prepared(AIdx: Integer): TFDQuery;
   var
-    K: Integer;
     P: TFDParam;
   begin
     if (AIdx < Low(FQExtFacts)) or (AIdx > High(FQExtFacts)) then
@@ -6550,9 +7426,9 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
       try
         Result.Connection:= FConn;
         Result.SQL.Text  := ExtFactsSql(AIdx);
-        for K:= 0 to Result.Params.Count - 1 do
+        for var LItem in Result.Params do
         begin
-          P:= Result.Params[K];
+          P:= LItem as TFDParam; { TFDParams enumerates TCollectionItem }
           P.DataType:= if MatchText(P.Name, EXT_TEXT_PARAMS) then ftWideString else ftLargeint;
         end;
         Result.Prepare;
@@ -7287,7 +8163,6 @@ procedure TSQLiteSymbolStore.PutFileFacts(const AToken: TFileTxToken; const AInc
 
   function Prepared(AIdx: Integer): TFDQuery;
   var
-    K: Integer;
     P: TFDParam;
   begin
     if FQFileFacts[AIdx] = nil then
@@ -7296,9 +8171,9 @@ procedure TSQLiteSymbolStore.PutFileFacts(const AToken: TFileTxToken; const AInc
       try
         Result.Connection:= FConn;
         Result.SQL.Text  := FF_SQL[AIdx];
-        for K:= 0 to Result.Params.Count - 1 do
+        for var LItem in Result.Params do
         begin
-          P:= Result.Params[K];
+          P:= LItem as TFDParam; { TFDParams enumerates TCollectionItem }
           P.DataType:= if MatchText(P.Name, FF_TEXT_PARAMS) then ftWideString else ftLargeint;
         end;
         Result.Prepare;
@@ -7983,7 +8858,7 @@ begin
   try
     Q.Connection:= FConn;
     { Driven from inc_variants: only an include parsed in two or more contexts has tagged rows. }
-    Q.SQL.Text:= 'SELECT t.id, v.file_id, v.host_file_id FROM inc_variants v JOIN ' + ATable +
+    Q.SQL.Text:= 'SELECT t.id, v.file_id, v.host_file_id FROM inc_variants v JOIN ' + ATable +  // dl:ok sql-injection-concat@98a1 -- v167 LOOPZERO-DL: ATable is one of the store's own table names passed as a constant by its callers, never user input; SQLite cannot bind an identifier
                  ' t ON t.file_id = v.file_id AND t.inc_variant = v.variant ORDER BY t.id, v.host_file_id';
     Q.Open;
     while not Q.Eof do
@@ -8993,10 +9868,12 @@ begin
     InsertQ.Params.ParamByName('sid').DataType:= ftLargeint;
     FConn.StartTransaction;
     try
+      var LIdField := NameQ.FieldByName('id'  );
+      var LNameField := NameQ.FieldByName('name');
       while not NameQ.Eof do
       begin
-        SymId  := NameQ.FieldByName('id'  ).AsLargeInt;
-        SymName:= NameQ.FieldByName('name').AsString;
+        SymId  := LIdField.AsLargeInt;
+        SymName:= LNameField.AsString;
         Grams:= DRagLint.Query.Fuzzy.Trigrams(SymName);
         for G in Grams do
         begin
@@ -9154,7 +10031,7 @@ var
         is the JSON-RPC wire) and --json modes, and a stderr line is a red
         NativeCommandError in Windows PowerShell 5.1. Only UNAVAILABLE speaks. }
     except on E: Exception do
-      if Pos('fts5', LowerCase(E.Message)) > 0 then
+      if LowerCase(E.Message).Contains('fts5') then
       begin
         Result := False;
         Writeln(ErrOutput, '  FTS5 probe: UNAVAILABLE (', E.Message, ')');
@@ -9175,7 +10052,7 @@ var
       FConn.ExecSQL('CREATE VIRTUAL TABLE IF NOT EXISTS temp.fts5_tri_probe USING fts5(x, tokenize=''trigram'')');
       TryExec('DROP TABLE IF EXISTS temp.fts5_tri_probe');
     except on E: Exception do
-      if (Pos('tokenizer', LowerCase(E.Message)) > 0) or (Pos('trigram', LowerCase(E.Message)) > 0) then
+      if (LowerCase(E.Message).Contains('tokenizer')) or (LowerCase(E.Message).Contains('trigram')) then
         Result := False
       else
         raise;
@@ -9964,7 +10841,7 @@ begin
     Every other statement here goes through ExecAdditiveDDL, which re-raises. }
   begin
     var StatQ: TFDQuery:= TFDQuery.Create(nil);
-    var HaveStats: Boolean:= False;
+    var HaveStats: Boolean;
     try
       StatQ.Connection:= FConn;
       StatQ.SQL.Text  := 'SELECT 1 FROM sqlite_master WHERE name = ''sqlite_stat1'' LIMIT 1';
@@ -10120,11 +10997,14 @@ begin
       Q.Connection:= FConn;
       Q.SQL.Text  := 'SELECT id, path, parsed_at FROM files';
       Q.Open;
+      var LIdField := Q.FieldByName('id'       );
+      var LPathField := Q.FieldByName('path'     );
+      var LParsed_atField := Q.FieldByName('parsed_at');
       while not Q.Eof do
       begin
-        R.Id      := Q.FieldByName('id'       ).AsLargeInt;
-        R.Path    := Q.FieldByName('path'     ).AsString  ;
-        R.ParsedAt:= Q.FieldByName('parsed_at').AsLargeInt;
+        R.Id      := LIdField.AsLargeInt;
+        R.Path    := LPathField.AsString  ;
+        R.ParsedAt:= LParsed_atField.AsLargeInt;
         R.Canon   := CanonForStored(R.Path);
         Rows.Add(R);
         Q.Next;
@@ -10713,9 +11593,10 @@ begin
     Q.Connection:= FConn;
     Q.SQL.Text:= 'SELECT id FROM files ORDER BY id';
     Q.Open;
+    var LIdField := Q.FieldByName('id');
     while not Q.Eof do
     begin
-      L.Add(Q.FieldByName('id').AsLargeInt);
+      L.Add(LIdField.AsLargeInt);
       Q.Next;
     end;
     Result:= L.ToArray;
@@ -11344,7 +12225,7 @@ begin
   if FFtsTargeted and FFtsDeferred then
     Rows:= FConn.ExecSQLScalar('SELECT (SELECT COUNT(*) FROM temp.dl_fts_gone) + ' +
                                '(SELECT COUNT(*) FROM string_literals WHERE file_id IN (SELECT f FROM temp.dl_fts_files))');
-  var Patch: Boolean:= (Rows >= 0) and (Rows <= FTS_TARGETED_MAX_ROWS);
+  var Patch: Boolean:= InRange(Rows, 0, FTS_TARGETED_MAX_ROWS);
   FConn.StartTransaction;
   try
     { Another writer's Migrate may have put the triggers back (and rebuilt) while
@@ -12729,7 +13610,7 @@ begin
       Q.SQL.Text:= 'SELECT id FROM files WHERE LOWER(path) = LOWER(:path) LIMIT 1';
       Q.ParamByName('path').AsWideString:= NP;
       Q.Open;
-      if Q.IsEmpty then raise Exception.CreateFmt('File row not found after upsert: %s', [NP]);
+      if Q.IsEmpty then raise EDatabaseError.CreateFmt('File row not found after upsert: %s', [NP]);
       Result.FileId:= Q.Fields[0].AsLargeInt;
       Result.Path:= NP;
     finally
@@ -13263,7 +14144,7 @@ end;
 function TSQLiteSymbolStore.ScopedResolveDeclineReason: string;
 var
   N             : string ;
-  Total         : Integer;
+  Total         : Int64;
   AllowAdditions: Boolean;
 begin
   { ESCAPE HATCH. Two jobs. For an operator: if a cross-unit link is ever
@@ -14317,11 +15198,7 @@ begin
       encl_qname and file_path -- and hence ExtractFileName(FullPath) -- agree
       and the two rows FOLD. Diverge on either and the caller renders TWICE;
       tests\callresolve\run_enum_value_refs_bind.ps1 check 10 is that guard. }
-    if HasMemberAccesses then
-      NoMemberAccess:=
-        'AND NOT EXISTS (SELECT 1 FROM member_accesses ma2 WHERE ma2.ref_id = r.id) '
-    else
-      NoMemberAccess:= '';
+    NoMemberAccess:= if HasMemberAccesses then 'AND NOT EXISTS (SELECT 1 FROM member_accesses ma2 WHERE ma2.ref_id = r.id) ' else '';
     ValueArm:=
       'UNION ALL ' +
       'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ''certain'' AS confidence, ' +
@@ -14388,21 +15265,24 @@ begin
       ') ORDER BY CASE confidence WHEN ''certain'' THEN 0 ELSE 1 END, encl_qname', Owned);
     Q.ParamByName('x').AsLargeInt:= ATargetSymbolId;
     Q.Open;
+    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
+    var LEncl_qnameField := Q.FieldByName('encl_qname');
+    var LFile_pathField := Q.FieldByName('file_path');
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LStart_colField := Q.FieldByName('start_col');
+    var LConfidenceField := Q.FieldByName('confidence');
     while not Q.Eof do
     begin
       R:= Default(TResolvedCaller);
-      if Q.FieldByName('enclosing_symbol_id').IsNull then R.EnclosingSymbolId:= 0
-      else R.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt;
-      if Q.FieldByName('encl_qname').IsNull then R.EnclosingQName:= ''
-      else R.EnclosingQName:= Q.FieldByName('encl_qname').AsString;
-      R.FullPath  := Q.FieldByName('file_path').AsString;
+      R.EnclosingSymbolId:= if LEnclosing_symbol_idField.IsNull then 0 else LEnclosing_symbol_idField.AsLargeInt;
+      R.EnclosingQName:= if LEncl_qnameField.IsNull then '' else LEncl_qnameField.AsString;
+      R.FullPath  := LFile_pathField.AsString;
       R.Location  := ExtractFileName(R.FullPath);
-      if Q.FieldByName('start_line').IsNull then R.CallSiteLine := 0
-      else R.CallSiteLine := Q.FieldByName('start_line').AsInteger;
-      R.CallSiteCol:= if Q.FieldByName('start_col').IsNull then 0 else Q.FieldByName('start_col').AsInteger;
-      R.Confidence:= Q.FieldByName('confidence').AsString;
+      R.CallSiteLine := if LStart_lineField.IsNull then 0 else LStart_lineField.AsInteger;
+      R.CallSiteCol:= if LStart_colField.IsNull then 0 else LStart_colField.AsInteger;
+      R.Confidence:= LConfidenceField.AsString;
       var ModeF: TField:= Q.FindField('mode');
-      if (ModeF <> nil) and not ModeF.IsNull then R.Mode:= ModeF.AsString else R.Mode:= '';
+      R.Mode:= if (ModeF <> nil) and not ModeF.IsNull then ModeF.AsString else '';
       var ArgF: TField:= Q.FindField('arg_use');
       if (ArgF <> nil) and not ArgF.IsNull then R.ArgUse:= ArgF.AsString;
       R.EdgeKind:= Q.FieldByName('edge_kind').AsString;
@@ -14538,7 +15418,7 @@ begin
   { ACallSitesOnly=False is the historic kind-blind scan. Its contract lives on
     the ISymbolStore declaration in DRagLint.Core.Interfaces and nowhere else --
     see the note in this routine's own header for why it is not restated here. }
-  if ACallSitesOnly then KindP:= 'AND ' + CallSiteRefKindSql('r') + ' ' else KindP:= '';
+  KindP:= if ACallSitesOnly then 'AND ' + CallSiteRefKindSql('r') + ' ' else '';
 
   { USES-SCOPE FILTER -- contract on the ISymbolStore declaration. `reach` is
     the transitive set of files that can SEE AReachableToFileId: seeded with the
@@ -14648,16 +15528,7 @@ begin
     such a caller is dropped. Reducing it via TryParseCastTarget is a resolver-
     side job; a looser SQL pattern (LIKE '%owner%') would readmit the noise this
     exists to remove -- 'TFooBar' contains 'TFoo'. }
-  if Trim(AOwnerTypeName) = '' then RcvP:= ''
-  else RcvP:=
-    '  AND (r.receiver_text IS NULL ' +
-    '       OR r.receiver_text = '''' ' +
-    '       OR r.receiver_text = ''Self'' COLLATE NOCASE ' +
-    '       OR r.receiver_text = :own COLLATE NOCASE ' +
-    '       OR r.receiver_text LIKE ''%.'' || :own2 ' +
-    '       OR EXISTS (SELECT 1 FROM symbols sv ' +
-    '                  WHERE sv.name = r.receiver_text COLLATE NOCASE ' +
-    '                    AND sv.kind IN (''local_var'',''param'',''field'',''property'',''var'',''const''))) ';
+  RcvP:= if Trim(AOwnerTypeName) = '' then '' else '  AND (r.receiver_text IS NULL ' + '       OR r.receiver_text = '''' ' + '       OR r.receiver_text = ''Self'' COLLATE NOCASE ' + '       OR r.receiver_text = :own COLLATE NOCASE ' + '       OR r.receiver_text LIKE ''%.'' || :own2 ' + '       OR EXISTS (SELECT 1 FROM symbols sv ' + '                  WHERE sv.name = r.receiver_text COLLATE NOCASE ' + '                    AND sv.kind IN (''local_var'',''param'',''field'',''property'',''var'',''const''))) ';
 
   List:= TList<TResolvedCaller>.Create;
   RtyList:= TList<string>.Create;
@@ -14692,25 +15563,27 @@ begin
     end;
     if AReachableToFileId > 0 then Q.ParamByName('tf').AsLargeInt:= AReachableToFileId;
     Q.Open;
+    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
+    var LEncl_qnameField := Q.FieldByName('encl_qname');
+    var LFile_pathField := Q.FieldByName('file_path');
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LReceiver_textField := Q.FieldByName('receiver_text');
+    var LRtyField := Q.FieldByName('rty');
     while not Q.Eof do
     begin
       R:= Default(TResolvedCaller);
-      if Q.FieldByName('enclosing_symbol_id').IsNull then R.EnclosingSymbolId:= 0
-      else R.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt;
-      if Q.FieldByName('encl_qname').IsNull then R.EnclosingQName:= ''
-      else R.EnclosingQName:= Q.FieldByName('encl_qname').AsString;
-      R.FullPath  := Q.FieldByName('file_path').AsString;
+      R.EnclosingSymbolId:= if LEnclosing_symbol_idField.IsNull then 0 else LEnclosing_symbol_idField.AsLargeInt;
+      R.EnclosingQName:= if LEncl_qnameField.IsNull then '' else LEncl_qnameField.AsString;
+      R.FullPath  := LFile_pathField.AsString;
       R.Location  := ExtractFileName(R.FullPath);
       { The SELECT has always fetched start_line and this loop never read it, so
         every consumer of a name-bucket caller saw CallSiteLine = 0 -- including
         the reverse call tree the field was added for. }
-      if Q.FieldByName('start_line').IsNull then R.CallSiteLine:= 0
-      else R.CallSiteLine:= Q.FieldByName('start_line').AsInteger;
-      if Q.FieldByName('receiver_text').IsNull then R.ReceiverText:= ''
-      else R.ReceiverText:= Q.FieldByName('receiver_text').AsString;
+      R.CallSiteLine:= if LStart_lineField.IsNull then 0 else LStart_lineField.AsInteger;
+      R.ReceiverText:= if LReceiver_textField.IsNull then '' else LReceiver_textField.AsString;
       R.Confidence:= 'unverified';
       List.Add(R);
-      RtyList.Add(Q.FieldByName('rty').AsString);
+      RtyList.Add(LRtyField.AsString);
       Q.Next;
     end; // while
     Q.Close;
@@ -14829,15 +15702,19 @@ begin
       'WHERE r.enclosing_symbol_id = :x';
     Q.ParamByName('x').AsLargeInt:= AEnclosingSymbolId;
     Q.Open;
+    var LRef_idField := Q.FieldByName('ref_id'          );
+    var LTarget_symbol_idField := Q.FieldByName('target_symbol_id');
+    var LConfidenceField := Q.FieldByName('confidence'       );
+    var LReceiver_type_symbol_idField := Q.FieldByName('receiver_type_symbol_id');
+    var LEdge_kindField := Q.FieldByName('edge_kind');
     while not Q.Eof do
     begin
       E:= Default(TCallEdge);
-      E.RefId         := Q.FieldByName('ref_id'          ).AsLargeInt;
-      E.TargetSymbolId:= Q.FieldByName('target_symbol_id').AsLargeInt;
-      E.Confidence    := Q.FieldByName('confidence'       ).AsString;
-      if Q.FieldByName('receiver_type_symbol_id').IsNull then E.ReceiverTypeSymbolId:= 0
-      else E.ReceiverTypeSymbolId:= Q.FieldByName('receiver_type_symbol_id').AsLargeInt;
-      E.EdgeKind:= Q.FieldByName('edge_kind').AsString;
+      E.RefId         := LRef_idField.AsLargeInt;
+      E.TargetSymbolId:= LTarget_symbol_idField.AsLargeInt;
+      E.Confidence    := LConfidenceField.AsString;
+      E.ReceiverTypeSymbolId:= if LReceiver_type_symbol_idField.IsNull then 0 else LReceiver_type_symbol_idField.AsLargeInt;
+      E.EdgeKind:= LEdge_kindField.AsString;
       List.Add(E);
       Q.Next;
     end; // while
@@ -15063,13 +15940,17 @@ begin
     Q.SQL.Text  := 'SELECT id, file_id, kind, name FROM symbols ' +
                    'WHERE kind IN (''class'',''interface'',''record'',''type'',''enum'',''classref'')';
     Q.Open;
+    var LIdField := Q.FieldByName('id'     );
+    var LFile_idField := Q.FieldByName('file_id');
+    var LKindField := Q.FieldByName('kind');
+    var LNameField := Q.FieldByName('name'   );
     while not Q.Eof do
     begin
       S:= Default(TSymbol);
-      S.Id    := Q.FieldByName('id'     ).AsLargeInt;
-      S.FileId:= Q.FieldByName('file_id').AsLargeInt;
-      S.Kind  := TSymbolKind.FromText(Q.FieldByName('kind').AsString);
-      S.Name  := Q.FieldByName('name'   ).AsString;
+      S.Id    := LIdField.AsLargeInt;
+      S.FileId:= LFile_idField.AsLargeInt;
+      S.Kind  := TSymbolKind.FromText(LKindField.AsString);
+      S.Name  := LNameField.AsString;
       List.Add(S);
       Q.Next;
     end;
@@ -15221,10 +16102,12 @@ begin
     Q.SQL.Text  := 'SELECT file_id, target_file_id FROM unit_uses ' +
                    'WHERE target_file_id IS NOT NULL';
     Q.Open;
+    var LFile_idField := Q.FieldByName('file_id'       );
+    var LTarget_file_idField := Q.FieldByName('target_file_id');
     while not Q.Eof do
     begin
-      E.FileId      := Q.FieldByName('file_id'       ).AsLargeInt;
-      E.TargetFileId:= Q.FieldByName('target_file_id').AsLargeInt;
+      E.FileId      := LFile_idField.AsLargeInt;
+      E.TargetFileId:= LTarget_file_idField.AsLargeInt;
       List.Add(E);
       Q.Next;
     end;
@@ -15263,16 +16146,23 @@ begin
                    'JOIN symbols p ON p.id = s.parent_id AND p.kind IN (''unit'', ''program'', ''package'') ' +
                    'WHERE s.kind IN (''procedure'',''function'')';
     Q.Open;
+    var LIdField := Q.FieldByName('id'       );
+    var LFile_idField := Q.FieldByName('file_id'  );
+    var LParent_idField := Q.FieldByName('parent_id');
+    var LKindField := Q.FieldByName('kind');
+    var LNameField := Q.FieldByName('name'     );
+    var LSignatureField := Q.FieldByName('signature');
+    var LSectionField := Q.FieldByName('section'  );
     while not Q.Eof do
     begin
       S:= Default(TSymbol);
-      S.Id       := Q.FieldByName('id'       ).AsLargeInt;
-      S.FileId   := Q.FieldByName('file_id'  ).AsLargeInt;
-      S.ParentId := Q.FieldByName('parent_id').AsLargeInt;
-      S.Kind     := TSymbolKind.FromText(Q.FieldByName('kind').AsString);
-      S.Name     := Q.FieldByName('name'     ).AsString;
-      S.Signature:= Q.FieldByName('signature').AsString;
-      S.Section  := Q.FieldByName('section'  ).AsString;
+      S.Id       := LIdField.AsLargeInt;
+      S.FileId   := LFile_idField.AsLargeInt;
+      S.ParentId := LParent_idField.AsLargeInt;
+      S.Kind     := TSymbolKind.FromText(LKindField.AsString);
+      S.Name     := LNameField.AsString;
+      S.Signature:= LSignatureField.AsString;
+      S.Section  := LSectionField.AsString;
       List.Add(S);
       Q.Next;
     end;
@@ -15542,16 +16432,18 @@ begin
     if AQName <> '' then Q.ParamByName('qn').AsWideString:= AQName;
     if AFilePath <> '' then Q.ParamByName('fp').AsWideString:= '%' + ExtractFileName(AFilePath);
     Q.Open;
+    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
+    var LEncl_qnameField := Q.FieldByName('encl_qname');
+    var LFile_pathField := Q.FieldByName('file_path');
+    var LConfField := Q.FieldByName('conf');
     while not Q.Eof do
     begin
       R:= Default(TResolvedCaller);
-      if Q.FieldByName('enclosing_symbol_id').IsNull then R.EnclosingSymbolId:= 0
-      else R.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt;
-      if Q.FieldByName('encl_qname').IsNull then R.EnclosingQName:= ''
-      else R.EnclosingQName:= Q.FieldByName('encl_qname').AsString;
-      R.FullPath  := Q.FieldByName('file_path').AsString;
+      R.EnclosingSymbolId:= if LEnclosing_symbol_idField.IsNull then 0 else LEnclosing_symbol_idField.AsLargeInt;
+      R.EnclosingQName:= if LEncl_qnameField.IsNull then '' else LEncl_qnameField.AsString;
+      R.FullPath  := LFile_pathField.AsString;
       R.Location  := ExtractFileName(R.FullPath);
-      R.Confidence:= Q.FieldByName('conf').AsString;
+      R.Confidence:= LConfField.AsString;
       List.Add(R);
       Q.Next;
     end; // while
@@ -15744,10 +16636,10 @@ begin
   end;
   FConn.StartTransaction;
   try
-    for I:= 0 to AIds.Count - 1 do
+    for var LItem in AIds do
     begin
-      DeleteStringLiteralsForFile(AIds[I]);                       { fire the FTS5 triggers }
-      FConn.ExecSQL('DELETE FROM files WHERE id = ?', [AIds[I]]); { cascades the rest      }
+      DeleteStringLiteralsForFile(LItem);                       { fire the FTS5 triggers }
+      FConn.ExecSQL('DELETE FROM files WHERE id = ?', [LItem]); { cascades the rest      }
     end;
     FConn.Commit;
   except
@@ -15786,10 +16678,12 @@ begin
       Q.Connection:= FConn;
       Q.SQL.Text  := 'SELECT id, path FROM files';
       Q.Open;
+      var LIdField := Q.FieldByName('id'  );
+      var LPathField := Q.FieldByName('path');
       while not Q.Eof do
       begin
-        Fid := Q.FieldByName('id'  ).AsLargeInt;
-        Path:= Q.FieldByName('path').AsString  ;
+        Fid := LIdField.AsLargeInt;
+        Path:= LPathField.AsString  ;
         if PathIsUnderSweepRoot(Path, Roots) and (not TFile.Exists(Path)) then
         begin Ids.Add(Fid); Gone.Add(Path); end;
         Q.Next;
@@ -15862,10 +16756,12 @@ begin
       Q.Connection:= FConn;
       Q.SQL.Text  := 'SELECT id, path FROM files';
       Q.Open;
+      var LIdField := Q.FieldByName('id'  );
+      var LPathField := Q.FieldByName('path');
       while not Q.Eof do
       begin
-        Fid := Q.FieldByName('id'  ).AsLargeInt;
-        Path:= Q.FieldByName('path').AsString  ;
+        Fid := LIdField.AsLargeInt;
+        Path:= LPathField.AsString  ;
         if PathIsUnderSweepRoot(Path, Roots)
            and (not InScope.ContainsKey(LowerCase(NormalizeStoredPath(Path)))) then
         begin Ids.Add(Fid); Gone.Add(Path); end;
@@ -16086,17 +16982,27 @@ begin
     if AKind   <> '' then Q.ParamByName('knd').AsWideString:= AKind;
     Q.ParamByName('lim').AsInteger:= ALimit;
     Q.Open;
+    var LTxtField := Q.FieldByName('txt'  );
+    var LSrcField := Q.FieldByName('src'  );
+    var LKindField := Q.FieldByName('kind' );
+    var LOwnerField := Q.FieldByName('owner');
+    var LFpathField := Q.FieldByName('fpath');
+    var LEnclField := Q.FieldByName('encl' );
+    var LSl_Field := Q.FieldByName('sl_');
+    var LSc_Field := Q.FieldByName('sc_');
+    var LEl_Field := Q.FieldByName('el_');
+    var LEc_Field := Q.FieldByName('ec_');
     while not Q.Eof do
     begin
       M:= Default(TStringLitMatch);
-      M.Text          := Q.FieldByName('txt'  ).AsString;
-      M.Source        := Q.FieldByName('src'  ).AsString;
-      M.Kind          := Q.FieldByName('kind' ).AsString;
-      M.OwnerName     := Q.FieldByName('owner').AsString;
-      M.FilePath      := Q.FieldByName('fpath').AsString;
-      M.EnclosingQName:= Q.FieldByName('encl' ).AsString;
-      M.StartLine:= Q.FieldByName('sl_').AsInteger; M.StartCol:= Q.FieldByName('sc_').AsInteger;
-      M.EndLine  := Q.FieldByName('el_').AsInteger; M.EndCol  := Q.FieldByName('ec_').AsInteger;
+      M.Text          := LTxtField.AsString;
+      M.Source        := LSrcField.AsString;
+      M.Kind          := LKindField.AsString;
+      M.OwnerName     := LOwnerField.AsString;
+      M.FilePath      := LFpathField.AsString;
+      M.EnclosingQName:= LEnclField.AsString;
+      M.StartLine:= LSl_Field.AsInteger; M.StartCol:= LSc_Field.AsInteger;
+      M.EndLine  := LEl_Field.AsInteger; M.EndCol  := LEc_Field.AsInteger;
       List.Add(M);
       Q.Next;
     end;
@@ -16182,18 +17088,27 @@ begin
     Q.SQL.Text:= 'SELECT * FROM di_bindings WHERE interface_name = :intf ' + 'ORDER BY file_id, start_line';
     Q.ParamByName('intf').AsWideString:= AInterfaceName;
     Q.Open;
+    var LIdField := Q.FieldByName('id'            );
+    var LFile_idField := Q.FieldByName('file_id'       );
+    var LInterface_nameField := Q.FieldByName('interface_name');
+    var LImpl_nameField := Q.FieldByName('impl_name'     );
+    var LLifetimeField := Q.FieldByName('lifetime'      );
+    var LStart_lineField := Q.FieldByName('start_line'    );
+    var LStart_colField := Q.FieldByName('start_col'     );
+    var LEnd_lineField := Q.FieldByName('end_line'      );
+    var LEnd_colField := Q.FieldByName('end_col'       );
     while not Q.Eof do
     begin
       B:= Default(TDiBindingRow);
-      B.Id           := Q.FieldByName('id'            ).AsLargeInt;
-      B.FileId       := Q.FieldByName('file_id'       ).AsLargeInt;
-      B.InterfaceName:= Q.FieldByName('interface_name').AsString;
-      B.ImplName     := Q.FieldByName('impl_name'     ).AsString;
-      B.Lifetime     := Q.FieldByName('lifetime'      ).AsString;
-      B.StartLine    := Q.FieldByName('start_line'    ).AsInteger;
-      B.StartCol     := Q.FieldByName('start_col'     ).AsInteger;
-      B.EndLine      := Q.FieldByName('end_line'      ).AsInteger;
-      B.EndCol       := Q.FieldByName('end_col'       ).AsInteger;
+      B.Id           := LIdField.AsLargeInt;
+      B.FileId       := LFile_idField.AsLargeInt;
+      B.InterfaceName:= LInterface_nameField.AsString;
+      B.ImplName     := LImpl_nameField.AsString;
+      B.Lifetime     := LLifetimeField.AsString;
+      B.StartLine    := LStart_lineField.AsInteger;
+      B.StartCol     := LStart_colField.AsInteger;
+      B.EndLine      := LEnd_lineField.AsInteger;
+      B.EndCol       := LEnd_colField.AsInteger;
       List.Add(B);
       Q.Next;
     end;
@@ -16222,18 +17137,27 @@ begin
                  'ORDER BY file_id, start_line';
     Q.ParamByName('impl').AsWideString:= AImplName;
     Q.Open;
+    var LIdField := Q.FieldByName('id'            );
+    var LFile_idField := Q.FieldByName('file_id'       );
+    var LInterface_nameField := Q.FieldByName('interface_name');
+    var LImpl_nameField := Q.FieldByName('impl_name'     );
+    var LLifetimeField := Q.FieldByName('lifetime'      );
+    var LStart_lineField := Q.FieldByName('start_line'    );
+    var LStart_colField := Q.FieldByName('start_col'     );
+    var LEnd_lineField := Q.FieldByName('end_line'      );
+    var LEnd_colField := Q.FieldByName('end_col'       );
     while not Q.Eof do
     begin
       B:= Default(TDiBindingRow);
-      B.Id           := Q.FieldByName('id'            ).AsLargeInt;
-      B.FileId       := Q.FieldByName('file_id'       ).AsLargeInt;
-      B.InterfaceName:= Q.FieldByName('interface_name').AsString;
-      B.ImplName     := Q.FieldByName('impl_name'     ).AsString;
-      B.Lifetime     := Q.FieldByName('lifetime'      ).AsString;
-      B.StartLine    := Q.FieldByName('start_line'    ).AsInteger;
-      B.StartCol     := Q.FieldByName('start_col'     ).AsInteger;
-      B.EndLine      := Q.FieldByName('end_line'      ).AsInteger;
-      B.EndCol       := Q.FieldByName('end_col'       ).AsInteger;
+      B.Id           := LIdField.AsLargeInt;
+      B.FileId       := LFile_idField.AsLargeInt;
+      B.InterfaceName:= LInterface_nameField.AsString;
+      B.ImplName     := LImpl_nameField.AsString;
+      B.Lifetime     := LLifetimeField.AsString;
+      B.StartLine    := LStart_lineField.AsInteger;
+      B.StartCol     := LStart_colField.AsInteger;
+      B.EndLine      := LEnd_lineField.AsInteger;
+      B.EndCol       := LEnd_colField.AsInteger;
       List.Add(B);
       Q.Next;
     end;
@@ -16324,19 +17248,27 @@ begin
     Q.SQL.Text:= 'SELECT * FROM refs WHERE kind = ''di-resolve'' AND name_text = :intf ' + 'ORDER BY file_id, start_line';
     Q.ParamByName('intf').AsWideString:= AInterfaceName;
     Q.Open;
+    var LIdField := Q.FieldByName('id');
+    var LSymbol_idField := Q.FieldByName('symbol_id');
+    var LFile_idField := Q.FieldByName('file_id'   );
+    var LKindField := Q.FieldByName('kind'      );
+    var LName_textField := Q.FieldByName('name_text' );
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LStart_colField := Q.FieldByName('start_col' );
+    var LEnd_lineField := Q.FieldByName('end_line'  );
+    var LEnd_colField := Q.FieldByName('end_col'   );
     while not Q.Eof do
     begin
       R:= Default(TReference);
-      R.Id:= Q.FieldByName('id').AsLargeInt;
-      if Q.FieldByName('symbol_id').IsNull then R.SymbolId:= 0
-      else R.SymbolId:= Q.FieldByName('symbol_id').AsLargeInt;
-      R.FileId   := Q.FieldByName('file_id'   ).AsLargeInt;
-      R.Kind     := Q.FieldByName('kind'      ).AsString;
-      R.NameText := Q.FieldByName('name_text' ).AsString;
-      R.StartLine:= Q.FieldByName('start_line').AsInteger;
-      R.StartCol := Q.FieldByName('start_col' ).AsInteger;
-      R.EndLine  := Q.FieldByName('end_line'  ).AsInteger;
-      R.EndCol   := Q.FieldByName('end_col'   ).AsInteger;
+      R.Id:= LIdField.AsLargeInt;
+      R.SymbolId:= if LSymbol_idField.IsNull then 0 else LSymbol_idField.AsLargeInt;
+      R.FileId   := LFile_idField.AsLargeInt;
+      R.Kind     := LKindField.AsString;
+      R.NameText := LName_textField.AsString;
+      R.StartLine:= LStart_lineField.AsInteger;
+      R.StartCol := LStart_colField.AsInteger;
+      R.EndLine  := LEnd_lineField.AsInteger;
+      R.EndCol   := LEnd_colField.AsInteger;
       List.Add(R);
       Q.Next;
     end; // while
@@ -16359,19 +17291,27 @@ begin
     Q.Connection:= FConn;
     Q.SQL.Text:= 'SELECT * FROM refs WHERE kind = ''di-unresolved'' ' + 'ORDER BY name_text, file_id, start_line';
     Q.Open;
+    var LIdField := Q.FieldByName('id');
+    var LSymbol_idField := Q.FieldByName('symbol_id');
+    var LFile_idField := Q.FieldByName('file_id'   );
+    var LKindField := Q.FieldByName('kind'      );
+    var LName_textField := Q.FieldByName('name_text' );
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LStart_colField := Q.FieldByName('start_col' );
+    var LEnd_lineField := Q.FieldByName('end_line'  );
+    var LEnd_colField := Q.FieldByName('end_col'   );
     while not Q.Eof do
     begin
       R:= Default(TReference);
-      R.Id:= Q.FieldByName('id').AsLargeInt;
-      if Q.FieldByName('symbol_id').IsNull then R.SymbolId:= 0
-      else R.SymbolId:= Q.FieldByName('symbol_id').AsLargeInt;
-      R.FileId   := Q.FieldByName('file_id'   ).AsLargeInt;
-      R.Kind     := Q.FieldByName('kind'      ).AsString;
-      R.NameText := Q.FieldByName('name_text' ).AsString;
-      R.StartLine:= Q.FieldByName('start_line').AsInteger;
-      R.StartCol := Q.FieldByName('start_col' ).AsInteger;
-      R.EndLine  := Q.FieldByName('end_line'  ).AsInteger;
-      R.EndCol   := Q.FieldByName('end_col'   ).AsInteger;
+      R.Id:= LIdField.AsLargeInt;
+      R.SymbolId:= if LSymbol_idField.IsNull then 0 else LSymbol_idField.AsLargeInt;
+      R.FileId   := LFile_idField.AsLargeInt;
+      R.Kind     := LKindField.AsString;
+      R.NameText := LName_textField.AsString;
+      R.StartLine:= LStart_lineField.AsInteger;
+      R.StartCol := LStart_colField.AsInteger;
+      R.EndLine  := LEnd_lineField.AsInteger;
+      R.EndCol   := LEnd_colField.AsInteger;
       List.Add(R);
       Q.Next;
     end; // while
@@ -16561,8 +17501,7 @@ begin
   Result:= Default(TSymbol);
   Result.Id    := AQ.FieldByName('id'     ).AsLargeInt;
   Result.FileId:= AQ.FieldByName('file_id').AsLargeInt;
-  if AQ.FieldByName('parent_id').IsNull then Result.ParentId:= -1
-  else Result.ParentId:= AQ.FieldByName('parent_id').AsLargeInt;
+  Result.ParentId:= if AQ.FieldByName('parent_id').IsNull then -1 else AQ.FieldByName('parent_id').AsLargeInt;
   Result.Kind:= TSymbolKind.FromText(AQ.FieldByName('kind').AsString);
   Result.Name         := AQ.FieldByName('name'          ).AsString;
   Result.QualifiedName:= AQ.FieldByName('qualified_name').AsString;
@@ -16779,7 +17718,7 @@ begin
   var BareName, InParams: string;
   var Path   : string := StripGenericSegments(AName);
   var HadList: Boolean:= SplitGenericName(LastTopLevelSegment(AName), BareName, InParams);
-  var Dotted : Boolean:= Pos('.', Path) > 0;
+  var Dotted : Boolean:= Path.Contains('.');
   List:= TList<TSymbol>.Create;
   try
     if Dotted then CollectByName(Path)
@@ -16892,15 +17831,17 @@ begin
     CandCount:= 0;
     OnlyId := -1;
     MatchId:= -1;
+    var LPathField := Q.FieldByName('path');
+    var LIdField := Q.FieldByName('id');
     while not Q.Eof do
     begin
       { Endswith guard: LIKE '%Leaf' also matches "XYZFoo.pas" for "Foo.pas",
         so require a real path-separator boundary before the leaf. }
-      var StoredPath: string:= Q.FieldByName('path').AsString;
+      var StoredPath: string:= LPathField.AsString;
       if SameText(TPath.GetFileName(StoredPath), Leaf) then
       begin
         Inc(CandCount);
-        OnlyId:= Q.FieldByName('id').AsLargeInt;
+        OnlyId:= LIdField.AsLargeInt;
         CandFull:= '';
         try CandFull:= TPath.GetFullPath(StoredPath); except CandFull:= StoredPath; end;  // dl:ok bare-except@d83d -- REVIEWED 2026-11-19 SLZ-MARK: probe or read on an old, absent or locked DB; the handler answers with the documented fallback, nothing is lost silently
         if (MatchId < 0) and SameText(CandFull, WantFull) then MatchId:= OnlyId;
@@ -17031,20 +17972,29 @@ begin
     Q.SQL.Text:= 'SELECT * FROM refs WHERE file_id = :fid ORDER BY start_line, start_col';
     Q.ParamByName('fid').AsLargeInt:= AFileId;
     Q.Open;
+    var LIdField := Q.FieldByName('id');
+    var LSymbol_idField := Q.FieldByName('symbol_id');
+    var LKindField := Q.FieldByName('kind'      );
+    var LName_textField := Q.FieldByName('name_text' );
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LStart_colField := Q.FieldByName('start_col' );
+    var LEnd_lineField := Q.FieldByName('end_line'  );
+    var LEnd_colField := Q.FieldByName('end_col'   );
+    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
     while not Q.Eof do
     begin
       R:= Default(TReference);
-      R.Id:= Q.FieldByName('id').AsLargeInt;
-      if not Q.FieldByName('symbol_id').IsNull then R.SymbolId:= Q.FieldByName('symbol_id').AsLargeInt;
+      R.Id:= LIdField.AsLargeInt;
+      if not LSymbol_idField.IsNull then R.SymbolId:= LSymbol_idField.AsLargeInt;
       R.FileId:= AFileId;
-      R.Kind     := Q.FieldByName('kind'      ).AsString;
-      R.NameText := Q.FieldByName('name_text' ).AsString;
-      R.StartLine:= Q.FieldByName('start_line').AsInteger;
-      R.StartCol := Q.FieldByName('start_col' ).AsInteger;
-      R.EndLine  := Q.FieldByName('end_line'  ).AsInteger; // v0.82: pre-existing read gap
-      R.EndCol   := Q.FieldByName('end_col'   ).AsInteger;
-      if not Q.FieldByName('enclosing_symbol_id').IsNull then
-        R.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt; // v13
+      R.Kind     := LKindField.AsString;
+      R.NameText := LName_textField.AsString;
+      R.StartLine:= LStart_lineField.AsInteger;
+      R.StartCol := LStart_colField.AsInteger;
+      R.EndLine  := LEnd_lineField.AsInteger; // v0.82: pre-existing read gap
+      R.EndCol   := LEnd_colField.AsInteger;
+      if not LEnclosing_symbol_idField.IsNull then
+        R.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt; // v13
       { receiver_text was selected by the * above and then dropped on the floor
         -- here and in the sibling method, while FindCallersByName has always
         read it. Without it a construction site `TStringBuilder.Create` is
@@ -17055,8 +18005,7 @@ begin
         not FieldByName, so a pre-v20 DB yields '' rather than raising -- the
         same guard the method that got this right already uses. }
       var RcvF: TField:= Q.FindField('receiver_text');
-      if (RcvF <> nil) and not RcvF.IsNull then R.ReceiverText:= RcvF.AsString
-      else R.ReceiverText:= '';
+      R.ReceiverText:= if (RcvF <> nil) and not RcvF.IsNull then RcvF.AsString else '';
       { 1.51.1 B04: the library binding rides along (a paren-less library call is a `read`
         whose external_kind says so). FindField: an older DB reads ''. }
       var ExtF: TField:= Q.FindField('external_target');
@@ -17129,29 +18078,32 @@ begin
       'field'), so those refs are that field's references too -- the owner's
       ruling. A METHOD accessor is not listed here: its accesses are call_edges
       rows, and FindResolvedCallers reports them. }
-    if HasMemberAccesses then
-      Q.SQL.Text:= 'SELECT * FROM refs WHERE symbol_id = :sid ' +
-                   'UNION SELECT refs.* FROM refs JOIN member_accesses ma ON ma.ref_id = refs.id ' +
-                   '  WHERE ma.accessor_symbol_id = :sid AND ma.accessor_kind = ''field'' ' +
-                   'ORDER BY file_id, start_line'
-    else
-      Q.SQL.Text:= 'SELECT * FROM refs WHERE symbol_id = :sid ORDER BY file_id, start_line';
+    Q.SQL.Text:= if HasMemberAccesses then 'SELECT * FROM refs WHERE symbol_id = :sid ' + 'UNION SELECT refs.* FROM refs JOIN member_accesses ma ON ma.ref_id = refs.id ' + '  WHERE ma.accessor_symbol_id = :sid AND ma.accessor_kind = ''field'' ' + 'ORDER BY file_id, start_line' else 'SELECT * FROM refs WHERE symbol_id = :sid ORDER BY file_id, start_line';
     Q.ParamByName('sid').AsLargeInt:= ASymbolId;
     Q.Open;
+    var LIdField := Q.FieldByName('id');
+    var LFile_idField := Q.FieldByName('file_id'   );
+    var LKindField := Q.FieldByName('kind'      );
+    var LName_textField := Q.FieldByName('name_text' );
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LStart_colField := Q.FieldByName('start_col' );
+    var LEnd_lineField := Q.FieldByName('end_line'  );
+    var LEnd_colField := Q.FieldByName('end_col'   );
+    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
     while not Q.Eof do
     begin
       R:= Default(TReference);
-      R.Id:= Q.FieldByName('id').AsLargeInt;
+      R.Id:= LIdField.AsLargeInt;
       R.SymbolId:= ASymbolId;
-      R.FileId   := Q.FieldByName('file_id'   ).AsLargeInt;
-      R.Kind     := Q.FieldByName('kind'      ).AsString;
-      R.NameText := Q.FieldByName('name_text' ).AsString;
-      R.StartLine:= Q.FieldByName('start_line').AsInteger;
-      R.StartCol := Q.FieldByName('start_col' ).AsInteger;
-      R.EndLine  := Q.FieldByName('end_line'  ).AsInteger;
-      R.EndCol   := Q.FieldByName('end_col'   ).AsInteger;
-      if not Q.FieldByName('enclosing_symbol_id').IsNull then
-        R.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt; // v13
+      R.FileId   := LFile_idField.AsLargeInt;
+      R.Kind     := LKindField.AsString;
+      R.NameText := LName_textField.AsString;
+      R.StartLine:= LStart_lineField.AsInteger;
+      R.StartCol := LStart_colField.AsInteger;
+      R.EndLine  := LEnd_lineField.AsInteger;
+      R.EndCol   := LEnd_colField.AsInteger;
+      if not LEnclosing_symbol_idField.IsNull then
+        R.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt; // v13
       { receiver_text was selected by the * above and then dropped on the floor
         -- here and in the sibling method, while FindCallersByName has always
         read it. Without it a construction site `TStringBuilder.Create` is
@@ -17162,8 +18114,7 @@ begin
         not FieldByName, so a pre-v20 DB yields '' rather than raising -- the
         same guard the method that got this right already uses. }
       var RcvF: TField:= Q.FindField('receiver_text');
-      if (RcvF <> nil) and not RcvF.IsNull then R.ReceiverText:= RcvF.AsString
-      else R.ReceiverText:= '';
+      R.ReceiverText:= if (RcvF <> nil) and not RcvF.IsNull then RcvF.AsString else '';
       List.Add(R);
       Q.Next;
     end;
@@ -17303,21 +18254,31 @@ begin
         'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ') ORDER BY refs.file_id, refs.start_line';
     Q.ParamByName('name').AsWideString:= ACalleeName;
     Q.Open;
+    var LIdField := Q.FieldByName('id');
+    var LSymbol_idField := Q.FieldByName('symbol_id');
+    var LFile_idField := Q.FieldByName('file_id'   );
+    var LKindField := Q.FieldByName('kind'      );
+    var LName_textField := Q.FieldByName('name_text' );
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LStart_colField := Q.FieldByName('start_col' );
+    var LEnd_lineField := Q.FieldByName('end_line'  );
+    var LEnd_colField := Q.FieldByName('end_col'   );
+    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
+    var LHost_unboundField := Q.FieldByName('host_unbound');
     while not Q.Eof do
     begin
       R:= Default(TReference);
-      R.Id:= Q.FieldByName('id').AsLargeInt;
-      if Q.FieldByName('symbol_id').IsNull then R.SymbolId:= 0
-      else R.SymbolId:= Q.FieldByName('symbol_id').AsLargeInt;
-      R.FileId   := Q.FieldByName('file_id'   ).AsLargeInt;
-      R.Kind     := Q.FieldByName('kind'      ).AsString;
-      R.NameText := Q.FieldByName('name_text' ).AsString;
-      R.StartLine:= Q.FieldByName('start_line').AsInteger;
-      R.StartCol := Q.FieldByName('start_col' ).AsInteger;
-      R.EndLine  := Q.FieldByName('end_line'  ).AsInteger;
-      R.EndCol   := Q.FieldByName('end_col'   ).AsInteger;
-      if not Q.FieldByName('enclosing_symbol_id').IsNull then
-        R.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt; // v13
+      R.Id:= LIdField.AsLargeInt;
+      R.SymbolId:= if LSymbol_idField.IsNull then 0 else LSymbol_idField.AsLargeInt;
+      R.FileId   := LFile_idField.AsLargeInt;
+      R.Kind     := LKindField.AsString;
+      R.NameText := LName_textField.AsString;
+      R.StartLine:= LStart_lineField.AsInteger;
+      R.StartCol := LStart_colField.AsInteger;
+      R.EndLine  := LEnd_lineField.AsInteger;
+      R.EndCol   := LEnd_colField.AsInteger;
+      if not LEnclosing_symbol_idField.IsNull then
+        R.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt; // v13
       { v(2026-08-16): carry receiver_text. It was left empty here while the
         column has existed since v20, and the omission is not cosmetic -- it is
         what lets a caller distinguish `Self.Run` (a QUALIFIED call, receiver
@@ -17326,8 +18287,7 @@ begin
         mislabelling ordinary member calls. FindField, not FieldByName, so a
         pre-v20 DB yields '' instead of raising. }
       var RcvF: TField:= Q.FindField('receiver_text');
-      if (RcvF <> nil) and not RcvF.IsNull then R.ReceiverText:= RcvF.AsString
-      else R.ReceiverText:= '';
+      R.ReceiverText:= if (RcvF <> nil) and not RcvF.IsNull then RcvF.AsString else '';
       R.ContextText:= ''; // v0.17: initialize context (unless set by FindCallersByNameWithContext)
       { 1.63 EXT163-FACTS.1b: two sources of the mode. refs.access_mode (X6-1, the parser, every
         member access incl. a LIBRARY member) wins when it DECIDED the mode; NULL (a pre-1.63 DB, or
@@ -17362,7 +18322,7 @@ begin
           keeps the row name-only. }
         var HostF: TField:= Q.FindField('host_rows');
         R.Resolution:=
-          if (HostF <> nil) and (HostF.AsInteger > 0) and (Q.FieldByName('host_unbound').AsInteger = 0) then RESOLUTION_EXACT
+          if (HostF <> nil) and (HostF.AsInteger > 0) and (LHost_unboundField.AsInteger = 0) then RESOLUTION_EXACT
           else RESOLUTION_NAME_ONLY;
       end;
       List.Add(R);
@@ -17394,11 +18354,7 @@ begin
   Q   := TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    if HasMemberAccesses then
-      Q.SQL.Text:= 'SELECT DISTINCT symbol_id FROM refs WHERE symbol_id IS NOT NULL AND symbol_id > 0 ' +
-                   'UNION SELECT DISTINCT accessor_symbol_id FROM member_accesses WHERE accessor_symbol_id IS NOT NULL'
-    else
-      Q.SQL.Text:= 'SELECT DISTINCT symbol_id FROM refs WHERE symbol_id IS NOT NULL AND symbol_id > 0';
+    Q.SQL.Text:= if HasMemberAccesses then 'SELECT DISTINCT symbol_id FROM refs WHERE symbol_id IS NOT NULL AND symbol_id > 0 ' + 'UNION SELECT DISTINCT accessor_symbol_id FROM member_accesses WHERE accessor_symbol_id IS NOT NULL' else 'SELECT DISTINCT symbol_id FROM refs WHERE symbol_id IS NOT NULL AND symbol_id > 0';
     Q.Open;
     while not Q.Eof do
     begin
@@ -17563,8 +18519,7 @@ begin
     Q.SQL.Text:= 'SELECT path FROM files WHERE id = :id';
     Q.ParamByName('id').AsLargeInt:= AFileId;
     Q.Open;
-    if Q.IsEmpty then Result:= ''
-    else Result:= Q.FieldByName('path').AsString;
+    Result:= if Q.IsEmpty then '' else Q.FieldByName('path').AsString;
   finally
     Q.Free;
   end;
@@ -19171,14 +20126,14 @@ var
           Continue;
         end;
         Rep:= Grp[0];
-        for J:= 0 to Grp.Count - 1 do
+        for var LItem in Grp do
         begin
-          if (AScopeFileId > 0) and (ASrc[Grp[J]].FileId = AScopeFileId) then
+          if (AScopeFileId > 0) and (ASrc[LItem].FileId = AScopeFileId) then
           begin
-            Rep:= Grp[J];
+            Rep:= LItem;
             Break;
           end;
-          if ASrc[Grp[J]].Id < ASrc[Rep].Id then Rep:= Grp[J];
+          if ASrc[LItem].Id < ASrc[Rep].Id then Rep:= LItem;
         end;
         Keep.Add(Rep);
       end;
@@ -19403,7 +20358,7 @@ begin
       // Evidence of BOTH frameworks is evidence of neither: a file that
       // declares a Vcl-rooted and an FMX-rooted class cannot anchor, and
       // must decline exactly as a file with no evidence at all does.
-      if Mixed then Result:= '' else Result:= Found;
+      Result:= if Mixed then '' else Found;
       FAnchorCache.AddOrSetValue(AFileId, Result);
     finally
       Seen    .Free;
@@ -19741,17 +20696,23 @@ begin
     FQFindCompilerFindings.ParamByName('fid').AsLargeInt:= AFileId;
     FQFindCompilerFindings.Open;
     try
+      var LFile_idField := FQFindCompilerFindings.FieldByName('file_id');
+      var LRaw_pathField := FQFindCompilerFindings.FieldByName('raw_path');
+      var LCodeField := FQFindCompilerFindings.FieldByName('code'    );
+      var LSeverityField := FQFindCompilerFindings.FieldByName('severity');
+      var LLine_noField := FQFindCompilerFindings.FieldByName('line_no' );
+      var LCol_noField := FQFindCompilerFindings.FieldByName('col_no'  );
+      var LMessageField := FQFindCompilerFindings.FieldByName('message' );
       while not FQFindCompilerFindings.Eof do
       begin
         F:= Default(TCompilerFinding);
-        if FQFindCompilerFindings.FieldByName('file_id').IsNull then F.FileId:= -1
-        else F.FileId:= FQFindCompilerFindings.FieldByName('file_id').AsLargeInt;
-        F.RawPath := FQFindCompilerFindings.FieldByName('raw_path').AsString;
-        F.Code    := FQFindCompilerFindings.FieldByName('code'    ).AsString;
-        F.Severity:= FQFindCompilerFindings.FieldByName('severity').AsString;
-        F.LineNo  := FQFindCompilerFindings.FieldByName('line_no' ).AsInteger;
-        F.ColNo   := FQFindCompilerFindings.FieldByName('col_no'  ).AsInteger;
-        F.Message := FQFindCompilerFindings.FieldByName('message' ).AsString;
+        F.FileId:= if LFile_idField.IsNull then -1 else LFile_idField.AsLargeInt;
+        F.RawPath := LRaw_pathField.AsString;
+        F.Code    := LCodeField.AsString;
+        F.Severity:= LSeverityField.AsString;
+        F.LineNo  := LLine_noField.AsInteger;
+        F.ColNo   := LCol_noField.AsInteger;
+        F.Message := LMessageField.AsString;
         List.Add(F);
         FQFindCompilerFindings.Next;
       end;
@@ -19928,7 +20889,7 @@ begin
   Syms:= FindSymbolsByQualifiedName(AQName);
   if Length(Syms) = 0 then Exit;
   Sym:= Syms[0];
-  if not (Sym.Kind in [skClass, skRecord, skInterface]) then Exit;
+  if (Sym.Kind not in [skClass, skRecord, skInterface]) then Exit;
   FilePath:= GetFilePath(Sym.FileId);
   if not TFile.Exists(FilePath) then Exit;
 
@@ -20037,14 +20998,7 @@ begin
     row than TdxSVGImageCollectionHelperInternal. Name and qualified_name break
     ties so the order is total and the output is reproducible. }
   Grams:= DRagLint.Query.Fuzzy.Trigrams(Term);
-  if Length(Grams) > 0 then
-    SqlText:= 'SELECT s.* FROM symbol_trigrams t JOIN symbols s ON s.id = t.symbol_id' +
-              ' WHERE t.trigram = :tg AND LOWER(s.name) LIKE :pat' + KindIn +
-              ' ORDER BY LENGTH(s.name), s.name, s.qualified_name LIMIT :lim'
-  else
-    SqlText:= 'SELECT s.* FROM symbols s' +
-              ' WHERE LOWER(s.name) LIKE :pat' + KindIn +
-              ' ORDER BY LENGTH(s.name), s.name, s.qualified_name LIMIT :lim';
+  SqlText:= if Length(Grams) > 0 then 'SELECT s.* FROM symbol_trigrams t JOIN symbols s ON s.id = t.symbol_id' + ' WHERE t.trigram = :tg AND LOWER(s.name) LIKE :pat' + KindIn + ' ORDER BY LENGTH(s.name), s.name, s.qualified_name LIMIT :lim' else 'SELECT s.* FROM symbols s' + ' WHERE LOWER(s.name) LIKE :pat' + KindIn + ' ORDER BY LENGTH(s.name), s.name, s.qualified_name LIMIT :lim';
 
   List:= TList<TSymbol>.Create;
   Q   := TFDQuery.Create(nil);
@@ -20158,7 +21112,6 @@ var
   LUpper     : string               ;
   LPatUpper  : string               ;
   Prefixes   : array[0..5] of string;
-  J          : Integer              ;
   PrefixedPat: string               ;
 begin
   LPatUpper:= UpperCase(APattern);
@@ -20173,9 +21126,9 @@ begin
     LTrimmed:= Trim(ALines[i]);
     if LTrimmed = '' then Continue;
     LUpper:= UpperCase(LTrimmed);
-    for J:= 0 to High(Prefixes) do
+    for var LItem in Prefixes do
     begin
-      PrefixedPat:= Prefixes[J] + LPatUpper;
+      PrefixedPat:= LItem + LPatUpper;
       // Match at start of trimmed line; allow "function TFoo.Bar(" or
       // "function TFoo.Bar;" - so just check that LUpper starts with
       // the prefixed pattern (which includes ClassName.MethodName).
@@ -20239,8 +21192,7 @@ begin
     end;
   end; // for
   // Reached end of file
-  if High(ALines) >= AStartLine then Result:= High(ALines)
-  else Result:= AStartLine;
+  Result:= if High(ALines) >= AStartLine then High(ALines) else AStartLine;
 end; // function
 
 function TSQLiteSymbolStore.GetSymbolSlice(const AQName: string): TArray<TSliceChunk>;
@@ -20279,7 +21231,7 @@ var
     Parts:= TStringList.Create;
     try
       for K:= AFrom to ATo do
-        if (K >= 0) and (K <= High(AllLines)) then Parts.Add(AllLines[K]);
+        if InRange(K, 0, High(AllLines)) then Parts.Add(AllLines[K]);
       Result:= Parts.Text;
       // TStringList.Text always appends a trailing CRLF; trim it.
       Result:= Result.TrimRight([#13, #10]);
@@ -20423,7 +21375,7 @@ begin
       Children:= FindChildSymbols(ClassSym.Id);
       for Child in Children do
       begin
-        if not (Child.Kind in [skMethod, skProcedure, skFunction, skConstructor, skDestructor]) then Continue;
+        if (Child.Kind not in [skMethod, skProcedure, skFunction, skConstructor, skDestructor]) then Continue;
         // Build pattern "ClassName.MethodName" for the impl finder.
         ImplPattern:= ClassSym.Name + '.' + Child.Name;
         ImplLine:= FindImplLine(AllLines, ImplPattern);
@@ -20512,7 +21464,7 @@ begin
       begin
         for J:= StartIdx to EndIdx do
         begin
-          if (J >= 0) and (J <= High(CachedLines)) then
+          if InRange(J, 0, High(CachedLines)) then
           begin
             if CtxBuilder.Length > 0 then CtxBuilder.AppendLine;
             CtxBuilder.Append(Format('%5d: %s', [J + 1, CachedLines[J]]));
@@ -20597,22 +21549,31 @@ begin
     FQGetFileUnitUses.ParamByName('fid').AsLargeInt:= AFileId;
     FQGetFileUnitUses.Open;
     try
+      var LUnit_nameField := FQGetFileUnitUses.FieldByName('unit_name');
+      var LSectionField := FQGetFileUnitUses.FieldByName('section');
+      var LIn_pathField := FQGetFileUnitUses.FieldByName('in_path'   );
+      var LStart_lineField := FQGetFileUnitUses.FieldByName('start_line');
+      var LStart_colField := FQGetFileUnitUses.FieldByName('start_col' );
+      var LEnd_lineField := FQGetFileUnitUses.FieldByName('end_line'  );
+      var LEnd_colField := FQGetFileUnitUses.FieldByName('end_col'   );
+      var LOrigin_pathField := FQGetFileUnitUses.FieldByName('origin_path' );
+      var LInclude_lineField := FQGetFileUnitUses.FieldByName('include_line');
       while not FQGetFileUnitUses.Eof do
       begin
         U.FileId:= AFileId;
-        U.UnitName:= FQGetFileUnitUses.FieldByName('unit_name').AsString;
-        U.Section:= StrToUnitUseSection( FQGetFileUnitUses.FieldByName('section').AsString);
-        U.InPath   := FQGetFileUnitUses.FieldByName('in_path'   ).AsString;
-        U.StartLine:= FQGetFileUnitUses.FieldByName('start_line').AsInteger;
-        U.StartCol := FQGetFileUnitUses.FieldByName('start_col' ).AsInteger;
-        U.EndLine  := FQGetFileUnitUses.FieldByName('end_line'  ).AsInteger;
-        U.EndCol   := FQGetFileUnitUses.FieldByName('end_col'   ).AsInteger;
+        U.UnitName:= LUnit_nameField.AsString;
+        U.Section:= StrToUnitUseSection( LSectionField.AsString);
+        U.InPath   := LIn_pathField.AsString;
+        U.StartLine:= LStart_lineField.AsInteger;
+        U.StartCol := LStart_colField.AsInteger;
+        U.EndLine  := LEnd_lineField.AsInteger;
+        U.EndCol   := LEnd_colField.AsInteger;
         U.OriginPath := '';
         U.IncludeLine:= 0;
         if FQGetFileUnitUses.FindField('origin_path') <> nil then { N-06: NULL -> '' / 0 }
         begin
-          U.OriginPath := FQGetFileUnitUses.FieldByName('origin_path' ).AsString;
-          U.IncludeLine:= FQGetFileUnitUses.FieldByName('include_line').AsInteger;
+          U.OriginPath := LOrigin_pathField.AsString;
+          U.IncludeLine:= LInclude_lineField.AsInteger;
         end;
         List.Add(U);
         FQGetFileUnitUses.Next;
@@ -20707,22 +21668,32 @@ begin
     FQFindUsersOfUnit.ParamByName('un').AsWideString:= LowerCase(AUnitNameNorm);
     FQFindUsersOfUnit.Open;
     try
+      var LFile_idField := FQFindUsersOfUnit.FieldByName('file_id'  );
+      var LUnit_nameField := FQFindUsersOfUnit.FieldByName('unit_name');
+      var LSectionField := FQFindUsersOfUnit.FieldByName('section');
+      var LIn_pathField := FQFindUsersOfUnit.FieldByName('in_path'   );
+      var LStart_lineField := FQFindUsersOfUnit.FieldByName('start_line');
+      var LStart_colField := FQFindUsersOfUnit.FieldByName('start_col' );
+      var LEnd_lineField := FQFindUsersOfUnit.FieldByName('end_line'  );
+      var LEnd_colField := FQFindUsersOfUnit.FieldByName('end_col'   );
+      var LOrigin_pathField := FQFindUsersOfUnit.FieldByName('origin_path' );
+      var LInclude_lineField := FQFindUsersOfUnit.FieldByName('include_line');
       while not FQFindUsersOfUnit.Eof do
       begin
-        U.FileId  := FQFindUsersOfUnit.FieldByName('file_id'  ).AsLargeInt;
-        U.UnitName:= FQFindUsersOfUnit.FieldByName('unit_name').AsString;
-        U.Section:= StrToUnitUseSection( FQFindUsersOfUnit.FieldByName('section').AsString);
-        U.InPath   := FQFindUsersOfUnit.FieldByName('in_path'   ).AsString;
-        U.StartLine:= FQFindUsersOfUnit.FieldByName('start_line').AsInteger;
-        U.StartCol := FQFindUsersOfUnit.FieldByName('start_col' ).AsInteger;
-        U.EndLine  := FQFindUsersOfUnit.FieldByName('end_line'  ).AsInteger;
-        U.EndCol   := FQFindUsersOfUnit.FieldByName('end_col'   ).AsInteger;
+        U.FileId  := LFile_idField.AsLargeInt;
+        U.UnitName:= LUnit_nameField.AsString;
+        U.Section:= StrToUnitUseSection( LSectionField.AsString);
+        U.InPath   := LIn_pathField.AsString;
+        U.StartLine:= LStart_lineField.AsInteger;
+        U.StartCol := LStart_colField.AsInteger;
+        U.EndLine  := LEnd_lineField.AsInteger;
+        U.EndCol   := LEnd_colField.AsInteger;
         U.OriginPath := '';
         U.IncludeLine:= 0;
         if FQFindUsersOfUnit.FindField('origin_path') <> nil then { N-06: NULL -> '' / 0 }
         begin
-          U.OriginPath := FQFindUsersOfUnit.FieldByName('origin_path' ).AsString;
-          U.IncludeLine:= FQFindUsersOfUnit.FieldByName('include_line').AsInteger;
+          U.OriginPath := LOrigin_pathField.AsString;
+          U.IncludeLine:= LInclude_lineField.AsInteger;
         end;
         List.Add(U);
         FQFindUsersOfUnit.Next;
@@ -20932,20 +21903,30 @@ begin
       Exit;
     end;
     try
+      var LAField := Q.FieldByName('a' );
+      var LBField := Q.FieldByName('b' );
+      var LNvField := Q.FieldByName('nv');
+      var LNcField := Q.FieldByName('nc');
+      var LVnField := Q.FieldByName('vn');
+      var LCnField := Q.FieldByName('cn');
+      var LTvField := Q.FieldByName('tv'    );
+      var LTcField := Q.FieldByName('tc'    );
+      var LNdfmField := Q.FieldByName('ndfm'  );
+      var LDfmclsField := Q.FieldByName('dfmcls');
       while not Q.Eof do
       begin
-        E.ReaderFileId:= Q.FieldByName('a' ).AsLargeInt;
-        E.DeclFileId  := Q.FieldByName('b' ).AsLargeInt;
-        E.VarCount    := Q.FieldByName('nv').AsInteger ;
-        E.ConstCount  := Q.FieldByName('nc').AsInteger ;
-        E.VarNames    := Q.FieldByName('vn').AsString  ;
-        E.ConstNames  := Q.FieldByName('cn').AsString  ;
+        E.ReaderFileId:= LAField.AsLargeInt;
+        E.DeclFileId  := LBField.AsLargeInt;
+        E.VarCount    := LNvField.AsInteger ;
+        E.ConstCount  := LNcField.AsInteger ;
+        E.VarNames    := LVnField.AsString  ;
+        E.ConstNames  := LCnField.AsString  ;
         { COALESCEd in SQL, so a used unit with no globals of a kind, or no
           sibling .dfm, arrives as 0 / '' rather than NULL. }
-        E.DeclVarTotal    := Q.FieldByName('tv'    ).AsInteger;
-        E.DeclConstTotal  := Q.FieldByName('tc'    ).AsInteger;
-        E.DeclDfmObjects  := Q.FieldByName('ndfm'  ).AsInteger;
-        E.DeclDfmRootClass:= Q.FieldByName('dfmcls').AsString ;
+        E.DeclVarTotal    := LTvField.AsInteger;
+        E.DeclConstTotal  := LTcField.AsInteger;
+        E.DeclDfmObjects  := LNdfmField.AsInteger;
+        E.DeclDfmRootClass:= LDfmclsField.AsString ;
         List.Add(E);
         Q.Next;
       end;
@@ -21068,18 +22049,24 @@ begin
         ONLY the missing-column error means "too old"; a locked database or an
         I/O error must surface, or a failed run would look like a clean one. }
       on E: Exception do
-        if Pos('no such column', LowerCase(E.Message)) > 0 then Exit
+        if LowerCase(E.Message).Contains('no such column') then Exit
         else raise;
     end;
     try
+      var LNmField := Q.FieldByName('nm' );
+      var LKdField := Q.FieldByName('kd' );
+      var LFidField := Q.FieldByName('fid');
+      var LLnField := Q.FieldByName('ln' );
+      var LClField := Q.FieldByName('cl' );
+      var LSgField := Q.FieldByName('sg' );
       while not Q.Eof do
       begin
-        D.Name     := Q.FieldByName('nm' ).AsString  ;
-        D.Kind     := Q.FieldByName('kd' ).AsString  ;
-        D.FileId   := Q.FieldByName('fid').AsLargeInt;
-        D.StartLine:= Q.FieldByName('ln' ).AsInteger ;
-        D.StartCol := Q.FieldByName('cl' ).AsInteger ;
-        D.Signature:= Q.FieldByName('sg' ).AsString  ;
+        D.Name     := LNmField.AsString  ;
+        D.Kind     := LKdField.AsString  ;
+        D.FileId   := LFidField.AsLargeInt;
+        D.StartLine:= LLnField.AsInteger ;
+        D.StartCol := LClField.AsInteger ;
+        D.Signature:= LSgField.AsString  ;
         List.Add(D);
         Q.Next;
       end;
@@ -21249,17 +22236,22 @@ begin
       Exit;
     end;
     try
+      var LAField := Q.FieldByName('a'    );
+      var LBField := Q.FieldByName('b'    );
+      var LNgnField := Q.FieldByName('ngn'  );
+      var LNamesField := Q.FieldByName('names');
+      var LAllifaceField := Q.FieldByName('alliface');
       while not Q.Eof do
       begin
-        E.ReaderFileId:= Q.FieldByName('a'    ).AsLargeInt;
-        E.DeclFileId  := Q.FieldByName('b'    ).AsLargeInt;
-        E.GlobalCount := Q.FieldByName('ngn'  ).AsInteger ;
-        E.GlobalNames := Q.FieldByName('names').AsString  ;
+        E.ReaderFileId:= LAField.AsLargeInt;
+        E.DeclFileId  := LBField.AsLargeInt;
+        E.GlobalCount := LNgnField.AsInteger ;
+        E.GlobalNames := LNamesField.AsString  ;
         { MIN over the carrying globals only, so 1 means EVERY one of them is
           interface-typed. A NULL cannot arrive here (the outer WHERE demands
           ng > 0), but AsInteger would render it 0 anyway -- which is the safe
           direction: no interface claim, no injection advice. }
-        E.AllInterfaceTyped:= Q.FieldByName('alliface').AsInteger = 1;
+        E.AllInterfaceTyped:= LAllifaceField.AsInteger = 1;
         List.Add(E);
         Q.Next;
       end;
@@ -21459,9 +22451,12 @@ begin
     QFiles.Connection:= FConn;
     QFiles.SQL.Text:= 'SELECT id, path, language FROM files';
     QFiles.Open;
+    var LPathField := QFiles.FieldByName('path');
+    var LLanguageField := QFiles.FieldByName('language');
+    var LIdField := QFiles.FieldByName('id');
     while not QFiles.Eof do
     begin
-      Path:= QFiles.FieldByName('path').AsString;
+      Path:= LPathField.AsString;
       // A unit is declared by a .pas and by nothing else. Everything else the
       // indexer stores -- the .dfm beside a form unit, the .dpr of a program, the
       // .dpk of a package, an .inc -- must not be able to claim a stem in either
@@ -21472,9 +22467,9 @@ begin
       if Ext <> '.pas' then
       begin
         // 149 HW: a header row `uses-recover --apply` wrote is a FALLBACK candidate (rule C).
-        if (Ext = CHeaderExt) and SameText(QFiles.FieldByName('language').AsString, CHeaderLanguage) then
+        if (Ext = CHeaderExt) and SameText(LLanguageField.AsString, CHeaderLanguage) then
           HeaderStems.AddOrSetValue(LowerCase(ChangeFileExt(ExtractFileName(Path), '')),
-            QFiles.FieldByName('id').AsLargeInt);
+            LIdField.AsLargeInt);
         QFiles.Next;
         Continue;
       end;
@@ -21485,12 +22480,11 @@ begin
       // LastDelimiter -- ONE-based, returning 0 for "absent", hence '> 0' and
       // +1. Both are correct; neither may be copied onto the other.
       Slash:= Path.LastDelimiter('\/');
-      if Slash >= 0 then Stem:= Copy(Path, Slash + 2, MaxInt)
-      else Stem:= Path;
+      Stem:= if Slash >= 0 then Copy(Path, Slash + 2, MaxInt) else Path;
       Stem:= LowerCase(ChangeFileExt(Stem, ''));
       if Stem <> '' then
       begin
-        StemToFileId.AddOrSetValue(Stem, QFiles.FieldByName('id').AsLargeInt);
+        StemToFileId.AddOrSetValue(Stem, LIdField.AsLargeInt);
         Seg:= Stem;
         Dot:= LastDelimiter('.', Seg);          // GLOBAL, 1-based -- see above
         if Dot > 0 then Seg:= Copy(Seg, Dot + 1, MaxInt);
@@ -21547,7 +22541,7 @@ begin
         if Stem = '' then Continue;
         if not StemToFileId.ContainsKey(Stem) then           // rule A missed
         begin
-          if Pos('.', Stem) > 0 then Continue;               // rule B is bare-only
+          if Stem.Contains('.') then Continue;               // rule B is bare-only
           if not SegToStem.TryGetValue(Stem, Seen) then Continue;
           if Seen = CStemAmbiguous then Continue;            // 2+ stems -- decline
           { CRITERION 5, STRUCTURALLY. Rule B is an INFERENCE -- the used name
@@ -22037,12 +23031,16 @@ begin
                  'WHERE kind IN (''class'',''interface'',''type'',''classref'') AND heritage IS NOT NULL AND heritage <> ''''';   { E1 (2026-10-26): a `class of X` row carries X as heritage -> one ordinal-0 row }
       FConn.ExecSQL('DELETE FROM type_ancestors');  // dl:ok sql-update-delete-without-where@d787 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
       Q.Open;
+      var LIdField := Q.FieldByName('id'      );
+      var LFile_idField := Q.FieldByName('file_id' );
+      var LParent_idField := Q.FieldByName('parent_id');
+      var LHeritageField := Q.FieldByName('heritage');
       while not Q.Eof do
       begin
-        var SymId  := Q.FieldByName('id'      ).AsLargeInt;
-        var SymFile:= Q.FieldByName('file_id' ).AsLargeInt;
-        var SymParent: Int64:= Q.FieldByName('parent_id').AsLargeInt;
-        var Tokens := SplitHeritageList(Q.FieldByName('heritage').AsString);
+        var SymId  := LIdField.AsLargeInt;
+        var SymFile:= LFile_idField.AsLargeInt;
+        var SymParent: Int64:= LParent_idField.AsLargeInt;
+        var Tokens := SplitHeritageList(LHeritageField.AsString);
         for var Ord:= 0 to High(Tokens) do
         begin
           var AncArgs: string;
@@ -22185,13 +23183,17 @@ begin
     { 1. candidate type symbols (all, any kind), indexed by lowercased simple name. }
     Q.SQL.Text:= 'SELECT id, file_id, kind, name FROM symbols WHERE kind IS NOT NULL';
     Q.Open;
+    var LIdField := Q.FieldByName('id'     );
+    var LFile_idField := Q.FieldByName('file_id');
+    var LKindField := Q.FieldByName('kind');
+    var LNameField := Q.FieldByName('name'   );
     while not Q.Eof do
     begin
       Sym:= Default(TSymbol);
-      Sym.Id    := Q.FieldByName('id'     ).AsLargeInt;
-      Sym.FileId:= Q.FieldByName('file_id').AsLargeInt;
-      Sym.Kind  := TSymbolKind.FromText(Q.FieldByName('kind').AsString);
-      Sym.Name  := Q.FieldByName('name'   ).AsString;
+      Sym.Id    := LIdField.AsLargeInt;
+      Sym.FileId:= LFile_idField.AsLargeInt;
+      Sym.Kind  := TSymbolKind.FromText(LKindField.AsString);
+      Sym.Name  := LNameField.AsString;
       Lc:= LowerCase(Sym.Name);
       if not NameToCands.ContainsKey(Lc) then NameToCands.Add(Lc, TList<TSymbol>.Create);
       NameToCands[Lc].Add(Sym);
@@ -22201,10 +23203,12 @@ begin
     { 2. per-file in-scope set: the resolved target_file_id of each used unit. }
     Q.SQL.Text:= 'SELECT file_id, target_file_id FROM unit_uses WHERE target_file_id IS NOT NULL';
     Q.Open;
+    LFile_idField := Q.FieldByName('file_id'       );
+    var LTarget_file_idField := Q.FieldByName('target_file_id');
     while not Q.Eof do
     begin
-      var Fid:= Q.FieldByName('file_id'       ).AsLargeInt;
-      var Tid:= Q.FieldByName('target_file_id').AsLargeInt;
+      var Fid:= LFile_idField.AsLargeInt;
+      var Tid:= LTarget_file_idField.AsLargeInt;
       if not FileScope.ContainsKey(Fid) then FileScope.Add(Fid, TList<Int64>.Create);
       FileScope[Fid].Add(Tid);
       Q.Next;
@@ -22221,12 +23225,16 @@ begin
                  'WHERE is_helper = 1 AND heritage IS NOT NULL AND heritage <> ''''';
       FConn.ExecSQL('DELETE FROM type_helpers');  // dl:ok sql-update-delete-without-where@d821 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
       Q.Open;
+      LIdField := Q.FieldByName('id'      );
+      LFile_idField := Q.FieldByName('file_id' );
+      LKindField := Q.FieldByName('kind'    );
+      var LHeritageField := Q.FieldByName('heritage');
       while not Q.Eof do
       begin
-        var HelperId  := Q.FieldByName('id'      ).AsLargeInt;
-        var HelperFile:= Q.FieldByName('file_id' ).AsLargeInt;
-        var HelperKind:= Q.FieldByName('kind'    ).AsString;
-        var TargetName:= SplitHeritageList(Q.FieldByName('heritage').AsString);
+        var HelperId  := LIdField.AsLargeInt;
+        var HelperFile:= LFile_idField.AsLargeInt;
+        var HelperKind:= LKindField.AsString;
+        var TargetName:= SplitHeritageList(LHeritageField.AsString);
         { A helper has exactly one target (the single heritage entry).
           We ignore multiple targets (malformed, but graceful degradation). }
         if Length(TargetName) > 0 then
@@ -24097,8 +25105,7 @@ begin
     WidenScopeThroughAddedTypes;
     WidenScopeThroughRemovedTypes;
   end;
-  if Scoped then ScopeWhere:= MaterializeResolveScope
-  else ScopeWhere:= '';
+  ScopeWhere:= if Scoped then MaterializeResolveScope else '';
   { INCR18 step 4: from here to the commit, every binding this pass writes keeps its first old
     value, so CollectPurityScope can name the refs that MOVED rather than the refs re-read. }
   if Scoped then InstallPurityMoveTriggers
@@ -24251,9 +25258,10 @@ begin
         '(' + CallSiteRefKindSql('refs') + ' OR refs.kind IN (''member-access'', ''' + REF_KIND_PROP_SPEC + ''', ''' + REF_KIND_REC_FIELD + ''', ''' + REF_KIND_INDEX_ACCESS + ''', ''' + REF_KIND_EXPORT + '''))';
       if Scoped then QStale.SQL.Text:= QStale.SQL.Text + ' AND (' + ScopeWhere + ')';  // dl:ok taint-sql-injection@9e79 -- REVIEWED 2026-11-22 INT-FINAL: ScopeWhere is MaterializeResolveScope's constant subquery on temp.dl_scope_refs; no text reaches it
       QStale.Open;
+      var LFile_idField := QStale.FieldByName('file_id');
       while not QStale.Eof do
       begin
-        var Fid: Int64:= QStale.FieldByName('file_id').AsLargeInt;
+        var Fid: Int64:= LFile_idField.AsLargeInt;
         if (Fid > 0) and Resolver.FileIsStaleProbe(Fid) then StaleIds.Add(Fid);
         QStale.Next;
       end;
@@ -24356,24 +25364,35 @@ begin
       BeatRefs:= 0;
       PfMark:= Resolver.ProfBegin(cpsStreamMain); { 151 PF: DRAGLINT_PROFILE_CALLS sections }
       BeatStreamOpen(FConn, Q, 'resolve calls');
+      var LIdField := Q.FieldByName('id');
+      var LSymbol_idField := Q.FieldByName('symbol_id');
+      var LFile_idField := Q.FieldByName('file_id'   );
+      var LKindField := Q.FieldByName('kind'      );
+      var LName_textField := Q.FieldByName('name_text' );
+      var LStart_lineField := Q.FieldByName('start_line');
+      var LStart_colField := Q.FieldByName('start_col' );
+      var LEnd_lineField := Q.FieldByName('end_line'  );
+      var LEnd_colField := Q.FieldByName('end_col'   );
+      var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
+      var LReceiver_textField := Q.FieldByName('receiver_text');
       while not Q.Eof do
       begin
         Ref:= Default(TReference);
-        Ref.Id:= Q.FieldByName('id').AsLargeInt;
-        if not Q.FieldByName('symbol_id').IsNull then Ref.SymbolId:= Q.FieldByName('symbol_id').AsLargeInt;
-        Ref.FileId   := Q.FieldByName('file_id'   ).AsLargeInt;
-        Ref.Kind     := Q.FieldByName('kind'      ).AsString;
-        Ref.NameText := Q.FieldByName('name_text' ).AsString;
-        Ref.StartLine:= Q.FieldByName('start_line').AsInteger;
-        Ref.StartCol := Q.FieldByName('start_col' ).AsInteger;
-        Ref.EndLine  := Q.FieldByName('end_line'  ).AsInteger;
-        Ref.EndCol   := Q.FieldByName('end_col'   ).AsInteger;
-        if not Q.FieldByName('enclosing_symbol_id').IsNull then
-          Ref.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt;
+        Ref.Id:= LIdField.AsLargeInt;
+        if not LSymbol_idField.IsNull then Ref.SymbolId:= LSymbol_idField.AsLargeInt;
+        Ref.FileId   := LFile_idField.AsLargeInt;
+        Ref.Kind     := LKindField.AsString;
+        Ref.NameText := LName_textField.AsString;
+        Ref.StartLine:= LStart_lineField.AsInteger;
+        Ref.StartCol := LStart_colField.AsInteger;
+        Ref.EndLine  := LEnd_lineField.AsInteger;
+        Ref.EndCol   := LEnd_colField.AsInteger;
+        if not LEnclosing_symbol_idField.IsNull then
+          Ref.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt;
         { T-11: the receiver the PARSER recorded (or a previous resolve wrote);
           ResolveOne prefers it over re-reading the source line. NULL -> ''. }
-        if not Q.FieldByName('receiver_text').IsNull then
-          Ref.ReceiverText:= Q.FieldByName('receiver_text').AsString;
+        if not LReceiver_textField.IsNull then
+          Ref.ReceiverText:= LReceiver_textField.AsString;
 
         Inc(BeatRefs);
         if BeatRefs mod RESOLVE_BEAT_EVERY = 0 then BeatProgress(BeatRefs); { 1.40 heartbeat: the 37-minute pass is not silent }
@@ -24668,16 +25687,7 @@ begin
             zeroing above the try. Naming an edge here would be naming stack
             noise, and this branch is a FACT the investigation wants: the
             failure was before the first edge insert (set-up, prescan, DELETE or Q.Open). }
-          if Ref.Id = 0 then
-            Diag:= Diag +
-              '  no row had been read when this failed -- set-up, the prescan, the DELETE or the ' +
-              'stream open raised, so there is NO failing edge to name.' + sLineBreak
-          else
-            Diag:= Diag +
-              Format('  failing edge: ref_id=%d target_symbol_id=%d receiver_type_symbol_id=%d confidence=%s',
-                     [Edge.RefId, Edge.TargetSymbolId, Edge.ReceiverTypeSymbolId, Edge.Confidence]) + sLineBreak +
-              Format('  its ref: id=%d file_id=%d %d:%d name=%s',
-                     [Ref.Id, Ref.FileId, Ref.StartLine, Ref.StartCol, Ref.NameText]) + sLineBreak;
+          Diag:= if Ref.Id = 0 then Diag + '  no row had been read when this failed -- set-up, the prescan, the DELETE or the ' + 'stream open raised, so there is NO failing edge to name.' + sLineBreak else Diag + Format('  failing edge: ref_id=%d target_symbol_id=%d receiver_type_symbol_id=%d confidence=%s', [Edge.RefId, Edge.TargetSymbolId, Edge.ReceiverTypeSymbolId, Edge.Confidence]) + sLineBreak + Format('  its ref: id=%d file_id=%d %d:%d name=%s', [Ref.Id, Ref.FileId, Ref.StartLine, Ref.StartCol, Ref.NameText]) + sLineBreak;
           Diag:= Diag +
             '  KEEP THIS DATABASE AND THIS LOG -- do not simply re-run. A re-run ' +
             'succeeded in 2026-08-17 and destroyed the only occurrence.';
@@ -24973,9 +25983,9 @@ begin
         Q.Next;
       end;
       Q.Close;
-      for var Ix:= 0 to High(Direct) do
+      for var LItem in Direct do
       begin
-        var A  : TTypeAncestor:= Direct[Ix];
+        var A  : TTypeAncestor:= LItem;
         var Key: string       := LowerCase(A.Name);
         if not Seen.ContainsKey(Key) then
         begin
@@ -25371,9 +26381,10 @@ var
     if ASymId <= 0 then Exit;
     Q.ParamByName('pid').AsLargeInt:= ASymId;
     Q.Open;
+    var LNameField := Q.FieldByName('name');
     while not Q.Eof do
     begin
-      Names.AddOrSetValue(LowerCase(Q.FieldByName('name').AsString), True);
+      Names.AddOrSetValue(LowerCase(LNameField.AsString), True);
       Q.Next;
     end;
     Q.Close;
@@ -25408,16 +26419,21 @@ procedure ReadHelperEdges(Q: TFDQuery; List: TList<THelperEdge>);
 var
   Edge: THelperEdge;
 begin
+  var LHelper_symbol_idField := Q.FieldByName('helper_symbol_id');
+  var LTarget_nameField := Q.FieldByName('target_name');
+  var LTarget_symbol_idField := Q.FieldByName('target_symbol_id');
+  var LTarget_file_idField := Q.FieldByName('target_file_id');
+  var LHelper_kindField := Q.FieldByName('helper_kind');
   while not Q.Eof do
   begin
     Edge:= Default(THelperEdge);
-    Edge.HelperSymbolId := Q.FieldByName('helper_symbol_id').AsLargeInt;
-    Edge.TargetName     := Q.FieldByName('target_name').AsString;
-    if not Q.FieldByName('target_symbol_id').IsNull then
-      Edge.TargetSymbolId:= Q.FieldByName('target_symbol_id').AsLargeInt;
-    if not Q.FieldByName('target_file_id').IsNull then
-      Edge.TargetFileId  := Q.FieldByName('target_file_id').AsLargeInt;
-    Edge.HelperKind     := Q.FieldByName('helper_kind').AsString;
+    Edge.HelperSymbolId := LHelper_symbol_idField.AsLargeInt;
+    Edge.TargetName     := LTarget_nameField.AsString;
+    if not LTarget_symbol_idField.IsNull then
+      Edge.TargetSymbolId:= LTarget_symbol_idField.AsLargeInt;
+    if not LTarget_file_idField.IsNull then
+      Edge.TargetFileId  := LTarget_file_idField.AsLargeInt;
+    Edge.HelperKind     := LHelper_kindField.AsString;
     List.Add(Edge);
     Q.Next;
   end;
@@ -25502,9 +26518,10 @@ begin
                  'WHERE h.parent_id = :unit_id AND m.name <> ''''';
     Q.ParamByName('unit_id').AsLargeInt:= AUnitSymbolId;
     Q.Open;
+    var LNField := Q.FieldByName('n');
     while not Q.Eof do
     begin
-      List.Add(Q.FieldByName('n').AsString);
+      List.Add(LNField.AsString);
       Q.Next;
     end;
     Result:= List.ToArray;

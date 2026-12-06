@@ -32,8 +32,14 @@ uses
 
 type
   /// <summary>One DL_FIELDS_INFO row, as the lint rules read it.</summary>
-  /// <remarks>Names (Table, Field, LookupDataset ...) keep the repository's spelling; every lookup by name is
-  /// case-insensitive. A column the repository's schema does not have reads as '' / 0 / False.</remarks>
+  /// <remarks>
+  /// Names (Table, Field, LookupDataset ...) keep the repository's spelling; every lookup by name is
+  /// case-insensitive. A column the repository's schema does not have reads as '' / 0 / False.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V164.REPO.Lookup.LookupFact (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.RepoFacts.TLintRepoFacts.FindField (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.TLintRepoFacts.ReadFields (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext.FieldFact (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.FieldFact (DRagLint.V165.REPO.Ext2.pas) (+18 more)</para>
+  /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.REPO.Lookup, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext, DRagLint.V165.REPO.Ext2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRepoFieldFact = record
     /// <summary>TABLE_NAME and FIELD_NAME: the key of the row.</summary>
     Table: string;
@@ -78,6 +84,12 @@ type
   end;
 
   /// <summary>One DL_GRID_COLUMNS row.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V164.RepoFacts.pas) ?, DRagLint.V164.REPO.Dfm.CheckCaption (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.REPO.Dfm.RecordedTableOf (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.RepoFacts.TLintRepoFacts.FindGridColumn (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.TLintRepoFacts.ReadColumns (DRagLint.V164.RepoFacts.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.RepoFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRepoGridColumn = record
     /// <summary>FORM_NAME (the form's root object name), VIEW_NAME, COLUMN_NAME: the key of the row.</summary>
     Form: string;
@@ -98,6 +110,12 @@ type
   end;
 
   /// <summary>One DL_DATASETS_INFO row. The repository keys it by DS_ID only; lint finds it by UPDATE_TABLE_NAME.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V164.RepoFacts.pas) ?, DRagLint.V164.REPO.Dfm.CheckUpdateTable (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.RepoFacts.TLintRepoFacts.Create (DRagLint.V164.RepoFacts.pas) ?, DRagLint.V164.RepoFacts.TLintRepoFacts.FindDatasetInfo (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.TLintRepoFacts.ReadDatasets (DRagLint.V164.RepoFacts.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRepoDatasetInfo = record
     DsId: Integer;
     UpdateTable: string;
@@ -107,6 +125,12 @@ type
   end;
 
   /// <summary>One DL_ENUMVALUES row.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V164.RepoFacts.pas) ?, DRagLint.V164.RepoFacts.TLintRepoFacts.Create (DRagLint.V164.RepoFacts.pas) ?, DRagLint.V164.RepoFacts.TLintRepoFacts.EnumValuesOf (DRagLint.V164.RepoFacts.pas) ?, DRagLint.V164.RepoFacts.TLintRepoFacts.ReadEnums (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext2.CheckEnum (DRagLint.V165.REPO.Ext2.pas) ?</para>
+  /// <para>Used in units: DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRepoEnumValue = record
     EnumType: string;
     Order: Integer;
@@ -116,25 +140,72 @@ type
   end;
 
   /// <summary>The field repository of a project, read-only, as the field-repo lint rules see it.</summary>
-  /// <remarks>Immutable once returned; safe to share between threads. Obtained from LintRepoFactsOf (cached) or
-  /// LoadLintRepoFacts (not cached).</remarks>
+  /// <remarks>
+  /// Immutable once returned; safe to share between threads. Obtained from LintRepoFactsOf (cached) or
+  /// LoadLintRepoFacts (not cached).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.RepoDfmFindings (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.CheckProp (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.REPO.Lookup.LookupFact (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.REPO.Lookup.Silenced (DRagLint.V164.REPO.Lookup.pas) (+20 more)</para>
+  /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.REPO.Lookup, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext, DRagLint.V165.REPO.Ext2</para>
+  /// <para>Implemented by: TLintRepoFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ILintRepoFacts = interface
     ['{6F0C9C3E-2A52-4D7B-9C3B-7E1F5A0D4B21}']
     /// <summary>The repository file the facts were read from.</summary>
     /// <returns>The path as located; never ''.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckProject (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.AllFields"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.EnumValuesOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.Excepted"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FieldsOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FindDatasetInfo"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function RepoFile: string;
     /// <summary>The cache key: file, stamp of the file and of its -wal.</summary>
     /// <returns>&lt;file&gt;|&lt;stamp&gt;|&lt;wal stamp&gt;.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.RepoFacts.FormFor (DRagLint.V164.RepoFacts.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.AllFields"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.EnumValuesOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.Excepted"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FieldsOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FindDatasetInfo"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function StampKey: string;
     /// <summary>True when DL_FIELDS_INFO has at least one row of the table (case-insensitive).</summary>
     /// <param name="pTable">Table name.</param>
     /// <returns>False for an unknown table.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.Resolve (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.RepoFacts.TRepoForm.Resolve (DRagLint.V164.RepoFacts.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.AllFields"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.EnumValuesOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.Excepted"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FieldsOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FindDatasetInfo"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function KnowsTable(const pTable: string): Boolean;
     /// <summary>The DL_FIELDS_INFO row of a table and field (case-insensitive).</summary>
     /// <param name="pTable">Table name.</param>
     /// <param name="pField">Field name.</param>
     /// <param name="pFact">The row; Default when not found.</param>
     /// <returns>True when the row exists.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.Resolve (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.LookupFact (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.FieldFact (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.CheckDataset (DRagLint.V165.REPO.Ext2.pas), DRagLint.V165.REPO.Ext2.FieldFact (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.AllFields"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.EnumValuesOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.Excepted"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FieldsOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FindDatasetInfo"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FindField(const pTable, pField: string; out pFact: TRepoFieldFact): Boolean;
     /// <summary>Every DL_FIELDS_INFO row of a table, in repository order; empty when the table is unknown.</summary>
     /// <param name="pTable">Table name.</param>
@@ -143,9 +214,29 @@ type
     /// <summary>Every DL_FIELDS_INFO row whose LOOKUP_DATASET is the component (case-insensitive).</summary>
     /// <param name="pLookupDataset">The lookup dataset component name.</param>
     /// <returns>The rows; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.RepoFacts.TRepoForm.Resolve (DRagLint.V164.RepoFacts.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.AllFields"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.EnumValuesOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.Excepted"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FieldsOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FindDatasetInfo"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function LookupFieldsOf(const pLookupDataset: string): TArray<TRepoFieldFact>;
     /// <summary>Every DL_FIELDS_INFO row.</summary>
     /// <returns>A copy of the rows, by table and field.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.REPO.Ext2.CheckUnused (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.EnumValuesOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.Excepted"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FieldsOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FindDatasetInfo"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FindField"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AllFields: TArray<TRepoFieldFact>;
     /// <summary>The DL_GRID_COLUMNS row of a form's column component (case-insensitive; the view is not needed:
     /// component names are unique in a form).</summary>
@@ -153,6 +244,16 @@ type
     /// <param name="pColumn">The column component name.</param>
     /// <param name="pColumnRow">The row; Default when not found.</param>
     /// <returns>True when the row exists.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.CheckCaption (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.RecordedTableOf (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.RepoFacts.TRepoForm.RepoKeyOf (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.TRepoForm.Resolve (DRagLint.V164.RepoFacts.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.AllFields"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.EnumValuesOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.Excepted"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FieldsOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FindDatasetInfo"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FindGridColumn(const pForm, pColumn: string; out pColumnRow: TRepoGridColumn): Boolean;
     /// <summary>Every DL_GRID_COLUMNS row of a form.</summary>
     /// <param name="pForm">The form's root object name.</param>
@@ -162,18 +263,54 @@ type
     /// <param name="pUpdateTable">Table name.</param>
     /// <param name="pInfo">The row; Default when none or more than one row names the table.</param>
     /// <returns>True when exactly one row names the table.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.CheckUpdateTable (DRagLint.V164.REPO.Dfm.pas), DRagLint.V165.REPO.Ext2.CheckDataset (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.AllFields"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.EnumValuesOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.Excepted"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FieldsOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FindField"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FindDatasetInfo(const pUpdateTable: string; out pInfo: TRepoDatasetInfo): Boolean;
     /// <summary>The DL_ENUMVALUES rows of an enum type, by EORDER; empty when none.</summary>
     /// <param name="pEnumType">ENUMTYPE.</param>
     /// <returns>The rows; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.REPO.Ext2.CheckEnum (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.AllFields"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.Excepted"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FieldsOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FindDatasetInfo"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FindField"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function EnumValuesOf(const pEnumType: string): TArray<TRepoEnumValue>;
     /// <summary>True when a DL_EXCEPTIONS row silences the finding (DRagLint.FieldRepo.Exceptions.IsExcepted).</summary>
     /// <param name="pFinding">Rule, DatasetKey (`&lt;unit&gt;.&lt;component&gt;`, IRepoForm.DatasetKey), table, field, property.</param>
     /// <returns>True when the finding is to be dropped.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.Report (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.Silenced (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.Silenced (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.Silenced (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.AllFields"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.EnumValuesOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FieldsOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FindDatasetInfo"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FindField"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Excepted(const pFinding: TFrFinding): Boolean;
   end;
 
   /// <summary>One own (depth 0) property of a DFM component, from dfm_properties.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V164.REPO.Dfm.Report (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.REPO.Lookup.IsLookupComponent (DRagLint.V164.REPO.Lookup.pas) ?, DRagLint.V164.REPO.Lookup.MakeFinding (DRagLint.V164.REPO.Lookup.pas) ?, DRagLint.V164.RepoFacts.ReadComponents (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.TRepoDfmComponent.Prop (DRagLint.V164.RepoFacts.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.REPO.Lookup, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext, DRagLint.V165.REPO.Ext2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRepoDfmProp = record
     /// <summary>Dotted name as the DFM writes it: `FieldName`, `DataBinding.FieldName`, `Properties.MaxLength`.</summary>
     Name: string;
@@ -189,9 +326,20 @@ type
   end;
 
   /// <summary>What a component is to the field-repo rules.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.RoleOf (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext.EventsOf (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.FormatProp (DRagLint.V165.REPO.Ext2.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRepoDfmRole = (rdrOther, rdrField, rdrGridColumn);
 
   /// <summary>One component of a form, from dfm_objects, with its own properties.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V164.REPO.Dfm.IsDataField (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.REPO.Dfm.Report (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.REPO.Dfm.Resolve (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.RepoFacts.ReadComponents (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.TRepoForm.FindComponent (DRagLint.V164.RepoFacts.pas) (+36 more)</para>
+  /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.REPO.Lookup, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext, DRagLint.V165.REPO.Ext2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRepoDfmComponent = record
     Name: string;
     ClassName: string;
@@ -208,21 +356,50 @@ type
     /// <param name="pName">Dotted property name.</param>
     /// <param name="pProp">The property; Default when not stated.</param>
     /// <returns>False when the DFM does not state it (the published default applies).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.Report (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.IsLookupComponent (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.REPO.Lookup.MakeFinding (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.RepoFacts.RoleOf (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.TRepoDfmComponent.Value (DRagLint.V164.RepoFacts.pas) (+2 more)</para>
+    /// <para>Calls: Default, SameText</para>
+    /// <para>Returns: True; False</para>
+    /// <para>Reads: Props</para>
+    /// <para>Mutates: pProp (out)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.TRepoDfmComponent.Value"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Prop(const pName: string; out pProp: TRepoDfmProp): Boolean;
     /// <summary>The value of the property.</summary>
     /// <param name="pName">Dotted property name.</param>
     /// <returns>The unquoted value; '' when the DFM does not state it.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.CheckCaption (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.CheckRequired (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.CheckSize (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.CheckUpdateTable (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.IsDataField (DRagLint.V164.REPO.Dfm.pas) (+10 more)</para>
+    /// <para>Calls: DRagLint.V164.RepoFacts.TRepoDfmComponent.Prop</para>
+    /// <para>Returns: if Prop(pName, VProp) then VProp.Value</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.TRepoDfmComponent.Prop"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Value(const pName: string): string;
   end;
 
   /// <summary>Where the repository table of a dataset came from.</summary>
-  /// <remarks>rtsGridRows: DL_GRID_COLUMNS rows of the columns of views bound to it all record one table;
+  /// <remarks>
+  /// rtsGridRows: DL_GRID_COLUMNS rows of the columns of views bound to it all record one table;
   /// rtsLookupRows: its persistent lookup fields match DL_FIELDS_INFO rows (FIELD_NAME + LOOKUP_DATASET) of one table;
   /// rtsDfmTable: the DFM states UpdateOptions.UpdateTableName (else TableName) and the repository knows that table;
-  /// rtsConflict: two of these, or two rows of one, name different tables -- the rules stay silent.</remarks>
+  /// rtsConflict: two of these, or two rows of one, name different tables -- the rules stay silent.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.TRepoForm.DatasetTable (DRagLint.V164.RepoFacts.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRepoTableSource = (rtsNone, rtsGridRows, rtsLookupRows, rtsDfmTable, rtsConflict);
 
   /// <summary>The repository coordinates of one persistent field or grid column.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.REPO.Lookup.LookupFact (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.RepoFacts.TRepoForm.RepoKeyOf (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext.FieldFact (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.FieldFact (DRagLint.V165.REPO.Ext2.pas) (+13 more)</para>
+  /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.REPO.Lookup, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext, DRagLint.V165.REPO.Ext2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRepoKey = record
     /// <summary>Repository table, upper case; '' = unresolved (then RepoKeyOf returns False).</summary>
     Table: string;
@@ -240,48 +417,145 @@ type
   end;
 
   /// <summary>One form (.dfm) of the index, with the repository keys of its components.</summary>
-  /// <remarks>Immutable; cached per index file and sha256 and per repository stamp. Thread-safe.</remarks>
+  /// <remarks>
+  /// Immutable; cached per index file and sha256 and per repository stamp. Thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.RepoDfmFindings (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.CheckProp (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.REPO.Lookup.MakeFinding (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.REPO.Lookup.Silenced (DRagLint.V164.REPO.Lookup.pas) (+21 more)</para>
+  /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.REPO.Lookup, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext, DRagLint.V165.REPO.Ext2</para>
+  /// <para>Implemented by: TRepoForm</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IRepoForm = interface
     ['{B3D1E4A7-5C6F-4E21-8A9D-0C2B7F3E6D54}']
     /// <summary>files.id of the .dfm.</summary>
     /// <returns>The id in the index.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.Report (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.MakeFinding (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.MakeFinding (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.MakeFinding (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.Components"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetKey"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetOfView"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetTable"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DfmPath"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FileId: Int64;
     /// <summary>files.path of the .dfm.</summary>
     /// <returns>The path as indexed.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.Report (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.MakeFinding (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.MakeFinding (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.MakeFinding (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.Components"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetKey"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetOfView"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetTable"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.FileId"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function DfmPath: string;
     /// <summary>The root object name (DL_GRID_COLUMNS.FORM_NAME).</summary>
     /// <returns>'' only for a .dfm without a root object row.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.CheckCaption (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.RecordedTableOf (DRagLint.V164.REPO.Dfm.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.Components"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetKey"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetOfView"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetTable"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DfmPath"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FormName: string;
     /// <summary>The .dfm base name without extension (the unit part of a DL_EXCEPTIONS DatasetKey).</summary>
     /// <returns>For example uCust.</returns>
     function FormUnit: string;
     /// <summary>Every component, root included, in DFM order.</summary>
     /// <returns>A copy of the array.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.CheckForm (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.RecordedTableOf (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckProject (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.TV165RepoExtRules.CheckProject (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.CheckForm (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetKey"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetOfView"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetTable"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DfmPath"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.FileId"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Components: TArray<TRepoDfmComponent>;
     /// <summary>The component of that name (case-insensitive).</summary>
     /// <param name="pName">Component name.</param>
     /// <param name="pComp">The component; Default when not found.</param>
     /// <returns>True when the form has it.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.REPO.Ext.ColumnEditable (DRagLint.V165.REPO.Ext.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.Components"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetKey"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetOfView"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetTable"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DfmPath"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FindComponent(const pName: string; out pComp: TRepoDfmComponent): Boolean;
     /// <summary>The dataset a view or grid is bound to: DataController.DataSource (else DataSource) -> DataSet.</summary>
     /// <param name="pView">View, grid or tree list component name.</param>
     /// <returns>'' when not wired, or wired to a component of another module (`dm.ds`).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.RecordedTableOf (DRagLint.V164.REPO.Dfm.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.Components"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetKey"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetTable"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DfmPath"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.FileId"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function DatasetOfView(const pView: string): string;
     /// <summary>The repository table of a dataset component of this form.</summary>
     /// <param name="pDataset">Dataset component name.</param>
     /// <param name="pTable">Upper-case table; '' unless the result is rtsGridRows, rtsLookupRows or rtsDfmTable.</param>
     /// <returns>Where it came from; rtsNone / rtsConflict = unresolved.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.RecordedTableOf (DRagLint.V164.REPO.Dfm.pas), DRagLint.V165.REPO.Ext2.CheckDataset (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.Components"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetKey"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetOfView"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DfmPath"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.FileId"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function DatasetTable(const pDataset: string; out pTable: string): TRepoTableSource;
     /// <summary>The repository key of a persistent field or grid column.</summary>
     /// <param name="pComponent">Component name.</param>
     /// <param name="pKey">Filled as far as known even when the result is False.</param>
     /// <returns>True when the component is a field or column, has a FieldName and its table is resolved.</returns>
-    /// <remarks>A column with a recorded DL_GRID_COLUMNS row whose TABLE_NAME is set takes that table; any other
-    /// column takes its view's dataset table, a field its parent dataset's (DatasetTable).</remarks>
+    /// <remarks>
+    /// A column with a recorded DL_GRID_COLUMNS row whose TABLE_NAME is set takes that table; any other
+    /// column takes its view's dataset table, a field its parent dataset's (DatasetTable).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.Resolve (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.LookupFact (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.FieldFact (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.FieldFact (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.Components"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetKey"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetOfView"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetTable"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DfmPath"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function RepoKeyOf(const pComponent: string; out pKey: TRepoKey): Boolean;
     /// <summary>The DatasetKey of TFrFinding / DL_EXCEPTIONS.</summary>
     /// <param name="pDataset">Dataset component name.</param>
     /// <returns>`&lt;unit&gt;.&lt;dataset&gt;`.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.Report (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.Silenced (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.Silenced (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.CheckDataset (DRagLint.V165.REPO.Ext2.pas), DRagLint.V165.REPO.Ext2.CheckEnum (DRagLint.V165.REPO.Ext2.pas) (+2 more)</para>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.Components"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetOfView"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetTable"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DfmPath"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.FileId"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function DatasetKey(const pDataset: string): string;
   end;
 
@@ -289,23 +563,49 @@ type
 /// <param name="pStore">The project index; nil or a non-SQLite store gives nil.</param>
 /// <returns>nil when the project names no repository, or it is missing or unreadable (silent: one stderr note per
 /// process, always for a configured repository that cannot be read, else only with DRAGLINT_DEBUG; none with --quiet).</returns>
-/// <remarks>The repository is located as the schema rules do (SchemaRepositoryOf: --project of the command line,
+/// <remarks>
+/// The repository is located as the schema rules do (SchemaRepositoryOf: --project of the command line,
 /// the manifest, or the index's own project) at most every 2 s per index, and re-read only when the file or its
-/// -wal changes. A failed read is retried on the next call. Thread-safe.</remarks>
+/// -wal changes. A failed read is retried on the next call. Thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V164.REPO.Dfm.TV164REPODfmRules.CheckProject (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckProject (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.TV165RepoExtRules.CheckProject (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckProject (DRagLint.V165.REPO.Ext2.pas)</para>
+/// <para>Calls: DRagLint.Lint.SchemaRules.SchemaRepositoryOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, DRagLint.V164.RepoFacts.Refresh, SameText</para>
+/// <para>Returns: nil; GFacts</para>
+/// <seealso cref="DRagLint.Lint.SchemaRules.SchemaRepositoryOf"/>
+/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath"/>
+/// <seealso cref="DRagLint.V164.RepoFacts.Refresh"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LintRepoFactsOf(const pStore: ISymbolStore): ILintRepoFacts;
 
 /// <summary>Reads a field repository file into facts, without the cache.</summary>
 /// <param name="pRepoFile">The .dlrepo file; '' = none.</param>
 /// <param name="pNote">Why the result is nil; '' when it is not.</param>
 /// <returns>nil when the file is '' / missing / unreadable or has no DL_FIELDS_INFO.</returns>
-/// <remarks>Opens the file read-only and closes it before returning. For tests and one-off callers.</remarks>
+/// <remarks>
+/// Opens the file read-only and closes it before returning. For tests and one-off callers.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: DRagLint.V164.RepoFacts.KeyOfRepo, DRagLint.V164.RepoFacts.LoadKeyed</para>
+/// <para>Returns: LoadKeyed(pRepoFile, KeyOfRepo(pRepoFile), pNote, VBroken)</para>
+/// <seealso cref="DRagLint.V164.RepoFacts.KeyOfRepo"/>
+/// <seealso cref="DRagLint.V164.RepoFacts.LoadKeyed"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadLintRepoFacts(const pRepoFile: string; out pNote: string): ILintRepoFacts;
 
 /// <summary>Every form (.dfm) of the index with the repository keys of its components.</summary>
 /// <param name="pStore">The project index (SQLite); otherwise the result is empty.</param>
 /// <param name="pFacts">The repository facts; nil gives an empty result.</param>
 /// <returns>One IRepoForm per .dfm that has at least one object row, by path.</returns>
-/// <remarks>Cached per (index, file id, sha256, repository stamp); a reindexed or edited form is rebuilt. Thread-safe.</remarks>
+/// <remarks>
+/// Cached per (index, file id, sha256, repository stamp); a reindexed or edited form is rebuilt. Thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V164.REPO.Dfm.RepoDfmFindings (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckProject (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.TV165RepoExtRules.CheckProject (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckProject (DRagLint.V165.REPO.Ext2.pas)</para>
+/// <para>Calls: DRagLint.V164.RepoFacts.FormsWhere</para>
+/// <para>Returns: FormsWhere(pStore, pFacts, 0)</para>
+/// <seealso cref="DRagLint.V164.RepoFacts.FormsWhere"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RepoFormsOf(const pStore: ISymbolStore; const pFacts: ILintRepoFacts): TArray<IRepoForm>;
 
 /// <summary>One form of the index by its file id.</summary>
@@ -313,6 +613,13 @@ function RepoFormsOf(const pStore: ISymbolStore; const pFacts: ILintRepoFacts): 
 /// <param name="pDfmFileId">files.id of a .dfm.</param>
 /// <param name="pFacts">The repository facts; nil gives nil.</param>
 /// <returns>nil when the id is not a .dfm with object rows.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: DRagLint.V164.RepoFacts.FormsWhere</para>
+/// <para>Returns: nil; VForms[0]</para>
+/// <seealso cref="DRagLint.V164.RepoFacts.FormsWhere"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RepoFormOf(const pStore: ISymbolStore; pDfmFileId: Int64; const pFacts: ILintRepoFacts): IRepoForm;
 
 implementation

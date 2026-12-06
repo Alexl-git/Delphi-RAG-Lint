@@ -44,6 +44,12 @@ const
 
 type
   /// <summary>What the RC-F2 lexer knows about one source line.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Fix.V167.RCF2.pas) ?, declaration (DRagLint.V167.RCF2.pas) ?, DRagLint.Fix.V167.RCF2.FixTabs (DRagLint.Fix.V167.RCF2.pas) ?, DRagLint.Fix.V167.RCF2.LineInfo (DRagLint.Fix.V167.RCF2.pas), DRagLint.V167.RCF2.TRcf2Checks.ScanLines (DRagLint.V167.RCF2.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.Fix.V167.RCF2, DRagLint.V167.RCF2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcf2LineInfo = record
     /// <summary>The line is a content line of a ''' multi-line string (strictly between its opener and closer).</summary>
     MlContent: Boolean;
@@ -54,15 +60,34 @@ type
   end;
 
   /// <summary>The RC-F2 checks, shared by the rules and by the fixers.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Fix.V167.RCF2.LineInfo (DRagLint.Fix.V167.RCF2.pas), DRagLint.V167.RCF2.TRcf2Checks.TextLines (DRagLint.V167.RCF2.pas), DRagLint.V167.RCF2.TV167RCF2Rules.CheckFile (DRagLint.V167.RCF2.pas), DRagLint.V167.RCF2.TV167RCF2Rules.CheckRawBytes (DRagLint.V167.RCF2.pas)</para>
+  /// <para>Used in units: DRagLint.Fix.V167.RCF2, DRagLint.V167.RCF2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcf2Checks = class
   public
     /// <summary>Lexes Delphi source lines (comments, '...' strings, ''' multi-line strings) and reports per line
     /// whether it belongs to a multi-line string and whether a TAB sits inside a string literal.</summary>
     /// <param name="ALines">The source lines, without line breaks.</param>
     /// <returns>One entry per line of ALines.</returns>
-    /// <remarks>Pure. A multi-line string opens with an odd run of 3 or more quotes that ends the line and closes on
-    /// the first line whose text, after leading blanks, starts with the same run.</remarks>
+    /// <remarks>
+    /// Pure. A multi-line string opens with an odd run of 3 or more quotes that ends the line and closes on
+    /// the first line whose text, after leading blanks, starts with the same run.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Fix.V167.RCF2.LineInfo (DRagLint.Fix.V167.RCF2.pas), DRagLint.V167.RCF2.TRcf2Checks.TextLines (DRagLint.V167.RCF2.pas)</para>
+    /// <para>Calls: Default, DRagLint.V167.RCF2.IsBlank, DRagLint.V167.RCF2.LexCode, DRagLint.V167.RCF2.QuoteRun, Pos</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 42 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF2.IsBlank"/>
+    /// <seealso cref="DRagLint.V167.RCF2.LexCode"/>
+    /// <seealso cref="DRagLint.V167.RCF2.QuoteRun"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TRcf2Checks.Semicolons"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TRcf2Checks.TextLines"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ScanLines(const ALines: TArray<string>): TArray<TRcf2LineInfo>; static;
     /// <summary>The superfluous-semicolon findings of one parsed unit.</summary>
     /// <param name="AFile">Path reported in the findings (TAstParseCache key).</param>
@@ -70,6 +95,18 @@ type
     /// <param name="ARawSrc">The bytes on disk (same offsets as ASrc); nil = no preprocessing happened.</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>Findings in tree order; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCF2.TV167RCF2Rules.CheckFile (DRagLint.V167.RCF2.pas)</para>
+    /// <para>Calls: DRagLint.V167.RCF2.TSemiRun.Create, DRagLint.V167.RCF2.TSemiRun.Run</para>
+    /// <para>Returns: LRun.Run(ARoot)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF2.TSemiRun.Create"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TSemiRun.Run"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TRcf2Checks.ScanLines"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TRcf2Checks.TextLines"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Semicolons(const AFile: string; const ASrc, ARawSrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
     /// <summary>The tab-character and / or trailing-whitespace findings of one file's bytes.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
@@ -78,35 +115,116 @@ type
     /// <param name="ATrailing">Report trailing-whitespace.</param>
     /// <param name="ATabWidth">The tab width named in the tab-character message.</param>
     /// <returns>Findings in line order; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCF2.TV167RCF2Rules.CheckRawBytes (DRagLint.V167.RCF2.pas)</para>
+    /// <para>Calls: Copy, DRagLint.Refactor.TextEdit.TTextFileFormat.Decode, DRagLint.V167.RCF2.Finding, DRagLint.V167.RCF2.IsBlank, DRagLint.V167.RCF2.TRcf2Checks.ScanLines, Format, Pos</para>
+    /// <para>Complexity: 13 (cyclomatic, outer body), 24 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Decode"/>
+    /// <seealso cref="DRagLint.V167.RCF2.Finding"/>
+    /// <seealso cref="DRagLint.V167.RCF2.IsBlank"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TRcf2Checks.ScanLines"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TRcf2Checks.Semicolons"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function TextLines(const AFile: string; const ABytes: TBytes; ATabs, ATrailing: Boolean;
       ATabWidth: Integer): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v167 lane RC-F2; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV167RCF2Rules = class
   public
     /// <summary>Declares the three rule ids of the lane, all structure hints, all OFF by default.</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, DRagLint.V167.RCF2.TabWidthParam</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TabWidthParam"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one unit: superfluous-semicolon when this run enabled it, from the parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings; nil when none, when the rule is not enabled or the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V167.RCF2.Enabled, DRagLint.V167.RCF2.TRcf2Checks.Semicolons, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Returns: nil; TRcf2Checks.Semicolons(ACtx.Path, LParsed.Src, LParsed.RawSrc, LParsed.Tree.RootNode)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V167.RCF2.Enabled"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TRcf2Checks.Semicolons"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.Catalog"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check: tab-character and trailing-whitespace on a .pas / .dpr / .dpk (never a .dfm).</summary>
     /// <param name="ACtx">The file being linted (config, narrow rule).</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Findings; nil when none or when neither rule is enabled.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ThresholdFor, DRagLint.V167.RCF2.Enabled, DRagLint.V167.RCF2.TRcf2Checks.TextLines, ExtractFileExt, MatchText</para>
+    /// <para>Returns: nil; TRcf2Checks.TextLines(AFilePath, ABytes, LTabs, LTrailing, LWidth)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ThresholdFor"/>
+    /// <seealso cref="DRagLint.V167.RCF2.Enabled"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TRcf2Checks.TextLines"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckDfm"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCF2.TV167RCF2Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 
@@ -264,7 +382,7 @@ type
     FSrc: TBytes;
     FRaw: TBytes;
     FOut: TList<TLintFinding>;
-    function PrevSignificant(const ANode: TTSNode): TTSNode;
+    class function PrevSignificant(const ANode: TTSNode): TTSNode; static;
     function EndsInSemicolon(const ANode: TTSNode): Boolean;
     function GapDiffers(AFrom, ATo: UInt32): Boolean;
     procedure Examine(const AContainer: TTSNode);
@@ -290,7 +408,7 @@ begin
   inherited Destroy;
 end;
 
-function TSemiRun.PrevSignificant(const ANode: TTSNode): TTSNode;
+class function TSemiRun.PrevSignificant(const ANode: TTSNode): TTSNode;
 begin
   Result:= ANode.PrevSibling;
   while (not Result.IsNull) and (Result.NodeType = N_COMMENT) do Result:= Result.PrevSibling;

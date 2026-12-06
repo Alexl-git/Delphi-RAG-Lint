@@ -15,6 +15,12 @@ uses
 
 type
   /// <summary>Raised when a schema fact cannot be written as DDL (a type the dialect has no clause for).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.RegenPlan.TypeKey (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenSql.ConstraintStatement (DRagLint.FieldRepo.RegenSql.pas), DRagLint.FieldRepo.RegenSql.CreateTableStatement (DRagLint.FieldRepo.RegenSql.pas), DRagLint.FieldRepo.RegenSql.InlineType (DRagLint.FieldRepo.RegenSql.pas), DRagLint.FieldRepo.RegenSql.ReferencedColumns (DRagLint.FieldRepo.RegenSql.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenPlan, DRagLint.FieldRepo.RegenSql</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ERgSqlError = class(Exception);
 
 /// <summary>The type part of a column declaration: the quoted domain name, or the inline type with its character
@@ -22,6 +28,16 @@ type
 /// <param name="pColumn">The column.</param>
 /// <returns>E.g. "D_CODE", VARCHAR(40) CHARACTER SET UTF8, NUMERIC(15,2), BLOB SUB_TYPE 1 CHARACTER SET UTF8.</returns>
 /// <exception cref="ERgSqlError">The inline type has no DDL clause (unknown type code, no length, odd charset).</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildLoads (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.TypeKey (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenSql.ColumnDeclaration (DRagLint.FieldRepo.RegenSql.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.InlineType, DRagLint.FieldRepo.RegenSql.TypeFactsOf</para>
+/// <para>Returns: QuoteName(pColumn.DomainName)</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.InlineType"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.TypeFactsOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ColumnTypeText(const pColumn: TFbColumn): string;
 
 /// <summary>A full column declaration for CREATE TABLE: name, type, identity, own default, NOT NULL, COLLATE.</summary>
@@ -30,14 +46,34 @@ function ColumnTypeText(const pColumn: TFbColumn): string;
 /// domain's or the column's own).</param>
 /// <returns>The declaration without a trailing comma.</returns>
 /// <exception cref="ERgSqlError">As ColumnTypeText.</exception>
-/// <remarks>NOT NULL is written only when the domain does not already carry it; an identity column is NOT NULL by
-/// itself and gets no clause. COLLATE only when it differs from the domain's.</remarks>
+/// <remarks>
+/// NOT NULL is written only when the domain does not already carry it; an identity column is NOT NULL by
+/// itself and gets no clause. COLLATE only when it differs from the domain's.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenSql.CreateTableStatement (DRagLint.FieldRepo.RegenSql.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.ColumnTypeText, DRagLint.FieldRepo.RegenSql.FindDomain, DRagLint.FieldRepo.RegenSql.IdentityClause</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 15 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.ColumnTypeText"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.FindDomain"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.IdentityClause"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ColumnDeclaration(const pColumn: TFbColumn; const pModel: TFbSchemaModel): string;
 
 /// <summary>CREATE DOMAIN with type, default, NOT NULL, CHECK and COLLATE (file 10-domains.sql).</summary>
 /// <param name="pDomain">The domain.</param>
 /// <returns>One statement without terminator.</returns>
 /// <exception cref="ERgSqlError">The domain type has no DDL clause.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.DomainStatementsOf (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.InlineType, DRagLint.FieldRepo.RegenSql.TypeFactsOf</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.InlineType"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.TypeFactsOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DomainStatement(const pDomain: TFbDomain): string;
 
 /// <summary>CREATE TABLE with the stored columns only -- no key, no CHECK, no computed column (file 20-tables.sql).</summary>
@@ -45,11 +81,27 @@ function DomainStatement(const pDomain: TFbDomain): string;
 /// <param name="pModel">The model holding the table's columns and the domains.</param>
 /// <returns>One statement; columns in Position order (ties by name).</returns>
 /// <exception cref="ERgSqlError">The table has no stored column, or a column type has no DDL clause.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.TableStatementsOf (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.ColumnDeclaration, DRagLint.FieldRepo.RegenSql.TableColumns, Format</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.ColumnDeclaration"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.TableColumns"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CreateTableStatement(const pTable: TFbTable; const pModel: TFbSchemaModel): string;
 
 /// <summary>CREATE SEQUENCE with START WITH and INCREMENT BY (file 25-generators.sql).</summary>
 /// <param name="pGenerator">The sequence.</param>
 /// <returns>One statement.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.SequenceStatementsOf (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, Format</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SequenceStatement(const pGenerator: TFbGenerator): string;
 
 /// <summary>ALTER TABLE ADD CONSTRAINT for a PK, UNIQUE, CHECK or FOREIGN KEY constraint (files 40 / 50 / 55).</summary>
@@ -59,18 +111,44 @@ function SequenceStatement(const pGenerator: TFbGenerator): string;
 /// made up (IsSystemConstraintName) is not replayed: the target names the constraint itself (v165 RG-B).</returns>
 /// <exception cref="ERgSqlError">Unknown kind, a CHECK without text, or a FOREIGN KEY whose referenced constraint is
 /// not in the model.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.ConstraintsOfKind (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.IsSystemConstraintName, DRagLint.FieldRepo.RegenSql.QuotedList, DRagLint.FieldRepo.RegenSql.ReferencedColumns, DRagLint.FieldRepo.RegenSql.RuleClause, DRagLint.FieldRepo.RegenSql.UsingIndex</para>
+/// <para>Returns: VHead + 'PRIMARY KEY (' + QuotedList(pConstraint.Columns) + ')' + UsingIndex(pConstraint); VHead + 'UNIQUE (' + QuotedList(pConstraint.Columns) + ')' + UsingIndex(pConstraint); VHead + 'FOREIGN KEY (' + QuotedList(pConstraint.Columns) + ') REFERENCES ' + QuoteName(pConstraint.RefTable); VHead + pConstraint.CheckSource</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.IsSystemConstraintName"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.QuotedList"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.ReferencedColumns"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.RuleClause"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ConstraintStatement(const pConstraint: TFbConstraint; const pModel: TFbSchemaModel): string;
 
 /// <summary>True for a constraint name Firebird made up for an unnamed constraint (INTEG_ followed by digits): it is not a
 /// schema fact, a new database numbers its own (its NOT NULL constraints take those numbers first).</summary>
 /// <param name="pName">The constraint name.</param>
 /// <returns>True for INTEG_&lt;digits&gt;.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.ConstraintFactName (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenSql.ConstraintStatement (DRagLint.FieldRepo.RegenSql.pas)</para>
+/// <para>Calls: CharInSet</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsSystemConstraintName(const pName: string): Boolean;
 
 /// <summary>CREATE [UNIQUE] [DESCENDING] INDEX on columns or COMPUTED BY, plus ALTER INDEX INACTIVE when the index is
 /// inactive (file 57-indices.sql).</summary>
 /// <param name="pIndex">The index.</param>
 /// <returns>One or two statements.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.IndexStatementsOf (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.QuotedList</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.QuotedList"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IndexStatements(const pIndex: TFbIndex): TArray<string>;
 
 /// <summary>The computed columns of one table: ALTER TABLE ADD ... COMPUTED BY, then ALTER COLUMN POSITION back to the
@@ -79,18 +157,43 @@ function IndexStatements(const pIndex: TFbIndex): TArray<string>;
 /// <param name="pModel">The model.</param>
 /// <returns>Two statements per computed column, in Position order; empty when the table has none.</returns>
 /// <exception cref="ERgSqlError">A computed column type has no DDL clause.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.ComputedOf (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.InlineType, DRagLint.FieldRepo.RegenSql.TableColumns, DRagLint.FieldRepo.RegenSql.TypeFactsOf, Format</para>
+/// <para>Returns: nil</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.InlineType"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.TableColumns"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.TypeFactsOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ComputedStatements(const pTable: string; const pModel: TFbSchemaModel): TArray<string>;
 
 /// <summary>COMMENT ON for every described table, column, domain, sequence and index of the model (part of file
 /// 90-comments.sql; procedural objects come from DRagLint.FieldRepo.RegenProc).</summary>
 /// <param name="pModel">The model.</param>
 /// <returns>Statements in kind order (domains, sequences, tables, columns, indices), each kind by name.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.CommentStatementsOf (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenSql.CommentOn</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenSql.CommentOn"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SchemaCommentStatements(const pModel: TFbSchemaModel): TArray<string>;
 
 /// <summary>A plain SQL file: the header lines as -- comments, then every statement followed by ';'.</summary>
 /// <param name="pHeader">Comment lines (without the -- prefix).</param>
 /// <param name="pStatements">Statements without terminator.</param>
 /// <returns>The text; every line ends with CRLF; same input = same text.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildRegenPlan (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.SqlFile (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Returns: VBuilder.ToString</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SqlFileText(const pHeader, pStatements: TArray<string>): string;
 
 /// <summary>The stored columns of a table, or its computed ones, in Position order (ties by name).</summary>
@@ -98,6 +201,13 @@ function SqlFileText(const pHeader, pStatements: TArray<string>): string;
 /// <param name="pTable">Table name (exact).</param>
 /// <param name="pComputed">True = only COMPUTED BY columns; False = only stored ones.</param>
 /// <returns>The columns.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildLoads (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.FactMap (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenSql.ComputedStatements (DRagLint.FieldRepo.RegenSql.pas), DRagLint.FieldRepo.RegenSql.CreateTableStatement (DRagLint.FieldRepo.RegenSql.pas), DRagLint.FieldRepo.RegenVerifyFb.DigestSpecs (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+/// <para>Calls: CompareStr</para>
+/// <para>Returns: VList.ToArray</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TableColumns(const pModel: TFbSchemaModel; const pTable: string; pComputed: Boolean): TArray<TFbColumn>;
 
 implementation

@@ -21,7 +21,7 @@ uses
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.Core.Interfaces.ISymbolStore.DumpAllCallEdges, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, FileExists, Format, Writeln</para>
-/// <para>Returns: 0</para>
+/// <para>Returns: 2; 0</para>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DumpAllCallEdges"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
@@ -65,6 +65,19 @@ function FindCalleesLibraryDb(const AArgs: TArgs; var AProjectDb: string): strin
 /// <returns>0 when --qname resolved and at least one callee (resolved or external) was found;
 /// 1 if --qname does not resolve to any symbol OR it calls nothing (GitHub #17, 1.52 -- an empty
 /// answer, as query find-callers); 2 on usage error / missing or stale db.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.CallGraph.EmitExternalCallees, DRagLint.CLI.CallGraph.FindCalleesLibraryDb, DRagLint.CLI.CallGraph.RoutinesOfBareName, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFound, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.TLibraryOracle.Create, DRagLint.Query.Callers.ResolutionOfConfidence, FileExists, Format, Writeln</para>
+/// <para>Returns: 2; 1; if (Total = 0) and (Ext.Listed = 0) and (Ext.NotOpen = 0) then 1</para>
+/// <para>Complexity: 26 (cyclomatic, outer body), 91 lines (full implementation)</para>
+/// <seealso cref="DRagLint.CLI.CallGraph.EmitExternalCallees"/>
+/// <seealso cref="DRagLint.CLI.CallGraph.FindCalleesLibraryDb"/>
+/// <seealso cref="DRagLint.CLI.CallGraph.RoutinesOfBareName"/>
+/// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
+/// <seealso cref="DRagLint.CLI.Common.ReportNotFound"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DoFindCallees(const AArgs: TArgs): Integer;
 
 /// <summary>v14 (D5 T9): drag-lint ambiguous-calls [--qname X|--file F] [--json]
@@ -84,7 +97,7 @@ function DoFindCallees(const AArgs: TArgs): Integer;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.Core.Interfaces.ISymbolStore.GetAmbiguousCalls, FileExists, Format, Writeln</para>
-/// <para>Returns: 0</para>
+/// <para>Returns: 2; 0</para>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAmbiguousCalls"/>
 /// <!-- drag-lint:auto END -->
@@ -114,8 +127,8 @@ function DoAmbiguousCalls(const AArgs: TArgs): Integer;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.CallGraph.ResolveEndpointIds, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFound, DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks, DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, FileExists, Format, Writeln</para>
-/// <para>Returns: 1; 0</para>
-/// <para>Complexity: 30 (cyclomatic, outer body), 149 lines (full implementation)</para>
+/// <para>Returns: 2; 1; 0</para>
+/// <para>Complexity: 30 (cyclomatic, outer body), 178 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.CallGraph.ResolveEndpointIds"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
 /// <seealso cref="DRagLint.CLI.Common.ReportNotFound"/>
@@ -146,8 +159,8 @@ function DoCallPath(const AArgs: TArgs): Integer;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.CallGraph.BuildCallGraphJson, DRagLint.CLI.CallGraph.RenderCallGraphText, DRagLint.CLI.CallGraph.ResolveEndpointIds, DRagLint.CLI.Common.AddStalenessPairs, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFound, FileExists, Format, LowerCase, Trim, Writeln</para>
-/// <para>Returns: 2; 0</para>
-/// <para>Complexity: 15 (cyclomatic, outer body), 72 lines (full implementation)</para>
+/// <para>Returns: 2; 1; 0</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 86 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.CallGraph.BuildCallGraphJson"/>
 /// <seealso cref="DRagLint.CLI.CallGraph.RenderCallGraphText"/>
 /// <seealso cref="DRagLint.CLI.CallGraph.ResolveEndpointIds"/>
@@ -178,8 +191,8 @@ function DoCallGraph(const AArgs: TArgs): Integer;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: BuildNodeJson, BuildSummaryJson, CharInSet, DRagLint.CLI.CallGraph.DoReverseCallTree.BuildTreeJson, DRagLint.CLI.CallGraph.DoReverseCallTree.EmitRendering, DRagLint.CLI.CallGraph.DoReverseCallTree.RenderNodeChart, DRagLint.CLI.CallGraph.DoReverseCallTree.RenderNodeText, DRagLint.CLI.CallGraph.ResolveEndpointIds, DRagLint.CLI.Common.AddStalenessPairs, DRagLint.CLI.Common.ExplicitDbsExist (+13 more)</para>
-/// <para>Returns: 1; 0</para>
-/// <para>Complexity: 29 (cyclomatic, outer body), 230 lines (full implementation)</para>
+/// <para>Returns: 2; 1; 0</para>
+/// <para>Complexity: 29 (cyclomatic, outer body), 252 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.CallGraph.DoReverseCallTree.BuildTreeJson"/>
 /// <seealso cref="DRagLint.CLI.CallGraph.DoReverseCallTree.EmitRendering"/>
@@ -216,8 +229,8 @@ function DoReverseCallTree(const AArgs: TArgs): Integer;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: BuildNodeJson, BuildSummaryJson, CharInSet, DRagLint.CLI.CallGraph.DoButterfly.BuildTreeJson, DRagLint.CLI.CallGraph.DoButterfly.RenderNodeChart, DRagLint.CLI.CallGraph.DoButterfly.RenderNodeText, DRagLint.CLI.CallGraph.ResolveEndpointIds, DRagLint.CLI.Common.AddStalenessPairs, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore (+12 more)</para>
-/// <para>Returns: 1; 0</para>
-/// <para>Complexity: 22 (cyclomatic, outer body), 229 lines (full implementation)</para>
+/// <para>Returns: 2; 1; 0</para>
+/// <para>Complexity: 22 (cyclomatic, outer body), 239 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.CallGraph.DoButterfly.BuildTreeJson"/>
 /// <seealso cref="DRagLint.CLI.CallGraph.DoButterfly.RenderNodeChart"/>

@@ -167,15 +167,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoDocumentStripQName (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Model.DocRegionFitsDecl, DRagLint.Core.Model.DocRegionInGapWindow, DRagLint.Doc.Strip.BuildDeleteEdits, DRagLint.Doc.Strip.IsBlankSourceLine, DRagLint.Doc.Strip.IsDocLine, DRagLint.Doc.Strip.StripRegion, DRagLint.Doc.Strip.TryLoadLines</para>
+    /// <para>Calls: Default, DRagLint.Core.Model.DocRegionFitsDecl, DRagLint.Core.Model.DocRegionInGapWindow, DRagLint.Doc.Harvest.EndPastBanners, DRagLint.Doc.Strip.BuildDeleteEdits, DRagLint.Doc.Strip.IsBlankSourceLine, DRagLint.Doc.Strip.IsDocLine, DRagLint.Doc.Strip.StripRegion, DRagLint.Doc.Strip.TryLoadLines</para>
     /// <para>Returns: Default(TStripResult)</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 95 lines (full implementation)</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 97 lines (full implementation)</para>
     /// <para>Mutates: ARegionStartLine (out), ARegionEndLine (out)</para>
     /// <seealso cref="DRagLint.Core.Model.DocRegionFitsDecl"/>
     /// <seealso cref="DRagLint.Core.Model.DocRegionInGapWindow"/>
+    /// <seealso cref="DRagLint.Doc.Harvest.EndPastBanners"/>
     /// <seealso cref="DRagLint.Doc.Strip.BuildDeleteEdits"/>
     /// <seealso cref="DRagLint.Doc.Strip.IsBlankSourceLine"/>
-    /// <seealso cref="DRagLint.Doc.Strip.IsDocLine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function StripSymbolRegion(const AFilePath: string; ADeclLine: Integer;

@@ -28,7 +28,7 @@ type
   /// signatureHelp, diagnostics.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleCompletion (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleSignatureHelp (DRagLint.LSP.Server.pas) (+2 more)</para>
+  /// <para>Used by: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FullRulesLoop (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.LintOnWorker (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleCompletion (DRagLint.LSP.Server.pas) (+3 more)</para>
   /// <para>Used in units: DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -126,7 +126,7 @@ type
       /// <remarks>
       /// Prefer this overload. The single-store one delegates here.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: CharInSet, Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByPrefix, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Completion.EnclosingTypeDescendsFrom, DRagLint.LSP.Completion.TLspCompletion.MakeCompletionItem, DRagLint.Resolver.TypeAt.TTypeAtResolver.CollectMembers, DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveMemberScope, LowerCase, Pos, SameText, StartsText</para>
+      /// <para>Calls: CharInSet, Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByPrefix, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Completion.EnclosingTypeDescendsFrom, DRagLint.LSP.Completion.TLspCompletion.MakeCompletionItem, DRagLint.Resolver.TypeAt.TTypeAtResolver.CollectMembers, DRagLint.Resolver.TypeAt.TTypeAtResolver.ResolveMemberScope, LowerCase, SameText, StartsText</para>
       /// <para>Overload 2 of 2</para>
       /// <para>Complexity: 31 (cyclomatic, outer body), 156 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
@@ -150,7 +150,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleSignatureHelp (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: CharInSet, Copy, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.LSP.Completion.TLspCompletion.EmptySigHelp, DRagLint.LSP.Completion.TLspCompletion.StripParamModifier, DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4, Pos, SplitString, Trim</para>
-      /// <para>Complexity: 39 (cyclomatic, outer body), 197 lines (full implementation)</para>
+      /// <para>Complexity: 38 (cyclomatic, outer body), 195 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Readable"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
@@ -172,7 +172,7 @@ type
       /// BuildDiagnostics(ALinter, AFile, AStore, Default(TTargetRuleGate)).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.LintOnWorker (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: Default, DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4</para>
       /// <para>Overload 1 of 2</para>
       /// <para>Directives: overload</para>
@@ -201,7 +201,7 @@ type
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindCompilerFindingsForFile, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSyntaxErrors, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware, DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat, DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check, DRagLint.Lint.Config.TLintConfig.ApplySeverity, DRagLint.Lint.Config.TLintConfig.Load, DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds (+21 more)</para>
       /// <para>Returns: TJSONArray.Create</para>
       /// <para>Overload 2 of 2</para>
-      /// <para>Complexity: 31 (cyclomatic, outer body), 291 lines (full implementation)</para>
+      /// <para>Complexity: 31 (cyclomatic, outer body), 290 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: overload</para>
@@ -262,7 +262,7 @@ type
       /// <remarks>
       /// Pure. Findings without a rule id are skipped.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FullRulesLoop (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson.IntField, DRagLint.LSP.Completion.TLspCompletion.MapLintSeverityToLspSeverity, TJSONArray, TJSONObject</para>
       /// <para>Returns: nil; TJSONArray.Create</para>
       /// <seealso cref="DRagLint.Lint.RuleCatalog.IsRoutineMetricRule"/>
@@ -385,7 +385,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.LSP.Completion.TLspCompletion.MapSymbolKindToLspKind, DRagLint.Symbol.Describe.DescribeTypeKind, LowerCase, Pos, Trim</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.LSP.Completion.TLspCompletion.MapSymbolKindToLspKind, DRagLint.Symbol.Describe.DescribeTypeKind, LowerCase, Trim</para>
       /// <para>Complexity: 15 (cyclomatic, outer body), 101 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
@@ -646,7 +646,7 @@ begin
   if ASym.Modifiers <> '' then
   begin
     var VisWord: string:= LowerCase(Trim(ASym.Modifiers));
-    if (Pos('private', VisWord) > 0) or (Pos('protected', VisWord) > 0) then Quals:= VisWord;
+    if (VisWord.Contains('private')) or (VisWord.Contains('protected')) then Quals:= VisWord;
   end;
 
   if ASym.Kind = skProperty then
@@ -659,7 +659,7 @@ begin
       (`property Color;`) whose accessors are inherited -- reporting it as
       anything would be a guess. }
     if AccWord <> '' then
-      if Quals = '' then Quals:= AccWord else Quals:= Quals + ', ' + AccWord;
+      Quals:= if Quals = '' then AccWord else Quals + ', ' + AccWord;
   end;
 
   if Quals <> '' then DetailStr:= '[' + Quals + '] ' + DetailStr;
@@ -730,13 +730,13 @@ begin
       procedure, so nothing protected is legal there. }
     Owner:= Sym;
     Guard:= 0;
-    while (Owner.Id > 0) and not (Owner.Kind in [skClass, skRecord, skInterface]) and (Guard < 16) do
+    while (Owner.Id > 0) and (Owner.Kind not in [skClass, skRecord, skInterface]) and (Guard < 16) do
     begin
       if Owner.ParentId <= 0 then Break;
       Owner:= St.GetSymbolById(Owner.ParentId);
       Inc(Guard);
     end;
-    if (Owner.Id <= 0) or not (Owner.Kind in [skClass, skRecord, skInterface]) then Exit;
+    if (Owner.Id <= 0) or (Owner.Kind not in [skClass, skRecord, skInterface]) then Exit;
 
     if SameText(Owner.Name, ATypeName) then Exit(True);
     Anc:= St.GetTransitiveAncestors(Owner.Id);
@@ -878,8 +878,8 @@ begin
         Vis:= LowerCase(Sym.Modifiers);
         if not SameUnit then
         begin
-          if Pos('private', Vis) > 0 then Continue;
-          if (Pos('protected', Vis) > 0) and not AllowProt then Continue;
+          if Vis.Contains('private') then Continue;
+          if (Vis.Contains('protected')) and not AllowProt then Continue;
         end;
         Result.AddElement(MakeCompletionItem(Sym, ScopeStore));
       end;
@@ -931,7 +931,6 @@ var
   SigsArr      : TJSONArray     ;
   ParamsArr    : TJSONArray     ;
   ParamObj     : TJSONObject    ;
-  J            : Integer        ;
   DocStr       : string         ;
   InSigParenStr: string         ;
   SigParenStart: Integer        ;
@@ -1062,8 +1061,7 @@ begin
         if Grp = '' then Continue;
         // Get names before the colon.
         ColonPos:= Pos(':', Grp);
-        if ColonPos > 0 then NamesStr:= Copy(Grp, 1, ColonPos - 1)
-        else NamesStr:= Grp;
+        NamesStr:= if ColonPos > 0 then Copy(Grp, 1, ColonPos - 1) else Grp;
         // Split on ',' to get individual names.
         Names:= SplitString(NamesStr, ',');
         for NIdx:= 0 to High(Names) do
@@ -1095,10 +1093,10 @@ begin
     end;
 
     ParamsArr:= TJSONArray.Create;
-    for J:= 0 to Params.Count - 1 do
+    for var LItem in Params do
     begin
       ParamObj:= TJSONObject.Create;
-      ParamObj.AddPair('label', Params[J]);
+      ParamObj.AddPair('label', LItem);
       ParamsArr.AddElement(ParamObj);
     end;
     SigInfoObj.AddPair('parameters', ParamsArr);
@@ -1431,8 +1429,7 @@ begin
            VerifiedMarkerHash(F, MarkLines, DiagMarkHi)) then Continue; { v1511 Y4: verdict, not equality }
       if (F.RelatedLine > 0) and (F.RelatedFile <> '') then
       begin
-        if SameText(F.RelatedFile, AFile) then RLines:= MarkLines
-        else RLines:= TLiveDocuments.ReadLines(F.RelatedFile);
+        RLines:= if SameText(F.RelatedFile, AFile) then MarkLines else TLiveDocuments.ReadLines(F.RelatedFile);
         PartnerOk:= False;
         if F.RelatedLine <= Length(RLines) then
           for RM in TReviewMarkers.Parse(RLines[F.RelatedLine - 1]) do
@@ -1536,8 +1533,7 @@ begin
     begin
       if Item is not TJSONObject then Continue;
       Obj:= TJSONObject(Item);
-      if not Obj.TryGetValue<string>('rule', Rule) then
-        if not Obj.TryGetValue<string>('rule_id', Rule) then Continue;
+      if (not Obj.TryGetValue<string>('rule', Rule)) and (not Obj.TryGetValue<string>('rule_id', Rule)) then Continue;
       if not Obj.TryGetValue<string>('severity', Sev) then Sev:= 'info';
 
       StartObj:= TJSONObject.Create;
@@ -1571,7 +1567,7 @@ begin
   end;
 end; // function
 
-class function TLspCompletion.BuildCodeActions(const AFile: string; AStartLine, AStartCol, AEndLine, AEndCol: Integer;
+class function TLspCompletion.BuildCodeActions(const AFile: string; AStartLine, AStartCol, AEndLine, AEndCol: Integer;  // dl:ok unused-parameter@56a2 -- v167 LOOPZERO-DL: LSP Range contract (line+column); code actions match diagnostics by line today, the columns are kept for the protocol shape
   const ADiagnostics: TJSONArray): TJSONArray;
 var
   Lines: TStringList;

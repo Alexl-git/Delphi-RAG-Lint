@@ -306,7 +306,6 @@ end;
 function TIgnoreStack.IsIgnored(const APath: string; AIsDir: Boolean): Boolean;
 var
   LayerIdx: Integer;
-  RuleIdx : Integer;
   Layer   : TLayer ;
   Rule    : TRule  ;
   Base    : string ;
@@ -322,9 +321,9 @@ begin
   for LayerIdx:= 0 to FLayers.Count - 1 do
   begin
     Layer:= FLayers[LayerIdx];
-    for RuleIdx:= 0 to Layer.Count - 1 do
+    for var LItem in Layer do
     begin
-      Rule:= Layer[RuleIdx];
+      Rule:= LItem;
       // Dir-only rules do not apply to plain files.
       if Rule.DirOnly and not AIsDir then Continue;
       // Match: try base name first; if pattern contains a separator also try

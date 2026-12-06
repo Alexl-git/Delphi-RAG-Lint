@@ -111,7 +111,7 @@ function NowUnixUtc: Int64;
 /// TDateTime, which is ambiguous for the repeated hour at DST end (stored +3600 s). This reads the
 /// UTC FILETIME and never touches a time zone.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CycleFix.FileStampIsCurrent (DRagLint.CLI.CycleFix.pas), DRagLint.Convert.Apply.FileStampIsCurrent (DRagLint.Convert.Apply.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromIndexOrFile (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.LoadDfmPropsView (DRagLint.FormsMap.pas) (+10 more)</para>
+/// <para>Called from: DRagLint.CLI.CycleFix.FileStampIsCurrent (DRagLint.CLI.CycleFix.pas), DRagLint.Convert.Apply.FileStampIsCurrent (DRagLint.Convert.Apply.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromIndexOrFile (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.LoadDfmPropsView (DRagLint.FormsMap.pas) (+11 more)</para>
 /// <para>Calls: DRagLint.Core.FileTime.TryGetFileMTimeUnix</para>
 /// <seealso cref="DRagLint.Core.FileTime.TryGetFileMTimeUnix"/>
 /// <!-- drag-lint:auto END -->
@@ -124,7 +124,8 @@ function FileMTimeUnix(const APath: string): Int64;
 /// <param name="pLibPath">The library .sqlite path. A missing file or -wal stamps as '-'.</param>
 /// <returns>A text that moves when a writer commits to the library and stays put when a
 /// reader only opens it.</returns>
-/// <remarks>1.67 TAILS167: the -wal write TIME is not part of the stamp. Opening the WAL-mode
+/// <remarks>
+/// 1.67 TAILS167: the -wal write TIME is not part of the stamp. Opening the WAL-mode
 /// library, even read-only (the CLI stamps while its own connection is open), creates or touches
 /// the -wal, so every reader -- that run, an IDE, an LSP, another index -- sent the next scoped
 /// purity run to the whole database. A writer either appends frames (the -wal grows), rewrites
@@ -133,7 +134,16 @@ function FileMTimeUnix(const APath: string): Int64;
 /// -wal header, sharing the file with any writer; a -wal that cannot be read stamps as '?', which
 /// a later run never matches by accident (a whole-database run, the safe side). Lives here, not
 /// in DRagLint.Analysis.PurityStage (resolver surface), because it decides only WHEN the stage
-/// runs whole, never what it writes.</remarks>
+/// runs whole, never what it writes.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunPurityStage (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Core.FileTime.LibraryDbStamp.FileStamp, DRagLint.Core.FileTime.LibraryDbStamp.WalStamp, FileExists, FindClose, FindFirst, Format, FormatDateTime, IntToStr, LowerCase</para>
+/// <para>Returns: LowerCase(pLibPath) + '|' + FileStamp(pLibPath) + '|' + WalStamp(pLibPath + '-wal')</para>
+/// <para>Catches: EStreamError (swallowed)</para>
+/// <seealso cref="DRagLint.Core.FileTime.LibraryDbStamp.FileStamp"/>
+/// <seealso cref="DRagLint.Core.FileTime.LibraryDbStamp.WalStamp"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LibraryDbStamp(const pLibPath: string): string;implementation
 
 uses

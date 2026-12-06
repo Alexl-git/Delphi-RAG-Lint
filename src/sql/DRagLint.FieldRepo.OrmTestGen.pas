@@ -29,9 +29,21 @@ uses
 /// with a column region 19 cannot stream (its u unit does not compile either); no unit is planned for that table.</param>
 /// <returns>One entry per planned unit, new, changed or unchanged against the file on disk (OrmPlanFile).</returns>
 /// <exception cref="EOrmGenError">A name in pTables is not a table of the repository.</exception>
-/// <remarks>The unit names the registry enumerations' unit MSCTYPES (as gen-orm does) when the table has an enumeration
+/// <remarks>
+/// The unit names the registry enumerations' unit MSCTYPES (as gen-orm does) when the table has an enumeration
 /// column, uMicBinaryStream and u&lt;T&gt;; it is 7-bit ASCII. An enumeration is filled with its High value and changed to its
-/// Low value by the control, so a one-value enumeration fails FirstDiffNamesEachColumn.</remarks>
+/// Low value by the control, so a one-value enumeration fails FirstDiffNamesEachColumn.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmGen.CheckedTables, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, DRagLint.FieldRepo.OrmTestGen.GenerateOrmBinTest, Format</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.CheckedTables"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmPlanFile"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanGenOrmTests(pRepo: TFDConnection; const pTestsDir: string; const pTables: TArray<string>;
   pSkipped: TStrings): TArray<TOrmFileChange>;
 

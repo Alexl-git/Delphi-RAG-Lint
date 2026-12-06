@@ -15,6 +15,12 @@ uses
 
 type
   /// <summary>One DL_DATASET_HOMES row (schema 9).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DatasetHome.pas) ?, DRagLint.FieldRepo.Check.CheckHomes (DRagLint.FieldRepo.Check.pas) ?, DRagLint.FieldRepo.DatasetHome.FindDatasetHome (DRagLint.FieldRepo.DatasetHome.pas), DRagLint.FieldRepo.DatasetHome.HomeOfRow (DRagLint.FieldRepo.DatasetHome.pas) ?, DRagLint.FieldRepo.DatasetHome.LoadDatasetHomes (DRagLint.FieldRepo.DatasetHome.pas) ? (+7 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.DatasetHome, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrDatasetHome = record
     /// <summary>HOME_NAME: `@Form.Dataset`, the TABLE_NAME of the dataset's DL_FIELDS_INFO rows.</summary>
     Name: string;
@@ -36,6 +42,12 @@ type
 /// that folder is the default repository folder _DL-REPO (the project folder).</summary>
 /// <param name="pRepoFile">The repository file path.</param>
 /// <returns>An absolute folder path without a trailing delimiter.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.CheckHomes (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DatasetHome.DatasetHomeDfmPath (DRagLint.FieldRepo.DatasetHome.pas)</para>
+/// <para>Calls: ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileName, ExtractFilePath, SameText</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DatasetHomeBaseFolder(const pRepoFile: string): string;
 
 /// <summary>DFM_PATH of a home: the DFM relative to DatasetHomeBaseFolder (`..\` steps allowed); the absolute path when
@@ -43,12 +55,27 @@ function DatasetHomeBaseFolder(const pRepoFile: string): string;
 /// <param name="pRepoFile">The repository file path.</param>
 /// <param name="pDfmFile">The DFM path as read.</param>
 /// <returns>The stored path text.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddHome (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DatasetHome.DatasetHomeBaseFolder, ExpandFileName, ExtractRelativePath, IncludeTrailingPathDelimiter</para>
+/// <para>Returns: ExtractRelativePath(IncludeTrailingPathDelimiter(DatasetHomeBaseFolder(pRepoFile)), ExpandFileName(pDfmFile))</para>
+/// <seealso cref="DRagLint.FieldRepo.DatasetHome.DatasetHomeBaseFolder"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DatasetHomeDfmPath(const pRepoFile, pDfmFile: string): string;
 
 /// <summary>Why a home name cannot be stored: it is longer than DL_FIELDS_INFO.TABLE_NAME (spec T3: blocked, never
 /// truncated).</summary>
 /// <param name="pHome">The home name.</param>
 /// <returns>'' when it fits; else `the home name has N characters, more than 68`.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanHomes (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: Format</para>
+/// <para>Returns: if Length(pHome) &gt; HOME_NAME_LEN then</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DatasetHomeBlock(const pHome: string): string;
 
 /// <summary>Reads one DL_DATASET_HOMES row.</summary>
@@ -56,11 +83,29 @@ function DatasetHomeBlock(const pHome: string): string;
 /// <param name="pName">The HOME_NAME, exact.</param>
 /// <param name="pHome">The row when found.</param>
 /// <returns>True when the row exists.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanHomes (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanDataset (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.DatasetHome.HomeOfRow, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <para>Returns: False; not VQuery.Eof</para>
+/// <para>Mutates: pHome (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.DatasetHome.HomeOfRow"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindDatasetHome(pRepo: TFDConnection; const pName: string; out pHome: TFrDatasetHome): Boolean;
 
 /// <summary>Every DL_DATASET_HOMES row in HOME_NAME order (repo check).</summary>
 /// <param name="pRepo">An open repository; a schema below 9 gives none.</param>
 /// <returns>The rows.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.CheckHomes (DRagLint.FieldRepo.Check.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DatasetHome.HomeOfRow, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <seealso cref="DRagLint.FieldRepo.DatasetHome.HomeOfRow"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadDatasetHomes(pRepo: TFDConnection): TArray<TFrDatasetHome>;
 
 implementation

@@ -10,6 +10,13 @@ interface
 /// <summary>True for the sub-verb this unit runs: paths.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoPathsVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsImplementedSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_PATHS)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoPathsSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo paths`: the relation paths from --from up to --to within --depth steps (default 3, ruling
@@ -19,7 +26,22 @@ function IsRepoPathsSub(const pSub: string): Boolean;
 /// <param name="pJson">--json: one JSON object on stdout.</param>
 /// <returns>0 = paths listed (or stats); 1 = no path, a missing file, or no relation and no schema facts;
 /// 2 = usage.</returns>
-/// <remarks>Reads the repository only. Not thread-safe.</remarks>
+/// <exception cref="ERepoError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Schema.OpenRepository: Repository not found: %s</exception>
+/// <remarks>
+/// Reads the repository only. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoPaths.FlagValue, DRagLint.CLI.RepoPaths.HasFlag, DRagLint.CLI.RepoPaths.RunPaths, DRagLint.CLI.RepoPaths.RunStats, DRagLint.FieldRepo.RelationRepo.LoadRelationGraph, DRagLint.FieldRepo.Schema.OpenRepository, DRagLint.FieldRepo.SchemaFacts.HasSchema, StrToIntDef, Writeln</para>
+/// <para>Returns: EXIT_USAGE; EXIT_FAIL; if VStats then RunStats(VGraph, VDepth, Length(VSkipped), pJson)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 45 lines (full implementation)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoPaths.FlagValue"/>
+/// <seealso cref="DRagLint.CLI.RepoPaths.HasFlag"/>
+/// <seealso cref="DRagLint.CLI.RepoPaths.RunPaths"/>
+/// <seealso cref="DRagLint.CLI.RepoPaths.RunStats"/>
+/// <seealso cref="DRagLint.FieldRepo.RelationRepo.LoadRelationGraph"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoPathsVerb(const pPath: string; pJson: Boolean): Integer;
 
 implementation

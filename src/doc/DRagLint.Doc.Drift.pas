@@ -152,10 +152,10 @@ type
     /// That is what TDocFactsRenderOptions is for.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/3 (DRagLint.Doc.Drift.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas), DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas)</para>
-    /// <para>Calls: ContainsText, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Drift.CalleeRaisesType, DRagLint.Doc.Drift.CollapseAllWhitespace, DRagLint.Doc.Drift.DescReadsInputOnly, DRagLint.Doc.Drift.DocParamCovers, DRagLint.Doc.Drift.DocParamTagNames, DRagLint.Doc.Drift.EffectiveIndentWidth, DRagLint.Doc.Drift.EffectiveSignature, DRagLint.Doc.Drift.ExtractCodeIdents (+35 more)</para>
+    /// <para>Calls: ContainsText, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Drift.CalleeRaisesType, DRagLint.Doc.Drift.CollapseAllWhitespace, DRagLint.Doc.Drift.DescReadsInputOnly, DRagLint.Doc.Drift.DocParamCovers, DRagLint.Doc.Drift.DocParamTagNames, DRagLint.Doc.Drift.EffectiveIndentWidth, DRagLint.Doc.Drift.EffectiveSignature, DRagLint.Doc.Drift.ExtractCodeIdents (+37 more)</para>
     /// <para>Returns: Findings.ToArray</para>
     /// <para>Overload 1 of 2</para>
-    /// <para>Complexity: 66 (cyclomatic, outer body), 617 lines (full implementation)</para>
+    /// <para>Complexity: 68 (cyclomatic, outer body), 639 lines (full implementation)</para>
     /// <para>Directives: overload</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Doc.Drift.CalleeRaisesType"/>
@@ -436,10 +436,10 @@ end;
 // cannot serve a stale answer and needs no explicit invalidation. Unreadable
 // answers nil (and is not cached), and the caller reads that as width 0.
 threadvar
-  GLinesPath : string;
+  GLinesPath : string;  // dl:ok threadvar-managed@a2ab -- v167 LOOPZERO-DL: bounded per-thread line cache keyed by path+size+stamp (one file per thread); see the comment above the threadvar block
   GLinesSize : Int64;
   GLinesStamp: Int64;
-  GLines     : TArray<string>;
+  GLines     : TArray<string>;  // dl:ok threadvar-managed@8f3d -- v167 LOOPZERO-DL: bounded per-thread line cache keyed by path+size+stamp (one file per thread); see the comment above the threadvar block
 
 function FileLinesCached(const AFilePath: string): TArray<string>;
 var

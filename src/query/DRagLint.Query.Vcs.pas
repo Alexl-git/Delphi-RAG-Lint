@@ -23,9 +23,20 @@ uses
 
 type
   /// <summary>The version control tool a working copy belongs to.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.DecodeBytes (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.FirstLine (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.PrepareEnvironment (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.ReadDiff (DRagLint.Query.Vcs.pas) (+1 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TVcsKind = (vkNone, vkGit, vkHg);
 
   /// <summary>One working copy: the tool and the folder that holds its .git or .hg.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Vcs.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.Query.Vcs.TVcsChangedLines.Create (DRagLint.Query.Vcs.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.ChangeCoupling, DRagLint.CLI.ChangedSince, DRagLint.Query.Vcs</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TVcsWorkingCopy = record
     /// <summary>vkGit or vkHg once FindWorkingCopy answered True; vkNone otherwise.</summary>
     Kind: TVcsKind;
@@ -34,6 +45,12 @@ type
   end;
 
   /// <summary>A run of changed lines in the file as it is on disk; 1-based, both ends included.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.TVcsChangedLines.AddRange (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.TVcsChangedLines.IsChanged (DRagLint.Query.Vcs.pas)</para>
+  /// <para>Used in units: DRagLint.Query.Vcs</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TVcsLineRange = record
     /// <summary>The first changed line.</summary>
     First: Integer;
@@ -42,6 +59,12 @@ type
   end;
 
   /// <summary>One file with changed lines.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.TVcsChangedLines.Files (DRagLint.Query.Vcs.pas)</para>
+  /// <para>Used in units: DRagLint.Query.Vcs</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TVcsChangedFile = record
     /// <summary>The absolute path, with backslashes, in the spelling the tool reported.</summary>
     Path: string;
@@ -54,8 +77,15 @@ type
 
   /// <summary>The lines of a working copy that changed since one revision. Read-only answer of
   /// ChangedLinesSince; frozen for later consumers (gap-plan S4).</summary>
-  /// <remarks>Reference-counted; holds no handle and no process. Not thread-safe to build, safe to read from
-  /// several threads once returned.</remarks>
+  /// <remarks>
+  /// Reference-counted; holds no handle and no process. Not thread-safe to build, safe to read from
+  /// several threads once returned.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Vcs.pas), DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.Query.Vcs.ChangedLinesSince (DRagLint.Query.Vcs.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.ChangedSince, DRagLint.Query.Vcs</para>
+  /// <para>Implemented by: TVcsChangedLines</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IVcsChangedLines = interface
     ['{6B1F3C52-9A4E-4D07-8E21-5C7A90B3D4F1}']
     /// <summary>The working copy the answer was read from.</summary>
@@ -66,15 +96,45 @@ type
     function Revision: string;
     /// <summary>The one changeset the revision names.</summary>
     /// <returns>The tool's full hexadecimal id.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas)</para>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.Files"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.InWorkingCopy"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.IsChanged"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.Revision"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.WorkingCopy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function RevisionId: string;
     /// <summary>Every file with at least one changed line, in the order the tool reported them (tracked
     /// files first, then the files not tracked yet).</summary>
     /// <returns>A copy of the list; empty when nothing changed.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas)</para>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.InWorkingCopy"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.IsChanged"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.Revision"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.RevisionId"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.WorkingCopy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Files: TArray<TVcsChangedFile>;
     /// <summary>Whether a path lies inside the working copy's root folder.</summary>
     /// <param name="pPath">A file path; relative paths are read against the current directory. Compared
     /// without regard to case or slash direction.</param>
     /// <returns>True when the path is under the root.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas)</para>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.Files"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.IsChanged"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.Revision"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.RevisionId"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.WorkingCopy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function InWorkingCopy(const pPath: string): Boolean;
     /// <summary>Whether any line of a span changed since the revision.</summary>
     /// <param name="pPath">The file, as for InWorkingCopy.</param>
@@ -83,12 +143,29 @@ type
     /// pFirstLine.</param>
     /// <returns>True when the span overlaps a changed run, or the file is not tracked yet; False for an
     /// unchanged span, an unchanged file and a file outside the working copy.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas)</para>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.Files"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.InWorkingCopy"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.Revision"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.RevisionId"/>
+    /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.WorkingCopy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function IsChanged(const pPath: string; pFirstLine, pLastLine: Integer): Boolean;
   end;
 
 /// <summary>The tool's name as the user types it.</summary>
 /// <param name="pKind">The kind.</param>
 /// <returns>'git', 'hg', or 'none'.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.Query.Vcs.PickRevisionId (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.ReadDiff.Refuse (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.ReadLogText (DRagLint.Query.Vcs.pas) (+2 more)</para>
+/// <para>Returns: 'git'; 'hg'; 'none'</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function VcsKindName(pKind: TVcsKind): string;
 
 /// <summary>Finds the working copy a folder belongs to: the nearest folder, from pStartFolder upwards, that
@@ -99,7 +176,16 @@ function VcsKindName(pKind: TVcsKind): string;
 /// <param name="pRefusal">Why not, as a clause without a final period; '' when the result is True.</param>
 /// <returns>False when the folder does not exist, when no parent holds a .git or .hg, and when the nearest
 /// such folder holds BOTH (the tool is not chosen for the user).</returns>
-/// <remarks>Reads the file system only; starts no process.</remarks>
+/// <remarks>
+/// Reads the file system only; starts no process.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas)</para>
+/// <para>Calls: DirectoryExists, ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileDir, FileExists, Format, IncludeTrailingPathDelimiter, SameText</para>
+/// <para>Returns: False; True</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 34 lines (full implementation)</para>
+/// <para>Mutates: pRefusal (out)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindWorkingCopy(const pStartFolder: string; out pCopy: TVcsWorkingCopy; out pRefusal: string): Boolean;
 
 /// <summary>Asks the tool which single changeset a revision names.</summary>
@@ -110,7 +196,20 @@ function FindWorkingCopy(const pStartFolder: string; out pCopy: TVcsWorkingCopy;
 /// <returns>False when the text cannot be passed safely (empty, a leading '-', a double quote, a control
 /// character, a trailing backslash), the tool does not start, the tool does not know the revision, or an hg
 /// revset names no or several changesets.</returns>
-/// <remarks>Runs one `git rev-parse` or `hg log`; read-only.</remarks>
+/// <remarks>
+/// Runs one `git rev-parse` or `hg log`; read-only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.Query.Vcs.ChangedLinesSince (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.ReadCommitLog (DRagLint.Query.Vcs.pas)</para>
+/// <para>Calls: DRagLint.Query.Vcs.IsPassableRevision, DRagLint.Query.Vcs.PickRevisionId, DRagLint.Query.Vcs.PrepareEnvironment, DRagLint.Query.Vcs.RunTool, DRagLint.Query.Vcs.VcsKindName, Format</para>
+/// <para>Returns: False; PickRevisionId(pCopy, pRevision, Output, ExitCode, pRevisionId, pRefusal)</para>
+/// <para>Mutates: pRevisionId (out), pRefusal (out)</para>
+/// <seealso cref="DRagLint.Query.Vcs.IsPassableRevision"/>
+/// <seealso cref="DRagLint.Query.Vcs.PickRevisionId"/>
+/// <seealso cref="DRagLint.Query.Vcs.PrepareEnvironment"/>
+/// <seealso cref="DRagLint.Query.Vcs.RunTool"/>
+/// <seealso cref="DRagLint.Query.Vcs.VcsKindName"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ResolveRevision(const pCopy: TVcsWorkingCopy; const pRevision: string; out pRevisionId: string;
   out pRefusal: string): Boolean;
 
@@ -122,14 +221,33 @@ function ResolveRevision(const pCopy: TVcsWorkingCopy; const pRevision: string; 
 /// <param name="pRefusal">Why not, as a clause without a final period; '' when the result is True.</param>
 /// <returns>False for every reason ResolveRevision refuses, and when the tool's diff or file list fails or has
 /// a shape this unit cannot read. Never a partial answer.</returns>
-/// <remarks>Runs the tool three times (revision, diff, files not tracked yet); read-only on the working copy
-/// and its repository. Sets GIT_OPTIONAL_LOCKS / HGPLAIN in this process's environment.</remarks>
+/// <remarks>
+/// Runs the tool three times (revision, diff, files not tracked yet); read-only on the working copy
+/// and its repository. Sets GIT_OPTIONAL_LOCKS / HGPLAIN in this process's environment.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas)</para>
+/// <para>Calls: DRagLint.Query.Vcs.ReadDiff, DRagLint.Query.Vcs.ReadUntracked, DRagLint.Query.Vcs.ResolveRevision, DRagLint.Query.Vcs.RunFor, DRagLint.Query.Vcs.TVcsChangedLines.Create, Format</para>
+/// <para>Returns: False; True</para>
+/// <para>Mutates: pChanged (out)</para>
+/// <seealso cref="DRagLint.Query.Vcs.ReadDiff"/>
+/// <seealso cref="DRagLint.Query.Vcs.ReadUntracked"/>
+/// <seealso cref="DRagLint.Query.Vcs.ResolveRevision"/>
+/// <seealso cref="DRagLint.Query.Vcs.RunFor"/>
+/// <seealso cref="DRagLint.Query.Vcs.TVcsChangedLines.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ChangedLinesSince(const pCopy: TVcsWorkingCopy; const pRevision: string; out pChanged: IVcsChangedLines;
   out pRefusal: string): Boolean;
 
 type
   /// <summary>One file a commit touched, as the tool lists it (no rename detection: a rename is a deletion
   /// plus an addition).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.ReadLogText (DRagLint.Query.Vcs.pas)</para>
+  /// <para>Used in units: DRagLint.Query.Vcs</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TVcsCommitFile = record
     /// <summary>The absolute path, with backslashes.</summary>
     Path: string;
@@ -138,6 +256,12 @@ type
   end;
 
   /// <summary>One non-merge commit and the files it touched.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Vcs.pas) ?, DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas) ?, DRagLint.Query.Vcs.ReadCommitLog (DRagLint.Query.Vcs.pas) ?, DRagLint.Query.Vcs.ReadLogText (DRagLint.Query.Vcs.pas)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.ChangeCoupling, DRagLint.Query.Vcs</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TVcsCommit = record
     /// <summary>The tool's full hexadecimal id.</summary>
     Id: string;
@@ -154,7 +278,21 @@ type
 /// <param name="pRefusal">Why not, as a clause without a final period; '' when the result is True.</param>
 /// <returns>False for every reason ResolveRevision refuses, and when the tool's log fails or has a shape this
 /// unit cannot read. Never a partial answer.</returns>
-/// <remarks>Runs the tool once (twice for a revision); read-only. Renames are never detected by similarity.</remarks>
+/// <remarks>
+/// Runs the tool once (twice for a revision); read-only. Renames are never detected by similarity.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas)</para>
+/// <para>Calls: DRagLint.Query.Vcs.DecodeBytes, DRagLint.Query.Vcs.IsIsoDay, DRagLint.Query.Vcs.ReadLogText, DRagLint.Query.Vcs.ResolveRevision, DRagLint.Query.Vcs.RunFor, Format</para>
+/// <para>Returns: False; ReadLogText(pCopy, DecodeBytes(Output, 0, Length(Output), pCopy.Kind), pCommits, pRefusal)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 26 lines (full implementation)</para>
+/// <para>Mutates: pCommits (out), pRefusal (out)</para>
+/// <seealso cref="DRagLint.Query.Vcs.DecodeBytes"/>
+/// <seealso cref="DRagLint.Query.Vcs.IsIsoDay"/>
+/// <seealso cref="DRagLint.Query.Vcs.ReadLogText"/>
+/// <seealso cref="DRagLint.Query.Vcs.ResolveRevision"/>
+/// <seealso cref="DRagLint.Query.Vcs.RunFor"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadCommitLog(const pCopy: TVcsWorkingCopy; const pSince: string; out pCommits: TArray<TVcsCommit>;
   out pRefusal: string): Boolean;
 

@@ -10,6 +10,13 @@ interface
 /// <summary>True for the sub-verbs this unit runs: seed-fb, refresh-schema.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoSchemaVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: MatchText</para>
+/// <para>Returns: MatchText(pSub, [SUB_SEED, SUB_REFRESH])</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoSchemaSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo seed-fb` or `repo refresh-schema`: reads the schema, prints the change set, writes on request.</summary>
@@ -19,10 +26,24 @@ function IsRepoSchemaSub(const pSub: string): Boolean;
 /// <param name="pJson">--json: print the change set as JSON instead of text.</param>
 /// <returns>0 = ok (a dry run included); 1 = no source, both sources, a missing repository, a failed read or apply.</returns>
 /// <exception cref="ERepoError">Not raised: every failure is printed on stderr and returned as 1.</exception>
-/// <remarks>The default is a DRY RUN: the change set is printed and no byte of the repository changes. `--apply`
+/// <remarks>
+/// The default is a DRY RUN: the change set is printed and no byte of the repository changes. `--apply`
 /// writes the checked changes; `--select &lt;file&gt;` writes exactly the ids the file names (it replaces the default
 /// checks, so it is how a vanished row is deleted). A connection string's password never reaches the output, not even
-/// inside a driver error message. seed-fb on a missing repository creates it, but only when a write is requested.</remarks>
+/// inside a driver error message. seed-fb on a missing repository creates it, but only when a write is requested.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoSchema.CommandLineFlag, DRagLint.CLI.RepoSchema.CommandLineValue, DRagLint.CLI.RepoSchema.ReadModel, DRagLint.CLI.RepoSchema.ScrubSecrets, DRagLint.CLI.RepoSchema.SyncOnRepo, Writeln</para>
+/// <para>Returns: EXIT_FAIL; SyncOnRepo(pSub, pPath, VModel, (CommandLineFlag('--apply') or (VSelect &lt;&gt; '')) and not CommandLineFlag('--dry-run'), pJson, VSelect, VWarnings); EXIT_BAD_SELECT</para>
+/// <para>Catches: EFrChangeSetError (swallowed); Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoSchema.CommandLineFlag"/>
+/// <seealso cref="DRagLint.CLI.RepoSchema.CommandLineValue"/>
+/// <seealso cref="DRagLint.CLI.RepoSchema.ReadModel"/>
+/// <seealso cref="DRagLint.CLI.RepoSchema.ScrubSecrets"/>
+/// <seealso cref="DRagLint.CLI.RepoSchema.SyncOnRepo"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoSchemaVerb(const pSub, pPath, pConnection: string; pJson: Boolean): Integer;
 
 implementation

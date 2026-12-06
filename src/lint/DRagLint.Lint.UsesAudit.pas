@@ -70,8 +70,7 @@ type
     FCredited    : TDictionary<Int64, TArray<string>>; { bound symbol id -> what UnitsCredited answers; the store reads were per REFERENCE }
     /// <summary><!-- drag-lint:auto sum -->v1511 PROJ R5: the unit stems a reference
     /// credits. A reference the resolver bound to a symbol credits ONLY that symbol's
-    /// unit, and only when CreditsItsUnit says naming it needs that unit (a local, a
-    /// parameter and a plain class / record member credit none). An unbound reference falls back to the
+    /// unit (a local / parameter credits none). An unbound reference falls back to the
     /// name match -- never through a local / parameter of another unit, which only shares
     /// the name.</summary>
     /// <param name="ARef"><!-- drag-lint:auto type -->const TReference</param>
@@ -81,13 +80,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.Audit (DRagLint.Lint.UsesAudit.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf, DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsDefining</para>
-    /// <para>Reads: FStore</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit, DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf, DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsDefining</para>
+    /// <para>Reads: FCredited, FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsDefining"/>
-    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Audit"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnitsCredited(const ARef: TReference): TArray<string>;
@@ -122,15 +121,15 @@ type
     /// 'interface')); False.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsDefining (DRagLint.Lint.UsesAudit.pas)</para>
+    /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsDefining (DRagLint.Lint.UsesAudit.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, SameText</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 16 lines (full implementation)</para>
     /// <para>Reads: FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Audit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Create"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Destroy"/>
-    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsExportOfItsUnit(const ASym: TSymbol): Boolean;
@@ -139,6 +138,19 @@ type
     /// for a plain class / record member, a local and a parameter.</summary>
     /// <param name="ASym">The symbol the resolver bound the reference to.</param>
     /// <returns>True when the reference credits ASym's unit.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsCredited (DRagLint.Lint.UsesAudit.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Lint.UsesAudit.TUsesAuditor.IsExportOfItsUnit</para>
+    /// <para>Returns: (Par.Id = ASym.ParentId) and Par.IsHelper</para>
+    /// <para>Reads: FStore</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.IsExportOfItsUnit"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Audit"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Create"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function CreditsItsUnit(const ASym: TSymbol): Boolean;
   public
     /// <summary>Builds the stem-to-file map from the store.</summary>
@@ -148,24 +160,24 @@ type
     /// <para>Called from: DRagLint.CLI.DoUsesAudit (DRagLint.CLI.pas), DRagLint.Lint.ProjectRules.CollectUsesMovableToImplementation (DRagLint.Lint.ProjectRules.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf</para>
     /// <para>constructor</para>
-    /// <para>Reads: FStore, FIndexedUnits   Writes: FStore, FIndexedUnits, FNameCache</para>
+    /// <para>Reads: FStore, FIndexedUnits   Writes: FStore, FIndexedUnits, FNameCache, FCredited</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Audit"/>
-    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Destroy"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStore: ISymbolStore);
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FNameCache, FIndexedUnits</para>
+    /// <para>Reads: FCredited, FNameCache, FIndexedUnits</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Audit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Create"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.IsExportOfItsUnit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf"/>
-    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.TryFindFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -179,9 +191,9 @@ type
     /// <para>Returns: LowerCase(ChangeFileExt(ExtractFileName(StringReplace(APath, '/', '\', [rfReplaceAll])), ''))</para>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Audit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Create"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Destroy"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.IsExportOfItsUnit"/>
-    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.TryFindFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function StemOf(const APath: string): string;
@@ -198,8 +210,8 @@ type
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Audit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Create"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Destroy"/>
-    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.IsExportOfItsUnit"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TryFindFile(const APath: string; out AFileId: Int64): Boolean;

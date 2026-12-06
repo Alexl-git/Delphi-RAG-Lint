@@ -12,7 +12,7 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol (DRagLint.Doc.Document.pas)</para>
+  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.ScanDocRegions (DRagLint.Doc.Document.pas)</para>
   /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Doc.Document</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -28,9 +28,9 @@ type
       /// TList&lt;TDocCommentRegion&gt;.Create.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol (DRagLint.Doc.Document.pas)</para>
+      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.ScanDocRegions (DRagLint.Doc.Document.pas)</para>
       /// <para>Calls: CharInSet, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.Emit, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.MergeAdjacentSameKind, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.Peek, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.StartLineComment</para>
-      /// <para>Complexity: 35 (cyclomatic, outer body), 263 lines (full implementation)</para>
+      /// <para>Complexity: 35 (cyclomatic, outer body), 262 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentScanner.Scan.Emit"/>
@@ -73,7 +73,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Parser.DocComments.TDocCommentParser.Dispatch (DRagLint.Parser.DocComments.pas)</para>
       /// <para>Calls: Copy, DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace, DRagLint.Parser.DocComments.TDocCommentParser.ParsePasDoc.FlushTag, FillChar, LowerCase, Pos, Trim, TrimLeft</para>
-      /// <para>Complexity: 17 (cyclomatic, outer body), 177 lines (full implementation)</para>
+      /// <para>Complexity: 17 (cyclomatic, outer body), 176 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Parser.DocComments.TDocCommentParser.CollapseWhitespace"/>
@@ -101,8 +101,7 @@ type
       /// </remarks>
       class function ParseOneline(const ARaw: string): TParsedDoc; static;
       /// <param name="ARaw"><!-- drag-lint:auto type -->const string</param>
-      /// <returns><!-- drag-lint:auto -->TParsedDoc -- Observed: ParseOneline(ARaw,
-      /// dckLooseLine).</returns>
+      /// <returns><!-- drag-lint:auto -->TParsedDoc -- Observed: ParseOneline(ARaw).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Parser.DocComments.TDocCommentParser.Dispatch (DRagLint.Parser.DocComments.pas)</para>
@@ -345,8 +344,7 @@ var
 
   function Peek(Ahead: Integer): Char;
   begin
-    if I + Ahead - 1 <= Len then Result:= ASource[I + Ahead - 1]
-    else Result:= #0;
+    Result:= if I + Ahead - 1 <= Len then ASource[I + Ahead - 1] else #0;
   end;
 
   { Folds each run of same-kind line comments on consecutive lines into ONE
@@ -576,7 +574,7 @@ begin
   else if S.StartsWith('///') then Result:= Copy(S, 4, MaxInt)
   else if S.StartsWith('//' ) then Result:= Copy(S, 3, MaxInt)
   else Result:= S;
-  if (Length(Result) > 0) and (Result[1] = ' ') then Result:= Copy(Result, 2, MaxInt);
+  if (Result <> '') and (Result[1] = ' ') then Result:= Copy(Result, 2, MaxInt);
 end;
 
 class function TDocCommentParser.CollapseWhitespace(const S: string): string;
@@ -889,8 +887,7 @@ begin
     // Summary = text before first @tag (or before first blank line, whichever earlier)
     RxTag:= TRegEx.Create('(?m)^\s*@(\w+)\b\s*(.*)$');
     Match:= RxTag .Match (Cleaned                   );
-    if Match.Success then SummaryPart:= Trim(Copy(Cleaned, 1, Match.Index - 1))
-    else SummaryPart:= Cleaned;
+    SummaryPart:= if Match.Success then Trim(Copy(Cleaned, 1, Match.Index - 1)) else Cleaned;
 
     // Trim summary at first blank line
     BlankIdx:= Pos(#10#10, SummaryPart);

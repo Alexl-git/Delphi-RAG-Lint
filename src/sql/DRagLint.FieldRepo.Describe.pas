@@ -15,6 +15,13 @@ const
 /// <summary>True for the sub-verb this unit runs: describe.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoDescribeVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.IsGridLaneSub (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsV162LaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, VERB_NAME)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoDescribeSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo describe --table T [--form F --view V] [--kinds LIST] [--json]`.</summary>
@@ -25,9 +32,23 @@ function IsRepoDescribeSub(const pSub: string): Boolean;
 /// --form without --view or the reverse, an unknown --kinds word) or an unknown table (the message lists the nearest
 /// table names). Errors go to stderr as `drag-lint repo describe: MESSAGE`; with --json stdout also carries
 /// {"verb":"describe","error":MESSAGE,"exit":N}.</returns>
-/// <remarks>Read-only. Table, form, view and field names match case-insensitively (ASCII); the output carries the
+/// <exception cref="EDescribeError"><!-- drag-lint:auto exc -->give the table: --table &lt;T&gt;; --form and --view go together</exception>
+/// <remarks>
+/// Read-only. Table, form, view and field names match case-insensitively (ASCII); the output carries the
 /// stored spelling of table and field and the argument as given for form and view. The overlay (--form and --view)
-/// reads DL_GRID_COLUMNS. Not thread-safe; reads ParamStr.</remarks>
+/// reads DL_GRID_COLUMNS. Not thread-safe; reads ParamStr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Describe.CommandLineValue, DRagLint.FieldRepo.Describe.Describe, DRagLint.FieldRepo.Describe.EDescribeError.CreateExit, DRagLint.FieldRepo.Describe.Fail, DRagLint.FieldRepo.Describe.ParseKinds, DRagLint.FieldRepo.Describe.WriteOut, DRagLint.FieldRepo.Schema.OpenRepository, ExpandFileName</para>
+/// <para>Returns: Fail(E.ExitCode, E.Message, pJson); Fail(EXIT_FAIL, E.Message, pJson); EXIT_OK</para>
+/// <para>Catches: EDescribeError (swallowed); Exception (swallowed)</para>
+/// <seealso cref="DRagLint.FieldRepo.Describe.CommandLineValue"/>
+/// <seealso cref="DRagLint.FieldRepo.Describe.Describe"/>
+/// <seealso cref="DRagLint.FieldRepo.Describe.EDescribeError.CreateExit"/>
+/// <seealso cref="DRagLint.FieldRepo.Describe.Fail"/>
+/// <seealso cref="DRagLint.FieldRepo.Describe.ParseKinds"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoDescribeVerb(const pPath: string; pJson: Boolean): Integer;
 
 implementation
@@ -684,8 +705,8 @@ begin
           if VField.Attrs[VI].Key = 'WIDTH' then VSb.Append(VField.Attrs[VI].Value);
         VSb.Append(' offer=').Append(VField.Offer).Append(#10);
       end;
-      for VI := 0 to VRemarks.Count - 1 do
-        VSb.Append('REMARK ').Append(VRemarks[VI]).Append(#10);
+      for var LItem in VRemarks do
+        VSb.Append('REMARK ').Append(LItem).Append(#10);
     end;
     Result := VSb.ToString;
   finally

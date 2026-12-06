@@ -600,9 +600,7 @@ var
       while (not Anc.IsNull) and (Anc.StartByte <> Routine.StartByte) do
       begin
         if InList(Anc.NodeType, LOOP_NODES) then
-        begin
           AddLoopAssigned(Anc, LamStart, Locals, Assigned);
-        end;
         Anc:= Anc.Parent;
       end;
       if Assigned.Count = 0 then Exit;

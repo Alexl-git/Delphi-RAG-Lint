@@ -12,6 +12,12 @@ uses
 
 type
   /// <summary>A lookup table of the repository: the ORM3 preload list and `repo lookup-source --tables`.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupTables.pas) ?, DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.FieldRepo.LookupLayerOrm3Server.RegisteredTables (DRagLint.FieldRepo.LookupLayerOrm3Server.pas) ?, DRagLint.FieldRepo.LookupTables.LookupTables (DRagLint.FieldRepo.LookupTables.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.LookupLayerOrm3Server, DRagLint.FieldRepo.LookupTables</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupTableInfo = record
     /// <summary>The table name.</summary>
     Table: string;
@@ -31,7 +37,17 @@ type
 /// <param name="pSettings">The project's lookup settings.</param>
 /// <param name="pDb">The application database for row counts; nil = RowCount -1.</param>
 /// <returns>The tables; nil when there are none.</returns>
-/// <remarks>Reads; never writes. No size cap (E1).</remarks>
+/// <remarks>
+/// Reads; never writes. No size cap (E1).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas), DRagLint.FieldRepo.LookupLayerOrm3Server.RegisteredTables (DRagLint.FieldRepo.LookupLayerOrm3Server.pas)</para>
+/// <para>Calls: CompareText, Default, DRagLint.FieldRepo.LookupTables.CountRows, DRagLint.FieldRepo.LookupTables.InNameList, DRagLint.FieldRepo.LookupTables.ReadLookupRows, DRagLint.FieldRepo.LookupTables.RepoPrimaryKey, Trim, UpperCase</para>
+/// <seealso cref="DRagLint.FieldRepo.LookupTables.CountRows"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupTables.InNameList"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupTables.ReadLookupRows"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupTables.RepoPrimaryKey"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LookupTables(pRepo: TFDConnection; const pSettings: TLookupSettings;
   pDb: TFDConnection = nil): TArray<TLookupTableInfo>;
 
@@ -41,8 +57,7 @@ uses
   System.SysUtils,
   System.Classes,
   System.Generics.Collections,
-  System.Generics.Defaults,
-  Data.DB;
+  System.Generics.Defaults;
 
 const
   SQL_LOOKUP_ROWS = 'SELECT "DESTTABLE", "DESTKEY" FROM "DL_FIELDS_INFO" WHERE ' + LOOKUP_ROW_WHERE;  // dl:ok sql-injection-concat@63f0 -- REVIEWED 2026-12-01 REVFIX-B S10: LOOKUP_ROW_WHERE is a compile-time constant (LookupTier), not input
@@ -67,9 +82,7 @@ begin
   for S in pList do
   begin
     if SameText(Trim(S), pName) then
-    begin
       Exit(True);
-    end;
   end;
 end;
 
@@ -86,9 +99,7 @@ begin
     Q.ParamByName('T').AsString:= pTable;
     Q.Open;
     if Q.RecordCount = 1 then
-    begin
       Result:= Trim(Q.Fields[0].AsString);
-    end;
   finally
     Q.Free;
   end;
@@ -98,9 +109,7 @@ function CountRows(pDb: TFDConnection; const pTable: string): Int64;
 begin
   Result:= NO_ROWS;
   if pDb = nil then
-  begin
     Exit;
-  end;
   try
     Result:= pDb.ExecSQLScalar('SELECT COUNT(*) FROM "' + StringReplace(UpperCase(pTable), '"', '""', [rfReplaceAll]) + '"');  // dl:ok taint-sql-injection@9917 -- REVIEWED 2026-12-01 INT 3b:
   except
@@ -137,9 +146,7 @@ begin
       end;
       Inc(Acc.Fields);
       if Key <> '' then
-      begin
         Acc.Keys.Add(Key);
-      end;
       pAcc.AddOrSetValue(UpperCase(Name), Acc);
       Q.Next;
     end;
@@ -162,9 +169,7 @@ begin
   Names:= TList<string>.Create;
   try
     if pRepo <> nil then
-    begin
       ReadLookupRows(pRepo, Acc);
-    end;
     for Name in pSettings.LayerTables do
     begin
       Key:= UpperCase(Trim(Name));
@@ -180,9 +185,7 @@ begin
     for Name in Acc.Keys do
     begin
       if not InNameList(pSettings.LayerTablesExclude, Acc[Name].Name) then
-      begin
         Names.Add(Name);
-      end;
     end;
     Names.Sort(TComparer<string>.Construct(
       function(const pLeft, pRight: string): Integer
@@ -198,21 +201,15 @@ begin
       Info.LookupFields:= Item.Fields;
       Info.FromSettings:= Item.FromSettings;
       if Item.Keys.Count = 1 then
-      begin
-        Info.KeyColumn:= Item.Keys[0];
-      end
+        Info.KeyColumn:= Item.Keys[0]
       else if pRepo <> nil then
-      begin
         Info.KeyColumn:= RepoPrimaryKey(pRepo, Item.Name);
-      end;
       Info.RowCount:= CountRows(pDb, Item.Name);
       Result[I]:= Info;
     end;
   finally
     for Item in Acc.Values do
-    begin
       Item.Keys.Free;
-    end;
     Names.Free;
     Acc.Free;
   end;

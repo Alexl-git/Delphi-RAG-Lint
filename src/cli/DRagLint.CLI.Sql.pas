@@ -24,7 +24,8 @@ uses
 /// than one statement, missing or absent --db) and when the time cap stops the query (no
 /// answer was produced -- GitHub #17, 1.52); 1 when the guard refuses the query or SQLite
 /// rejects it.</returns>
-/// <remarks>Strictly read-only. The row cap is REPORTED when it truncates --
+/// <remarks>
+/// Strictly read-only. The row cap is REPORTED when it truncates --
 /// a silent cap reads as "that is all the data there is" (151 RB-B diffed 200 of
 /// 1226 rows). The JSON carries `truncated`, `row_limit` (0 = no cap; `row_cap`
 /// is the same value, kept for sql/1 readers) and `total_rows`: the rows past
@@ -36,7 +37,7 @@ uses
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.Common.AddStalenessPairs, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.Sql.DoSql.CellJson, DRagLint.CLI.Sql.DoSql.CellText, DRagLint.CLI.Sql.SqlTotalRowsPhrase, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Sql.Guarded.IsSingleStatement, DRagLint.Sql.Guarded.TSqlGuard.Create, DRagLint.Sql.Guarded.TSqlGuard.ElapsedMs (+8 more)</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 53 (cyclomatic, outer body), 384 lines (full implementation)</para>
+/// <para>Complexity: 54 (cyclomatic, outer body), 389 lines (full implementation)</para>
 /// <para>Catches: ESqlGuardError (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.AddStalenessPairs"/>

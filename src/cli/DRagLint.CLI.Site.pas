@@ -20,8 +20,20 @@ interface
 /// <returns>0 = site written; 1 = failure (the index cannot be read, dot.exe is missing or failed, a file cannot be
 /// written); 2 = usage error or refusal (no --db / --project, no --output, a bad --max-pages, no index for the project,
 /// an output folder that is not empty and holds no site marker); 3 = unknown flag.</returns>
-/// <remarks>The summary line goes to stdout, errors to stderr. Read-only for the index. Not thread-safe; reads
-/// ParamStr.</remarks>
+/// <remarks>
+/// The summary line goes to stdout, errors to stderr. Read-only for the index. Not thread-safe; reads
+/// ParamStr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.CLI.Site.Execute, DRagLint.CLI.Site.ParseSiteArgs, DRagLint.CLI.Site.Usage, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, Writeln</para>
+/// <para>Returns: CExitUnknownFlag; Usage(Error); CExitOk; Execute(Args)</para>
+/// <seealso cref="DRagLint.CLI.HelpText.WriteVerbHelp"/>
+/// <seealso cref="DRagLint.CLI.Site.Execute"/>
+/// <seealso cref="DRagLint.CLI.Site.ParseSiteArgs"/>
+/// <seealso cref="DRagLint.CLI.Site.Usage"/>
+/// <seealso cref="DRagLint.Core.CliError.CommandLineWantsJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunSiteVerb: Integer;
 
 implementation

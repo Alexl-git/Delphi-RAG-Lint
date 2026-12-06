@@ -17,6 +17,12 @@ uses
 
 type
   /// <summary>One `lint-all --changed-since` request, as DRagLint.CLI.DoLintAll knows it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.ChangedSince.pas) ?, DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas) ?, DRagLint.CLI.ChangedSince.StartFolder (DRagLint.CLI.ChangedSince.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ChangedSince</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TChangedSinceRequest = record
     /// <summary>The --changed-since value; not empty.</summary>
     Revision: string;
@@ -34,7 +40,18 @@ type
 /// <returns>True = a git or hg working copy was found and its tool knows the revision as one changeset;
 /// False = the caller prints pRefusal and exits 2 (no working copy, both a .git and a .hg in one folder, the
 /// tool does not start, unknown revision, a revset naming several changesets).</returns>
-/// <remarks>Read-only; prints nothing. Runs `git rev-parse` or `hg log` once.</remarks>
+/// <remarks>
+/// Read-only; prints nothing. Runs `git rev-parse` or `hg log` once.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.ChangedSince.StartFolder, DRagLint.Query.Vcs.FindWorkingCopy, DRagLint.Query.Vcs.ResolveRevision, Format</para>
+/// <para>Returns: FindWorkingCopy(StartFolder(pRequest), WorkingCopy, Why)</para>
+/// <para>Mutates: pRefusal (out)</para>
+/// <seealso cref="DRagLint.CLI.ChangedSince.StartFolder"/>
+/// <seealso cref="DRagLint.Query.Vcs.FindWorkingCopy"/>
+/// <seealso cref="DRagLint.Query.Vcs.ResolveRevision"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckChangedSince(const pRequest: TChangedSinceRequest; out pRefusal: string): Boolean;
 
 /// <summary>Keeps the findings that sit on lines changed since the revision.</summary>
@@ -48,8 +65,21 @@ function CheckChangedSince(const pRequest: TChangedSinceRequest; out pRefusal: s
 /// the refusal, as one line without the 'ERROR: ' prefix.</param>
 /// <returns>True = pFindings was narrowed; False = the caller prints pMessage and exits 2 (every reason of
 /// CheckChangedSince, and a diff the tool could not produce or this engine could not read).</returns>
-/// <remarks>Read-only on the working copy; prints nothing. The diff is the working copy on disk against the
-/// revision, so the lines match what lint-all just scanned.</remarks>
+/// <remarks>
+/// Read-only on the working copy; prints nothing. The diff is the working copy on disk against the
+/// revision, so the lines match what lint-all just scanned.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Calls: Copy, DRagLint.CLI.ChangedSince.StartFolder, DRagLint.Query.Vcs.ChangedLinesSince, DRagLint.Query.Vcs.FindWorkingCopy, DRagLint.Query.Vcs.IVcsChangedLines.Files, DRagLint.Query.Vcs.IVcsChangedLines.InWorkingCopy, DRagLint.Query.Vcs.IVcsChangedLines.IsChanged, DRagLint.Query.Vcs.IVcsChangedLines.RevisionId, DRagLint.Query.Vcs.VcsKindName, Format</para>
+/// <para>Returns: FindWorkingCopy(StartFolder(pRequest), WorkingCopy, Why)</para>
+/// <para>Mutates: pMessage (out), pFindings (var)</para>
+/// <seealso cref="DRagLint.CLI.ChangedSince.StartFolder"/>
+/// <seealso cref="DRagLint.Query.Vcs.ChangedLinesSince"/>
+/// <seealso cref="DRagLint.Query.Vcs.FindWorkingCopy"/>
+/// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.Files"/>
+/// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.InWorkingCopy"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function KeepFindingsChangedSince(const pRequest: TChangedSinceRequest; var pFindings: TArray<TLintFinding>;
   out pMessage: string): Boolean;
 

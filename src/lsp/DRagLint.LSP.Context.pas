@@ -36,7 +36,7 @@ type
   /// <para>Not thread-safe: call only from inside TLspFeature.Handle, which runs
   /// on the server's message loop.</para>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.LSP.Context.pas), declaration (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallHierarchy.Incoming (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallHierarchy.NodesToJson (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallHierarchy.Outgoing (DRagLint.LSP.Feature.CallHierarchy.pas) (+48 more)</para>
+  /// <para>Used by: declaration (DRagLint.LSP.Context.pas), declaration (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallHierarchy.Incoming (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallHierarchy.NodesToJson (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallHierarchy.Outgoing (DRagLint.LSP.Feature.CallHierarchy.pas) (+49 more)</para>
   /// <para>Used in units: DRagLint.LSP.Context, DRagLint.LSP.Feature.CallHierarchy, DRagLint.LSP.Feature.CodeLens, DRagLint.LSP.Feature.DocumentHighlight, DRagLint.LSP.Feature.DocumentSymbol, DRagLint.LSP.Feature.ExecuteCommand, DRagLint.LSP.Feature.FoldingRange, DRagLint.LSP.Feature.ImplDecl, DRagLint.LSP.Feature.InlayHint, DRagLint.LSP.Feature.Ping (+6 more)</para>
   /// <para>Implemented by: TLspCaptureContext, TLspServerContextAdapter</para>
   /// <!-- drag-lint:auto END -->
@@ -273,6 +273,16 @@ type
     /// <param name="APlatform">Out: the client's platform; '' = Win64.</param>
     /// <returns>True when the client turned `renameCompileGate` on (initializationOptions or the drag-lint
     /// settings section of workspace/didChangeConfiguration); False (the default) = rename replies unbuilt.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas)</para>
+    /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.CallerCounts"/>
+    /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.Definition"/>
+    /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.ExceptionFactsAt"/>
+    /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.ExceptionLenses"/>
+    /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.FileFromUri"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function RenameCompileGate(out AProject, APlatform: string): Boolean;
   end;
 
@@ -297,6 +307,7 @@ type
     /// `TLspFeatureClass.Create` reaches a descendant's own constructor.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas)</para>
     /// <para>virtual</para>
     /// <para>constructor</para>
     /// <para>Directives: virtual</para>
@@ -310,6 +321,7 @@ type
     /// <returns>Method names, e.g. ['textDocument/documentSymbol'].</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas)</para>
     /// <para>Overridden by: DRagLint.LSP.Feature.CallHierarchy.TLspCallHierarchyFeature.Methods, DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.Methods, DRagLint.LSP.Feature.DocumentHighlight.TLspDocumentHighlightFeature.Methods, DRagLint.LSP.Feature.DocumentSymbol.TLspDocumentSymbolFeature.Methods, DRagLint.LSP.Feature.ExecuteCommand.TLspExecuteCommandFeature.Methods, DRagLint.LSP.Feature.FoldingRange.TLspFoldingRangeFeature.Methods (+8 more)</para>
     /// <para>abstract</para>
     /// <para>virtual</para>
@@ -375,7 +387,6 @@ procedure RegisterLspFeature(AClass: TLspFeatureClass);
 /// <returns>A copy of the registry.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas)</para>
 /// <para>Calls: Copy</para>
 /// <para>Returns: Copy(GFeatures)</para>
 /// <para>Effect-free (proven)</para>

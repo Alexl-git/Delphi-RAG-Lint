@@ -16,6 +16,12 @@ const
 
 type
   /// <summary>One N:1 step of the relation graph: a child row reaches ONE parent row (design 2.2, 3.2).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoPaths.PairText (DRagLint.CLI.RepoPaths.pas) ?, DRagLint.CLI.RepoPaths.StepJson (DRagLint.CLI.RepoPaths.pas) ?, DRagLint.CLI.RepoPaths.StepText (DRagLint.CLI.RepoPaths.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.OfferFor (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.RelationRepo.LoadRelationGraph (DRagLint.FieldRepo.RelationRepo.pas) (+21 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoPaths, DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.RelationGraph, DRagLint.FieldRepo.RelationRepo</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrRelation = record
     /// <summary>Role name: DL_RELATIONS.RELATION_NAME, else the FK constraint name.</summary>
     Name: string;
@@ -38,18 +44,44 @@ type
   end;
 
   /// <summary>A simple path of relations from a home table up to a target table.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RelationGraph.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.DatasetGraph (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.RelationGraph.ComparePaths (DRagLint.FieldRepo.RelationGraph.pas), DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.FindPaths (DRagLint.FieldRepo.RelationGraph.pas), DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Walk (DRagLint.FieldRepo.RelationGraph.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.RelationGraph</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrRelationPath = record
     /// <summary>The steps in order; Steps[0].ChildTable is the home table.</summary>
     Steps: TArray<TFrRelation>;
     /// <summary>The DL_FIELD_INPUTS.PATH form of the path.</summary>
     /// <returns>Relation names joined by REPO_PATH_SEPARATOR; '' for no step.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoPaths.RunPaths (DRagLint.CLI.RepoPaths.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Place (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.RelationGraph.ComparePaths (DRagLint.FieldRepo.RelationGraph.pas), DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose (DRagLint.FieldRepo.RelationGraph.pas)</para>
+    /// <para>Returns: string.Join(REPO_PATH_SEPARATOR, VNames)</para>
+    /// <para>Reads: Steps</para>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationPath.Tables"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Text: string;
     /// <summary>The tables the path visits.</summary>
     /// <returns>Home table first, target table last; empty for no step.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: Steps</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationPath.Text"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Tables: TArray<string>;
   end;
 
   /// <summary>Which rule of design 3.2 chose a path.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoPaths.pas), declaration (DRagLint.FieldRepo.RelationGraph.pas), DRagLint.FieldRepo.RelationGraph.PathRuleName (DRagLint.FieldRepo.RelationGraph.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrPathRule = (
     /// <summary>No path within the depth.</summary>
     prNone,
@@ -65,6 +97,12 @@ type
     prAmbiguous);
 
   /// <summary>The paths between two tables and the one chosen, if any (design 3.2).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RelationGraph.pas), DRagLint.CLI.RepoPaths.RunPaths (DRagLint.CLI.RepoPaths.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Place (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlaceSeveral (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose (DRagLint.FieldRepo.RelationGraph.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoPaths, DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.RelationGraph</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrPathChoice = record
     /// <summary>Every simple path within the depth, shortest first, then by Text.</summary>
     Paths: TArray<TFrRelationPath>;
@@ -75,6 +113,12 @@ type
   end;
 
   /// <summary>Reachability over every ordered table pair at one depth (design 3.2 measured check).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RelationGraph.pas) ?, DRagLint.CLI.RepoPaths.RunStats (DRagLint.CLI.RepoPaths.pas) ?, DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Stats (DRagLint.FieldRepo.RelationGraph.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoPaths, DRagLint.FieldRepo.RelationGraph</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrReachStats = record
     /// <summary>The depth counted, in steps.</summary>
     Depth: Integer;
@@ -86,29 +130,115 @@ type
 
   /// <summary>Directed graph child -&gt; parent over N:1 relations (design 3.2): nodes are tables, edges are
   /// relations whose parent side is a PK / UNIQUE key.</summary>
-  /// <remarks>Table and relation names compare case-insensitively. Not thread-safe.</remarks>
+  /// <remarks>
+  /// Table and relation names compare case-insensitively. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Charts.Q.TableRelations.TTableRelations.LoadRepository (DRagLint.Charts.Q.TableRelations.pas) ?, DRagLint.CLI.RepoPaths.RunPaths (DRagLint.CLI.RepoPaths.pas) ?, DRagLint.CLI.RepoPaths.RunStats (DRagLint.CLI.RepoPaths.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.DatasetGraph (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.RelationRepo.LoadRelationGraph (DRagLint.FieldRepo.RelationRepo.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.TableRelations, DRagLint.CLI.RepoPaths, DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.RelationRepo</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrRelationGraph = class
   private
     FEdges: TObjectDictionary<string, TList<TFrRelation>>;
     FTables: TDictionary<string, string>;
     FRelationCount: Integer;
+    /// <param name="pNode"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pTarget"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pDepth"><!-- drag-lint:auto type -->Integer</param>
+    /// <param name="pVisited"><!-- drag-lint:auto type -->TDictionary&lt;string, Boolean&gt;</param>
+    /// <param name="pStack"><!-- drag-lint:auto type -->TList&lt;TFrRelation&gt;</param>
+    /// <param name="pOut"><!-- drag-lint:auto type -->TList&lt;TFrRelationPath&gt;</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.FindPaths (DRagLint.FieldRepo.RelationGraph.pas), DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Stats (DRagLint.FieldRepo.RelationGraph.pas), DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Walk (DRagLint.FieldRepo.RelationGraph.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Walk, UpperCase</para>
+    /// <para>Reads: FEdges</para>
+    /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.FindPaths"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Walk(const pNode, pTarget: string; pDepth: Integer; pVisited: TDictionary<string, Boolean>;
       pStack: TList<TFrRelation>; pOut: TList<TFrRelationPath>);
+    /// <param name="pStep"><!-- drag-lint:auto type -->const TFrRelation</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose (DRagLint.FieldRepo.RelationGraph.pas)</para>
+    /// <para>Calls: SameText, UpperCase</para>
+    /// <para>Reads: FEdges</para>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.FindPaths"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Overridden(const pStep: TFrRelation): Boolean;
   public
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.DatasetGraph (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.RelationRepo.LoadRelationGraph (DRagLint.FieldRepo.RelationRepo.pas)</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FEdges, FTables</para>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.FindPaths"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Overridden"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create;
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FTables, FEdges</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.FindPaths"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Overridden"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>Adds one relation as an edge (design 3.2: a relation whose parent side has no key is never an
     /// edge).</summary>
     /// <param name="pRelation">The relation; ParentKey must name the parent's PK / UNIQUE constraint.</param>
     /// <returns>False, and nothing added, when ParentKey is '', a table name is '', or the column lists are empty
     /// or of different lengths.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.DatasetGraph (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.RelationRepo.LoadRelationGraph (DRagLint.FieldRepo.RelationRepo.pas)</para>
+    /// <para>Calls: UpperCase</para>
+    /// <para>Reads: FEdges, FTables   Writes: FRelationCount</para>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.FindPaths"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Overridden"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AddRelation(const pRelation: TFrRelation): Boolean;
     /// <summary>Every simple path from pFrom up to pTo of at most pDepth steps (design 3.2 "Search").</summary>
     /// <param name="pFrom">Home table.</param>
     /// <param name="pTo">Target table; pFrom itself gives no path.</param>
     /// <param name="pDepth">Maximum steps (ruling XQ5: 3).</param>
     /// <returns>Shortest first, then by Text; two relations between the same tables (roles) are two paths.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.DatasetGraph (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlaceSeveral (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose (DRagLint.FieldRepo.RelationGraph.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Walk, SameText, UpperCase</para>
+    /// <para>Returns: nil; VOut.ToArray</para>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Walk"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FindPaths(const pFrom, pTo: string; pDepth: Integer = PATH_DEPTH_DEFAULT): TArray<TFrRelationPath>;
     /// <summary>Finds the paths and applies the choice of design 3.2, first rule that applies: 1 stored binding,
     /// 2 the form's joins, 3 IS_DEFAULT, 4 exactly one path, 5 several = ambiguous (never chosen by data).</summary>
@@ -120,20 +250,70 @@ type
     /// one whose every step is among them.</param>
     /// <param name="pDepth">Maximum steps.</param>
     /// <returns>The paths, the rule and the chosen index (-1 when none or ambiguous).</returns>
-    /// <remarks>Rule 3 takes the only path whose every step IS_DEFAULT; else the only path with no step
-    /// overridden (a step that is not default while another relation between the same two tables is).</remarks>
+    /// <remarks>
+    /// Rule 3 takes the only path whose every step IS_DEFAULT; else the only path with no step
+    /// overridden (a step that is not default while another relation between the same two tables is).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoPaths.RunPaths (DRagLint.CLI.RepoPaths.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Place (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlaceSeveral (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.RelationGraph.InNames, DRagLint.FieldRepo.RelationGraph.OnlyMatch, DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.FindPaths, DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Overridden, DRagLint.FieldRepo.RelationGraph.TFrRelationPath.Text, SameText</para>
+    /// <para>Returns: True; False</para>
+    /// <para>Complexity: 13 (cyclomatic, outer body), 70 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.InNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.OnlyMatch"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.FindPaths"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Overridden"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationPath.Text"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Choose(const pFrom, pTo, pStored: string; const pFormRelations: TArray<string>;
       pDepth: Integer = PATH_DEPTH_DEFAULT): TFrPathChoice;
     /// <summary>Counts reachable and ambiguous ordered pairs over every table (design 3.2 measured check).</summary>
     /// <param name="pDepth">Maximum steps.</param>
     /// <returns>Pairs with at least one path, and with more than one path, of at most pDepth steps.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoPaths.RunStats (DRagLint.CLI.RepoPaths.pas)</para>
+    /// <para>Calls: Default, DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Walk, UpperCase</para>
+    /// <para>Returns: Default(TFrReachStats)</para>
+    /// <para>Reads: FEdges</para>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Walk"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Stats(pDepth: Integer): TFrReachStats;
     /// <summary>The tables named by any edge, sorted.</summary>
     /// <returns>Names as first added.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoPaths.RunStats (DRagLint.CLI.RepoPaths.pas)</para>
+    /// <para>Returns: FTables.Values.ToArray</para>
+    /// <para>Reads: FTables</para>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.FindPaths"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Tables: TArray<string>;
     /// <summary>Every edge added (design 3.2), e.g. to copy the graph and add a form's offered relations to the copy
     /// only (X3: an offered FORM relation is no edge for other forms until it is stored, ruling XQ6).</summary>
     /// <returns>The relations sorted by name (case-insensitive).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Charts.Q.TableRelations.TTableRelations.LoadRepository (DRagLint.Charts.Q.TableRelations.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LoadCrossTable (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+    /// <para>Calls: CompareText</para>
+    /// <para>Reads: FEdges</para>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.FindPaths"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Relations: TArray<TFrRelation>;
     /// <summary>Number of edges added.</summary>
     property RelationCount: Integer read FRelationCount;
@@ -144,11 +324,25 @@ type
 /// <param name="pTarget">Target table.</param>
 /// <param name="pOrdinal">1 for the first path, 2 for the second, ...</param>
 /// <returns>pTarget, or pTarget + '_' + pOrdinal when pOrdinal &gt; 1.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoPaths.RunPaths (DRagLint.CLI.RepoPaths.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Place (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlaceSeveral (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: IntToStr</para>
+/// <para>Returns: if pOrdinal &gt; 1 then pTarget + '_' + IntToStr(pOrdinal)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DefaultInputAlias(const pTarget: string; pOrdinal: Integer): string;
 
 /// <summary>Lower-case name of a rule, as `repo paths` prints it.</summary>
 /// <param name="pRule">The rule.</param>
 /// <returns>none, stored, form, default, single or ambiguous.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoPaths.RunPaths (DRagLint.CLI.RepoPaths.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Place (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlaceSeveral (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Returns: RULE_NAMES[pRule]</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PathRuleName(pRule: TFrPathRule): string;
 
 implementation

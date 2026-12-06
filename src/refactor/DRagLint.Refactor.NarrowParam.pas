@@ -300,12 +300,12 @@ type
     function SourceOf(const pPath: string): TMaskedSource;
     function ClassesNamed(const pName: string): TArray<TChainClass>;
     function ChainOf(const pClass: TChainClass; out pMissing: string): TArray<TChainClass>;
-    function MemberRows(const pClass: TChainClass; const pName: string; out pOverload: Boolean): Integer;
+    class function MemberRows(const pClass: TChainClass; const pName: string; out pOverload: Boolean): Integer; static;
     function Scalar(const pSql: string; const pParams: array of const): Int64;
     function IsCallPosition(pFileId: Int64; pLine, pCol: Integer): Boolean;
     function StrayReferences(const pName: string): Integer;
     function CheckRoutine(const pR: TRoutineRow; const pParam: TParamRow; out pVerdict: TVerdict): Boolean;
-    function ScanBody(const pR: TRoutineRow; const pParam: TParamRow; pSource: TMaskedSource; pMembers: TList<string>; out pVerdict: TVerdict): Boolean;
+    class function ScanBody(const pR: TRoutineRow; const pParam: TParamRow; pSource: TMaskedSource; pMembers: TList<string>; out pVerdict: TVerdict): Boolean; static;
     function ReachesUnit(pFromFile, pToFile: Int64): Boolean;
     function IsAccessor(const pName: string): Boolean;
     function UsesPlan(const pR: TRoutineRow; const pNarrow: TChainClass; out pAdd: string; out pVerdict: TVerdict): Boolean;
@@ -571,7 +571,7 @@ begin
 end;
 
 // How many members of that name pClass itself declares.
-function TNarrowPlanner.MemberRows(const pClass: TChainClass; const pName: string; out pOverload: Boolean): Integer;
+class function TNarrowPlanner.MemberRows(const pClass: TChainClass; const pName: string; out pOverload: Boolean): Integer;
 begin
   Result:= 0;
   pOverload:= False;
@@ -706,7 +706,7 @@ end;
 
 // Classifies every use of the parameter in the body. True and the member names when each is a member read or call, or a
 // nil test.
-function TNarrowPlanner.ScanBody(const pR: TRoutineRow; const pParam: TParamRow; pSource: TMaskedSource; pMembers: TList<string>;  // dl:ok too-many-exit-points@139a -- one guard per named refusal, in the documented order: the exits are the contract
+class function TNarrowPlanner.ScanBody(const pR: TRoutineRow; const pParam: TParamRow; pSource: TMaskedSource; pMembers: TList<string>;  // dl:ok too-many-exit-points@6105 -- one guard per named refusal, in the documented order: the exits are the contract
   out pVerdict: TVerdict): Boolean;
 const
   CNilRight = '^\s*(=|<>)\s*nil\b';

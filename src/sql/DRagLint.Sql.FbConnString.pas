@@ -10,6 +10,12 @@ uses
 
 type
   /// <summary>Raised when a Firebird connection string carries a key the read-only verbs refuse.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenVerify (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.FbImport.OpenSourceConnection (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Run (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.Sql.FbConnString.RequireFbConnectionSafe (DRagLint.Sql.FbConnString.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.FbImport, DRagLint.FieldRepo.RegenBuildFb, DRagLint.Sql.FbConnString</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFbConnStringError = class(Exception);
 
 const
@@ -20,15 +26,29 @@ const
 /// <param name="pConnection">'Database=..;User_Name=..;Password=..' pairs.</param>
 /// <returns>The refused key in its canonical spelling (keys are trimmed and compared case-insensitively; a bare key
 /// with no '=' counts too); 'line break' when the string holds a CR or LF; '' when the string is acceptable.</returns>
-/// <remarks>Pure and thread-safe. Only a canonical key name or 'line break' is returned, never a value, so the
-/// result is safe to print.</remarks>
+/// <remarks>
+/// Pure and thread-safe. Only a canonical key name or 'line break' is returned, never a value, so the
+/// result is safe to print.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Sql.FbConnString.RequireFbConnectionSafe (DRagLint.Sql.FbConnString.pas)</para>
+/// <para>Calls: Copy, Pos, SameText, Trim</para>
+/// <para>Returns: KEY_LINE_BREAK; VForbidden; ''</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FbForbiddenKey(const pConnection: string): string;  // dl:ok unused-public-symbol@7975 -- REVIEWED 2026-11-23 INT-FINAL: the pure key check is the public test seam; tests\fieldrepo\FbConnStringTests.dpr (outside the indexed project) calls it directly, RequireFbConnectionSafe is the production entry
 
 /// <summary>Refuses a connection string with a forbidden key before anything is opened.</summary>
 /// <param name="pConnection">The --connection value.</param>
 /// <exception cref="EFbConnStringError">Raised, naming the key (never a value, never the password), when the string
 /// holds one of FB_FORBIDDEN_KEYS or a line break.</exception>
-/// <remarks>Call it before the first TFDConnection is created: nothing is opened when it raises.</remarks>
+/// <remarks>
+/// Call it before the first TFDConnection is created: nothing is opened when it raises.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterTable (DRagLint.CLI.RepoAlter.pas), DRagLint.CLI.RepoRegen.ReadSource (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.DbProviderFb.TFrFirebirdProvider.Create (DRagLint.FieldRepo.DbProviderFb.pas), DRagLint.FieldRepo.EnumCandDb.OpenFb (DRagLint.FieldRepo.EnumCandDb.pas), DRagLint.FieldRepo.FbBackup.OpenLocal (DRagLint.FieldRepo.FbBackup.pas) (+6 more)</para>
+/// <para>Calls: DRagLint.Sql.FbConnString.FbForbiddenKey</para>
+/// <seealso cref="DRagLint.Sql.FbConnString.FbForbiddenKey"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure RequireFbConnectionSafe(const pConnection: string);
 
 /// <summary>The plain refusal for a SQL dialect 1 database, recognised from the server's connect error.</summary>
@@ -38,8 +58,15 @@ procedure RequireFbConnectionSafe(const pConnection: string);
 /// <returns>'' when the message is not the dialect 1 answer; otherwise one sentence: the database is SQL dialect 1,
 /// drag-lint reads and regenerates dialect 3 databases only, and why a dialect 1 file cannot simply be rebuilt as
 /// dialect 3 (DATE, NUMERIC above 9 digits, double-quoted strings).</returns>
-/// <remarks>Pure and thread-safe. Lane v166 RG-C (RG-DIALECT): seed-fb, regen-plan, regen-verify and regen-build
-/// raise this text instead of the FireDAC set_bind message.</remarks>
+/// <remarks>
+/// Pure and thread-safe. Lane v166 RG-C (RG-DIALECT): seed-fb, regen-plan, regen-verify and regen-build
+/// raise this text instead of the FireDAC set_bind message.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FbImport.OpenSourceConnection (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.RegenBuildFb.OpenFb (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Calls: ContainsText</para>
+/// <para>Returns: ''</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FbDialectRefusal(const pServerMessage, pDatabase: string): string;
 
 implementation

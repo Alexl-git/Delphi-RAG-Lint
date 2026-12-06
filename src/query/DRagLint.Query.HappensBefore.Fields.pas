@@ -180,9 +180,9 @@ type
     function MarksOf(pId: Int64): TArray<THbSite>;
     function QueriesOf(pId: Int64): TArray<THbSite>;
     function Solve(pId: Int64): THbRoutineState;
-    function DoneAt(const pState: THbRoutineState; pLine, pCol: Integer): Boolean;
+    class function DoneAt(const pState: THbRoutineState; pLine, pCol: Integer): Boolean; static;
     procedure ComputeMustF;
-    function IsMethodKind(const pKind: string): Boolean;
+    class function IsMethodKind(const pKind: string): Boolean; static;
     function IsCtorOf(pId: Int64; pFamilyOnly: Boolean): Boolean;
     function CtorsOf(pClassId: Int64): TArray<Int64>;
     function MethodHop(pId: Int64; pLine, pCol: Integer; const pNote: string): THbHop;
@@ -365,7 +365,7 @@ begin
     FAncestors.Add(A);
 end;
 
-function TFieldSolver.IsMethodKind(const pKind: string): Boolean;
+class function TFieldSolver.IsMethodKind(const pKind: string): Boolean;
 begin
   Result:= (pKind = KIND_CTOR) or (pKind = KIND_DTOR) or (pKind = 'method') or (pKind = 'procedure') or
     (pKind = 'function');
@@ -590,7 +590,7 @@ begin
   if FMustFinal then FStates.Add(pId, Result);
 end;
 
-function TFieldSolver.DoneAt(const pState: THbRoutineState; pLine, pCol: Integer): Boolean;
+class function TFieldSolver.DoneAt(const pState: THbRoutineState; pLine, pCol: Integer): Boolean;
 begin
   Result:= False;
   for var Q in pState.Queries do

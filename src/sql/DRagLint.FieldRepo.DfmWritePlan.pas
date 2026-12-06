@@ -25,18 +25,35 @@ uses
 
 type
   /// <summary>Raised for a selection that cannot be planned: no dataset, an unresolved one, an unknown field.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoDfmWrite.ExitCodeOf (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.DfmWritePlan.CheckChosen (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.CheckDeleted (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanDataset (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfmWrite, DRagLint.FieldRepo.DfmWritePlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EDfmWriteSelection = class(EDfmWriteError);
 
   /// <summary>What repo write-dfm may do to a BDE dataset: the project setting fieldrepo.bde.</summary>
-  /// <remarks>A BDE dataset is one whose class is TTable, TQuery, TStoredProc, TNestedTable, an InfoPower twin of them
+  /// <remarks>
+  /// A BDE dataset is one whose class is TTable, TQuery, TStoredProc, TNestedTable, an InfoPower twin of them
   /// (TwwTable, TwwQuery, TwwStoredProc, TwwQBE), a TBDE* class, or a class TDfmwBdeRules.Classes names (the descendants an
   /// index knows). dbpFull: the same as any other dataset (the default). dbpReadOnly: five things are refused -- a field
   /// insert, a field delete, a new event handler, a grid or layout item removal, and a new grid column (with it its
-  /// handlers) of a view on the dataset. dbpNone: the project allows no BDE at all; the same five are refused.</remarks>
+  /// handlers) of a view on the dataset. dbpNone: the project allows no BDE at all; the same five are refused.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.CLI.RepoDfmWrite.BdeRulesOf (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.CLI.RepoDfmWrite.PolicyLookup (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.CLI.RepoDfmWrite.SettingPolicy (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.DfmWritePlan.BdePolicyOf (DRagLint.FieldRepo.DfmWritePlan.pas) (+2 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmwBdePolicy = (dbpFull, dbpReadOnly, dbpNone);
 
   /// <summary>The BDE rules of one PlanDfmWriteWithRules call.</summary>
-  /// <remarks>Each form has the policy of its own project: PolicyOf is asked once per DFM with its full path.</remarks>
+  /// <remarks>
+  /// Each form has the policy of its own project: PolicyOf is asked once per DFM with its full path.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.CLI.RepoDfmWrite.BdeRulesOf (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoDfmWrite.RunOnRepo (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.DfmWritePlan.PlanDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Create (DRagLint.FieldRepo.DfmWritePlan.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfmWrite, DRagLint.FieldRepo.DfmWritePlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmwBdeRules = record
     /// <summary>The policy of a DFM (full path); nil = dbpFull for every form.</summary>
     PolicyOf: TFunc<string, TDfmwBdePolicy>;
@@ -46,9 +63,20 @@ type
   end;
 
   /// <summary>What a change does to the DFM text.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.NewItem (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmwAction = (dwaSet, dwaRemove, dwaKind, dwaInsert, dwaDelete, dwaEvent, dwaEditor);
 
   /// <summary>One change; parallel to the change set.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.ApplyItem (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.ApplyKind (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.NewItem (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanExistingColumnEvents (DRagLint.FieldRepo.DfmWritePlan.pas) (+18 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmWritePlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmwItem = record
     /// <summary>Index in Files.</summary>
     FileIndex: Integer;
@@ -84,6 +112,12 @@ type
   end;
 
   /// <summary>A form to write: the bytes the plan was made from.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.CheckDeleted (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.CheckDfm (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.RenderBytes (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.OpenForm (DRagLint.FieldRepo.DfmWritePlan.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmWritePlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmwFile = record
     /// <summary>Path of the DFM and its bytes.</summary>
     DfmName: string;
@@ -96,6 +130,12 @@ type
   end;
 
   /// <summary>A planned write.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoDfmWrite.pas) ?, declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.CLI.RepoDfmWrite.ChosenChanges (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.CLI.RepoDfmWrite.DatasetsJson (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute (DRagLint.FieldRepo.DfmWritePlan.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfmWrite, DRagLint.FieldRepo.DfmWritePlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmwPlan = record
     /// <summary>Direction repo-to-dfm.</summary>
     ChangeSet: TFrChangeSet;
@@ -118,6 +158,7 @@ type
 /// <param name="pDataset">Dataset component name (case-insensitive); '' = every dataset of every file.</param>
 /// <param name="pFields">Field selection of the one dataset: FIELD_NAMEs or `all`; nil = no field is added or
 /// removed. ExpandSelection adds what the selected fields depend on.</param>
+/// <param name="pBde"><!-- drag-lint:auto type -->TDfmwBdePolicy = dbpFull</param>
 /// <returns>The plan. Checked: property changes and added fields. Unchecked: removed fields, the grid and layout items bound
 /// to a removed field (the field's removal Requires them), new field-event handlers for code the repository holds (one of an
 /// added field Requires its insert), a new TcxGridDBColumn for a graphical row whose column the form lacks and its
@@ -133,12 +174,19 @@ type
 /// <exception cref="EDfmWriteSelection">pFields without exactly one dataset with a table.</exception>
 /// <exception cref="EDfmReadError">A file or the dataset does not exist.</exception>
 /// <exception cref="ERepoError">The repository is schema 1 (run repo migrate first).</exception>
-/// <remarks>Ids are 1-based in plan order: the same DFMs and repository always give the same ids and the same PlanId. A
+/// <remarks>
+/// Ids are 1-based in plan order: the same DFMs and repository always give the same ids and the same PlanId. A
 /// file given twice is planned once. A file that is open in the IDE is read from disk. An unknown field in pFields ends in
 /// the EFrSelectionError of ExpandSelection. pBde (the project's fieldrepo.bde) blocks, on a BDE dataset only (see
 /// TDfmwBdePolicy), the field inserts, the field deletes, new event handlers, grid / layout item removals and new grid
 /// columns: `BDE dataset: read only (project policy)` or `BDE not allowed in this project`. pBde is the policy of EVERY
-/// form given; PlanDfmWriteWithRules takes one per form.</remarks>
+/// form given; PlanDfmWriteWithRules takes one per form.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: Default, DRagLint.FieldRepo.DfmWritePlan.PlanDfmWriteWithRules</para>
+/// <para>Returns: PlanDfmWriteWithRules(pRepo, pFiles, pDataset, pFields, VRules)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.PlanDfmWriteWithRules"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanDfmWrite(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string;
   const pFields: TArray<string>; pBde: TDfmwBdePolicy = dbpFull): TDfmwPlan;
 
@@ -150,20 +198,46 @@ function PlanDfmWrite(pRepo: TFDConnection; const pFiles: TArray<string>; const 
 /// <param name="pBde">The policy of each form and the further BDE classes.</param>
 /// <returns>As PlanDfmWrite.</returns>
 /// <exception cref="EDfmWriteError">As PlanDfmWrite, with its other exceptions.</exception>
-/// <remarks>The policy of a form applies to the datasets of that form only: a run over two projects blocks in one and
-/// not in the other.</remarks>
+/// <exception cref="EDfmReadError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute: no dataset %s in the DFM</exception>
+/// <exception cref="EDfmWriteSelection"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute: a field selection needs one form and one dataset</exception>
+/// <exception cref="ERepoError"><!-- drag-lint:auto exc -->the repository is schema 1: run repo migrate first</exception>
+/// <remarks>
+/// The policy of a form applies to the datasets of that form only: a run over two projects blocks in one and
+/// not in the other.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoDfmWrite.RunOnRepo (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.FieldRepo.DfmWritePlan.PlanDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Create, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <para>Returns: VPlanner.Execute(pFiles, pDataset, pFields)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanDfmWriteWithRules(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string;
   const pFields: TArray<string>; const pBde: TDfmwBdeRules): TDfmwPlan;
 
 /// <summary>The classes whose descendants are BDE datasets.</summary>
 /// <returns>The built-in BDE class names and the two BDE base classes (TBDEDataSet, TDBDataSet).</returns>
-/// <remarks>For a caller that asks an index for descendants to fill TDfmwBdeRules.Classes.</remarks>
+/// <remarks>
+/// For a caller that asks an index for descendants to fill TDfmwBdeRules.Classes.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoDfmWrite.IndexedBdeClasses (DRagLint.CLI.RepoDfmWrite.pas)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BdeDatasetRoots: TArray<string>;
 
 /// <summary>The policy a fieldrepo.bde value names.</summary>
 /// <param name="pText">`full`, `readonly` or `none` (case-insensitive); '' = full.</param>
 /// <returns>The policy.</returns>
 /// <exception cref="EDfmWriteError">Any other value; the message names the key and the three values.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoDfmWrite.SettingPolicy (DRagLint.CLI.RepoDfmWrite.pas)</para>
+/// <para>Calls: QuotedStr, SameText, Trim</para>
+/// <para>Returns: dbpFull; VPolicy</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BdePolicyOf(const pText: string): TDfmwBdePolicy;
 
 /// <summary>Applies chosen changes to the plan's bytes in memory.</summary>
@@ -173,7 +247,16 @@ function BdePolicyOf(const pText: string): TDfmwBdePolicy;
 /// <exception cref="EDfmWriteError">A chosen change is blocked, or the result does not read back as planned.</exception>
 /// <exception cref="EDfmWriteSelection">A chosen change needs one that was not chosen, or names a field that another one
 /// deletes.</exception>
-/// <remarks>No file is read or written: the applier for an open designer uses this too.</remarks>
+/// <remarks>
+/// No file is read or written: the applier for an open designer uses this too.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.ApplyDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWritePlan.CheckChosen, DRagLint.FieldRepo.DfmWritePlan.RenderFile</para>
+/// <para>Returns: nil</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.CheckChosen"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.RenderFile"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>): TArray<TDfmwOutput>;  // dl:ok unused-public-symbol@ad3b -- REVIEWED 2026-11-23 DFMWFIX: the in-memory half for the open designer (plan 1.54 lane TT-OTA)
 
 /// <summary>Writes chosen changes, with a backup of every changed file beside it.</summary>
@@ -182,9 +265,18 @@ function RenderDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>
 /// <returns>One `replacing OLD with NEW` line per change, then one `backup FILE` line per changed file.</returns>
 /// <exception cref="EDfmWriteError">As RenderDfmWrite; a file changed since the plan; a file cannot be written (the
 /// files written before it are restored).</exception>
-/// <remarks>Everything is computed and checked before the first byte is written. Backup name:
+/// <remarks>
+/// Everything is computed and checked before the first byte is written. Backup name:
 /// `FILE.before-write-dfm-yyyymmdd-hhnnss`, never an existing file. A file is replaced by a complete new one, never
-/// written in place.</remarks>
+/// written in place.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoDfmWrite.RunOnRepo (DRagLint.CLI.RepoDfmWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.ApplyLogLine, DRagLint.FieldRepo.DfmWrite.WriteOutputs, DRagLint.FieldRepo.DfmWritePlan.RenderDfmWrite</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.ApplyLogLine"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.WriteOutputs"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.RenderDfmWrite"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ApplyDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>): TArray<string>;
 
 /// <summary>The TField class a repository field gets in a new persistent field.</summary>
@@ -194,7 +286,15 @@ function ApplyDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>)
 /// <param name="pAsType">FIELD_AS_TYPE, used when there is no FIELD_TYPE.</param>
 /// <param name="pVarType">VAR_TYPE, tells a memo from a string.</param>
 /// <returns>A class name, '' = unknown.</returns>
-/// <remarks>String classes are the narrow ones; the planner widens them to match the dataset.</remarks>
+/// <remarks>
+/// String classes are the narrow ones; the planner widens them to match the dataset.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.ClassOfRow (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWritePlan.ClassOfColumn, SameText</para>
+/// <para>Returns: ClassOfColumn(pFieldType, pSubType, pScale); if SameText(pVarType, 'TStringList') then CLASS_MEMO else CLASS_STRING; ''; ACCESSOR_CLASSES[VI][1]</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.ClassOfColumn"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FieldClassForRow(pFieldType, pSubType, pScale: Integer; const pAsType, pVarType: string): string;  // dl:ok unused-public-symbol@7924 -- REVIEWED 2026-11-23 DFMWFIX: tests/fieldrepo/DfmWriteTests.dpr calls it; outside this project index
 
 implementation
@@ -465,8 +565,8 @@ type
     procedure Block(pIndex: Integer; const pReason: string);
     function NewItem(pAction: TDfmwAction; const pComponent, pClass: string): TDfmwItem;
     procedure SetItem(const pField: TDfmrField; const pProp, pOld, pNew, pLiteral, pBlocked: string);
-    function ColumnOf(const pDataset: TDfmrDataset; const pSource: TSource; const pName: string): string;
-    function NameOf(const pDataset: TDfmrDataset; const pSource: TSource; const pColumn: string; out pBlocked: string): string;
+    class function ColumnOf(const pDataset: TDfmrDataset; const pSource: TSource; const pName: string): string; static;
+    class function NameOf(const pDataset: TDfmrDataset; const pSource: TSource; const pColumn: string; out pBlocked: string): string; static;
     function PlannedName(const pColumn: string; out pId: Integer): string;
     function TryCurrentTarget(const pName: string; out pTarget: TLookupTarget): Boolean;
     function TargetOfLookup(const pField: TDfmrField; const pRow: TRepoField; out pTarget: TLookupTarget): string;
@@ -1179,7 +1279,7 @@ begin
 end;
 
 { The column behind a dataset field; '' = the dataset does not state it. }
-function TDfmWritePlanner.ColumnOf(const pDataset: TDfmrDataset; const pSource: TSource; const pName: string): string;
+class function TDfmWritePlanner.ColumnOf(const pDataset: TDfmrDataset; const pSource: TSource; const pName: string): string;
 var
   VField, VNamed: TDfmrField;
   VTable: string;
@@ -1208,7 +1308,7 @@ begin
 end;
 
 { The name of a column in a dataset as it is at run time: with persistent fields only those exist. }
-function TDfmWritePlanner.NameOf(const pDataset: TDfmrDataset; const pSource: TSource; const pColumn: string;
+class function TDfmWritePlanner.NameOf(const pDataset: TDfmrDataset; const pSource: TSource; const pColumn: string;
   out pBlocked: string): string;
 var
   VField: TDfmrField;

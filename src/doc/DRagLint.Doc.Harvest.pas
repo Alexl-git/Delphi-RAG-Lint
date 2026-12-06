@@ -136,8 +136,8 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoSelfTestHarvest (DRagLint.CLI.pas), DRagLint.Doc.Facts.HarvestInterfaceComment (DRagLint.Doc.Facts.pas)</para>
-/// <para>Calls: DRagLint.Doc.Harvest.ClassifyLine, DRagLint.Doc.Harvest.ContainsEndSemi, DRagLint.Doc.Harvest.ContainsWord, DRagLint.Doc.Harvest.IsDlMarkerLine, DRagLint.Doc.Harvest.IsEndStop, DRagLint.Doc.Harvest.IsSeparatorOnly, DRagLint.Doc.Harvest.SeparatorShare, Pos, Trim</para>
-/// <para>Complexity: 45 (cyclomatic, outer body), 144 lines (full implementation)</para>
+/// <para>Calls: DRagLint.Doc.Harvest.ClassifyLine, DRagLint.Doc.Harvest.ContainsEndSemi, DRagLint.Doc.Harvest.ContainsWord, DRagLint.Doc.Harvest.IsDlMarkerLine, DRagLint.Doc.Harvest.IsEndStop, DRagLint.Doc.Harvest.IsSeparatorOnly, DRagLint.Doc.Harvest.SeparatorShare, Trim</para>
+/// <para>Complexity: 45 (cyclomatic, outer body), 168 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Doc.Harvest.ClassifyLine"/>
 /// <seealso cref="DRagLint.Doc.Harvest.ContainsEndSemi"/>
@@ -220,6 +220,10 @@ function IsDlMarkerLine(const ALine: string): Boolean;
 /// Pure. TDocCommentScanner (extraction surface) types such a line as a /// doc line, so
 /// every doc reader and writer OUTSIDE the extractor asks this first (INBOX-orm3-server-153
 /// item 1: the banner was deleted and rewritten as a summary).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.ApplyDocEditsGuarded (DRagLint.CLI.pas), DRagLint.CLI.DocCodeSkeleton (DRagLint.CLI.pas), DRagLint.Doc.Document.ScanDocRegions (DRagLint.Doc.Document.pas), DRagLint.Doc.Document.ScanDocRegions.HasBanner (DRagLint.Doc.Document.pas), DRagLint.Doc.Harvest.EndPastBanners (DRagLint.Doc.Harvest.pas) (+2 more)</para>
+/// <para>Calls: TrimLeft</para>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsBannerSlashLine(const ALine: string): Boolean;
 
@@ -233,6 +237,11 @@ function IsBannerSlashLine(const ALine: string): Boolean;
 /// decoration, so `doc + banner + blank + declaration` is one blank line away. `document
 /// --apply` and `--strip` both ask it, so they attribute a region alike. The region itself
 /// (what is rewritten or deleted) never includes the banner.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Doc.Document.FindDocRegionAbove (DRagLint.Doc.Document.pas), DRagLint.Doc.Strip.TDocStripper.StripSymbolRegion (DRagLint.Doc.Strip.pas)</para>
+/// <para>Calls: DRagLint.Doc.Harvest.IsBannerSlashLine</para>
+/// <seealso cref="DRagLint.Doc.Harvest.IsBannerSlashLine"/>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function EndPastBanners(const ALines: TArray<string>; AEndLine: Integer): Integer;
 
@@ -852,7 +861,7 @@ begin
   for i:= Top to Bottom do
   begin
     if Infos[i].Kind <> lkComment then Continue;
-    if (Pos(':=', Infos[i].Text) > 0) or ContainsWord(Infos[i].Text, 'begin') or
+    if (Infos[i].Text.Contains(':=')) or ContainsWord(Infos[i].Text, 'begin') or
        ContainsEndSemi(Infos[i].Text) or Infos[i].Text.EndsWith(';') then
     begin
       Result.Reason:= hrCommentedCode;

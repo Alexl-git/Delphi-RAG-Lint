@@ -16,6 +16,12 @@ const
 
 type
   /// <summary>The backup an apply made before its first write.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoBackup.pas), declaration (DRagLint.FieldRepo.AlterReport.pas), DRagLint.CLI.RepoBackup.BackupBeforeApply (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoBackup.MakeBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoBackup.RunBackup (DRagLint.CLI.RepoBackup.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoBackup, DRagLint.FieldRepo.AlterReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrAlterBackup = record
     /// <summary>'' = no backup was made.</summary>
     FileName: string;
@@ -35,6 +41,12 @@ type
   end;
 
   /// <summary>What the report says beside the plan.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.AlterReport.pas) ?, DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas), DRagLint.CLI.RepoAlter.PrintReport (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.FieldRepo.AlterReport.NotApplied (DRagLint.FieldRepo.AlterReport.pas) ?, DRagLint.FieldRepo.AlterReport.RenderAlterJson (DRagLint.FieldRepo.AlterReport.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.FieldRepo.AlterReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrAlterReport = record
     Plan: TFrAlterPlan;
     HookName: string;
@@ -52,16 +64,40 @@ type
 /// <summary>Renders a backup as text lines.</summary>
 /// <param name="pBackup">The backup.</param>
 /// <returns>The file with size and verification, then the total of all recorded backups.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas), DRagLint.CLI.RepoBackup.RunBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.AlterReport.RenderAlterText (DRagLint.FieldRepo.AlterReport.pas)</para>
+/// <para>Calls: Format</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderBackupText(const pBackup: TFrAlterBackup): TArray<string>;
 
 /// <summary>Renders a backup as a JSON object.</summary>
 /// <param name="pBackup">The backup.</param>
 /// <returns>file, size, verified, tables, rows, leftover, host ('' = this machine), total_files, total_size; the caller frees it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoBackup.RunBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.AlterReport.RenderAlterJson (DRagLint.FieldRepo.AlterReport.pas)</para>
+/// <para>Returns: TJSONObject.Create</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BackupToJson(const pBackup: TFrAlterBackup): TJSONObject;
 
 /// <summary>Renders a report as text lines.</summary>
 /// <param name="pReport">The report.</param>
 /// <returns>The change set, per change its statements / pre-checks / notes, then the outcome.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.PrintReport (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet, DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash, DRagLint.FieldRepo.AlterReport.IdText, DRagLint.FieldRepo.AlterReport.NotApplied, DRagLint.FieldRepo.AlterReport.OutcomeLines, DRagLint.FieldRepo.AlterReport.PrecheckLines, DRagLint.FieldRepo.AlterReport.Prefixed, DRagLint.FieldRepo.AlterReport.RenderBackupText, DRagLint.FieldRepo.ChangeSet.RenderChangeSetText, Format</para>
+/// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet"/>
+/// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash"/>
+/// <seealso cref="DRagLint.FieldRepo.AlterReport.IdText"/>
+/// <seealso cref="DRagLint.FieldRepo.AlterReport.NotApplied"/>
+/// <seealso cref="DRagLint.FieldRepo.AlterReport.OutcomeLines"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderAlterText(const pReport: TFrAlterReport): TArray<string>;
 
 /// <summary>Renders a report as one JSON object.</summary>
@@ -70,6 +106,18 @@ function RenderAlterText(const pReport: TFrAlterReport): TArray<string>;
 /// target, prop, old, new, checked, blocked, depends_on[], ddl[], safe{}, prechecks[], notes[], dependents[]], hook_before[],
 /// hook_after[], notes[], plan_hash, backup{file, host, size, verified, tables, rows, leftover, total_files, total_size}, outcome{success, groups[], problems[], not_applied[]}. plan_hash is what a --select
 /// file names in its "plan" line.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.PrintReport (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash, DRagLint.FieldRepo.AlterReport.BackupToJson, DRagLint.FieldRepo.AlterReport.JsonChange, DRagLint.FieldRepo.AlterReport.JsonInts, DRagLint.FieldRepo.AlterReport.JsonOutcome, DRagLint.FieldRepo.AlterReport.JsonStrings, DRagLint.FieldRepo.AlterReport.NotApplied, DRagLint.FieldRepo.ChangeSet.FrDirectionName</para>
+/// <para>Returns: VRoot.ToJSON</para>
+/// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash"/>
+/// <seealso cref="DRagLint.FieldRepo.AlterReport.BackupToJson"/>
+/// <seealso cref="DRagLint.FieldRepo.AlterReport.JsonChange"/>
+/// <seealso cref="DRagLint.FieldRepo.AlterReport.JsonInts"/>
+/// <seealso cref="DRagLint.FieldRepo.AlterReport.JsonOutcome"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderAlterJson(const pReport: TFrAlterReport): string;
 
 implementation

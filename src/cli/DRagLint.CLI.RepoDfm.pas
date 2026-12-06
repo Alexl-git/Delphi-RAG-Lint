@@ -10,6 +10,13 @@ interface
 /// <summary>True for the sub-verb this unit runs: read-dfm.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoDfmVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_READ_DFM)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoDfmSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo read-dfm (--dfm FILE[;...] | --project-dfms --db INDEX) [--dataset NAME] --direction dfm-to-repo
@@ -21,8 +28,19 @@ function IsRepoDfmSub(const pSub: string): Boolean;
 /// <returns>0 = ok (a dry run included); 1 = a missing repository, a failed read or apply; 2 = a usage error: no --dfm,
 /// --dfm and --project-dfms together, --project-dfms without --db, --direction missing or not dfm-to-repo, a bad
 /// --select file (nothing is applied).</returns>
-/// <remarks>The default is a DRY RUN: no byte of the repository changes. --apply writes the checked changes, --select
-/// exactly the ids its file names; --dry-run wins over both.</remarks>
+/// <remarks>
+/// The default is a DRY RUN: no byte of the repository changes. --apply writes the checked changes, --select
+/// exactly the ids its file names; --dry-run wins over both.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoDfm.ReadOnRepo, DRagLint.CLI.RepoDfm.ReadOptions, Writeln</para>
+/// <para>Returns: EXIT_USAGE; if VError = '' then EXIT_OK; if E is EFrChangeSetError then EXIT_USAGE</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoDfm.ReadOnRepo"/>
+/// <seealso cref="DRagLint.CLI.RepoDfm.ReadOptions"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoDfmVerb(const pPath: string; pJson: Boolean): Integer;
 
 implementation

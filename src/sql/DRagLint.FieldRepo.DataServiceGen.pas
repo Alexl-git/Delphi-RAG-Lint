@@ -40,14 +40,14 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.TableNames, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateBaseUnit, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.TableNames, Format</para>
 /// <para>Returns: L.ToArray</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.AddServerRegistration"/>
+/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.FinishClientDI"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.FinishServerDI"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart"/>
-/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok unused-public-symbol@0574 -- REVIEWED 2026-11-17 v152 TTGEN: public API used by tests\fieldrepo\OrmGenTests.dpr and by CLI.Repo after the TTGEN handover
@@ -59,8 +59,8 @@ type
   /// upgrade-orm-headers).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb (DRagLint.FieldRepo.DataServiceGen.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.DataServiceGen</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.CLI.Repo.LoadAssignICallerSites (DRagLint.CLI.Repo.pas) ?, DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.FieldRepo.SchemaHookMicronite.MicroniteOrmFollowUp (DRagLint.FieldRepo.SchemaHookMicronite.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.SchemaHookMicronite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOrmVerbOptions = record
@@ -126,13 +126,16 @@ type
 /// With pOptions.Json the plan is one JSON document (OrmPlanJson) in place of the text lines and diffs.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.PlanVerb, DRagLint.FieldRepo.DataServiceGen.ReportPlan, DRagLint.FieldRepo.Schema.OpenRepository, Format</para>
-/// <para>Returns: 1; 0</para>
+/// <para>Called from: DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.SchemaHookMicronite.MicroniteOrmFollowUp (DRagLint.FieldRepo.SchemaHookMicronite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AnyRefused, DRagLint.FieldRepo.DataServiceGen.PlanVerb, DRagLint.FieldRepo.DataServiceGen.ReportPlan, DRagLint.FieldRepo.DataServiceGen.RequireDir, DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions, DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan, DRagLint.FieldRepo.Schema.OpenRepository, Format, SameText</para>
+/// <para>Returns: 1; if pOptions.Apply and AnyRefused(Skipped) then 1</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 53 lines (full implementation)</para>
 /// <para>Catches: EOrmGenError (swallowed); ERepoError (swallowed)</para>
+/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.AnyRefused"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.PlanVerb"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.ReportPlan"/>
-/// <seealso cref="DRagLint.FieldRepo.Schema.OpenRepository"/>
+/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.RequireDir"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunOrmGenVerb(const pOptions: TOrmVerbOptions; pOut: TStrings): Integer;

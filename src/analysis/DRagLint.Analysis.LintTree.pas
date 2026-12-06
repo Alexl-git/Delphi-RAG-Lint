@@ -147,7 +147,7 @@ type
 /// <para>Called from: DRagLint.CLI.DoLintTree (DRagLint.CLI.pas)</para>
 /// <para>Calls: Copy, Default, DRagLint.Analysis.LintTree.BuildFindings, DRagLint.Analysis.LintTree.CollectUnchecked, DRagLint.Analysis.LintTree.CompileDependents, DRagLint.Analysis.LintTree.ComputeDelta, DRagLint.Analysis.LintTree.ReadBaselineFile, DRagLint.Analysis.LintTree.ReadSourceLines, DRagLint.Analysis.LintTree.Render, DRagLint.Analysis.LintTree.ValidateAndResolve (+15 more)</para>
 /// <para>Returns: 2; 0</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 202 lines (full implementation)</para>
+/// <para>Complexity: 19 (cyclomatic, outer body), 199 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: AOutput (out)</para>
 /// <para>Touches: file system</para>
@@ -406,7 +406,6 @@ end;
 function BaselineSymbolsOf(const pRoot: TJSONObject): TArray<TBaselineSymbol>;
 var
   Arr: TJSONArray;
-  I  : Integer;
   Obj: TJSONObject;
   Acc: TList<TBaselineSymbol>;
   B  : TBaselineSymbol;
@@ -415,9 +414,9 @@ begin
   try
     Arr:= pRoot.GetValue('symbols') as TJSONArray;
     if Arr <> nil then
-      for I:= 0 to Arr.Count - 1 do
+      for var LItem in Arr do
       begin
-        Obj:= Arr.Items[I] as TJSONObject;
+        Obj:= LItem as TJSONObject;
         if Obj = nil then
           Continue;
         B           := Default(TBaselineSymbol);

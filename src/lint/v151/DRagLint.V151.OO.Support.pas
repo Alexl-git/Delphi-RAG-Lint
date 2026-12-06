@@ -88,7 +88,7 @@ type
     procedure Gather(const ANode: TTSNode; const AKind: string; AList: TList<TTSNode>);
     function HasAttr(const AProc: TTSNode; const AWords: array of string): Boolean;
     function ArgCount(const AProc: TTSNode): Integer;
-    function IsKeywordNode(const ANode: TTSNode): Boolean;
+    class function IsKeywordNode(const ANode: TTSNode): Boolean; static;
     function BodyStatements(const ABody: TTSNode): TArray<TTSNode>;
     function SimpleRef(const ANode: TTSNode): string;
     function ClassNameOfDecl(const AClass: TTSNode): string;
@@ -222,7 +222,7 @@ begin
     end;
 end;
 
-function TOOScan.IsKeywordNode(const ANode: TTSNode): Boolean;
+class function TOOScan.IsKeywordNode(const ANode: TTSNode): Boolean;
 begin
   var T: string:= ANode.NodeType;
   Result:= (Length(T) > 1) and (T[1] = 'k') and CharInSet(T[2], ['A'..'Z']);
@@ -243,9 +243,7 @@ begin
   if ANode.IsNull then Exit;
   if ANode.NodeType = 'identifier' then Exit(Low(ANode));
   if ANode.NodeType = 'exprDot' then  // dl:ok collapsible-if@0a90 -- REVIEWED 2026-11-14 v151 INT: outer test guards a distinct shape; kept separate for the comment and later branches
-  begin
     if Low(ANode.ChildByField('lhs')) = 'self' then Result:= Low(ANode.ChildByField('rhs'));
-  end;
 end;
 
 function TOOScan.ClassNameOfDecl(const AClass: TTSNode): string;

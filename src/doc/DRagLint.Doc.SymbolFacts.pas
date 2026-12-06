@@ -380,7 +380,7 @@ function IsReferenceTypeName(const AStore: ISymbolStore; const ATypeName: string
 /// ClearDocFactsMemos does, so every caller of that clears these too. Not
 /// thread-safe: the doc-facts path runs on one thread.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.Facts.ClearDocFactsMemos (DRagLint.Doc.Facts.pas)</para>
+/// <para>Called from: DRagLint.Doc.Facts.ClearMemoTables (DRagLint.Doc.Facts.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ClearCoveredByMemos;
@@ -442,7 +442,7 @@ function MemoResolvedCallers(const AStore: ISymbolStore; ASymbolId: Int64): TArr
 /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
 /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDiBindingsForImpl, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Doc.SymbolFacts.ComputeWiring.AddDatasetLinks, Format, Trim</para>
 /// <para>Returns: ''; string.Join('; ', Entries.ToStringArray)</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 71 lines (full implementation)</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 71 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDiBindingsForImpl"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
@@ -561,7 +561,7 @@ type
       /// unanimity + object-type-gate ruleset.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: Default, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Diagnostics.AstChecks.TAstChecker.CyclomaticOf, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Doc.SymbolFacts.AnalyzeDfmEvent, DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams, DRagLint.Doc.SymbolFacts.AnalyzeReadsWrites, DRagLint.Doc.SymbolFacts.AnalyzeReturnsOwner, DRagLint.Doc.SymbolFacts.AnalyzeSqlTables, DRagLint.Doc.SymbolFacts.AnalyzeTouches (+7 more)</para>
+      /// <para>Calls: Default, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Diagnostics.AstChecks.TAstChecker.CyclomaticOf, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Doc.SymbolFacts.AnalyzeDfmEvent, DRagLint.Doc.SymbolFacts.AnalyzeMustWrites, DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams, DRagLint.Doc.SymbolFacts.AnalyzeReadsWrites, DRagLint.Doc.SymbolFacts.AnalyzeReturnsOwner, DRagLint.Doc.SymbolFacts.AnalyzeSqlTables (+9 more)</para>
       /// <para>Returns: Default(TSymbolFacts)</para>
       /// <para>Pure</para>
       /// <para>Mutates: AAst (out)</para>
@@ -570,7 +570,7 @@ type
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CyclomaticOf"/>
       /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
       /// <seealso cref="DRagLint.Doc.SymbolFacts.AnalyzeDfmEvent"/>
-      /// <seealso cref="DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams"/>
+      /// <seealso cref="DRagLint.Doc.SymbolFacts.AnalyzeMustWrites"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; const AStore: ISymbolStore;
@@ -2461,9 +2461,7 @@ var Saved: Integer; Word1: string;
 begin
   Result:= ScanSqlIdent(S, APos);
   if Result = '' then
-  begin
     Exit;
-  end;
   Saved:= APos;
   Word1:= ScanSqlIdent(S, APos);
   if Word1 = '' then
@@ -3823,7 +3821,6 @@ var
   Fields     : TDictionary<string, string>;
   Verdict    : string              ;
   Cat        : string              ;
-  I          : Integer             ;
 begin
   Result:= '';
   if ABody.IsNull then Exit;
@@ -3866,9 +3863,9 @@ begin
     // 'new' site + one 'borrowed' site), omits the fact entirely -- never
     // guessed.
     Verdict:= '';
-    for I:= 0 to Sites.Count - 1 do
+    for var LItem in Sites do
     begin
-      Cat:= ClassifyReturnSite(Sites[I], ASrc, Vars, Fields);
+      Cat:= ClassifyReturnSite(LItem, ASrc, Vars, Fields);
       if Cat = 'unknown' then Exit;
       if Verdict = '' then Verdict:= Cat
       else if Verdict <> Cat then Exit;
@@ -3966,7 +3963,7 @@ begin
     Writeln(ErrOutput, Format('  %-16s %8.2f s', [FP_NAMES[K], GFactsProf[K] / TStopwatch.Frequency]));
 end;
 
-class function TSymbolFactsAnalyzer.Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; const AStore: ISymbolStore;
+class function TSymbolFactsAnalyzer.Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; const AStore: ISymbolStore;  // dl:ok unused-parameter@6d83 -- v167 LOOPZERO-DL: reserved by the documented public contract (see the ABody param doc: a later fact group reads the body); callers already pass it
   out AAst: TSymbolFactsAst; const AFileSymbols: TArray<TSymbol>): TSymbolFacts;
 var
   Mark : Int64           ;
@@ -4319,7 +4316,8 @@ begin
 
   Entries:= TStringList.Create;
   try
-    Entries.Duplicates:= dupIgnore; // the same registration can be reachable twice
+    { the same registration can be reachable twice: dropped below with IndexOf, because
+      Duplicates only acts on a SORTED list and this one keeps registration order }
     // --- DI: what is this type registered as? -------------------------------
     TypeName:= '';
     OwnerId := 0;
@@ -4341,10 +4339,9 @@ begin
       for B in AStore.FindDiBindingsForImpl(TypeName) do
         if Trim(B.InterfaceName) <> '' then
         begin
-          if Trim(B.Lifetime) <> '' then
-            Entries.Add(Format('di:%s (%s)', [B.InterfaceName, B.Lifetime]))
-          else
-            Entries.Add(Format('di:%s', [B.InterfaceName]));
+          var Entry: string:= if Trim(B.Lifetime) <> '' then Format('di:%s (%s)', [B.InterfaceName, B.Lifetime])
+                               else Format('di:%s', [B.InterfaceName]);
+          if Entries.IndexOf(Entry) < 0 then Entries.Add(Entry);
         end;
 
     // --- ORM: which relation does this symbol read/write? -------------------

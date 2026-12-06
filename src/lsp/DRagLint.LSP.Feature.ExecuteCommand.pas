@@ -122,7 +122,7 @@ begin
       if St = nil then Continue;
       for var Sym: TSymbol in St.FindSymbolsByFile(APath) do
       begin
-        if not (Sym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) then Continue;
+        if (Sym.Kind not in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) then Continue;
         if Sym.StartLine <> ALine0 + 1 then Continue;
         { ONE PER CALL SITE: FindCallersByName returns a 'call' AND a
           'member-access' ref for `T.Thrice;` -- the (file, line) key collapses
@@ -200,7 +200,7 @@ begin
   end;
   var Args: TJSONArray:= nil;
   if AParams.GetValue('arguments') is TJSONArray then Args:= TJSONArray(AParams.GetValue('arguments'));
-  if (Args = nil) or (Args.Count < SHOW_CALLERS_ARGS) or not (Args.Items[0] is TJSONString) or not (Args.Items[1] is TJSONNumber) then
+  if (Args = nil) or (Args.Count < SHOW_CALLERS_ARGS) or (Args.Items[0] is not TJSONString) or (Args.Items[1] is not TJSONNumber) then
   begin
     ACtx.ReplyError(AId, ERR_INVALID_PARAMS, Cmd + ': arguments must be [uri, line]');
     Exit;

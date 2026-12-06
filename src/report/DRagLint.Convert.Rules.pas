@@ -338,7 +338,7 @@ function IsDecimalDigits(const S: string): Boolean;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.DoConvertReemit (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertValidate (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.ResolveTreeDepth (DRagLint.CLI.Convert.pas), DRagLint.CLI.ConvertApply.DoConvertApply (DRagLint.CLI.ConvertApply.pas)</para>
 /// <para>Calls: CharInSet, Copy, Default, DRagLint.Convert.Rules.IsDecimalDigits, DRagLint.Convert.Rules.ParseConversionRules.AddError, DRagLint.Convert.Rules.ParseConversionRules.AddRule, DRagLint.Convert.Rules.ParseConversionRules.Directive, DRagLint.Convert.Rules.ParseConversionRules.ParseCheckRefDirective, DRagLint.Convert.Rules.ParseConversionRules.ParseMappingDirective, DRagLint.Convert.Rules.ParseConversionRules.ParseWarnDirective (+16 more)</para>
-/// <para>Complexity: 39 (cyclomatic, outer body), 564 lines (full implementation)</para>
+/// <para>Complexity: 39 (cyclomatic, outer body), 576 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Convert.Rules.IsDecimalDigits"/>
 /// <seealso cref="DRagLint.Convert.Rules.ParseConversionRules.AddError"/>
 /// <seealso cref="DRagLint.Convert.Rules.ParseConversionRules.AddRule"/>

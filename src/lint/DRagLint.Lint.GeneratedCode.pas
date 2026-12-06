@@ -15,6 +15,13 @@ interface
 /// (REGION 'DB-RAD &lt;id&gt; hash=&lt;16 hex&gt;' in a compiler-directive brace), which gen-orm / gen-dataservice / update-orm write and keep.</summary>
 /// <param name="pText">Source text.</param>
 /// <returns>True when the marker is present.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.GeneratedCode.EntryOf (DRagLint.Lint.GeneratedCode.pas)</para>
+/// <para>Calls: Copy, Pos, PosEx</para>
+/// <para>Returns: True; False</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HasGeneratorMarker(const pText: string): Boolean; // dl:ok unused-public-symbol@52d7 -- public for tests\fieldrepo\OrmGenTests.dpr GC1/GC2
 
 
@@ -25,7 +32,16 @@ function HasGeneratorMarker(const pText: string): Boolean; // dl:ok unused-publi
 /// <param name="pLine">1-based line of the finding.</param>
 /// <returns>True = drop. god-class / unit-too-large: the file is marked. cyclomatic-complexity,
 /// cognitive-complexity, method-too-long, duplicate-code: pLine lies inside a DB-RAD region. Any other rule: False.</returns>
-/// <remarks>Thread-safe: the per-file cache (marker + region lines) is locked and keyed on the file age, so an edited file is re-read.</remarks>
+/// <remarks>
+/// Thread-safe: the per-file cache (marker + region lines) is locked and keyed on the file age, so an edited file is re-read.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Lint.GeneratedCode.EntryOf, DRagLint.Lint.GeneratedCode.IsGeneratedSizeRule, InRange, MatchText</para>
+/// <para>Returns: False; True; InRange(pLine, 1, High(E.Rows)) and E.Rows[pLine]</para>
+/// <seealso cref="DRagLint.Lint.GeneratedCode.EntryOf"/>
+/// <seealso cref="DRagLint.Lint.GeneratedCode.IsGeneratedSizeRule"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DropForGeneratedCode(const pRuleId, pFileName: string; pLine: Integer): Boolean;
 
 implementation
