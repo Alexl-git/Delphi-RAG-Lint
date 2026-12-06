@@ -175,7 +175,7 @@ type
     FSrc: TBytes;
     FRoot: TTSNode;
     FOut: TList<TLintFinding>;
-    function Overriders(const AUnitText: string): THashSet<string>;
+    class function Overriders(const AUnitText: string): THashSet<string>; static;
     procedure Report(const ADef: TTSNode; const AMasked: string; AOffset: Integer; const ARule, AMsg: string);
     procedure ReportHeader(const ADef: TTSNode; const AMsg: string);
     procedure CheckAssign(const ADef: TTSNode; const AMasked: string; AOverriders: THashSet<string>);
@@ -202,7 +202,7 @@ end;
 
 { Lower-case names of the classes that declare `procedure Assign(x: TPersistent); override`. The class is the
   nearest `Name = class` before the declaration. }
-function TRccRun.Overriders(const AUnitText: string): THashSet<string>;
+class function TRccRun.Overriders(const AUnitText: string): THashSet<string>;
 begin
   Result:= THashSet<string>.Create;
   var LClasses: TMatchCollection:= TRegEx.Matches(AUnitText, '\b(\w+)\s*=\s*(packed\s+)?class\b(?!\s+of\b)', RX_OPTS);

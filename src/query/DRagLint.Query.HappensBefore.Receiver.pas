@@ -184,7 +184,7 @@ type
     procedure LoadFamily;
     procedure LoadSelfWrites(const pAnswer: THbAnswer);
     procedure ComputeMustF;
-    function Fail(const pPath: string; pLine: Integer; const pWhy: string): TRecvResult;
+    class function Fail(const pPath: string; pLine: Integer; const pWhy: string): TRecvResult; static;
     function FailAt(const pSym: TRecvSym; const pWhy: string): TRecvResult;
     function FailNotSolved: TRecvResult;
     function ProveCallers(const pRoutine: TRecvSym; pDepth: Integer): TRecvResult;
@@ -707,7 +707,7 @@ begin
   ComputeMustF;
 end;
 
-function TRecvSolver.Fail(const pPath: string; pLine: Integer; const pWhy: string): TRecvResult;
+class function TRecvSolver.Fail(const pPath: string; pLine: Integer; const pWhy: string): TRecvResult;
 begin
   Result:= Default(TRecvResult);
   Result.Site:= Format('%s:%d', [ExtractFileName(pPath), pLine]);

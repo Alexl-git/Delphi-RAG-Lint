@@ -214,7 +214,7 @@ type
     /// <seealso cref="DRagLint.Charts.FormData.TFormDfm.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsDataset(pObj: TFormObject): Boolean;
+    class function IsDataset(pObj: TFormObject): Boolean; static;
     /// <summary>True for a data source component (class ending in DataSource).</summary>
     /// <param name="pObj">A component of this form.</param>
     /// <returns>False for nil.</returns>
@@ -230,7 +230,7 @@ type
     /// <seealso cref="DRagLint.Charts.FormData.TFormDfm.IsField"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsDataSource(pObj: TFormObject): Boolean;
+    class function IsDataSource(pObj: TFormObject): Boolean; static;
     /// <summary>True for a persistent field (class ending in Field).</summary>
     /// <param name="pObj">A component of this form.</param>
     /// <returns>False for nil.</returns>
@@ -246,7 +246,7 @@ type
     /// <seealso cref="DRagLint.Charts.FormData.TFormDfm.IsDataSource"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsField(pObj: TFormObject): Boolean;
+    class function IsField(pObj: TFormObject): Boolean; static;
     /// <summary>The tables a dataset reads (see the unit header).</summary>
     /// <param name="pObj">A dataset of this form.</param>
     /// <returns>Upper-case table names, first seen first; empty when none is stated.</returns>
@@ -262,7 +262,7 @@ type
     /// <seealso cref="DRagLint.Charts.FormData.TFormDfm.Find"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function TablesOf(pObj: TFormObject): TArray<string>;
+    class function TablesOf(pObj: TFormObject): TArray<string>; static;
     /// <summary>files.id of the .dfm.</summary>
     property FileId: Integer read FFileId;
     /// <summary>files.path of the .dfm.</summary>
@@ -450,17 +450,17 @@ begin
       Exit(O);
 end;
 
-function TFormDfm.IsDataSource(pObj: TFormObject): Boolean;
+class function TFormDfm.IsDataSource(pObj: TFormObject): Boolean;
 begin
   Result:= (pObj <> nil) and UpperCase(pObj.ClsName).EndsWith(DATASOURCE_SUFFIX);
 end;
 
-function TFormDfm.IsField(pObj: TFormObject): Boolean;
+class function TFormDfm.IsField(pObj: TFormObject): Boolean;
 begin
   Result:= (pObj <> nil) and UpperCase(pObj.ClsName).EndsWith(FIELD_SUFFIX);
 end;
 
-function TFormDfm.IsDataset(pObj: TFormObject): Boolean;
+class function TFormDfm.IsDataset(pObj: TFormObject): Boolean;
 begin
   if (pObj = nil) or (pObj.ParentName = '') or EndsWithAny(pObj.ClsName, NOT_DATASET_SUFFIXES) then
     Exit(False);
@@ -468,7 +468,7 @@ begin
     (pObj.FirstValue(SQL_PROPS) <> '') or (pObj.Value(PROP_MASTER) <> '');
 end;
 
-function TFormDfm.TablesOf(pObj: TFormObject): TArray<string>;
+class function TFormDfm.TablesOf(pObj: TFormObject): TArray<string>;
 begin
   Result:= [];
   if pObj = nil then

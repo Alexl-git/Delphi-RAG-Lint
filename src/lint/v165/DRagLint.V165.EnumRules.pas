@@ -176,9 +176,9 @@ type
     FBareConsts: TList<TPair<string, Integer>>;
     FStoreEnum: TDictionary<string, Boolean>;
     function NodeStr(const N: TTSNode): string;
-    function BareLower(const AText: string): string;
-    function InList(const AText: string; const AList: array of string): Boolean;
-    function Unparen(const N: TTSNode): TTSNode;
+    class function BareLower(const AText: string): string; static;
+    class function InList(const AText: string; const AList: array of string): Boolean; static;
+    class function Unparen(const N: TTSNode): TTSNode; static;
     function SingleArg(const ACall: TTSNode): TTSNode;
     function CalleeName(const ACall: TTSNode): string;
     function IsKnownEnum(const ALowerType: string): Boolean;
@@ -187,7 +187,7 @@ type
     function IsCharLiteral(const N: TTSNode): Boolean;
     function IsOrdOfCharLiteral(const N: TTSNode): Boolean;
     function IsEnumToChar(const N: TTSNode): Boolean;
-    function TryIntText(const AText: string; out AValue: Integer): Boolean;
+    class function TryIntText(const AText: string; out AValue: Integer): Boolean; static;
     function TryConstValue(const AText: string; out AValue: Integer): Boolean;
     procedure Emit(const ARule: string; const ANode: TTSNode; const AMsg: string);
     procedure NoteDeclType(const AName, AType: string);
@@ -250,7 +250,7 @@ begin
   Result:= TEncoding.UTF8.GetString(FSrc, LStart, LEnd - LStart);
 end;
 
-function TEnumRulesScan.BareLower(const AText: string): string;
+class function TEnumRulesScan.BareLower(const AText: string): string;
 begin
   Result:= Trim(AText);
   var LDot: Integer:= LastDelimiter('.', Result);
@@ -258,14 +258,14 @@ begin
   Result:= LowerCase(Result);
 end;
 
-function TEnumRulesScan.InList(const AText: string; const AList: array of string): Boolean;
+class function TEnumRulesScan.InList(const AText: string; const AList: array of string): Boolean;
 begin
   Result:= False;
   for var LItem: string in AList do
     if SameText(AText, LItem) then Exit(True);
 end;
 
-function TEnumRulesScan.Unparen(const N: TTSNode): TTSNode;
+class function TEnumRulesScan.Unparen(const N: TTSNode): TTSNode;
 begin
   Result:= N;
   while not Result.IsNull and (Result.NodeType = 'exprParens') and (Result.NamedChildCount = 1) do
@@ -345,7 +345,7 @@ begin
   Result:= (not LArg.IsNull) and (EnumTypeOfExpr(LArg) <> '');
 end;
 
-function TEnumRulesScan.TryIntText(const AText: string; out AValue: Integer): Boolean;
+class function TEnumRulesScan.TryIntText(const AText: string; out AValue: Integer): Boolean;
 begin
   var LText: string:= StringReplace(Trim(AText), ' ', '', [rfReplaceAll]);
   if StartsText('=', LText) then Delete(LText, 1, 1);

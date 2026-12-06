@@ -345,7 +345,7 @@ type
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsConditional(const ARoutine, ANode: TTSNode): Boolean;
+    class function IsConditional(const ARoutine, ANode: TTSNode): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->A label of ACase names a value of an
     /// enumeration, or True / False: the branches can be all the values there are.</summary>
     /// <param name="ACase"><!-- drag-lint:auto type -->const TTSNode</param>
@@ -1806,7 +1806,7 @@ begin
 end;
 
 { Some entries of the routine pass ANode by: it is not evaluated whenever control comes to its outermost statement. }
-function TFlowRun.IsConditional(const ARoutine, ANode: TTSNode): Boolean;
+class function TFlowRun.IsConditional(const ARoutine, ANode: TTSNode): Boolean;
 var
   Child, Up: TTSNode;
 begin

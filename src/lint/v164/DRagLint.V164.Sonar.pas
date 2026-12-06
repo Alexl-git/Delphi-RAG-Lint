@@ -422,7 +422,7 @@ type
     FRoot: TTSNode;
     FOut: TList<TLintFinding>;
     class procedure Collect(const N: TTSNode; const AType: string; AOut: TList<TTSNode>); static;
-    function FormatCallInjectable(const AText: string): Boolean;
+    class function FormatCallInjectable(const AText: string): Boolean; static;
     procedure CheckFormat;
     procedure CheckTls;
   public
@@ -454,7 +454,7 @@ begin
     Collect(N.NamedChild(I), AType, AOut);
 end;
 
-function TSonarRun.FormatCallInjectable(const AText: string): Boolean;
+class function TSonarRun.FormatCallInjectable(const AText: string): Boolean;
 begin
   var LFormat: string;
   var LValues: TArray<string>;

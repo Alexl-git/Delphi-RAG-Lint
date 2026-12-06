@@ -2235,8 +2235,8 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function NarrowToNearest(AMatches: TList<TSymbol>; AFrom, AArgCount: Integer;
-      AArgsKnown: Boolean): Boolean;
+    class function NarrowToNearest(AMatches: TList<TSymbol>; AFrom, AArgCount: Integer;
+      AArgsKnown: Boolean): Boolean; static;
     /// <summary>Choose one target from a set of same-named candidates, narrowing
     /// by argument count when the set is an overload set. Sets AConfidence
     /// ('certain' | 'ambiguous') and returns the chosen symbol id, or 0 when
@@ -6792,7 +6792,7 @@ begin
   Result:= if Types = '' then '' else Types + '|' + LowerCase(ParamListKey(Copy(ASignature, LastDelimiter(')', ASignature) + 1, MaxInt)));
 end;
 
-function TCallResolver.NarrowToNearest(AMatches: TList<TSymbol>; AFrom, AArgCount: Integer;
+class function TCallResolver.NarrowToNearest(AMatches: TList<TSymbol>; AFrom, AArgCount: Integer;
   AArgsKnown: Boolean): Boolean;
 
   // True when a NEARER declaration in AKept has S's parameter list: S is then

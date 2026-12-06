@@ -269,7 +269,7 @@ type
     FFindings: TList<TLintFinding>;
     FChain   : TRegEx;
     procedure ReadCandidates;
-    procedure AddKills(const AGroup: TVrpGroup; const ARefs: TArray<TVrpRef>);
+    class procedure AddKills(const AGroup: TVrpGroup; const ARefs: TArray<TVrpRef>); static;
     procedure Analyse(const AGroup: TVrpGroup);
     procedure Emit(const AGroup: TVrpGroup; const ARead, AWrite: TVrpEvent);
   public
@@ -677,7 +677,7 @@ end;
 
 { Kills: a whole use of a name of the chain outside every field access through the receiver, and --
   for a chain that does not start at a local, a parameter or Result -- every call of the routine. }
-procedure TVrpRun.AddKills(const AGroup: TVrpGroup; const ARefs: TArray<TVrpRef>);
+class procedure TVrpRun.AddKills(const AGroup: TVrpGroup; const ARefs: TArray<TVrpRef>);
 var
   Names: TArray<string>;
   Ref, Member: TVrpRef;

@@ -88,7 +88,7 @@ type
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.MemberStringValues"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function Doubt(const AReason: string): TV163Answer;
+    class function Doubt(const AReason: string): TV163Answer; static;
     /// <param name="AValue"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AReason"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto type -->TV163Answer</returns>
@@ -103,7 +103,7 @@ type
     /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.MemberOnlyRead"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function Proved(const AValue, AReason: string): TV163Answer;
+    class function Proved(const AValue, AReason: string): TV163Answer; static;
   public
     /// <summary>Binds the reader to an open connection.</summary>
     /// <param name="AConn">An open connection to the index; must not be nil. The caller owns it.</param>
@@ -259,14 +259,14 @@ begin
   end;
 end;
 
-function TV163FactReader.Doubt(const AReason: string): TV163Answer;
+class function TV163FactReader.Doubt(const AReason: string): TV163Answer;
 begin
   Result.Verdict:= v163Doubt;
   Result.Value  := '';
   Result.Reason := AReason;
 end;
 
-function TV163FactReader.Proved(const AValue, AReason: string): TV163Answer;
+class function TV163FactReader.Proved(const AValue, AReason: string): TV163Answer;
 begin
   Result.Verdict:= v163Proved;
   Result.Value  := AValue;

@@ -574,7 +574,7 @@ type
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function  DprojStamp(const AFile: string): string;
+      class function  DprojStamp(const AFile: string): string; static;
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->TLspFileContext -- Observed:
       /// Default(TLspFileContext).</returns>
@@ -607,7 +607,7 @@ type
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function  IsLibraryPath(const APath: string): Boolean;
+      class function  IsLibraryPath(const APath: string): Boolean; static;
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: ''; FStorePaths[I].</returns>
       /// <remarks>
@@ -778,7 +778,7 @@ type
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function  OpenReaderStore(const APath: string): ISymbolStore;
+      class function  OpenReaderStore(const APath: string): ISymbolStore; static;
       /// <param name="ADbs"><!-- drag-lint:auto type -->const TLspDbSet</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;ISymbolStore&gt; -- Observed:
       /// E.Stores.</returns>
@@ -1215,7 +1215,7 @@ type
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      procedure SendMessage        (const AObj: TJSONObject);
+      class procedure SendMessage        (const AObj: TJSONObject); static;
       /// <summary><!-- drag-lint:auto sum -->SendRawNotification sends a notification (no
       /// id) with Content-Length framing. Identical to SendMessage but semantically
       /// distinct -- used for server-pushed notifications such as
@@ -1282,7 +1282,7 @@ type
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientContext"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FileToUri  (const APath: string): string;
+      class function FileToUri  (const APath: string): string; static;
       /// <summary>Sends {jsonrpc, id, result} -- the envelope every request
       /// handler answers with.</summary>
       /// <param name="AId">The request id, cloned; nil omits the id pair (the
@@ -1346,7 +1346,7 @@ type
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function SelectSymbolAt(const AStores: TArray<ISymbolStore>; const APath, AIdent: string; ALine0, ACol0: Integer; out ASel: TSymbolSelection): Boolean;
+      class function SelectSymbolAt(const AStores: TArray<ISymbolStore>; const APath, AIdent: string; ALine0, ACol0: Integer; out ASel: TSymbolSelection): Boolean; static;
       /// <summary>ComputeHover for an already-parsed position.</summary>
       /// <param name="APath">The local path.</param>
       /// <param name="ALine">0-based line.</param>
@@ -2791,7 +2791,7 @@ begin
   Create(TArray<string>.Create(ADbPath));
 end;
 
-function TLSPServer.OpenReaderStore(const APath: string): ISymbolStore;
+class function TLSPServer.OpenReaderStore(const APath: string): ISymbolStore;
 var
   S: ISymbolStore;
 begin
@@ -3026,7 +3026,7 @@ begin
   end; // try
 end; // function
 
-procedure TLSPServer.SendMessage(const AObj: TJSONObject);
+class procedure TLSPServer.SendMessage(const AObj: TJSONObject);
 var
   Body        : string    ;
   BodyBytes   : TBytes    ;
@@ -3122,7 +3122,7 @@ begin
   Result:= StringReplace(Decoded, '/', '\', [rfReplaceAll]);
 end;
 
-function TLSPServer.FileToUri(const APath: string): string;
+class function TLSPServer.FileToUri(const APath: string): string;
 begin
   Result:= PathToFileUri(APath); { 148 LS: one builder; drive form follows the client }
 end;
@@ -4181,7 +4181,7 @@ begin
   Result:= FDefaults;
 end;
 
-function TLSPServer.DprojStamp(const AFile: string): string;
+class function TLSPServer.DprojStamp(const AFile: string): string;
 begin
   Result:= '';
   try
@@ -4533,7 +4533,7 @@ begin
   end;
 end;
 
-function TLSPServer.IsLibraryPath(const APath: string): Boolean;
+class function TLSPServer.IsLibraryPath(const APath: string): Boolean;
 begin
   { The convention the caller-scoping rule in HandleHoverBundle has always used. }
   Result:= LowerCase(ExtractFileName(APath)).StartsWith('library-');
@@ -5276,7 +5276,7 @@ begin
   Result:= Copy(FStores);
 end;
 
-function TLSPServer.SelectSymbolAt(const AStores: TArray<ISymbolStore>; const APath, AIdent: string; ALine0, ACol0: Integer; out ASel: TSymbolSelection): Boolean;
+class function TLSPServer.SelectSymbolAt(const AStores: TArray<ISymbolStore>; const APath, AIdent: string; ALine0, ACol0: Integer; out ASel: TSymbolSelection): Boolean;
 { S0: moved out of ComputeHover unchanged, so hover and ResolveSymbolAt share
   ONE rule for which symbol a position means. Only the names changed:
   Stores/Path/Ident/Line/Col are now parameters, and the state the renderer

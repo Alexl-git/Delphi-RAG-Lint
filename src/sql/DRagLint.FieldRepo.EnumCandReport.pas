@@ -414,7 +414,7 @@ type
     function Wanted(const AField: string): Boolean;
     function IndexOf(const AIdentity: string): Integer;
     procedure LoadPersistentFields(ADb: TFDConnection);
-    procedure LoadFileFacts(ADb: TFDConnection; AFileId: Int64; ADs: TList<TDsRow>; ARefs: TList<TRefRow>);
+    class procedure LoadFileFacts(ADb: TFDConnection; AFileId: Int64; ADs: TList<TDsRow>; ARefs: TList<TRefRow>); static;
     function PersistentColumn(const AName: string): string;
     function DsIdentity(const AFile: string; const ASite: TEnumSite; ADs: TList<TDsRow>; out AField: string): string;
     function RefIdentity(const AFile: string; const ASite: TEnumSite; ARefs: TList<TRefRow>; out AField: string): string;
@@ -580,7 +580,7 @@ begin
   end;
 end;
 
-procedure TCollectRun.LoadFileFacts(ADb: TFDConnection; AFileId: Int64; ADs: TList<TDsRow>; ARefs: TList<TRefRow>);
+class procedure TCollectRun.LoadFileFacts(ADb: TFDConnection; AFileId: Int64; ADs: TList<TDsRow>; ARefs: TList<TRefRow>);
 var
   LQuery: TFDQuery;
   LDs: TDsRow;

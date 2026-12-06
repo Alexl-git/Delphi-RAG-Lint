@@ -1721,7 +1721,7 @@ type
     FOmitRecs : TList<TTraceWalker.TOmitRec>;
     FOmitFirst: Integer;
     FDropped  : TObjectList<TTraceItem>;
-    function RowsAt(pMap: TObjectDictionary<Integer, TRowList>; pLine: Integer): TArray<TIndexRow>;
+    class function RowsAt(pMap: TObjectDictionary<Integer, TRowList>; pLine: Integer): TArray<TIndexRow>; static;
     function Anchor(pLine: Integer): string;
     procedure IndexBody;
     procedure ReadGuards;
@@ -1838,7 +1838,7 @@ begin
   inherited Destroy;
 end;
 
-function TRoutineWalk.RowsAt(pMap: TObjectDictionary<Integer, TRowList>; pLine: Integer): TArray<TIndexRow>;
+class function TRoutineWalk.RowsAt(pMap: TObjectDictionary<Integer, TRowList>; pLine: Integer): TArray<TIndexRow>;
 begin
   var L: TRowList;
   Result:= if pMap.TryGetValue(pLine, L) then L.ToArray else nil;

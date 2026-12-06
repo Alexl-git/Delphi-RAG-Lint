@@ -266,7 +266,7 @@ type
     FRunSites: TDictionary<Int64, THbSite>;
     FIndirect: THbIndirectFacts;
     function SlotOnly(pId: Int64): Boolean;
-    function IndirectCallSites(const pSites: TArray<THbIndirectSite>): TArray<TCallSite>;
+    class function IndirectCallSites(const pSites: TArray<THbIndirectSite>): TArray<TCallSite>; static;
     function ReliedIndirectOf(const pUse: THbSite; const pIds: TArray<Int64>; const pRoots: THashSet<Int64>;
       const pEntry: TDictionary<Int64, Boolean>): string;
     function HandlerOrder(const pProg: TProgramView; pId: Int64; out pOrder: THbHandlerOrder): Boolean;
@@ -286,12 +286,12 @@ type
     function QueriesOf(pId: Int64): TArray<THbSite>;
     function RawSolve(pId: Int64; pEntry: Boolean): THbRoutineState;
     function Solve(pId: Int64; pEntry: Boolean): THbRoutineState;
-    function StateAt(const pState: THbRoutineState; pLine, pCol: Integer; out pQuery: THbQueryState): Boolean;
+    class function StateAt(const pState: THbRoutineState; pLine, pCol: Integer; out pQuery: THbQueryState): Boolean; static;
     procedure ComputeReachA;
     procedure ComputeMustA;
     procedure LoadPrograms;
     function InProgram(const pProg: TProgramView; pId: Int64): Boolean;
-    function ChainPos(const pProg: TProgramView; pId: Int64): Integer;
+    class function ChainPos(const pProg: TProgramView; pId: Int64): Integer; static;
     function ChainEntry(const pProg: TProgramView; pPos: Integer): Boolean;
     function IsRoot(const pProg: TProgramView; pId: Int64; out pEntry: Boolean; out pNote: string): Boolean;
     function JudgeUse(const pProg: TProgramView; const pUse: THbSite): TUseInProgram;
@@ -709,7 +709,7 @@ end;
 
 { The indirect_edges rows that have a call site, as call sites of the solver: never Certain, so such a
   call is a query position and a caller, never a mark. }
-function TSolver.IndirectCallSites(const pSites: TArray<THbIndirectSite>): TArray<TCallSite>;
+class function TSolver.IndirectCallSites(const pSites: TArray<THbIndirectSite>): TArray<TCallSite>;
 begin
   Result:= nil;
   for var E in pSites do
@@ -882,7 +882,7 @@ begin
   end;
 end;
 
-function TSolver.StateAt(const pState: THbRoutineState; pLine, pCol: Integer; out pQuery: THbQueryState): Boolean;
+class function TSolver.StateAt(const pState: THbRoutineState; pLine, pCol: Integer; out pQuery: THbQueryState): Boolean;
 begin
   for var Q in pState.Queries do
     if (Q.Site.Line = pLine) and (Q.Site.Col = pCol) then
@@ -1000,7 +1000,7 @@ begin
   Result:= TArray.BinarySearch<Int64>(pProg.Files, F, Idx);
 end;
 
-function TSolver.ChainPos(const pProg: TProgramView; pId: Int64): Integer;
+class function TSolver.ChainPos(const pProg: TProgramView; pId: Int64): Integer;
 begin
   for var K:= 0 to High(pProg.ChainIds) do
     if pProg.ChainIds[K] = pId then Exit(K);

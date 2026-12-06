@@ -424,7 +424,7 @@ type
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FindUnitFile(const AUnitName: string; const ASearchPaths: TArray<string>): string;
+      class function FindUnitFile(const AUnitName: string; const ASearchPaths: TArray<string>): string; static;
 
       // Search ASearchPaths + the dir of AFromFile for AIncName (as-given, then
       // relative to each search path).  Returns absolute path or ''.
@@ -445,7 +445,7 @@ type
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FindIncFile(const AIncName, AFromDir: string; const ASearchPaths: TArray<string>): string;
+      class function FindIncFile(const AIncName, AFromDir: string; const ASearchPaths: TArray<string>): string; static;
 
       // ---- .dpr/.dproj parsing --------------------------------------------------
 
@@ -472,7 +472,7 @@ type
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      procedure ParseDprUses(const AContent, ABaseDir: string; AUnitNames, AUnitFiles: TStringList);
+      class procedure ParseDprUses(const AContent, ABaseDir: string; AUnitNames, AUnitFiles: TStringList); static;
 
       // Return the `<DCCReference Include="...">` file paths from a .dproj.
       /// <summary><!-- drag-lint:auto sum -->Return the `&lt;DCCReference
@@ -491,7 +491,7 @@ type
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      procedure ParseDprojRefs(const AContent, ABaseDir: string; AFiles: TStringList);
+      class procedure ParseDprojRefs(const AContent, ABaseDir: string; AFiles: TStringList); static;
 
       // Read search paths from the .dproj's DCC_UnitSearchPath tags.
       /// <summary><!-- drag-lint:auto sum -->Read search paths from the .dproj's
@@ -537,7 +537,7 @@ type
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function StripCommentsAndStrings(const AText: string): string;
+      class function StripCommentsAndStrings(const AText: string): string; static;
 
       // Scan AText for uses-clause identifiers (both interface and implementation
       // sections).  Returns a list of dotted unit names.
@@ -575,7 +575,7 @@ type
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function ExtractIncludes(const AText: string): TArray<string>;
+      class function ExtractIncludes(const AText: string): TArray<string>; static;
 
     public
       /// <summary>Create a resolver that treats files under ALibraryRoots as library
@@ -1158,7 +1158,7 @@ begin
   Result:= False;
 end;
 
-function TClosureResolver.FindUnitFile(const AUnitName: string; const ASearchPaths: TArray<string>): string;
+class function TClosureResolver.FindUnitFile(const AUnitName: string; const ASearchPaths: TArray<string>): string;
 var
   Dir      : string;
   Candidate: string;
@@ -1174,7 +1174,7 @@ begin
   Result:= '';
 end;
 
-function TClosureResolver.FindIncFile(const AIncName, AFromDir: string; const ASearchPaths: TArray<string>): string;
+class function TClosureResolver.FindIncFile(const AIncName, AFromDir: string; const ASearchPaths: TArray<string>): string;
 var
   Dir      : string;
   Candidate: string;
@@ -1191,7 +1191,7 @@ begin
   Result:= '';
 end;
 
-procedure TClosureResolver.ParseDprUses(const AContent, ABaseDir: string; AUnitNames, AUnitFiles: TStringList);
+class procedure TClosureResolver.ParseDprUses(const AContent, ABaseDir: string; AUnitNames, AUnitFiles: TStringList);
 // Parse:  uses  unitname [in 'file.pas'] [, ...] ;
 // Also handles the program/library's own `uses` clause which may span lines.
 // We look for the FIRST `uses` block (the program uses) and also any
@@ -1290,7 +1290,7 @@ begin
   end; // for
 end; // procedure
 
-procedure TClosureResolver.ParseDprojRefs(const AContent, ABaseDir: string; AFiles: TStringList);
+class procedure TClosureResolver.ParseDprojRefs(const AContent, ABaseDir: string; AFiles: TStringList);
 // Matches: <DCCReference Include="some\path.pas"/>
 var
   Pat     : string          ;
@@ -1358,7 +1358,7 @@ begin
   end;
 end; // procedure
 
-function TClosureResolver.StripCommentsAndStrings(const AText: string): string;
+class function TClosureResolver.StripCommentsAndStrings(const AText: string): string;
 // Replace block comment content with spaces (preserving length so positions
 // are not disturbed) and string literal content with spaces.
 // This is a best-effort pass; nested comments are not valid Pascal so we
@@ -1549,7 +1549,7 @@ begin
   end; // try
 end; // function
 
-function TClosureResolver.ExtractIncludes(const AText: string): TArray<string>;
+class function TClosureResolver.ExtractIncludes(const AText: string): TArray<string>;
 // Scan the ORIGINAL text (not stripped) for {$I name} and {$INCLUDE name}.
 // The directive is inside braces so is a special compiler-directive form.
 // Recognises both:   {$I filename}   and   {$INCLUDE filename}

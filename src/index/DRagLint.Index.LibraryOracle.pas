@@ -176,7 +176,7 @@ type
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function InQualifier(const AText: string; const ACands: TArray<TLibCand>): TArray<TLibCand>;
+    class function InQualifier(const AText: string; const ACands: TArray<TLibCand>): TArray<TLibCand>; static;
     /// <summary><!-- drag-lint:auto sum -->E-RECV-UNDECIDABLE D05: every library helper
     /// whose target is named ALeaf (`record helper for string` -&gt; TStringHelper), one
     /// candidate per helper.</summary>
@@ -275,7 +275,7 @@ type
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function Key(AStore: Integer; AId: Int64): string;
+    class function Key(AStore: Integer; AId: Int64): string; static;
     /// <param name="AStore"><!-- drag-lint:auto type -->Integer</param>
     /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed:
@@ -504,7 +504,7 @@ type
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>;
+    class function VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>; static;
     /// <summary><!-- drag-lint:auto sum -->How many qualified routines named AMember live
     /// in a unit the file uses whose name is AChain, written whole (`System.SysUtils`) or
     /// as the suffix InUses accepts (`SysUtils`).</summary>
@@ -1277,7 +1277,7 @@ begin
   inherited Destroy;
 end;
 
-function TLibraryOracle.Key(AStore: Integer; AId: Int64): string;
+class function TLibraryOracle.Key(AStore: Integer; AId: Int64): string;
 begin
   Result:= IntToStr(AStore) + '#' + IntToStr(AId);
 end;
@@ -1531,7 +1531,7 @@ end;
 { The candidates a UNIT-QUALIFIED text can mean (`SysUtils.TBytes` -> System.SysUtils's, as
   Spring writes it): declared in a unit whose name is the qualifier or ends with `.qualifier`.
   An unqualified text keeps every candidate. }
-function TLibraryOracle.InQualifier(const AText: string; const ACands: TArray<TLibCand>): TArray<TLibCand>;
+class function TLibraryOracle.InQualifier(const AText: string; const ACands: TArray<TLibCand>): TArray<TLibCand>;
 begin
   var Plain: string:= AText;
   var Lt: Integer:= Pos('<', Plain);
@@ -1743,7 +1743,7 @@ begin
   end;
 end;
 
-function TLibraryOracle.VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>;
+class function TLibraryOracle.VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>;
 begin
   Result:= [];
   for var C: TLibCand in ACands do

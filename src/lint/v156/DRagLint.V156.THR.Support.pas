@@ -145,8 +145,8 @@ type
     function OwnAcquires(pRoutineId: Int64): TArray<TAcquire>;
     function CalleesOf(pRoutineId: Int64): TArray<Int64>;
     function Reach(pRoutineId: Int64): TArray<TAcquire>;
-    procedure HeldRegions(const pRoutine: TRoutineLockSites; pLine, pCol: Integer;
-      out pAllKeys: TArray<string>; out pOuter: TArray<Integer>);
+    class procedure HeldRegions(const pRoutine: TRoutineLockSites; pLine, pCol: Integer;
+      out pAllKeys: TArray<string>; out pOuter: TArray<Integer>); static;
     procedure AddEdges(const pRoutine: TRoutineLockSites; const pOuter: TArray<Integer>;
       const pAllKeys: TArray<string>; pLine, pCol: Integer; const pTaken: TAcquire; const pViaQName: string);
     procedure CollectNames;
@@ -313,7 +313,7 @@ end;
 
 { The locks held at a position of pRoutine: pAllKeys = every region's key (exact or not, tried or not),
   pOuter = the regions an order edge may start from (exact, entered by a blocking enter). }
-procedure TLockOrderRun.HeldRegions(const pRoutine: TRoutineLockSites; pLine, pCol: Integer;
+class procedure TLockOrderRun.HeldRegions(const pRoutine: TRoutineLockSites; pLine, pCol: Integer;
   out pAllKeys: TArray<string>; out pOuter: TArray<Integer>);
 begin
   pAllKeys:= nil;

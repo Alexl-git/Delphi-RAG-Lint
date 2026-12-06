@@ -595,7 +595,7 @@ type
     FTargets: TObjectDictionary<string, TList<TCallTarget>>;
     FIntf   : TDictionary<string, Boolean>;
     procedure LoadTargets;
-    function HasSymbol(const AStore: ISymbolStore; const ALeaf, AKinds: string): Boolean;
+    class function HasSymbol(const AStore: ISymbolStore; const ALeaf, AKinds: string): Boolean; static;
     function IsInterfaceType(const AType: string): Boolean;
     function IsGuard(const ATarget: TCallTarget; out AType: string): Boolean;
   public
@@ -657,7 +657,7 @@ begin
 end;
 
 { True when AStore declares a symbol named ALeaf of one of AKinds (comma-separated). }
-function TGuardRun.HasSymbol(const AStore: ISymbolStore; const ALeaf, AKinds: string): Boolean;
+class function TGuardRun.HasSymbol(const AStore: ISymbolStore; const ALeaf, AKinds: string): Boolean;
 var
   Q: TFDQuery;
 begin

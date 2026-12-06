@@ -285,7 +285,7 @@ type
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CallOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsAdvance(const ACall: TDsCall; const ARecv: string): Boolean;
+    class function IsAdvance(const ACall: TDsCall; const ARecv: string): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->A statement that is exactly one advancing call
     /// on ARecv (Q.Next;).</summary>
     /// <param name="S"><!-- drag-lint:auto type -->const TTSNode</param>
@@ -431,7 +431,7 @@ type
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsFieldWrite(const A: TDsAssign; const ARecv: string): Boolean;
+    class function IsFieldWrite(const A: TDsAssign; const ARecv: string): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->dataset-edit-without-post for one routine's
     /// facts.</summary>
     /// <param name="AFacts"><!-- drag-lint:auto type -->TDsFacts</param>
@@ -831,7 +831,7 @@ begin
   end;
 end;
 
-function TDsAnalysis.IsAdvance(const ACall: TDsCall; const ARecv: string): Boolean;
+class function TDsAnalysis.IsAdvance(const ACall: TDsCall; const ARecv: string): Boolean;
 begin
   Result:= (ACall.Recv = ARecv) and InSet(ACall.Meth, ADVANCE_METHODS);
 end;
@@ -1025,7 +1025,7 @@ end;
 
 { True when assignment A writes a field of the dataset ARecv: Q.FieldByName(..).AsX := .., Q.Fields[..] := ..,
   Q['F'] := .., or the same without the receiver inside "with Q do". }
-function TDsAnalysis.IsFieldWrite(const A: TDsAssign; const ARecv: string): Boolean;
+class function TDsAnalysis.IsFieldWrite(const A: TDsAssign; const ARecv: string): Boolean;
 begin
   Result:= A.Lhs.StartsWith(ARecv + '.') or A.Lhs.StartsWith(ARecv + '[');
   if (not Result) and (A.WithTop = ARecv) then

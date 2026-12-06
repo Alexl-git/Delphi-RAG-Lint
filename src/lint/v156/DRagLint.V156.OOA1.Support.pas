@@ -392,7 +392,7 @@ type
     FCompilerLines: TDictionary<Integer, Boolean>;
     FWithDepth: Integer;
     function Text(const ANode: TTSNode): string;
-    function NameNode(const ANode: TTSNode; AAllowCall: Boolean): TTSNode;
+    class function NameNode(const ANode: TTSNode; AAllowCall: Boolean): TTSNode; static;
     function NameType(const AName: TTSNode; out AWidth: Integer; out ALeaf: string): Boolean;
     function SourceIsPlainValue(const AName: TTSNode): Boolean;
     procedure CheckAssign(const ANode: TTSNode);
@@ -429,7 +429,7 @@ begin
 end;
 
 { The identifier that names the value: the name itself, the member after a dot, or the callee of a call. }
-function TNarrowScan.NameNode(const ANode: TTSNode; AAllowCall: Boolean): TTSNode;
+class function TNarrowScan.NameNode(const ANode: TTSNode; AAllowCall: Boolean): TTSNode;
 begin
   Result:= Default(TTSNode);
   var N: TTSNode:= ANode;

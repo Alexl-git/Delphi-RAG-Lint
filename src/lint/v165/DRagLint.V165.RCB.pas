@@ -356,7 +356,7 @@ type
     function ExecutesOf(const AClass: string): TArray<Int64>;
     function SyncSite(const AClass: string): string;
     function FreesItself(const AClass: string): Boolean;
-    function LeafOf(const AQName: string): string;
+    class function LeafOf(const AQName: string): string; static;
     function ReadSites: TArray<TRcbSite>;
     function Judge(const ASite: TRcbSite; out AMsg: string): Boolean;
   public
@@ -599,7 +599,7 @@ begin
   FLines.Add(APath, Result);
 end;
 
-function TRcbDeadlock.LeafOf(const AQName: string): string;
+class function TRcbDeadlock.LeafOf(const AQName: string): string;
 begin
   Result:= AQName;
   var P: Integer:= Result.LastIndexOf('.');

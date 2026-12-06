@@ -225,7 +225,7 @@ type
     function  LoadLinks(const pEntity: TEntity): TLinks;
     function  RowCap(const pRows: TArray<TLinkRow>): Integer;
     function  ByNameCap(const pLinks: TLinks): Integer;
-    function  GroupJson(const pRows: TArray<TLinkRow>; pCap: Integer; pShape: TLinkShape): TJSONObject;
+    class function  GroupJson(const pRows: TArray<TLinkRow>; pCap: Integer; pShape: TLinkShape): TJSONObject; static;
     function  PlacesJson: TJSONArray;
     procedure PrintJson(pAllCount: Integer);
     procedure PrintText(pAllCount: Integer);
@@ -1094,7 +1094,7 @@ begin
   Result:= RowCap(pLinks.ByName);
 end; // function
 
-function TConceptRun.GroupJson(const pRows: TArray<TLinkRow>; pCap: Integer; pShape: TLinkShape): TJSONObject;
+class function TConceptRun.GroupJson(const pRows: TArray<TLinkRow>; pCap: Integer; pShape: TLinkShape): TJSONObject;
 var
   JRows: TJSONArray;
   JRow: TJSONObject;

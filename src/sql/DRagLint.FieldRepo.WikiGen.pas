@@ -655,7 +655,7 @@ begin
   pOut.Append('**').Append(pLabel).Append('**').Append(CRLF).Append(CRLF).Append(Prose(pText)).Append(CRLF).Append(CRLF);
 end;
 
-procedure AddLinkGroup(pOut: TStringBuilder; const pField: TWikiField; pGroup: TWikiLinkGroup; pLevel: string);
+procedure AddLinkGroup(pOut: TStringBuilder; const pField: TWikiField; pGroup: TWikiLinkGroup; const pLevel: string);
 var
   VLink: TWikiLink;
   VCount: Integer;
@@ -689,7 +689,7 @@ begin
   end;
 end;
 
-procedure AddFieldSection(pOut: TStringBuilder; const pField: TWikiField; pLevel: string);
+procedure AddFieldSection(pOut: TStringBuilder; const pField: TWikiField; const pLevel: string);
 var
   VAlso: string;
   VGroup: TWikiLinkGroup;

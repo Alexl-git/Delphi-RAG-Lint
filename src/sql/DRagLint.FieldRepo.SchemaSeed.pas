@@ -350,7 +350,7 @@ type
     function ComputeValues(const pIn: TColumnIn; const pOld: TArray<Variant>; pEnumVar: Boolean;
       const pEnumType: string): TArray<Variant>;
     function ReadExtras(const pTable, pField: string; const pCols: TArray<string>): TArray<Variant>;
-    function KeyText(const pKeyVals: TArray<Variant>): string;
+    class function KeyText(const pKeyVals: TArray<Variant>): string; static;
     function IsInScope(const pTable: string): Boolean;
     function AddPlanned(pOp: TFrChangeOp; const pTable: string; const pKeyCols: TArray<string>;
       const pKeyVals: TArray<Variant>; const pProp: string; const pOld, pNew: string; pChecked: Boolean;
@@ -1107,7 +1107,7 @@ begin
   end;
 end;
 
-function TSeedRun.KeyText(const pKeyVals: TArray<Variant>): string;
+class function TSeedRun.KeyText(const pKeyVals: TArray<Variant>): string;
 var
   i: Integer;
 begin

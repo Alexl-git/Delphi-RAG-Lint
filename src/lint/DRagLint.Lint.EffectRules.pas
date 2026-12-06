@@ -964,7 +964,7 @@ type
     procedure LoadFacts;
     function SymbolFacts(AId: Int64; out AFacts: TSymbolFacts): Boolean;
     function ClassifyName(const ALowerName: string): TLoopNameClass;
-    procedure CollectLocals(const AProc: TTSNode; const ASrc: TBytes; ALocals: TDictionary<string, Boolean>);
+    class procedure CollectLocals(const AProc: TTSNode; const ASrc: TBytes; ALocals: TDictionary<string, Boolean>); static;
     function AnalyzeLoop(const ALoop: TTSNode; const ASrc: TBytes; ALocals: TDictionary<string, Boolean>; AWritten: TDictionary<string, Boolean>): TLoopChanges;
     function CalleeReadsNoState(const ASym: TSymbol): Boolean;
     function NameInvariant(const ALc: string; ALocals: TDictionary<string, Boolean>; const AChanges: TLoopChanges): Boolean;
@@ -1088,7 +1088,7 @@ end;
   Self. A name a nested routine or closure mentions is left out, because a call
   in the loop can write it there, and so is a var / out parameter: it may alias
   state. }
-procedure TLoopInvariantRun.CollectLocals(const AProc: TTSNode; const ASrc: TBytes; ALocals: TDictionary<string, Boolean>);
+class procedure TLoopInvariantRun.CollectLocals(const AProc: TTSNode; const ASrc: TBytes; ALocals: TDictionary<string, Boolean>);
 var
   Nested: TDictionary<string, Boolean>;
 

@@ -176,7 +176,7 @@ type
     function NewRow(const pCaption, pFile: string; pLine: Integer; const pTip, pNote: string): TDotRow;
     function AddHop(const pTitle, pGrade: string; const pRows: TArray<TDotRow>; const pBorder, pFill, pHdr: string;
       pSide: Boolean = False): string;
-    function RoutineShort(const pRoutine, pFile: string): string;
+    class function RoutineShort(const pRoutine, pFile: string): string; static;
     procedure AddTableHop(const pTable, pFile: string; pLine: Integer; const pTip, pNote, pCandNote: string);
     procedure AddRePointHops(const pRp: TRePointTable);
     function Outcome(const pKey: string): Integer;
@@ -333,7 +333,7 @@ begin
 end;
 
 { Get-RoutineShort }
-function TFeedsFromChart.RoutineShort(const pRoutine, pFile: string): string;
+class function TFeedsFromChart.RoutineShort(const pRoutine, pFile: string): string;
 begin
   Result:= ShortName(pRoutine, UnitNameOf(pFile));
   if Result = '' then

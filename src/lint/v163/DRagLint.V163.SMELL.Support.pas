@@ -169,7 +169,7 @@ type
     function IsPossibleWrite(const AIdent: TTSNode): Boolean;
     function MethodClass(const ARoutine: TTSNode; out AMethod: string): string;
     { replace-temp-with-query }
-    function TempOf(const AAssign: TTSNode): TTSNode;
+    class function TempOf(const AAssign: TTSNode): TTSNode; static;
     function TempReads(const ATarget: TTSNode; AIdents: TList<TTSNode>): Integer;
     function ReadsOnlyStable(const ARhs: TTSNode; ALocals, AParams, AWritten: TDictionary<string, Boolean>): Boolean;
     procedure CheckTemps(const ARoutine: TTSNode);
@@ -386,7 +386,7 @@ end;
 { ---- replace-temp-with-query ---- }
 
 { The temp a top-level statement assigns (`T := ...` or `var T := ...`); a null node otherwise. }
-function TSmellRun.TempOf(const AAssign: TTSNode): TTSNode;
+class function TSmellRun.TempOf(const AAssign: TTSNode): TTSNode;
 begin
   Result:= Default(TTSNode);
   if AAssign.NodeType <> N_ASSIGN then Exit;

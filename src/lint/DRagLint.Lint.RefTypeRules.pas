@@ -609,9 +609,9 @@ type
       /// <summary>The static type leaf of an expression; False when no fact answers.</summary>
       function ExprTypeLeaf(const ANode: TTSNode; out ALeaf: string): Boolean;
       { True when a name in ANode may bind to a member of an enclosing with-subject. }
-      function InWithScope(const ANode: TTSNode): Boolean;
+      class function InWithScope(const ANode: TTSNode): Boolean; static;
       { The identifier whose ref carries the type of the (parens-free) expression; null when none. }
-      function LastHopName(const AInner: TTSNode): TTSNode;
+      class function LastHopName(const AInner: TTSNode): TTSNode; static;
       { ExprTypeLeaf inside a with scope: answers only on proof, see TExprTypeReader.TypeLeafOf. }
       function WithProofLeaf(const AInner: TTSNode; out ALeaf: string): Boolean;
       /// <summary>Descent of a type name from an ancestor leaf over the closure.</summary>
@@ -2139,7 +2139,7 @@ begin
   Result:= ALeaf <> '';
 end;
 
-function TRefTypeScan.InWithScope(const ANode: TTSNode): Boolean;
+class function TRefTypeScan.InWithScope(const ANode: TTSNode): Boolean;
 begin
   Result:= False;
   var P: TTSNode:= ANode.Parent;
@@ -2162,7 +2162,7 @@ begin
   end;
 end;
 
-function TRefTypeScan.LastHopName(const AInner: TTSNode): TTSNode;
+class function TRefTypeScan.LastHopName(const AInner: TTSNode): TTSNode;
 begin
   Result:= Default(TTSNode);
   if AInner.NodeType = TYPE_NODE_ID then Result:= AInner

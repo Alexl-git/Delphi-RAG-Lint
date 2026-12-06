@@ -256,7 +256,7 @@ type
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.BindArgument"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function FirstId(AQuery: TFDQuery): Int64;
+    class function FirstId(AQuery: TFDQuery): Int64; static;
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: FirstId(Q) &lt;&gt; 0.</returns>
     /// <remarks>
@@ -363,7 +363,7 @@ type
     /// <seealso cref="DRagLint.Index.IndirectCalls.TIndirectCallResolver.AncestorOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function RoutineHasResult(const ARoutine: TSymInfo): Boolean;
+    class function RoutineHasResult(const ARoutine: TSymInfo): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->The write / member-access / call ref that
     /// starts at a position of AFileId. Asked per POSITION (idx_refs_file_line), never by
     /// loading every ref of the file: a pass reads a handful of positions in each of
@@ -1136,7 +1136,7 @@ begin
 end;
 
 { Opens a prepared query and returns column 0 of its first row; 0 when it has none. }
-function TIndirectCallResolver.FirstId(AQuery: TFDQuery): Int64;
+class function TIndirectCallResolver.FirstId(AQuery: TFDQuery): Int64;
 begin
   Result:= 0;
   AQuery.Open;
@@ -1294,7 +1294,7 @@ end;
 
 { A routine whose bare name can be an expression: a function. The index stores the signature as
   `(params): TResult` -- a result type is the ':' after the parameter list. }
-function TIndirectCallResolver.RoutineHasResult(const ARoutine: TSymInfo): Boolean;
+class function TIndirectCallResolver.RoutineHasResult(const ARoutine: TSymInfo): Boolean;
 var
   S    : string;
   I    : Integer;

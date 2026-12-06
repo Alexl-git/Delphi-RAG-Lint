@@ -197,7 +197,7 @@ type
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function ResolveMember(const AToken, ABaseDir: string): string;
+      class function ResolveMember(const AToken, ABaseDir: string): string; static;
 
       // Build a relative path from ABase to AFile (backslash sep).
       /// <summary><!-- drag-lint:auto sum -->Build a relative path from ABase to AFile
@@ -218,7 +218,7 @@ type
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function MakeRelPath(const AFile, ABase: string): string;
+      class function MakeRelPath(const AFile, ABase: string): string; static;
       /// <summary>True when AFile lies under one of the library roots (the same test the closure uses to leave library files out).</summary>
       /// <param name="AFile">The file to test.</param>
       /// <returns>True for a file under a library root.</returns>
@@ -403,7 +403,7 @@ begin
   FStaleGlobs  := AStaleGlobs;
 end;
 
-function TProjectReconciler.ResolveMember(const AToken, ABaseDir: string): string;
+class function TProjectReconciler.ResolveMember(const AToken, ABaseDir: string): string;
 begin
   if AToken = '' then
   begin
@@ -420,7 +420,7 @@ begin
   Result:= False;
 end;
 
-function TProjectReconciler.MakeRelPath(const AFile, ABase: string): string;
+class function TProjectReconciler.MakeRelPath(const AFile, ABase: string): string;
 var
   NormFile: string;
   NormBase: string;

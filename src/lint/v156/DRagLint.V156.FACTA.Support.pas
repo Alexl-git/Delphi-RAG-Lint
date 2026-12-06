@@ -326,7 +326,7 @@ type
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function NextStatement(const AStatement: TTSNode; out ANext: TTSNode): Boolean;
+    class function NextStatement(const AStatement: TTSNode; out ANext: TTSNode): Boolean; static;
     /// <param name="ANext"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="ARoutineName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: (Target = RESULT_NAME) or
@@ -359,7 +359,7 @@ type
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function NeverReturns(ACfg: TCfg): Boolean;
+    class function NeverReturns(ACfg: TCfg): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->The mirror of NeverReturns: some reachable
     /// block reaches the routine's end without a raise, Halt, Abort or noreturn call (a
     /// plain Exit counts: it returns). Reuses the CFG's NoReturn mark. 1.66 R5: the
@@ -403,7 +403,7 @@ type
     /// <seealso cref="DRagLint.V156.FACTA.Support.TNoReturnRun.CheckRoutine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsFinallyEntryEdge(ACfg: TCfg; AFrom, ATo: Integer): Boolean;
+    class function IsFinallyEntryEdge(ACfg: TCfg; AFrom, ATo: Integer): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->1.66 R5: W1080 is switched off at AOffset of
     /// the file: the last $WARN INVALID_NORETURN switch before it says OFF, or $WARNINGS
     /// OFF holds; $PUSHOPT / $POPOPT save and restore both. Reads the bytes on disk (the
@@ -970,7 +970,7 @@ begin
 end;
 
 { The statement that follows AStatement in the same statement list. }
-function TNoReturnRun.NextStatement(const AStatement: TTSNode; out ANext: TTSNode): Boolean;
+class function TNoReturnRun.NextStatement(const AStatement: TTSNode; out ANext: TTSNode): Boolean;
 var
   List: TTSNode;
   I   : Integer;
@@ -1005,7 +1005,7 @@ end;
 
 { Something reachable leaves the routine, and everything that does is a raise, Halt, Abort or a
   call that never returns. A routine that only loops forever has no way out at all: False. }
-function TNoReturnRun.NeverReturns(ACfg: TCfg): Boolean;
+class function TNoReturnRun.NeverReturns(ACfg: TCfg): Boolean;
 var
   Seen: TList<Integer>;
   I, Next: Integer;
@@ -1065,7 +1065,7 @@ end;
   TCfgBuilder; the normal-completion edge comes from the body's single last block). An edge that
   stays inside one finally, or a finally whose first statement is compound (an entry block with no
   item of its own), is followed as before. }
-function TNoReturnRun.IsFinallyEntryEdge(ACfg: TCfg; AFrom, ATo: Integer): Boolean;
+class function TNoReturnRun.IsFinallyEntryEdge(ACfg: TCfg; AFrom, ATo: Integer): Boolean;
 var
   Source, Target: TCfgBlock;
   Body: TTSNode;

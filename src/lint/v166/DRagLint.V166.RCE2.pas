@@ -227,7 +227,7 @@ type
     procedure CheckDcl(const ARoutine: TRceRoutine);
     procedure CheckStreams(const ARoutine: TRceRoutine);
     procedure CheckStream(const ARoutine: TRceRoutine; const AName: string);
-    function LoopSpans(const ARoutine: TRceRoutine): TArray<TRceSpan>;
+    class function LoopSpans(const ARoutine: TRceRoutine): TArray<TRceSpan>; static;
     procedure CheckCaptures(const ARoutine: TRceRoutine);
     procedure CheckCapture(const ARoutine: TRceRoutine; ADispatch, AOpen, AClose: Integer; const ALoops: TArray<TRceSpan>);
     function RoutinesOf(const AHandler: string): TArray<TRceRoutine>;
@@ -372,7 +372,7 @@ begin
 end;
 
 { The source extents of every for / while / repeat statement of a routine body. }
-function TRce2Run.LoopSpans(const ARoutine: TRceRoutine): TArray<TRceSpan>;
+class function TRce2Run.LoopSpans(const ARoutine: TRceRoutine): TArray<TRceSpan>;
 begin
   var LOut: TList<TRceSpan> := TList<TRceSpan>.Create;
   try

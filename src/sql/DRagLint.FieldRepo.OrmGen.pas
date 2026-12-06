@@ -361,7 +361,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure MarkWideDataClass(pUnit: TStrings; const pClass: string);
+    class procedure MarkWideDataClass(pUnit: TStrings; const pClass: string); static;
     /// <summary><!-- drag-lint:auto sum -->v159 ORMGEN2 S4: a thin _CLIENT unit -- key
     /// check, key payload and key text over TMicClientDataService</summary>
     /// <param name="pTable"><!-- drag-lint:auto type -->const string</param>
@@ -536,7 +536,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function GetFieldName(const AName: string): string;
+    class function GetFieldName(const AName: string): string; static;
     /// <param name="pKeyField"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->TOrmField -- Observed: F.</returns>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
@@ -564,7 +564,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsVarTypeCreatable(const AType: string): Boolean;
+    class function IsVarTypeCreatable(const AType: string): Boolean; static;
     /// <summary>Region 4 / 6 text for a column the generator creates and frees itself (regions 14 / 15, IsVarTypeCreatable): the object keeps its own list or stream and takes the other one's content.</summary>
     /// <param name="pCode">Receives the lines.</param>
     /// <param name="pField">The column; a stream (STPicture) is copied with CopyFrom, a list with Assign / Clear, a TPicture with Assign / Graphic:= nil.</param>
@@ -584,7 +584,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string);
+    class procedure EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string); static;
     /// <summary>The Initialize (DB-RAD 3) statement that resets a column without a default (1.65 ORMT-A2, A13).</summary>
     /// <param name="pField">The column; must not be nil.</param>
     /// <returns>One statement without indent ('fX:= 0;', 'fX.Clear;', ...), or '' for a type it has no reset for.</returns>
@@ -758,7 +758,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure GenerateSection8(SectionCode: TStringList; TableName0: string);  // dl:ok param-name-prefix@5255 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+    procedure GenerateSection8(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@5255 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->string</param>
     /// <remarks>
@@ -773,7 +773,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure GenerateSection8A(SectionCode: TStringList; TableName0: string);  // dl:ok param-name-prefix@c1df -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+    procedure GenerateSection8A(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@c1df -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
@@ -909,7 +909,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure GenerateSection18(pCode: TStringList);
+    class procedure GenerateSection18(pCode: TStringList); static;
     /// <summary>1.66 ORMT2-A (ORM redo T2): region 19 of a u unit, in the implementation: BinWrite writes every column
     /// in BinFields order, one TMicBinaryWriter call each; BinRead is its exact mirror (strings and lists pass the
     /// column name, lists are filled in place, an enumeration is one byte through ToByte / FromByte). No locals, no
@@ -2034,7 +2034,7 @@ begin
       Exit(True);
 end;
 
-function TOrmGenerator.GetFieldName(const AName: string): string;
+class function TOrmGenerator.GetFieldName(const AName: string): string;
 begin
   Result:= AName.Replace('$', '_');
 end;
@@ -2049,7 +2049,7 @@ begin
   raise EOrmGenError.CreateFmt('Table <%s> key field <%s> is missing', [FLoadedTable, pKeyField]);
 end;
 
-function TOrmGenerator.IsVarTypeCreatable(const AType: string): Boolean;
+class function TOrmGenerator.IsVarTypeCreatable(const AType: string): Boolean;
 var
   S: string;
 begin
@@ -2962,7 +2962,7 @@ begin
   end;
 end;
 
-procedure TOrmGenerator.GenerateSection18(pCode: TStringList);
+class procedure TOrmGenerator.GenerateSection18(pCode: TStringList);
 begin
   pCode.Add('     procedure BinWrite(AWriter: TMicBinaryWriter); override;');
   pCode.Add('     procedure BinRead(AReader: TMicBinaryReader); override;');
@@ -3667,7 +3667,7 @@ const
   NON_ACCESSOR_METHODS = 9;
   CALL_KEYWORDS: array [0 .. 9] of string = ('if', 'while', 'until', 'and', 'or', 'not', 'xor', 'then', 'else', 'case');
 
-procedure TOrmGenerator.MarkWideDataClass(pUnit: TStrings; const pClass: string);
+class procedure TOrmGenerator.MarkWideDataClass(pUnit: TStrings; const pClass: string);
 var
   Header, I, Methods: Integer;
   InBody: Boolean;
@@ -4376,7 +4376,7 @@ begin
       SectionCode.Add(Format('      Self.f%s:= LSource.%s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.GetCurrentFieldName.PadRight(PAD_NAME)]));
 end;
 
-procedure TOrmGenerator.EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string);
+class procedure TOrmGenerator.EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string);
 begin
   pCode.Add(Format('%sif (%s <> nil) and (%s) then', [pIndent, pDest, pGuard]));
   if SameText(pField.VAR_TYPE, STPicture) then
@@ -4470,7 +4470,7 @@ begin
   end; // for
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection8A(SectionCode: TStringList; TableName0: string);
+procedure TOrmGenerator.GenerateSection8A(SectionCode: TStringList; const TableName0: string);
 var
   CurField: TOrmField;
   I       : Integer;
@@ -4517,7 +4517,7 @@ begin
   end; // try
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection8(SectionCode: TStringList; TableName0: string);
+procedure TOrmGenerator.GenerateSection8(SectionCode: TStringList; const TableName0: string);
 var
   CurField: TOrmField;
   I       : Integer;

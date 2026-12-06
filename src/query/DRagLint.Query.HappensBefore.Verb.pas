@@ -508,7 +508,7 @@ type
     FIndirectProbed: Boolean;
     function RawLine(const pFile: string; pLine: Integer): string;
     function SymKind(pId: Int64): string;
-    function IsRootKind(const pKind: string): Boolean;
+    class function IsRootKind(const pKind: string): Boolean; static;
     procedure ProbeIndirect;
     function UpClosure(const pSeeds: TArray<Int64>; pInto: THashSet<Int64>; var pTops: TArray<THbSite>): Boolean;
     function ClassifyAt(const pSite: THbSite; const pBare: string; pIsField, pIsWriter: Boolean; pHow: THbWriterHow): TStateRef;
@@ -522,7 +522,7 @@ type
     { the solver half of JudgeInForce: marks, undos and the two solves over the routine of pSite }
     procedure SolveInForce(const pSite: THbSite; var pRow: THbvSiteAnswer);
     function Walk(const pSeeds: TArray<Int64>; pUp: Boolean; const pRoots, pInto: THashSet<Int64>): Boolean;
-    function Id64(const pRow: TIndexRow; const pCol: string): Int64;
+    class function Id64(const pRow: TIndexRow; const pCol: string): Int64; static;
     function RoutineName(pId: Int64): string;
     function SourceLine(const pFile: string; pLine: Integer): string;
     function VarEvents(const pName: string): THbEvents;
@@ -639,7 +639,7 @@ begin
   inherited;
 end;
 
-function TEngine.Id64(const pRow: TIndexRow; const pCol: string): Int64;
+class function TEngine.Id64(const pRow: TIndexRow; const pCol: string): Int64;
 begin
   Result:= StrToInt64Def(pRow.S(pCol), 0);
 end;
@@ -1447,7 +1447,7 @@ begin
   FKinds.Add(pId, Result);
 end;
 
-function TEngine.IsRootKind(const pKind: string): Boolean;
+class function TEngine.IsRootKind(const pKind: string): Boolean;
 begin
   Result:= IndexStr(pKind, ROOT_KINDS) >= 0;
 end;

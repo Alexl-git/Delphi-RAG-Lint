@@ -4524,8 +4524,8 @@ type
     FLibStore: ISymbolStore;
     FFacts   : TObjectDictionary<string, TInlineUnitFacts>;
     function FactsFor(const pUnitName: string): TInlineUnitFacts;
-    procedure Scan(const pFrom: ISymbolStore; const pUnitName: string; pFacts: TInlineUnitFacts);
-    procedure Load(pFacts: TInlineUnitFacts);
+    class procedure Scan(const pFrom: ISymbolStore; const pUnitName: string; pFacts: TInlineUnitFacts); static;
+    class procedure Load(pFacts: TInlineUnitFacts); static;
   public
     constructor Create(const pStore, pLibStore: ISymbolStore);
     destructor Destroy; override;
@@ -4581,7 +4581,7 @@ begin
   if Result.FStore = nil then Scan(FLibStore, pUnitName, Result);
 end;
 
-procedure TInlineNeeds.Scan(const pFrom: ISymbolStore; const pUnitName: string; pFacts: TInlineUnitFacts);
+class procedure TInlineNeeds.Scan(const pFrom: ISymbolStore; const pUnitName: string; pFacts: TInlineUnitFacts);
 
   procedure AddTrigger(const pName: string; pId: Int64);
   var
@@ -4646,7 +4646,7 @@ begin
   end;
 end;
 
-procedure TInlineNeeds.Load(pFacts: TInlineUnitFacts);
+class procedure TInlineNeeds.Load(pFacts: TInlineUnitFacts);
 var
   StemOfFile : TDictionary<Int64, string>;
   FileOfSym  : TDictionary<Int64, Int64>;

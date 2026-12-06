@@ -170,7 +170,7 @@ type
       function TextOf(const ANode: TTSNode): string;
       function Line(const ANode: TTSNode): Integer;
       function Col(const ANode: TTSNode): Integer;
-      function EndLine(const ANode: TTSNode): Integer;
+      class function EndLine(const ANode: TTSNode): Integer; static;
       function EndCol(const ANode: TTSNode): Integer;
   end;
 
@@ -196,7 +196,7 @@ type
       function GetLoops: TArray<TLoopFactRow>;
       procedure ScanInlineDefs(const ANode: TTSNode; ADepth: Integer);
       function IsLocal(const AIdent: TTSNode): Boolean;
-      function InNames(const ANames: TArray<string>; const ALower: string): Boolean;
+      class function InNames(const ANames: TArray<string>; const ALower: string): Boolean; static;
       procedure LoadFields;
       procedure RootOf(const ASite: TDsSite; AInWith: Boolean; out AKind, AName: string; out AIndex: Integer);
       procedure EmitAccess(const ANode: TTSNode; const ASite: TDsSite; const AWithCtx: string);
@@ -251,7 +251,7 @@ begin
   Result:= if ANode.IsNull then 0 else Utf8ByteColToCharCol(FSrc, ANode.StartByte, ANode.StartPoint.Column) + 1;
 end;
 
-function TSrcText.EndLine(const ANode: TTSNode): Integer;
+class function TSrcText.EndLine(const ANode: TTSNode): Integer;
 begin
   Result:= if ANode.IsNull then 0 else Integer(ANode.EndPoint.Row) + 1;
 end;
@@ -803,7 +803,7 @@ begin
   Result:= FLoops.ToArray;
 end;
 
-function TRoutinePass.InNames(const ANames: TArray<string>; const ALower: string): Boolean;
+class function TRoutinePass.InNames(const ANames: TArray<string>; const ALower: string): Boolean;
 var
   S: string;
 begin

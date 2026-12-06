@@ -1791,13 +1791,13 @@ type
     function LinesOf(const APath: string): TArray<string>;
     function Routine(AStore: TSQLiteSymbolStore; AId: Int64): TRoutineInfo;
     function FindMethod(AStore: TSQLiteSymbolStore; const AOwner, AName: string): TRoutineInfo;
-    function CallerIds(AStore: TSQLiteSymbolStore; AId: Int64): TArray<Int64>;
-    function DispatchCallers(AStore: TSQLiteSymbolStore; AId: Int64): TArray<TDispatchCaller>;
+    class function CallerIds(AStore: TSQLiteSymbolStore; AId: Int64): TArray<Int64>; static;
+    class function DispatchCallers(AStore: TSQLiteSymbolStore; AId: Int64): TArray<TDispatchCaller>; static;
     procedure ClassRefSitesFor(AStore: TSQLiteSymbolStore; const AY: TFormNode; ASites: TList<TLaunchSite>);
-    function ActionInvokerIds(AStore: TSQLiteSymbolStore; const AOwner, AAction: string): TArray<Int64>;
+    class function ActionInvokerIds(AStore: TSQLiteSymbolStore; const AOwner, AAction: string): TArray<Int64>; static;
     function Body(const AInfo: TRoutineInfo): TArray<string>;
     function BodyModal(const AInfo: TRoutineInfo): string;
-    function IsFormField(AStore: TSQLiteSymbolStore; const AFormClass, AName: string): Boolean;
+    class function IsFormField(AStore: TSQLiteSymbolStore; const AFormClass, AName: string): Boolean; static;
     function SelectionHint(AStore: TSQLiteSymbolStore; const AFormClass: string; const AInfos: array of TRoutineInfo): string;
     function EnclosingRoutine(AStore: TSQLiteSymbolStore; const APath: string; ALine: Integer): TRoutineInfo;
     function DfmModal(const AY: TFormNode; out ANote: string): string;
@@ -2007,7 +2007,7 @@ begin
   end;
 end;
 
-function TNavBuilder.CallerIds(AStore: TSQLiteSymbolStore; AId: Int64): TArray<Int64>;
+class function TNavBuilder.CallerIds(AStore: TSQLiteSymbolStore; AId: Int64): TArray<Int64>;
 var
   Q  : TFDQuery;
   Fld: TField  ;
@@ -2038,7 +2038,7 @@ end;
 /// to every base it overrides or implements (transitively, bounded) and returns
 /// the direct callers of each base, tagged with that base. Empty on a database
 /// without the dispatch tables.</summary>
-function TNavBuilder.DispatchCallers(AStore: TSQLiteSymbolStore; AId: Int64): TArray<TDispatchCaller>;
+class function TNavBuilder.DispatchCallers(AStore: TSQLiteSymbolStore; AId: Int64): TArray<TDispatchCaller>;
 const
   MAX_BASE_HOPS = 8;
 var
@@ -2111,7 +2111,7 @@ end;
 /// <summary>Routines of AOwner that mention action AAction -- in practice
 /// "actX.Execute" from a grid double-click or key handler. They stand in for
 /// callers of the action's OnExecute handler, which call_edges cannot show.</summary>
-function TNavBuilder.ActionInvokerIds(AStore: TSQLiteSymbolStore; const AOwner, AAction: string): TArray<Int64>;
+class function TNavBuilder.ActionInvokerIds(AStore: TSQLiteSymbolStore; const AOwner, AAction: string): TArray<Int64>;
 var
   Q  : TFDQuery;
   Fld: TField  ;
@@ -2176,7 +2176,7 @@ begin
   Result:= if SawShow then 'No' else '?';
 end;
 
-function TNavBuilder.IsFormField(AStore: TSQLiteSymbolStore; const AFormClass, AName: string): Boolean;
+class function TNavBuilder.IsFormField(AStore: TSQLiteSymbolStore; const AFormClass, AName: string): Boolean;
 var
   Q: TFDQuery;
 begin

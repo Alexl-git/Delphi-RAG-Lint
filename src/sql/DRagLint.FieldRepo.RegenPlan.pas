@@ -704,7 +704,7 @@ type
     procedure ParseSelection;
     procedure AddChange(pKind: TRgChangeKind; const pTable, pColumn, pDetail, pReason: string; pBlocked: Boolean);
     function IsSelected(const pId: string; pBlocked: Boolean): Boolean;
-    function ChangeId(pKind: TRgChangeKind; const pTable, pColumn: string): string;
+    class function ChangeId(pKind: TRgChangeKind; const pTable, pColumn: string): string; static;
     procedure PlanTable(const pName: string);
     procedure PlanBothColumns(const pTable: string);
     procedure TakeTableFrom(const pModel: TFbSchemaModel; const pName: string; pWithColumns: Boolean);
@@ -752,7 +752,7 @@ begin
       FSelected := FSelected + [Trim(VToken)];
 end;
 
-function TPlanner.ChangeId(pKind: TRgChangeKind; const pTable, pColumn: string): string;
+class function TPlanner.ChangeId(pKind: TRgChangeKind; const pTable, pColumn: string): string;
 begin
   Result := ChangeKindText(pKind) + ':' + pTable + (if pColumn <> '' then '.' + pColumn else '');
 end;

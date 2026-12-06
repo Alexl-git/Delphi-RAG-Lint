@@ -678,7 +678,7 @@ type
     /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ApplyFullRules"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function  NavAnswer(const AServer: TLSPServer; const AJob: TAnswerJob): string;
+    class function  NavAnswer(const AServer: TLSPServer; const AJob: TAnswerJob): string; static;
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TMergeWorker.Execute (DRagLint.LSP.Proxy.Merge.pas)</para>
@@ -2816,7 +2816,7 @@ end;
 { Worker thread: the registered feature's result for one --merge-navigation
   request, as JSON. Whatever the plain server would answer, null included; [] when
   no feature answered. }
-function TProxyMergeEngine.NavAnswer(const AServer: TLSPServer; const AJob: TAnswerJob): string;
+class function TProxyMergeEngine.NavAnswer(const AServer: TLSPServer; const AJob: TAnswerJob): string;
 var
   Params: TJSONValue;
   Res   : TJSONValue;

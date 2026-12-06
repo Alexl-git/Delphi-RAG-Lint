@@ -384,7 +384,7 @@ type
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.BodyStatements"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsBareInherited(const AStmt: TTSNode): Boolean;
+    class function IsBareInherited(const AStmt: TTSNode): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->Lower-case method name an `inherited`
     /// statement names ('' for the bare form); AArgs = call args or null.</summary>
     /// <param name="AStmt"><!-- drag-lint:auto type -->const TTSNode</param>
@@ -419,7 +419,7 @@ type
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.CheckDestroyDirect"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function BodyStatements(const ABody: TTSNode): TList<TTSNode>;
+    class function BodyStatements(const ABody: TTSNode): TList<TTSNode>; static;
     /// <summary><!-- drag-lint:auto sum -->True when exception class AClass is, or
     /// descends from, AAncestor (lower-case names plus the original-case spellings the
     /// store needs). False also means "not proven".</summary>
@@ -1162,7 +1162,7 @@ end;
 
 { ------------------------------------------------------- statement helpers }
 
-function TExcRun.BodyStatements(const ABody: TTSNode): TList<TTSNode>;
+class function TExcRun.BodyStatements(const ABody: TTSNode): TList<TTSNode>;
 var
   I: Integer;
   C: TTSNode;
@@ -1176,7 +1176,7 @@ begin
   end;
 end;
 
-function TExcRun.IsBareInherited(const AStmt: TTSNode): Boolean;
+class function TExcRun.IsBareInherited(const AStmt: TTSNode): Boolean;
 begin
   Result:= (AStmt.NodeType = 'statement') and (AStmt.NamedChildCount = 1)
     and (AStmt.NamedChild(0).NodeType = 'inherited') and (AStmt.NamedChild(0).NamedChildCount = 1);

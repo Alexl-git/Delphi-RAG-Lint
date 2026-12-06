@@ -366,7 +366,7 @@ type
     function IsLocal(const pName: string): Boolean;
     function HasExit(const pNode: TTSNode): Boolean;
     function MovesDataset(const pNode: TTSNode): Boolean;
-    function ConditionOf(const pGuard: TTSNode): TTSNode;
+    class function ConditionOf(const pGuard: TTSNode): TTSNode; static;
     function IsExitGuard(const pNode: TTSNode): Boolean;
     function GuardCondition(const pNode: TTSNode): string;
     procedure Problem(const pText: string);
@@ -632,7 +632,7 @@ begin
 end;
 
 { The condition of an `if`: the first child after the keyword that is no comment. }
-function THandler.ConditionOf(const pGuard: TTSNode): TTSNode;
+class function THandler.ConditionOf(const pGuard: TTSNode): TTSNode;
 var
   VI: Integer;
 begin

@@ -668,7 +668,7 @@ begin
 end;
 
 { Starts the child and performs the LSP handshake plus the warm-up wait (AC16). '' = ready. }
-function StartSession(pClient: TLspVerifyClient; const pOpts: TVerifyOptions; pSett: string): string;
+function StartSession(pClient: TLspVerifyClient; const pOpts: TVerifyOptions; const pSett: string): string;
 var
   Res    : TJSONValue;
   Err    : string;

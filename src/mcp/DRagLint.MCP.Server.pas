@@ -74,7 +74,7 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function OpenStore(const ADbPath: string; out AError: string): ISymbolStore;
+      class function OpenStore(const ADbPath: string; out AError: string): ISymbolStore; static;
       /// <summary>FreshnessNote for AStore when its files changed since it was
       /// built; '' when fresh or when the probe cannot tell.</summary>
       /// <param name="ADbPath"><!-- drag-lint:auto type -->const string</param>
@@ -186,7 +186,7 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindSymbolsInAll"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      procedure SendRaw(const AText: string);
+      class procedure SendRaw(const AText: string); static;
       /// <param name="AId"><!-- drag-lint:auto type -->const TJSONValue</param>
       /// <param name="AResult"><!-- drag-lint:auto type -->const TJSONValue</param>
       /// <remarks>
@@ -278,7 +278,7 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindSymbolsInAll"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function ToolDescriptor(const AName, ADesc: string; const ASchemaJSON: string): TJSONObject     ;
+      class function ToolDescriptor(const AName, ADesc: string; const ASchemaJSON: string): TJSONObject     ; static;
       /// <param name="AText"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->TJSONArray -- Observed: TJSONArray .Create.</returns>
       /// <remarks>
@@ -293,7 +293,7 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindSymbolsInAll"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function TextContent(const AText: string): TJSONArray                                           ;
+      class function TextContent(const AText: string): TJSONArray                                           ; static;
       /// <summary>find_symbol's text answer: one `kind qname (name) - file:line:col`
       /// row per symbol, then the match count.</summary>
       /// <param name="ASymbols"><!-- drag-lint:auto type -->const TArray&lt;TSymbol &gt;</param>
@@ -312,7 +312,7 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindCallersText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FormatSymbols   (const ASymbols : TArray<TSymbol     >; const AFiles: TArray<string>): string;
+      class function FormatSymbols   (const ASymbols : TArray<TSymbol     >; const AFiles: TArray<string>): string; static;
       /// <param name="ARefs"><!-- drag-lint:auto type -->const TArray&lt;TReference &gt;</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: Sb.ToString.</returns>
       /// <remarks>
@@ -343,7 +343,7 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindSymbolsInAll"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FormatFindings  (const AFindings: TArray<TLintFinding>): string;
+      class function FormatFindings  (const AFindings: TArray<TLintFinding>): string; static;
       /// <param name="AQName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ADoc"><!-- drag-lint:auto type -->const TParsedDoc</param>
       /// <returns><!-- drag-lint:auto type -->string</returns>
@@ -359,7 +359,7 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FormatDocAsJson(const AQName: string; const ADoc: TParsedDoc): string                  ;
+      class function FormatDocAsJson(const AQName: string; const ADoc: TParsedDoc): string                  ; static;
       /// <param name="ASymbols"><!-- drag-lint:auto type -->const TArray&lt;TSymbol&gt;</param>
       /// <param name="AStore"><!-- drag-lint:auto type -->ISymbolStore</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: '[]'; '[' + string.Join(',',
@@ -376,7 +376,7 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FormatSymbolsAsJsonArray(const ASymbols: TArray<TSymbol>; AStore: ISymbolStore): string;
+      class function FormatSymbolsAsJsonArray(const ASymbols: TArray<TSymbol>; const AStore: ISymbolStore): string; static;
       /// <param name="ARefs"><!-- drag-lint:auto type -->const TArray&lt;TReference&gt;</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: '{"callers":[]}';
       /// '{"callers":[' + string.Join(',', Parts) + ']}'.</returns>
@@ -411,7 +411,7 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindCallersText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FormatImpactAsJson (const AQName: string; const ALevels: TArray<TImpactLevel>): string;
+      class function FormatImpactAsJson (const AQName: string; const ALevels: TArray<TImpactLevel>): string; static;
       /// <param name="AQName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ALines"><!-- drag-lint:auto type -->const TArray&lt;TSurfaceLine&gt;</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: '{"qname":"' +
@@ -429,7 +429,7 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindCallersText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FormatSurfaceAsJson(const AQName: string; const ALines : TArray<TSurfaceLine>): string;
+      class function FormatSurfaceAsJson(const AQName: string; const ALines : TArray<TSurfaceLine>): string; static;
       /// <param name="AQName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AChunks"><!-- drag-lint:auto type -->const TArray&lt;TSliceChunk &gt;</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: '{"qname":"' +
@@ -447,7 +447,7 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindCallersText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FormatSliceAsJson  (const AQName: string; const AChunks: TArray<TSliceChunk >): string;
+      class function FormatSliceAsJson  (const AQName: string; const AChunks: TArray<TSliceChunk >): string; static;
       /// <param name="AEdits"><!-- drag-lint:auto type -->const TArray&lt;TRenameEdit&gt;</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: '[]'; '[' + string.Join(',',
       /// Parts) + ']'.</returns>
@@ -463,7 +463,7 @@ type
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindCallersText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FormatRenameEditsAsJson(const AEdits: TArray<TRenameEdit>): string                     ;
+      class function FormatRenameEditsAsJson(const AEdits: TArray<TRenameEdit>): string                     ; static;
       /// <param name="AArgs"><!-- drag-lint:auto type -->const TJSONObject</param>
       /// <returns><!-- drag-lint:auto -->ISymbolStore -- Observed: OpenStore(DbPath,
       /// FLastStoreError); FStore.</returns>
@@ -824,7 +824,7 @@ begin
   inherited;
 end;
 
-procedure TMCPServer.SendRaw(const AText: string);
+class procedure TMCPServer.SendRaw(const AText: string);
 var
   Bytes  : TBytes;
   Done   : DWORD ;
@@ -912,7 +912,7 @@ begin
   SendResult(AId, Res);
 end;
 
-function TMCPServer.ToolDescriptor(const AName, ADesc, ASchemaJSON: string): TJSONObject;
+class function TMCPServer.ToolDescriptor(const AName, ADesc, ASchemaJSON: string): TJSONObject;
 var
   Schema: TJSONValue;
 begin
@@ -1109,7 +1109,7 @@ begin
   SendResult(AId, Res);
 end; // procedure
 
-function TMCPServer.TextContent(const AText: string): TJSONArray;
+class function TMCPServer.TextContent(const AText: string): TJSONArray;
 var
   Obj: TJSONObject;
 begin
@@ -1120,7 +1120,7 @@ begin
   Result.AddElement(Obj);
 end;
 
-function TMCPServer.FormatSymbols(const ASymbols: TArray<TSymbol>; const AFiles: TArray<string>): string;
+class function TMCPServer.FormatSymbols(const ASymbols: TArray<TSymbol>; const AFiles: TArray<string>): string;
 var
   Sb: TStringBuilder;
 begin
@@ -1160,7 +1160,7 @@ begin
   end;
 end; // function
 
-function TMCPServer.FormatFindings( const AFindings: TArray<TLintFinding>): string;
+class function TMCPServer.FormatFindings( const AFindings: TArray<TLintFinding>): string;
 var
   F : TLintFinding  ;
   Sb: TStringBuilder;
@@ -1244,7 +1244,7 @@ begin
   Result:= Syms;
 end; // function
 
-function TMCPServer.OpenStore(const ADbPath: string; out AError: string): ISymbolStore;
+class function TMCPServer.OpenStore(const ADbPath: string; out AError: string): ISymbolStore;
 var
   Found   : Integer;
   Expected: Integer;
@@ -1420,7 +1420,7 @@ begin
   Result:= 'no database loaded; pass --db on serve or "db" in the arguments';
 end;
 
-function TMCPServer.FormatDocAsJson(const AQName: string; const ADoc: TParsedDoc): string;
+class function TMCPServer.FormatDocAsJson(const AQName: string; const ADoc: TParsedDoc): string;
 var
   DepStr: string;
 begin
@@ -1440,7 +1440,7 @@ begin
   ',"seealso_json":"' + JsonEscape(ADoc.SeeAlsoJsonRaw) + '"' + ',"raw_block":"' + JsonEscape(ADoc.RawBlock) + '"' + '}';
 end;
 
-function TMCPServer.FormatSymbolsAsJsonArray(const ASymbols: TArray<TSymbol>; AStore: ISymbolStore): string;
+class function TMCPServer.FormatSymbolsAsJsonArray(const ASymbols: TArray<TSymbol>; const AStore: ISymbolStore): string;
 var
   Parts   : TArray<string>;
   I       : Integer       ;
@@ -1486,7 +1486,7 @@ begin
   Result:= '{"callers":[' + string.Join(',', Parts) + ']}';
 end; // function
 
-function TMCPServer.FormatImpactAsJson(const AQName: string; const ALevels: TArray<TImpactLevel>): string;
+class function TMCPServer.FormatImpactAsJson(const AQName: string; const ALevels: TArray<TImpactLevel>): string;
 // Returns: {"qname":"X","levels":[{"depth":1,"callers":12,"units":5,"delta":0},...]}
 var
   Parts    : TArray<string>;
@@ -1511,7 +1511,7 @@ begin
   Result:= '{"qname":"' + JsonEscape(AQName) + '"' + ',"levels":[' + string.Join(',', Parts) + ']}';
 end; // function
 
-function TMCPServer.FormatSurfaceAsJson(const AQName: string; const ALines: TArray<TSurfaceLine>): string;
+class function TMCPServer.FormatSurfaceAsJson(const AQName: string; const ALines: TArray<TSurfaceLine>): string;
 // Returns: {"qname":"X","lines":[{"kind":"source","text":"...","start_line":10,"end_line":10},...]}
 var
   Parts: TArray<string>;
@@ -1528,7 +1528,7 @@ begin
   Result:= '{"qname":"' + JsonEscape(AQName) + '"' + ',"lines":[' + string.Join(',', Parts) + ']}';
 end; // function
 
-function TMCPServer.FormatSliceAsJson(const AQName: string; const AChunks: TArray<TSliceChunk>): string;
+class function TMCPServer.FormatSliceAsJson(const AQName: string; const AChunks: TArray<TSliceChunk>): string;
 // Returns: {"qname":"X","chunks":[{"kind":"unit-header","text":"...","start_line":1,"end_line":3},...]}
 var
   Parts: TArray<string>;
@@ -1545,7 +1545,7 @@ begin
   Result:= '{"qname":"' + JsonEscape(AQName) + '"' + ',"chunks":[' + string.Join(',', Parts) + ']}';
 end; // function
 
-function TMCPServer.FormatRenameEditsAsJson( const AEdits: TArray<TRenameEdit>): string;
+class function TMCPServer.FormatRenameEditsAsJson( const AEdits: TArray<TRenameEdit>): string;
 // Returns a JSON array of edit objects:
 // [{"file":"...","line":N,"col":N,"old":"OldName","new":"NewName"}, ...]
 var

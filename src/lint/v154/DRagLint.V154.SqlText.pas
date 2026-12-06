@@ -876,7 +876,7 @@ type
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AskOutside"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function OneText(const AData: TSqlDataset; out AText: string): string;
+    class function OneText(const AData: TSqlDataset; out AText: string): string; static;
     /// <summary><!-- drag-lint:auto sum -->Why no SQL text of the dataset can be read at
     /// all; '' = go on.</summary>
     /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
@@ -893,7 +893,7 @@ type
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function Blocked(const AData: TSqlDataset): string;
+    class function Blocked(const AData: TSqlDataset): string; static;
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False;
     /// Query.Fields[0].AsInteger &gt; 0.</returns>
@@ -1003,7 +1003,7 @@ type
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function ColumnOf(const AData: TSqlDataset; const AField: string; out ATable, AColumn, AReason: string): Boolean;
+    class function ColumnOf(const AData: TSqlDataset; const AField: string; out ATable, AColumn, AReason: string): Boolean; static;
     /// <summary>The static type the index records for a name.</summary>
     /// <param name="ANode">An identifier of this file.</param>
     /// <returns>The type name without a unit prefix; '' without an index or a fact.</returns>
@@ -2578,7 +2578,7 @@ end;
 { ---- the conclusion per dataset ---- }
 
 { Why no SQL text of the dataset can be read at all; '' = go on. }
-function TSqlTextScan.Blocked(const AData: TSqlDataset): string;  // dl:ok too-many-exit-points@44e3 -- REVIEWED 2026-11-23 v154 SQL: guard-clause ladder; every Exit is one refusal
+class function TSqlTextScan.Blocked(const AData: TSqlDataset): string;  // dl:ok too-many-exit-points@44e3 -- REVIEWED 2026-11-23 v154 SQL: guard-clause ladder; every Exit is one refusal
 var
   Site : TSqlSite;
   Count: Integer;
@@ -2601,7 +2601,7 @@ begin
 end;
 
 { The one SQL text of the dataset; the result is the reason when there is none. }
-function TSqlTextScan.OneText(const AData: TSqlDataset; out AText: string): string;  // dl:ok too-many-exit-points@3986 -- REVIEWED 2026-11-23 v154 SQL: guard-clause ladder; every Exit is one refusal
+class function TSqlTextScan.OneText(const AData: TSqlDataset; out AText: string): string;  // dl:ok too-many-exit-points@3986 -- REVIEWED 2026-11-23 v154 SQL: guard-clause ladder; every Exit is one refusal
 var
   Site, First: TSqlSite;
   Count: Integer;
@@ -2672,7 +2672,7 @@ begin
   else AData.Table:= AData.Facts.TargetTable;
 end;
 
-function TSqlTextScan.ColumnOf(const AData: TSqlDataset; const AField: string; out ATable, AColumn, AReason: string): Boolean;
+class function TSqlTextScan.ColumnOf(const AData: TSqlDataset; const AField: string; out ATable, AColumn, AReason: string): Boolean;
 begin
   ATable := '';
   AColumn:= '';

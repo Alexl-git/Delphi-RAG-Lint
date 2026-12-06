@@ -454,11 +454,11 @@ type
     function EnclosingClass(pSym: Int64): Int64;
     function InWith(const pPath: string; pLine, pByteCol: Integer): Boolean;
     function PropertyOwnerAt(pFileId: Int64; pLine: Integer): Int64;
-    function IsSpecifierToken(const pText: string; pStart: Integer): Boolean;
+    class function IsSpecifierToken(const pText: string; pStart: Integer): Boolean; static;
     function DecideInherited(pFileId: Int64; pLine: Integer; out pKind, pWhy: string): TChainVerdict;
     function DecideOutsideElement(const pType: string; out pKind, pWhy: string): TChainVerdict;
     function DecideCast(const pType: string; pFromFile: Int64; out pKind, pWhy: string): TChainVerdict;
-    function IsDeclArgName(const pPath: string; pLine, pByteCol: Integer; out pRoutineLine: Integer): Boolean;
+    class function IsDeclArgName(const pPath: string; pLine, pByteCol: Integer; out pRoutineLine: Integer): Boolean; static;
     function InScope(pFileId: Int64; pLine: Integer): Boolean;
     function IsTargetsOwnHeader(pRoutineLine: Integer): Boolean;
     procedure BuildScope;
@@ -471,7 +471,7 @@ type
     procedure BuildFamily;
     procedure CheckNewNameDeclarations;
     procedure CheckForInSites;
-    procedure AddDeclTokens(const pSyms: TArray<TSymRow>; pFileId: Int64; pLines: TStringList; pMap: TDeclMap);
+    class procedure AddDeclTokens(const pSyms: TArray<TSymRow>; pFileId: Int64; pLines: TStringList; pMap: TDeclMap); static;
     procedure TakeVerdict(const pTok: TTok; pVerdict: TChainVerdict; const pKind, pWhy: string);
     procedure ClassifyNoRef(const pTok: TTok);
     procedure ClassifyUnbound(const pTok: TTok; const pRow: TRefRow);
@@ -1134,7 +1134,7 @@ begin
 end;
 
 { True when the word before the token is a property specifier and the token is not behind a dot. }
-function TProver.IsSpecifierToken(const pText: string; pStart: Integer): Boolean;
+class function TProver.IsSpecifierToken(const pText: string; pStart: Integer): Boolean;
 begin
   var P:= pStart - 1;
   while (P >= 1) and CharInSet(pText[P], [' ', #9, #13, #10]) do Dec(P);
@@ -1146,7 +1146,7 @@ end;
 { True when the token names a parameter in a header the index keeps no symbol for (a procedural type, a forward header,
   an implementation header): a declaration binds to nothing. A token in the parameter's TYPE is not one. pRoutineLine:
   the first line of the routine whose implementation header holds the token; 0 for any other header. }
-function TProver.IsDeclArgName(const pPath: string; pLine, pByteCol: Integer; out pRoutineLine: Integer): Boolean;
+class function TProver.IsDeclArgName(const pPath: string; pLine, pByteCol: Integer; out pRoutineLine: Integer): Boolean;
 var
   Found: Boolean;
   FoundLine: Integer;
@@ -1592,7 +1592,7 @@ end;
 // ---------------------------------------------------------------------------
 
 { The token each symbol's declaration and implementation header sits on, per file: key 'line:charcol'. }
-procedure TProver.AddDeclTokens(const pSyms: TArray<TSymRow>; pFileId: Int64; pLines: TStringList; pMap: TDeclMap);
+class procedure TProver.AddDeclTokens(const pSyms: TArray<TSymRow>; pFileId: Int64; pLines: TStringList; pMap: TDeclMap);
 begin
   { 1.52 EXTGAPS2 / BK-COLS2: every index column (.pas and .dfm) is a CHARACTER column. }
   for var S in pSyms do

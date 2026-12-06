@@ -234,7 +234,7 @@ type
     FItems: TList<TRxItem>;
     FFrames: TList<TRxFrame>;
     function Add(const AItem: TRxItem): Integer;
-    function NewChars(const ASet: TRxSet): TRxItem;
+    class function NewChars(const ASet: TRxSet): TRxItem; static;
     function ParseAlts(out ATexts: TArray<string>): TArray<TArray<Integer>>;
     function ParseGroup: Integer;
     function ParseClass: TRxSet;
@@ -421,7 +421,7 @@ begin
   Result := FItems.Add(AItem);
 end;
 
-function TRxScan.NewChars(const ASet: TRxSet): TRxItem;
+class function TRxScan.NewChars(const ASet: TRxSet): TRxItem;
 begin
   Result := Default(TRxItem);
   Result.Kind := rxChars;

@@ -274,8 +274,8 @@ type
     function TplName(const ATpl: TTSNode): string;
     function RoutineName(const ARoutine: TTSNode): string;
     function IsSwallowingTry(const ATry: TTSNode): Boolean;
-    function IsEmptyBody(const ABody: TTSNode): Boolean;
-    function HandlerBody(const AHandler: TTSNode): TTSNode;
+    class function IsEmptyBody(const ABody: TTSNode): Boolean; static;
+    class function HandlerBody(const AHandler: TTSNode): TTSNode; static;
     procedure FindSwallowers(ARoutines, ATries: TList<TTSNode>);
     function ClosureSwallowed(const ALambda: TTSNode; out AHelper: string): Boolean;
     function InLoopBody(const ANode: TTSNode): Boolean;
@@ -300,8 +300,8 @@ type
     function Low(const N: TTSNode): string;
     procedure CollectBuilds(const N: TTSNode; ABuilds: TList<TTSNode>);
     function ReceiverOf(const ACall: TTSNode): string;
-    function RoutineStart(const ANode: TTSNode): Integer;
-    function InExclusiveBranch(const ABuild, ARegister: TTSNode): Boolean;
+    class function RoutineStart(const ANode: TTSNode): Integer; static;
+    class function InExclusiveBranch(const ABuild, ARegister: TTSNode): Boolean; static;
   public
     constructor Create(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; AOut: TList<TLintFinding>);
     procedure Check(ARegisters: TList<TTSNode>);
@@ -391,7 +391,7 @@ begin
 end;
 
 { An empty handler body: no body at all, an empty block, or a statement without content. }
-function TDiRun.IsEmptyBody(const ABody: TTSNode): Boolean;
+class function TDiRun.IsEmptyBody(const ABody: TTSNode): Boolean;
 begin
   if ABody.IsNull then Exit(True);
   if ABody.NodeType = N_BLOCK then
@@ -407,7 +407,7 @@ begin
 end;
 
 { The first named child after the do of an on E: T do ... handler; a null node when the handler has none. }
-function TDiRun.HandlerBody(const AHandler: TTSNode): TTSNode;
+class function TDiRun.HandlerBody(const AHandler: TTSNode): TTSNode;
 begin
   Result:= Default(TTSNode);
   var LAfterDo: Boolean:= False;
@@ -684,7 +684,7 @@ begin
 end;
 
 { Start byte of the routine around the node; -1 outside every routine (an initialization section). }
-function TDiBuildOrder.RoutineStart(const ANode: TTSNode): Integer;
+class function TDiBuildOrder.RoutineStart(const ANode: TTSNode): Integer;
 begin
   Result:= -1;
   var LUp: TTSNode:= ANode.Parent;
@@ -697,7 +697,7 @@ end;
 
 { The two nodes sit in different branches of one if..else, so only one of them ever runs. An if..else the
   tree gives no else keyword for counts as exclusive (silent). }
-function TDiBuildOrder.InExclusiveBranch(const ABuild, ARegister: TTSNode): Boolean;
+class function TDiBuildOrder.InExclusiveBranch(const ABuild, ARegister: TTSNode): Boolean;
 begin
   Result:= False;
   var LUp: TTSNode:= ARegister.Parent;

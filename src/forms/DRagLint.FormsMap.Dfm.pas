@@ -218,7 +218,7 @@ type
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.BarPrefixes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsBar(ANode: TFormDfmNode): Boolean;
+    class function IsBar(ANode: TFormDfmNode): Boolean; static;
     /// <param name="ADict"><!-- drag-lint:auto type -->TObjectDictionary&lt;string, TList&lt;TFormDfmNode&gt;&gt;</param>
     /// <param name="AKey"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ANode"><!-- drag-lint:auto type -->TFormDfmNode</param>
@@ -232,7 +232,7 @@ type
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.BarSurfaces"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure AddMulti(ADict: TObjectDictionary<string, TList<TFormDfmNode>>; const AKey: string; ANode: TFormDfmNode);
+    class procedure AddMulti(ADict: TObjectDictionary<string, TList<TFormDfmNode>>; const AKey: string; ANode: TFormDfmNode); static;
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromRows (DRagLint.FormsMap.Dfm.pas)</para>
@@ -262,7 +262,7 @@ type
     /// <seealso cref="DRagLint.FormsMap.Dfm.TFormDfmTree.AddMulti"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function CaptionOf(ANode, AAction: TFormDfmNode): string;
+    class function CaptionOf(ANode, AAction: TFormDfmNode): string; static;
     /// <param name="AOwner"><!-- drag-lint:auto type -->TFormDfmNode</param>
     /// <param name="ADepth"><!-- drag-lint:auto type -->Integer</param>
     /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: []; Acc.ToArray.</returns>
@@ -850,7 +850,7 @@ begin
   LoadFromRows(Nodes, Props);
 end;
 
-procedure TFormDfmTree.AddMulti(ADict: TObjectDictionary<string, TList<TFormDfmNode>>; const AKey: string; ANode: TFormDfmNode);
+class procedure TFormDfmTree.AddMulti(ADict: TObjectDictionary<string, TList<TFormDfmNode>>; const AKey: string; ANode: TFormDfmNode);
 var
   L: TList<TFormDfmNode>;
 begin
@@ -895,7 +895,7 @@ begin
   end;
 end;
 
-function TFormDfmTree.CaptionOf(ANode, AAction: TFormDfmNode): string;
+class function TFormDfmTree.CaptionOf(ANode, AAction: TFormDfmNode): string;
 begin
   Result:= StripAccel(ANode.Prop('Caption'));
   if (Result = '') and (AAction <> nil) then Result:= StripAccel(AAction.Prop('Caption'));
@@ -1171,7 +1171,7 @@ begin
   end;
 end;
 
-function TFormDfmTree.IsBar(ANode: TFormDfmNode): Boolean;
+class function TFormDfmTree.IsBar(ANode: TFormDfmNode): Boolean;
 begin
   Result:= SameText(ANode.CompClass, 'TdxBar') or (ANode.IsItem and SameText(ANode.CollProp, 'Bars'));
 end;

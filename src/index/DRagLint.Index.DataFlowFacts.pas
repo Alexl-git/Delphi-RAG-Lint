@@ -979,10 +979,10 @@ type
     FCapped     : Boolean;
     function Text(const N: TTSNode): string;
     function Tok(const AKind: string; AIndex, ALine, ACol: Integer; const AName: string; const ACls: string = ''): Integer;
-    function TokVal(ATok: Integer): TExprVal;
+    class function TokVal(ATok: Integer): TExprVal; static;
     function SlotOf(const N: TTSNode): Integer;
     function BaseIdent(const N: TTSNode): TTSNode;
-    function CopyVal(const A: TTaintVal): TTaintVal;
+    class function CopyVal(const A: TTaintVal): TTaintVal; static;
     procedure AddRow(const AKind: string; ALine, ACol, AIndex: Integer; const AName, ARecv: string;
                      ATok: Integer; AVia, ACond: Boolean);
     procedure RecordDst(const AKind: string; const APos: TTSNode; AIndex: Integer; const AName, ARecv: string;
@@ -1506,7 +1506,7 @@ begin
   FTokIdx.Add(Key, Result);
 end;
 
-function TCollector.TokVal(ATok: Integer): TExprVal;
+class function TCollector.TokVal(ATok: Integer): TExprVal;
 begin
   Result.May := [ATok * 2];
   Result.Must:= [ATok];
@@ -1692,7 +1692,7 @@ begin
   end;
 end;
 
-function TCollector.CopyVal(const A: TTaintVal): TTaintVal;
+class function TCollector.CopyVal(const A: TTaintVal): TTaintVal;
 begin
   Result.Reached:= A.Reached;
   Result.May    := Copy(A.May);

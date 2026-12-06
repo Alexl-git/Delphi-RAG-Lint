@@ -308,12 +308,12 @@ type
     function  LinesOf(AFileId: Int64; out ALines: TArray<string>): Boolean;
     function  IsBound(const ARef: TReference): Boolean;
     function  IsProcTypedTarget(ATargetId: Int64): Boolean;
-    function  IsImplicitProcCall(const ALines: TArray<string>; const ARef: TReference): Boolean;
+    class function  IsImplicitProcCall(const ALines: TArray<string>; const ARef: TReference): Boolean; static;
     function  Classify(AIndex: Integer; const AText: string): TArgInfo;
     function  SelfReceiver: TArgInfo;
     function  ReceiverOf(AIndex: Integer; const AText: string; const ATarget: TSymbol; AIsInherited: Boolean): TArgInfo;
-    function  PrecededByInherited(const ALines: TArray<string>; const ARef: TReference): Boolean;
-    function  EnclosingCall(const ALine: string; ACol: Integer; ACalls: TList<TReference>; ALineNo: Integer): Integer;
+    class function  PrecededByInherited(const ALines: TArray<string>; const ARef: TReference): Boolean; static;
+    class function  EnclosingCall(const ALine: string; ACol: Integer; ACalls: TList<TReference>; ALineNo: Integer): Integer; static;
     procedure MarkEscaping(AIndex: Integer; const AName: string);
     procedure Load;
     function  InputsStamp: string;
@@ -653,7 +653,7 @@ end;
 
 { A paren-less read of a procedural-type value RUNS it (Result := F;,
   P;). Not a call: @P, Assigned(P), P = nil, P <> nil. }
-function TPurityRun.IsImplicitProcCall(const ALines: TArray<string>; const ARef: TReference): Boolean;
+class function TPurityRun.IsImplicitProcCall(const ALines: TArray<string>; const ARef: TReference): Boolean;
 var
   Line, Before, After: string;
 begin
@@ -722,7 +722,7 @@ end;
 
 { `inherited Foo(...)` is a STATIC call to the ancestor's implementation: the
   virtual-dispatch rule must not fire on it. }
-function TPurityRun.PrecededByInherited(const ALines: TArray<string>; const ARef: TReference): Boolean;
+class function TPurityRun.PrecededByInherited(const ALines: TArray<string>; const ARef: TReference): Boolean;
 var
   Before: string;
 begin
@@ -738,7 +738,7 @@ end;
   walk left to the unmatched `(`, then take the call whose name ends right
   before it (blanks allowed). -1 when the paren belongs to no call ref (a
   grouping, an indexer-free cast without a ref, ...). }
-function TPurityRun.EnclosingCall(const ALine: string; ACol: Integer; ACalls: TList<TReference>; ALineNo: Integer): Integer;
+class function TPurityRun.EnclosingCall(const ALine: string; ACol: Integer; ACalls: TList<TReference>; ALineNo: Integer): Integer;
 var
   Masked   : string;
   Depth, P : Integer;

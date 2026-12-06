@@ -450,7 +450,7 @@ type
     function BuildFolders: TArray<TMetricRow>;
     function BuildParamGroups: TArray<TParamGroup>;
     function BuildSingleHeirs: TArray<TSingleHeir>;
-    function SiteOfRow(const pRow: TMetricRow): TMetricSite;
+    class function SiteOfRow(const pRow: TMetricRow): TMetricSite; static;
   public
     constructor Create(const pDbPath: string; const pOptions: TMetricsOptions);
     destructor Destroy; override;
@@ -1267,7 +1267,7 @@ begin
   TArray.Sort<TMetricRow>(Result, TComparer<TMetricRow>.Construct(CompareByName));
 end;
 
-function TMetricsLoader.SiteOfRow(const pRow: TMetricRow): TMetricSite;
+class function TMetricsLoader.SiteOfRow(const pRow: TMetricRow): TMetricSite;
 begin
   Result.Name:= pRow.Name;
   Result.FilePath:= pRow.FilePath;

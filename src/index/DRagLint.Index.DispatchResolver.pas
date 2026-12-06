@@ -213,7 +213,7 @@ type
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClauseTarget"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function  ArityMatches(const ABaseSig, AImplSig: string): Boolean;
+    class function  ArityMatches(const ABaseSig, AImplSig: string): Boolean; static;
     /// <param name="ABaseSig"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AHits"><!-- drag-lint:auto type -->TList&lt;Int64&gt;</param>
     /// <param name="AHitSigs"><!-- drag-lint:auto type -->TList&lt;string&gt;</param>
@@ -228,7 +228,7 @@ type
     /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure NarrowByParamTypes(const ABaseSig: string; AHits: TList<Int64>; AHitSigs: TList<string>);
+    class procedure NarrowByParamTypes(const ABaseSig: string; AHits: TList<Int64>; AHitSigs: TList<string>); static;
     /// <param name="ABase"><!-- drag-lint:auto type -->Int64</param>
     /// <param name="AImpl"><!-- drag-lint:auto type -->Int64</param>
     /// <param name="AKind"><!-- drag-lint:auto type -->const string</param>
@@ -711,7 +711,7 @@ begin
   end;
 end;
 
-function TDispatchResolver.ArityMatches(const ABaseSig, AImplSig: string): Boolean;
+class function TDispatchResolver.ArityMatches(const ABaseSig, AImplSig: string): Boolean;
 var
   BMin, BMax, IMin, IMax: Integer;
   BKnown, IKnown        : Boolean;
@@ -733,7 +733,7 @@ begin
   Result:= not (BKnown and IKnown) or ((BMin = IMin) and (BMax = IMax));
 end;
 
-procedure TDispatchResolver.NarrowByParamTypes(const ABaseSig: string; AHits: TList<Int64>; AHitSigs: TList<string>);
+class procedure TDispatchResolver.NarrowByParamTypes(const ABaseSig: string; AHits: TList<Int64>; AHitSigs: TList<string>);
 var
   Key : string;
   Keep: Int64;

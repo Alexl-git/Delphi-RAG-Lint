@@ -128,7 +128,7 @@ end; // function
 /// that cries wolf gets switched off.
 /// <para>Driven off the indexed exact-name lookup of the LAST segment, so it
 /// stays a keyed read rather than a scan.</para></remarks>
-function ResolveSeeCode(AStore: ISymbolStore; const AEntry: string; out AHit: TSymbol): Boolean;
+function ResolveSeeCode(const AStore: ISymbolStore; const AEntry: string; out AHit: TSymbol): Boolean;
 var
   Hits: TArray<TSymbol>;
   Leaf: string         ;

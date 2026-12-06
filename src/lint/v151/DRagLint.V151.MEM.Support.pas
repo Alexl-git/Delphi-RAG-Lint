@@ -117,7 +117,7 @@ type
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function CallArgs(const ACall: TTSNode): TArray<TTSNode>;
+    class function CallArgs(const ACall: TTSNode): TArray<TTSNode>; static;
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: (not N.IsNull) and
     /// (N.NodeType = 'identifier').</returns>
@@ -132,7 +132,7 @@ type
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsIdent(const N: TTSNode): Boolean;
+    class function IsIdent(const N: TTSNode): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->Declared type of an identifier at its
     /// position, lower case, no whitespace, no System. prefix.</summary>
     /// <param name="AIdent"><!-- drag-lint:auto type -->const TTSNode</param>
@@ -166,7 +166,7 @@ type
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckCall"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsUtf16String(const AType: string): Boolean;
+    class function IsUtf16String(const AType: string): Boolean; static;
     /// <param name="AType"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: IsUtf16String(AType) or
     /// MatchStr(AType, ['ansistring', 'rawbytestring', 'utf8string']).</returns>
@@ -290,7 +290,7 @@ type
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CallName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function EnclosingRoutine(const N: TTSNode): TTSNode;
+    class function EnclosingRoutine(const N: TTSNode): TTSNode; static;
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="ALowerName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
@@ -390,7 +390,7 @@ type
     /// <seealso cref="DRagLint.V151.MEM.Support.TMemRun.CheckAnsiApi"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsLiteralPlusOne(const N: TTSNode): Boolean;
+    class function IsLiteralPlusOne(const N: TTSNode): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->AIdent names a by-value or const parameter of
     /// ARoutine declared string / UnicodeString / WideString.</summary>
     /// <param name="ARoutine"><!-- drag-lint:auto type -->const TTSNode</param>
@@ -763,7 +763,7 @@ begin
   FFindings.Add(F);
 end;
 
-function TMemRun.IsIdent(const N: TTSNode): Boolean;
+class function TMemRun.IsIdent(const N: TTSNode): Boolean;
 begin
   Result:= (not N.IsNull) and (N.NodeType = 'identifier');
 end;
@@ -783,7 +783,7 @@ begin
     Result:= LowerCase(NodeStr(E));
 end;
 
-function TMemRun.CallArgs(const ACall: TTSNode): TArray<TTSNode>;
+class function TMemRun.CallArgs(const ACall: TTSNode): TArray<TTSNode>;
 var
   A: TTSNode;
   I: Integer;
@@ -812,7 +812,7 @@ begin
   Result:= T <> '';
 end;
 
-function TMemRun.IsUtf16String(const AType: string): Boolean;
+class function TMemRun.IsUtf16String(const AType: string): Boolean;
 begin
   Result:= MatchStr(AType, ['string', 'unicodestring', 'widestring']);
 end;
@@ -999,7 +999,7 @@ begin
   end;
 end;
 
-function TMemRun.EnclosingRoutine(const N: TTSNode): TTSNode;
+class function TMemRun.EnclosingRoutine(const N: TTSNode): TTSNode;
 begin
   Result:= N.Parent;
   while (not Result.IsNull) and (Result.NodeType <> 'defProc') do
@@ -1075,7 +1075,7 @@ begin
 end;
 
 { 'lit' + X or X + 'lit' with exactly two operands: when X is empty the RTL returns the literal itself. }
-function TMemRun.IsLiteralPlusOne(const N: TTSNode): Boolean;
+class function TMemRun.IsLiteralPlusOne(const N: TTSNode): Boolean;
 var
   L, R: TTSNode;
 begin

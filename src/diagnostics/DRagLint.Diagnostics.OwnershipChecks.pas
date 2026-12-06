@@ -139,17 +139,17 @@ type
     FFotClasses: TDictionary<string, Boolean>;
     FEmitted   : TDictionary<string, Boolean>;
     function NodeStr(const N: TTSNode): string;
-    function Canon(const AText: string): string;
+    class function Canon(const AText: string): string; static;
     procedure GatherAllRoutines(const N: TTSNode; const AList: TList<TTSNode>);
     procedure Gather(const ARoot: TTSNode; const ATypes: array of string; const AList: TList<TTSNode>);
     procedure GatherWalk(const N: TTSNode; AIsRoot: Boolean; const ATypes: array of string; const AList: TList<TTSNode>);
     procedure Emit(const ARule: string; const N: TTSNode; const AMsg, ASym: string);
     function CallOf(const AStmt: TTSNode): TCallInfo;
     function ClassOf(const ARoutine: TTSNode): string;
-    function IsCtor(const ARoutine: TTSNode): Boolean;
-    procedure ParseDecl(const AText: string; const AMap: TDictionary<string, string>; const AFields: TDictionary<string, Boolean>);
+    class function IsCtor(const ARoutine: TTSNode): Boolean; static;
+    class procedure ParseDecl(const AText: string; const AMap: TDictionary<string, string>; const AFields: TDictionary<string, Boolean>); static;
     procedure LocalsOf(const ARoutine: TTSNode; const ALocals, AAll: TDictionary<string, string>);
-    function IsCreateText(const ACanon: string): Boolean;
+    class function IsCreateText(const ACanon: string): Boolean; static;
     function CreateArgs(const ARhs: TTSNode; out AArgs: TArray<string>): Boolean;
     procedure CollectFileFacts;
     procedure MarkHandled(const ARoutine: TTSNode; const AClass: string);
@@ -280,7 +280,7 @@ end;
 
 { Lower-cased, blanks removed, a leading 'self.' dropped: 'Self.FLock' and
   'FLock' name the same thing. }
-function TOwnershipScan.Canon(const AText: string): string;
+class function TOwnershipScan.Canon(const AText: string): string;
 begin
   Result:= LowerCase(StringReplace(StringReplace(StringReplace(Trim(AText), ' ', '', [rfReplaceAll]),
     #13, '', [rfReplaceAll]), #10, '', [rfReplaceAll]));
@@ -389,7 +389,7 @@ begin
   if D > 1 then Result:= Copy(Nm, 1, D - 1);
 end;
 
-function TOwnershipScan.IsCtor(const ARoutine: TTSNode): Boolean;
+class function TOwnershipScan.IsCtor(const ARoutine: TTSNode): Boolean;
 var
   H: TTSNode;
   I: Integer;
@@ -402,7 +402,7 @@ begin
 end;
 
 { 'A, B: T;' -> A and B both typed T (canonical, blanks removed). }
-procedure TOwnershipScan.ParseDecl(const AText: string; const AMap: TDictionary<string, string>;
+class procedure TOwnershipScan.ParseDecl(const AText: string; const AMap: TDictionary<string, string>;
   const AFields: TDictionary<string, Boolean>);
 var
   P, Cut  : Integer;
@@ -457,7 +457,7 @@ end;
 
 { 'tfoo.create' / 'unit.tfoo<x>.create': a class constructor call by the
   Delphi T-prefix convention. }
-function TOwnershipScan.IsCreateText(const ACanon: string): Boolean;
+class function TOwnershipScan.IsCreateText(const ACanon: string): Boolean;
 var
   Cls: string;
   D  : Integer;

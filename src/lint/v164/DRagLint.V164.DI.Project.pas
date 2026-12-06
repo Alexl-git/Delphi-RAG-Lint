@@ -296,7 +296,7 @@ type
     function CtorParams(AClass: Int64; ALives: TDictionary<string, string>): TArray<TDiDep>;
     function InjectedMembers(AClass: Int64; ALives: TDictionary<string, string>): TArray<TDiDep>;
     function TableExists(const AName: string): Boolean;
-    function InClosureOf(const AText, ALaunchRx: string; out AAt: Integer): Boolean;
+    class function InClosureOf(const AText, ALaunchRx: string; out AAt: Integer): Boolean; static;
     function InTaskClosure(const AText: string): Boolean;
     function HotBindings: TDictionary<string, string>;
     function HotNameEvent(const AName, AKind: string; AImplLine: Integer; const APath: string): string;
@@ -1340,7 +1340,7 @@ end;
 
 { B12: True when the end of AText (a routine's source up to a Resolve) lies inside the anonymous routine passed to the
   construct ALaunchRx names; AAt is where that launch starts (the innermost such launch wins at the caller). }
-function TDiProject.InClosureOf(const AText, ALaunchRx: string; out AAt: Integer): Boolean;
+class function TDiProject.InClosureOf(const AText, ALaunchRx: string; out AAt: Integer): Boolean;
 var
   Launch: TMatch;
   Gap   : string;

@@ -382,7 +382,7 @@ type
     FSrc: TBytes;
     FRaw: TBytes;
     FOut: TList<TLintFinding>;
-    function PrevSignificant(const ANode: TTSNode): TTSNode;
+    class function PrevSignificant(const ANode: TTSNode): TTSNode; static;
     function EndsInSemicolon(const ANode: TTSNode): Boolean;
     function GapDiffers(AFrom, ATo: UInt32): Boolean;
     procedure Examine(const AContainer: TTSNode);
@@ -408,7 +408,7 @@ begin
   inherited Destroy;
 end;
 
-function TSemiRun.PrevSignificant(const ANode: TTSNode): TTSNode;
+class function TSemiRun.PrevSignificant(const ANode: TTSNode): TTSNode;
 begin
   Result:= ANode.PrevSibling;
   while (not Result.IsNull) and (Result.NodeType = N_COMMENT) do Result:= Result.PrevSibling;

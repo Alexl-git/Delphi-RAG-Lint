@@ -83,7 +83,7 @@ type
     function NodeStr(const N: TTSNode): string;
     procedure Emit(const ARule, AMsg: string; const ANode: TTSNode; const ASev: string);
     procedure Tokens(const N: TTSNode; AOut: TStringList);
-    function BranchNode(const N: TTSNode; AFrom, ATo: Integer): TTSNode;
+    class function BranchNode(const N: TTSNode; AFrom, ATo: Integer): TTSNode; static;
     function IsCallish(const N: TTSNode): Boolean;
     procedure CheckIfElse(const N: TTSNode);
     procedure CollectSigs(const N: TTSNode);
@@ -205,7 +205,7 @@ end;
 
 { The single statement node among N's children in [AFrom, ATo), ignoring comments and
   ';' tokens; a null node when there is none or more than one. }
-function TParityRun.BranchNode(const N: TTSNode; AFrom, ATo: Integer): TTSNode;
+class function TParityRun.BranchNode(const N: TTSNode; AFrom, ATo: Integer): TTSNode;
 var
   I    : Integer;
   C    : TTSNode;

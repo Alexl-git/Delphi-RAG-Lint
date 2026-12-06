@@ -5318,7 +5318,7 @@ type
     function SubSurface(pClass: Integer): TEdgeSurface;
     function PickNames(const pGiven: TArray<string>): TArray<string>;
     procedure Overlay(const pSteps: TRecipeSteps);
-    function Merge(const pParts: TArray<TRecipeSteps>): TRecipeSteps;
+    class function Merge(const pParts: TArray<TRecipeSteps>): TRecipeSteps; static;
   public
     constructor Create(const pSource: IEdgeSurfaceSource; const pLibrary: ISymbolStore; const pSurface: TEdgeSurface;
       const pUnitScopes: TArray<string>);
@@ -5490,7 +5490,7 @@ end;
 { The merged steps: the first class's scalars, everybody's lists. An edit of a line an earlier class
   edited: a replace wins (it was made from the earlier text); an insert at the same anchor (the getter
   bodies) follows the earlier lines. }
-function TEdgeComposer.Merge(const pParts: TArray<TRecipeSteps>): TRecipeSteps;
+class function TEdgeComposer.Merge(const pParts: TArray<TRecipeSteps>): TRecipeSteps;
 var
   Edits: TList<TRecipeEdit>;
   Leaf, Cons: TList<string>;

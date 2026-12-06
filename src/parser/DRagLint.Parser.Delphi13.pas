@@ -5706,10 +5706,10 @@ type
     FStringExprs : TList<TStringExprPartRow>;
     FMemberWrites: TList<TMemberStringWriteRow>;
     function PosKey(const ANode: TTSNode): Int64;
-    function NodeKey(const ANode: TTSNode): Int64;
-    function Unparen(const ANode: TTSNode): TTSNode;
-    function IsPlus(const ANode: TTSNode): Boolean;
-    function MemberNameOf(const ANode: TTSNode): TTSNode;
+    class function NodeKey(const ANode: TTSNode): Int64; static;
+    class function Unparen(const ANode: TTSNode): TTSNode; static;
+    class function IsPlus(const ANode: TTSNode): Boolean; static;
+    class function MemberNameOf(const ANode: TTSNode): TTSNode; static;
     function CalleeNameOf(const ACall: TTSNode): string;
     function ParamsOf(const AHeader: TTSNode): TArray<string>;
     function FoldStr(const ANode: TTSNode; const AParams: TArray<string>; out AText: string): Boolean;
@@ -5784,25 +5784,25 @@ begin
   Result:= (Int64(ANode.StartPoint.row + 1) shl V163_KEY_SHIFT) or NodeStartCharCol(ANode, FState.Source);
 end;
 
-function TV163Collector.NodeKey(const ANode: TTSNode): Int64;
+class function TV163Collector.NodeKey(const ANode: TTSNode): Int64;
 begin
   Result:= (Int64(ANode.StartByte) shl V163_KEY_SHIFT) or ANode.EndByte;
 end;
 
-function TV163Collector.Unparen(const ANode: TTSNode): TTSNode;
+class function TV163Collector.Unparen(const ANode: TTSNode): TTSNode;
 begin
   Result:= ANode;
   while (not Result.IsNull) and (Result.NodeType = 'exprParens') and (Result.NamedChildCount > 0) do
     Result:= Result.NamedChild(0);
 end;
 
-function TV163Collector.IsPlus(const ANode: TTSNode): Boolean;
+class function TV163Collector.IsPlus(const ANode: TTSNode): Boolean;
 begin
   Result:= (not ANode.IsNull) and (ANode.NodeType = 'exprBinary') and (ANode.ChildByField('operator').NodeType = 'kAdd');
 end;
 
 { The member name node of a member path `X.Y` (Y), or the null node for anything else. }
-function TV163Collector.MemberNameOf(const ANode: TTSNode): TTSNode;
+class function TV163Collector.MemberNameOf(const ANode: TTSNode): TTSNode;
 begin
   Result:= Default(TTSNode);
   if ANode.IsNull or (ANode.NodeType <> 'exprDot') then Exit;

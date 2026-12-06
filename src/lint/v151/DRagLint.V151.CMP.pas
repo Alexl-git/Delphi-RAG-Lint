@@ -287,10 +287,10 @@ type
     procedure AddIdents(const N: TTSNode; AOut: TDictionary<string, Boolean>);
     procedure Reach(const ACls: string; const ADef: TTSNode; ADepth: Integer; AOut, AVisited: TDictionary<string, Boolean>);
     function ReachSet(const ACls: string; const ADef: TTSNode): TDictionary<string, Boolean>;
-    function AnyWord(ASet: TDictionary<string, Boolean>; const AWords: array of string; ASubstring: Boolean): Boolean;
+    class function AnyWord(ASet: TDictionary<string, Boolean>; const AWords: array of string; ASubstring: Boolean): Boolean; static;
     function CreatedFields(const ACls: string): TDictionary<string, Boolean>;
     function DeclaredTypes(const ADef: TTSNode; AWithParams: Boolean): TDictionary<string, string>;
-    function EnclosingDef(const N: TTSNode): TTSNode;
+    class function EnclosingDef(const N: TTSNode): TTSNode; static;
     procedure Prepare;
     procedure CheckFreeNotification;
     procedure CheckSetterNotification(const AClass: TCmpClass; const AProp: TCmpProp; const ADef: TTSNode);
@@ -580,7 +580,7 @@ begin
   end;
 end;
 
-function TCmpRun.AnyWord(ASet: TDictionary<string, Boolean>; const AWords: array of string; ASubstring: Boolean): Boolean;
+class function TCmpRun.AnyWord(ASet: TDictionary<string, Boolean>; const AWords: array of string; ASubstring: Boolean): Boolean;
 begin
   for var K: string in ASet.Keys do
     for var W: string in AWords do
@@ -656,7 +656,7 @@ begin
   end;
 end;
 
-function TCmpRun.EnclosingDef(const N: TTSNode): TTSNode;
+class function TCmpRun.EnclosingDef(const N: TTSNode): TTSNode;
 begin
   Result:= N.Parent;
   while (not Result.IsNull) and (Result.NodeType <> 'defProc') do Result:= Result.Parent;

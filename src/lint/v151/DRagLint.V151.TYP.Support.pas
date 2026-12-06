@@ -138,18 +138,18 @@ type
     FRtMeth   : TArray<string>;
     procedure BuildIdentIndex;
     function NodeStr(const N: TTSNode): string;
-    function Canon(const AText: string): string;
+    class function Canon(const AText: string): string; static;
     procedure Gather(const ARoot: TTSNode; const ATypes: array of string; const AList: TList<TTSNode>);
     procedure GatherWalk(const N: TTSNode; AIsRoot: Boolean; const ATypes: array of string; const AList: TList<TTSNode>);
     procedure Emit(const ARule, ASeverity: string; const N: TTSNode; const AMsg, ASym: string);
-    function HasKeyword(const N: TTSNode; const AKind: string): Boolean;
+    class function HasKeyword(const N: TTSNode; const AKind: string): Boolean; static;
     function ClassOf(const ARoutine: TTSNode): string;
     function MethodOf(const ARoutine: TTSNode): string;
     function IsCtor(const ARoutine: TTSNode): Boolean;
     function IsDtor(const ARoutine: TTSNode): Boolean;
-    function BodyOf(const ARoutine: TTSNode): TTSNode;
-    procedure ParseDecl(const AText: string; const AMap: TDictionary<string, string>;
-      const ARaw: TDictionary<string, string>);
+    class function BodyOf(const ARoutine: TTSNode): TTSNode; static;
+    class procedure ParseDecl(const AText: string; const AMap: TDictionary<string, string>;
+      const ARaw: TDictionary<string, string>); static;
     procedure CollectClasses;
     procedure CollectClass(const ADeclType: TTSNode);
     function TypeKind(const AName: string): Integer;
@@ -288,7 +288,7 @@ begin
 end;
 
 { Lower-case, blanks and line breaks removed, a leading 'self.' dropped. }
-function TTypScan.Canon(const AText: string): string;
+class function TTypScan.Canon(const AText: string): string;
 begin
   Result:= LowerCase(StringReplace(StringReplace(StringReplace(StringReplace(Trim(AText), ' ', '', [rfReplaceAll]),
     #13, '', [rfReplaceAll]), #10, '', [rfReplaceAll]), #9, '', [rfReplaceAll]));
@@ -336,7 +336,7 @@ begin
   FFindings.Add(F);
 end;
 
-function TTypScan.HasKeyword(const N: TTSNode; const AKind: string): Boolean;
+class function TTypScan.HasKeyword(const N: TTSNode; const AKind: string): Boolean;
 var
   I: Integer;
 begin
@@ -375,13 +375,13 @@ begin
   Result:= HasKeyword(ARoutine.ChildByField('header'), 'kDestructor');
 end;
 
-function TTypScan.BodyOf(const ARoutine: TTSNode): TTSNode;
+class function TTypScan.BodyOf(const ARoutine: TTSNode): TTSNode;
 begin
   Result:= ARoutine.ChildByField('body');
 end;
 
 { 'A, B: T;' -> a and b typed T (blanks removed); ARaw keeps each name as written. }
-procedure TTypScan.ParseDecl(const AText: string; const AMap: TDictionary<string, string>;  // dl:ok duplicate-code@60de -- REVIEWED 2026-11-14 v151 INT: same shape over different fields; a helper would need more parameters than it saves
+class procedure TTypScan.ParseDecl(const AText: string; const AMap: TDictionary<string, string>;  // dl:ok duplicate-code@60de -- REVIEWED 2026-11-14 v151 INT: same shape over different fields; a helper would need more parameters than it saves
   const ARaw: TDictionary<string, string>);
 var
   P, Cut  : Integer;

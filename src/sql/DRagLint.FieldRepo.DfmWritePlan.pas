@@ -565,8 +565,8 @@ type
     procedure Block(pIndex: Integer; const pReason: string);
     function NewItem(pAction: TDfmwAction; const pComponent, pClass: string): TDfmwItem;
     procedure SetItem(const pField: TDfmrField; const pProp, pOld, pNew, pLiteral, pBlocked: string);
-    function ColumnOf(const pDataset: TDfmrDataset; const pSource: TSource; const pName: string): string;
-    function NameOf(const pDataset: TDfmrDataset; const pSource: TSource; const pColumn: string; out pBlocked: string): string;
+    class function ColumnOf(const pDataset: TDfmrDataset; const pSource: TSource; const pName: string): string; static;
+    class function NameOf(const pDataset: TDfmrDataset; const pSource: TSource; const pColumn: string; out pBlocked: string): string; static;
     function PlannedName(const pColumn: string; out pId: Integer): string;
     function TryCurrentTarget(const pName: string; out pTarget: TLookupTarget): Boolean;
     function TargetOfLookup(const pField: TDfmrField; const pRow: TRepoField; out pTarget: TLookupTarget): string;
@@ -1279,7 +1279,7 @@ begin
 end;
 
 { The column behind a dataset field; '' = the dataset does not state it. }
-function TDfmWritePlanner.ColumnOf(const pDataset: TDfmrDataset; const pSource: TSource; const pName: string): string;
+class function TDfmWritePlanner.ColumnOf(const pDataset: TDfmrDataset; const pSource: TSource; const pName: string): string;
 var
   VField, VNamed: TDfmrField;
   VTable: string;
@@ -1308,7 +1308,7 @@ begin
 end;
 
 { The name of a column in a dataset as it is at run time: with persistent fields only those exist. }
-function TDfmWritePlanner.NameOf(const pDataset: TDfmrDataset; const pSource: TSource; const pColumn: string;
+class function TDfmWritePlanner.NameOf(const pDataset: TDfmrDataset; const pSource: TSource; const pColumn: string;
   out pBlocked: string): string;
 var
   VField: TDfmrField;

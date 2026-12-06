@@ -541,9 +541,9 @@ type
     FTables: TArray<TRepoTable>;
     FVersion: Integer;
     FRows: TList<TParsedRow>;
-    procedure Fail(pLineNo: Integer; const pMessage: string);
+    class procedure Fail(pLineNo: Integer; const pMessage: string); static;
     procedure CheckChars(pLineNo: Integer; const pLine: string);
-    function ColIndex(const pTable: TRepoTable; const pName: string): Integer;
+    class function ColIndex(const pTable: TRepoTable; const pName: string): Integer; static;
     function ParseCell(pLineNo: Integer; const pCol: TRepoColumn; const pRaw: string): TCell;
     function ParseText(pLineNo: Integer; var pNo: Integer): string;
     procedure ParseRecord(pTableIdx: Integer; var pNo: Integer; var pKeys: TDictionary<string, Integer>);
@@ -572,7 +572,7 @@ begin
   inherited Destroy;
 end;
 
-procedure TBackupParser.Fail(pLineNo: Integer; const pMessage: string);
+class procedure TBackupParser.Fail(pLineNo: Integer; const pMessage: string);
 begin
   raise ERepoBackupFormatError.CreateAt(pLineNo, pMessage);
 end;
@@ -587,7 +587,7 @@ begin
         + ' is not 7-bit printable ASCII');
 end;
 
-function TBackupParser.ColIndex(const pTable: TRepoTable; const pName: string): Integer;
+class function TBackupParser.ColIndex(const pTable: TRepoTable; const pName: string): Integer;
 var
   VI: Integer;
 begin

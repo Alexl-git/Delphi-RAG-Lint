@@ -128,7 +128,7 @@ type
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsIdent(const N: TTSNode): Boolean;
+    class function IsIdent(const N: TTSNode): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->The first identifier at or under N, in source
     /// order; null when there is none.</summary>
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
@@ -161,7 +161,7 @@ type
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function SameNode(const A, B: TTSNode): Boolean;
+    class function SameNode(const A, B: TTSNode): Boolean; static;
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: MatchStr(N.NodeType,
     /// ROUTINE_NODES).</returns>
@@ -176,7 +176,7 @@ type
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsRoutineNode(const N: TTSNode): Boolean;
+    class function IsRoutineNode(const N: TTSNode): Boolean; static;
     /// <param name="ACall"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <returns><!-- drag-lint:auto type -->TArray&lt;TTSNode&gt;</returns>
     /// <remarks>
@@ -190,7 +190,7 @@ type
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function CallArgs(const ACall: TTSNode): TArray<TTSNode>;
+    class function CallArgs(const ACall: TTSNode): TArray<TTSNode>; static;
     /// <param name="AAssign"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <returns><!-- drag-lint:auto -->TTSNode -- Observed: L; Default(TTSNode);
     /// L.NamedChild(I).</returns>
@@ -222,7 +222,7 @@ type
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function DeclKind(const ADecl: TTSNode): TMemaTypeKind;
+    class function DeclKind(const ADecl: TTSNode): TMemaTypeKind; static;
     /// <summary><!-- drag-lint:auto sum -->The kind every type row of that name agrees
     /// on; mtkUnknown when there is none or they disagree.</summary>
     /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
@@ -239,7 +239,7 @@ type
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function StoreKind(const AStore: ISymbolStore; const AName: string): TMemaTypeKind;
+    class function StoreKind(const AStore: ISymbolStore; const AName: string): TMemaTypeKind; static;
     /// <summary><!-- drag-lint:auto sum -->ATypeName: a type as written, white space
     /// removed; a unit prefix and generic arguments are dropped.</summary>
     /// <param name="ATypeName"><!-- drag-lint:auto type -->const string</param>
@@ -277,7 +277,7 @@ type
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CheckRoutine"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function SplitCreate(const AText: string; out AHead, AArgs: string): Boolean;
+    class function SplitCreate(const AText: string; out AHead, AArgs: string): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->ACreateText creates a container that does not
     /// own its items; AElem = its element type as written ('' for a non-generic
     /// container).</summary>
@@ -773,7 +773,7 @@ begin
   Result:= LowerCase(Squeezed(N));
 end;
 
-function TMemaRun.IsIdent(const N: TTSNode): Boolean;
+class function TMemaRun.IsIdent(const N: TTSNode): Boolean;
 begin
   Result:= (not N.IsNull) and (N.NodeType = 'identifier');
 end;
@@ -793,18 +793,18 @@ begin
   Result:= Default(TTSNode);
 end;
 
-function TMemaRun.SameNode(const A, B: TTSNode): Boolean;
+class function TMemaRun.SameNode(const A, B: TTSNode): Boolean;
 begin
   Result:= (not A.IsNull) and (not B.IsNull) and (A.StartByte = B.StartByte) and (A.EndByte = B.EndByte) and
     (A.NodeType = B.NodeType);
 end;
 
-function TMemaRun.IsRoutineNode(const N: TTSNode): Boolean;
+class function TMemaRun.IsRoutineNode(const N: TTSNode): Boolean;
 begin
   Result:= MatchStr(N.NodeType, ROUTINE_NODES);
 end;
 
-function TMemaRun.CallArgs(const ACall: TTSNode): TArray<TTSNode>;
+class function TMemaRun.CallArgs(const ACall: TTSNode): TArray<TTSNode>;
 var
   A: TTSNode;
   I: Integer;
@@ -854,7 +854,7 @@ end;
 
 { type knowledge }
 
-function TMemaRun.DeclKind(const ADecl: TTSNode): TMemaTypeKind;
+class function TMemaRun.DeclKind(const ADecl: TTSNode): TMemaTypeKind;
 var
   T, Inner: TTSNode;
   I       : Integer;
@@ -904,7 +904,7 @@ begin
 end;
 
 { The kind every type row of that name agrees on; mtkUnknown when there is none or they disagree. }
-function TMemaRun.StoreKind(const AStore: ISymbolStore; const AName: string): TMemaTypeKind;
+class function TMemaRun.StoreKind(const AStore: ISymbolStore; const AName: string): TMemaTypeKind;
 var
   S   : TSymbol;
   One : TMemaTypeKind;
@@ -955,7 +955,7 @@ end;
 { text shapes }
 
 { AText = <head>.Create or <head>.Create(<args>), the .Create outside every bracket. }
-function TMemaRun.SplitCreate(const AText: string; out AHead, AArgs: string): Boolean;
+class function TMemaRun.SplitCreate(const AText: string; out AHead, AArgs: string): Boolean;
 var
   I, Depth: Integer;
   Low, Tail: string;

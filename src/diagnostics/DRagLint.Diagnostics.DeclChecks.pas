@@ -122,7 +122,7 @@ type
     function NodeStr(const N: TTSNode): string;
     procedure EmitAt(const N: TTSNode; const ARule, AMsg, ASev: string);
     function LowerText(const N: TTSNode): string;
-    function IsDotRhs(const N: TTSNode): Boolean;
+    class function IsDotRhs(const N: TTSNode): Boolean; static;
     function RootName(const N: TTSNode): string;
     function IsLeafSelf(const N: TTSNode): Boolean;
     class function StripGeneric(const S: string): string; static;
@@ -328,7 +328,7 @@ begin
   end;
 end;
 
-function TDeclRun.IsDotRhs(const N: TTSNode): Boolean;
+class function TDeclRun.IsDotRhs(const N: TTSNode): Boolean;
 var
   P, R: TTSNode;
 begin

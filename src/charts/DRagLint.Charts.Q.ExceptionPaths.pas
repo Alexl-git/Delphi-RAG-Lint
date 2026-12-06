@@ -345,7 +345,7 @@ type
     function AddCappedCluster(const pKey, pTitle: string; const pRows: TArray<TDotRow>; const pNoun, pBorder, pFill,
       pHdr, pStyle, pFooter: string): TCappedCluster;
     function CalleeName(pCallee: Integer): string;
-    function SumOf(const pCounts: TArray<Integer>; const pName: string): TMetaField;
+    class function SumOf(const pCounts: TArray<Integer>; const pName: string): TMetaField; static;
     { the script's sections }
     procedure SelectFocus;
     procedure ReadFocus;
@@ -1651,7 +1651,7 @@ begin
 end;
 
 { a Measure-Object -Sum: a [double] above 0, else the int 0 the script sets }
-function TExceptionPathsChart.SumOf(const pCounts: TArray<Integer>; const pName: string): TMetaField;
+class function TExceptionPathsChart.SumOf(const pCounts: TArray<Integer>; const pName: string): TMetaField;
 begin
   var S:= 0;
   for var N in pCounts do

@@ -515,7 +515,7 @@ type
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function ColumnFactNote(const pCs: TSqlColumnState; pSet: TSqlTableSet): string;
+    class function ColumnFactNote(const pCs: TSqlColumnState; pSet: TSqlTableSet): string; static;
   end;
 
 /// <summary>SQL: the symbol alias is declared with a dataset class type.</summary>
@@ -794,7 +794,7 @@ begin
   FSet:= pSet;
 end;
 
-function TTraceAnchorResolver.ColumnFactNote(const pCs: TSqlColumnState; pSet: TSqlTableSet): string;
+class function TTraceAnchorResolver.ColumnFactNote(const pCs: TSqlColumnState; pSet: TSqlTableSet): string;
 begin
   var At:= TraceAnchorText(pCs.Path, pCs.Line);
   if SameText(pCs.State, 'yes') then

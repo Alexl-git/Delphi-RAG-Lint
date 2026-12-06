@@ -545,8 +545,8 @@ type
     function  BodyMentions(AStore: Integer; const S: TSymbol; const ANames: string): Boolean;
     function  FieldTagOf(AStore: Integer; const T: TSymbol; const ARow: TDataFlowRow): string;
     function  FieldPruned(const H: THit; const ASink: TSymbol): Boolean;
-    procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean = False);
-    function  Tagged(const ASum: TSummary; const ATag: string): TSummary;
+    class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean = False); static;
+    class function  Tagged(const ASum: TSummary; const ATag: string): TSummary; static;
     function  PathOf(AStore: Integer; AFileId: Int64): string;
     function  CallArgText(AStore: Integer; AFileId: Int64; ALine, ACol: Integer): string;
     function  ShortName(AStore: Integer; const ASym: TSymbol): string;
@@ -558,7 +558,7 @@ type
                         const AIdx: TArray<Integer>): TArray<TDataFlowRow>;
     function  ProjectHasRoutine(const AName: string): Boolean;
     function  LibRoutinesNamed(const AName, ARecvType: string): TArray<TSymbol>;
-    function  IsRoutine(const S: TSymbol): Boolean;
+    class function  IsRoutine(const S: TSymbol): Boolean; static;
     function  DeclaredTypeOf(AStore: Integer; const X: TSymbol; const AIdent: string): string;
     function  TypeIs(AStore: Integer; AFileId: Int64; const AType, AWanted: string): Boolean;
     function  ReceiverTypeOf(AStore: Integer; const ARefs: TArray<TReference>): string;
@@ -1357,7 +1357,7 @@ end;
 { SLZ-TAINTFP: ASum with every hit and parameter narrowed to fields ATag of an out
   parameter ('' leaves it as it is). A hit already narrowed deeper keeps its first TagAt
   and gains the names: either set may be what a later reader has to name. }
-function TTaintWalker.Tagged(const ASum: TSummary; const ATag: string): TSummary;
+class function TTaintWalker.Tagged(const ASum: TSummary; const ATag: string): TSummary;
 var
   I: Integer;
 begin
@@ -1543,7 +1543,7 @@ begin
       Result:= Result + [Row];
 end;
 
-function TTaintWalker.IsRoutine(const S: TSymbol): Boolean;
+class function TTaintWalker.IsRoutine(const S: TSymbol): Boolean;
 begin
   Result:= S.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
 end;
@@ -1876,7 +1876,7 @@ end;
 
 { SLZ-TAINTFP: a parameter reaching only fields ATag ('' = the whole value); the whole
   value wins over any tag, two tags unite. }
-procedure TTaintWalker.AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean);
+class procedure TTaintWalker.AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean);
 var
   I: Integer;
 begin

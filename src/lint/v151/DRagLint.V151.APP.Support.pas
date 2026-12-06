@@ -353,7 +353,7 @@ type
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function BranchArch(const ABlock: TAppCondBlock; APos: Integer): TAppArch;
+    class function BranchArch(const ABlock: TAppCondBlock; APos: Integer): TAppArch; static;
     /// <summary>True when any directive of the file names a 64-bit target.</summary>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
     /// <remarks>
@@ -1090,7 +1090,7 @@ begin
     if (B.StartPos < APos) and (APos < B.EndPos) then Result:= Result + [B];
 end;
 
-function TAppSrc.BranchArch(const ABlock: TAppCondBlock; APos: Integer): TAppArch;
+class function TAppSrc.BranchArch(const ABlock: TAppCondBlock; APos: Integer): TAppArch;
 var Then64, Then32, Neg: Boolean;
 begin
   Then64:= TRegEx.IsMatch(ABlock.Cond, ARCH64_RE);

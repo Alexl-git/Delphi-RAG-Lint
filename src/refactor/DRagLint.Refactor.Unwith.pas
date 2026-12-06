@@ -405,7 +405,7 @@ type
     FWriterMemo: TDictionary<Int64, string>;
     function NodeStr(const N: TTSNode): string;
     function RowAt(const N: TTSNode; out pRow: TRow): Boolean;
-    function KeyOf(const N: TTSNode): string;
+    class function KeyOf(const N: TTSNode): string; static;
     function Closure(pTypeId: Int64): TClosure;
     procedure BuildClosure(C: TClosure; pTypeId: Int64);
     function RawHas(pFrom, pTo: Integer; const pNeedle: string): Boolean;
@@ -603,7 +603,7 @@ begin
   Result:= TEncoding.UTF8.GetString(B);
 end;
 
-function TAnalyzer.KeyOf(const N: TTSNode): string;
+class function TAnalyzer.KeyOf(const N: TTSNode): string;
 begin
   var P:= N.StartPoint;
   Result:= PosKey(Integer(P.Row) + 1, Integer(P.Column) + 1);

@@ -478,7 +478,7 @@ type
     procedure AddVia(const pFlow: TFlow; const pAcc: TAccess; var pWrite: TLineageWrite);
     function BuildWrite(const pAcc: TAccess; const pTarget: TLineageField; pWithCount: Integer): TLineageWrite;
     procedure ProcessWrite(const pAcc: TAccess);
-    procedure Summarise(var pField: TLineageField);
+    class procedure Summarise(var pField: TLineageField); static;
   public
     constructor Create(pConn: TFDConnection; pFileId, pDfmFileId: Int64; const pLines: TArray<string>);
     destructor Destroy; override;
@@ -1208,7 +1208,7 @@ begin
   FFields[Idx] := Target;
 end;
 
-procedure TUnitReader.Summarise(var pField: TLineageField);
+class procedure TUnitReader.Summarise(var pField: TLineageField);
 var
   W: TLineageWrite;
   Input: TLineageInput;

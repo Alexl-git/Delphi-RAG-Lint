@@ -155,7 +155,7 @@ type
     function Rows(const pSql: string): TRows;
     function SourceLine(const pPath: string; pLine: Integer): string;
     function BlockName(pFileId: Int64): string;
-    function CandidateText(pRow: TIndexRow): string;
+    class function CandidateText(pRow: TIndexRow): string; static;
     procedure ResolveTarget(const pTarget: string; const pAt: THbSite; var pEvents: THbEvents);
     function ResolveName(const pTarget: string): Int64;
     function ResolveAt(const pAt: THbSite): Int64;
@@ -400,7 +400,7 @@ begin
   FBlockNames.Add(pFileId, Result);
 end;
 
-function TCollector.CandidateText(pRow: TIndexRow): string;
+class function TCollector.CandidateText(pRow: TIndexRow): string;
 begin
   Result:= Format('%s (%s, %s:%d)', [pRow.S('q'), pRow.S('kind'), ExtractFileName(pRow.S('path')), pRow.I('ln')]);
 end;
