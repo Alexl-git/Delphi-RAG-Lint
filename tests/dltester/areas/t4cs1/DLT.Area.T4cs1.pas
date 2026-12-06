@@ -19,6 +19,8 @@ uses
   DLT.T4cs1.CliNarrowingIsReported,
   DLT.T4cs1.ContextLibraryCalls,
   DLT.T4cs1.CopyTreesitterDllsLocked,
-  DLT.T4cs1.FixUtf8Uses;
+  DLT.T4cs1.DottedLhsUsesScopeGuard,
+  DLT.T4cs1.FixUtf8Uses,
+  DLT.T4cs1.FollowCyclePlanSelftest;
 
 end.
