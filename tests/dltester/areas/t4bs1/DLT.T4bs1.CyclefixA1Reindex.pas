@@ -1,7 +1,7 @@
 unit DLT.T4bs1.CyclefixA1Reindex;
 
 /// <summary>PARTIAL twin of run_cyclefix_a1_reindex.ps1 (plan A1): the REFUSING arms of `cycles --fix` on a project whose indexed file changed on disk -- control 1 a dry run (no --apply) exits 1 with stale-file and never re-indexes, control 2 `--apply --no-reindex` exits 1 with stale-file, control 3 `--apply` with the re-run marker DRAGLINT_CYCLEFIX_REINDEXED=1 exits 1 with stale-file saying "still stale after a re-index".</summary>
-/// <remarks>3 of the runner's 7 checks. NOT twinned: the `main` arm (4 checks) and control 4 -- both run `--apply` on a copy, which builds it with the compiler (RAD Studio / dcc), and the scratch-leftover check that belongs to the main arm; they stay in the runner. Each case is a copy of circular-demo, indexed, then DemoLogger.pas gets a trailing comment line after a 1.1 s pause (mtime and sha change). The engine is SPAWNED (DLT.T3s1.Common); the re-run marker is set for that one spawn. Category t4bs1.</remarks>
+/// <remarks>3 of the runner's 9 checks. NOT twinned: the `main` arm (4 checks) and control 4 -- both run `--apply` on a copy, which builds it with the compiler (RAD Studio / dcc), and the scratch-leftover check that belongs to the main arm; they stay in the runner. Each case is a copy of circular-demo, indexed, then DemoLogger.pas gets a trailing comment line after a 1.1 s pause (mtime and sha change). The engine is SPAWNED (DLT.T3s1.Common); the re-run marker is set for that one spawn. Category t4bs1.</remarks>
 
 interface
 
