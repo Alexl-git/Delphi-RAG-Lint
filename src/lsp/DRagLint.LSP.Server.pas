@@ -224,7 +224,7 @@ type
   /// (full sync) and stored in TLiveDocuments; SYMBOL RESOLUTION still comes from the index, so the
   /// original reasoning is intact -- only the text under the caret is live.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.PickupContext (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server (DRagLint.LSP.Proxy.Merge.pas) (+11 more)</para>
+  /// <para>Used by: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteWatchedFiles (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.PickupContext (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas) (+14 more)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -1254,6 +1254,19 @@ type
       /// <param name="AProject">Out: the client's project; '' when it named none.</param>
       /// <param name="APlatform">Out: the client's platform; '' = Win64.</param>
       /// <returns>True when the client set renameCompileGate.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.LSP.Server.TLspServerContextAdapter.RenameCompileGate (DRagLint.LSP.Server.pas)</para>
+      /// <para>Returns: FRenameCompileGate</para>
+      /// <para>Reads: FClientProject, FClientPlatform, FRenameCompileGate</para>
+      /// <para>Mutates: AProject (out), APlatform (out)</para>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnyStoreOwns"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientContext"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function RenameCompileGateFor(out AProject, APlatform: string): Boolean;
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: PathToFileUri(APath).</returns>
@@ -1625,15 +1638,15 @@ type
       /// drift apart.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TSymbolKindHelper.ToText, DRagLint.LSP.Server.TLSPServer.ExtraScopeStores, DRagLint.LSP.Server.TLSPServer.HandleUsages.AddRefRow, DRagLint.LSP.Server.TLSPServer.HandleUsages.GroupFor (+14 more)</para>
-      /// <para>Complexity: 43 (cyclomatic, outer body), 247 lines (full implementation)</para>
+      /// <para>Calls: Copy, Default, DRagLint.CLI.Wiring.ResolvedImpactLevels, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TSymbolKindHelper.ToText, DRagLint.LSP.Server.TLSPServer.ExtraScopeStores, DRagLint.LSP.Server.TLSPServer.HandleUsages.AddRefRow (+15 more)</para>
+      /// <para>Complexity: 46 (cyclomatic, outer body), 253 lines (full implementation)</para>
       /// <para>Reads: FUsagesGroup, FStores, FStorePaths</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.CLI.Wiring.ResolvedImpactLevels"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-      /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.ToText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleUsages         (const AId: TJSONValue; const AParams: TJSONObject);
@@ -1723,7 +1736,7 @@ type
       /// <para>Returns: False; (ExitCode &lt;= 1) and AJson.TrimLeft.StartsWith('[')</para>
       /// <para>Complexity: 21 (cyclomatic, outer body), 100 lines (full implementation)</para>
       /// <para>Reads: FStores, FStorePaths, FStartProject, FStartPlatform</para>
-      /// <para>Catches: Exception (swallowed)</para>
+      /// <para>Catches: Exception (empty); Exception (swallowed)</para>
       /// <para>Mutates: AJson (out)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
@@ -2044,7 +2057,7 @@ type
       /// <returns><!-- drag-lint:auto type -->string</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.PickupContext (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TrackDocument (DRagLint.LSP.Proxy.Merge.pas) (+16 more)</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteWatchedFiles (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.PickupContext (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas) (+18 more)</para>
       /// <para>Calls: Copy, DRagLint.LSP.Completion.NoteClientFileUri, StringReplace</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.LSP.Completion.NoteClientFileUri"/>
@@ -2086,16 +2099,16 @@ type
       /// writable store this server owns is the ephemeral single-unit index in
       /// %TEMP% (BuildEphemeralStore), which is never a project DB.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.LSP.Context.RegisteredLspFeatures, DRagLint.LSP.Server.TLSPServer.OpenReaderStore, DRagLint.LSP.Server.TLspServerContextAdapter.Create, GetStdHandle</para>
+      /// <para>Calls: DRagLint.LSP.Context.TLspFeature.Create, DRagLint.LSP.Context.TLspFeature.Methods, DRagLint.LSP.Server.TLSPServer.OpenReaderStore, DRagLint.LSP.Server.TLspServerContextAdapter.Create, GetStdHandle</para>
       /// <para>Overload 2 of 2</para>
       /// <para>constructor</para>
       /// <para>Reads: FStores, FStorePaths, FFeatures, FFeatureByMethod   Writes: FExceptionFacts, FStdIn, FLinter, FStores, FStorePaths, FStore, FSets, FCtxCache (+18 more)</para>
       /// <para>Directives: overload</para>
-      /// <seealso cref="DRagLint.LSP.Context.RegisteredLspFeatures"/>
+      /// <seealso cref="DRagLint.LSP.Context.TLspFeature.Create"/>
+      /// <seealso cref="DRagLint.LSP.Context.TLspFeature.Methods"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.OpenReaderStore"/>
       /// <seealso cref="DRagLint.LSP.Server.TLspServerContextAdapter.Create"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(const ADbPaths: TArray<string>); overload;
@@ -2309,8 +2322,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleDidChangeConfiguration (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleInitialize (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Server.JsonStrOf, DRagLint.Query.UsageScope.TryParseUsageScope, DRagLint.Query.UsageScope.UsageScopeChoices, Writeln</para>
-      /// <para>Writes: FUsagesScope, FUsagesGroup</para>
+      /// <para>Calls: DRagLint.LSP.Server.JsonStrOf, DRagLint.Query.UsageScope.TryParseUsageScope, DRagLint.Query.UsageScope.UsageScopeChoices, TJSONBool, Writeln</para>
+      /// <para>Writes: FUsagesScope, FUsagesGroup, FRenameCompileGate</para>
       /// <seealso cref="DRagLint.LSP.Server.JsonStrOf"/>
       /// <seealso cref="DRagLint.Query.UsageScope.TryParseUsageScope"/>
       /// <seealso cref="DRagLint.Query.UsageScope.UsageScopeChoices"/>
@@ -2503,7 +2516,7 @@ type
       /// <returns>The markdown; '' exactly when hover answers null.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLspServerContextAdapter.HoverMarkdown (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLspServerContextAdapter.HoverMarkdown (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.LSP.Server.TLSPServer.ComputeHoverAt</para>
       /// <para>Returns: Comp.MdValue; ''</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeHoverAt"/>

@@ -18,31 +18,97 @@ uses
 
 type
   /// <summary>Checker entry points of v164 lane ENUMCAND; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV164EnumCandRules = class
   public
     /// <summary>Declares used-as-enum (hint, OFF by default).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: one finding per subject used as an enum.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings anchored on the subject at its first site; nil when the rule is off, the unit does not
     /// parse or nothing qualifies.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.FieldRepo.EnumCand.TEnumCandScan.IsEnumLike, DRagLint.FieldRepo.EnumCand.TEnumCandScan.ScanUnit, DRagLint.FieldRepo.EnumCand.TEnumCandScan.ValuesText, DRagLint.FieldRepo.EnumCand.TEnumSubject.ReadSites, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, Format, IfThen, Integer, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.IsEnumLike"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.ScanUnit"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.ValuesText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.Catalog"/>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.Catalog"/>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none (the project view is `repo enum-candidates`).</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.Catalog"/>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.EnumCand.TV164EnumCandRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

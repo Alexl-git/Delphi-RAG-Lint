@@ -43,9 +43,20 @@ uses
 
 type
   /// <summary>Number of persistent fields per kind.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoDfm.pas), declaration (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.CLI.RepoDfm.CountsJson (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfm.CountsText (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.CountsText (DRagLint.CLI.RepoDfmWrite.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrKindCounts = array[TFrFieldKind] of Integer;
 
   /// <summary>One persistent field and the column it belongs to.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadDerived.pas) ?, DRagLint.CLI.RepoDfm.PersistentJson (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TTotals.Add (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.DatasetTable (DRagLint.FieldRepo.DfmReadDerived.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrFieldRef = record
     /// <summary>FieldName property, component name and class.</summary>
     FieldName: string;
@@ -59,6 +70,12 @@ type
   end;
 
   /// <summary>What was read from one dataset.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TotalsOf (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TTotals.Add (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Report (DRagLint.FieldRepo.DfmWritePlan.pas) (+21 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.Handlers</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrDatasetReport = record
     /// <summary>DFM file name without folder.</summary>
     DfmName: string;
@@ -103,6 +120,12 @@ type
   end;
 
   /// <summary>Calc fields of joins that read several tables (design 2026-11-26-cross-table-fields 3.1 CHILD END).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrCrossTotals = record
     /// <summary>Placed: a home table and a chosen path to every other table they read.</summary>
     Placed: Integer;
@@ -117,6 +140,12 @@ type
   end;
 
   /// <summary>What one change writes; parallel to the change set.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddGridChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddRowChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create (DRagLint.FieldRepo.DfmReadPlan.pas) ? (+8 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrChangeItem = record
     /// <summary>Key of a DL_FIELDS_INFO change.</summary>
     TableName: string;
@@ -136,6 +165,12 @@ type
   end;
 
   /// <summary>A planned read.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoDfm.DatasetsJson (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.PrintText (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TotalsJson (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TotalsOf (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute (DRagLint.FieldRepo.DfmReadPlan.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrPlan = record
     /// <summary>Direction dfm-to-repo.</summary>
     ChangeSet: TFrChangeSet;
@@ -150,6 +185,12 @@ type
   end;
 
   /// <summary>Where the fields of a dataset come from (SourceOf).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas) ?, declaration (DRagLint.Index.RepoCopy.pas) ?, DRagLint.FieldRepo.DfmReadPlan.FieldSource (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLookup (DRagLint.FieldRepo.DfmReadPlan.pas) (+13 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.Index.RepoCopy</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDatasetSource = record
     /// <summary>Table of the calc / lookup fields, and of the data fields without a SELECT; '' = none (Reason says
     /// why, or IsJoin).</summary>
@@ -181,30 +222,117 @@ type
   end;
 
   /// <summary>What a planner extension sees of a read, and how it adds to the plan (1.56 GCR-2).</summary>
-  /// <remarks>Valid only during the call of the extension; not thread-safe. The host owns everything it returns; the
-  /// repository connection is the plan's: an extension only SELECTs.</remarks>
+  /// <remarks>
+  /// Valid only during the call of the extension; not thread-safe. The host owns everything it returns; the
+  /// repository connection is the plan's: an extension only SELECTs.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadDerived.pas), declaration (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadDerived.HasCandidates (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.PlanDerivedFields (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Create (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrPlanHost = class abstract
   public
     /// <summary>The open repository connection of the plan.</summary>
     /// <returns>The connection; never nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.PlanDerivedFields (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Create (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Graph (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
+    /// <para>Overridden by: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Repo</para>
+    /// <para>abstract</para>
+    /// <para>virtual</para>
+    /// <para>Directives: virtual; abstract</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddFieldChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRelationChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRowChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Changes"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Datasets"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Repo: TFDConnection; virtual; abstract;
     /// <summary>The DFM files of the read, as given.</summary>
     /// <returns>The files.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Overridden by: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Files</para>
+    /// <para>abstract</para>
+    /// <para>virtual</para>
+    /// <para>Directives: virtual; abstract</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddFieldChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRelationChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRowChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Changes"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Datasets"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Files: TArray<string>; virtual; abstract;
     /// <summary>The parsed DFM of a file (cached for the read).</summary>
     /// <param name="pFile">Path of a DFM.</param>
     /// <returns>The form.</returns>
     /// <exception cref="EDfmReadError">The file cannot be read.</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Block (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.DatasetTable (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
+    /// <para>Overridden by: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.FormOf</para>
+    /// <para>abstract</para>
+    /// <para>virtual</para>
+    /// <para>Directives: virtual; abstract</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddFieldChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRelationChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRowChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Changes"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Datasets"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FormOf(const pFile: string): TDfmrForm; virtual; abstract;
     /// <summary>One report per dataset read so far, in DFM order (DfmFile, Dataset, each field's table and
     /// column).</summary>
     /// <returns>The reports.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.HasCandidates (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.DatasetTable (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Run (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
+    /// <para>Overridden by: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Datasets</para>
+    /// <para>abstract</para>
+    /// <para>virtual</para>
+    /// <para>Directives: virtual; abstract</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddFieldChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRelationChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRowChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Changes"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Files"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Datasets: TArray<TDfmrDatasetReport>; virtual; abstract;
     /// <summary>The changes planned so far, the planner's own included; Items[i] belongs to Changes[i].</summary>
     /// <returns>The changes.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Overridden by: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Changes</para>
+    /// <para>abstract</para>
+    /// <para>virtual</para>
+    /// <para>Directives: virtual; abstract</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddFieldChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRelationChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRowChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Datasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Files"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Changes: TArray<TFrChange>; virtual; abstract;
     /// <summary>What the changes planned so far write.</summary>
     /// <returns>The items, parallel to Changes.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Overridden by: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Items</para>
+    /// <para>abstract</para>
+    /// <para>virtual</para>
+    /// <para>Directives: virtual; abstract</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddFieldChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRelationChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRowChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Changes"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Datasets"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Items: TArray<TDfmrChangeItem>; virtual; abstract;
     /// <summary>Adds a change of a DL_FIELDS_INFO row.</summary>
     /// <param name="pOp">fcoInsert = a new row (the applier refuses it when the row exists), fcoUpdate = columns of
@@ -217,6 +345,18 @@ type
     /// <param name="pColumns">Columns to write (Name = column, Value = text, '' = NULL); nil = pProp with pNew.</param>
     /// <param name="pChecked">The change's default mark.</param>
     /// <returns>The 0-based index of the change in Changes; its id is the index + 1.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.PlanField (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
+    /// <para>Overridden by: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddFieldChange</para>
+    /// <para>Directives: virtual; abstract</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRelationChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRowChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Changes"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Datasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Files"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AddFieldChange(pOp: TFrChangeOp; const pTable, pField, pProp, pOld, pNew: string;
       const pColumns: TArray<TDfmrPair>; pChecked: Boolean): Integer; virtual; abstract;
     /// <summary>Adds a change of a DL_FIELD_INPUTS or DL_RELATIONS row, as the planner's own cross-table changes
@@ -230,6 +370,18 @@ type
     /// <param name="pColumns">The columns of the row, as ApplyDfmRead reads them for that table.</param>
     /// <param name="pChecked">The change's default mark.</param>
     /// <returns>The 0-based index of the change in Changes; its id is the index + 1.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.PlanInputs (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
+    /// <para>Overridden by: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddRowChange</para>
+    /// <para>Directives: virtual; abstract</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddFieldChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRelationChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Changes"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Datasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Files"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AddRowChange(pOp: TFrChangeOp; const pRowTable, pKey, pProp, pOld, pNew: string;
       const pColumns: TArray<TDfmrPair>; pChecked: Boolean): Integer; virtual; abstract;
     /// <summary>Adds the insert of a DL_RELATIONS row with its DL_RELATION_COLUMNS rows, as the planner's own
@@ -239,14 +391,48 @@ type
     /// <param name="pChecked">The change's default mark; an extension proposes UNCHECKED.</param>
     /// <returns>The 0-based index of the change in Changes (its id is the index + 1); -1 = the relation is stored or
     /// already planned, nothing added.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Place (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
+    /// <para>Overridden by: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddRelationChange</para>
+    /// <para>abstract</para>
+    /// <para>virtual</para>
+    /// <para>Directives: virtual; abstract</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddFieldChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRowChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Changes"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Datasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Files"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AddRelationChange(const pRelation: TFrRelation; pChecked: Boolean): Integer; virtual; abstract;
     /// <summary>Adds a warning line of the plan (no line twice).</summary>
     /// <param name="pText">The line.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.PlanDerivedFields (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.PlanField (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.PlanInputs (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.ReadDataset (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
+    /// <para>Overridden by: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Warn</para>
+    /// <para>abstract</para>
+    /// <para>virtual</para>
+    /// <para>Directives: virtual; abstract</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddFieldChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRelationChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.AddRowChange"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Changes"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmrPlanHost.Datasets"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Warn(const pText: string); virtual; abstract;
   end;
 
   /// <summary>A planner extension: called once per PlanDfmRead, after the planner's own changes are planned.</summary>
-  /// <remarks>An exception it raises ends the plan with that exception.</remarks>
+  /// <param name="pHost"><!-- drag-lint:auto type -->TDfmrPlanHost</param>
+  /// <remarks>
+  /// An exception it raises ends the plan with that exception.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.RegisterDfmrPlanExtension (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrPlanExtension = reference to procedure(pHost: TDfmrPlanHost);
 
 /// <summary>Where the fields of a dataset come from, from what its DFM object states: UpdateOptions.UpdateTableName,
@@ -254,7 +440,16 @@ type
 /// <param name="pDataset">The dataset as read (links are NOT followed here).</param>
 /// <param name="pColumns">Schema facts for unqualified columns of a join; nil = none.</param>
 /// <returns>The source; TableName '' with a Reason when the DFM states no table.</returns>
-/// <remarks>The one resolver of read-dfm and of the index's repository copy (1.56 GCR-2).</remarks>
+/// <remarks>
+/// The one resolver of read-dfm and of the index's repository copy (1.56 GCR-2).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.DatasetTable (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LinkedSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLookup (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewDatasetSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.Index.RepoCopy.TRepoCopyRun.ReadDataset (DRagLint.Index.RepoCopy.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.DfmReadSql.CleanTableName, DRagLint.FieldRepo.DfmReadSql.ReadSelectSource, Format</para>
+/// <para>Returns: Default(TDatasetSource)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.CleanTableName"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.ReadSelectSource"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SourceOf(const pDataset: TDfmrDataset; const pColumns: TDfmrColumnCheck = nil): TDatasetSource;
 
 /// <summary>The table and column of a persistent field of a dataset.</summary>
@@ -265,13 +460,27 @@ function SourceOf(const pDataset: TDfmrDataset; const pColumns: TDfmrColumnCheck
 /// <param name="pReason">Receives why there is no table ('' when found).</param>
 /// <returns>True when the DFM states the table column: a data field of a SELECT through the select list or its
 /// Origin, every other field through the dataset's table. A copied data field the unit writes has none.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.CodeContext (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.LookupColumn (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.LookupOrigin (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.JoinOrigins (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadColumn (DRagLint.FieldRepo.DfmReadPlan.pas) (+2 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn/7, SameText, Trim, UpperCase</para>
+/// <para>Returns: False; SqlFieldColumn(pSource.Sql, pField.FieldName, pField.Origin, pSource.Columns, pTable, pColumn, pReason); pTable &lt;&gt; ''</para>
+/// <para>Mutates: pTable (out), pColumn (out), pReason (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FieldSource(const pSource: TDatasetSource; const pField: TDfmrField; out pTable, pColumn, pReason: string): Boolean;
 
 /// <summary>Sets the planner extension (1.56 GCR-2: the call line lane LIN-2 registers into).</summary>
 /// <param name="pExtension">The extension; nil = none. One at a time: a second registration replaces the
 /// first.</param>
-/// <remarks>Call from a unit's initialization or from a test, on the main thread; PlanDfmRead reads it without a
-/// lock.</remarks>
+/// <remarks>
+/// Call from a unit's initialization or from a test, on the main thread; PlanDfmRead reads it without a
+/// lock.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.initialization (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure RegisterDfmrPlanExtension(const pExtension: TDfmrPlanExtension);
 
 /// <summary>Reads DFMs and plans the changes that bring the repository in line with them.</summary>
@@ -283,7 +492,8 @@ procedure RegisterDfmrPlanExtension(const pExtension: TDfmrPlanExtension);
 /// of a grid column that is gone from the form; a value that cannot be stored is blocked.</returns>
 /// <exception cref="EDfmReadError">A file cannot be read, or no file holds the dataset.</exception>
 /// <exception cref="ERepoError">The repository is schema 1, 2 or 3 (run repo migrate first).</exception>
-/// <remarks>Ids are 1-based in plan order: the same DFMs and repository always give the same ids.
+/// <remarks>
+/// Ids are 1-based in plan order: the same DFMs and repository always give the same ids.
 /// <para>Cross-table (design 2026-11-26-cross-table-fields 3.1, 3.2; X3): a dataset without a table or SQL takes the
 /// source of its AttachedTo (DFM) or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData /
 /// `Data :=` in its unit, transitively; a cycle, or two different sources, is unresolved. A copied data field the unit
@@ -292,7 +502,16 @@ procedure RegisterDfmrPlanExtension(const pExtension: TDfmrPlanExtension);
 /// table name) whose path is chosen by design 3.2 rules 1-5, with the form's ON / WHERE equalities as rule 2. The
 /// plan then inserts the DL_FIELD_INPUTS rows (checked) and the DL_RELATIONS rows their paths need: an FK step
 /// checked, a FORM relation offered for a join on a parent key without an FK unchecked (ruling XQ6), and an input that
-/// goes through an offered relation unchecked.</para></remarks>
+/// goes through an offered relation unchecked.</para>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoDfm.ReadOnRepo (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoGridRead.GridDatasetTables (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.Handlers.TFormPlan.Execute (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <para>Returns: VRead.Execute(pFiles, pDataset)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string): TDfmrPlan;
 
 /// <summary>The fields the repository has for a table, as the field selection of a dataset sees them.</summary>
@@ -300,6 +519,16 @@ function PlanDfmRead(pRepo: TFDConnection; const pFiles: TArray<string>; const p
 /// <param name="pTable">Table name (case-insensitive).</param>
 /// <returns>One record per DL_FIELDS_INFO row, in FIELD_NAME order, graphical columns included; a row with an unknown
 /// FIELD_KIND counts as data.</returns>
+/// <exception cref="EFrKindError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Kinds.FrKindFromCode: unknown FIELD_KIND code %d</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoDfm.DatasetsJson (DRagLint.CLI.RepoDfm.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Kinds.FrKindCodeKnown, DRagLint.FieldRepo.Kinds.FrKindFromCode, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.FrKindCodeKnown"/>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.FrKindFromCode"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TableFieldsOf(pRepo: TFDConnection; const pTable: string): TArray<TFrSelectionField>;
 
 /// <summary>Applies chosen changes of a plan in one transaction.</summary>
@@ -310,13 +539,31 @@ function TableFieldsOf(pRepo: TFDConnection; const pTable: string): TArray<TFrSe
 /// <exception cref="ERepoError">Two chosen changes set the same value, a chosen change is blocked, or it needs a row
 /// whose insert was not chosen (a DL_FIELD_INPUTS row needs its DL_FIELDS_INFO row and every DL_RELATIONS row of its
 /// PATH); nothing is written.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoDfm.ReadOnRepo (DRagLint.CLI.RepoDfm.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.ApplyLogLine, DRagLint.FieldRepo.DfmReadPlan.ApplyField, DRagLint.FieldRepo.DfmReadPlan.ApplyGrid, DRagLint.FieldRepo.DfmReadPlan.ApplyHome, DRagLint.FieldRepo.DfmReadPlan.ApplyInput, DRagLint.FieldRepo.DfmReadPlan.ApplyRelation, DRagLint.FieldRepo.DfmReadPlan.CheckChosen</para>
+/// <para>Catches: Exception (re-raise)</para>
+/// <para>Transaction: starts, commits, rolls back</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.ApplyLogLine"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.ApplyField"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.ApplyGrid"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.ApplyHome"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.ApplyInput"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ApplyDfmRead(pRepo: TFDConnection; const pPlan: TDfmrPlan; const pChosen: TArray<TFrChange>): TArray<string>;
 
 /// <summary>The properties of a DL_FIELDS_INFO.FIELD_PROPS text, one entry per property.</summary>
 /// <param name="pProps">FIELD_PROPS: text DFM lines, CRLF or LF between them.</param>
 /// <returns>A line that does not start with a blank starts an entry; the indented lines after it (a value over several
 /// lines) belong to it, joined with CRLF. Blank lines are left out; none for ''.</returns>
-/// <remarks>Read-dfm compares two FIELD_PROPS texts as sets of these entries; write-dfm applies them one by one.</remarks>
+/// <remarks>
+/// Read-dfm compares two FIELD_PROPS texts as sets of these entries; write-dfm applies them one by one.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.PropSet (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.ApplyFieldProps (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrFieldPropGroups(const pProps: string): TArray<string>;
 
 implementation

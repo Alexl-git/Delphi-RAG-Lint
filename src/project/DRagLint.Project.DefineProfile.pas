@@ -37,7 +37,7 @@ type
   /// <summary>One project's active build as the resolver saw it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.pas) ?, DRagLint.CLI.PlanToJson (DRagLint.CLI.pas) ?, DRagLint.CLI.ResolveIndexBuild (DRagLint.CLI.pas) ?, DRagLint.Project.DefineProfile.FallbackBuild (DRagLint.Project.DefineProfile.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas) (+11 more)</para>
+  /// <para>Used by: declaration (DRagLint.CLI.pas) ?, DRagLint.CLI.PlanToJson (DRagLint.CLI.pas) ?, DRagLint.CLI.ResolveIndexBuild (DRagLint.CLI.pas) ?, DRagLint.Project.DefineProfile.FallbackBuild (DRagLint.Project.DefineProfile.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas) (+13 more)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Project.ContextFile, DRagLint.Project.DefineProfile</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

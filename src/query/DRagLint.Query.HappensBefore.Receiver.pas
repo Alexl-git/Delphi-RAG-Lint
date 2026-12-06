@@ -71,8 +71,8 @@ const
 /// the constructor model.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas)</para>
-/// <para>Calls: DRagLint.Query.HappensBefore.Receiver.AddReason, DRagLint.Query.HappensBefore.Receiver.Eligible, DRagLint.Query.HappensBefore.Receiver.SortedReasons, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Create, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Prepare, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.ProveUse, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.SolvedCount, DRagLint.Query.HappensBefore.Types.HbWorseVerdict</para>
-/// <para>Complexity: 18 (cyclomatic, outer body), 59 lines (full implementation)</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Receiver.AddReason, DRagLint.Query.HappensBefore.Receiver.Eligible, DRagLint.Query.HappensBefore.Receiver.SortedReasons, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Create, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Prepare, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.ProveUse, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.SolvedCount, DRagLint.Query.HappensBefore.Types.HbTimedOut, DRagLint.Query.HappensBefore.Types.HbTimeUp, DRagLint.Query.HappensBefore.Types.HbWorseVerdict</para>
+/// <para>Complexity: 22 (cyclomatic, outer body), 72 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Receiver.AddReason"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.Receiver.Eligible"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.Receiver.SortedReasons"/>

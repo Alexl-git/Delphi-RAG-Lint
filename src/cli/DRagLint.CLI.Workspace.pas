@@ -18,8 +18,8 @@ uses
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: AnsiString, BoolToStr, CloseHandle, CreatePipe, CreateProcessW, Default, DRagLint.CLI.Workspace.DoWorkspace.CreatePipes, DRagLint.CLI.Workspace.DoWorkspace.SpawnSync, DRagLint.Storage.FileMembership.ConnectReadOnly, DRagLint.Workspace.Config.TWorkspaceConfigIO.FindWorkspaceRoot (+16 more)</para>
-/// <para>Returns: 0; 2; 1</para>
-/// <para>Complexity: 16 (cyclomatic, outer body), 178 lines (full implementation)</para>
+/// <para>Returns: 2; 0; if SuccessCount = ProjectCount then 0</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 205 lines (full implementation)</para>
 /// <para>SQL: reads FILES</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Workspace.DoWorkspace.CreatePipes"/>
@@ -39,7 +39,7 @@ function DoWorkspace(const AArgs: TArgs): Integer;
 /// caller-search scope so cross-DB launch chains (e.g. CLIENT -> COMMON) are
 /// not misreported as dead.</summary>
 /// <param name="AArgs"><!-- drag-lint:auto type -->const TArgs</param>
-/// <returns><!-- drag-lint:auto -->Integer -- Observed: 0.</returns>
+/// <returns><!-- drag-lint:auto -->Integer -- Observed: 2; 1; 0.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>

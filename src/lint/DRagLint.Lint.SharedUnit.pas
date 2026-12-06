@@ -44,8 +44,8 @@ type
   /// is 7-bit ASCII and the file's original line endings are preserved -- only
   /// the single marker line is ever rewritten.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.DeriveSharedPeers (DRagLint.CLI.pas), DRagLint.CLI.DoSharedUnit (DRagLint.CLI.pas), DRagLint.Doc.Facts.DemoteForeignSummary (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.UnitIsShared (DRagLint.Doc.Facts.pas) (+8 more)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Facts, DRagLint.Doc.SharedFacts, DRagLint.Fix.Store, DRagLint.Lint.ProjectRules, DRagLint.Lint.SharedScope, DRagLint.Lint.UnusedGlobal, DRagLint.V152.ATLB.Support</para>
+  /// <para>Used by: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.DeriveSharedPeers (DRagLint.CLI.pas), DRagLint.CLI.DoSharedUnit (DRagLint.CLI.pas), DRagLint.Doc.Facts.DemoteForeignSummary (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.UnitIsShared (DRagLint.Doc.Facts.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Facts, DRagLint.Doc.SharedFacts, DRagLint.Doc.SharedWiring, DRagLint.Fix.Store, DRagLint.Lint.ProjectRules, DRagLint.Lint.SharedScope, DRagLint.Lint.UnusedGlobal, DRagLint.V152.ATLB.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSharedUnit = class
@@ -61,7 +61,7 @@ type
     /// anchoring trap already recorded for unit-too-large and
     /// compiler-magic-comments.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Facts.DemoteForeignSummary (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.UnitIsShared (DRagLint.Doc.Facts.pas), DRagLint.Doc.SharedFacts.Participates (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.TSharedFacts.RegenerationDropsUnvouchable (DRagLint.Doc.SharedFacts.pas), DRagLint.Lint.ProjectRules.CollectDependentProjectNotRecompiled (DRagLint.Lint.ProjectRules.pas)</para>
+    /// <para>Called from: DRagLint.Doc.Facts.DemoteForeignSummary (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.UnitIsShared (DRagLint.Doc.Facts.pas), DRagLint.Doc.SharedFacts.Participates (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.TSharedFacts.RegenerationDropsUnvouchable (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedWiring.SeenElsewhere (DRagLint.Doc.SharedWiring.pas) (+1 more)</para>
     /// <para>Calls: DRagLint.Lint.SharedUnit.ReadUnitText, DRagLint.Lint.SharedUnit.TSharedUnit.IsSharedText</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Lint.SharedUnit.ReadUnitText"/>
@@ -79,7 +79,7 @@ type
     /// when the marker carries no names.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.Fix.Store.IsDeletableRoutine (DRagLint.Fix.Store.pas), DRagLint.Lint.ProjectRules.CollectDependentProjectNotRecompiled (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.Fix.Store.IsDeletableRoutine (DRagLint.Fix.Store.pas), DRagLint.Lint.ProjectRules.CollectDependentProjectNotRecompiled (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas) (+3 more)</para>
     /// <para>Calls: DRagLint.Lint.SharedUnit.ReadUnitText, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOfText</para>
     /// <para>Returns: ProjectsOfText(ReadUnitText(AUnitPath))</para>
     /// <para>Pure</para>
@@ -107,7 +107,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Calls: DRagLint.Lint.SharedUnit.ReadUnitText, DRagLint.Lint.SharedUnit.TSharedUnit.AddProjectToText</para>
-    /// <para>Returns: False; AddProjectToText(ANewText, AProject, ANewText)</para>
+    /// <para>Returns: False; AddProjectToText(OldText, AProject, ANewText)</para>
     /// <para>Mutates: ANewText (out)</para>
     /// <seealso cref="DRagLint.Lint.SharedUnit.ReadUnitText"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.AddProjectToText"/>
@@ -174,7 +174,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoSharedUnit (DRagLint.CLI.pas), DRagLint.Lint.SharedUnit.TSharedUnit.AddProject (DRagLint.Lint.SharedUnit.pas)</para>
     /// <para>Calls: Copy, DRagLint.Lint.SharedUnit.LineRangeAt, DRagLint.Lint.SharedUnit.ScanHeader, DRagLint.Lint.SharedUnit.SplitCommentTail, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOfText, SameText, Trim, TrimLeft, TrimRight</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 66 lines (full implementation)</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 63 lines (full implementation)</para>
     /// <para>Mutates: ANewText (out)</para>
     /// <seealso cref="DRagLint.Lint.SharedUnit.LineRangeAt"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.ScanHeader"/>

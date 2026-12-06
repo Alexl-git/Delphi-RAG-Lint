@@ -23,6 +23,12 @@ uses
 
 type
   /// <summary>A persistent field of the dataset a handler belongs to.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.HandlerFields (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.FindDataset (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.FindDataset (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.FieldsOf (DRagLint.FieldRepo.Handlers.pas) (+17 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.Handlers</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrhField = record
     /// <summary>Repository FIELD_NAME; '' = not a field of the dataset's table.</summary>
     Column: string;
@@ -35,6 +41,12 @@ type
   end;
 
   /// <summary>One stored body, wherever the repository keeps it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.Handlers.AddBody (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.Handlers.AddRowBodies (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.Handlers.BodyOf (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.RepositoryBodies (DRagLint.FieldRepo.Handlers.pas) ? (+3 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Handlers</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrhBody = record
     /// <summary>Field name.</summary>
     Field: string;
@@ -45,6 +57,12 @@ type
   end;
 
   /// <summary>One region to bring up to date in one method.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.Handlers.HiddenProblem (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.Handlers.ParamProblem (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.Handlers.TFormPlan.PlanCalc (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanEvent (DRagLint.FieldRepo.Handlers.pas) (+12 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Handlers</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrhJob = record
     /// <summary>Region id, e.g. tblOrders.OnCalcFields.</summary>
     RegionId: string;
@@ -64,10 +82,21 @@ type
   end;
 
   /// <summary>What happens to one region.</summary>
-  /// <remarks>fhsSkipped = the form or the repository does not ask for it; fhsRefused = it is wanted and not written.</remarks>
+  /// <remarks>
+  /// fhsSkipped = the form or the repository does not ask for it; fhsRefused = it is wanted and not written.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoHandlers.pas) ?, declaration (DRagLint.FieldRepo.CalcGen.pas) ?, DRagLint.CLI.RepoHandlers.CountState (DRagLint.CLI.RepoHandlers.pas) ?, DRagLint.CLI.RepoHandlers.PrintText (DRagLint.CLI.RepoHandlers.pas), DRagLint.FieldRepo.CalcGen.CountState (DRagLint.FieldRepo.CalcGen.pas) ? (+2 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrhState = (fhsUnchanged, fhsInserted, fhsUpdated, fhsSkipped, fhsRefused);
 
   /// <summary>One region of a plan.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoHandlers.PlanRenumber (DRagLint.CLI.RepoHandlers.pas), DRagLint.CLI.RepoHandlers.RefusedPlan (DRagLint.CLI.RepoHandlers.pas), DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ApplyMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.Report (DRagLint.FieldRepo.Handlers.pas) (+16 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoHandlers, DRagLint.FieldRepo.CalcGen, DRagLint.FieldRepo.Handlers</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrhItem = record
     /// <summary>Region id.</summary>
     RegionId: string;
@@ -82,6 +111,12 @@ type
   end;
 
   /// <summary>Declared length of a string column.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ApplyMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.MaxLenContent (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.PlanMaxLen (DRagLint.FieldRepo.Handlers.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Handlers</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrhLength = record
     /// <summary>Column name.</summary>
     Column: string;
@@ -90,6 +125,12 @@ type
   end;
 
   /// <summary>The planned change of one unit.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoHandlers.pas) ?, DRagLint.CLI.RepoHandlers.PlanRenumber (DRagLint.CLI.RepoHandlers.pas), DRagLint.CLI.RepoHandlers.PlanUnits (DRagLint.CLI.RepoHandlers.pas), DRagLint.CLI.RepoHandlers.RefusedPlan (DRagLint.CLI.RepoHandlers.pas), DRagLint.FieldRepo.Handlers.PlanMaxLen (DRagLint.FieldRepo.Handlers.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoHandlers, DRagLint.FieldRepo.CalcGen, DRagLint.FieldRepo.Handlers</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrhPlan = record
     /// <summary>Full path of the unit.</summary>
     FileName: string;
@@ -111,7 +152,20 @@ const
 /// <param name="pReason">Receives why nothing can be generated.</param>
 /// <returns>False for a dependency cycle, a field the dataset does not have or has twice, a body that is not ASCII,
 /// holds a directive, leaves a comment or string open, or calls Exit while the block of another field follows.</returns>
-/// <remarks>A field that reads itself is no cycle. A macro in a string or a comment is text.</remarks>
+/// <remarks>
+/// A field that reads itself is no cycle. A macro in a string or a comment is text.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Handlers.TFormPlan.RunCalc (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Handlers.BlockText, DRagLint.FieldRepo.Handlers.ExpandBody, DRagLint.FieldRepo.Handlers.Rx, DRagLint.FieldRepo.Handlers.TCalcOrder.Create, DRagLint.FieldRepo.Handlers.TCalcOrder.Order, DRagLint.FieldRepo.HandlersRegions.ScanPascal</para>
+/// <para>Returns: False; True</para>
+/// <para>Mutates: pContent (out), pReason (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.BlockText"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.ExpandBody"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.Rx"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.TCalcOrder.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.TCalcOrder.Order"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CalcRegionContent(const pFields: TArray<TFrhField>; out pContent, pReason: string): Boolean;  // dl:ok unused-public-symbol@2b43 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
 
 /// <summary>Text of a field-event region.</summary>
@@ -120,6 +174,16 @@ function CalcRegionContent(const pFields: TArray<TFrhField>; out pContent, pReas
 /// <param name="pContent">Receives the lines (CRLF).</param>
 /// <param name="pReason">Receives why nothing can be generated.</param>
 /// <returns>False as CalcRegionContent.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Handlers.NewHandlerRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanEvent (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Handlers.BlockText, DRagLint.FieldRepo.Handlers.ExpandBody</para>
+/// <para>Returns: ExpandBody(pFields, pBody, VCode, pReason)</para>
+/// <para>Mutates: pContent (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.BlockText"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.ExpandBody"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EventRegionContent(const pFields: TArray<TFrhField>; const pBody: string; out pContent, pReason: string): Boolean;  // dl:ok unused-public-symbol@2823 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
 
 /// <summary>The DLFR region of a field-event handler that does not exist yet, as `repo handlers` would write it into an
@@ -132,7 +196,18 @@ function EventRegionContent(const pFields: TArray<TFrhField>; const pBody: strin
 /// <param name="pText">Receives the region lines, each ending in pEol, indented one level.</param>
 /// <param name="pReason">Receives why nothing can be generated (a macro the dataset cannot resolve).</param>
 /// <returns>False as EventRegionContent.</returns>
-/// <remarks>Used by repo write-dfm (Q1 A, 1.55): a later `repo handlers` run finds the region current.</remarks>
+/// <remarks>
+/// Used by repo write-dfm (Q1 A, 1.55): a later `repo handlers` run finds the region current.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanColumnEvents (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanEvents (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanColumn (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.ProviderBody (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanHandler (DRagLint.FieldRepo.GridWrite.pas) (+1 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.Handlers.EventRegionContent, DRagLint.FieldRepo.Handlers.IndentLines, DRagLint.FieldRepo.HandlersRegions.RenderDlfrRegion</para>
+/// <para>Returns: EventRegionContent(pFields, pBody, VContent, pReason)</para>
+/// <para>Mutates: pText (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.EventRegionContent"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.IndentLines"/>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.RenderDlfrRegion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function NewHandlerRegion(const pFields: TArray<TFrhField>; const pComponent, pEvent, pBody, pEol: string;
   out pText, pReason: string): Boolean;
 
@@ -143,12 +218,25 @@ function NewHandlerRegion(const pFields: TArray<TFrhField>; const pComponent, pE
 /// <param name="pAssigned">Names of the events the column already has a handler for (case-insensitive).</param>
 /// <returns>The names of the grid events (OnGetDisplayText, OnCustomDrawCell) whose stored body is not blank and that are
 /// not in pAssigned, in FR_EVENT_COLUMNS order. The TField events are never listed.</returns>
-/// <remarks>Pure: no I/O. The caller adds one unchecked insert per name; an assigned handler is never replaced.</remarks>
+/// <remarks>
+/// Pure: no I/O. The caller adds one unchecked insert per name; an assigned handler is never replaced.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanExistingColumnEvents (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Calls: MatchText, Min, Trim</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MissingGridEvents(const pRowEvents, pAssigned: TArray<string>): TArray<string>;
 
 /// <summary>The parameter names stored code of a field event uses.</summary>
 /// <param name="pEvent">Event name.</param>
 /// <returns>Comma-separated, in the order of the event type; '' for another event.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Handlers.TFormPlan.PlanEvent (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Calls: IndexText</para>
+/// <para>Returns: if VIndex &lt; 0 then ''</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FieldEventParams(const pEvent: string): string;  // dl:ok unused-public-symbol@57e8 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
 
 /// <summary>Tests whether a handler runs some code by hand.</summary>
@@ -158,6 +246,18 @@ function FieldEventParams(const pEvent: string): string;  // dl:ok unused-public
 /// <param name="pCode">Statements without macros.</param>
 /// <returns>True when consecutive top-level statements of the handler are that code, in a block of its own or not, blanks
 /// between words and comments aside.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Handlers.SplitHandCode (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanEvent (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.Handlers.BlockHolds, DRagLint.FieldRepo.Handlers.BlockText, DRagLint.FieldRepo.Handlers.CanonicalCode, DRagLint.FieldRepo.Handlers.WithMethodBlock, DRagLint.FieldRepo.HandlersRegions.DlfrRegionUsable, DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion, DRagLint.FieldRepo.HandlersRegions.ScanPascal, DRagLint.FieldRepo.HandlersRegions.TPasDirective.Finish, Trim</para>
+/// <para>Returns: False; VHolds</para>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.BlockHolds"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.BlockText"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.CanonicalCode"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.WithMethodBlock"/>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.DlfrRegionUsable"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HandlerHoldsCode(const pText, pFile: string; const pJob: TFrhJob; const pCode: string): Boolean;  // dl:ok unused-public-symbol@e9d0 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
 
 /// <summary>Brings one region of one handler up to date.</summary>
@@ -166,9 +266,23 @@ function HandlerHoldsCode(const pText, pFile: string; const pJob: TFrhJob; const
 /// <param name="pJob">What to write.</param>
 /// <param name="pItem">Receives the outcome.</param>
 /// <returns>The new text; pText itself unless the state is fhsInserted or fhsUpdated.</returns>
-/// <remarks>Refused: a hand-edited region, a region outside its handler, a missing or repeated or conditional handler,
+/// <remarks>
+/// Refused: a hand-edited region, a region outside its handler, a missing or repeated or conditional handler,
 /// content that does not parse inside it, a component hidden by a local name, a unit that is not ASCII. A new region is
-/// also refused beside a top-level block that looks like one without its markers.</remarks>
+/// also refused beside a top-level block that looks like one without its markers.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Handlers.TFormPlan.Run (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Handlers.EditHandler, DRagLint.FieldRepo.Handlers.FillNotes, DRagLint.FieldRepo.Handlers.VolatileNote, DRagLint.FieldRepo.HandlersRegions.DlfrRegionUsable, DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion, DRagLint.FieldRepo.HandlersRegions.IsAsciiText</para>
+/// <para>Returns: pText; VNew</para>
+/// <para>Complexity: 20 (cyclomatic, outer body), 54 lines (full implementation)</para>
+/// <para>Mutates: pItem (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.EditHandler"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.FillNotes"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.VolatileNote"/>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.DlfrRegionUsable"/>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ApplyHandlerJob(const pText, pFile: string; const pJob: TFrhJob; out pItem: TFrhItem): string;  // dl:ok unused-public-symbol@bbd5 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
 
 /// <summary>Brings the MAXLEN region of an interface unit up to date.</summary>
@@ -178,7 +292,20 @@ function ApplyHandlerJob(const pText, pFile: string; const pJob: TFrhJob; out pI
 /// <param name="pItem">Receives the outcome; a constant the unit declares by hand is left out and noted when it differs or
 /// stands inside a conditional.</param>
 /// <returns>The new text; pText itself unless the state is fhsInserted or fhsUpdated.</returns>
-/// <remarks>Refused: a unit that does not parse before or after the edit, a place inside another declaration.</remarks>
+/// <remarks>
+/// Refused: a unit that does not parse before or after the edit, a place inside another declaration.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Handlers.PlanMaxLen (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Handlers.EditMaxLen, DRagLint.FieldRepo.Handlers.MaxLenContent, DRagLint.FieldRepo.Handlers.UnitConsts, DRagLint.FieldRepo.Handlers.WithoutRegion, DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion, DRagLint.FieldRepo.HandlersRegions.IsAsciiText</para>
+/// <para>Returns: pText; EditMaxLen(pText, VContent, VState, VRegion, pItem)</para>
+/// <para>Mutates: pItem (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.EditMaxLen"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.MaxLenContent"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.UnitConsts"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.WithoutRegion"/>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ApplyMaxLen(const pText, pTable: string; const pColumns: TArray<TFrhLength>; out pItem: TFrhItem): string;  // dl:ok unused-public-symbol@58b1 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
 
 /// <summary>Plans the handler regions of a form unit.</summary>
@@ -189,6 +316,15 @@ function ApplyMaxLen(const pText, pTable: string; const pColumns: TArray<TFrhLen
 /// <exception cref="EDfmReadError">The DFM cannot be read, or has no such dataset.</exception>
 /// <exception cref="EDlfrError">The unit does not exist or is not ASCII.</exception>
 /// <exception cref="ERepoError">The repository is schema 1 or 2.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoHandlers.PlanForms (DRagLint.CLI.RepoHandlers.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Handlers.TFormPlan.Create, DRagLint.FieldRepo.Handlers.TFormPlan.Execute</para>
+/// <para>Returns: VPlan.Execute(if pDataset = '' then nil else [pDataset])</para>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.TFormPlan.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.TFormPlan.Execute"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanHandlers(pRepo: TFDConnection; const pDfm, pDataset: string): TFrhPlan;
 
 /// <summary>Plans the volatile OnCalcFields regions of a form unit (1.61 FR2-CALC, `repo gen-calc`).</summary>
@@ -205,8 +341,17 @@ function PlanHandlers(pRepo: TFDConnection; const pDfm, pDataset: string): TFrhP
 /// <exception cref="EDfmReadError">The DFM cannot be read.</exception>
 /// <exception cref="EDlfrError">The unit does not exist or is not ASCII.</exception>
 /// <exception cref="ERepoError">The repository is schema 1 or 2.</exception>
-/// <remarks>Field events (OnGetText ...) are not planned here: `repo gen-handlers` keeps them, and skips the
-/// OnCalcFields job of a handler that holds a volatile region.</remarks>
+/// <remarks>
+/// Field events (OnGetText ...) are not planned here: `repo gen-handlers` keeps them, and skips the
+/// OnCalcFields job of a handler that holds a volatile region.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.CalcGen.CalcGenTextFor (DRagLint.FieldRepo.CalcGen.pas), DRagLint.FieldRepo.CalcGen.PlanCalcGen (DRagLint.FieldRepo.CalcGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Handlers.TFormPlan.Create, DRagLint.FieldRepo.Handlers.TFormPlan.Execute</para>
+/// <para>Returns: VPlan.Execute(pDatasets)</para>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.TFormPlan.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.TFormPlan.Execute"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanVolatileCalc(pRepo: TFDConnection; const pDfm, pUnit: string; const pDatasets: TArray<string>): TFrhPlan;
 
 /// <summary>Plans the MAXLEN region of a table's interface unit.</summary>
@@ -215,6 +360,16 @@ function PlanVolatileCalc(pRepo: TFDConnection; const pDfm, pUnit: string; const
 /// <param name="pTable">Table name.</param>
 /// <returns>The plan; nothing is written.</returns>
 /// <exception cref="EDlfrError">The unit does not exist or is not ASCII.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoHandlers.PlanLengths (DRagLint.CLI.RepoHandlers.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Handlers.ApplyMaxLen, DRagLint.FieldRepo.HandlersRegions.LoadAsciiUnit, DRagLint.FieldRepo.SchemaFacts.ColumnCharLength</para>
+/// <para>Returns: Default(TFrhPlan)</para>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.ApplyMaxLen"/>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.LoadAsciiUnit"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaFacts.ColumnCharLength"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanMaxLen(pRepo: TFDConnection; const pFile, pTable: string): TFrhPlan;
 
 implementation

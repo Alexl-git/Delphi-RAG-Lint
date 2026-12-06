@@ -49,14 +49,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V152.DOCPOL.IsDocKind, DRagLint.V152.DOCPOL.MakeFinding, DRagLint.V152.DOCPOL.Support.IsPlaceholderSummary, DRagLint.V152.DOCPOL.Support.SummaryOpensWithDeclaration, Format</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V152.DOCPOL.IsDocKind, DRagLint.V152.DOCPOL.IsGeneratedUnit, DRagLint.V152.DOCPOL.MakeFinding, DRagLint.V152.DOCPOL.Support.IsPlaceholderSummary, DRagLint.V152.DOCPOL.Support.SummaryOpensWithDeclaration, Format</para>
     /// <para>Returns: nil; Findings.ToArray</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 54 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc"/>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
     /// <seealso cref="DRagLint.V152.DOCPOL.IsDocKind"/>
-    /// <seealso cref="DRagLint.V152.DOCPOL.MakeFinding"/>
+    /// <seealso cref="DRagLint.V152.DOCPOL.IsGeneratedUnit"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;

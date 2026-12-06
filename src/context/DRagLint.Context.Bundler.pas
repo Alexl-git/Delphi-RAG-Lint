@@ -62,8 +62,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoBenchContext (DRagLint.CLI.pas), DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Context.Bundler.CallersOfTarget, DRagLint.Context.Bundler.CapTypeBodies, DRagLint.Context.Bundler.ChunkHeaderLine, DRagLint.Context.Bundler.CollectLibraryCalls, DRagLint.Context.Bundler.DistinctCallSites, DRagLint.Context.Bundler.DropCappedMemberDocs, DRagLint.Context.Bundler.HeaderLeafName, DRagLint.Context.Bundler.OwnerIsClassKind (+19 more)</para>
-      /// <para>Complexity: 45 (cyclomatic, outer body), 360 lines (full implementation)</para>
+      /// <para>Calls: Copy, Default, DRagLint.Context.Bundler.CallersOfTarget, DRagLint.Context.Bundler.CapTypeBodies, DRagLint.Context.Bundler.ChunkHeaderLine, DRagLint.Context.Bundler.CollectLibraryCalls, DRagLint.Context.Bundler.DistinctCallSites, DRagLint.Context.Bundler.DropCappedMemberDocs, DRagLint.Context.Bundler.HeaderLeafName, DRagLint.Context.Bundler.OwnerIsClassKind (+20 more)</para>
+      /// <para>Complexity: 46 (cyclomatic, outer body), 362 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Context.Bundler.CallersOfTarget"/>
       /// <seealso cref="DRagLint.Context.Bundler.CapTypeBodies"/>

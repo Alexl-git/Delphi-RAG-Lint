@@ -31,9 +31,21 @@ const
 
 type
   /// <summary>Raised when a plan directory, a flag combination or a target is refused (exit 2).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.RegenBuild.CsvText (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ParseBuildLoads (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ParseSeedCsv (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ParseSeedCsv.EndRow (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ReadAscii (DRagLint.FieldRepo.RegenBuild.pas) (+12 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ERgBuildError = class(Exception);
 
   /// <summary>One SQL file of the plan, split into statements.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ReadPlanDir (DRagLint.FieldRepo.RegenBuild.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgSqlFile = record
     /// <summary>File name inside the plan directory.</summary>
     Name: string;
@@ -42,6 +54,12 @@ type
   end;
 
   /// <summary>A plan directory as regen-build reads it (only after its plan hash checked out).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas) ?, declaration (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.FieldRepo.RegenBuild.PlanStatements (DRagLint.FieldRepo.RegenBuild.pas) ?, DRagLint.FieldRepo.RegenBuild.ReadPlanDir (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ReadPlanJson (DRagLint.FieldRepo.RegenBuild.pas) ?</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgPlanDir = record
     /// <summary>The plan directory, expanded.</summary>
     Dir: string;
@@ -64,6 +82,12 @@ type
   end;
 
   /// <summary>A batch of rows moving from a row source to a row sink.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas) ?, declaration (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TCsvRowSource.ReadBatch (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.FieldRepo.RegenBuildFb.TFbRowSource.ReadBatch (DRagLint.FieldRepo.RegenBuildFb.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgRowBatch = record
     /// <summary>The data type of each column (as the source delivers it); the sink binds parameters with it.</summary>
     Types: TArray<TFieldType>;
@@ -72,40 +96,120 @@ type
   end;
 
   /// <summary>Where the rows of a regeneration come from (errata E5: the 1.67 data modules implement it too).</summary>
-  /// <remarks>One instance serves one build, on one thread. The calls come in the order BeginLoad, then per table
-  /// OpenTable, ReadBatch until it returns False, CloseTable; EndLoad last.</remarks>
+  /// <remarks>
+  /// One instance serves one build, on one thread. The calls come in the order BeginLoad, then per table
+  /// OpenTable, ReadBatch until it returns False, CloseTable; EndLoad last.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas), declaration (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb</para>
+  /// <para>Implemented by: TCsvRowSource, TFbRowSource</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IRegenRowSource = interface
     ['{6B0C2F0E-5A3E-4D8B-9C61-0E7B2A9D41C3}']
     /// <summary>Starts the one consistent read of the whole load (Firebird: a read-only SNAPSHOT transaction).</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.CloseTable"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.EndLoad"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.OpenTable"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.ReadBatch"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure BeginLoad;
     /// <summary>Starts reading one table.</summary>
     /// <param name="pLoad">The load entry; LoadedColumns(pLoad) are the columns to deliver, in that order.</param>
     /// <returns>The number of rows the source holds for the table now (-1 when it cannot tell).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.BeginLoad"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.CloseTable"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.EndLoad"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.ReadBatch"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function OpenTable(const pLoad: TRgLoad): Int64;
     /// <summary>Reads the next rows.</summary>
     /// <param name="pMax">At most this many rows.</param>
     /// <param name="pBatch">Replaced by the rows read (Types set even when no row is left).</param>
     /// <returns>False when no row was left to read.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.BeginLoad"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.CloseTable"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.EndLoad"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.OpenTable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ReadBatch(pMax: Integer; var pBatch: TRgRowBatch): Boolean;
     /// <summary>Ends the table.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.BeginLoad"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.EndLoad"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.OpenTable"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.ReadBatch"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure CloseTable;
     /// <summary>Ends the consistent read.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.BeginLoad"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.CloseTable"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.OpenTable"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.ReadBatch"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure EndLoad;
   end;
 
   /// <summary>Where the rows of a regeneration go (errata E5).</summary>
-  /// <remarks>One instance serves one build, on one thread; per table OpenTable, WriteBatch any number of times,
-  /// CloseTable.</remarks>
+  /// <remarks>
+  /// One instance serves one build, on one thread; per table OpenTable, WriteBatch any number of times,
+  /// CloseTable.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas), declaration (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb</para>
+  /// <para>Implemented by: TFbRowSink</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IRegenRowSink = interface
     ['{0F3E9B47-2C1D-4A6E-8B55-7D2C9E1A6F08}']
     /// <summary>Prepares the insert of one table.</summary>
     /// <param name="pLoad">The load entry (IdentityAlways = the insert needs OVERRIDING SYSTEM VALUE).</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.CloseTable"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.WriteBatch"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure OpenTable(const pLoad: TRgLoad);
     /// <summary>Writes rows.</summary>
     /// <param name="pBatch">The rows, columns in LoadedColumns order.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.CloseTable"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.OpenTable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure WriteBatch(const pBatch: TRgRowBatch);
     /// <summary>Commits the table.</summary>
     /// <returns>Rows written for the table.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.OpenTable"/>
+    /// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.WriteBatch"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function CloseTable: Int64;
   end;
 
@@ -113,19 +217,41 @@ type
 /// <param name="pText">The file text: either ';'-terminated statements (RegenSql.SqlFileText) or an isql script with
 /// SET TERM ^ and a line holding only ^ after each statement (RegenProc.ScriptText).</param>
 /// <returns>The statements without terminator, trimmed, in order; comment-only lines between statements dropped.</returns>
-/// <remarks>Pure. ';' inside '...' strings, "..." identifiers, -- line comments and /* */ comments does not end a
-/// statement.</remarks>
+/// <remarks>
+/// Pure. ';' inside '...' strings, "..." identifiers, -- line comments and /* */ comments does not end a
+/// statement.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuild.ReadPlanDir (DRagLint.FieldRepo.RegenBuild.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenBuild.SplitIsql, DRagLint.FieldRepo.RegenBuild.SplitTerminated</para>
+/// <para>Returns: SplitIsql(pText); SplitTerminated(pText)</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.SplitIsql"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.SplitTerminated"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SplitPlanSql(const pText: string): TArray<string>;  // dl:ok unused-public-symbol@d623 -- REVIEWED 2026-12-02 v165 RG-B: public test seam: tests\fieldrepo\regen\build\RegenBuildTests.dpr (outside the cli project) calls it
 
 /// <summary>Reads a 30-load.json fully (every column and its expression).</summary>
 /// <param name="pJson">The file text.</param>
 /// <returns>The load entries in file order.</returns>
 /// <exception cref="ERgBuildError">The text is not a regen-load 1 document.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuild.ReadPlanDir (DRagLint.FieldRepo.RegenBuild.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.RegenBuild.JsonText, TJSONArray, TJSONNumber, TJSONObject</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.JsonText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParseBuildLoads(const pJson: string): TArray<TRgLoad>;  // dl:ok unused-public-symbol@5695 -- REVIEWED 2026-12-02 v165 RG-B: public test seam: tests\fieldrepo\regen\build\RegenBuildTests.dpr (outside the cli project) calls it
 
 /// <summary>The columns a load fills from its source: the entries with an expression, in order.</summary>
 /// <param name="pLoad">The load entry.</param>
 /// <returns>The columns.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.SelectList (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.DryRun (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.RefuseArrays (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TCsvRowSource.OpenTable (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TFbRowSink.OpenTable (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadedColumns(const pLoad: TRgLoad): TArray<TRgLoadColumn>;
 
 /// <summary>Reads a plan directory for a build.</summary>
@@ -133,25 +259,63 @@ function LoadedColumns(const pLoad: TRgLoad): TArray<TRgLoadColumn>;
 /// <returns>The plan.</returns>
 /// <exception cref="ERgBuildError">The directory has no plan, a file is missing, or the files no longer match the plan
 /// hash (edited or stale).</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.Refusal (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Calls: CompareStr, Default, DRagLint.FieldRepo.RegenBuild.ParseBuildLoads, DRagLint.FieldRepo.RegenBuild.ReadAscii, DRagLint.FieldRepo.RegenBuild.ReadPlanJson, DRagLint.FieldRepo.RegenBuild.SplitPlanSql, DRagLint.FieldRepo.RegenPlan.CheckPlanDir, ExpandFileName, ExtractFileName</para>
+/// <para>Returns: Default(TRgPlanDir)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.ParseBuildLoads"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.ReadAscii"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.ReadPlanJson"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.SplitPlanSql"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.CheckPlanDir"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadPlanDir(const pDir: string): TRgPlanDir;
 
 /// <summary>The statements of one plan SQL file.</summary>
 /// <param name="pPlan">The plan.</param>
 /// <param name="pName">File name.</param>
 /// <returns>Its statements; empty when the file has none or is not in the plan.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.RunFileEach (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.RunFileInOneTx (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Returns: nil; VFile.Statements</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanStatements(const pPlan: TRgPlanDir; const pName: string): TArray<string>;
 
 /// <summary>The Database value of a ';' separated FireDAC connection string.</summary>
 /// <param name="pConnection">The connection string.</param>
 /// <returns>The value, trimmed; '' when absent.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuild.TargetRefusal (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.OpenFb (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Refusal (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenBuild.ConnValue</para>
+/// <para>Returns: ConnValue(pConnection, 'Database')</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.ConnValue"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ConnDatabase(const pConnection: string): string;
 
 /// <summary>Why a target connection string is refused for a build; '' when it is usable.</summary>
 /// <param name="pTarget">The --target connection string.</param>
 /// <param name="pSourceDatabase">The source Database value ('' without a source).</param>
 /// <returns>The reason, printable (never a password).</returns>
-/// <remarks>Pure. Refused: no Database; a Server, Port or Protocol key or a host prefix (1.65 builds local files
-/// only); a relative path; the source file itself. Whether the file exists is checked by the caller.</remarks>
+/// <remarks>
+/// Pure. Refused: no Database; a Server, Port or Protocol key or a host prefix (1.65 builds local files
+/// only); a relative path; the source file itself. Whether the file exists is checked by the caller.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Refusal (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenBuild.ConnDatabase, DRagLint.FieldRepo.RegenBuild.ConnValue, ExpandFileName, Format, Pos, SameText</para>
+/// <para>Returns: '--target has no Database=&lt;new file&gt;'; Format('--target names %s: regen-build creates a LOCAL file only (1.65); build it here, copy it later', [VKey]); '--target names a server or share (' + VFile + '): regen-build creates a LOCAL file only (1.65)'; '--target needs a full local path with a drive letter: ' + VFile; '--target is the source database: regen-build never writes the source'; ''</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.ConnDatabase"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.ConnValue"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TargetRefusal(const pTarget, pSourceDatabase: string): string;
 
 /// <summary>One journal line.</summary>
@@ -159,6 +323,13 @@ function TargetRefusal(const pTarget, pSourceDatabase: string): string;
 /// <param name="pWord">RG_J_* or a step word.</param>
 /// <param name="pDetail">Free text (ASCII).</param>
 /// <returns>'yyyy-mm-dd hh:nn:ss WORD detail'.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Journal (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Calls: FormatDateTime</para>
+/// <para>Returns: FormatDateTime(JOURNAL_STAMP, pWhen) + ' ' + pWord + (if pDetail = '' then '' else ' ' + pDetail)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function JournalLine(pWhen: TDateTime; const pWord, pDetail: string): string;
 
 /// <summary>True when the journal says this plan created this target and nothing discarded it since.</summary>
@@ -166,6 +337,13 @@ function JournalLine(pWhen: TDateTime; const pWord, pDetail: string): string;
 /// <param name="pTargetFile">The target file (compared case-insensitively, expanded).</param>
 /// <param name="pHash">The plan hash.</param>
 /// <returns>True when --discard may delete the file: created by this plan, not discarded, and not BUILT-and-verified (a BUILT line with no FAILED line after it marks a live database).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Calls: ExpandFileName</para>
+/// <para>Returns: False; VClean.Contains(PLAN_KEY + pHash)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function JournalOwnsTarget(const pJournal, pTargetFile, pHash: string): Boolean;
 
 /// <summary>Parses CSV text: the first row is the header; a quoted field may hold the separator, "" and line breaks;
@@ -174,12 +352,31 @@ function JournalOwnsTarget(const pJournal, pTargetFile, pHash: string): Boolean;
 /// <param name="pHeader">The header names.</param>
 /// <returns>The data rows; Null for a NULL field, else a string.</returns>
 /// <exception cref="ERgBuildError">A row has another number of fields than the header, or a quote is not closed.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TCsvRowSource.OpenTable (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenBuild.ParseSeedCsv.EndField, DRagLint.FieldRepo.RegenBuild.ParseSeedCsv.EndRow, Variant, VarIsNull, VarToStr</para>
+/// <para>Returns: VRows.ToArray</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 88 lines (full implementation)</para>
+/// <para>Mutates: pHeader (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.ParseSeedCsv.EndField"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.ParseSeedCsv.EndRow"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParseSeedCsv(const pText: string; out pHeader: TArray<string>): TArray<TArray<Variant>>;
 
 /// <summary>One CSV field as ParseSeedCsv reads it back: Null -> empty, anything else quoted with "" doubled; floats and currency in the invariant form, timestamps as 'yyyy-mm-dd hh:nn:ss.zzz'.</summary>
 /// <param name="pValue">The value (its string form is written).</param>
 /// <returns>The field text.</returns>
 /// <exception cref="ERgBuildError">The value is binary or an array (cannot round-trip).</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.WriteDropped (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenBuild.CsvText, StringReplace, VarIsEmpty, VarIsNull</para>
+/// <para>Returns: ''; QUOTE + StringReplace(CsvText(pValue), QUOTE, QUOTE + QUOTE, [rfReplaceAll]) + QUOTE</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.CsvText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CsvField(const pValue: Variant): string;
 
 /// <summary>Moves one table's rows from a source to a sink in batches.</summary>
@@ -189,7 +386,20 @@ function CsvField(const pValue: Variant): string;
 /// <param name="pBatchRows">Rows per batch (at least 1).</param>
 /// <param name="pSourceRows">The source's row count as OpenTable reported it.</param>
 /// <returns>Rows the sink wrote.</returns>
-/// <remarks>The sink is not closed when the source raises; the caller's error path rolls back.</remarks>
+/// <remarks>
+/// The sink is not closed when the source raises; the caller's error path rolls back.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.CloseTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.OpenTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.WriteBatch, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.CloseTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.OpenTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.ReadBatch, Max</para>
+/// <para>Returns: pSink.CloseTable</para>
+/// <para>Mutates: pSourceRows (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.CloseTable"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.OpenTable"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.WriteBatch"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.CloseTable"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSource.OpenTable"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PumpTable(const pSource: IRegenRowSource; const pSink: IRegenRowSink; const pLoad: TRgLoad; pBatchRows: Integer;
   out pSourceRows: Int64): Int64;
 

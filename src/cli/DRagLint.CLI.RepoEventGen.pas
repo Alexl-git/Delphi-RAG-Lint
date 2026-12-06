@@ -17,6 +17,13 @@ const
 /// <summary>True for the sub-verb this unit runs: gen-events.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoEventGenVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsGridLaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_NAME)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoEventGenSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo gen-events --dfm FILE [--unit FILE] --to VIEW [--table TABLE] [--apply | --select FILE]
@@ -30,12 +37,22 @@ function IsRepoEventGenSub(const pSub: string): Boolean;
 /// that does not exist or is below schema 3, a plan the --select file does not belong to, a file that cannot be
 /// written; 2 = a usage error: no --dfm, no --to, no table (no --table and the view's dataset names none), a --select
 /// file that does not exist, has no `# plan ID` line or names an unknown or blocked id (nothing is written).</returns>
-/// <remarks>--unit defaults to the .pas beside the DFM. --table defaults to the table of the view's dataset
+/// <remarks>
+/// --unit defaults to the .pas beside the DFM. --table defaults to the table of the view's dataset
 /// (UpdateOptions.UpdateTableName / UpdateTableName / TableName). The layout type (DBTable / DBBanded / DBLayout) follows
 /// the view's class. The default is a DRY RUN: no file changes. --apply writes every change that is not blocked,
 /// --select exactly the ids its file names (one id per line, or `all`; the file must hold the `# plan ID` line of the
 /// dry run); --dry-run wins over both. Every changed file (.dfm, .pas) gets a backup beside it. Not thread-safe; reads
-/// ParamStr.</remarks>
+/// ParamStr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoEventGen.ReadOptions, DRagLint.CLI.RepoEventGen.RunOptions, Writeln</para>
+/// <para>Returns: EXIT_USAGE; RunOptions(pPath, VOptions); if (E is EFrChangeSetError) or (E is EEventGenUsage) then EXIT_USAGE</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoEventGen.ReadOptions"/>
+/// <seealso cref="DRagLint.CLI.RepoEventGen.RunOptions"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoEventGenVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
 implementation

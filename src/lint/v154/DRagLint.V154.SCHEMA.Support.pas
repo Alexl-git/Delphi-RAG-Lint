@@ -25,13 +25,32 @@ const
 /// <summary>The schema facts of the project's field repository.</summary>
 /// <param name="ACtx">The file being linted.</param>
 /// <returns>nil when there is no repository or it holds no schema facts.</returns>
-/// <remarks>Kept for the process until the repository file changes. Thread-safe. A run narrowed to one rule says on stderr
-/// what it read, or why not; any other run hears it from DRagLint.Lint.SchemaRules.RunSchemaRules.</remarks>
+/// <remarks>
+/// Kept for the process until the repository file changes. Thread-safe. A run narrowed to one rule says on stderr
+/// what it read, or why not; any other run hears it from DRagLint.Lint.SchemaRules.RunSchemaRules.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckDfm (DRagLint.V154.SCHEMA.pas), DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas)</para>
+/// <para>Calls: DRagLint.Lint.SchemaRules.ReportSchemaRun, DRagLint.Lint.SchemaRules.SchemaRepositoryOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, DRagLint.V154.SCHEMA.Support.IsQuiet, DRagLint.V154.SCHEMA.Support.Refresh, SameText</para>
+/// <para>Returns: GFacts</para>
+/// <seealso cref="DRagLint.Lint.SchemaRules.ReportSchemaRun"/>
+/// <seealso cref="DRagLint.Lint.SchemaRules.SchemaRepositoryOf"/>
+/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.IsQuiet"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.Refresh"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FactsOf(const ACtx: TV151FileCtx): ISchemaFacts;
 
 /// <summary>True when the unit can hold anything the lane looks at.</summary>
 /// <param name="AFile">The .pas file.</param>
 /// <returns>False when no field or SQL member is named in it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas)</para>
+/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get</para>
+/// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MayUseFields(const AFile: string): Boolean;
 
 /// <summary>The three rules on the datasets and the SQL texts of one unit.</summary>
@@ -39,18 +58,52 @@ function MayUseFields(const AFile: string): Boolean;
 /// <param name="AScan">Its datasets.</param>
 /// <param name="AFacts">The repository facts; not nil.</param>
 /// <returns>Findings of the rules ACtx wants; nil when none.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas)</para>
+/// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.SCHEMA.Support.CheckSites, DRagLint.V154.SCHEMA.Support.MissingInSql, DRagLint.V154.SCHEMA.Support.StatedInUnit, DRagLint.V154.SCHEMA.Support.UnknownInSql</para>
+/// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.CheckSites"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.MissingInSql"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.StatedInUnit"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.UnknownInSql"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckUnit(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts): TArray<TLintFinding>;
 
 /// <summary>schema-type-mismatch on persistent fields used by the unit, of its own form or another unit's.</summary>
 /// <param name="ACtx">The file; needs its Store.</param>
 /// <param name="AFacts">The repository facts; not nil.</param>
 /// <returns>Findings; nil when none.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas)</para>
+/// <para>Calls: Copy, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.SCHEMA.Support.CheckUse, DRagLint.V154.SCHEMA.Support.IsWrittenUse, DRagLint.V154.SCHEMA.Support.NewQuery, DRagLint.V154.SCHEMA.Support.UsesOf, SameText</para>
+/// <para>SQL: reads SQLITE_MASTER</para>
+/// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.CheckUse"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.IsWrittenUse"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.NewQuery"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.UsesOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckFieldUse(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts): TArray<TLintFinding>;
 
 /// <summary>The three rules on the persistent fields and the SQL texts of the unit's form.</summary>
 /// <param name="ACtx">The file; DfmPath is not empty.</param>
 /// <param name="AFacts">The repository facts; not nil.</param>
 /// <returns>Findings in the .dfm; nil when none.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckDfm (DRagLint.V154.SCHEMA.pas)</para>
+/// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.SCHEMA.Support.CheckFormField, DRagLint.V154.SCHEMA.Support.FormOf, DRagLint.V154.SCHEMA.Support.MissingInSql, DRagLint.V154.SCHEMA.Support.SpeaksDatabase, DRagLint.V154.SCHEMA.Support.UnknownInSql</para>
+/// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.CheckFormField"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.FormOf"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.MissingInSql"/>
+/// <seealso cref="DRagLint.V154.SCHEMA.Support.SpeaksDatabase"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckForm(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts): TArray<TLintFinding>;
 
 implementation

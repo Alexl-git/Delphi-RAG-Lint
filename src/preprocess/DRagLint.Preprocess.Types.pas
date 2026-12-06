@@ -113,7 +113,7 @@ type
   /// Unresolved, inactive and over-depth includes produce no site.
   /// Sites are recorded in source order (a nested site follows its parent).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas) ?, DRagLint.CLI.DoPreprocessFile (DRagLint.CLI.pas) ?, DRagLint.CLI.InstallLintIncludeContexts (DRagLint.CLI.pas) ?, DRagLint.Core.Indexer.TIndexer.RememberIncludeSites (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.PreprocessInto.ApplyIncludeDefines (DRagLint.Preprocess.pas) (+21 more)</para>
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas) ?, DRagLint.CLI.DoPreprocessFile (DRagLint.CLI.pas) ?, DRagLint.CLI.InstallLintIncludeContexts (DRagLint.CLI.pas) ?, DRagLint.Core.Indexer.TIndexer.RememberIncludeSites (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.PreprocessInto.ApplyIncludeDefines (DRagLint.Preprocess.pas) (+25 more)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Core.Indexer, DRagLint.Diagnostics.ParseCache, DRagLint.Index.Closure, DRagLint.Index.IncludeUses, DRagLint.Preprocess</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -136,6 +136,10 @@ type
   /// the top-level bytes they name everything the run read from disk, so a
   /// caller that keeps a result between runs can tell when it went stale:
   /// PPResolveInclude answers another Path, or a Path's content changed.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas), declaration (DRagLint.Index.Closure.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RememberIncludeSites (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TClosureResolver.StampDeps (DRagLint.Index.Closure.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.Closure, DRagLint.Preprocess</para>
+  /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPPIncludeProbe = record
     Name   : string;

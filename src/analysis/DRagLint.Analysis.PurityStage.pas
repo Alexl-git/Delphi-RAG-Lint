@@ -55,7 +55,7 @@ type
   /// needs, writes, and frees.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.Report (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.RunPurityStage (DRagLint.CLI.pas)</para>
+  /// <para>Used by: DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.InputsStamp (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.Report (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.RunPurityStage (DRagLint.CLI.pas)</para>
   /// <para>Used in units: DRagLint.Analysis.PurityStage, DRagLint.CLI</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

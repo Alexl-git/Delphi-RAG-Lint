@@ -15,31 +15,77 @@ uses
 /// <summary>Decodes a form-file string value (quoted pieces, #nnn / #$hhhh characters, + joins) to text.</summary>
 /// <param name="AValue">Raw property value as the form file spells it.</param>
 /// <returns>The text; '' when the value is not a string literal (a list, a number, an identifier).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas)</para>
+/// <para>Calls: Char, CharInSet, Copy, IfThen, StrToIntDef, Trim</para>
+/// <para>Complexity: 17 (cyclomatic, outer body), 41 lines (full implementation)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DecodeDfmString(const AValue: string): string;
 
 /// <summary>The accelerator letter of a caption: the character after the first single '&amp;' (a '&amp;&amp;' is a literal '&amp;').</summary>
 /// <param name="ACaption">Decoded caption.</param>
 /// <returns>The upper-case letter or digit; #0 when the caption has none.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas)</para>
+/// <para>Calls: UpCase</para>
+/// <para>Returns: #0</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function AcceleratorOf(const ACaption: string): Char;
 
 /// <summary>The class name without a unit qualifier.</summary>
 /// <param name="AClass">Class as the form file spells it.</param>
 /// <returns>The last dotted segment.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckTabOrder (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.RootIsDataModule (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.Support.HasDefaultName (DRagLint.V154.DFM.Support.pas), DRagLint.V154.DFM.Support.IsAcceleratorClass (DRagLint.V154.DFM.Support.pas) (+5 more)</para>
+/// <para>Calls: Copy, LastDelimiter</para>
+/// <para>Returns: Copy(AClass, LastDelimiter('.', AClass) + 1, MaxInt)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ClassLeaf(const AClass: string): string;
 
 /// <summary>True when the class has accelerator-bearing captions (button, check box, radio, label, group box, tab sheet, menu item).</summary>
 /// <param name="AClass">Class name.</param>
 /// <returns>True for a class that renders an '&amp;' as an underlined key.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas)</para>
+/// <para>Calls: ContainsText, DRagLint.V154.DFM.Support.ClassLeaf</para>
+/// <para>Returns: False</para>
+/// <seealso cref="DRagLint.V154.DFM.Support.ClassLeaf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsAcceleratorClass(const AClass: string): Boolean;
 
 /// <summary>True when the class is a database access component that belongs on a data module (connection, query, table, stored procedure, command, update object, transaction).</summary>
 /// <param name="AClass">Class name.</param>
 /// <returns>False for data sources, in-memory tables and data-aware controls.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.CheckDbOnForm (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas)</para>
+/// <para>Calls: ContainsText, DRagLint.V154.DFM.Support.ClassLeaf, DRagLint.V154.DFM.Support.IsStoredDataClass, MatchText, StartsText</para>
+/// <para>Returns: False; MatchText(C, ['TFDTable', 'TADOTable', 'TIBTable', 'TTable', 'TDatabase', 'TIBDatabase', 'TIBSQL', 'TUniTable', 'TSQLTable'])</para>
+/// <seealso cref="DRagLint.V154.DFM.Support.ClassLeaf"/>
+/// <seealso cref="DRagLint.V154.DFM.Support.IsStoredDataClass"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsDbAccessClass(const AClass: string): Boolean;
 
 /// <summary>True when the object is the designer's default name for its class: the class name without its 'T' plus a number.</summary>
 /// <param name="AObj">Form-file object.</param>
 /// <returns>True for Button1 of TButton, cxButton3 of TcxButton, FDQuery2 of TFDQuery.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.CheckDefaultNames (DRagLint.V154.DFM.pas)</para>
+/// <para>Calls: Copy, DRagLint.V154.DFM.Support.ClassLeaf, SameText</para>
+/// <para>Returns: False; (Length(N) &gt; Length(Base)) and SameText(Copy(N, 1, Length(Base)), Base)</para>
+/// <seealso cref="DRagLint.V154.DFM.Support.ClassLeaf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HasDefaultName(const AObj: TDfmObj): Boolean;
 
 /// <summary>True when the object has the property and it is the identifier False / True.</summary>
@@ -47,38 +93,89 @@ function HasDefaultName(const AObj: TDfmObj): Boolean;
 /// <param name="AName">Property name.</param>
 /// <param name="AValue">The boolean to compare with.</param>
 /// <returns>True when the property is stored with that value.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckShortcuts (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckTabOrder (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.Support.HintIsInactive (DRagLint.V154.DFM.Support.pas) (+1 more)</para>
+/// <para>Calls: DRagLint.V151.DFMB.Support.TDfmObj.Has, DRagLint.V151.DFMB.Support.TDfmObj.Val, IfThen, SameText, Trim</para>
+/// <para>Returns: AObj.Has(AName) and SameText(Trim(AObj.Val(AName)), IfThen(AValue, 'True', 'False'))</para>
+/// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Has"/>
+/// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Val"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BoolPropIs(const AObj: TDfmObj; const AName: string; AValue: Boolean): Boolean;
 
 /// <summary>True when the hint of the control can never show: an ancestor-or-self with ParentShowHint = False has no ShowHint = True.</summary>
 /// <param name="AObj">Form-file object that stores a Hint.</param>
 /// <returns>True when ShowHint is effectively False; False when it is on or depends on Application.ShowHint.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.CheckHintInactive (DRagLint.V154.DFM.pas)</para>
+/// <para>Calls: DRagLint.V154.DFM.Support.BoolPropIs</para>
+/// <para>Returns: False</para>
+/// <seealso cref="DRagLint.V154.DFM.Support.BoolPropIs"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HintIsInactive(const AObj: TDfmObj): Boolean;
 
 /// <summary>Spells a stored shortcut number the way the IDE shows it.</summary>
 /// <param name="AShortCut">Value of a ShortCut property (Ctrl = 16384, Shift = 8192, Alt = 32768, plus the key code).</param>
 /// <returns>For example Ctrl+S or Shift+F5; the number itself for a key this helper does not name.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.CheckShortcuts (DRagLint.V154.DFM.pas)</para>
+/// <para>Calls: Char, CharInSet, InRange, IntToStr</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 17 lines (full implementation)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ShortCutName(AShortCut: Integer): string;
 
 /// <summary>Reads a unit source as text (any 8-bit encoding; the rules only look at identifiers).</summary>
 /// <param name="APath">The .pas path.</param>
 /// <returns>The text; '' when the file is missing or unreadable.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.TV154DFMRules.CheckDfm (DRagLint.V154.DFM.pas)</para>
+/// <para>Returns: ''; TEncoding.ANSI.GetString(TFile.ReadAllBytes(APath))</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadSource(const APath: string): string;
 
 /// <summary>Number of whole-word, case-insensitive occurrences of a name in the source outside comment-only lines, not counting its own field declaration line.</summary>
 /// <param name="ASource">Unit source.</param>
 /// <param name="AName">Component name.</param>
 /// <returns>Count of uses.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.CheckDefaultNames (DRagLint.V154.DFM.pas)</para>
+/// <para>Calls: StartsStr, Trim</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CountCodeUses(const ASource, AName: string): Integer;
 
 /// <summary>True when the source writes the ShowHint property or installs a hint handler.</summary>
 /// <param name="ASource">Unit source.</param>
 /// <returns>True for `ShowHint :=`, OnShowHint, OnHint.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.CheckHintInactive (DRagLint.V154.DFM.pas)</para>
+/// <para>Returns: TRegEx.IsMatch(ASource, '\bShowHint\s*:=|\bOnShowHint\b|\bOnHint\b', [roIgnoreCase])</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SourceControlsHints(const ASource: string): Boolean;
 
 /// <summary>The body text of the implementation of a form method (`procedure TFoo.Name(...)`).</summary>
 /// <param name="ASource">Unit source.</param>
 /// <param name="AMethod">Method name without the class.</param>
 /// <returns>The text between the method header and its `end;` at column 1; '' when not found.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.CheckActionOnClick (DRagLint.V154.DFM.pas)</para>
+/// <para>Calls: Copy</para>
+/// <para>Returns: ''; if Stop.Success then Copy(ASource, Start, Stop.Index - 1)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MethodBody(const ASource, AMethod: string): string;
 
 implementation

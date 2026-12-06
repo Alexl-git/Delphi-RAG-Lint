@@ -15,6 +15,13 @@ const
 /// <summary>True for the sub-verb this unit runs: lookup-source.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoLookupVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsV162LaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_NAME)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoLookupSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo lookup-source (--table T | --form F.dfm | --tables) [--field Dataset.Field] (--repo R |
@@ -25,12 +32,22 @@ function IsRepoLookupSub(const pSub: string): Boolean;
 /// <returns>0 = the report was printed (any status); 1 = bad arguments, or a repository / DFM / index error (the
 /// message is on stderr); 2 = only with --fail-on, when the worst status reaches it (ranked: RANKED or BLOCKED;
 /// blocked: BLOCKED).</returns>
-/// <remarks>The index is --db, else `&lt;project folder&gt;\_D-RAG\&lt;project base name&gt;.sqlite` of --project when it
+/// <remarks>
+/// The index is --db, else `&lt;project folder&gt;\_D-RAG\&lt;project base name&gt;.sqlite` of --project when it
 /// exists, else none (the report then says `index: none`). Settings: fieldrepo.lookup.* of the project settings
 /// (--project, else the repository's folder). --server-unit (1.63 K5, with --form or --table): the ORM3 server cache
 /// unit whose region DL-LOOKUP-TABLES proves the server's lookup route per table (`server: route for <T> proved |
 /// not served | not known -- <reason>`; JSON `server`); read only, never written; without it the output is the
-/// 1.62 output. Not thread-safe; reads ParamStr.</remarks>
+/// 1.62 output. Not thread-safe; reads ParamStr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoLookup.ReadArgs, DRagLint.CLI.RepoLookup.Run, Writeln</para>
+/// <para>Returns: EXIT_FAIL; Run(pSub, pPath, VArgs)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoLookup.ReadArgs"/>
+/// <seealso cref="DRagLint.CLI.RepoLookup.Run"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoLookupVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
 implementation

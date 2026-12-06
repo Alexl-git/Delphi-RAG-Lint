@@ -25,11 +25,29 @@ const
 
 type
   /// <summary>A site run was refused or failed.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.RemoveFile (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.LayOutCharts (DRagLint.Site.Generator.pas)</para>
+  /// <para>Used in units: DRagLint.Site.Generator</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ESiteError = class(Exception);
   /// <summary>The output folder holds files and no site marker: nothing is written or removed.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas) ?, DRagLint.Site.Generator.TSiteRun.PrepareOutDir (DRagLint.Site.Generator.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Site, DRagLint.Site.Generator</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ESiteOutDir = class(ESiteError);
 
   /// <summary>What to generate.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Generator.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas), DRagLint.Site.Generator.GenerateSite (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.HubHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Site, DRagLint.Site.Generator</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteOptions = record
     /// <summary>The project index, full path.</summary>
     DbPath: string;
@@ -47,6 +65,12 @@ type
   end;
 
   /// <summary>What a run wrote.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.GenerateSite (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Execute (DRagLint.Site.Generator.pas)</para>
+  /// <para>Used in units: DRagLint.Site.Generator</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteResult = record
     /// <summary>Pages written (unit pages + type pages).</summary>
     Pages: Integer;
@@ -84,6 +108,13 @@ type
 /// of it (callers, call-site lines, held-by), nothing else. The index is opened read-only. Charts are laid out by up
 /// to four dot.exe processes at once; everything else is sequential. Same index, same engine: byte-identical files,
 /// whether written fresh or incrementally.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas)</para>
+/// <para>Calls: DRagLint.Site.Generator.TSiteRun.Create, DRagLint.Site.Generator.TSiteRun.Execute</para>
+/// <para>Returns: Run.Execute</para>
+/// <seealso cref="DRagLint.Site.Generator.TSiteRun.Create"/>
+/// <seealso cref="DRagLint.Site.Generator.TSiteRun.Execute"/>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function GenerateSite(const pOptions: TSiteOptions): TSiteResult;
 

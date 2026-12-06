@@ -130,7 +130,7 @@ const
 /// <para>Called from: DRagLint.CLI.Hover.DoHover (DRagLint.CLI.Hover.pas), DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas)</para>
 /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Facts.FormatHoverCalledFromLine, DRagLint.Doc.Facts.TDocFactsBuilder.Build, DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines, DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines (+16 more)</para>
 /// <para>Returns: Default(THoverAssembly)</para>
-/// <para>Complexity: 32 (cyclomatic, outer body), 176 lines (full implementation)</para>
+/// <para>Complexity: 32 (cyclomatic, outer body), 178 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc"/>
@@ -165,7 +165,7 @@ function AssembleHover(const AStore: ISymbolStore; const ASym: TSymbol;
 /// and the cache. LSP: call it in the deferred second step only (it can take a solve).</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.HoverSetByLines (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Model.JsonEscape, DRagLint.Query.HappensBefore.CheckInit, DRagLint.Query.HoverModel.BuildSetBy, DRagLint.Query.HoverModel.SetByMaxRoutines, DRagLint.Query.HoverModel.SetByMaxSeconds, FloatToStr, Format, FormatDateTime, LowerCase</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Model.JsonEscape, DRagLint.Query.HappensBefore.CheckInit, DRagLint.Query.HoverModel.BuildSetBy, DRagLint.Query.HoverModel.SetByMaxRoutines, DRagLint.Query.HoverModel.SetByMaxSeconds, FloatToStr, Format, FormatDateTime, LowerCase, Max</para>
 /// <para>Catches: EHbUsage (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>

@@ -47,7 +47,13 @@ const
 type
   /// <summary>Checker entry points of v166 lane R5 (variant-record-punning); every method is called
   /// by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V166.VariantPunning.GroupHasOverlap (DRagLint.V166.VariantPunning.pas), DRagLint.V166.VariantPunning.TVrpWalk.Scan (DRagLint.V166.VariantPunning.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch, DRagLint.V166.VariantPunning</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV166VariantPunningRules = class
   public
     /// <summary>True when two fields with these storage paths sit in overlapping branches of one
@@ -56,29 +62,106 @@ type
     /// <param name="APathB">The same for the other field of the same record.</param>
     /// <returns>False for equal paths (one branch), a prefix (containment) and a first difference at
     /// a name step (disjoint anonymous records); False when either path is empty.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V166.VariantPunning.GroupHasOverlap (DRagLint.V166.VariantPunning.pas), DRagLint.V166.VariantPunning.TVrpWalk.Scan (DRagLint.V166.VariantPunning.pas)</para>
+    /// <para>Calls: DRagLint.V166.VariantPunning.IsBranchStep, Min, SameText</para>
+    /// <para>Returns: False</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.VariantPunning.IsBranchStep"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.Catalog"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function BranchesOverlap(const APathA, APathB: string): Boolean; static;
     /// <summary>Declares variant-record-punning (bug-patterns, warning, OFF by default).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.BranchesOverlap"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas from the index and its parse tree.</summary>
     /// <param name="ACtx">The file being linted; needs a SQLite project store and the file's id.</param>
     /// <returns>One finding per punning read; nil when none, when the rule is not enabled, without a
     /// project index, or when the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V166.VariantPunning.TVrpRun.Check, DRagLint.V166.VariantPunning.TVrpRun.Create, DRagLint.V166.VariantPunning.TVrpRun.Findings, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Returns: nil; Run.Findings</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
+    /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TVrpRun.Check"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TVrpRun.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.BranchesOverlap"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.Catalog"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.BranchesOverlap"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.Catalog"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.BranchesOverlap"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.Catalog"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V166.VariantPunning.TV166VariantPunningRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

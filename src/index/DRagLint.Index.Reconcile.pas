@@ -267,15 +267,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas)</para>
-      /// <para>Calls: DRagLint.Index.Closure.TClosureResolver.Create, DRagLint.Index.Closure.TClosureResolver.Resolve, DRagLint.Index.Reconcile.IsStaleName, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, DRagLint.Index.Reconcile.TProjectReconciler.UnderLibraryRoot, LowerCase, SameText</para>
-      /// <para>Complexity: 12 (cyclomatic, outer body), 128 lines (full implementation)</para>
+      /// <para>Calls: DRagLint.Index.Closure.TClosureResolver.Create, DRagLint.Index.Closure.TClosureResolver.Resolve, DRagLint.Index.Reconcile.DprojMainSource, DRagLint.Index.Reconcile.StaleNameReason, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers, DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, DRagLint.Index.Reconcile.TProjectReconciler.UnderLibraryRoot, LowerCase, SameText</para>
+      /// <para>Complexity: 13 (cyclomatic, outer body), 131 lines (full implementation)</para>
       /// <para>Reads: FLibraryRoots, FStaleGlobs</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Resolve"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.IsStaleName"/>
+      /// <seealso cref="DRagLint.Index.Reconcile.DprojMainSource"/>
+      /// <seealso cref="DRagLint.Index.Reconcile.StaleNameReason"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprojMembers"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Analyze(const AProjectFile: string): TReconcileResult;
@@ -295,15 +295,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas)</para>
-      /// <para>Calls: Default, DRagLint.Index.Reconcile.EditDpr, DRagLint.Index.Reconcile.EditDproj, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, LowerCase, SameText</para>
+      /// <para>Calls: Default, DRagLint.Index.Reconcile.DprojMainSource, DRagLint.Index.Reconcile.EditDpr, DRagLint.Index.Reconcile.EditDproj, DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath, LowerCase, SameText</para>
       /// <para>Returns: Default(TReconcileApplyResult)</para>
-      /// <para>Complexity: 11 (cyclomatic, outer body), 103 lines (full implementation)</para>
+      /// <para>Complexity: 13 (cyclomatic, outer body), 107 lines (full implementation)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Index.Reconcile.DprojMainSource"/>
       /// <seealso cref="DRagLint.Index.Reconcile.EditDpr"/>
       /// <seealso cref="DRagLint.Index.Reconcile.EditDproj"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.MakeRelPath"/>
       /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.Analyze"/>
-      /// <seealso cref="DRagLint.Index.Reconcile.TProjectReconciler.CollectDprMembers"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Apply(const AProjectFile: string; const AResult: TReconcileResult): TReconcileApplyResult;
@@ -321,11 +321,9 @@ type
 /// <returns>True if the name looks stale.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas)</para>
-/// <para>Calls: DRagLint.Index.Glob.TGlob.Matches</para>
-/// <para>Returns: False</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.Index.Glob.TGlob.Matches"/>
+/// <para>Calls: DRagLint.Index.Reconcile.StaleNameReason</para>
+/// <para>Returns: StaleNameReason(AFileName, AExtraGlobs) &lt;&gt; ''</para>
+/// <seealso cref="DRagLint.Index.Reconcile.StaleNameReason"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsStaleName(const AFileName: string; const AExtraGlobs: TArray<string>): Boolean;

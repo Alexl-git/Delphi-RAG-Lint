@@ -123,6 +123,15 @@ function GenerateFormsCsv(const ADbPaths: TArray<string>; const AProjectFile, AR
 /// <param name="ARootForm">Root form class; '' = auto-detect.</param>
 /// <returns>ANSI CSV text incl. the provenance footer.</returns>
 /// <exception cref="ESchemaUnreadable">Index schema below the readable minimum (never migrated).</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas)</para>
+/// <para>Calls: DRagLint.FormsMap.GenerateFormsCsvCore, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable</para>
+/// <para>Returns: GenerateFormsCsvCore(Primary, nil, AProjectFile, ARootForm, ADbPath, True)</para>
+/// <seealso cref="DRagLint.FormsMap.GenerateFormsCsvCore"/>
+/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GenerateFormsCsvReadOnly(const ADbPath, AProjectFile, ARootForm: string): string;
 
 implementation

@@ -18,19 +18,42 @@ type
   /// <param name="pSymbol">A bare identifier the generated code names (type, routine, constant).</param>
   /// <returns>The declaring unit; '' when the index does not know the symbol or more than one unit
   /// declares it (the generator's table decides then).</returns>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas), declaration (DRagLint.FieldRepo.LookupLayer.pas), DRagLint.CLI.Repo.IndexUnitResolver (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas) (+9 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmUnitResolver = reference to function(const pSymbol: string): string;
 
   /// <summary>The generator's own symbol -> unit table: the fallback of a TOrmUnitResolver.</summary>
-  /// <remarks>Case-insensitive keys. Built by OrmDefaultUnitMap; the generator adds the per-table
-  /// names (Imc&lt;T&gt; -> i&lt;T&gt;, Tmc&lt;T&gt; -> u&lt;T&gt;, enumeration types). The caller owns it.</remarks>
+  /// <remarks>
+  /// Case-insensitive keys. Built by OrmDefaultUnitMap; the generator adds the per-table
+  /// names (Imc&lt;T&gt; -> i&lt;T&gt;, Tmc&lt;T&gt; -> u&lt;T&gt;, enumeration types). The caller owns it.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.TOrmGenerator.UnitMap (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmUses.OrmDefaultUnitMap (DRagLint.FieldRepo.OrmUses.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.OrmGen, DRagLint.FieldRepo.OrmUses</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmUnitMap = class(TDictionary<string, string>)
   public
     /// <summary>Constructor: creates an empty, case-insensitive table.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmUses.OrmDefaultUnitMap (DRagLint.FieldRepo.OrmUses.pas)</para>
+    /// <para>constructor</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create;
   end;
 
   /// <summary>One declaration the index returned for a bare name, as OrmPickUnit weighs it.</summary>
-  /// <remarks>Filled by the index reader (DRagLint.CLI.Repo IndexUnitResolver), one per symbol row.</remarks>
+  /// <remarks>
+  /// Filled by the index reader (DRagLint.CLI.Repo IndexUnitResolver), one per symbol row.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmUses.pas) ?, DRagLint.CLI.Repo.IndexUnitResolver (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.OrmUses.OrmPickUnit (DRagLint.FieldRepo.OrmUses.pas) ?, DRagLint.FieldRepo.OrmUses.OrmPickUnit.Pick (DRagLint.FieldRepo.OrmUses.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.OrmUses</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmSymbolHit = record
     /// <summary>The declaring unit (file base name); '' = unknown, the hit is ignored.</summary>
     UnitName: string;
@@ -44,19 +67,44 @@ type
 
 /// <summary>A new table holding every symbol the generator's templates name, with its unit.</summary>
 /// <returns>The table; the caller frees it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UnitMap (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmUses.TOrmUnitMap.Create</para>
+/// <para>Returns: TOrmUnitMap.Create</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.TOrmUnitMap.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrmDefaultUnitMap: TOrmUnitMap;
 
 /// <summary>The text with comments, compiler directives and string literals blanked to spaces (same length, same
 /// line ends), so a regex over it sees only code and its offsets are the offsets of pText.</summary>
 /// <param name="pText">Object Pascal source.</param>
 /// <returns>The blanked text; Length(Result) = Length(pText).</returns>
-/// <remarks>1.66 ORMT2-A made it public: update-orm finds the interface uses clause of a unit with it.</remarks>
+/// <remarks>
+/// 1.66 ORMT2-A made it public: update-orm finds the interface uses clause of a unit with it.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.WithInterfaceUnit (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmUses.OrmComputeUses (DRagLint.FieldRepo.OrmUses.pas), DRagLint.FieldRepo.OrmUses.OrmNeededUnits (DRagLint.FieldRepo.OrmUses.pas), DRagLint.FieldRepo.OrmUses.OrmRefreshUses (DRagLint.FieldRepo.OrmUses.pas), DRagLint.FieldRepo.OrmUses.ScanSection (DRagLint.FieldRepo.OrmUses.pas)</para>
+/// <para>Calls: CharInSet, DRagLint.FieldRepo.OrmUses.CodeOnly.Blank, PosEx</para>
+/// <para>Returns: SB.ToString</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 46 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.CodeOnly.Blank"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CodeOnly(const pText: string): string;
 
 /// <summary>True for a name the compiler knows without any unit: the intrinsic types (Integer, string,
 /// Double, ...) and routines (Length, Round, SizeOf, ...). They are declared in no unit the index can hold.</summary>
 /// <param name="pSymbol">A bare identifier; case-insensitive.</param>
 /// <returns>True when pSymbol is a compiler intrinsic.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmUses.OrmPickUnit (DRagLint.FieldRepo.OrmUses.pas)</para>
+/// <para>Calls: MatchText</para>
+/// <para>Returns: MatchText(pSymbol, COMPILER_INTRINSICS)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrmIsCompilerIntrinsic(const pSymbol: string): Boolean;  // dl:ok unused-public-symbol@0382 -- REVIEWED v160 INT: public for tests\fieldrepo\OrmGenTests.dpr, which this project index does not cover
 
 /// <summary>The declaring unit of a bare name from the hits ONE index returned for it (v160 ORMGEN3, item 9).</summary>
@@ -64,9 +112,19 @@ function OrmIsCompilerIntrinsic(const pSymbol: string): Boolean;  // dl:ok unuse
 /// <param name="pHits">The index rows for that name; implementation-section hits and hits without a unit are ignored.</param>
 /// <param name="pUnit">Receives the unit; '' when more than one unit answers at the deciding level (ambiguous).</param>
 /// <returns>True when the hits decide (pUnit set, possibly ''); False when they say nothing, so the next index is asked.</returns>
-/// <remarks>Order: unit-level declarations win (one unit = it, more = ''); else a compiler intrinsic is 'System'
+/// <remarks>
+/// Order: unit-level declarations win (one unit = it, more = ''); else a compiler intrinsic is 'System'
 /// (Integer must never become a library enumeration value such as TdxFastComparerType.Integer); else the values of
-/// unscoped enumerations decide the same way. A unit-level declaration still shadows an intrinsic, as in Delphi.</remarks>
+/// unscoped enumerations decide the same way. A unit-level declaration still shadows an intrinsic, as in Delphi.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.IndexUnitResolver (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmUses.OrmIsCompilerIntrinsic, DRagLint.FieldRepo.OrmUses.OrmPickUnit.Pick, MatchText</para>
+/// <para>Returns: True; Pick( True, pUnit)</para>
+/// <para>Mutates: pUnit (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.OrmIsCompilerIntrinsic"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.OrmPickUnit.Pick"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrmPickUnit(const pSymbol: string; const pHits: TArray<TOrmSymbolHit>; out pUnit: string): Boolean;
 
 
@@ -77,19 +135,22 @@ function OrmPickUnit(const pSymbol: string; const pHits: TArray<TOrmSymbolHit>; 
 /// <param name="pMap">The generator's table.</param>
 /// <returns>The unit text with the clauses replaced (a clause that would be empty is removed, a missing
 /// one is inserted after the section keyword line and the line after it).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.OrmUses.CodeOnly, DRagLint.FieldRepo.OrmUses.FindUses, DRagLint.FieldRepo.OrmUses.OrmNeededUnits, DRagLint.FieldRepo.OrmUses.ReplaceClause, DRagLint.FieldRepo.OrmUses.UnitName, MatchText</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.CodeOnly"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.FindUses"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.OrmNeededUnits"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.ReplaceClause"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.UnitName"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap): string;
 
 /// <summary>update-orm over an EXISTING unit: drops the units the generator knows (TableTools
 /// boilerplate and its own table) that nothing in the unit needs, adds the needed ones it lacks, and
 /// keeps every other unit where it is.</summary>
-/// <remarks>Removal needs POSITIVE evidence (REV-159 S1): a unit is removed only when every identifier
-/// the unit names resolved to a unit (index or table) -- one unknown or ambiguous name (more than one
-/// unit declares it, or no index has it) and nothing is removed, only added. A unit named as a
-/// qualifier (`Data.DB.TField`) is kept, and so is the unit of a name the code may declare itself
-/// (`Name:` is a field, a parameter -- or a case label such as `mtError:`).
-/// A clause holding a compiler directive or a comment (`{$IFDEF}`, `{ }`, `(* *)`, `//`) is never
-/// rewritten (REV-159 S2): its changes are reported as 'uses ?-X' / 'uses ?+X' and the clause is left
-/// byte-identical.</remarks>
 /// <param name="pText">The unit text.</param>
 /// <param name="pResolver">The index. Must not be nil: without it hand-written code could lose a unit
 /// the table cannot see; update-orm does not call this then.</param>
@@ -97,8 +158,26 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// <param name="pChanges">Receives one 'uses -X' / 'uses +X' entry per unit removed / added, or
 /// 'uses ?-X' / 'uses ?+X' for a change it suggests but did not make (a clause with directives or comments).</param>
 /// <returns>The unit text; byte-identical when nothing changes.</returns>
-/// <remarks>System.SysUtils is never removed from an existing unit: its string helpers are reached by
-/// member syntax only, which hand-written code may use anywhere.</remarks>
+/// <remarks>
+/// Removal needs POSITIVE evidence (REV-159 S1): a unit is removed only when every identifier
+/// the unit names resolved to a unit (index or table) -- one unknown or ambiguous name (more than one
+/// unit declares it, or no index has it) and nothing is removed, only added. A unit named as a
+/// qualifier (`Data.DB.TField`) is kept, and so is the unit of a name the code may declare itself
+/// (`Name:` is a field, a parameter -- or a case label such as `mtError:`).
+/// A clause holding a compiler directive or a comment (`{$IFDEF}`, `{ }`, `(* *)`, `//`) is never
+/// rewritten (REV-159 S2): its changes are reported as 'uses ?-X' / 'uses ?+X' and the clause is left
+/// byte-identical.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.OrmUses.ClauseHasNonCode, DRagLint.FieldRepo.OrmUses.CodeOnly, DRagLint.FieldRepo.OrmUses.FindUses, DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Refresh, DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Report, DRagLint.FieldRepo.OrmUses.ReplaceClause, DRagLint.FieldRepo.OrmUses.ScanSection, DRagLint.FieldRepo.OrmUses.UnitName, DRagLint.FieldRepo.OrmUses.WithoutUses, MatchText, Qualified, SameText</para>
+/// <para>Mutates: pChanges (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.ClauseHasNonCode"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.CodeOnly"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.FindUses"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Refresh"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Report"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
   out pChanges: TArray<string>): string;
 

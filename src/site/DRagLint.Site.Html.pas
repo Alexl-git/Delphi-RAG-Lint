@@ -17,9 +17,20 @@ type
   /// <param name="pCref">The cref text, as written.</param>
   /// <returns>The URL relative to the site root (e.g. <c>types/A.TFoo.html#m-Load</c>); '' when no generated page
   /// documents the symbol (the renderer then writes the name as code, never a dead link).</returns>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Html.pas), DRagLint.Site.Generator.ResolverFor (DRagLint.Site.Generator.pas), DRagLint.Site.Html.DocXmlToHtml (DRagLint.Site.Html.pas), DRagLint.Site.Html.RenderDocBlock (DRagLint.Site.Html.pas), DRagLint.Site.Html.TDocWriter.Create (DRagLint.Site.Html.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteLinkResolver = reference to function(const pCref: string): string;
 
   /// <summary>One named doc item: a param (Name = parameter name) or an exception (Name = exception type).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Html.pas), DRagLint.Site.Model.ParseItems (DRagLint.Site.Model.pas)</para>
+  /// <para>Used in units: DRagLint.Site.Html, DRagLint.Site.Model</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteDocItem = record
     /// <summary>The parameter name or the exception type, as written.</summary>
     Name: string;
@@ -28,8 +39,14 @@ type
   end;
 
   /// <summary>The DocInsight fields of one symbol, as symbol_docs stores them.</summary>
-  /// <remarks>Every text field may hold inner XMLDoc markup (para, c, code, see, paramref, list); the renderer
-  /// handles it. An empty field is not rendered.</remarks>
+  /// <remarks>
+  /// Every text field may hold inner XMLDoc markup (para, c, code, see, paramref, list); the renderer
+  /// handles it. An empty field is not rendered.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Html.pas) ?, declaration (DRagLint.Site.Model.pas) ?, DRagLint.Site.Html.RenderDocBlock (DRagLint.Site.Html.pas) ?, DRagLint.Site.Model.LoadDocs (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.DocOf (DRagLint.Site.Model.pas)</para>
+  /// <para>Used in units: DRagLint.Site.Html, DRagLint.Site.Model</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteDoc = record
     /// <summary>The summary text.</summary>
     Summary: string;
@@ -51,6 +68,14 @@ type
     SeeAlso: TArray<string>;
     /// <summary>True when the index holds a doc comment for the symbol at all.</summary>
     /// <returns>True when any field is set.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Site.Html.RenderDocBlock (DRagLint.Site.Html.pas)</para>
+    /// <para>Returns: HasText or HasItems or Deprecated</para>
+    /// <para>Reads: Summary, Remarks, Returns, Example, Since, Params, Exceptions, SeeAlso (+1 more)</para>
+    /// <para>Effect-free (proven)</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasAny: Boolean;
   end;
 
@@ -58,13 +83,25 @@ type
 /// <param name="pText">Any text.</param>
 /// <returns>pText with &amp; &lt; &gt; and the double quote escaped, and every character outside printable 7-bit
 /// ASCII (tab, CR and LF excepted) written as a numeric reference, so the page stays 7-bit ASCII.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Site.Generator.HubHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.OldStages (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.PageHead (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.DepthHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.FactsHtml (DRagLint.Site.Generator.pas) (+9 more)</para>
+/// <para>Returns: SB.ToString</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HtmlEscape(const pText: string): string;
 
 /// <summary>The page file name (without extension) of a qualified name.</summary>
 /// <param name="pQName">The qualified name.</param>
 /// <returns>pQName with every character outside A-Z a-z 0-9 '.' '-' '_' replaced by '_'.</returns>
-/// <remarks>Two names that differ only by case, or only by replaced characters, give the same slug; the
-/// generator makes them unique (it adds a suffix in its own fixed page order).</remarks>
+/// <remarks>
+/// Two names that differ only by case, or only by replaced characters, give the same slug; the
+/// generator makes them unique (it adds a suffix in its own fixed page order).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Site.Model.TSiteLoader.AssignUrls (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas)</para>
+/// <para>Returns: TRegEx.Replace(pQName, '[^A-Za-z0-9._-]', '_')</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SiteSlug(const pQName: string): string;
 
 /// <summary>Renders the whole DocInsight block of one symbol.</summary>
@@ -77,6 +114,18 @@ function SiteSlug(const pQName: string): string;
 /// see also (<c>doc-seealso</c>). Inside each text: para becomes p, c and paramref code, code a code block, list a list,
 /// see / seealso a link (or code when the cref has no page); the drag-lint:auto markers are dropped and any other tag
 /// is shown as escaped text.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Site.Generator.TSiteRun.MemberHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.PageHtml (DRagLint.Site.Generator.pas)</para>
+/// <para>Calls: DRagLint.Site.Html.DocXmlToHtml, DRagLint.Site.Html.HtmlEscape, DRagLint.Site.Html.Section, DRagLint.Site.Html.TSiteDoc.HasAny</para>
+/// <para>Returns: ''; SB.ToString</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 48 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Site.Html.DocXmlToHtml"/>
+/// <seealso cref="DRagLint.Site.Html.HtmlEscape"/>
+/// <seealso cref="DRagLint.Site.Html.Section"/>
+/// <seealso cref="DRagLint.Site.Html.TSiteDoc.HasAny"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderDocBlock(const pDoc: TSiteDoc; const pResolve: TSiteLinkResolver; const pRootPrefix: string): string;
 
 implementation

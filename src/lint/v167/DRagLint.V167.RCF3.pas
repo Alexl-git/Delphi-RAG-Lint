@@ -47,6 +47,12 @@ const
 
 type
   /// <summary>Two adjacent declaration sections of the same kind and keyword(s).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V167.RCF3.pas) ?, DRagLint.Fix.V167.RCF3.FixConsecutiveSection (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections (DRagLint.V167.RCF3.pas) ?, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs (DRagLint.V167.RCF3.pas) ?, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk (DRagLint.V167.RCF3.pas) ?</para>
+  /// <para>Used in units: DRagLint.Fix.V167.RCF3, DRagLint.V167.RCF3</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcf3SectionPair = record
     /// <summary>The section that stays.</summary>
     First: TTSNode;
@@ -55,8 +61,14 @@ type
   end;
 
   /// <summary>The RC-F3 coded checks over one unit, plus the tree facts the RC-F3 fixers re-derive.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index. ARaw is the on-disk text (TParsedFile.RawSrc, or Src
-  /// when the walk did not preprocess); ASrc is the text the tree was parsed from. Both share byte offsets.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index. ARaw is the on-disk text (TParsedFile.RawSrc, or Src
+  /// when the walk did not preprocess); ASrc is the text the tree was parsed from. Both share byte offsets.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Fix.V167.RCF3.ClassMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.FixConsecutiveSection (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.FixLegacyInitialization (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.FixUsesNotAlphabetical (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.TypeMergeSafe (DRagLint.Fix.V167.RCF3.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.Fix.V167.RCF3, DRagLint.V167.RCF3</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcf3Checks = class
   public
     /// <summary>True when ARaw[AFrom, ATo) holds only blanks (space, tab, CR, LF).</summary>
@@ -64,34 +76,123 @@ type
     /// <param name="AFrom">First byte offset of the gap.</param>
     /// <param name="ATo">Byte offset just after the gap.</param>
     /// <returns>True for an empty gap; False when a comment, a directive or any token sits in it.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Fix.V167.RCF3.FixLegacyInitialization (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Empty (DRagLint.V167.RCF3.pas) ?, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk (DRagLint.V167.RCF3.pas) ?</para>
+    /// <para>Calls: DRagLint.V167.RCF3.IsBlankByte, Integer, UInt32</para>
+    /// <para>Returns: True</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF3.IsBlankByte"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.EmptySections"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.KeywordText"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.LegacyBlock"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function BlankGap(const ARaw: TBytes; AFrom, ATo: UInt32): Boolean; static;
     /// <summary>The opening keyword(s) of a section node, lower-cased and joined by one blank.</summary>
     /// <param name="ASrc">The parsed text.</param>
     /// <param name="ASection">A declVars / declConsts / declTypes / declSection node.</param>
     /// <returns>E.g. 'var', 'threadvar', 'resourcestring', 'strict private', 'class var'; '' when it has none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Fix.V167.RCF3.FixConsecutiveSection (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Walk (DRagLint.V167.RCF3.pas) ?, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk (DRagLint.V167.RCF3.pas) ?</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpText, DRagLint.V167.RCF3.IsKeyword, LowerCase, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, Trim</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpText"/>
+    /// <seealso cref="DRagLint.V167.RCF3.IsKeyword"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.BlankGap"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function KeywordText(const ASrc: TBytes; const ASection: TTSNode): string; static;
     /// <summary>Every pair of adjacent sections consecutive-declaration-section reports, in source order.</summary>
     /// <param name="ASrc">The parsed text.</param>
     /// <param name="ARaw">On-disk bytes (gap test).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>The pairs; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Fix.V167.RCF3.FixConsecutiveSection (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections (DRagLint.V167.RCF3.pas)</para>
+    /// <para>Calls: BlankGap, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk, KeywordText, PairKind</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.BlankGap"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.EmptySections"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.KeywordText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function SectionPairs(const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TRcf3SectionPair>; static;
     /// <summary>The `unit` node under the root.</summary>
     /// <param name="ARoot">Root node of the parse tree.</param>
     /// <returns>The unit node; a null node for a program, library or package.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Fix.V167.RCF3.FixUsesNotAlphabetical (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.LegacyBlock (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical (DRagLint.V167.RCF3.pas)</para>
+    /// <para>Calls: Default, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Returns: Default(TTSNode)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.BlankGap"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function UnitNode(const ARoot: TTSNode): TTSNode; static;
     /// <summary>The legacy `begin .. end.` block of a unit (a block that is a direct child of `unit`).</summary>
     /// <param name="ARoot">Root node of the parse tree.</param>
     /// <returns>The block; a null node when the unit has none or the file is not a unit.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Fix.V167.RCF3.FixLegacyInitialization (DRagLint.Fix.V167.RCF3.pas)</para>
+    /// <para>Calls: Default, DRagLint.V167.RCF3.TRcf3Checks.UnitNode, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Returns: Default(TTSNode)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.UnitNode"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function LegacyBlock(const ARoot: TTSNode): TTSNode; static;
     /// <summary>The sort key of one uses entry: its module name with blanks removed.</summary>
     /// <param name="ASrc">The parsed text.</param>
     /// <param name="AUsesUnit">A declUsesUnit node.</param>
     /// <returns>The key; compare keys with CompareText.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical (DRagLint.V167.RCF3.pas)</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpText</para>
+    /// <para>Returns: TRegEx.Replace(CmpText(ASrc, AUsesUnit), '\s+', '')</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpText"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.BlankGap"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.EmptySections"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.KeywordText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function UsesKey(const ASrc: TBytes; const AUsesUnit: TTSNode): string; static;
     /// <summary>The members of a section: its named children after the opening keyword(s), comments left out.</summary>
     /// <param name="ASection">A declVars / declConsts / declTypes / declSection node.</param>
     /// <returns>The member nodes in source order; empty for an empty section.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Fix.V167.RCF3.ClassMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.TypeMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Empty (DRagLint.V167.RCF3.pas) ?</para>
+    /// <para>Calls: DRagLint.V167.RCF3.IsKeyword, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF3.IsKeyword"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.BlankGap"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Members(const ASection: TTSNode): TArray<TTSNode>; static;
     /// <summary>F3.1: consecutive sections of the same kind and keyword(s).</summary>
     /// <param name="AFile">Path reported in the findings.</param>
@@ -99,6 +200,19 @@ type
     /// <param name="ARaw">On-disk bytes.</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>One finding per second section, on its keyword(s), in source order; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile (DRagLint.V167.RCF3.pas)</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCF3.LastKeyword, DRagLint.V167.RCF3.TRcf3Checks.KeywordText, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs, Format</para>
+    /// <para>Returns: nil</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
+    /// <seealso cref="DRagLint.V167.RCF3.LastKeyword"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.KeywordText"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.SectionPairs"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.BlankGap"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ConsecutiveSections(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
     /// <summary>F3.2: empty visibility sections, empty class-level var sections and an empty unit.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
@@ -106,6 +220,19 @@ type
     /// <param name="ARaw">On-disk bytes.</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>Findings on the empty section's keyword(s) or on the unit header; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile (DRagLint.V167.RCF3.pas)</para>
+    /// <para>Calls: BlankGap, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Walk, DRagLint.V167.RCF3.TRcf3Checks.UnitNode, DRagLint.V167.RCF3.UnitIsEmpty, Empty, Format, HasCommentChild, KeywordText, LastKeyword (+7 more)</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Walk"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.UnitNode"/>
+    /// <seealso cref="DRagLint.V167.RCF3.UnitIsEmpty"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.Child"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function EmptySections(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
     /// <summary>F3.4: the first out-of-order unit of each run of a unit's uses clauses.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
@@ -113,34 +240,114 @@ type
     /// <param name="ARaw">On-disk bytes.</param>
     /// <param name="ARoot">Root node of the parse tree.</param>
     /// <returns>Findings on uses entries; nil for a program / library / package or when every run is sorted.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile (DRagLint.V167.RCF3.pas)</para>
+    /// <para>Calls: CompareText, Default, DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCF3.CommaGap, DRagLint.V167.RCF3.TRcf3Checks.UnitNode, DRagLint.V167.RCF3.TRcf3Checks.UsesKey, Format, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Returns: nil</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpCollect"/>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
+    /// <seealso cref="DRagLint.V167.RCF3.CommaGap"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.UnitNode"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.UsesKey"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function UsesNotAlphabetical(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v167 lane RC-F3; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV167RCF3Rules = class
   public
     /// <summary>Declares the three coded rule ids (structure / hint, default OFF).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: the rules this run enabled, from the parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings; nil when none, when no RC-F3 rule is enabled or the file does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections, DRagLint.V167.RCF3.TRcf3Checks.EmptySections, DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical, DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 20 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.EmptySections"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile.Enabled"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

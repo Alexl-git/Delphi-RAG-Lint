@@ -62,7 +62,7 @@ type
     /// <returns>True when present (even with an empty value).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Ask.ReportCommandText (DRagLint.Charts.Ask.pas), DRagLint.Charts.Compare.TargetWithTo (DRagLint.Charts.Compare.pas), DRagLint.Charts.Producer.Delphi.NumArg (DRagLint.Charts.Producer.Delphi.pas), DRagLint.Charts.ReportHeader.BuildCommandLine (DRagLint.Charts.ReportHeader.pas), DRagLint.CLI.Compare.CompareTargetOf (DRagLint.CLI.Compare.pas)</para>
+    /// <para>Called from: DRagLint.Charts.Ask.ReportCommandText (DRagLint.Charts.Ask.pas), DRagLint.Charts.Compare.TargetWithTo (DRagLint.Charts.Compare.pas), DRagLint.Charts.Producer.Delphi.NumArg (DRagLint.Charts.Producer.Delphi.pas), DRagLint.Charts.Q.FindingsMap.TFindingsMap.BuildDot (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.CLI.Compare.CompareTargetOf (DRagLint.CLI.Compare.pas) (+3 more)</para>
     /// <para>Calls: DRagLint.Charts.ReportHeader.ArgIndex</para>
     /// <para>Returns: ArgIndex(Args, pName) &lt;&gt; NOT_FOUND</para>
     /// <para>Reads: Args</para>
@@ -78,7 +78,7 @@ type
     /// <returns>The value, or '' when the argument is absent.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.MetaJson (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.RegenerateText (DRagLint.Charts.Ask.pas), DRagLint.CLI.Compare.CompareIsSnapshotOnly (DRagLint.CLI.Compare.pas), DRagLint.CLI.Compare.CompareTargetOf (DRagLint.CLI.Compare.pas) (+15 more)</para>
+    /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.MetaJson (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.RegenerateText (DRagLint.Charts.Ask.pas), DRagLint.CLI.Compare.CompareIsSnapshotOnly (DRagLint.CLI.Compare.pas), DRagLint.CLI.Compare.CompareTargetOf (DRagLint.CLI.Compare.pas) (+17 more)</para>
     /// <para>Calls: DRagLint.Charts.ReportHeader.ArgIndex</para>
     /// <para>Returns: if I = NOT_FOUND then ''</para>
     /// <para>Reads: Args</para>
@@ -109,6 +109,9 @@ type
   /// ONE leading '-' (what the engine printed up to 1.55). csCli: every name has TWO
   /// (printed since 1.56). csMixed: both occur in one line -- nothing the engine ever
   /// printed, so a migration must leave such a line alone.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Charts.ReportHeader.pas), DRagLint.Charts.ReportHeader.DetectCommandStyle (DRagLint.Charts.ReportHeader.pas)</para>
+  /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCommandStyle = (csNone, csPowerShell, csCli, csMixed);
 
@@ -246,6 +249,14 @@ function BuildCommandLine(const pCmd: TReportCommand): string;
 /// <remarks>
 /// Uses ParseCommandLine's own token rules, so a quoted token and '-3' are values,
 /// never names. Pure; thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.MigrateReports.BuildNewCommand (DRagLint.CLI.MigrateReports.pas)</para>
+/// <para>Calls: DRagLint.Charts.ReportHeader.CommandTokens, DRagLint.Charts.ReportHeader.IsName, DRagLint.Charts.ReportHeader.NameMarks</para>
+/// <para>Returns: csMixed; csCli; csPowerShell; csNone</para>
+/// <seealso cref="DRagLint.Charts.ReportHeader.CommandTokens"/>
+/// <seealso cref="DRagLint.Charts.ReportHeader.IsName"/>
+/// <seealso cref="DRagLint.Charts.ReportHeader.NameMarks"/>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function DetectCommandStyle(const pText: string): TCommandStyle;
 

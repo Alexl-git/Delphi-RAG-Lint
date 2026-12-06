@@ -279,14 +279,14 @@ type
 /// ResolvePlan is not; touches no shared state of its own.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas), DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas)</para>
-/// <para>Calls: Default, DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Refactor.MultiProjectRename.DbKey, DRagLint.Refactor.MultiProjectRename.OwnerOf, DRagLint.Storage.FileMembership.DbMembership, FileExists, SameText</para>
+/// <para>Calls: Default, DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Refactor.MultiProjectRename.DbKey, DRagLint.Refactor.MultiProjectRename.OwnerOf, DRagLint.Refactor.MultiProjectRename.UnindexedGateProject, DRagLint.Storage.FileMembership.DbMembership, FileExists, SameText</para>
 /// <para>Returns: Default(TOwnerDiscovery)</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 69 lines (full implementation)</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 71 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Index.Plan.ResolvePlan"/>
 /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.Create"/>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.DbKey"/>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.OwnerOf"/>
-/// <seealso cref="DRagLint.Storage.FileMembership.DbMembership"/>
+/// <seealso cref="DRagLint.Refactor.MultiProjectRename.UnindexedGateProject"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindRenameOwners(const AManifest: TIndexManifest; const APlatform, AFilePath,
@@ -418,8 +418,9 @@ function PlanMultiProjectRename(const ADiscovery: TOwnerDiscovery;
 /// a store that cannot be opened is a refusal. Pinned by tests\autotest\run_rename_multiproject_gate.ps1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RenameReach (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: ChangeFileExt, CompareText, Default, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Refactor.MultiProjectRename.DbKey, DRagLint.Refactor.MultiProjectRename.FindRenameOwners, DRagLint.Refactor.MultiProjectRename.ProjectReason, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.AddEdits, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.Refuse, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.TakeOwner (+6 more)</para>
+/// <para>Calls: ChangeFileExt, CompareText, Default, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Refactor.MultiProjectRename.DbKey, DRagLint.Refactor.MultiProjectRename.FindRenameOwners, DRagLint.Refactor.MultiProjectRename.ProjectReason, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.AddEdits, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.Refuse, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.TakeOwner (+8 more)</para>
 /// <para>Returns: Default(TRenameReach)</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 136 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load"/>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.DbKey"/>
@@ -459,7 +460,7 @@ function NamingGateAlsoProjects(const APlans: TArray<TTargetPlan>; const APrimar
 /// <remarks>
 /// Reads only the file system. The same rule `rename --apply` uses (DRagLint.CLI.RenameGateProject).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.NamingFixGateProject (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.NamingFixGateProject (DRagLint.CLI.pas), DRagLint.CLI.PlanOneFileIndex (DRagLint.CLI.pas), DRagLint.CLI.ProjectFilesOfStore (DRagLint.CLI.pas)</para>
 /// <para>Calls: ChangeFileExt, ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileName, ExtractFilePath, FileExists, SameText</para>
 /// <para>Returns: ''; Candidate</para>
 /// <para>Touches: file system</para>
@@ -549,10 +550,11 @@ function GuardPlansAtWrite(var APlans: TArray<TTargetPlan>; AAllOrNothing: Boole
 /// run_rename_owners_harness.ps1 checks G1-G4.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.GuardPlansAtWrite (DRagLint.Refactor.MultiProjectRename.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.MultiProjectRename.SpanHolds, LowerCase</para>
+/// <para>Calls: Default, DRagLint.Core.Encoding.ReadSourceFileLines, DRagLint.Refactor.MultiProjectRename.SpanHolds, LowerCase</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: AStale (out)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileLines"/>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.SpanHolds"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

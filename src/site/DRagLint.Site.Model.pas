@@ -26,10 +26,21 @@ const
 
 type
   /// <summary>What a page documents.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadPages (DRagLint.Site.Model.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSitePageKind = (spkUnit, spkType);
 
   /// <summary>One resolved caller of a listed member: one row of `query find-callers --resolved` whose target is
   /// the member (callback reaches by name are not attributed to one member and are left out).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Model.pas), DRagLint.Site.Model.CallersOfId (DRagLint.Site.Model.pas)</para>
+  /// <para>Used in units: DRagLint.Site.Model</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteCaller = record
     /// <summary>The qualified name of the calling routine; '(unit level)' when none encloses the site.</summary>
     CallerQName: string;
@@ -44,6 +55,12 @@ type
   end;
 
   /// <summary>One depth of a member's impact, as `impact --qname` prints it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadCallers (DRagLint.Site.Model.pas)</para>
+  /// <para>Used in units: DRagLint.Site.Model</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteImpact = record
     /// <summary>The depth (1 = direct callers).</summary>
     Depth: Integer;
@@ -54,6 +71,12 @@ type
   end;
 
   /// <summary>One DFM event binding of a form class, as `wiring --qname` prints it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadWiring (DRagLint.Site.Model.pas)</para>
+  /// <para>Used in units: DRagLint.Site.Model</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteWiring = record
     /// <summary>The handler method name.</summary>
     Handler: string;
@@ -64,6 +87,12 @@ type
   end;
 
   /// <summary>One has-a edge: a field or property of a type whose declared type names another type page.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ResolveHasA (DRagLint.Site.Model.pas)</para>
+  /// <para>Used in units: DRagLint.Site.Model</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteHasA = record
     /// <summary>The field or property name.</summary>
     MemberName: string;
@@ -74,6 +103,12 @@ type
   end;
 
   /// <summary>One declaration listed on a page (a unit's interface declaration or a type's member).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.Decl (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.FactsHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.MemberHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.Site.Generator, DRagLint.Site.Model</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteMember = record
     /// <summary>The symbol id in the index (per database; never written to a page).</summary>
     Id: Int64;
@@ -111,6 +146,12 @@ type
   end;
 
   /// <summary>One uses-clause entry of a unit.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadUses (DRagLint.Site.Model.pas)</para>
+  /// <para>Used in units: DRagLint.Site.Model</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteUse = record
     /// <summary>The unit name as written.</summary>
     UnitName: string;
@@ -123,6 +164,12 @@ type
   end;
 
   /// <summary>One direct ancestor (parent class or implemented interface) of a type.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Model.pas), DRagLint.Site.Generator.TSiteRun.ChartOf.AncestorTip (DRagLint.Site.Generator.pas), DRagLint.Site.Model.TSiteLoader.ReadAncestors (DRagLint.Site.Model.pas)</para>
+  /// <para>Used in units: DRagLint.Site.Generator, DRagLint.Site.Model</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteAncestor = record
     /// <summary>The name as written in the heritage.</summary>
     Name: string;
@@ -133,7 +180,13 @@ type
   end;
 
   /// <summary>One page of the site.</summary>
-  /// <remarks>Owned by TSiteModel.Pages.</remarks>
+  /// <remarks>
+  /// Owned by TSiteModel.Pages.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.ChartOf (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.CollaborationChart (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.MemberHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Model.TSiteLoader.ReadPages (DRagLint.Site.Model.pas) (+18 more)</para>
+  /// <para>Used in units: DRagLint.Site.Generator, DRagLint.Site.Model</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSitePage = class
   strict private
     FPageKind: TSitePageKind;
@@ -211,8 +264,14 @@ type
   end;
 
   /// <summary>The site model: every page and the link map the renderer resolves crefs with.</summary>
-  /// <remarks>Not thread-safe while loading; read-only use (Resolve, Find) is safe from many threads once Load
-  /// returned.</remarks>
+  /// <remarks>
+  /// Not thread-safe while loading; read-only use (Resolve, Find) is safe from many threads once Load
+  /// returned.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.HubHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.ResolverFor (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.SearchIndexJson (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.Site.Generator, DRagLint.Site.Model</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteModel = class
   private
     FPages: TObjectList<TSitePage>;
@@ -221,43 +280,159 @@ type
     FShort: TDictionary<string, string>;
     FShortPage: TDictionary<string, TSitePage>;
     FTotalPages: Integer;
+    /// <param name="pQName"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pUrl"><!-- drag-lint:auto type -->const string</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Site.Model.TSiteModel.BuildLinks (DRagLint.Site.Model.pas)</para>
+    /// <para>Calls: LowerCase</para>
+    /// <para>Reads: FUrls</para>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Destroy"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Find"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure AddUrl(const pQName, pUrl: string);
+    /// <param name="pPage"><!-- drag-lint:auto type -->TSitePage</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Site.Model.TSiteLoader.Order (DRagLint.Site.Model.pas)</para>
+    /// <para>Calls: LowerCase</para>
+    /// <para>Reads: FPages, FByQName</para>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Destroy"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Find"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure AddPage(pPage: TSitePage);
+    /// <summary><!-- drag-lint:auto sum -->the cref map: every kept page by its qualified
+    /// name, then every listed member by its own (a page wins over a member of the same
+    /// name), then each page's short name when exactly one page carries it</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Site.Model.TSiteLoader.Run (DRagLint.Site.Model.pas)</para>
+    /// <para>Calls: DRagLint.Site.Model.TSiteModel.AddUrl, LowerCase</para>
+    /// <para>Reads: FPages, FShort, FShortPage   Writes: FShort, FShortPage</para>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Destroy"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Find"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure BuildLinks;
   public
     /// <summary>Constructor: creates an empty model.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas)</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FPages, FByQName, FUrls, FShort, FShortPage</para>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Destroy"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Find"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create;
     /// <summary>Frees the pages.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FShortPage, FShort, FUrls, FByQName, FPages</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Find"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>Reads the model from a project index.</summary>
     /// <param name="pDb">The index (opened read-only).</param>
     /// <param name="pMaxPages">At most this many pages, in page order; 0 = every page.</param>
+    /// <exception cref="ESchemaUnreadable"><!-- drag-lint:auto exc -->via DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable: :</exception>
     /// <exception cref="Exception">The index cannot be opened or read (the store's own exception).</exception>  // dl:ok doc-drift@7f20 -- REVIEWED 2026-11-30 REVFIX: the exception is the index store's, raised below Load when it opens the database; the body names none by design
-    /// <remarks>Links to a page cut by pMaxPages are not made: the model only knows the pages it keeps.
+    /// <remarks>
+    /// Links to a page cut by pMaxPages are not made: the model only knows the pages it keeps.
     /// <para>1.61 (G-77 S4): every listed routine and property also gets its resolved callers (the rows of
     /// `query find-callers --resolved --name` whose target is that member, callback reaches left out), every listed
     /// routine with a caller its impact levels (DRagLint.Wiring.ImpactLevelsForQName, depth SITE_IMPACT_DEPTH, as
     /// `impact`), its symbol facts dfm_event / sql_reads / sql_writes; every class that roots a .dfm its event
     /// bindings (DRagLint.Wiring.FormEventHandlers, as `wiring`); every type its has-a edges and held-by list.
-    /// Callers are looked up per symbol id (an overload lists its own), impact once per qualified name.</para></remarks>
+    /// Callers are looked up per symbol id (an overload lists its own), impact once per qualified name.</para>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Site.Generator.TSiteRun.Execute (DRagLint.Site.Generator.pas)</para>
+    /// <para>Calls: DRagLint.Site.Model.TSiteLoader.Create, DRagLint.Site.Model.TSiteLoader.Run, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection</para>
+    /// <seealso cref="DRagLint.Site.Model.TSiteLoader.Create"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteLoader.Run"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable"/>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Load(const pDb: string; pMaxPages: Integer);
     /// <summary>The kept page a type or unit name written on a page of unit pUnitQName names.</summary>
     /// <param name="pName">A qualified or short type / unit name.</param>
     /// <param name="pUnitQName">The unit of the page the name is written on (for an unqualified name).</param>
     /// <returns>The page; nil when no kept page carries the name, or when a short name is carried by more than
     /// one page.</returns>
-    /// <remarks>Tried in the order Resolve uses, pages only (never a member).</remarks>
+    /// <remarks>
+    /// Tried in the order Resolve uses, pages only (never a member).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Site.Model.TSiteLoader.ResolveHasA (DRagLint.Site.Model.pas)</para>
+    /// <para>Calls: DRagLint.Site.Model.TSiteModel.Find, LowerCase</para>
+    /// <para>Returns: nil; Find(Key); Find(pUnitQName + '.' + Key)</para>
+    /// <para>Reads: FShortPage</para>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Find"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ResolvePage(const pName, pUnitQName: string): TSitePage;
     /// <summary>The site-root-relative URL documenting a cref, as written on a page of unit pUnitQName.</summary>
     /// <param name="pCref">The cref.</param>
     /// <param name="pUnitQName">The unit of the page the cref is written on (for an unqualified cref).</param>
     /// <returns>The page or member URL; '' when no kept page documents it.</returns>
-    /// <remarks>Tried in order: the cref as a qualified name, pUnitQName + '.' + the cref, then the cref as a short
-    /// type / unit name that exactly one page carries.</remarks>
+    /// <remarks>
+    /// Tried in order: the cref as a qualified name, pUnitQName + '.' + the cref, then the cref as a short
+    /// type / unit name that exactly one page carries.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Site.Generator.ResolverFor (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.DepthHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.FactsHtml (DRagLint.Site.Generator.pas)</para>
+    /// <para>Calls: LowerCase</para>
+    /// <para>Returns: ''</para>
+    /// <para>Reads: FUrls, FShort</para>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Resolve(const pCref, pUnitQName: string): string;
     /// <summary>The kept page of a qualified name.</summary>
     /// <param name="pQName">The qualified name (any case).</param>
     /// <returns>The page; nil when none is kept.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Site.Generator.HubHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.SearchIndexJson (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.ChartOf.Node (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.CollaborationChart.Node (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.LinkTo (DRagLint.Site.Generator.pas) (+4 more)</para>
+    /// <para>Calls: LowerCase</para>
+    /// <para>Returns: nil</para>
+    /// <para>Reads: FByQName</para>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Find(const pQName: string): TSitePage;
     /// <summary>The kept pages, in page order.</summary>
     property Pages: TObjectList<TSitePage> read FPages;

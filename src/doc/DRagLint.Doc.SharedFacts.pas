@@ -109,8 +109,8 @@ type
   /// is cached in class state, keyed on the store it was built from.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: [drag-lint]DRagLint.CLI.DoDocDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocument (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.Doc.Document.SameButForLegacyPure (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Facts.FormatHoverCalledFromLine (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Regions.JoinUsedInEntries (DRagLint.Doc.Regions.pas),
-  /// [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent.SortedJoin (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.StripOwnTag (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.WithoutLegacyPure (DRagLint.Doc.SharedFacts.pas)</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Doc.Document, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.Doc.Facts, [drag-lint]DRagLint.Doc.Regions, [drag-lint]DRagLint.Doc.SharedFacts</para>
+  /// [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent.SortedJoin (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.ResetSharedFactsRunState (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.StripOwnTag (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.WithoutLegacyPure (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedWiring.FileNamesOtherProject (DRagLint.Doc.SharedWiring.pas), [drag-lint]DRagLint.Doc.SharedWiring.MergedEntries (DRagLint.Doc.SharedWiring.pas), [drag-lint]DRagLint.Doc.SharedWiring.ReconcileWiring (DRagLint.Doc.SharedWiring.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Doc.Document, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.Doc.Facts, [drag-lint]DRagLint.Doc.Regions, [drag-lint]DRagLint.Doc.SharedFacts, [drag-lint]DRagLint.Doc.SharedWiring</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSharedFacts = class  // dl:ok high-response@e60c -- REVIEWED 2026-11-22 SLZ-S07: high-response measured a response set of 58 (>50), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
@@ -257,9 +257,9 @@ type
     /// <para>Returns: KeepUsedInClassesText(ADocText, AStoredRemarks, AStore)</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.KeepUsedInClassesText"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function KeepUsedInClasses(const ADocText, AStoredRemarks: string;
@@ -354,8 +354,8 @@ type
     /// <seealso cref="DRagLint.Doc.SharedFacts.UnmarkedRegenerationDropsUnvouchable"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.IsShared"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RegenerationDropsUnvouchable(const AStored, AFresh: string;
@@ -373,15 +373,15 @@ type
     /// non-determinism. Two comparators is the mirrored-predicate trap; there
     /// is deliberately only one, and both callers route through it.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: [drag-lint]DRagLint.Doc.Facts.FormatHoverCalledFromLine (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Regions.JoinUsedInEntries (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent.SortedJoin (DRagLint.Doc.SharedFacts.pas)</para>
+    /// <para>Called from: [drag-lint]DRagLint.Doc.Facts.FormatHoverCalledFromLine (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Regions.JoinUsedInEntries (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent.SortedJoin (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedWiring.MergedEntries (DRagLint.Doc.SharedWiring.pas)</para>
     /// <para>Calls: CompareText, DRagLint.Doc.ProjectTags.BareEntry</para>
     /// <para>Returns: CompareText(BareEntry(X), BareEntry(Y)); CompareText(X, Y)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Doc.ProjectTags.BareEntry"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.IsLegacyPureOnlyBody"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CompareInboundEntries(const X, Y: string): Integer; static;
@@ -402,9 +402,9 @@ type
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.StoredBlockBody"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function StoredBlockBody(const AText: string): string; static;
@@ -415,10 +415,23 @@ type
     /// <param name="ABody">The block's body, between the markers.</param>
     /// <param name="AStore">The index asking.</param>
     /// <returns>True on such evidence; False for nil store or empty body.</returns>
-    /// <remarks>The evidence half of the participation rule, without the
+    /// <remarks>
+    /// The evidence half of the participation rule, without the
     /// `dl:shared` marker. DRagLint.Doc.SharedWiring asks it of every block of a
     /// file, because the block holding a registration line often has no inbound
-    /// fact of its own.</remarks>
+    /// fact of its own.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Doc.SharedWiring.FileNamesOtherProject (DRagLint.Doc.SharedWiring.pas)</para>
+    /// <para>Calls: DRagLint.Doc.SharedFacts.BlockCarriesTags, DRagLint.Doc.SharedFacts.BlockHoldsUnvouchable</para>
+    /// <para>Returns: BlockHoldsUnvouchable(AStore, ABody) or ((AStore &lt;&gt; nil) and BlockCarriesTags(ABody))</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.BlockCarriesTags"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.BlockHoldsUnvouchable"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function BlockNamesOtherProject(const ABody: string; const AStore: ISymbolStore): Boolean; static;
 
     /// <summary>The `Calls:` entries the STORED block names that the regenerated
@@ -441,9 +454,9 @@ type
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.UnitVouchable"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.IsLegacyPureOnlyBody"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CallsLostUnseen(const AStore: ISymbolStore; const AStoredBody,
@@ -471,9 +484,9 @@ type
     /// <para>Returns: Participates(AStore, AUnitPath, AStoredBody)</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.Participates"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function WantsWholeInboundLists(const AStoredBody: string;
@@ -502,9 +515,9 @@ type
     /// <para>Mutates: AStoredView (out), AFreshView (out)</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.WithoutFenceLine"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function LegacyPureViews(const AStored, AFresh: string;
@@ -523,9 +536,9 @@ type
     /// <para>Returns: (not MigrateLegacyPure) and (CollapseWs(AStoredBody) = LEGACY_PURE_PARA)</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.CollapseWs"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsLegacyPureOnlyBody(const AStoredBody: string): Boolean;
@@ -551,10 +564,16 @@ type
 
 /// <summary>Forgets the run-level closure-set cache (keyed by the store's address) and the two
 /// class vars a CLI run sets.</summary>
-/// <remarks>1.66 INPROC: an in-process host (DLTester, the IDE / MCP hosts) opens one project's
+/// <remarks>
+/// 1.66 INPROC: an in-process host (DLTester, the IDE / MCP hosts) opens one project's
 /// store where the previous Run's store of ANOTHER project lived, and the address key then served
 /// that project's unit set -- a shared unit documented against two indexes ping-ponged its
-/// `Registered as:` tags. DRagLint.CLI.Run calls this after every command. Not thread-safe.</remarks>
+/// `Registered as:` tags. DRagLint.CLI.Run calls this after every command. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas)</para>
+/// <para>Calls: FreeAndNil</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure ResetSharedFactsRunState;
 
 implementation

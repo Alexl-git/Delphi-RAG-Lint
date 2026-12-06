@@ -28,7 +28,13 @@ const
 
 type
   /// <summary>The RC-F1 coded rule over one parsed unit.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V167.RCF1.TV167RCF1Rules.CheckFile (DRagLint.V167.RCF1.pas)</para>
+  /// <para>Used in units: DRagLint.V167.RCF1</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcf1Checks = class
   public
     /// <summary>Runs pascal-style-result over one unit.</summary>
@@ -36,34 +42,111 @@ type
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>One finding per offending assignment, on its left-hand name token; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCF1.TV167RCF1Rules.CheckFile (DRagLint.V167.RCF1.pas)</para>
+    /// <para>Calls: DRagLint.V167.RCF1.TRcf1Run.Create, DRagLint.V167.RCF1.TRcf1Run.Run</para>
+    /// <para>Returns: LRun.Run</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF1.TRcf1Run.Create"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TRcf1Run.Run"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v167 lane RC-F1; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV167RCF1Rules = class
   public
     /// <summary>Declares every rule id this lane emits from code (pascal-style-result: a refactoring hint, OFF).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: pascal-style-result when this run enabled it, from the parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings; nil when none, when the rule is not enabled or the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V167.RCF1.TRcf1Checks.Check, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Returns: nil; TRcf1Checks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
+    /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TRcf1Checks.Check"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCF1.TV167RCF1Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 
@@ -71,7 +154,13 @@ type
 /// (the X- or EXTENDEDSYNTAX OFF switch, also inside a combined H+,X- switch).</summary>
 /// <param name="AText">Source text (any part of a unit).</param>
 /// <returns>True when such a directive occurs anywhere in AText.</returns>
-/// <remarks>Shared with the fixer (DRagLint.Fix.V167.RCF1), which re-checks it before rewriting.</remarks>
+/// <remarks>
+/// Shared with the fixer (DRagLint.Fix.V167.RCF1), which re-checks it before rewriting.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Fix.V167.RCF1.FixPascalStyleResult (DRagLint.Fix.V167.RCF1.pas), DRagLint.V167.RCF1.TRcf1Run.CheckRoutine (DRagLint.V167.RCF1.pas)</para>
+/// <para>Returns: TRegEx.IsMatch(AText, RX_X_OFF, [roIgnoreCase])</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ExtendedSyntaxSwitchedOff(const AText: string): Boolean;
 
 implementation

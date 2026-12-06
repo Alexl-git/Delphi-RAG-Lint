@@ -52,7 +52,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: ArgsKey, BitMaskPieces, CheckBitMask, CheckCase, CheckDoubleLookup, CheckIndent, CheckRegex, CollectContainsKey, Copy, CreateStoreTypeOracle (+21 more)</para>
+    /// <para>Calls: ArgsKey, BitMaskPieces, CheckBitMask, CheckCase, CheckDoubleLookup, CheckIndent, CheckRegex, CollectContainsKey, Copy, CreateStoreTypeOracle (+20 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Directives: static</para>

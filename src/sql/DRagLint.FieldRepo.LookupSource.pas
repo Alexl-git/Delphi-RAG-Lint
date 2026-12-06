@@ -16,17 +16,48 @@ uses
 
 type
   /// <summary>How well a candidate's rows are proved to be the whole table.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoLookup.pas), declaration (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.ProofOf (DRagLint.FieldRepo.LookupSource.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupProof = (lpProved, lpAccepted, lpRanked, lpFiltered);
   /// <summary>The outcome of one resolution.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoLookup.pas) ?, declaration (DRagLint.FieldRepo.LookupSource.pas) ?, DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas), DRagLint.FieldRepo.LookupSource.Choose (DRagLint.FieldRepo.LookupSource.pas) ?</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupStatus = (lsProved, lsAccepted, lsRanked, lsLayer, lsBlocked);
   /// <summary>Where a candidate holder lives relative to the form.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoLookup.pas), declaration (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.ModuleCandidates (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.ScanDfm (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.ScanDfmFile (DRagLint.FieldRepo.LookupSource.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupOrigin = (loSameForm, loInherited, loModuleInUses, loModuleNotInUses, loFrame, loCodeCreated);
   /// <summary>How the lookup is wired: a LookupDataSet DFM item, or a line of code.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoLookup.pas), declaration (DRagLint.FieldRepo.LookupSource.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupWiring = (lwDfm, lwCode);
   /// <summary>Is the holder opened at run time?</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoLookup.pas), declaration (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.AncestorTest (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.BlockTest (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.OpenedRank (DRagLint.FieldRepo.LookupSource.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupOpened = (opUnknown, opYes, opNo);
 
   /// <summary>One reason with its place; FileName = '' for a DFM-test reason of the component itself.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupSource.pas) ?, DRagLint.CLI.RepoLookup.CandidateJson (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.CLI.RepoLookup.PrintLookup (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.FieldRepo.LookupSource.Classify (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.CodeSqlDoubt (DRagLint.FieldRepo.LookupSource.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.LookupSource</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupEvidence = record
     /// <summary>'dfm', 'member', 'escape', 'event', 'unresolved', 'find', 'reach', 'loader', 'stale'.</summary>
     Kind: string;
@@ -41,8 +72,14 @@ type
   end;
 
   /// <summary>Where a holder dataset's rows come from (the rules of DfmReadPlan).</summary>
-  /// <remarks>Public twin of the implementation-only TSource of DRagLint.FieldRepo.DfmWritePlan, which this unit
-  /// cannot use (DfmWritePlan calls the resolver). LOOKUP-RES may make DfmWritePlan use this one.</remarks>
+  /// <remarks>
+  /// Public twin of the implementation-only TSource of DRagLint.FieldRepo.DfmWritePlan, which this unit
+  /// cannot use (DfmWritePlan calls the resolver). LOOKUP-RES may make DfmWritePlan use this one.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupSource.pas) ?, DRagLint.FieldRepo.LookupSource.CodeSqlDoubt (DRagLint.FieldRepo.LookupSource.pas) ?, DRagLint.FieldRepo.LookupSource.SourceOfDataset (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.SqlTest (DRagLint.FieldRepo.LookupSource.pas) ?</para>
+  /// <para>Used in units: DRagLint.FieldRepo.LookupSource</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupDatasetSource = record
     /// <summary>The table the dataset reads; '' = not known.</summary>
     TableName: string;
@@ -55,6 +92,12 @@ type
   end;
 
   /// <summary>One dataset that may supply a lookup's values.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoLookup.CandidateJson (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.CLI.RepoLookup.CandidateLine (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.FieldRepo.LookupSource.CodeCandidates (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.ScanDfmFile (DRagLint.FieldRepo.LookupSource.pas), DRagLint.Lint.LookupSourceFiltered.DoubtfulHolder (DRagLint.Lint.LookupSourceFiltered.pas) (+21 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.LookupSource, DRagLint.Lint.LookupSourceFiltered</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupCandidate = record
     /// <summary>As a DFM names it; for loCodeCreated the code expression from the form ('' = no path).</summary>
     RefName: string;
@@ -94,9 +137,20 @@ type
   end;
 
   /// <summary>K5 route proof: does the server's lookup cache serve a table?</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoLookup.pas), declaration (DRagLint.FieldRepo.LookupSource.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupRouteState = (rsProved, rsNotServed, rsUnknown);
 
   /// <summary>The answer of LookupRouteProof.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupSource.pas) ?, DRagLint.CLI.RepoLookup.AddRoute (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.CLI.RepoLookup.RouteText (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.FieldRepo.LookupSource.LookupRouteProof (DRagLint.FieldRepo.LookupSource.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.LookupSource</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupRoute = record
     /// <summary>rsProved: the table is in region DL-LOOKUP-TABLES; rsNotServed: the region is read and the table is
     /// not in it; rsUnknown: the unit or its region cannot be read (Reason says why).</summary>
@@ -110,6 +164,12 @@ type
   end;
 
   /// <summary>One lookup field to resolve.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoLookup.FormLookups (DRagLint.CLI.RepoLookup.pas), DRagLint.FieldRepo.LookupLayer.LookupLayerPlan (DRagLint.FieldRepo.LookupLayer.pas) ?, DRagLint.FieldRepo.LookupLayer.LookupLayerProbe (DRagLint.FieldRepo.LookupLayer.pas) ?, DRagLint.FieldRepo.LookupLocal.ChooseTarget (DRagLint.FieldRepo.LookupLocal.pas) ?, DRagLint.Lint.LookupSourceFiltered.CollectForm (DRagLint.Lint.LookupSourceFiltered.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.LookupLayer, DRagLint.FieldRepo.LookupLocal, DRagLint.FieldRepo.LookupSource, DRagLint.Lint.LookupSourceFiltered</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupRequest = record
     /// <summary>DESTTABLE.</summary>
     Table: string;
@@ -126,6 +186,12 @@ type
   end;
 
   /// <summary>The review of spec 4.1 for one lookup field.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupSource.pas) ?, DRagLint.FieldRepo.LookupSource.ReviewOf (DRagLint.FieldRepo.LookupSource.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.LookupSource</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupReview = record
     /// <summary>'' = the field has no declaration: cannot be reviewed.</summary>
     UnitFile: string;
@@ -138,6 +204,12 @@ type
   end;
 
   /// <summary>What the project's tier offers when no holder is proved.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.LookupLayer.LookupLayerPlan (DRagLint.FieldRepo.LookupLayer.pas) ?, DRagLint.FieldRepo.LookupLayer.LookupLayerProbe (DRagLint.FieldRepo.LookupLayer.pas), DRagLint.FieldRepo.LookupLocal.LookupLocalPlan (DRagLint.FieldRepo.LookupLocal.pas) ?, DRagLint.FieldRepo.LookupLocal.LookupLocalProbe (DRagLint.FieldRepo.LookupLocal.pas), DRagLint.FieldRepo.LookupSource.DefaultFallback (DRagLint.FieldRepo.LookupSource.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.LookupLayer, DRagLint.FieldRepo.LookupLocal, DRagLint.FieldRepo.LookupSource</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupFallback = record
     /// <summary>0 = not set, 1, 2, 3.</summary>
     Tier: Integer;
@@ -152,6 +224,12 @@ type
   end;
 
   /// <summary>The answer for one lookup field.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.CLI.RepoLookup.ChosenText (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.CLI.RepoLookup.FallbackText (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.CLI.RepoLookup.PrintLookup (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.FieldRepo.LookupSource.ResolveLookupSource (DRagLint.FieldRepo.LookupSource.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.LookupSource, DRagLint.Lint.LookupSourceFiltered</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupResolution = record
     /// <summary>The request answered.</summary>
     Request: TLookupRequest;
@@ -176,15 +254,37 @@ type
   end;
 
   /// <summary>Can the tier's fallback supply pRequest.Table to this form? Never writes.</summary>
+  /// <param name="pRequest"><!-- drag-lint:auto type -->const TLookupRequest</param>
+  /// <returns><!-- drag-lint:auto type -->TLookupFallback</returns>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupLayer.pas), declaration (DRagLint.FieldRepo.LookupLocal.pas), declaration (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupLayer.LookupLayerProbe (DRagLint.FieldRepo.LookupLayer.pas), DRagLint.FieldRepo.LookupLocal.LookupLocalProbe (DRagLint.FieldRepo.LookupLocal.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupFallbackProbe = reference to function(const pRequest: TLookupRequest): TLookupFallback;
 
   /// <summary>The file changes of the fallback for one lookup, as the generators plan them; the planner turns each
   /// into one unchecked change and makes the wiring depend on them.</summary>
-  /// <remarks>pWireLine: '' for lwDfm, the DL-LOOKUP-WIRE line for lwCode.</remarks>
+  /// <param name="pRequest"><!-- drag-lint:auto type -->const TLookupRequest</param>
+  /// <param name="pFallback"><!-- drag-lint:auto type -->const TLookupFallback</param>
+  /// <param name="pWireLine"><!-- drag-lint:auto type -->out string</param>
+  /// <returns><!-- drag-lint:auto type -->TArray&lt;TOrmFileChange&gt;</returns>
+  /// <remarks>
+  /// pWireLine: '' for lwDfm, the DL-LOOKUP-WIRE line for lwCode.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupLayer.pas), declaration (DRagLint.FieldRepo.LookupLocal.pas), DRagLint.FieldRepo.LookupLayer.LookupLayerPlan (DRagLint.FieldRepo.LookupLayer.pas), DRagLint.FieldRepo.LookupLocal.LookupLocalPlan (DRagLint.FieldRepo.LookupLocal.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupFallbackPlan = reference to function(const pRequest: TLookupRequest; const pFallback: TLookupFallback;
     out pWireLine: string): TArray<TOrmFileChange>;
 
   /// <summary>Everything a resolution reads besides the request.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupSource.pas) ?, DRagLint.CLI.RepoLookup.FormLookups (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas), DRagLint.Lint.LookupSourceFiltered.CollectForm (DRagLint.Lint.LookupSourceFiltered.pas) ?, DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.LookupSource, DRagLint.Lint.LookupSourceFiltered</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupOptions = record
     /// <summary>The index facts; TNoLookupFacts.Create when there is no index.</summary>
     Facts: ILookupFacts;
@@ -204,10 +304,25 @@ type
 /// table, or the one LOOKUP_DATASET names, is chosen whatever else exists (a filtered one with a warning); a FILTERED
 /// holder nobody named is never chosen; no usable holder = lsLayer when the fallback probe offers one, else lsBlocked
 /// naming fieldrepo.lookup.tier.</returns>
-/// <remarks>Reads the DFM files (the DFM test never trusts the index) and pOptions.Facts; never writes. An unknown is
+/// <remarks>
+/// Reads the DFM files (the DFM test never trusts the index) and pOptions.Facts; never writes. An unknown is
 /// a doubt (RANKED), never a proof; so is a chosen holder nothing opens (not Active in the DFM, no opening mention
 /// in the indexed code): RANKED, reason "never opened" (1.63). Without an index a DFM-clean holder is proved 'DFM only' and keeps the 1.61
-/// default (checked) with a warning. DFM scans are cached per file and file age. Not thread-safe.</remarks>
+/// default (checked) with a warning. DFM scans are cached per file and file age. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoLookup.FormLookups (DRagLint.CLI.RepoLookup.pas), DRagLint.Lint.LookupSourceFiltered.CollectForm (DRagLint.Lint.LookupSourceFiltered.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.FieldRepo.DfmRead.LoadDfmForm, DRagLint.FieldRepo.LookupFacts.ILookupFacts.IndexNote, DRagLint.FieldRepo.LookupSource.Choose, DRagLint.FieldRepo.LookupSource.ChooseNamed, DRagLint.FieldRepo.LookupSource.CodeCandidates, DRagLint.FieldRepo.LookupSource.CodeProof, DRagLint.FieldRepo.LookupSource.CompareKeys, DRagLint.FieldRepo.LookupSource.DefaultFallback (+13 more)</para>
+/// <para>Returns: Default(TLookupResolution)</para>
+/// <para>Complexity: 38 (cyclomatic, outer body), 130 lines (full implementation)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmRead.LoadDfmForm"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.IndexNote"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupSource.Choose"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupSource.ChooseNamed"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupSource.CodeCandidates"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ResolveLookupSource(const pRequest: TLookupRequest; const pOptions: TLookupOptions): TLookupResolution;
 
 /// <summary>Every dataset of the project that reads a table.</summary>
@@ -215,7 +330,18 @@ function ResolveLookupSource(const pRequest: TLookupRequest; const pOptions: TLo
 /// <param name="pOptions">Facts, settings.</param>
 /// <returns>The holders of every data module, frame and form DFM of the project index plus the code-created ones,
 /// each with its proof, ranked; nil without an index (pOptions.Facts.HasIndex = False).</returns>
-/// <remarks>Reachability is not tested (there is no form). Reads; never writes. Not thread-safe.</remarks>
+/// <remarks>
+/// Reachability is not tested (there is no form). Reads; never writes. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupFacts.ILookupFacts.HasIndex, DRagLint.FieldRepo.LookupSource.CodeCandidates, DRagLint.FieldRepo.LookupSource.CodeProof, DRagLint.FieldRepo.LookupSource.ModuleCandidates, DRagLint.FieldRepo.LookupSource.ProofOf, DRagLint.FieldRepo.LookupSource.SortCandidates, SameText</para>
+/// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.HasIndex"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupSource.CodeCandidates"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupSource.CodeProof"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupSource.ModuleCandidates"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupSource.ProofOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HoldersOfTable(const pTable: string; const pOptions: TLookupOptions): TArray<TLookupCandidate>;
 
 /// <summary>The table a DFM reference reads, for read-dfm's DESTTABLE.</summary>
@@ -225,6 +351,17 @@ function HoldersOfTable(const pTable: string; const pOptions: TLookupOptions): T
 /// <param name="pReason">Why the result is '' when it is.</param>
 /// <returns>The table name; '' when not known (the reference is no dataset of the form, an ancestor, a frame it hosts
 /// or a reachable data module, or its table is not known).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoLookup.FormLookups (DRagLint.CLI.RepoLookup.pas), DRagLint.Lint.LookupSourceFiltered.CollectForm (DRagLint.Lint.LookupSourceFiltered.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupSource.IndexOfRef, DRagLint.FieldRepo.LookupSource.ModuleCandidates, DRagLint.FieldRepo.LookupSource.ScanDfm, Format</para>
+/// <para>Returns: ''; VAll[VI].TableName</para>
+/// <para>Mutates: pReason (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.LookupSource.IndexOfRef"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupSource.ModuleCandidates"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupSource.ScanDfm"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TableOfRef(const pFormFile, pRefName: string; const pOptions: TLookupOptions; out pReason: string): string;
 
 /// <summary>K5 (PLAN-163; LOOKUP spec 5.4 rev 2): proves from the committed ORM3 server cache unit that the server's
@@ -235,9 +372,19 @@ function TableOfRef(const pFormFile, pRefName: string; const pOptions: TLookupOp
 /// lists `TableName: '&lt;pTable&gt;'`; rsNotServed when that region is read and does not list it; rsUnknown (with the
 /// reason) when the file is missing or unreadable, or the region is absent, repeated, unterminated or lists no
 /// table -- an unknown is never a proof.</returns>
-/// <remarks>Reads the file text as it is on disk (the working copy, not the version control state). The route is
+/// <remarks>
+/// Reads the file text as it is on disk (the working copy, not the version control state). The route is
 /// the generic cmdTableLoad route with SRC=LOOKUP (spec 5.4): the region IS its whitelist, since
-/// DLLookupAnswerTableLoad answers only the tables the region registers. Never raises; thread-safe (no state).</remarks>
+/// DLLookupAnswerTableLoad answers only the tables the region registers. Never raises; thread-safe (no state).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoLookup.AddRoute (DRagLint.CLI.RepoLookup.pas), DRagLint.CLI.RepoLookup.RouteText (DRagLint.CLI.RepoLookup.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.FieldRepo.LookupSource.InList, FileExists, Pos</para>
+/// <para>Returns: Default(TLookupRoute)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.LookupSource.InList"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LookupRouteProof(const pServerUnit, pTable: string): TLookupRoute;
 
 implementation

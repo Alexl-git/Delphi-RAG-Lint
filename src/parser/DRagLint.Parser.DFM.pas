@@ -15,8 +15,8 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.Convert.UsesReconcile.ReindexText (DRagLint.Convert.UsesReconcile.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.UsesReconcile</para>
+  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.UsesReconcile, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.Handlers, DRagLint.V154.SCHEMA.Support, DRagLint.V154.SqlText</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDFMParser = class(TInterfacedObject, IParser)
@@ -26,7 +26,7 @@ type
       /// <summary><!-- drag-lint:auto sum -->TDFMParser</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.Convert.UsesReconcile.ReindexText (DRagLint.Convert.UsesReconcile.pas)</para>
+      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas) (+5 more)</para>
       /// <para>Calls: DRagLint.Parser.DFM.tree_sitter_dfm</para>
       /// <para>constructor</para>
       /// <para>Writes: FLanguage</para>
@@ -76,6 +76,7 @@ type
       /// <exception cref="ETreeSitterException"><!-- drag-lint:auto exc -->via TreeSitter.TTSParser.SetLanguage: Failed to set parser language to 0x%p</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.FieldRepo.DfmRead.LoadRows (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.Handlers.DfmRows (DRagLint.FieldRepo.Handlers.pas), DRagLint.V154.SCHEMA.Support.ReadForm (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SqlText.ReadDfm (DRagLint.V154.SqlText.pas)</para>
       /// <para>Calls: Default, DRagLint.Parser.DFM.CollectParseErrors, DRagLint.Parser.DFM.IsBinaryDfmBytes, DRagLint.Parser.DFM.ParseDfmSource, DRagLint.Parser.DFM.TDfmState.Create, DRagLint.Parser.DFM.WalkObject, DRagLint.Parser.DfmNav.DfmNavLinesFromBytes, DRagLint.Parser.DfmNav.ScanDfmNav, TreeSitter.TTSNodeHelper.HasError, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSParser.Create, TreeSitter.TTSParser.SetLanguage, TreeSitter.TTSTree.RootNode</para>
       /// <para>Returns: Default(TParseResult)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IParser.Parse</para>

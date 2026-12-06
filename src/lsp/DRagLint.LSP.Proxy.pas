@@ -188,7 +188,7 @@ const
 /// 32-bit one (CodeInsightUse64BitBinary = False), so proxying also moves the
 /// Pascal LSP to x64, which is the build that copes with a large project.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.LSP.Proxy.RunLspProxy (DRagLint.LSP.Proxy.pas)</para>
+/// <para>Called from: DRagLint.CLI.VerifyIndex.ResolveSetup (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.Proxy.RunLspProxy (DRagLint.LSP.Proxy.pas)</para>
 /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.TryRoot, DRagLint.LSP.Proxy.StdErrLine, FileExists</para>
 /// <para>Returns: ''; Root + '\' + Sub + '\DelphiLSP.exe'</para>
 /// <para>Pure</para>
@@ -216,15 +216,16 @@ function ResolveDelphiLspPath(const AOverride: string; ABits: Integer = LSP_BITS
 /// JSON-RPC stream and desynchronise the client.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: CloseHandle, CreatePipe, CreateProcess, DRagLint.Core.JobObject.AssignToDragLintJob, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Create, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.WaitForAnswers, DRagLint.LSP.Proxy.PumpFramed, DRagLint.LSP.Proxy.ResolveDelphiLspPath (+13 more)</para>
-/// <para>Returns: EXIT_SPAWN_FAILED; Integer(Code)</para>
-/// <para>Complexity: 20 (cyclomatic, outer body), 185 lines (full implementation)</para>
+/// <para>Calls: AProc, CloseHandle, CreatePipe, CreateProcess, DRagLint.Core.JobObject.AssignToDragLintJob, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Create, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FinishServerFrame, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.WaitForAnswers (+21 more)</para>
+/// <para>Returns: EXIT_SPAWN_FAILED; Integer(Code); 0</para>
+/// <para>Complexity: 28 (cyclomatic, outer body), 243 lines (full implementation)</para>
 /// <para>Pure</para>
+/// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.Core.JobObject.AssignToDragLintJob"/>
 /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
 /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Create"/>
+/// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FinishServerFrame"/>
 /// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept"/>
-/// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.WaitForAnswers"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunLspProxy(const AOptions: TLspProxyOptions): Integer;

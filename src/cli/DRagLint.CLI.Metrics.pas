@@ -16,8 +16,20 @@ interface
 /// <returns>0 = answered; 1 = the history file could not be read or written; 2 = usage error or
 /// refusal (no --db, an index that is missing or unreadable, an unknown --level, --save / --trend
 /// together with --in, --trend with fewer than two snapshots); 3 = an unknown flag.</returns>
-/// <remarks>Rows go to stdout (text, or one JSON document with --json); every refusal is one
-/// line on stderr and nothing on stdout. Only --save writes, and only the history file.</remarks>
+/// <remarks>
+/// Rows go to stdout (text, or one JSON document with --json); every refusal is one
+/// line on stderr and nothing on stdout. Only --save writes, and only the history file.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.CLI.Metrics.Execute, DRagLint.CLI.Metrics.ParseMetricsArgs, DRagLint.CLI.Metrics.Usage, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, ParamStr</para>
+/// <para>Returns: CExitUnknownFlag; Usage(LError, CommandLineWantsJson); CExitOk; Usage('give --db &lt;file.sqlite&gt;', LOpts.AsJson); Usage('--save and --trend record the whole index: drop --in', LOpts.AsJson); Execute(LOpts)</para>
+/// <seealso cref="DRagLint.CLI.HelpText.WriteVerbHelp"/>
+/// <seealso cref="DRagLint.CLI.Metrics.Execute"/>
+/// <seealso cref="DRagLint.CLI.Metrics.ParseMetricsArgs"/>
+/// <seealso cref="DRagLint.CLI.Metrics.Usage"/>
+/// <seealso cref="DRagLint.Core.CliError.CommandLineWantsJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunMetricsVerb: Integer;
 
 implementation

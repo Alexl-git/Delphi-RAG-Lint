@@ -47,6 +47,11 @@ const
 
 type
   /// <summary>The kind of the literals a subject meets.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.AddSite (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.ClassifyLiteral (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.FieldShape (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.IsLiteralNode (DRagLint.FieldRepo.EnumCand.pas) (+6 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumLitKind = (
     /// <summary>No code literal seen yet.</summary>
     elkNone,
@@ -58,6 +63,11 @@ type
     elkMixed);
 
   /// <summary>How a literal meets the subject at one site.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumCand.pas), declaration (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCand.TScanRun.AddSite (DRagLint.FieldRepo.EnumCand.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumSiteKind = (
     /// <summary>`S = lit` or `S &lt;&gt; lit`.</summary>
     eskCompare,
@@ -69,6 +79,12 @@ type
     eskAssign);
 
   /// <summary>One place where code literals meet a subject.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TEnumSubject.HasCase (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TEnumSubject.ReadSites (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.AddSite (DRagLint.FieldRepo.EnumCand.pas), DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile (DRagLint.V164.EnumCand.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumCand, DRagLint.FieldRepo.EnumCandReport, DRagLint.V164.EnumCand</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumSite = record
     /// <summary>How the literals meet the subject.</summary>
     Kind: TEnumSiteKind;
@@ -85,6 +101,12 @@ type
   end;
 
   /// <summary>Everything one unit does with one subject that matters for the enum decision.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TEnumCandScan.IsEnumLike (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TEnumCandScan.ScanUnit (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.Run (DRagLint.FieldRepo.EnumCand.pas), DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile (DRagLint.V164.EnumCand.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumCand, DRagLint.FieldRepo.EnumCandReport, DRagLint.V164.EnumCand</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumSubject = record
     /// <summary>Identity inside the unit: normalised text, lower case; a local or parameter is prefixed with its routine.</summary>
     Key: string;
@@ -112,32 +134,90 @@ type
     BlankWrites: Integer;
     /// <summary>Sites that read the subject (compare, in, case).</summary>
     /// <returns>Count of eskCompare, eskIn and eskCase sites.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EnumCand.TEnumCandScan.IsEnumLike (DRagLint.FieldRepo.EnumCand.pas), DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile (DRagLint.V164.EnumCand.pas)</para>
+    /// <para>Reads: Sites</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumSubject.HasCase"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ReadSites: Integer;
     /// <summary>True when one of the sites is a case statement.</summary>
     /// <returns>True for at least one eskCase site.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EnumCand.TEnumCandScan.IsEnumLike (DRagLint.FieldRepo.EnumCand.pas)</para>
+    /// <para>Returns: False</para>
+    /// <para>Reads: Sites</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumSubject.ReadSites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasCase: Boolean;
   end;
 
   /// <summary>The E1/E5 scanner over one parsed unit, and the E5 decision.</summary>
-  /// <remarks>Stateless; class methods only; thread-safe for distinct trees. Never touches an index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only; thread-safe for distinct trees. Never touches an index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.EnumCandReport.TCollectRun.ScanDb (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToText (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile (DRagLint.V164.EnumCand.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumCandReport, DRagLint.V164.EnumCand</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumCandScan = class
   public
     /// <summary>Every subject of one unit that met at least one code literal or a taint after one.</summary>
     /// <param name="ASrc">The UTF-8 bytes the tree was parsed from.</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>Subjects with at least one site, in the order of their first site; nil when none.</returns>
-    /// <remarks>Subjects that never met a code literal are dropped, whatever their taints.</remarks>
+    /// <remarks>
+    /// Subjects that never met a code literal are dropped, whatever their taints.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EnumCandReport.TCollectRun.ScanDb (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile (DRagLint.V164.EnumCand.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumCand.TScanRun.Create, DRagLint.FieldRepo.EnumCand.TScanRun.Run, TreeSitter.TTSNodeHelper.IsNull</para>
+    /// <para>Returns: LRun.Run(ARoot)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TScanRun.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TScanRun.Run"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.IsEnumLike"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.ValuesText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ScanUnit(const ASrc: TBytes; const ARoot: TTSNode): TArray<TEnumSubject>; static;
     /// <summary>The E5 decision: is this subject used as an enum?</summary>
     /// <param name="ASubject">A subject of ScanUnit.</param>
     /// <returns>True when it has no taint, 2..ENUM_MAX_VALUES distinct values of one kind, at least two sites of
     /// which at least one reads it; an integer subject must also have no arithmetic and a case site or three or
     /// more values (a 0 / 1 pair is a flag or a count, not an enum).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile (DRagLint.V164.EnumCand.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumCand.TEnumSubject.HasCase, DRagLint.FieldRepo.EnumCand.TEnumSubject.ReadSites, InRange</para>
+    /// <para>Returns: LClean and LSmallSet and LUsed and LIntOk</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumSubject.HasCase"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumSubject.ReadSites"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.ScanUnit"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.ValuesText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function IsEnumLike(const ASubject: TEnumSubject): Boolean; static;
     /// <summary>The values as Delphi literals for a message: 'A', 'R' or 1, 2, 3.</summary>
     /// <param name="AValues">Canonical values.</param>
     /// <param name="AKind">Their kind; elkText quotes them.</param>
     /// <returns>The values joined with ', '.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToText (DRagLint.FieldRepo.EnumCandReport.pas), DRagLint.V164.EnumCand.TV164EnumCandRules.CheckFile (DRagLint.V164.EnumCand.pas)</para>
+    /// <para>Calls: QuotedStr</para>
+    /// <para>Returns: string.Join(', ', LParts)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.IsEnumLike"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCand.TEnumCandScan.ScanUnit"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ValuesText(const AValues: TArray<string>; AKind: TEnumLitKind): string; static;
   end;
 

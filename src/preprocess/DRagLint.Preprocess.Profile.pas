@@ -38,12 +38,7 @@ const
 
 /// <summary>The Delphi 13 target platform names PlatformBuiltins knows.</summary>
 /// <returns>The platform names, Win32 and Win64 first.</returns>
-/// <remarks>
-/// Pure. Lets a caller walk every platform table.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LibraryReady.CanonicalPlatform (DRagLint.CLI.LibraryReady.pas), DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.IsCompilerPredefined (DRagLint.Lint.IfdefUndefined.pas)</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
+/// <remarks>Pure. Lets a caller walk every platform table.</remarks>
 function KnownPlatforms: TArray<string>;
 
 /// <summary>extractor 1.27.0 (PR #8): the compiler version the built-ins describe --
@@ -55,7 +50,7 @@ function KnownPlatforms: TArray<string>;
 /// 5, which has no such constant but defines VER130).</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyPreprocessCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.ApplySectionCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.ApplyPreprocessCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.ApplySectionCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SetTargetCompilerVersion(AVersion: Integer);
@@ -224,7 +219,7 @@ function DprojConfigNames(const AContent: string): TArray<string>;
 /// <remarks>
 /// Pure: reads only AContent. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Preprocess.Profile.DprojEffectiveDefines (DRagLint.Preprocess.Profile.pas), DRagLint.Preprocess.Profile.DprojEffectiveSwitches (DRagLint.Preprocess.Profile.pas), DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas)</para>
+/// <para>Called from: DRagLint.Preprocess.Profile.DprojEffectiveDefines (DRagLint.Preprocess.Profile.pas), DRagLint.Preprocess.Profile.DprojEffectiveSwitches (DRagLint.Preprocess.Profile.pas), DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas), DRagLint.V151.APP.Support.DprojConsoleTarget (DRagLint.V151.APP.Support.pas)</para>
 /// <para>Calls: DRagLint.Preprocess.Profile.ConfigChain</para>
 /// <seealso cref="DRagLint.Preprocess.Profile.ConfigChain"/>
 /// <!-- drag-lint:auto END -->

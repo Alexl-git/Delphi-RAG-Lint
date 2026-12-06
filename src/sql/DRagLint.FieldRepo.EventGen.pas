@@ -35,11 +35,23 @@ type
   /// <summary>Raised when a plan cannot be made or applied: the view is missing, of a class without column events or
   /// inside a frame instance; an id the plan does not have; a blocked change; a --select file of another plan; a
   /// repository below schema 3.</summary>
-  /// <remarks>Nothing has been changed then. A DFM or unit this model cannot read raises EDfmWriteError instead.</remarks>
+  /// <remarks>
+  /// Nothing has been changed then. A DFM or unit this model cannot read raises EDfmWriteError instead.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoEventGen.LoadForm (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.EventGen.ApplyEventGen (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.LoadEventGenRows (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.SelectEventGen (DRagLint.FieldRepo.EventGen.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoEventGen, DRagLint.FieldRepo.EventGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EEventGenError = class(Exception);
 
   /// <summary>One stored event body of one field. Made by LoadEventGenRows (or by a test).</summary>
-  /// <remarks>A value type.</remarks>
+  /// <remarks>
+  /// A value type.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.BodyCount (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanColumn (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.ProviderBody (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.RemarkAncestorColumns (DRagLint.FieldRepo.EventGen.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EventGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEventGenRow = record
     /// <summary>FIELD_NAME of the field whose columns get the handler.</summary>
     FieldName: string;
@@ -53,6 +65,12 @@ type
   end;
 
   /// <summary>What to generate.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.EventGen.PlanEventGen (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.EventGen.TEventGenPlanner.Plan (DRagLint.FieldRepo.EventGen.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.RepoEventGen, DRagLint.FieldRepo.EventGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEventGenRequest = record
     /// <summary>Component name of the TcxGridDBTableView, TcxGridDBBandedTableView or TcxGridDBLayoutView.</summary>
     View: string;
@@ -66,6 +84,12 @@ type
   end;
 
   /// <summary>How ApplyEventGen carries out one change. Made by PlanEventGen; read-only for callers.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.EventGen.ApplyEventGen (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.EventGen.RenderEventGenJson (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanColumn (DRagLint.FieldRepo.EventGen.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EventGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEventGenStep = record
     /// <summary>Id of the change.</summary>
     ChangeId: Integer;
@@ -80,8 +104,14 @@ type
   end;
 
   /// <summary>The plan of one run.</summary>
-  /// <remarks>A value: it owns nothing but its arrays. The same form bytes and request always give the same change ids
-  /// and the same PlanId.</remarks>
+  /// <remarks>
+  /// A value: it owns nothing but its arrays. The same form bytes and request always give the same change ids
+  /// and the same PlanId.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas), DRagLint.CLI.RepoEventGen.ChosenIds (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoEventGen.PrintResult (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoEventGen.RunOptions (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.Plan (DRagLint.FieldRepo.EventGen.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoEventGen, DRagLint.FieldRepo.EventGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEventGenPlan = record
     /// <summary>The form and the request the plan was made from.</summary>
     Form: TGridCopyForm;
@@ -118,6 +148,14 @@ const
 /// <param name="pEvent">Event name (case-insensitive).</param>
 /// <returns>The parameter list without parentheses, as the DevExpress event type declares it; '' for an event
 /// without a known signature.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanColumn (DRagLint.FieldRepo.EventGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.EventGen.SignatureIndex</para>
+/// <para>Returns: if VIndex &lt; 0 then ''</para>
+/// <seealso cref="DRagLint.FieldRepo.EventGen.SignatureIndex"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EventGenParams(const pEvent: string): string;  // dl:ok unused-public-symbol@1a5a -- REVIEWED 2026-11-30 FR2-EVENTS: pure part of the generator, asserted directly by tests/fieldrepo/EventGenTests.dpr P7/P8; outside this project index
 
 /// <summary>The FORM_NAME, layout type and repository table of one view of a form.</summary>
@@ -131,6 +169,19 @@ function EventGenParams(const pEvent: string): string;  // dl:ok unused-public-s
 /// <exception cref="EEventGenError">The form has no such component, it is not a TcxGridDBTableView /
 /// TcxGridDBBandedTableView / TcxGridDBLayoutView / TFDGPGridTableView, or it belongs to a frame instance.</exception>
 /// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.EventGen.TEventGenPlanner.Create, DRagLint.FieldRepo.EventGen.TEventGenPlanner.FormName, DRagLint.FieldRepo.EventGen.TEventGenPlanner.Layout, DRagLint.FieldRepo.EventGen.TEventGenPlanner.OpenView, DRagLint.FieldRepo.EventGen.TEventGenPlanner.TableName</para>
+/// <para>Returns: VPlanner.TableName</para>
+/// <para>Mutates: pFormName (out), pLayout (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.EventGen.TEventGenPlanner.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.EventGen.TEventGenPlanner.FormName"/>
+/// <seealso cref="DRagLint.FieldRepo.EventGen.TEventGenPlanner.Layout"/>
+/// <seealso cref="DRagLint.FieldRepo.EventGen.TEventGenPlanner.OpenView"/>
+/// <seealso cref="DRagLint.FieldRepo.EventGen.TEventGenPlanner.TableName"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EventGenTableOf(const pForm: TGridCopyForm; const pView: string; out pFormName, pLayout: string): string;
 
 /// <summary>The stored event bodies of one table for one layout type, in repository order.</summary>
@@ -142,6 +193,15 @@ function EventGenTableOf(const pForm: TGridCopyForm; const pView: string; out pF
 /// the table and layout with a FIELD_NAME and non-blank EVENT_CODE, by FIELD_NAME and EVENT_NAME. View events
 /// (FIELD_NAME '') are left out.</returns>
 /// <exception cref="EEventGenError">The repository is below schema 3 (no event columns).</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.EventGen.AddRow, DRagLint.FieldRepo.Schema.RepoSchemaVersion, SameText</para>
+/// <para>Returns: nil</para>
+/// <seealso cref="DRagLint.FieldRepo.EventGen.AddRow"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadEventGenRows(pConn: TFDConnection; const pTableName, pLayout: string): TArray<TEventGenRow>;
 
 /// <summary>1.64: the field names of one table, for the macros of a `TFDGPGridTableView` (TEventGenRequest.Fields).</summary>
@@ -149,6 +209,12 @@ function LoadEventGenRows(pConn: TFDConnection; const pTableName, pLayout: strin
 /// <param name="pTableName">TABLE_NAME (case-insensitive).</param>
 /// <returns>The non-blank FIELD_NAMEs of the table's DL_FIELDS_INFO rows, in rowid order (unbound entries included:
 /// a macro naming one is still refused by the provider dialect only when the name is not here).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas)</para>
+/// <para>Calls: Trim</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadEventGenFields(pConn: TFDConnection; const pTableName: string): TArray<string>;
 
 /// <summary>Plans a run; nothing is written.</summary>
@@ -169,11 +235,26 @@ function LoadEventGenFields(pConn: TFDConnection; const pTableName: string): TAr
 /// dialect lacks, and code that calls VarIsNull / VarToStr in a unit whose interface lacks System.Variants.</returns>
 /// <exception cref="EEventGenError">As EventGenTableOf.</exception>
 /// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoEventGen.RunOptions (DRagLint.CLI.RepoEventGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.EventGen.TEventGenPlanner.Create, DRagLint.FieldRepo.EventGen.TEventGenPlanner.Plan</para>
+/// <para>Returns: VPlanner.Plan(pRequest)</para>
+/// <seealso cref="DRagLint.FieldRepo.EventGen.TEventGenPlanner.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.EventGen.TEventGenPlanner.Plan"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanEventGen(const pForm: TGridCopyForm; const pRequest: TEventGenRequest): TEventGenPlan;
 
 /// <summary>The ids of the changes a plan applies by default: every change that is not blocked.</summary>
 /// <param name="pPlan">The plan.</param>
 /// <returns>The ids in order.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoEventGen.ChosenIds (DRagLint.CLI.RepoEventGen.pas)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EventGenDefaultIds(const pPlan: TEventGenPlan): TArray<Integer>;
 
 /// <summary>Resolves the lines of a --select file against a plan.</summary>
@@ -183,6 +264,13 @@ function EventGenDefaultIds(const pPlan: TEventGenPlan): TArray<Integer>;
 /// <returns>The chosen ids in order, without duplicates.</returns>
 /// <exception cref="EEventGenError">A `# plan` line names another plan.</exception>
 /// <exception cref="EFrChangeSetError">An unknown id, a bad line, or a blocked change named by id.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoEventGen.ChosenIds (DRagLint.CLI.RepoEventGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, SameText, Trim</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.SelectChanges"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SelectEventGen(const pPlan: TEventGenPlan; const pLines: TArray<string>): TArray<Integer>;
 
 /// <summary>The new bytes of the files a plan changes; no file is written.</summary>
@@ -194,6 +282,18 @@ function SelectEventGen(const pPlan: TEventGenPlan; const pLines: TArray<string>
 /// <exception cref="EEventGenError">An id the plan does not have, or a blocked change.</exception>
 /// <exception cref="EDfmWriteError">The text around a change is not one item per line, or the RTL cannot convert the
 /// new DFM text to binary (checked before the bytes are returned).</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoEventGen.RunOptions (DRagLint.CLI.RepoEventGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmTextToBinary, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddMethod, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output, DRagLint.FieldRepo.EventGen.IndexOfId</para>
+/// <para>Returns: nil; [VOutput, VUnitOutput]</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.DfmTextToBinary"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddMethod"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ApplyEventGen(const pPlan: TEventGenPlan; const pIds: TArray<Integer>): TArray<TDfmwOutput>;
 
 /// <summary>A plan as ASCII text.</summary>
@@ -201,6 +301,15 @@ function ApplyEventGen(const pPlan: TEventGenPlan; const pIds: TArray<Integer>):
 /// <returns>`# plan ID`, `gen-events TABLE -> VIEW (CLASS, layout LAYOUT) in FILE: N changes, B blocked`, the lines of
 /// RenderChangeSetText (direction repo-to-dfm) with a `  NOTE: text` line after each change, then one `NOTE: text`
 /// line per remark.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoEventGen.PrintResult (DRagLint.CLI.RepoEventGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.RenderChangeSetText, DRagLint.FieldRepo.EventGen.BlockedCount, DRagLint.FieldRepo.EventGen.PlanViewClassName, ExtractFileName, Format</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.RenderChangeSetText"/>
+/// <seealso cref="DRagLint.FieldRepo.EventGen.BlockedCount"/>
+/// <seealso cref="DRagLint.FieldRepo.EventGen.PlanViewClassName"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderEventGenText(const pPlan: TEventGenPlan): TArray<string>;
 
 /// <summary>A plan as one JSON object, without the run fields.</summary>
@@ -208,6 +317,16 @@ function RenderEventGenText(const pPlan: TEventGenPlan): TArray<string>;
 /// <returns>`{"verb":"gen-events","plan","form","dfm","unit","view","class","layout","table",
 /// "handlers":[{"id","column","event","handler"}],"changeSet":{..},"notes":[..],"remarks":[..]}` on one line;
 /// handlers has one entry per change that is not blocked; changeSet is RenderChangeSetJson verbatim.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoEventGen.PrintResult (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.Seal (DRagLint.FieldRepo.EventGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.RenderChangeSetJson, DRagLint.FieldRepo.EventGen.PlanViewClassName, DRagLint.FieldRepo.EventGen.StringsJson</para>
+/// <para>Returns: VRoot.ToJSON</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.RenderChangeSetJson"/>
+/// <seealso cref="DRagLint.FieldRepo.EventGen.PlanViewClassName"/>
+/// <seealso cref="DRagLint.FieldRepo.EventGen.StringsJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderEventGenJson(const pPlan: TEventGenPlan): string;
 
 implementation

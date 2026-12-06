@@ -307,10 +307,11 @@ type
 /// restore, a sync tool) is the case this exists for. Caller rescans and warns.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RescanTamperedFacts (DRagLint.CLI.pas)</para>
-/// <para>Calls: ContainsText, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Index.Freshness.ChangedFilePaths, ExpandFileName, SameText</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Doc.Batch.DeclarationNames, DRagLint.Index.Freshness.ChangedFilePaths, ExpandFileName, SameText</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 29 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
+/// <seealso cref="DRagLint.Doc.Batch.DeclarationNames"/>
 /// <seealso cref="DRagLint.Index.Freshness.ChangedFilePaths"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

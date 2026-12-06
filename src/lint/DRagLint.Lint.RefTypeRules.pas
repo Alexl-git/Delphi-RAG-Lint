@@ -120,7 +120,7 @@ function RefTypeRuleDefaultOff(const ARuleId: string): Boolean;
 /// <remarks>
 /// Two queries per call, for rule candidates and not for every expression.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.FactTypeOf (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.DisallowedChecks.TypedReceiverHit (DRagLint.Diagnostics.DisallowedChecks.pas), DRagLint.LSP.Feature.TypeDefinition.TLspTypeDefinitionFeature.Handle (DRagLint.LSP.Feature.TypeDefinition.pas)</para>
+/// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.FactTypeOf (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.DisallowedChecks.TypedReceiverHit (DRagLint.Diagnostics.DisallowedChecks.pas), DRagLint.LSP.Feature.TypeDefinition.TLspTypeDefinitionFeature.Handle (DRagLint.LSP.Feature.TypeDefinition.pas), DRagLint.V156.G32.Support.ClassifyArg (DRagLint.V156.G32.Support.pas), DRagLint.V156.G32.Support.FeedsWideVariable (DRagLint.V156.G32.Support.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Lint.RefTypeRules.LeafOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection</para>
 /// <para>Returns: False; True</para>
 /// <para>SQL: reads REF_TYPES, REFS, SQLITE_MASTER</para>
@@ -139,7 +139,7 @@ type
   /// that wants to FIRE on proof of absence uses tdNo, and tdUnknown never changes what a rule
   /// does today.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.RefTypeRules.pas), DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check.DescentOf (DRagLint.Diagnostics.ExceptionThreadChecks.pas), DRagLint.Diagnostics.FlowChecks.TMethodArgModes.MethodMode (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends (DRagLint.Lint.RefTypeRules.pas), DRagLint.Lint.RefTypeRules.TRefTypeScan.DescentOf (DRagLint.Lint.RefTypeRules.pas) (+6 more)</para>
+  /// <para>Used by: declaration (DRagLint.Lint.RefTypeRules.pas), DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check.DescentOf (DRagLint.Diagnostics.ExceptionThreadChecks.pas), DRagLint.Diagnostics.FlowChecks.TMethodArgModes.MethodMode (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends (DRagLint.Lint.RefTypeRules.pas), DRagLint.Lint.RefTypeRules.TRefTypeScan.DescentOf (DRagLint.Lint.RefTypeRules.pas) (+14 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDescent = (
@@ -184,8 +184,8 @@ type
   /// a member of the with-subject, so the reader answers only when the resolver decided the name
   /// (see TypeLeafOf). The first with-subject is outside its own scope; a later one is inside.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check.ReceiverMayBeLock (DRagLint.Diagnostics.ConcurrencyChecks.pas) (+19 more)</para>
-  /// <para>Used in units: DRagLint.Diagnostics.AstChecks, DRagLint.Diagnostics.ConcurrencyChecks, DRagLint.Diagnostics.DeadCodeChecks, DRagLint.Diagnostics.ExceptionThreadChecks, DRagLint.Diagnostics.FlowChecks, DRagLint.Lint.QueryRules, DRagLint.Lint.RefTypeRules, DRagLint.Lint.TaintRules, DRagLint.V151.CMP, DRagLint.V151.THRB.Support, DRagLint.V151.TYP.Support</para>
+  /// <para>Used by: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check.ReceiverMayBeLock (DRagLint.Diagnostics.ConcurrencyChecks.pas) (+26 more)</para>
+  /// <para>Used in units: DRagLint.Diagnostics.AstChecks, DRagLint.Diagnostics.ConcurrencyChecks, DRagLint.Diagnostics.DeadCodeChecks, DRagLint.Diagnostics.ExceptionThreadChecks, DRagLint.Diagnostics.FlowChecks, DRagLint.Lint.QueryRules, DRagLint.Lint.RefTypeRules, DRagLint.Lint.TaintRules, DRagLint.V151.CMP, DRagLint.V151.THRB.Support, DRagLint.V151.TYP.Support, DRagLint.V165.RCB, DRagLint.V167.RCG4, DRagLint.V167.RCG4.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TExprTypeReader = class
@@ -200,7 +200,7 @@ type
       /// <param name="ASrc">The unit's source bytes exactly as the node was parsed from (UTF-8).</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check.ReceiverMayBeLock (DRagLint.Diagnostics.ConcurrencyChecks.pas) (+11 more)</para>
+      /// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check.ReceiverMayBeLock (DRagLint.Diagnostics.ConcurrencyChecks.pas) (+15 more)</para>
       /// <para>Calls: DRagLint.Lint.RefTypeRules.TRefTypeScan.Attach, DRagLint.Lint.RefTypeRules.TRefTypeScan.Create, DRagLint.Lint.RefTypeRules.TRefTypeScan.HasFact, TRefTypeScan</para>
       /// <para>constructor</para>
       /// <para>Reads: FScan, FReady   Writes: FScan, FReady</para>
@@ -236,7 +236,7 @@ type
       /// parentheses. Never a wrong type: unknown instead.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection.ReceiverKnownNotLock (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen.ReceiverKnownNotDataset (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.OperandType (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.VisitDualHandle.IsNonRefCounted (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat.Walk (DRagLint.Diagnostics.AstChecks.pas) (+8 more)</para>
+      /// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection.ReceiverKnownNotLock (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen.IsInMemoryReceiver (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen.ReceiverKnownNotDataset (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.OperandType (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.VisitDualHandle.IsNonRefCounted (DRagLint.Diagnostics.AstChecks.pas) (+9 more)</para>
       /// <para>Calls: DRagLint.Lint.RefTypeRules.TRefTypeScan.ExprTypeLeaf, TRefTypeScan</para>
       /// <para>Returns: FReady and TRefTypeScan(FScan).ExprTypeLeaf(ANode, ALeaf)</para>
       /// <para>Reads: FReady, FScan</para>
@@ -254,7 +254,7 @@ type
       /// <returns>See TypeDescendsFrom.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection.ReceiverKnownNotLock (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen.ReceiverKnownNotDataset (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.VisitDualHandle.IsNonRefCounted (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check.ReceiverMayBeLock (DRagLint.Diagnostics.ConcurrencyChecks.pas), DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.IsExceptionClassName (DRagLint.Diagnostics.DeadCodeChecks.pas) (+11 more)</para>
+      /// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection.ReceiverKnownNotLock (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen.IsInMemoryReceiver (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen.ReceiverKnownNotDataset (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.VisitDualHandle.IsNonRefCounted (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check.ReceiverMayBeLock (DRagLint.Diagnostics.ConcurrencyChecks.pas) (+16 more)</para>
       /// <para>Calls: DRagLint.Lint.RefTypeRules.TRefTypeScan.DescentOf, TRefTypeScan</para>
       /// <para>Returns: tdUnknown; TRefTypeScan(FScan).DescentOf(ATypeLeaf, AAncestorLeaf)</para>
       /// <para>Reads: FScan</para>

@@ -36,31 +36,98 @@ const
 
 type
   /// <summary>Checker entry points of v165 lane ENUMRULES; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV165EnumRules = class
   public
     /// <summary>Declares enum-raw-literal, enum-explicit-values-no-rtti and const-group-enum (hints, OFF by default).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas for the three rules.</summary>
     /// <param name="ACtx">The file being linted; Store (may be nil) resolves enum type names declared elsewhere.</param>
     /// <returns>Findings anchored on the offending expression, enum declaration or alias; nil when every rule is off,
     /// the unit does not parse or nothing qualifies.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V165.EnumRules.RuleOn, DRagLint.V165.EnumRules.TEnumRulesScan.Create, DRagLint.V165.EnumRules.TEnumRulesScan.Run, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Returns: nil; LScan.Run(LParsed.Tree.RootNode)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.RuleOn"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TEnumRulesScan.Create"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TEnumRulesScan.Run"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.EnumRules.TV165EnumRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

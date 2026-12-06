@@ -17,14 +17,26 @@ uses
 
 type
   /// <summary>Raised when the child cannot be started.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify (DRagLint.LSP.VerifyClient.pas) ?, DRagLint.LSP.VerifyClient.TLspVerifyClient.ReplyToServer (DRagLint.LSP.VerifyClient.pas) ?, DRagLint.LSP.VerifyClient.TLspVerifyClient.Request (DRagLint.LSP.VerifyClient.pas) ?, DRagLint.LSP.VerifyClient.TLspVerifyClient.Send.WriteAll (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Start (DRagLint.LSP.VerifyClient.pas)</para>
+  /// <para>Used in units: DRagLint.LSP.VerifyClient</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ELspClientError = class(Exception);
 
   /// <summary>Minimal synchronous LSP client over a child process's stdio, for batch verbs.
   /// Not thread-safe; one instance per run.</summary>
-  /// <remarks>Requests are answered in order; while waiting for a response the client consumes
+  /// <remarks>
+  /// Requests are answered in order; while waiting for a response the client consumes
   /// notifications (dropped, traced) and answers server-to-client requests via OnServerRequest
   /// (default: result null). The child is assigned to the drag-lint job object, so it never
-  /// outlives the verb.</remarks>
+  /// outlives the verb.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.VerifyIndex.AskAll (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.AskDefinition (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.OpenDocument (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndex (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.VerifyIndex</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLspVerifyClient = class  // dl:ok high-response@2155 -- REVIEWED 2026-11-23: one cohesive job -- the child-process JSON-RPC session (spawn, initialize, didOpen, request, shutdown); the response set is the callee set of that single linear protocol script, not unrelated responsibilities
   strict private
     FExe     : string;
@@ -37,43 +49,239 @@ type
     FAccLen  : Integer;
     FLastError: string;
     FOnServerRequest: TFunc<string, TJSONValue, string>;
+    /// <param name="pTag"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pBody"><!-- drag-lint:auto type -->const string</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Send (DRagLint.LSP.VerifyClient.pas)</para>
+    /// <para>Reads: FTrace   Writes: FLastError</para>
+    /// <para>Catches: Exception (swallowed)</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure TraceFrame(const pTag, pBody: string);
+    /// <param name="pBody"><!-- drag-lint:auto type -->const string</param>
+    /// <exception cref="ELspClientError"><!-- drag-lint:auto exc -->write to server failed; via DRagLint.LSP.VerifyClient.TLspVerifyClient.Send.WriteAll: write to server failed</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.ReplyToServer (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Request (DRagLint.LSP.VerifyClient.pas)</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.Send.WriteAll, DRagLint.LSP.VerifyClient.TLspVerifyClient.TraceFrame, DWORD, Integer, IntToStr, WriteFile</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Send.WriteAll"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.TraceFrame"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Send(const pBody: string);
+    /// <param name="pBody"><!-- drag-lint:auto type -->out string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame (DRagLint.LSP.VerifyClient.pas)</para>
+    /// <para>Calls: Copy, Move, StrToIntDef, Trim</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 31 lines (full implementation)</para>
+    /// <para>Reads: FAccLen, FAcc   Writes: FAccLen</para>
+    /// <para>Mutates: pBody (out)</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function TakeFrame(out pBody: string): Boolean;
+    /// <param name="pDeadline"><!-- drag-lint:auto type -->UInt64</param>
+    /// <param name="pBody"><!-- drag-lint:auto type -->out string</param>
+    /// <param name="pError"><!-- drag-lint:auto type -->out string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.Pump (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Request (DRagLint.LSP.VerifyClient.pas)</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.TakeFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.TraceFrame, Integer, PeekNamedPipe, ReadFile, Sleep</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 44 lines (full implementation)</para>
+    /// <para>Reads: FOut, FAccLen, FAcc   Writes: FAccLen</para>
+    /// <para>Mutates: pError (out)</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.TakeFrame"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.TraceFrame"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ReadFrame(pDeadline: UInt64; out pBody, pError: string): Boolean;
+    /// <param name="pRequest"><!-- drag-lint:auto type -->TJSONObject</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame (DRagLint.LSP.VerifyClient.pas)</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.Send, FOnServerRequest</para>
+    /// <para>Reads: FOnServerRequest   Writes: FLastError</para>
+    /// <para>Catches: ELspClientError (swallowed)</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Send"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure ReplyToServer(pRequest: TJSONObject);
+    /// <summary><!-- drag-lint:auto sum -->KIND_RESPONSE: the awaited response (pResult
+    /// set); KIND_FAILED: the awaited error response (pError set); KIND_OTHER: anything
+    /// else, already handled.</summary>
+    /// <param name="pBody"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pAwaitId"><!-- drag-lint:auto type -->Integer</param>
+    /// <param name="pResult"><!-- drag-lint:auto type -->out TJSONValue</param>
+    /// <param name="pError"><!-- drag-lint:auto type -->out string</param>
+    /// <returns><!-- drag-lint:auto -->Integer -- Observed: KIND_OTHER; KIND_FAILED;
+    /// KIND_RESPONSE.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.Pump (DRagLint.LSP.VerifyClient.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Request (DRagLint.LSP.VerifyClient.pas)</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.ReplyToServer, TJSONNumber, TJSONObject, TJSONValue</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 38 lines (full implementation)</para>
+    /// <para>Mutates: pResult (out), pError (out)</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ReplyToServer"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ProcessFrame(const pBody: string; pAwaitId: Integer; out pResult: TJSONValue;
       out pError: string): Integer;
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown (DRagLint.LSP.VerifyClient.pas)</para>
+    /// <para>Calls: CloseHandle</para>
+    /// <para>Reads: FIn, FOut, FProc   Writes: FIn, FOut, FProc</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Pump"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure CloseHandles;
   public
     /// <summary>Creates an unstarted client.</summary>
     /// <param name="pExe">Full path of the server executable.</param>
     /// <param name="pTraceFile">'' = no trace; else every frame appended with C>S / S>C tags.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.VerifyIndex.RunVerifyIndex (DRagLint.CLI.VerifyIndex.pas)</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FExe, FTrace, FNextId</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Pump"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const pExe, pTraceFile: string);
     /// <summary>Runs Shutdown when the child still runs, then closes the handles.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>Spawns the child with redirected stdin/stdout; stderr is inherited.</summary>
     /// <exception cref="ELspClientError">CreateProcess or CreatePipe failed.</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas)</para>
+    /// <para>Calls: CloseHandle, CreatePipe, CreateProcess, DRagLint.Core.JobObject.AssignToDragLintJob, GetStdHandle, PChar, SetHandleInformation, UniqueString, ZeroMemory</para>
+    /// <para>Reads: FExe   Writes: FProc, FIn, FOut</para>
+    /// <seealso cref="DRagLint.Core.JobObject.AssignToDragLintJob"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Start;
     /// <summary>Sends a request and waits for its response.</summary>
-    /// <param name="pMethod">LSP method name.</param>
     /// <param name="pMethod">LSP method name.</param>
     /// <param name="pParams">Owned by the call (freed after sending); nil omits params.</param>
     /// <param name="pTimeoutMs">Wall-clock wait for the response.</param>
     /// <param name="pResult">On success the response's result (cloned; caller frees; may be TJSONNull); else nil.</param>
     /// <param name="pError">On failure: the error message, 'timeout' or 'server exited'.</param>
     /// <returns>True when a response with a result arrived in time.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.VerifyIndex.AskDefinition (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown (DRagLint.LSP.VerifyClient.pas)</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.Send, UInt64</para>
+    /// <para>Returns: False</para>
+    /// <para>Reads: FNextId   Writes: FNextId</para>
+    /// <para>Catches: ELspClientError (swallowed)</para>
+    /// <para>Mutates: pResult (out), pError (out)</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Send"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Request(const pMethod: string; pParams: TJSONValue; pTimeoutMs: Integer;
       out pResult: TJSONValue; out pError: string): Boolean;
     /// <summary>Sends a notification. pParams is owned by the call; nil omits params.</summary>
     /// <param name="pMethod">LSP method name.</param>
     /// <param name="pParams">Params object, owned by the call; nil omits params.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.VerifyIndex.OpenDocument (DRagLint.CLI.VerifyIndex.pas), DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown (DRagLint.LSP.VerifyClient.pas)</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.Send</para>
+    /// <para>Writes: FLastError</para>
+    /// <para>Catches: ELspClientError (swallowed)</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Send"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Notify(const pMethod: string; pParams: TJSONValue);
     /// <summary>Reads and handles incoming frames for pMs milliseconds (warm-up).</summary>
     /// <param name="pMs">Wall-clock milliseconds to keep reading.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.VerifyIndex.StartSession (DRagLint.CLI.VerifyIndex.pas)</para>
+    /// <para>Calls: DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame, DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame, FreeAndNil, UInt64</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ProcessFrame"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.ReadFrame"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Pump(pMs: Integer);
     /// <summary>shutdown (2 s) + exit, close stdin, wait 5 s, TerminateProcess when still alive.</summary>
-    /// <remarks>Never raises; safe to call twice.</remarks>
+    /// <remarks>
+    /// Never raises; safe to call twice.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.VerifyIndex.RunVerifyIndex (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy (DRagLint.LSP.VerifyClient.pas)</para>
+    /// <para>Calls: CloseHandle, DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles, DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify, DRagLint.LSP.VerifyClient.TLspVerifyClient.Request, TerminateProcess, WaitForSingleObject</para>
+    /// <para>Reads: FProc, FIn   Writes: FLastError, FIn</para>
+    /// <para>Catches: Exception (swallowed)</para>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.CloseHandles"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Notify"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Request"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Create"/>
+    /// <seealso cref="DRagLint.LSP.VerifyClient.TLspVerifyClient.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Shutdown;
     /// <summary>Message of the last write, trace or shutdown failure that was absorbed instead of raised; '' = none.</summary>
     property LastError: string read FLastError;

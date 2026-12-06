@@ -26,7 +26,13 @@ uses
 
 type
   /// <summary>Evaluates math-single-overload over one indexed file.</summary>
-  /// <remarks>Stateless; class methods only. Reads the store and the source file, never writes.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Reads the store and the source file, never writes.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V156.G32.TV156G32Rules.CheckFile (DRagLint.V156.G32.pas)</para>
+  /// <para>Used in units: DRagLint.V156.G32</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TG32Checks = class
   public
     /// <summary>Power calls of one file that bind the Single overload and feed a wider variable.</summary>
@@ -35,7 +41,21 @@ type
     /// <param name="APath">The file path stamped on each finding; the source is read from it.</param>
     /// <param name="ARuleId">Rule id to stamp on each finding.</param>
     /// <returns>One finding per call, at the routine name; nil when none.</returns>
-    /// <remarks>An unreadable source file returns nil (nothing can be proven).</remarks>
+    /// <remarks>
+    /// An unreadable source file returns nil (nothing can be proven).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.G32.TV156G32Rules.CheckFile (DRagLint.V156.G32.pas)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.V156.G32.Support.ClassifyArg, DRagLint.V156.G32.Support.FeedsWideVariable, DRagLint.V156.G32.Support.SplitArgs, Format, MatchText, SameText</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 44 lines (full implementation)</para>
+    /// <para>Catches: Exception (swallowed)</para>
+    /// <para>Touches: file system</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile"/>
+    /// <seealso cref="DRagLint.V156.G32.Support.ClassifyArg"/>
+    /// <seealso cref="DRagLint.V156.G32.Support.FeedsWideVariable"/>
+    /// <seealso cref="DRagLint.V156.G32.Support.SplitArgs"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Check(const AStore: ISymbolStore; AFileId: Int64; const APath, ARuleId: string): TArray<TLintFinding>; static;
   end;
 

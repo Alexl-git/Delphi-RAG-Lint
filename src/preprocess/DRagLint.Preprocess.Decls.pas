@@ -68,9 +68,9 @@ type
   /// Implementations must be thread-safe: index and lint runs may
   /// preprocess several files at once.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.PPUnitSource.pas), declaration (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.PPSetUnitSource (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.Decls.PPUnitSource (DRagLint.Preprocess.Decls.pas), DRagLint.Preprocess.LibraryMissKind (DRagLint.Preprocess.pas) (+1 more)</para>
-  /// <para>Used in units: DRagLint.Index.PPUnitSource, DRagLint.Preprocess, DRagLint.Preprocess.Decls</para>
-  /// <para>Implemented by: TPPUnitSourceResolver</para>
+  /// <para>Used by: declaration (DRagLint.Core.Indexer.pas), declaration (DRagLint.Index.Closure.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TRecordingUnitSource.Create (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TCountingUnitSource.Create (DRagLint.Index.Closure.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.Closure, DRagLint.Index.PPUnitSource, DRagLint.Preprocess, DRagLint.Preprocess.Decls</para>
+  /// <para>Implemented by: TCountingUnitSource, TPPUnitSourceResolver, TRecordingUnitSource</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   IPPUnitSource = interface
@@ -83,7 +83,7 @@ type
     /// <returns>pnkUnknown, pnkDeclared or pnkConst (see TPPNameKind).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Preprocess.PreprocessWithSites (DRagLint.Preprocess.pas)</para>
+    /// <para>Called from: DRagLint.Core.Indexer.TRecordingUnitSource.LookupInUnit (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TCountingUnitSource.LookupInUnit (DRagLint.Index.Closure.pas), DRagLint.Preprocess.PreprocessWithSites (DRagLint.Preprocess.pas)</para>
     /// <seealso cref="DRagLint.Preprocess.Decls.IPPUnitSource.HasLibraryEvidence"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -94,7 +94,7 @@ type
     /// run has no library at all, so a miss only means nobody could be asked.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Preprocess.LibraryMissKind (DRagLint.Preprocess.pas)</para>
+    /// <para>Called from: DRagLint.Core.Indexer.TRecordingUnitSource.HasLibraryEvidence (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TCountingUnitSource.HasLibraryEvidence (DRagLint.Index.Closure.pas), DRagLint.Preprocess.LibraryMissKind (DRagLint.Preprocess.pas)</para>
     /// <seealso cref="DRagLint.Preprocess.Decls.IPPUnitSource.LookupInUnit"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -106,6 +106,11 @@ type
   /// <remarks>
   /// Optional: query it with Supports on the installed IPPUnitSource. Thread-safe
   /// like IPPUnitSource.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Index.PPUnitSource.pas) ?, DRagLint.Core.Indexer.TRecordingUnitSource.UnitFiles (DRagLint.Core.Indexer.pas)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.PPUnitSource</para>
+  /// <para>Implemented by: TPPUnitSourceResolver</para>
+  /// <!-- drag-lint:auto END -->
   /// </remarks>
   IPPUnitFiles = interface
     ['{0D7A41C2-9B3E-4F65-8C1A-52E6B7D90A33}']
@@ -113,6 +118,11 @@ type
     /// <param name="AUnit">The unit name as the uses clause spells it.</param>
     /// <returns>The absolute path, or '' when the unit is not a project unit
     /// (a library unit, or unknown).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Core.Indexer.TRecordingUnitSource.UnitFiles (DRagLint.Core.Indexer.pas)</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnitFilePath(const AUnit: string): string;
   end;
 
@@ -390,7 +400,7 @@ type
 /// Install before the run starts and uninstall after it ends; the
 /// variable itself is not guarded against a concurrent swap.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Index.PPUnitSource.InstallPPUnitSource (DRagLint.Index.PPUnitSource.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas), DRagLint.Index.PPUnitSource.InstallPPUnitSource (DRagLint.Index.PPUnitSource.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure PPSetUnitSource(const ASource: IPPUnitSource);
@@ -399,7 +409,7 @@ procedure PPSetUnitSource(const ASource: IPPUnitSource);
 /// <returns>The source set by PPSetUnitSource.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Preprocess.PreprocessWithSites (DRagLint.Preprocess.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas), DRagLint.Preprocess.PreprocessWithSites (DRagLint.Preprocess.pas)</para>
 /// <para>Returns: GUnitSource</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->

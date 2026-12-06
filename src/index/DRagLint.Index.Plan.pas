@@ -21,7 +21,7 @@ type
   /// <summary>How a manifest section's file set is gathered.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: Config.IndexesFrame.TIndexesFrame.PlanModeDisplayStr (Config.IndexesFrame.pas), declaration (Config.IndexesFrame.pas), [drag-lint]declaration (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.CLI.PlanToJson.ModeStr (DRagLint.CLI.pas), [drag-lint]DRagLint.Index.Plan.ClassifyMode (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Index.Plan.PlanModeStr (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Index.Plan.ResolveRoots (DRagLint.Index.Plan.pas)</para>
+  /// <para>Used by: Config.IndexesFrame.TIndexesFrame.PlanModeDisplayStr (Config.IndexesFrame.pas), declaration (Config.IndexesFrame.pas), [drag-lint]declaration (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.CLI.PlanToJson.ModeStr (DRagLint.CLI.pas), [drag-lint]DRagLint.Index.Plan.ClassifyMode (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Index.Plan.PlanModeStr (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPlanSectionMode = (
@@ -101,9 +101,7 @@ type
 /// <para>Called from: DRagLint.CLI.Common.LibrarySectionDbs (DRagLint.CLI.Common.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), DRagLint.CLI.LibrarySectionRoots (DRagLint.CLI.pas) (+7 more)</para>
 /// <para>Calls: Default, DRagLint.Index.Manifest.ExpandSectionDb, DRagLint.Index.Manifest.TIndexManifest.FindSection, DRagLint.Index.Plan.AppendUnique, DRagLint.Index.Plan.BuildFilter, DRagLint.Index.Plan.ClassifyMode, DRagLint.Index.Plan.CollectRootsByName, DRagLint.Index.Plan.CollectRootsExcept, DRagLint.Index.Plan.ExpandDbPath, DRagLint.Index.Plan.PlatformAllowed, DRagLint.Index.Plan.ResolveRoots, DRagLint.Project.Resolver.TProjectResolver.EnumRegistryPlatforms, DRagLint.Project.Resolver.TProjectResolver.ReadPlatformLibraryPaths</para>
 /// <para>Returns: Default(TIndexPlan)</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 133 lines (full implementation)</para>
-/// <para>Catches: Exception (empty)</para>
-/// <para>Touches: file system</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 122 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Index.Manifest.ExpandSectionDb"/>
 /// <seealso cref="DRagLint.Index.Manifest.TIndexManifest.FindSection"/>
 /// <seealso cref="DRagLint.Index.Plan.AppendUnique"/>

@@ -44,8 +44,20 @@ interface
 /// <summary>Runs the `sbom` verb from the process command line.</summary>
 /// <returns>0 = document written; 1 = failure (an index, the catalogue or the executable cannot be read,
 /// the output cannot be written); 2 = usage error or refusal (no --project, no index for it); 3 = unknown flag.</returns>
-/// <remarks>Reads ParamStr(2..ParamCount) itself. The document goes to --out, else to stdout; notes and
-/// errors go to stderr. Read-only for every index.</remarks>
+/// <remarks>
+/// Reads ParamStr(2..ParamCount) itself. The document goes to --out, else to stdout; notes and
+/// errors go to stderr. Read-only for every index.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.CLI.Sbom.Execute, DRagLint.CLI.Sbom.ParseSbomArgs, DRagLint.CLI.Sbom.Usage, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, ParamStr</para>
+/// <para>Returns: CExitUnknownFlag; Usage(LError); CExitOk; if LOpts.Project = '' then Usage('give --project &lt;x.dproj&gt;')</para>
+/// <seealso cref="DRagLint.CLI.HelpText.WriteVerbHelp"/>
+/// <seealso cref="DRagLint.CLI.Sbom.Execute"/>
+/// <seealso cref="DRagLint.CLI.Sbom.ParseSbomArgs"/>
+/// <seealso cref="DRagLint.CLI.Sbom.Usage"/>
+/// <seealso cref="DRagLint.Core.CliError.CommandLineWantsJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunSbomVerb: Integer;
 
 implementation

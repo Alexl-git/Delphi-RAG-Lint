@@ -53,7 +53,13 @@ const
 
 type
   /// <summary>The two RC-G1 coded checks over one unit.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V167.RCG1.TV167RCG1Rules.CheckFile (DRagLint.V167.RCG1.pas)</para>
+  /// <para>Used in units: DRagLint.V167.RCG1</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcg1Checks = class
   public
     /// <summary>G1.1: classes whose method implementations, short accessors not counted, exceed a line threshold.</summary>
@@ -65,6 +71,19 @@ type
     /// <param name="AAccessorPct">A class whose methods are at least this many per cent short Get* / Set* accessors
     /// (at most ACCESSOR_MAX_LINES lines) is a generated data class and is never reported; 101 or more disables the skip.</param>
     /// <returns>One finding per oversized class, on its type name, in source order; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG1.TV167RCG1Rules.CheckFile (DRagLint.V167.RCG1.pas)</para>
+    /// <para>Calls: CmpText, CollectMethod, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCG1.CountOf, DRagLint.V167.RCG1.PathKey, DRagLint.V167.RCG1.TRcg1Checks.ClassTooLarge.Walk, Format, Integer, IsAccessorName, PlainClass, Trim</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
+    /// <seealso cref="DRagLint.V167.RCG1.CountOf"/>
+    /// <seealso cref="DRagLint.V167.RCG1.PathKey"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TRcg1Checks.ClassTooLarge.Walk"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TRcg1Checks.RoutineNesting"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ClassTooLarge(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; AThreshold: Integer;
       AAccessorPct: Integer = DEFAULT_ACCESSOR_PCT): TArray<TLintFinding>; static;
     /// <summary>G1.6: routines nested deeper than AMaxDepth or nesting more than AMaxNested routines.</summary>
@@ -73,34 +92,111 @@ type
     /// <param name="AMaxDepth">Most defProc ancestors a routine may have.</param>
     /// <param name="AMaxNested">Most routines one routine may nest directly.</param>
     /// <returns>Findings on routine headers, in source order; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG1.TV167RCG1Rules.CheckFile (DRagLint.V167.RCG1.pas)</para>
+    /// <para>Calls: CmpFinding, DRagLint.V167.RCG1.TRcg1Checks.RoutineNesting.Walk, Format</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCG1.TRcg1Checks.RoutineNesting.Walk"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TRcg1Checks.ClassTooLarge"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function RoutineNesting(const AFile: string; const ARoot: TTSNode; AMaxDepth, AMaxNested: Integer): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v167 lane RC-G1; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV167RCG1Rules = class
   public
     /// <summary>Declares the two rule ids (both complexity / info, default OFF).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: the rules this run enabled, from the parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings; nil when none, when no RC-G1 rule is enabled or the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.Config.TLintConfig.ThresholdFor, DRagLint.V167.RCG1.TRcg1Checks.ClassTooLarge, DRagLint.V167.RCG1.TRcg1Checks.RoutineNesting, DRagLint.V167.RCG1.TV167RCG1Rules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Returns: nil</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ThresholdFor"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TRcg1Checks.ClassTooLarge"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TRcg1Checks.RoutineNesting"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckFile.Enabled"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCG1.TV167RCG1Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

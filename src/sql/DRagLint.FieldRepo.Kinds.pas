@@ -12,14 +12,32 @@ uses
 
 type
   /// <summary>Raised for an unknown FIELD_KIND code or a malformed calc-body macro.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.Check.BodyInputs (DRagLint.FieldRepo.Check.pas) ?, DRagLint.FieldRepo.GridWrite.ProviderMacroBody (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.Handlers.ExpandBody (DRagLint.FieldRepo.Handlers.pas) ?, DRagLint.FieldRepo.Kinds.FrKindFromCode (DRagLint.FieldRepo.Kinds.pas), DRagLint.FieldRepo.Kinds.ScanMacros (DRagLint.FieldRepo.Kinds.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.Kinds</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFrKindError = class(Exception);
 
   /// <summary>Raised when a body names `{{ALIAS.FIELD}}` with an alias its field does not declare in DL_FIELD_INPUTS
   /// (design 2026-11-26-cross-table-fields-design.md 2.1).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.Check.BodyInputs (DRagLint.FieldRepo.Check.pas) ?, DRagLint.FieldRepo.Kinds.ScanMacros (DRagLint.FieldRepo.Kinds.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.Kinds</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFrAliasError = class(EFrKindError);
 
   /// <summary>One input of a body: an own field (Alias '') or a field of another table reached through a declared
   /// input alias.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.Check.BodyInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckBodies (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckEventBody (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.ForeignTarget (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.CrossTable.CrossTableClosure.Visit (DRagLint.FieldRepo.CrossTable.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.CrossTable, DRagLint.FieldRepo.Kinds</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrInput = record
     /// <summary>'' for an own field, else the alias as written.</summary>
     Alias: string;
@@ -28,11 +46,22 @@ type
   end;
 
   /// <summary>The kind of a DL_FIELDS_INFO row (spec 4.1).</summary>
-  /// <remarks>Codes: data 1 (NULL reads as data), calc 2, lookup 3, internal-calc 4, aggregate 5,
-  /// graphical 10 (a grid column drawn by events; no data field).</remarks>
+  /// <remarks>
+  /// Codes: data 1 (NULL reads as data), calc 2, lookup 3, internal-calc 4, aggregate 5,
+  /// graphical 10 (a grid column drawn by events; no data field).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoDfm.CountsJson (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.CountsText (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TTotals.Add (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.CountsText (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.DfmRead.DfmFieldKind (DRagLint.FieldRepo.DfmRead.pas) (+16 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrFieldKind = (frkData, frkCalc, frkLookup, frkInternalCalc, frkAggregate, frkGraphical);
 
   /// <summary>One `{{FIELD}}` macro found in a calc body.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.Check.BodyInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.GridWrite.ProviderMacroBody (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.ProviderMacroText (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.ExpandBody (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TCalcOrder.Visit (DRagLint.FieldRepo.Handlers.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.Kinds</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrMacro = record
     /// <summary>The identifier between the braces, as written; for `{{ALIAS.FIELD}}` the FIELD part.</summary>
     Name: string;
@@ -45,6 +74,12 @@ type
   end;
 
   /// <summary>An event whose code is a column of the field row (ruling R2).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Kinds.pas), DRagLint.FieldRepo.Check.CheckRepository (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmRead.ReadEvents (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadEvents (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.Handlers.AddRowBodies (DRagLint.FieldRepo.Handlers.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.Kinds, DRagLint.FieldRepo.Schema</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrEventColumn = record
     /// <summary>Event property, e.g. OnGetText.</summary>
     Event: string;
@@ -57,8 +92,14 @@ type
   end;
 
   /// <summary>One DL_GRID_COLUMNS row (schema 5): where a grid column sits and which in-place editor it has.</summary>
-  /// <remarks>The column model the DFM readers, writers and the grid copy share. A value type: no ownership, no
-  /// connection. A NULL cell reads as '' (ColumnIndex as 0).</remarks>
+  /// <remarks>
+  /// The column model the DFM readers, writers and the grid copy share. A value type: no ownership, no
+  /// connection. A NULL cell reads as '' (ColumnIndex as 0).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridCopy.pas) ?, declaration (DRagLint.FieldRepo.GridModel.pas) ?, DRagLint.FieldRepo.GridCopy.GridViewColumns (DRagLint.FieldRepo.GridCopy.pas) ?, DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.AddColumn (DRagLint.FieldRepo.GridCopy.pas), DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Columns (DRagLint.FieldRepo.GridCopy.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridModel, DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrGridColumn = record
     /// <summary>FORM_NAME: the form (DFM root object) that owns the grid view.</summary>
     FormName: string;
@@ -81,6 +122,13 @@ type
     Properties: string;
     /// <summary>True when the column names an editor properties class.</summary>
     /// <returns>PropertiesClassName &lt;&gt; ''.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Returns: PropertiesClassName &lt;&gt; ''</para>
+    /// <para>Reads: PropertiesClassName</para>
+    /// <para>Effect-free (proven)</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasEditor: Boolean;
   end;
 
@@ -104,31 +152,72 @@ const
 /// <param name="pCode">The column value: Null or Unassigned (a legacy row) or an integer code.</param>
 /// <returns>frkData for Null / Unassigned / 1; the kind of codes 2, 3, 4, 5, 10.</returns>
 /// <exception cref="EFrKindError">The code is none of the above.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.CheckBodies (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckKindFlags (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckLookups (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LoadRows (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.NewRowBlock (DRagLint.FieldRepo.DfmReadPlan.pas) (+6 more)</para>
+/// <para>Calls: Integer, VarIsEmpty, VarIsNull</para>
+/// <para>Returns: frkData; frkCalc; frkLookup; frkInternalCalc; frkAggregate; frkGraphical</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrKindFromCode(const pCode: Variant): TFrFieldKind;
 
 /// <summary>Tests whether a FIELD_KIND code is known, without raising.</summary>
 /// <param name="pCode">The column value (see FrKindFromCode).</param>
 /// <returns>True for Null, Unassigned, 1, 2, 3, 4, 5 and 10.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.CheckBodies (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckKindFlags (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckLookups (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadPlan.TableFieldsOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LoadRows (DRagLint.FieldRepo.DfmReadPlan.pas) (+2 more)</para>
+/// <para>Calls: Integer, VarIsEmpty, VarIsNull</para>
+/// <para>Returns: True; Integer(pCode) in [CODE_DATA, CODE_CALC, CODE_LOOKUP, CODE_INTERNAL_CALC, CODE_AGGREGATE, CODE_GRAPHICAL]</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrKindCodeKnown(const pCode: Variant): Boolean;
 
 /// <summary>The FIELD_KIND code a kind is stored with.</summary>
 /// <param name="pKind">The kind.</param>
 /// <returns>1, 2, 3, 4, 5 or 10.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.CheckKindFlags (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.PlanField (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.NewRowBlock (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadField (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.GridModel.SaveUnboundEntry (DRagLint.FieldRepo.GridModel.pas) (+2 more)</para>
+/// <para>Returns: CODE_CALC; CODE_LOOKUP; CODE_INTERNAL_CALC; CODE_AGGREGATE; CODE_GRAPHICAL; CODE_DATA</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrKindToCode(pKind: TFrFieldKind): Integer;
 
 /// <summary>Short lower-case name of a kind: data, calc, lookup, internal-calc, aggregate, graphical.</summary>
 /// <param name="pKind">The kind.</param>
 /// <returns>The name used in `repo check` output.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoDfm.CountsJson (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfm.CountsText (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfm.PersistentJson (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfm.TableFieldsJson (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.CountsText (DRagLint.CLI.RepoDfmWrite.pas) (+3 more)</para>
+/// <para>Returns: 'calc'; 'lookup'; 'internal-calc'; 'aggregate'; 'graphical'; 'data'</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrKindName(pKind: TFrFieldKind): string;
 
 /// <summary>True for the kinds whose CALC_BODY names other fields: calc, internal-calc, aggregate.</summary>
 /// <param name="pKind">The kind.</param>
 /// <returns>True when the kind carries a body with dependencies.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.CheckBodies (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadPlan.KindHasColumn (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadSelection.DependenciesOf (DRagLint.FieldRepo.DfmReadSelection.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.InsertBlockReason (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Returns: pKind in [frkCalc, frkInternalCalc, frkAggregate]</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrKindHasBody(pKind: TFrFieldKind): Boolean;
 
 /// <summary>Tests whether a text is one of the DERIVED_KIND values.</summary>
 /// <param name="pText">The cell text; case-sensitive, not trimmed.</param>
 /// <returns>True for `direct`, `aggregate` and `unknown`; False for anything else, also for '' (not derived).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: MatchStr</para>
+/// <para>Returns: MatchStr(pText, [FR_DERIVED_DIRECT, FR_DERIVED_AGGREGATE, FR_DERIVED_UNKNOWN])</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrDerivedKindKnown(const pText: string): Boolean;  // dl:ok unused-public-symbol@99f9 -- REVIEWED 2026-11-26 GC-S: public API of schema 5, called by tests\fieldrepo\GridCol2SchemaTests.dpr (outside this index) and by the 1.57 lineage slice (repo check derived-kind-invalid)
 
 const
@@ -143,13 +232,26 @@ const
 /// table.</summary>
 /// <param name="pTableName">The TABLE_NAME cell; not trimmed.</param>
 /// <returns>True when it starts with FR_DATASET_HOME_PREFIX; False for a real table and for ''.</returns>
-/// <remarks>The one predicate of spec SPEC-TT-R1 section 4: codegen that targets Firebird skips such a table.</remarks>
+/// <remarks>
+/// The one predicate of spec SPEC-TT-R1 section 4: codegen that targets Firebird skips such a table.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.ArgsProblem (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadColumnEvents (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Returns: pTableName.StartsWith(FR_DATASET_HOME_PREFIX)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsDatasetHome(const pTableName: string): Boolean;
 
 /// <summary>The dataset home name of a dataset that has no Firebird table.</summary>
 /// <param name="pFormName">The DFM root component name (frmToolTrack).</param>
 /// <param name="pDataset">The dataset component name (memTools).</param>
 /// <returns>`@frmToolTrack.memTools`; never truncated (a caller blocks a name longer than the TABLE_NAME column).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewDatasetSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanDataset (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Returns: FR_DATASET_HOME_PREFIX + pFormName + '.' + pDataset</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DatasetHomeName(const pFormName, pDataset: string): string;
 
 /// <summary>Finds every `{{FIELD}}` macro of a calc body (grammar of spec 4.3); one in a string or a comment is text.</summary>
@@ -157,8 +259,17 @@ function DatasetHomeName(const pFormName, pDataset: string): string;
 /// <returns>The macros in order of appearance.</returns>
 /// <exception cref="EFrKindError">`{{` without a closing `}}` (message names the 1-based offset), an
 /// empty or malformed identifier, or `{{TABLE.FIELD}}` (reserved, an error in 1.53).</exception>
-/// <remarks>Grammar: `{{` identifier `}}`, identifier = [A-Za-z_][A-Za-z0-9_$]*. There are no escapes:
-/// `{{{{` is an error, a literal `{{` in a string has to be rewritten.</remarks>
+/// <exception cref="EFrAliasError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Kinds.ScanMacros: macro {{%s}} at offset %d: %s is no declared input alias of this field</exception>
+/// <remarks>
+/// Grammar: `{{` identifier `}}`, identifier = [A-Za-z_][A-Za-z0-9_$]*. There are no escapes:
+/// `{{{{` is an error, a literal `{{` in a string has to be rewritten.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.BodyInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.GridWrite.ProviderMacroBody (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.ExpandBody (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TCalcOrder.Visit (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Kinds.CalcDependencies (DRagLint.FieldRepo.Kinds.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Kinds.ScanMacros</para>
+/// <para>Returns: ScanMacros(pBody, False, [])</para>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.ScanMacros"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParseMacros(const pBody: string): TArray<TFrMacro>;
 
 /// <summary>The fields a calc body depends on.</summary>
@@ -168,9 +279,18 @@ function ParseMacros(const pBody: string): TArray<TFrMacro>;
 /// path: a write in some branches only, in a loop body or in an anonymous method does not count.</param>
 /// <returns>Distinct field names (compared case-insensitively) in order of first appearance, as written.</returns>
 /// <exception cref="EFrKindError">As ParseMacros.</exception>
-/// <remarks>CalcDependencies('{{TOTAL}}.AsFloat := {{QTY}}.AsInteger * {{PRICE}}.AsFloat;', 'TOTAL') = [QTY, PRICE]. A
+/// <remarks>
+/// CalcDependencies('{{TOTAL}}.AsFloat := {{QTY}}.AsInteger * {{PRICE}}.AsFloat;', 'TOTAL') = [QTY, PRICE]. A
 /// use of pSelf in its own assignment or before one stays a dependency: `repo check` reports it as a cycle
-/// TOTAL -> TOTAL.</remarks>
+/// TOTAL -> TOTAL.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.BodyInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadSelection.DependenciesOf (DRagLint.FieldRepo.DfmReadSelection.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Kinds.BlankStringsAndComments, DRagLint.FieldRepo.Kinds.ParseMacros, DRagLint.FieldRepo.Kinds.TSelfWalk.FirstRead, MatchText, SameText</para>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.BlankStringsAndComments"/>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.ParseMacros"/>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.TSelfWalk.FirstRead"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CalcDependencies(const pBody, pSelf: string): TArray<string>;
 
 /// <summary>As ParseMacros, but `{{ALIAS.FIELD}}` is legal when ALIAS is one of pAliases (design 2.1, ruling R3 as
@@ -180,6 +300,14 @@ function CalcDependencies(const pBody, pSelf: string): TArray<string>;
 /// <returns>The macros in order; Alias is '' for an own field, else the alias as written.</returns>
 /// <exception cref="EFrAliasError">ALIAS is not in pAliases.</exception>
 /// <exception cref="EFrKindError">As ParseMacros, and for a second dot or an empty alias / field part.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Kinds.CalcInputs (DRagLint.FieldRepo.Kinds.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Kinds.ScanMacros</para>
+/// <para>Returns: ScanMacros(pBody, True, pAliases)</para>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.ScanMacros"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParseMacrosWithAliases(const pBody: string; const pAliases: array of string): TArray<TFrMacro>;  // dl:ok unused-public-symbol@4edc -- REVIEWED 2026-11-26 XTABLE: public API of the X1 rule unit, called by tests\fieldrepo\CrossTableTests.dpr (outside this index) and by later slices (X3 read-dfm, the 1.56 dialog)
 
 /// <summary>The `{{ALIAS.FIELD}}` macros of a body, as written (design 2026-11-26-cross-table-fields 2.1): code that
@@ -188,6 +316,13 @@ function ParseMacrosWithAliases(const pBody: string; const pAliases: array of st
 /// <param name="pBody">A CALC_BODY or event-column body.</param>
 /// <returns>The `{{A.F}}` texts in order, distinct (case-insensitive); empty when there is none. One in a string or a
 /// comment is text.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadSelection.OwnBody (DRagLint.FieldRepo.DfmReadSelection.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.InsertBlockReason (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.GridWrite.ProviderMacroBody (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.ExpandBody (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.Kinds.BlankStringsAndComments, MatchText, Pos</para>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.BlankStringsAndComments"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ForeignMacros(const pBody: string): TArray<string>;
 
 /// <summary>The inputs of a body: own fields as CalcDependencies finds them, plus every `{{ALIAS.FIELD}}`.</summary>
@@ -197,6 +332,15 @@ function ForeignMacros(const pBody: string): TArray<string>;
 /// <returns>Distinct (alias, field) pairs, compared case-insensitively, in order of first appearance, as written.</returns>
 /// <exception cref="EFrAliasError">As ParseMacrosWithAliases.</exception>
 /// <exception cref="EFrKindError">As ParseMacrosWithAliases.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.BodyInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.CrossTable.CrossTableClosure.Visit (DRagLint.FieldRepo.CrossTable.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Kinds.BlankStringsAndComments, DRagLint.FieldRepo.Kinds.ParseMacrosWithAliases, DRagLint.FieldRepo.Kinds.TSelfWalk.FirstRead, MatchText, SameText</para>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.BlankStringsAndComments"/>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.ParseMacrosWithAliases"/>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.TSelfWalk.FirstRead"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CalcInputs(const pBody, pSelf: string; const pAliases: array of string): TArray<TFrInput>;
 
 implementation

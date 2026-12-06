@@ -147,7 +147,6 @@ type
     FBacking         : TArray<TBackingAccessor>;
     FSites           : TObjectDictionary<string, TList<TSiteAnchor>>;
   public
-    /// <summary><!-- drag-lint:auto sum -->---- TMemberAccessData ----</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.MemberAccess.CollectMemberAccess (DRagLint.Charts.MemberAccess.pas)</para>

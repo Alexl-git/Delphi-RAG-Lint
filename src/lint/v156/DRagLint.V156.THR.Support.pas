@@ -43,9 +43,18 @@ const
 /// <param name="pSeverity">Default severity of the rule.</param>
 /// <returns>One finding per place (the enter of the second lock, or the call that leads to it), by
 /// file, line, column; nil when the project has no inversion.</returns>
-/// <remarks>Read-only. One scan of the lock sites; call it once per run. Known false negative: a common third
+/// <remarks>
+/// Read-only. One scan of the lock sites; call it once per run. Known false negative: a common third
 /// lock (gate) is matched by the text of its key, exact or not, so two instances whose keys spell the same
-/// silence a real inversion.</remarks>
+/// silence a real inversion.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V156.THR.TV156THRRules.CheckProject (DRagLint.V156.THR.pas)</para>
+/// <para>Calls: DRagLint.V156.THR.Support.TLockOrderRun.Create, DRagLint.V156.THR.Support.TLockOrderRun.Run</para>
+/// <para>Returns: nil; Run.Run(pCfg, pRuleId, pSeverity)</para>
+/// <seealso cref="DRagLint.V156.THR.Support.TLockOrderRun.Create"/>
+/// <seealso cref="DRagLint.V156.THR.Support.TLockOrderRun.Run"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LockOrderInversions(const pStore: ISymbolStore; const pCfg: TLintConfig;
   const pRuleId, pSeverity: string): TArray<TLintFinding>;
 

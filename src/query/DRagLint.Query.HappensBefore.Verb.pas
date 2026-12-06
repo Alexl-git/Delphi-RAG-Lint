@@ -124,11 +124,21 @@ const
 
 type
   /// <summary>The three answers of the verb. The literals are YES, NO, MAY.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.Conclude (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.ConcludeInForce (DRagLint.Query.HappensBefore.Verb.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THbvVerdict = (hbvYes, hbvNo, hbvMay);
 
   /// <summary>The kinds of event a `--a` / `--b` value can name: the prefix is write, read, call, extcall,
   /// site, extwrite, app-run, free, final-free, use, held. free / final-free / held as event A ask the
   /// in-force question (unit header).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Judge.pas), declaration (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.TEngine.Resolve (DRagLint.Query.HappensBefore.Verb.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THbvEventKind = (hekWrite, hekRead, hekCall, hekExtCall, hekSite, hekExtWrite, hekAppRun, hekFree, hekFinalFree,
     hekUse, hekHeld);
 
@@ -136,8 +146,13 @@ type
   /// a-not-on-every-path, a-in-other-routine, a-site-uncertain, a-sites-incomplete, b-sites-incomplete,
   /// no-b-site, no-routine-body, budget, b-never-after-a, b-may-run-after-a; tools branch on them.
   /// Never rename one.</summary>
-  /// <remarks>a-never-happens and b-first are the two proofs of NO; b-never-after-a is the NO of the
-  /// in-force question, b-may-run-after-a its MAY; the rest explain a MAY.</remarks>
+  /// <remarks>
+  /// a-never-happens and b-first are the two proofs of NO; b-never-after-a is the NO of the
+  /// in-force question, b-may-run-after-a its MAY; the rest explain a MAY.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.AddReason (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.WhyNot (DRagLint.Query.HappensBefore.Verb.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THbvReason = (hvrANeverHappens, hvrBFirst, hvrANotOnEveryPath, hvrAInOtherRoutine, hvrASiteUncertain,
     hvrASitesIncomplete, hvrBSitesIncomplete, hvrNoBSite, hvrNoRoutineBody, hvrBudget, hvrBNeverAfterA,
     hvrBMayRunAfterA);
@@ -145,10 +160,21 @@ type
   /// <summary>How a site was proven: same-routine, callee, callers, check-init, program-order; in-force
   /// (A is in force at the site), reassigned-first and finalization-order (A is never in force at the
   /// site); hvmNone = not proven.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.AddMethod (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.TEngine.CallersProve (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.TEngine.Dominated (DRagLint.Query.HappensBefore.Verb.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THbvMethod = (hvmNone, hvmSameRoutine, hvmCallee, hvmCallers, hvmCheckInit, hvmProgramOrder, hvmInForce,
     hvmReassignedFirst, hvmFinalizationOrder);
 
   /// <summary>One site of an event.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Verb.pas) ?, DRagLint.Query.HappensBefore.Verb.TEngine.AddSite (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.TEngine.Resolve (DRagLint.Query.HappensBefore.Verb.pas) ?</para>
+  /// <para>Used in units: DRagLint.Query.HappensBefore.Verb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THbvSite = record
     /// <summary>File (full path), line, column, enclosing routine (RoutineId 0 = no routine body:
     /// program block, initialization section, unit level).</summary>
@@ -160,6 +186,12 @@ type
   end;
 
   /// <summary>One resolved `--a` / `--b` event.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Verb.pas) ?, DRagLint.Query.HappensBefore.Verb.TEngine.AddSite (DRagLint.Query.HappensBefore.Verb.pas) ?, DRagLint.Query.HappensBefore.Verb.TEngine.Resolve (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.TEngine.ResolveVar (DRagLint.Query.HappensBefore.Verb.pas) ?, DRagLint.Query.HappensBefore.Verb.TMarkSide.Create (DRagLint.Query.HappensBefore.Verb.pas) ? (+14 more)</para>
+  /// <para>Used in units: DRagLint.Query.HappensBefore.Verb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THbvEvent = record
     /// <summary>The event as the answer spells it: `kind:name` with the resolved QName.</summary>
     Spec: string;
@@ -177,6 +209,12 @@ type
   end;
 
   /// <summary>The verdict of one judged site.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Verb.pas) ?, DRagLint.Query.HappensBefore.Verb.JudgeAll (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.TEngine.JudgeFinal (DRagLint.Query.HappensBefore.Verb.pas) ?, DRagLint.Query.HappensBefore.Verb.TEngine.JudgeInForce (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.TEngine.SolveInForce (DRagLint.Query.HappensBefore.Verb.pas) ?</para>
+  /// <para>Used in units: DRagLint.Query.HappensBefore.Verb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THbvSiteAnswer = record
     Site: THbSite;
     /// <summary>True when the row is a site of A judged against B (the b-first proof of NO); False
@@ -196,7 +234,13 @@ type
   end;
 
   /// <summary>The complete answer of one `happens-before` question.</summary>
-  /// <remarks>Value record; the caller owns nothing. Proven is True for YES and NO, False for MAY.</remarks>
+  /// <remarks>
+  /// Value record; the caller owns nothing. Proven is True for YES and NO, False for MAY.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Verb.pas) ?, DRagLint.CLI.HappensBefore.Answer (DRagLint.CLI.HappensBefore.pas) ?, DRagLint.Query.HappensBefore.Verb.AddReason (DRagLint.Query.HappensBefore.Verb.pas) ?, DRagLint.Query.HappensBefore.Verb.HappensBefore (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HappensBefore.Verb.HbvExitCode (DRagLint.Query.HappensBefore.Verb.pas) ? (+11 more)</para>
+  /// <para>Used in units: DRagLint.CLI.HappensBefore, DRagLint.Query.HappensBefore.Verb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THbvAnswer = record
     /// <summary>The preset that produced A and B, '' for a plain --a / --b question.</summary>
     Preset: string;
@@ -248,24 +292,61 @@ const
 /// reason per unproven site. A B without sites answers MAY (no-b-site): a YES over nothing is vacuous.</returns>
 /// <exception cref="EHbUsage">Malformed event, unknown event kind, unknown or ambiguous target /
 /// routine / file (candidates attached).</exception>
-/// <remarks>Read-only. Not thread-safe (the shared parse cache and clock of the check-init units).
-/// Deterministic except Ms.</remarks>
+/// <remarks>
+/// Read-only. Not thread-safe (the shared parse cache and clock of the check-init units).
+/// Deterministic except Ms.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.HappensBefore.Answer (DRagLint.CLI.HappensBefore.pas)</para>
+/// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Create, DRagLint.Query.HappensBefore.Types.HbStartClock, DRagLint.Query.HappensBefore.Verb.AddLimit, DRagLint.Query.HappensBefore.Verb.AddReason, DRagLint.Query.HappensBefore.Verb.Decide, DRagLint.Query.HappensBefore.Verb.DecideInForce, DRagLint.Query.HappensBefore.Verb.TEngine.Create, DRagLint.Query.HappensBefore.Verb.TEngine.Resolve, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, IsZero</para>
+/// <para>Returns: Default(THbvAnswer)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 32 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Create"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.Types.HbStartClock"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.Verb.AddLimit"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.Verb.AddReason"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.Verb.Decide"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HappensBefore(const pDbPath, pA, pB: string; const pOptions: THbOptions): THbvAnswer;
 
 /// <summary>The `--json` document of an answer (one line).</summary>
 /// <param name="pAnswer">A complete answer.</param>
 /// <returns>`{verb, preset?, question?, a, b, verdict, proven, summary, reasons[], methods[], judged[], limits[],
 /// budget{routines, ms, exhausted}}`; a / b = `{event, kind, name, complete, incomplete[], sites[]}`.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.HappensBefore.Answer (DRagLint.CLI.HappensBefore.pas)</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Verb.EventJson</para>
+/// <para>Returns: Root.ToJSON</para>
+/// <seealso cref="DRagLint.Query.HappensBefore.Verb.EventJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HbvAnswerJson(const pAnswer: THbvAnswer): string;
 
 /// <summary>Prints an answer as text on stdout: header, verdict line, judged sites, uncertain sites
 /// of A, incomplete notes, limits.</summary>
 /// <param name="pAnswer">A complete answer.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.HappensBefore.Answer (DRagLint.CLI.HappensBefore.pas)</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Verb.SiteText, DRagLint.Query.HappensBefore.Verb.WriteEventNotes, Format, Writeln</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 19 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Query.HappensBefore.Verb.SiteText"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.Verb.WriteEventNotes"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure WriteHbvAnswer(const pAnswer: THbvAnswer);
 
 /// <summary>The process exit code of an answer.</summary>
 /// <param name="pAnswer">A complete answer.</param>
 /// <returns>HBV_EXIT_YES for YES, HBV_EXIT_NOT_YES for NO and MAY.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.HappensBefore.Answer (DRagLint.CLI.HappensBefore.pas)</para>
+/// <para>Returns: if pAnswer.Verdict = hbvYes then HBV_EXIT_YES</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HbvExitCode(const pAnswer: THbvAnswer): Integer;
 
 implementation

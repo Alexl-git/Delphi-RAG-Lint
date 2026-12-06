@@ -766,7 +766,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropCache.TPropMemberCache.MembersOfSym (DRagLint.Convert.PropCache.pas)</para>
     /// <para>Calls: Default, DRagLint.Convert.PropTree.HiddenOf, DRagLint.Convert.PropTree.ParseTypeToken, DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds, DRagLint.Convert.PropTree.TPropMemberResolver.CollectFields, DRagLint.Convert.PropTree.TPropMemberResolver.CollectMembers, DRagLint.Convert.PropTree.TPropMemberResolver.IsComponentType, DRagLint.Convert.PropTree.TPropMemberResolver.PropagateBareType, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveConstVisibilityByProximity, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDefaultFor (+10 more)</para>
-    /// <para>Complexity: 29 (cyclomatic, outer body), 274 lines (full implementation)</para>
+    /// <para>Complexity: 29 (cyclomatic, outer body), 278 lines (full implementation)</para>
     /// <para>Reads: FStore, FOpts</para>
     /// <para>Mutates: AMembers (out), ATypes (out), AIsCompRef (out), AHidden (out)</para>
     /// <seealso cref="DRagLint.Convert.PropTree.HiddenOf"/>

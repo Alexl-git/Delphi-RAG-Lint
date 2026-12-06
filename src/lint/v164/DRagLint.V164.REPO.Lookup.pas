@@ -27,33 +27,98 @@ type
   /// <remarks>
   /// Stateless; class methods only. Only CheckProject does work; the per-file entry points return nil.
   /// Not thread-safe beyond what DRagLint.V164.RepoFacts guarantees (its facts are immutable and process-cached).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V164.REPO.Lookup.RuleRuns (DRagLint.V164.REPO.Lookup.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch, DRagLint.V164.REPO.Lookup</para>
+  /// <!-- drag-lint:auto END -->
   /// </remarks>
   TV164RepoLookupRules = class
   public
     /// <summary>Declares the rule ids of this lane (repo-lookup-keyfields-drift, repo-lookup-dataset-missing).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called once at start-up; touches no file or store.</remarks>
+    /// <remarks>
+    /// Called once at start-up; touches no file or store.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V164.REPO.Lookup.RuleRuns (DRagLint.V164.REPO.Lookup.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas; this lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.Catalog"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling .dfm; this lane has none (the rules need the repository and every form).</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.Catalog"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; this lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.Catalog"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check: repo-lookup-keyfields-drift and repo-lookup-dataset-missing.</summary>
     /// <param name="ACtx">The project; Store is not nil. A rule not wanted by ACtx.NarrowRule is skipped.</param>
     /// <returns>Findings at the .dfm of the form; nil when none, when no repository is configured or readable, or when
     /// the project has no form.</returns>
-    /// <remarks>Reads the index and the repository read-only. A lookup field whose repository table is unresolved, in
-    /// conflict between sources, or whose repository row is not a lookup is skipped, never guessed.</remarks>
+    /// <remarks>
+    /// Reads the index and the repository read-only. A lookup field whose repository table is unresolved, in
+    /// conflict between sources, or whose repository row is not a lookup is skipped, never guessed.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V164.REPO.Lookup.CheckDatasetMissing, DRagLint.V164.REPO.Lookup.CheckKeyDrift, DRagLint.V164.REPO.Lookup.RuleRuns, DRagLint.V164.RepoFacts.IRepoForm.Components, DRagLint.V164.RepoFacts.LintRepoFactsOf, DRagLint.V164.RepoFacts.RepoFormsOf, UpperCase</para>
+    /// <para>Returns: nil; VFindings.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.CheckDatasetMissing"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.CheckKeyDrift"/>
+    /// <seealso cref="DRagLint.V164.REPO.Lookup.RuleRuns"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.Components"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.LintRepoFactsOf"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

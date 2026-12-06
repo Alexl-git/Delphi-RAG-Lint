@@ -495,7 +495,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyCalls (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.LineYield (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ResolveHandlerByName (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ServerHandling (DRagLint.Charts.Trace.Walk.pas) (+1 more)</para>
-      /// <para>Used in units: DRagLint.Charts.Trace.Walk</para>
+      /// <para>Used in units: DRagLint.Charts.Trace.Walk, DRagLint.V167.RCG4</para>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows"/>
@@ -939,7 +939,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.DatabaseSteps (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: CompareValue, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.PsSort.TPsSort.Sort, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceStopText, DRagLint.Charts.Trace.Walk.Filter, DRagLint.Charts.Trace.Walk.FindLoader (+10 more)</para>
+    /// <para>Calls: CompareValue, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.PsSort.TPsSort.Sort, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceStopText, DRagLint.Charts.Trace.Walk.Filter, DRagLint.Charts.Trace.Walk.FindLoader (+11 more)</para>
     /// <para>Complexity: 35 (cyclomatic, outer body), 139 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>

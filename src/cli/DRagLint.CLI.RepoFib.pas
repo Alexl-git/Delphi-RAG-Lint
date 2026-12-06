@@ -15,6 +15,13 @@ const
 /// <summary>True for a sub-verb this unit runs.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True for fib-readers (any case).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_VERB)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoFibSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo fib-readers [--db file | --project file] [--all] [--json] [--output file]`.</summary>
@@ -24,9 +31,22 @@ function IsRepoFibSub(const pSub: string): Boolean;
 /// <param name="pJson">--json: one JSON object; otherwise one line per reader and a summary line.</param>
 /// <returns>0 = ok (also when nothing is found); 1 = the index is missing, unreadable or has no text
 /// search; 2 = usage error (neither --db nor --project).</returns>
-/// <remarks>Read-only: the index is opened read-only and never written. --all adds the comment / doc
+/// <remarks>
+/// Read-only: the index is opened read-only and never written. --all adds the comment / doc
 /// mentions. Each source is searched with a cap of 5000 hits; a source that reaches it makes the
-/// report say `capped`.</remarks>
+/// report say `capped`.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.RepoFib.CommandLineFlag, DRagLint.CLI.RepoFib.CommandLineValue, DRagLint.CLI.RepoFib.EmitReport, DRagLint.CLI.RepoFib.ResolveFibDb, DRagLint.CLI.RepoFib.SearchFibHits, DRagLint.FieldRepo.FibReaders.FibReadersJson, DRagLint.FieldRepo.FibReaders.FibReadersLines, DRagLint.FieldRepo.FibReaders.GroupFibReaders, FileExists, Writeln</para>
+/// <para>Returns: EXIT_USAGE; EXIT_FAIL; EXIT_OK</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
+/// <seealso cref="DRagLint.CLI.RepoFib.CommandLineFlag"/>
+/// <seealso cref="DRagLint.CLI.RepoFib.CommandLineValue"/>
+/// <seealso cref="DRagLint.CLI.RepoFib.EmitReport"/>
+/// <seealso cref="DRagLint.CLI.RepoFib.ResolveFibDb"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoFibVerb(const pSub, pProject, pOutFile: string; pJson: Boolean): Integer;
 
 implementation

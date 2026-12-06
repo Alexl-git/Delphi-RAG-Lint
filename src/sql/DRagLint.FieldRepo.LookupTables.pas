@@ -12,6 +12,12 @@ uses
 
 type
   /// <summary>A lookup table of the repository: the ORM3 preload list and `repo lookup-source --tables`.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupTables.pas) ?, DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.FieldRepo.LookupLayerOrm3Server.RegisteredTables (DRagLint.FieldRepo.LookupLayerOrm3Server.pas) ?, DRagLint.FieldRepo.LookupTables.LookupTables (DRagLint.FieldRepo.LookupTables.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.LookupLayerOrm3Server, DRagLint.FieldRepo.LookupTables</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupTableInfo = record
     /// <summary>The table name.</summary>
     Table: string;
@@ -31,7 +37,17 @@ type
 /// <param name="pSettings">The project's lookup settings.</param>
 /// <param name="pDb">The application database for row counts; nil = RowCount -1.</param>
 /// <returns>The tables; nil when there are none.</returns>
-/// <remarks>Reads; never writes. No size cap (E1).</remarks>
+/// <remarks>
+/// Reads; never writes. No size cap (E1).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas), DRagLint.FieldRepo.LookupLayerOrm3Server.RegisteredTables (DRagLint.FieldRepo.LookupLayerOrm3Server.pas)</para>
+/// <para>Calls: CompareText, Default, DRagLint.FieldRepo.LookupTables.CountRows, DRagLint.FieldRepo.LookupTables.InNameList, DRagLint.FieldRepo.LookupTables.ReadLookupRows, DRagLint.FieldRepo.LookupTables.RepoPrimaryKey, Trim, UpperCase</para>
+/// <seealso cref="DRagLint.FieldRepo.LookupTables.CountRows"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupTables.InNameList"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupTables.ReadLookupRows"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupTables.RepoPrimaryKey"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LookupTables(pRepo: TFDConnection; const pSettings: TLookupSettings;
   pDb: TFDConnection = nil): TArray<TLookupTableInfo>;
 

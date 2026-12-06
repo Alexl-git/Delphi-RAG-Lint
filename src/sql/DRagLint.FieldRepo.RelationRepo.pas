@@ -17,11 +17,32 @@ uses
 /// <param name="pRepo">An open repository connection, schema 2 or later.</param>
 /// <param name="pSkipped">Receives one line per relation that is not an edge, with the reason.</param>
 /// <returns>A new graph; the caller frees it.</returns>
-/// <remarks>A relation whose parent side has no key is never an edge (rows would multiply). Read-only.</remarks>
+/// <remarks>
+/// A relation whose parent side has no key is never an edge (rows would multiply). Read-only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Q.TableRelations.TTableRelations.LoadRepository (DRagLint.Charts.Q.TableRelations.pas), DRagLint.CLI.RepoPaths.RunRepoPathsVerb (DRagLint.CLI.RepoPaths.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Graph (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LoadCrossTable (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation, DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Create, DRagLint.FieldRepo.RelationRepo.ColumnsOf, DRagLint.FieldRepo.RelationRepo.ReadColumns, DRagLint.FieldRepo.RelationRepo.ReadKeys, DRagLint.FieldRepo.RelationRepo.ReadRelationColumns, DRagLint.FieldRepo.RelationRepo.ReadRelations, DRagLint.FieldRepo.RelationRepo.SameColumnSet, DRagLint.FieldRepo.Schema.RepoSchemaVersion, SameText, UpperCase</para>
+/// <para>Returns: TFrRelationGraph.Create</para>
+/// <para>Complexity: 17 (cyclomatic, outer body), 93 lines (full implementation)</para>
+/// <para>Catches: Exception (re-raise)</para>
+/// <para>Mutates: pSkipped (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation"/>
+/// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.RelationRepo.ColumnsOf"/>
+/// <seealso cref="DRagLint.FieldRepo.RelationRepo.ReadColumns"/>
+/// <seealso cref="DRagLint.FieldRepo.RelationRepo.ReadKeys"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadRelationGraph(pRepo: TFDConnection; out pSkipped: TArray<string>): TFrRelationGraph;
 
 type
   /// <summary>A PK / UNIQUE constraint of the schema facts: the proof that a parent row is ONE row (design 3.2).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas), declaration (DRagLint.FieldRepo.RelationRepo.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.KeyOfTable (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.RelationRepo.LoadTableKeys (DRagLint.FieldRepo.RelationRepo.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.RelationRepo</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrTableKey = record
     /// <summary>Table the key belongs to, as stored.</summary>
     TableName: string;
@@ -35,12 +56,28 @@ type
 /// read-dfm uses them to offer a FORM relation for a join that ends on a parent key without an FK (ruling XQ6).</summary>
 /// <param name="pRepo">An open repository connection, schema 2 or later.</param>
 /// <returns>The keys ordered by constraint name; empty without schema facts.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LoadCrossTable (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RelationRepo.ColumnsOf, DRagLint.FieldRepo.RelationRepo.ReadColumns</para>
+/// <seealso cref="DRagLint.FieldRepo.RelationRepo.ColumnsOf"/>
+/// <seealso cref="DRagLint.FieldRepo.RelationRepo.ReadColumns"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadTableKeys(pRepo: TFDConnection): TArray<TFrTableKey>;
 
 /// <summary>The names of the stored DL_RELATIONS rows (design 2.3: an FK step gets its row when a binding first uses
 /// it).</summary>
 /// <param name="pRepo">An open repository connection.</param>
 /// <returns>Upper-case relation names; empty below schema 4.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LoadCrossTable (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RelationRepo.ReadRelations, DRagLint.FieldRepo.Schema.RepoSchemaVersion, UpperCase</para>
+/// <seealso cref="DRagLint.FieldRepo.RelationRepo.ReadRelations"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadStoredRelationNames(pRepo: TFDConnection): TArray<string>;
 
 implementation

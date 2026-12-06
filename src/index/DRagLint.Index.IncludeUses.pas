@@ -98,13 +98,14 @@ function HasUsesWord(const AText: string): Boolean;
 /// spaces only, and a site whose blanked span is not all spaces is left alone.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas)</para>
-/// <para>Calls: Copy, DRagLint.Index.IncludeUses.DirectiveEnd, DRagLint.Index.IncludeUses.FollowsUsesOrComma, DRagLint.Index.IncludeUses.LastSignificantChar, DRagLint.Index.IncludeUses.OffsetOf, StringOfChar</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 34 lines (full implementation)</para>
+/// <para>Calls: Copy, DRagLint.Index.IncludeUses.ComposeIncludeText, DRagLint.Index.IncludeUses.DirectiveEnd, DRagLint.Index.IncludeUses.FollowsUsesOrComma, DRagLint.Index.IncludeUses.InUsesClause, DRagLint.Index.IncludeUses.LastSignificantChar, DRagLint.Index.IncludeUses.OffsetOf, DRagLint.Index.IncludeUses.PrevSignificantByte, StringOfChar</para>
+/// <para>Complexity: 17 (cyclomatic, outer body), 44 lines (full implementation)</para>
 /// <para>Mutates: AParseBytes (var)</para>
+/// <seealso cref="DRagLint.Index.IncludeUses.ComposeIncludeText"/>
 /// <seealso cref="DRagLint.Index.IncludeUses.DirectiveEnd"/>
 /// <seealso cref="DRagLint.Index.IncludeUses.FollowsUsesOrComma"/>
+/// <seealso cref="DRagLint.Index.IncludeUses.InUsesClause"/>
 /// <seealso cref="DRagLint.Index.IncludeUses.LastSignificantChar"/>
-/// <seealso cref="DRagLint.Index.IncludeUses.OffsetOf"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MarkUsesListIncludes(const ASites: TArray<TPPIncludeSite>; const ARaw: TBytes;
@@ -137,6 +138,17 @@ function MarkUsesListIncludes(const ASites: TArray<TPPIncludeSite>; const ARaw: 
 /// e.g. a uses-list site) or is not depth 0. Offset identity holds: the
 /// placeholder is padded with spaces to the directive's length, so no later
 /// byte moves. An unresolved include has no site and stays blank. Pure.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas)</para>
+/// <para>Calls: DRagLint.Index.IncludeUses.ComposeIncludeText, DRagLint.Index.IncludeUses.CountTopLevelCommas, DRagLint.Index.IncludeUses.DirectiveEnd, DRagLint.Index.IncludeUses.LastSignificantChar, DRagLint.Index.IncludeUses.OffsetOf, DRagLint.Index.IncludeUses.PrevSignificantByte, DRagLint.Index.IncludeUses.ScanIncludeText, MatchText</para>
+/// <para>Complexity: 25 (cyclomatic, outer body), 51 lines (full implementation)</para>
+/// <para>Mutates: AParseBytes (var)</para>
+/// <seealso cref="DRagLint.Index.IncludeUses.ComposeIncludeText"/>
+/// <seealso cref="DRagLint.Index.IncludeUses.CountTopLevelCommas"/>
+/// <seealso cref="DRagLint.Index.IncludeUses.DirectiveEnd"/>
+/// <seealso cref="DRagLint.Index.IncludeUses.LastSignificantChar"/>
+/// <seealso cref="DRagLint.Index.IncludeUses.OffsetOf"/>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function MarkBodyExprIncludes(const ASites: TArray<TPPIncludeSite>; const ARaw: TBytes;
   var AParseBytes: TBytes): Integer;
@@ -176,16 +188,16 @@ procedure DropIncludePlaceholders(const ASites: TArray<TPPIncludeSite>; const AI
 /// Unmarked sites behave as in the 4-arg overload.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Index.IncludeUses.ExtractIncludeUses/4 (DRagLint.Index.IncludeUses.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.IParser.Parse, DRagLint.Index.IncludeUses.HasUsesWord, DRagLint.Index.IncludeUses.HostSection, DRagLint.Index.IncludeUses.LastSignificantChar, DRagLint.Index.IncludeUses.LineCount</para>
+/// <para>Calls: DRagLint.Core.Interfaces.IParser.Parse, DRagLint.Index.IncludeUses.ComposeIncludeText, DRagLint.Index.IncludeUses.HasUsesWord, DRagLint.Index.IncludeUses.HostSection, DRagLint.Index.IncludeUses.LastSignificantChar, DRagLint.Index.IncludeUses.LineCount</para>
 /// <para>Returns: Rows.ToArray</para>
 /// <para>Overload 2 of 2</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 56 lines (full implementation)</para>
 /// <para>Directives: overload</para>
 /// <seealso cref="DRagLint.Core.Interfaces.IParser.Parse"/>
+/// <seealso cref="DRagLint.Index.IncludeUses.ComposeIncludeText"/>
 /// <seealso cref="DRagLint.Index.IncludeUses.HasUsesWord"/>
 /// <seealso cref="DRagLint.Index.IncludeUses.HostSection"/>
 /// <seealso cref="DRagLint.Index.IncludeUses.LastSignificantChar"/>
-/// <seealso cref="DRagLint.Index.IncludeUses.LineCount"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExtractIncludeUses(const ASites: TArray<TPPIncludeSite>; const AParser: IParser;

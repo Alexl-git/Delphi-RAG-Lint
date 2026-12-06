@@ -44,9 +44,15 @@ const
 
 type
   /// <summary>One row of the library catalogue (rules\sbom-libraries.json).</summary>
-  /// <remarks>Paths are file masks matched anywhere in a unit's full path (case-insensitive, `*` and `?`).
+  /// <remarks>
+  /// Paths are file masks matched anywhere in a unit's full path (case-insensitive, `*` and `?`).
   /// Units are unit-name patterns (a trailing `*` = prefix, else the whole name) and are consulted ONLY
-  /// for a unit that has no path.</remarks>
+  /// for a unit that has no path.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Report.CycloneDx.pas) ?, DRagLint.Report.CycloneDx.ReadRow (DRagLint.Report.CycloneDx.pas), DRagLint.Report.CycloneDx.TSbomBuilder.ComponentJson (DRagLint.Report.CycloneDx.pas), DRagLint.Report.CycloneDx.TSbomBuilder.GroupVersion (DRagLint.Report.CycloneDx.pas) ?, DRagLint.Report.CycloneDx.TSbomCatalogue.LoadFromFile (DRagLint.Report.CycloneDx.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.Report.CycloneDx</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSbomLibrary = record
     Key              : string;
     Name             : string;
@@ -64,7 +70,13 @@ type
   end;
 
   /// <summary>The library catalogue: which supplier / name / version / licence a unit group carries.</summary>
-  /// <remarks>Not thread-safe. Immutable after LoadFromFile.</remarks>
+  /// <remarks>
+  /// Not thread-safe. Immutable after LoadFromFile.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Report.CycloneDx.pas) ?, DRagLint.CLI.Sbom.Execute (DRagLint.CLI.Sbom.pas), DRagLint.Report.CycloneDx.BuildCycloneDx (DRagLint.Report.CycloneDx.pas) ?, DRagLint.Report.CycloneDx.TSbomBuilder.Create (DRagLint.Report.CycloneDx.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.Sbom, DRagLint.Report.CycloneDx</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSbomCatalogue = class
   private
     FRows: TArray<TSbomLibrary>;
@@ -74,20 +86,60 @@ type
     /// <param name="pError">Receives the reason on False; '' on True.</param>
     /// <returns>False when the file is missing, is not JSON, has no "libraries" array, or a row has no
     /// "key" / "name", a duplicate key, an unknown member, or neither "paths" nor "units".</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoCycles.IntfEdgeSymbols (DRagLint.CLI.pas) ?, DRagLint.CLI.Sbom.Execute (DRagLint.CLI.Sbom.pas)</para>
+    /// <para>Calls: Default, DRagLint.Report.CycloneDx.ReadRow, FileExists, Format, LowerCase, TJSONArray, TJSONObject</para>
+    /// <para>Returns: False; True</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 54 lines (full implementation)</para>
+    /// <para>Reads: FRows   Writes: FRows</para>
+    /// <para>Catches: Exception (swallowed)</para>
+    /// <para>Mutates: pError (out)</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Report.CycloneDx.ReadRow"/>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomCatalogue.MatchPath"/>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomCatalogue.MatchUnit"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function LoadFromFile(const pPath: string; out pError: string): Boolean;
     /// <summary>The first row whose `paths` match a full file path.</summary>
     /// <param name="pPath">A unit's full path.</param>
     /// <returns>The row index, or -1.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Report.CycloneDx.TSbomBuilder.Classify (DRagLint.Report.CycloneDx.pas)</para>
+    /// <para>Calls: MatchesMask</para>
+    /// <para>Returns: I; CNoRow</para>
+    /// <para>Reads: FRows</para>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomCatalogue.LoadFromFile"/>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomCatalogue.MatchUnit"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function MatchPath(const pPath: string): Integer;
     /// <summary>The first row whose `units` match a unit name.</summary>
     /// <param name="pUnit">The unit name as written in a uses clause.</param>
     /// <returns>The row index, or -1.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Report.CycloneDx.TSbomBuilder.Classify (DRagLint.Report.CycloneDx.pas)</para>
+    /// <para>Calls: SameText</para>
+    /// <para>Returns: I; CNoRow</para>
+    /// <para>Reads: FRows</para>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomCatalogue.LoadFromFile"/>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomCatalogue.MatchPath"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function MatchUnit(const pUnit: string): Integer;
     /// <summary>The rows in file order.</summary>
     property Rows: TArray<TSbomLibrary> read FRows;
   end;
 
   /// <summary>Where a unit of the closure was found.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Report.CycloneDx.pas), DRagLint.Report.CycloneDx.TSbomModel.AddUnit (DRagLint.Report.CycloneDx.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSbomUnitOrigin = (
     /// <summary>A source file of the project index.</summary>
     suoProject,
@@ -97,6 +149,12 @@ type
     suoSourceless);
 
   /// <summary>One unit of the compile closure.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Report.CycloneDx.pas), DRagLint.CLI.Sbom.NoteMap (DRagLint.CLI.Sbom.pas), DRagLint.Report.CycloneDx.TSbomBuilder.Classify (DRagLint.Report.CycloneDx.pas), DRagLint.Report.CycloneDx.TSbomModel.AddUnit (DRagLint.Report.CycloneDx.pas), DRagLint.Report.CycloneDx.TSbomModel.Create (DRagLint.Report.CycloneDx.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Sbom, DRagLint.Report.CycloneDx</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSbomUnit = record
     Name      : string;
     Path      : string;
@@ -105,15 +163,27 @@ type
   end;
 
   /// <summary>One uses edge between two units of the model, by unit index.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Report.CycloneDx.pas), DRagLint.Report.CycloneDx.TSbomBuilder.LinkDependencies (DRagLint.Report.CycloneDx.pas), DRagLint.Report.CycloneDx.TSbomModel.AddEdge (DRagLint.Report.CycloneDx.pas), DRagLint.Report.CycloneDx.TSbomModel.Create (DRagLint.Report.CycloneDx.pas)</para>
+  /// <para>Used in units: DRagLint.Report.CycloneDx</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSbomEdge = record
     FromUnit: Integer;
     ToUnit  : Integer;
   end;
 
   /// <summary>One known vulnerability with the verdict the caller read from the index (a VEX statement).</summary>
-  /// <remarks>State is a CycloneDX impactAnalysisState ("not_affected" or "in_triage" from the sbom verb);
+  /// <remarks>
+  /// State is a CycloneDX impactAnalysisState ("not_affected" or "in_triage" from the sbom verb);
   /// Justification is an impactAnalysisJustification ("code_not_reachable", "code_not_present") or '' = none,
-  /// and is written only with State "not_affected".</remarks>
+  /// and is written only with State "not_affected".
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Report.CycloneDx.pas) ?, DRagLint.CLI.Sbom.NoteVex (DRagLint.CLI.Sbom.pas) ?, DRagLint.CLI.Sbom.TSbomRun.AnalyseVex (DRagLint.CLI.Sbom.pas), DRagLint.Report.CycloneDx.TSbomBuilder.VulnerabilityJson (DRagLint.Report.CycloneDx.pas) ?, DRagLint.Report.CycloneDx.TSbomModel.Create (DRagLint.Report.CycloneDx.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Sbom, DRagLint.Report.CycloneDx</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSbomVulnerability = record
     /// <summary>The vulnerability id as given (CVE-..., GHSA-..., a vendor id).</summary>
     Id: string;
@@ -137,7 +207,13 @@ type
   end;
 
   /// <summary>What the `sbom` verb read: the application, its units and their uses edges.</summary>
-  /// <remarks>Owns its lists. Not thread-safe.</remarks>
+  /// <remarks>
+  /// Owns its lists. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.Sbom.pas) ?, DRagLint.CLI.Sbom.LoadMap (DRagLint.CLI.Sbom.pas) ?, DRagLint.CLI.Sbom.NoteMap (DRagLint.CLI.Sbom.pas) ?, DRagLint.CLI.Sbom.NoteVex (DRagLint.CLI.Sbom.pas) ?, DRagLint.CLI.Sbom.TSbomRun.Create (DRagLint.CLI.Sbom.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Sbom, DRagLint.Report.CycloneDx</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSbomModel = class
   private
     FUnits: TList<TSbomUnit>;
@@ -191,7 +267,26 @@ type
     property VexFile: string read FVexFile write FVexFile;
     /// <summary>The analysed vulnerabilities, in input order. Owned by the model; filled by the caller.</summary>
     property Vulnerabilities: TList<TSbomVulnerability> read FVulnerabilities;
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.Sbom.TSbomRun.Create (DRagLint.CLI.Sbom.pas)</para>
+    /// <para>constructor</para>
+    /// <para>Reads: FLinkedUnits   Writes: FUnits, FEdges, FLinkedUnits, FVulnerabilities</para>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.AddEdge"/>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.AddUnit"/>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create;
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FVulnerabilities, FLinkedUnits, FEdges, FUnits</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.AddEdge"/>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.AddUnit"/>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>Adds one unit.</summary>
     /// <param name="pName">The unit name.</param>
@@ -199,10 +294,29 @@ type
     /// <param name="pOrigin">Where the unit came from (project index, library index, or named in a uses clause only).</param>
     /// <param name="pFirstParty">True for a unit of the project itself.</param>
     /// <returns>Its index, for AddEdge.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.Sbom.TSbomRun.FileUnit (DRagLint.CLI.Sbom.pas), DRagLint.CLI.Sbom.TSbomRun.SourcelessUnit (DRagLint.CLI.Sbom.pas)</para>
+    /// <para>Returns: FUnits.Add(LUnit)</para>
+    /// <para>Reads: FUnits</para>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.AddEdge"/>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.Create"/>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AddUnit(const pName, pPath: string; pOrigin: TSbomUnitOrigin; pFirstParty: Boolean): Integer;
     /// <summary>Adds one uses edge between two units added before.</summary>
     /// <param name="pFromUnit">Index (from AddUnit) of the unit that names the other in its uses clause.</param>
     /// <param name="pToUnit">Index (from AddUnit) of the used unit.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.Sbom.TSbomRun.Follow (DRagLint.CLI.Sbom.pas)</para>
+    /// <para>Reads: FEdges</para>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.AddUnit"/>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.Create"/>
+    /// <seealso cref="DRagLint.Report.CycloneDx.TSbomModel.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure AddEdge(pFromUnit, pToUnit: Integer);
     /// <summary>The units, in the order added.</summary>
     property Units: TList<TSbomUnit> read FUnits;
@@ -219,6 +333,15 @@ type
 /// component's bom-ref (or "metadata"), a tab, and "field: reason". Empty otherwise.</param>
 /// <returns>The document; the caller frees it. One component per unit group, every component with
 /// a dependencies entry.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Sbom.Execute (DRagLint.CLI.Sbom.pas)</para>
+/// <para>Calls: DRagLint.Report.CycloneDx.TSbomBuilder.Build, DRagLint.Report.CycloneDx.TSbomBuilder.Create</para>
+/// <para>Returns: LBuilder.Build(pUnknown, pUnfilled)</para>
+/// <seealso cref="DRagLint.Report.CycloneDx.TSbomBuilder.Build"/>
+/// <seealso cref="DRagLint.Report.CycloneDx.TSbomBuilder.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BuildCycloneDx(const pModel: TSbomModel; const pCatalogue: TSbomCatalogue;
   out pUnknown, pUnfilled: TArray<string>): TJSONObject;
 

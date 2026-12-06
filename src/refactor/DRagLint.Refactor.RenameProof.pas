@@ -272,15 +272,13 @@ function RenamePlanJson(const pProof: TRenameProof; const pQName, pNewName: stri
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile, ExpandFileName, Format, FormatDateTime, Writeln</para>
+/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.RenameProof.RenameGateFiles, ExpandFileName, Format, FormatDateTime, Writeln</para>
 /// <para>Returns: Default(TGateOutcome); ApplyGated(Req)</para>
 /// <para>Catches: EInOutError (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.FreshScratchName"/>
-/// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText"/>
-/// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Encode"/>
-/// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile"/>
+/// <seealso cref="DRagLint.Refactor.RenameProof.RenameGateFiles"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyRenameGated(const pEdits: TArray<TRenameEdit>; const pOpts: TRenameGateOptions): TGateOutcome;
@@ -291,7 +289,16 @@ function ApplyRenameGated(const pEdits: TArray<TRenameEdit>; const pOpts: TRenam
 /// <returns>One TGateFile per distinct file, path expanded; nil for no edits.</returns>
 /// <exception cref="Exception">Raised when a file cannot be read or an edit no longer matches its text
 /// (TTextEditApplier.ApplyToText).</exception>
-/// <remarks>Reads files only; writes nothing. Shared by ApplyRenameGated and the LSP rename's compile gate (GATE-B, 1.66).</remarks>
+/// <remarks>
+/// Reads files only; writes nothing. Shared by ApplyRenameGated and the LSP rename's compile gate (GATE-B, 1.66).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas), DRagLint.Refactor.RenameProof.ApplyRenameGated (DRagLint.Refactor.RenameProof.pas)</para>
+/// <para>Calls: Default, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile, ExpandFileName</para>
+/// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText"/>
+/// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Encode"/>
+/// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenameGateFiles(const pEdits: TArray<TRenameEdit>): TArray<TGateFile>;
 /// <summary>The test seam of the rename guards older than the gate, whose fixtures do not compile:
 /// DRAGLINT_RENAME_TEST_UNGATED=1 with every edit under %TEMP% / C:\TEMP.</summary>

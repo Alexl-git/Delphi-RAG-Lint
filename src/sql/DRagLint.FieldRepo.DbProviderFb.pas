@@ -10,6 +10,13 @@ uses
 
 /// <summary>The Firebird SQL text generator (dialect 3, quoted identifiers).</summary>
 /// <returns>A stateless dialect.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DbProviderFb.TFrFirebirdProvider.Create (DRagLint.FieldRepo.DbProviderFb.pas), DRagLint.FieldRepo.FbBackup.CountTable (DRagLint.FieldRepo.FbBackup.pas), DRagLint.FieldRepo.RegenProcFb.Declaration (DRagLint.FieldRepo.RegenProcFb.pas), DRagLint.FieldRepo.RegenProcFb.ReadShellStatements (DRagLint.FieldRepo.RegenProcFb.pas), DRagLint.FieldRepo.RegenSql.InlineType (DRagLint.FieldRepo.RegenSql.pas)</para>
+/// <para>Returns: TFrFirebirdDialect.Create</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FirebirdDialect: IFrDbDialect;
 
 /// <summary>Opens a Firebird connection for planning and (through DRagLint.FieldRepo.AlterApply) applying.</summary>
@@ -18,9 +25,18 @@ function FirebirdDialect: IFrDbDialect;
 /// <exception cref="EFbConnStringError">The string names OpenMode, CreateDatabase, DropDatabase or a connection definition, or holds a line break (DRagLint.Sql.FbConnString).</exception>
 /// <exception cref="EFrDbProviderError">The string names another driver than FB (it could create a file), or the database is
 /// SQL dialect 1.</exception>
-/// <remarks>One attachment. Reads run in read-only transactions; nothing is written before BeginWrite. A write transaction
+/// <remarks>
+/// One attachment. Reads run in read-only transactions; nothing is written before BeginWrite. A write transaction
 /// with a reserved table is READ COMMITTED, so it sees all that was committed before it got the lock; the others are SNAPSHOT.
-/// Not thread-safe.</remarks>
+/// Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DbProviderFb.TFrFirebirdProvider.Create</para>
+/// <para>Returns: TFrFirebirdProvider.Create(pConnection)</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="DRagLint.FieldRepo.DbProviderFb.TFrFirebirdProvider.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OpenFirebirdProvider(const pConnection: string): IFrDbProvider;
 
 implementation

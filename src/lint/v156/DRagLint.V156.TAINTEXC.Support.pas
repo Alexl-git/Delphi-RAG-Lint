@@ -27,24 +27,80 @@ const
 type
   /// <summary>Joins raise rows to handler sources: which raised class a handler catches, which
   /// routines a handler's routine can reach, and which ordinary argument row a raise row mirrors.</summary>
-  /// <remarks>Owns two caches for one check run; holds the stores by reference. Not thread-safe.</remarks>
+  /// <remarks>
+  /// Owns two caches for one check run; holds the stores by reference. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V156.TAINTEXC.pas) ?, DRagLint.V156.TAINTEXC.TExcRun.CollectLinks (DRagLint.V156.TAINTEXC.pas), DRagLint.V156.TAINTEXC.TExcRun.Create (DRagLint.V156.TAINTEXC.pas)</para>
+  /// <para>Used in units: DRagLint.V156.TAINTEXC</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TTaintExcJoin = class
   private
     FStore   : ISymbolStore;
     FLibStore: ISymbolStore;
     FCallees : TDictionary<Int64, TArray<Int64>>;
     FCatches : TDictionary<string, Boolean>;
+    /// <param name="ARoutineId"><!-- drag-lint:auto type -->Int64</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;Int64&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Reachable (DRagLint.V156.TAINTEXC.Support.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol</para>
+    /// <para>Reads: FCallees, FStore</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Create"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CtorArgRow"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function CalleesOf(ARoutineId: Int64): TArray<Int64>;
   public
     /// <summary>Creates the join over one project store and an optional library store.</summary>
     /// <param name="AStore">The project index; not nil.</param>
     /// <param name="ALibStore">The library index (ancestry of library exception classes); may be nil.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.TAINTEXC.TExcRun.Create (DRagLint.V156.TAINTEXC.pas)</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FStore, FLibStore, FCallees, FCatches</para>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CtorArgRow"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Destroy"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.LeafOf"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const AStore, ALibStore: ISymbolStore);
     /// <summary>Frees the caches.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FCatches, FCallees</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Create"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CtorArgRow"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.LeafOf"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>The last dot-separated segment of a class name ('uX.EProbe' gives 'EProbe').</summary>
     /// <param name="AName">A class name, bare or unit-qualified.</param>
     /// <returns>The leaf name; AName itself when it has no dot.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches (DRagLint.V156.TAINTEXC.Support.pas)</para>
+    /// <para>Calls: Copy, LastDelimiter</para>
+    /// <para>Returns: if P &gt; 0 then Copy(AName, P + 1)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Create"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CtorArgRow"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function LeafOf(const AName: string): string; static;
     /// <summary>True when a handler of class AHandled catches a raise of class ARaised.</summary>
     /// <param name="AHandled">The on-clause class; '' = a bare except / ExceptObject (catches all).</param>
@@ -52,12 +108,36 @@ type
     /// <param name="ARaiseFileId">files.id of the raise site (scope of the ancestry lookup).</param>
     /// <returns>True for the same leaf name (case-insensitive), a handler of the root class, or
     /// ARaised descending from AHandled in the project or the library index.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.TAINTEXC.TExcRun.CollectLinks (DRagLint.V156.TAINTEXC.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf, DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.LeafOf, IntToStr, LowerCase, SameText</para>
+    /// <para>Returns: FStore.IsDescendantOf(R, H, ARaiseFileId); FLibStore.IsDescendantOf(R, H, 0)</para>
+    /// <para>Reads: FCatches, FStore, FLibStore</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.LeafOf"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Create"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CtorArgRow"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Catches(const AHandled, ARaised: string; ARaiseFileId: Int64): Boolean;
     /// <summary>The routines whose raise can reach a handler inside routine AFrom: AFrom itself and
     /// every routine it calls, transitively, over the resolved call edges.</summary>
     /// <param name="AFrom">symbols.id of the handler's routine.</param>
     /// <returns>AFrom first, then the callees breadth-first; at most TAINTEXC_MAX_NODES ids and
     /// TAINTEXC_MAX_DEPTH hops. Unresolved and run-time dispatched calls are not followed.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.TAINTEXC.TExcRun.CollectLinks (DRagLint.V156.TAINTEXC.pas)</para>
+    /// <para>Calls: DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf</para>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Create"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CtorArgRow"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Reachable(AFrom: Int64): TArray<Int64>;
     /// <summary>Finds the ordinary argument row a raise row mirrors: the same source flowing into
     /// the same argument position of the exception constructor call of that raise statement.</summary>
@@ -65,6 +145,21 @@ type
     /// <param name="ARows">Every data_flows row of the raising routine.</param>
     /// <param name="AArg">The matching dst_kind 'arg' row; a zeroed row when none.</param>
     /// <returns>True when a row was found.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.TAINTEXC.TExcRun.CollectLinks (DRagLint.V156.TAINTEXC.pas)</para>
+    /// <para>Calls: Default, EndsText, SameText</para>
+    /// <para>Returns: False; True</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 18 lines (full implementation)</para>
+    /// <para>Mutates: AArg (out)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.CalleesOf"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Catches"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Create"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.Destroy"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.Support.TTaintExcJoin.LeafOf"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CtorArgRow(const ARaise: TDataFlowRow; const ARows: TArray<TDataFlowRow>;
                               out AArg: TDataFlowRow): Boolean; static;
   end;

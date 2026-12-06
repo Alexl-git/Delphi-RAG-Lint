@@ -60,6 +60,18 @@ function ApplyThroughScratch(pConn: TFDConnection; const pReq: TGateRequest): TG
 /// A unit the mirror reaches through an absolute search path builds from the original, which carries no proof
 /// directive: that is a not-compiled refusal, never a false proof. Used by the LSP `textDocument/rename` with
 /// renameCompileGate. Never raises for a build or copy failure. Not thread-safe (the gate's globals).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.ScratchGate.FoldersOf, DRagLint.Refactor.ScratchGate.IntoMirror, DRagLint.Refactor.ScratchGate.MirrorProject, DRagLint.Refactor.ScratchGate.OutOfMirror, IncludeTrailingPathDelimiter, Writeln</para>
+/// <para>Returns: Default(TGateOutcome); ApplyGated(MReq)</para>
+/// <para>Catches: ECompileGateCancelled (swallowed); EInOutError (swallowed); Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated"/>
+/// <seealso cref="DRagLint.Refactor.ScratchGate.FoldersOf"/>
+/// <seealso cref="DRagLint.Refactor.ScratchGate.IntoMirror"/>
+/// <seealso cref="DRagLint.Refactor.ScratchGate.MirrorProject"/>
+/// <seealso cref="DRagLint.Refactor.ScratchGate.OutOfMirror"/>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProveInScratch(const pIndexedFiles: TArray<string>; const pReq: TGateRequest): TGateOutcome;
 

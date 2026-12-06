@@ -25,8 +25,22 @@ const
 /// <param name="AStore">The project index; nil, or a store without an on-disk file, yields no findings.</param>
 /// <returns>One 'hint' finding per interface with exactly one implementor and per class with exactly one direct
 /// descendant, anchored at the base declaration; the message names the single heir.</returns>
-/// <remarks>Project-wide (lint-all and lint --project). Reads the index file again through LoadMetrics (read-only); an
-/// index LoadMetrics cannot read yields no findings. Not thread-safe.</remarks>
+/// <remarks>
+/// Project-wide (lint-all and lint --project). Reads the index file again through LoadMetrics (read-only); an
+/// index LoadMetrics cannot read yields no findings. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Query.Metrics.DefaultMetricsOptions, DRagLint.Query.Metrics.LoadMetrics, Format, SameText</para>
+/// <para>Returns: nil; Findings.ToArray</para>
+/// <para>Catches: EMetricsError (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
+/// <seealso cref="DRagLint.Core.Model.TLintFinding.SortByLocation"/>
+/// <seealso cref="DRagLint.Query.Metrics.DefaultMetricsOptions"/>
+/// <seealso cref="DRagLint.Query.Metrics.LoadMetrics"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CollectSpeculativeGenerality(const AStore: ISymbolStore): TArray<TLintFinding>;
 
 implementation

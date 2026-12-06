@@ -40,47 +40,144 @@ const
 
 type
   /// <summary>The division-by-zero-flow analysis over one parsed unit.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V165.DivZeroFlow.ApplyItem (DRagLint.V165.DivZeroFlow.pas), DRagLint.V165.DivZeroFlow.CollectZeroDefs (DRagLint.V165.DivZeroFlow.pas), DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckFile (DRagLint.V165.DivZeroFlow.pas)</para>
+  /// <para>Used in units: DRagLint.V165.DivZeroFlow</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDivZeroFlowChecks = class
   public
     /// <summary>True when ANode is a numeric literal whose value is zero (`0`, `0.0`, `$00`, `0e0`).</summary>
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ANode">Any node; a parenthesised literal counts.</param>
     /// <returns>True for a zero literal; False for any other node (a constant, a call, a non-zero literal).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.DivZeroFlow.ApplyItem (DRagLint.V165.DivZeroFlow.pas), DRagLint.V165.DivZeroFlow.CollectZeroDefs (DRagLint.V165.DivZeroFlow.pas)</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpLow, DRagLint.V165.DivZeroFlow.Unparen, IsZero, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TryStrToFloat</para>
+    /// <para>Returns: False; LText.Substring(1).Trim(['0']) = ''; TryStrToFloat(LText, LValue, TFormatSettings.Invariant) and IsZero(LValue)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpLow"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.Unparen"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TDivZeroFlowChecks.Check"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function IsZeroLiteral(const ASrc: TBytes; const ANode: TTSNode): Boolean; static;
     /// <summary>Runs division-by-zero-flow over every routine of one unit.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>Findings in routine order; nil when none. A routine with goto / asm (a skipped CFG) reports nothing.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckFile (DRagLint.V165.DivZeroFlow.pas)</para>
+    /// <para>Calls: DRagLint.Analysis.Cfg.CfgFindProcs, DRagLint.V165.DivZeroFlow.CheckRoutine</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Analysis.Cfg.CfgFindProcs"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.CheckRoutine"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TDivZeroFlowChecks.IsZeroLiteral"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v165 lane S2b; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV165DivZeroFlowRules = class
   public
     /// <summary>Declares division-by-zero-flow (bug-patterns, warning, OFF by default).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas from its parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings; nil when none, when the rule is not enabled or the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V165.DivZeroFlow.TDivZeroFlowChecks.Check, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Returns: nil; TDivZeroFlowChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
+    /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TDivZeroFlowChecks.Check"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.DivZeroFlow.TV165DivZeroFlowRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

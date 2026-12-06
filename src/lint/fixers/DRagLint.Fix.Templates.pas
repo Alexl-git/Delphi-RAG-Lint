@@ -29,6 +29,16 @@ uses
 /// sits in a grouping pair of its own and the replacement is one call, or is
 /// itself wrapped in one parenthesis pair, the doubled pair is collapsed
 /// (`(not (A = B))` becomes `(A &lt;&gt; B)`, never `((A &lt;&gt; B))`). Pure.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Fix.Expr.FixNonminimalBool (DRagLint.Fix.Expr.pas), DRagLint.Fix.Templates.initialization (DRagLint.Fix.Templates.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Fix.Templates.IsAtomicCall, DRagLint.Fix.Templates.IsGroupedSpan, DRagLint.Fix.Templates.IsWrappedInParens, DRagLint.Lint.Autofix.DeleteStatement</para>
+/// <para>Returns: nil; [E]</para>
+/// <para>Complexity: 22 (cyclomatic, outer body), 57 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Fix.Templates.IsAtomicCall"/>
+/// <seealso cref="DRagLint.Fix.Templates.IsGroupedSpan"/>
+/// <seealso cref="DRagLint.Fix.Templates.IsWrappedInParens"/>
+/// <seealso cref="DRagLint.Lint.Autofix.DeleteStatement"/>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildSidecarFixEdits(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 

@@ -12,7 +12,7 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol (DRagLint.Doc.Document.pas)</para>
+  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.ScanDocRegions (DRagLint.Doc.Document.pas)</para>
   /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Doc.Document</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -28,7 +28,7 @@ type
       /// TList&lt;TDocCommentRegion&gt;.Create.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol (DRagLint.Doc.Document.pas)</para>
+      /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Doc.Document.ScanDocRegions (DRagLint.Doc.Document.pas)</para>
       /// <para>Calls: CharInSet, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.Emit, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.MergeAdjacentSameKind, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.Peek, DRagLint.Parser.DocComments.TDocCommentScanner.Scan.StartLineComment</para>
       /// <para>Complexity: 35 (cyclomatic, outer body), 263 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
@@ -101,8 +101,7 @@ type
       /// </remarks>
       class function ParseOneline(const ARaw: string): TParsedDoc; static;
       /// <param name="ARaw"><!-- drag-lint:auto type -->const string</param>
-      /// <returns><!-- drag-lint:auto -->TParsedDoc -- Observed: ParseOneline(ARaw,
-      /// dckLooseLine).</returns>
+      /// <returns><!-- drag-lint:auto -->TParsedDoc -- Observed: ParseOneline(ARaw).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Parser.DocComments.TDocCommentParser.Dispatch (DRagLint.Parser.DocComments.pas)</para>

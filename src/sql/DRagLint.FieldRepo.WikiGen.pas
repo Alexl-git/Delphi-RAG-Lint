@@ -13,9 +13,20 @@ uses
 
 type
   /// <summary>The section a project link is listed under on a field's page.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.WikiGen.pas) ?, DRagLint.FieldRepo.WikiGen.AddFieldSection (DRagLint.FieldRepo.WikiGen.pas), DRagLint.FieldRepo.WikiGen.AddLinkGroup (DRagLint.FieldRepo.WikiGen.pas) ?, DRagLint.FieldRepo.WikiGen.GroupOf (DRagLint.FieldRepo.WikiGen.pas) ?</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TWikiLinkGroup = (wlgShown, wlgEdited, wlgCode, wlgByName);
 
   /// <summary>One "where" row of a field: a grid column, an edit control, a persistent field or a code site.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.WikiGen.pas), DRagLint.FieldRepo.WikiGen.AddLinkGroup (DRagLint.FieldRepo.WikiGen.pas), DRagLint.FieldRepo.WikiGen.AttachWikiProject (DRagLint.FieldRepo.WikiGen.pas), DRagLint.FieldRepo.WikiGen.CompareLink (DRagLint.FieldRepo.WikiGen.pas), DRagLint.FieldRepo.WikiGen.ReadLinks (DRagLint.FieldRepo.WikiGen.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.WikiGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TWikiLink = record
     /// <summary>The section this row belongs to.</summary>
     Group: TWikiLinkGroup;
@@ -28,6 +39,12 @@ type
   end;
 
   /// <summary>One repository field with everything its section prints.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.WikiGen.pas) ?, DRagLint.FieldRepo.WikiGen.AddWikiBlock (DRagLint.FieldRepo.WikiGen.pas) ?, DRagLint.FieldRepo.WikiGen.AnchorOf (DRagLint.FieldRepo.WikiGen.pas) ?, DRagLint.FieldRepo.WikiGen.Heading (DRagLint.FieldRepo.WikiGen.pas) ?, DRagLint.FieldRepo.WikiGen.LoadWikiTables (DRagLint.FieldRepo.WikiGen.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.WikiGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TWikiField = record
     /// <summary>Repository table, upper case as stored.</summary>
     TableName: string;
@@ -56,6 +73,12 @@ type
   end;
 
   /// <summary>One repository table: its description and its fields sorted by name.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.WikiGen.pas) ?, DRagLint.CLI.RepoWiki.AttachProject (DRagLint.CLI.RepoWiki.pas) ?, DRagLint.CLI.RepoWiki.Generate (DRagLint.CLI.RepoWiki.pas) ?, DRagLint.FieldRepo.WikiGen.LoadWikiTables (DRagLint.FieldRepo.WikiGen.pas), DRagLint.FieldRepo.WikiGen.ReadDescriptions (DRagLint.FieldRepo.WikiGen.pas) ? (+5 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoWiki, DRagLint.FieldRepo.WikiGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TWikiTable = record
     /// <summary>Table name.</summary>
     Name: string;
@@ -66,6 +89,12 @@ type
   end;
 
   /// <summary>One generated page.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.WikiGen.pas), DRagLint.CLI.RepoWiki.FindStale (DRagLint.CLI.RepoWiki.pas), DRagLint.CLI.RepoWiki.Generate (DRagLint.CLI.RepoWiki.pas), DRagLint.FieldRepo.WikiGen.FieldPage (DRagLint.FieldRepo.WikiGen.pas), DRagLint.FieldRepo.WikiGen.TablePage (DRagLint.FieldRepo.WikiGen.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoWiki, DRagLint.FieldRepo.WikiGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TWikiPage = record
     /// <summary>File name, no folder: `TABLE.md` or `TABLE.FIELD.md`.</summary>
     FileName: string;
@@ -83,12 +112,33 @@ const
 /// <param name="pRepo">Open repository connection (read only is enough).</param>
 /// <param name="pOnly">Upper-case table names to keep; empty = all tables.</param>
 /// <returns>Tables sorted by name; CandidateTables is counted over ALL repository tables, before the filter.</returns>
-/// <remarks>Optional columns (NOTES, DOMAIN_NAME) are used when the repository has them.</remarks>
+/// <remarks>
+/// Optional columns (NOTES, DOMAIN_NAME) are used when the repository has them.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoWiki.Generate (DRagLint.CLI.RepoWiki.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.WikiGen.CompareUpper, DRagLint.FieldRepo.WikiGen.Fld, DRagLint.FieldRepo.WikiGen.KindText, DRagLint.FieldRepo.WikiGen.OneLine, DRagLint.FieldRepo.WikiGen.ReadDescriptions, DRagLint.FieldRepo.WikiGen.SkipDefault, SameText, Trim, UpperCase</para>
+/// <para>Returns: VOut.ToArray</para>
+/// <para>SQL: reads DL_FIELDS_INFO</para>
+/// <seealso cref="DRagLint.FieldRepo.WikiGen.CompareUpper"/>
+/// <seealso cref="DRagLint.FieldRepo.WikiGen.Fld"/>
+/// <seealso cref="DRagLint.FieldRepo.WikiGen.KindText"/>
+/// <seealso cref="DRagLint.FieldRepo.WikiGen.OneLine"/>
+/// <seealso cref="DRagLint.FieldRepo.WikiGen.ReadDescriptions"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadWikiTables(pRepo: TFDConnection; const pOnly: TArray<string>): TArray<TWikiTable>;
 
 /// <summary>True when the project index has the concept tables.</summary>
 /// <param name="pProject">Open project index connection.</param>
 /// <returns>True when the concept tables exist.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoWiki.AttachProject (DRagLint.CLI.RepoWiki.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.WikiGen.ScalarInt</para>
+/// <para>SQL: reads SQLITE_MASTER</para>
+/// <seealso cref="DRagLint.FieldRepo.WikiGen.ScalarInt"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function WikiProjectHasConcepts(pProject: TFDConnection): Boolean;
 
 /// <summary>Reads the stored hash and copy time of the repository copy in a project index.</summary>
@@ -96,17 +146,43 @@ function WikiProjectHasConcepts(pProject: TFDConnection): Boolean;
 /// <param name="pSha">Receives repo_copy.repo_sha256.</param>
 /// <param name="pCopiedAt">Receives repo_copy.copied_at_unix.</param>
 /// <returns>False when there is no repo_copy row.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoWiki.AttachProject (DRagLint.CLI.RepoWiki.pas)</para>
+/// <para>Returns: not VQuery.Eof</para>
+/// <para>SQL: reads REPO_COPY</para>
+/// <para>Mutates: pSha (out), pCopiedAt (out)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function WikiRepoCopyState(pProject: TFDConnection; out pSha: string; out pCopiedAt: Int64): Boolean;
 
 /// <summary>Fills AlsoShownAs and Links of every field from the project index.</summary>
 /// <param name="pProject">Open project index connection with the concept tables.</param>
 /// <param name="pTables">Tables from LoadWikiTables; updated in place.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoWiki.AttachProject (DRagLint.CLI.RepoWiki.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.WikiGen.CompareLink, DRagLint.FieldRepo.WikiGen.ReadAlsoShown, DRagLint.FieldRepo.WikiGen.ReadLinks</para>
+/// <seealso cref="DRagLint.FieldRepo.WikiGen.CompareLink"/>
+/// <seealso cref="DRagLint.FieldRepo.WikiGen.ReadAlsoShown"/>
+/// <seealso cref="DRagLint.FieldRepo.WikiGen.ReadLinks"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure AttachWikiProject(pProject: TFDConnection; var pTables: TArray<TWikiTable>);
 
 /// <summary>Renders the pages.</summary>
 /// <param name="pTables">Tables, as filled.</param>
 /// <param name="pPerField">False: one page per table. True: one page per field and the table page is an index.</param>
 /// <returns>Pages in a stable order (table page, then its field pages).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoWiki.Generate (DRagLint.CLI.RepoWiki.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.WikiGen.FieldPage, DRagLint.FieldRepo.WikiGen.TablePage</para>
+/// <para>Returns: VList.ToArray</para>
+/// <seealso cref="DRagLint.FieldRepo.WikiGen.FieldPage"/>
+/// <seealso cref="DRagLint.FieldRepo.WikiGen.TablePage"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BuildWikiPages(const pTables: TArray<TWikiTable>; pPerField: Boolean): TArray<TWikiPage>;
 
 implementation

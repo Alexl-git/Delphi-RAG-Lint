@@ -21,17 +21,43 @@ const
 /// <summary>Classes of the file that leave an abstract method of an indexed ancestor open (G-16).</summary>
 /// <param name="ACtx">The file; needs its Store and FileId, else nothing is reported.</param>
 /// <returns>One finding per such class, at its declaration; nil when none.</returns>
-/// <remarks>Only a class nothing derives from, not `class abstract`, not in a `dl:shared` unit. The walk follows the
+/// <remarks>
+/// Only a class nothing derives from, not `class abstract`, not in a `dl:shared` unit. The walk follows the
 /// first (class) ancestor of each class while it is indexed; for each method name the nearest declaration decides, and an
-/// overloaded name never counts as open. A static-method hide is treated as an override (conservative).</remarks>
+/// overloaded name never counts as open. A static-method hide is treated as an override (conservative).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V156.OOA2.TV156OOA2Rules.CheckFile (DRagLint.V156.OOA2.pas)</para>
+/// <para>Calls: Copy, DRagLint.V156.OOA2.Support.DeclaredAbstract, DRagLint.V156.OOA2.Support.IsSharedText, DRagLint.V156.OOA2.Support.NewFinding, DRagLint.V156.OOA2.Support.OpenMethods, DRagLint.V156.OOA2.Support.ReadSource, DRagLint.V156.OOA2.Support.ReadSpots, Format, IfThen</para>
+/// <para>Returns: nil; Found.ToArray</para>
+/// <para>SQL: reads SYMBOLS</para>
+/// <seealso cref="DRagLint.V156.OOA2.Support.DeclaredAbstract"/>
+/// <seealso cref="DRagLint.V156.OOA2.Support.IsSharedText"/>
+/// <seealso cref="DRagLint.V156.OOA2.Support.NewFinding"/>
+/// <seealso cref="DRagLint.V156.OOA2.Support.OpenMethods"/>
+/// <seealso cref="DRagLint.V156.OOA2.Support.ReadSource"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckAbstractNotOverridden(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 
 /// <summary>Exception handlers of the file whose type is a project class nothing raises or builds (G-22).</summary>
 /// <param name="ACtx">The file; needs its Store and FileId, else nothing is reported.</param>
 /// <returns>One finding per handler, at the handled type; nil when none.</returns>
-/// <remarks>A type counts as used when the index holds, for it or any descendant, a reference that is neither a
+/// <remarks>
+/// A type counts as used when the index holds, for it or any descendant, a reference that is neither a
 /// handler, the handler's own type mention, nor a descendant's declaration (so raise, constructor call, factory,
-/// variable, cast and class-reference mentions all count). A type declared in a `dl:shared` unit is never reported.</remarks>
+/// variable, cast and class-reference mentions all count). A type declared in a `dl:shared` unit is never reported.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V156.OOA2.TV156OOA2Rules.CheckFile (DRagLint.V156.OOA2.pas)</para>
+/// <para>Calls: DRagLint.V156.OOA2.Support.DeclaringSource, DRagLint.V156.OOA2.Support.IsSharedText, DRagLint.V156.OOA2.Support.NewFinding, DRagLint.V156.OOA2.Support.ReadSpots, DRagLint.V156.OOA2.Support.TypeIsUsed, Format</para>
+/// <para>Returns: nil; Found.ToArray</para>
+/// <para>SQL: reads REFS, SYMBOLS</para>
+/// <seealso cref="DRagLint.V156.OOA2.Support.DeclaringSource"/>
+/// <seealso cref="DRagLint.V156.OOA2.Support.IsSharedText"/>
+/// <seealso cref="DRagLint.V156.OOA2.Support.NewFinding"/>
+/// <seealso cref="DRagLint.V156.OOA2.Support.ReadSpots"/>
+/// <seealso cref="DRagLint.V156.OOA2.Support.TypeIsUsed"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckHandlerNeverRaised(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 
 implementation

@@ -20,9 +20,21 @@ uses
 
 type
   /// <summary>Raised for a bad option: an unknown or refused table, or a unit name that is not an identifier.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoConstGen.RunRepoGenConst (DRagLint.CLI.RepoConstGen.pas) ?, DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.ConstColumnFields (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstGen.GenRepoConstUnit (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstGen.SelectConstTables (DRagLint.FieldRepo.ConstGen.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoConstGen, DRagLint.FieldRepo.ConstDataModule, DRagLint.FieldRepo.ConstGen, DRagLint.FieldRepo.FibConsumer</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EConstGenError = class(Exception);
 
   /// <summary>What to generate.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoConstGen.Generate (DRagLint.CLI.RepoConstGen.pas) ?, DRagLint.CLI.RepoConstGen.ReadOptions (DRagLint.CLI.RepoConstGen.pas), DRagLint.CLI.RepoConstGen.UsageError (DRagLint.CLI.RepoConstGen.pas) ?, DRagLint.CLI.RepoConstGen.WriteSources (DRagLint.CLI.RepoConstGen.pas) ?, DRagLint.FieldRepo.FibConsumer.GenFibConsumer (DRagLint.FieldRepo.FibConsumer.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoConstGen, DRagLint.FieldRepo.ConstDataModule, DRagLint.FieldRepo.ConstGen, DRagLint.FieldRepo.FibConsumer</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TConstGenOptions = record
     /// <summary>Name of the generated unit; must be a Pascal identifier.</summary>
     UnitName: string;
@@ -33,6 +45,12 @@ type
   end;
 
   /// <summary>Row count of one table to be generated (the --dry-run report).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.ConstGen.pas), DRagLint.CLI.RepoConstGen.Generate (DRagLint.CLI.RepoConstGen.pas), DRagLint.FieldRepo.ConstGen.CountConstRows (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.FibConsumer.GenFibConsumer (DRagLint.FieldRepo.FibConsumer.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoConstGen, DRagLint.FieldRepo.ConstGen, DRagLint.FieldRepo.FibConsumer</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TConstGenCount = record
     /// <summary>Repository table name.</summary>
     Table: string;
@@ -45,12 +63,30 @@ type
 /// <param name="pText">Any string; may be empty.</param>
 /// <param name="pContIndent">Prefix of every continuation line (default none).</param>
 /// <returns>A literal, 7-bit ASCII, CRLF between pieces, every piece at most 200 characters; '' for the empty string.</returns>
-/// <remarks>Pure; thread-safe.</remarks>
+/// <remarks>
+/// Pure; thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.ConstGen.ValueLiteral (DRagLint.FieldRepo.ConstGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstGen.CharCost, DRagLint.FieldRepo.ConstGen.IsPrintAscii, IntToStr</para>
+/// <para>Returns: ''''''; VSb.ToString</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 54 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.CharCost"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.IsPrintAscii"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PasStringLiteral(const pText: string; const pContIndent: string = ''): string;  // dl:ok unused-public-symbol@c059 -- REVIEWED 2026-11-23 FR-PRELOAD: the escaping rule, asserted directly by tests/fieldrepo/ConstGenTests.dpr
 
 /// <summary>True when pName is a Pascal identifier (letter or underscore, then letters, digits, underscores; 7-bit ASCII).</summary>
 /// <param name="pName">Candidate unit name.</param>
 /// <returns>True for an identifier.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoConstGen.UsageError (DRagLint.CLI.RepoConstGen.pas), DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.GenRepoConstUnit (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.FibConsumer.GenFibConsumer (DRagLint.FieldRepo.FibConsumer.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstGen.IsIdentChar</para>
+/// <para>Returns: pName &lt;&gt; ''; False</para>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.IsIdentChar"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsPasIdent(const pName: string): Boolean;
 
 /// <summary>Resolves the table selection to table descriptions of the repository's schema version.</summary>
@@ -58,12 +94,33 @@ function IsPasIdent(const pName: string): Boolean;
 /// <param name="pOptions">Selection; only Tables is used.</param>
 /// <returns>The selected tables in generation order.</returns>
 /// <exception cref="EConstGenError">A table is unknown for the repository's schema version or is never generated.</exception>
+/// <exception cref="ERepoError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Schema.RepoTablesFor: Unknown repository schema version %d</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.CountConstRows (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstGen.GenRepoConstUnit (DRagLint.FieldRepo.ConstGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstGen.DefaultConstTables, DRagLint.FieldRepo.ConstGen.IsRefused, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.Schema.RepoTablesFor, SameText</para>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.DefaultConstTables"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.IsRefused"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoTablesFor"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SelectConstTables(pConn: TFDConnection; const pOptions: TConstGenOptions): TArray<TRepoTable>;
 
 /// <summary>A closed query over the whole table in primary-key order, text untrimmed and '' kept apart from NULL.</summary>
 /// <param name="pConn">Open repository connection.</param>
 /// <param name="pTable">The table.</param>
 /// <returns>A new query; the caller opens and frees it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.ConstDataModule.LoadTable (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.EmitConsts (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstGen.ScanTable (DRagLint.FieldRepo.ConstGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstGen.OrderBy, DRagLint.FieldRepo.Schema.QuoteRepoIdent, SameText</para>
+/// <para>Returns: TFDQuery.Create(nil)</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.OrderBy"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.QuoteRepoIdent"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function NewConstQuery(pConn: TFDConnection; const pTable: TRepoTable): TFDQuery;
 
 /// <summary>The fields of an open query in the table's column order.</summary>
@@ -71,6 +128,11 @@ function NewConstQuery(pConn: TFDConnection; const pTable: TRepoTable): TFDQuery
 /// <param name="pTable">The table.</param>
 /// <returns>One field per column; owned by the query.</returns>
 /// <exception cref="EConstGenError">The query has no field for a column.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.ConstDataModule.LoadTable (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.EmitConsts (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstGen.ScanTable (DRagLint.FieldRepo.ConstGen.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ConstColumnFields(pQuery: TFDQuery; const pTable: TRepoTable): TArray<TField>;
 
 /// <summary>The header comment of a generated unit: origin, source repository name, repository mark.</summary>
@@ -78,6 +140,15 @@ function ConstColumnFields(pQuery: TFDQuery; const pTable: TRepoTable): TArray<T
 /// <param name="pMarks">Marks of the generated tables.</param>
 /// <param name="pFormHash">FormTextHash of the form text; '' for a constant unit.</param>
 /// <returns>CRLF-terminated comment lines, 7-bit ASCII.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.ConstDataModule.UnitText (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.GenRepoConstUnit (DRagLint.FieldRepo.ConstGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstGen.IsPrintAscii, DRagLint.FieldRepo.ConstMark.ConstMarkHeader</para>
+/// <para>Returns: VSb.ToString</para>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.IsPrintAscii"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstMark.ConstMarkHeader"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ConstHeaderComment(const pSourceName: string; const pMarks: TArray<TConstTableMark>; const pFormHash: string): string;
 
 /// <summary>Counts the rows each selected table would contribute, without generating anything.</summary>
@@ -87,6 +158,15 @@ function ConstHeaderComment(const pSourceName: string; const pMarks: TArray<TCon
 /// <exception cref="EConstGenError">A table is unknown for the repository's schema version or is never generated
 /// (DL_META, DL_EXCEPTIONS, DL_LAYOUT_EVENTS, DL_DOMAINS, DL_CONSTRAINTS, DL_CONSTRAINT_COLUMNS, DL_GENERATORS,
 /// DL_GRID_COLUMNS).</exception>
+/// <exception cref="ERepoError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Schema.RepoRowCount: Not a repository table: %s</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoConstGen.Generate (DRagLint.CLI.RepoConstGen.pas), DRagLint.FieldRepo.FibConsumer.GenFibConsumer (DRagLint.FieldRepo.FibConsumer.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstGen.SelectConstTables, DRagLint.FieldRepo.Schema.RepoRowCount</para>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.SelectConstTables"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoRowCount"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CountConstRows(pConn: TFDConnection; const pOptions: TConstGenOptions): TArray<TConstGenCount>;
 
 /// <summary>Generates the registry unit.</summary>
@@ -94,9 +174,22 @@ function CountConstRows(pConn: TFDConnection; const pOptions: TConstGenOptions):
 /// <param name="pOptions">Unit name, source name, table selection.</param>
 /// <returns>The unit source: 7-bit ASCII, CRLF, identical bytes for identical repository content.</returns>
 /// <exception cref="EConstGenError">UnitName is not an identifier, or a table is unknown or refused.</exception>
-/// <remarks>Pure over the connection. Rows are in primary-key order; a column that holds a NULL in the data gets a
+/// <exception cref="ERepoError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.ConstMark.ConstTableMarks: the repository backup has no table</exception>
+/// <remarks>
+/// Pure over the connection. Rows are in primary-key order; a column that holds a NULL in the data gets a
 /// companion field &lt;Col&gt;IsNull; a table with no rows gets only &lt;TABLE&gt;_ROW_COUNT = 0 (Delphi has no empty constant array).
-/// Not thread-safe over one connection.</remarks>
+/// Not thread-safe over one connection.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoConstGen.WriteSources (DRagLint.CLI.RepoConstGen.pas), DRagLint.FieldRepo.FibConsumer.GenFibConsumer (DRagLint.FieldRepo.FibConsumer.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstGen.ConstHeaderComment, DRagLint.FieldRepo.ConstGen.EmitConsts, DRagLint.FieldRepo.ConstGen.EmitRecordType, DRagLint.FieldRepo.ConstGen.IsPasIdent, DRagLint.FieldRepo.ConstGen.ScanTable, DRagLint.FieldRepo.ConstGen.SelectConstTables, DRagLint.FieldRepo.ConstMark.ConstMarkHash, DRagLint.FieldRepo.ConstMark.ConstTableMarks</para>
+/// <para>Returns: VSb.ToString</para>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.ConstHeaderComment"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.EmitConsts"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.EmitRecordType"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.IsPasIdent"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.ScanTable"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GenRepoConstUnit(pConn: TFDConnection; const pOptions: TConstGenOptions): string;
 
 implementation

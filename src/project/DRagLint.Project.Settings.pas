@@ -26,16 +26,38 @@ uses
 type
   /// <summary>Raised for every user-facing refusal: unknown key, bad value, key not
   /// settable or not local-allowed, malformed file.</summary>
-  /// <remarks>The message is meant to be printed as is; the CLI maps it to exit 2.</remarks>
+  /// <remarks>
+  /// The message is meant to be printed as is; the CLI maps it to exit 2.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Project.Settings.CheckPlainText (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.CheckEditable (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.Get (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.ParsePathList (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.ParseRoot (DRagLint.Project.Settings.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Settings, DRagLint.Project.Settings</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ESettingsError = class(Exception);
 
   /// <summary>The value type of a catalog key.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Project.Settings.pas), DRagLint.CLI.Settings.KindName (DRagLint.CLI.Settings.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSettingKind = (skBool, skString, skPath, skPathList, skObject, skObjectList);
 
   /// <summary>Where an effective value came from.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.Settings.pas), declaration (DRagLint.Project.Settings.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSettingSource = (ssDefault, ssProject, ssLocal);
 
   /// <summary>One catalog entry.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Project.Settings.pas) ?, DRagLint.Project.Settings.TProjectSettings.Catalog (DRagLint.Project.Settings.pas) ?, DRagLint.Project.Settings.TProjectSettings.CollectUnknown (DRagLint.Project.Settings.pas) ?, DRagLint.Project.Settings.TProjectSettings.FindDef (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.ParseValue (DRagLint.Project.Settings.pas) ? (+3 more)</para>
+  /// <para>Used in units: DRagLint.Project.Settings</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSettingDef = record
     /// <summary>Dotted key name; `lint.profile` addresses {"lint": {"profile": ...}}.</summary>
     Key: string;
@@ -54,6 +76,12 @@ type
   end;
 
   /// <summary>An effective value with its provenance.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoDfmWrite.FileBdePolicy (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoDfmWrite.SettingPolicy (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.Settings.DisplayText (DRagLint.CLI.Settings.pas), DRagLint.CLI.Settings.DoList (DRagLint.CLI.Settings.pas), DRagLint.CLI.Settings.ValueObject (DRagLint.CLI.Settings.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.Settings, DRagLint.Project.Settings</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSettingValue = record
     /// <summary>The catalog entry.</summary>
     Def: TSettingDef;
@@ -64,8 +92,14 @@ type
   end;
 
   /// <summary>Reads and edits the settings of ONE project folder.</summary>
-  /// <remarks>Not thread-safe; one instance per call, the caller frees it. Both
-  /// files are read once in the constructor and held for the instance lifetime.</remarks>
+  /// <remarks>
+  /// Not thread-safe; one instance per call, the caller frees it. Both
+  /// files are read once in the constructor and held for the instance lifetime.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas), DRagLint.CLI.RepoDfmWrite.FileBdePolicy (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoDfmWrite.PolicyAnchors (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ConfigAnchor, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoLookup, DRagLint.CLI.Settings, DRagLint.FieldRepo.LookupTier, DRagLint.Lint.LookupSourceFiltered</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TProjectSettings = class  // dl:ok high-response@8667 -- REVIEWED 2026-11-23: one cohesive job -- the two-file settings store (shared + local JSON): load, dotted-key get/set/remove, resolve and save; the callee set is the JSON object API plus path helpers of that one store
   strict private
     FAnchor          : string;
@@ -74,29 +108,286 @@ type
     FProjRoot        : TJSONObject;
     FLocalRoot       : TJSONObject;
     FLocalFileCreated: Boolean;
+    /// <param name="pStart"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: ''.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.ResolveAnchor (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileDir, SameText, StringReplace</para>
+    /// <para>Touches: file system</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function WalkUp(const pStart: string): string; static;
+    /// <param name="pObj"><!-- drag-lint:auto type -->TJSONObject</param>
+    /// <param name="pName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TJSONPair -- Observed: nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.FindNode (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.PutNode (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.RemovePath (DRagLint.Project.Settings.pas)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function FindPair(pObj: TJSONObject; const pName: string): TJSONPair; static;
+    /// <param name="pRoot"><!-- drag-lint:auto type -->TJSONObject</param>
+    /// <param name="pKey"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TJSONValue -- Observed: nil; Cur.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.Get (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindPair, TJSONObject</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindPair"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function FindNode(pRoot: TJSONObject; const pKey: string): TJSONValue; static;
+    /// <param name="pV"><!-- drag-lint:auto type -->TJSONValue</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: Sb.ToString.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.Get (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.WriteJson</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.WriteJson"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ToCompact(pV: TJSONValue): string; static;
+    /// <param name="pV"><!-- drag-lint:auto type -->TJSONValue</param>
+    /// <param name="pIndent"><!-- drag-lint:auto type -->Integer</param>
+    /// <param name="pSb"><!-- drag-lint:auto type -->TStringBuilder</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.ToCompact (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.WriteJson (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.WriteRoot (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.IsScalar, DRagLint.Project.Settings.JsonEscape, DRagLint.Project.Settings.TProjectSettings.WriteJson, IfThen, TJSONArray, TJSONBool, TJSONNumber, TJSONObject, TJSONString</para>
+    /// <para>Complexity: 26 (cyclomatic, outer body), 63 lines (full implementation)</para>
+    /// <para>Recursive</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Project.Settings.IsScalar"/>
+    /// <seealso cref="DRagLint.Project.Settings.JsonEscape"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure WriteJson(pV: TJSONValue; pIndent: Integer; pSb: TStringBuilder); static;
+    /// <param name="pObj"><!-- drag-lint:auto type -->TJSONObject</param>
+    /// <param name="pSegs"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
+    /// <param name="pIdx"><!-- drag-lint:auto type -->Integer</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True;
+    /// RemovePath(Child, pSegs, pIdx + 1).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.RemovePath (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.Unset (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindPair, DRagLint.Project.Settings.TProjectSettings.RemovePath, TJSONObject</para>
+    /// <para>Recursive</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindPair"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function RemovePath(pObj: TJSONObject; const pSegs: TArray<string>; pIdx: Integer): Boolean; static;
+    /// <param name="pRoot"><!-- drag-lint:auto type -->TJSONObject</param>
+    /// <param name="pKey"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pVal"><!-- drag-lint:auto type -->TJSONValue</param>
+    /// <exception cref="ESettingsError"><!-- drag-lint:auto exc -->%s: '%s' exists but is not an object</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindPair, TJSONObject</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindPair"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure PutNode(pRoot: TJSONObject; const pKey: string; pVal: TJSONValue); static;
+    /// <param name="pFile"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TJSONObject -- Observed: TJSONObject(V).</returns>
+    /// <exception cref="ESettingsError"><!-- drag-lint:auto exc -->%s: not a JSON object</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.Create (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: TJSONObject</para>
+    /// <para>Touches: file system</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ParseRoot(const pFile: string): TJSONObject; static;
+    /// <param name="pKey"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pText"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TJSONArray -- Observed: TJSONArray.Create.</returns>
+    /// <exception cref="ESettingsError"><!-- drag-lint:auto exc -->%s: expected a JSON array of strings; via DRagLint.Project.Settings.CheckPlainText: %s: the value must be plain 7-bit ASCII text</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.ParseValue (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.CheckPlainText, TJSONArray, Trim</para>
+    /// <para>Catches: Exception (re-raise)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Project.Settings.CheckPlainText"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ParsePathList(const pKey, pText: string): TJSONArray; static;
+    /// <param name="pDef"><!-- drag-lint:auto type -->const TSettingDef</param>
+    /// <param name="pText"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TJSONValue -- Observed: TJSONString.Create(pText);
+    /// ParsePathList(pDef.Key, pText).</returns>
+    /// <exception cref="ESettingsError"><!-- drag-lint:auto exc -->%s: expected true or false, got '%s'; %s: expected full, readonly or none, got '%s'; %s: not settable from the command line; via DRagLint.Project.Settings.CheckPlainText: %s: the value must be plain 7-bit ASCII text; via DRagLint.Project.Settings.TProjectSettings.ParsePathList; via DRagLint.Project.Settings.TProjectSettings.ParsePathList: %s: expected a JSON array of strings</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.CheckPlainText, DRagLint.Project.Settings.TProjectSettings.ParsePathList, MatchText, SameText</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Project.Settings.CheckPlainText"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.ParsePathList"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ParseValue(const pDef: TSettingDef; const pText: string): TJSONValue; static;
+    /// <param name="pLocal"><!-- drag-lint:auto type -->Boolean</param>
+    /// <returns><!-- drag-lint:auto -->TJSONObject -- Observed: if pLocal then
+    /// FLocalRoot.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.Unset (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.WriteRoot (DRagLint.Project.Settings.pas)</para>
+    /// <para>Reads: FLocalRoot, FProjRoot</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function RootFor(pLocal: Boolean): TJSONObject;
+    /// <param name="pLocal"><!-- drag-lint:auto type -->Boolean</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: if pLocal then FLocalFile.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.WriteRoot (DRagLint.Project.Settings.pas)</para>
+    /// <para>Reads: FLocalFile, FProjectFile</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FileFor(pLocal: Boolean): string;
+    /// <param name="pLocal"><!-- drag-lint:auto type -->Boolean</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.Unset (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FileFor, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.WriteJson, ExtractFileDir</para>
+    /// <para>Writes: FLocalFileCreated</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FileFor"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.RootFor"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.WriteJson"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure WriteRoot(pLocal: Boolean);
+    /// <param name="pDef"><!-- drag-lint:auto type -->const TSettingDef</param>
+    /// <param name="pLocal"><!-- drag-lint:auto type -->Boolean</param>
+    /// <exception cref="ESettingsError"><!-- drag-lint:auto exc -->%s is not settable from the command line: edit %s; %s cannot be set with --local in 1.53.0 (project file only)</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.Unset (DRagLint.Project.Settings.pas)</para>
+    /// <para>Reads: FProjectFile</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure CheckEditable(const pDef: TSettingDef; pLocal: Boolean);
+    /// <param name="pRoot"><!-- drag-lint:auto type -->TJSONObject</param>
+    /// <param name="pTag"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pLocal"><!-- drag-lint:auto type -->Boolean</param>
+    /// <param name="pOut"><!-- drag-lint:auto type -->var TArray&lt;string&gt;</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.UnknownKeys (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindDef, TJSONObject</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 38 lines (full implementation)</para>
+    /// <para>Mutates: pOut (var)</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindDef"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure CollectUnknown(pRoot: TJSONObject; const pTag: string; pLocal: Boolean; var pOut: TArray<string>);
   public
     /// <summary>The closed catalog, in display order.</summary>
     /// <returns>All catalog entries (a fresh array).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Catalog: TArray<TSettingDef>; static;
     /// <summary>Looks one key up in the catalog (case-sensitive).</summary>
     /// <param name="pKey">Dotted key name.</param>
     /// <param name="pDef">The entry when found.</param>
     /// <returns>True when pKey is a catalog key.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.CollectUnknown (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.Get (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.Unset (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: Default</para>
+    /// <para>Returns: False; True</para>
+    /// <para>Mutates: pDef (out)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function FindDef(const pKey: string; out pDef: TSettingDef): Boolean; static;
     /// <summary>Which project folder a call is about; first hit wins: the folder of
     /// pProject; the first folder at or above pInFile that holds `_D-RAG`; the
@@ -106,22 +397,98 @@ type
     /// <param name="pDb">--db value, or ''.</param>
     /// <param name="pCwd">Current directory for the last step, or '' to skip it.</param>
     /// <returns>The anchor folder, or '' when none resolves.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas), DRagLint.CLI.RepoDfmWrite.PolicyAnchors (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas) (+1 more)</para>
+    /// <para>Calls: DRagLint.Project.OwnRoots.AnchorDirForDb, DRagLint.Project.Settings.TProjectSettings.WalkUp, ExcludeTrailingPathDelimiter, ExpandFileName, ExtractFileDir, StringReplace</para>
+    /// <para>Returns: ''; if TDirectory.Exists(Full) then ExcludeTrailingPathDelimiter(Full); WalkUp(pInFile); AnchorDirForDb(pDb); WalkUp(pCwd)</para>
+    /// <para>Touches: file system</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Project.OwnRoots.AnchorDirForDb"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.WalkUp"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ResolveAnchor(const pProject, pInFile, pDb, pCwd: string): string; static;
     /// <summary>Reads both files; a missing file is an empty object.</summary>
     /// <param name="pAnchor">The project folder (see ResolveAnchor).</param>
     /// <exception cref="ESettingsError">A file is not valid JSON or its root is not an object.</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoDfmWrite.FileBdePolicy (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), DRagLint.CLI.Settings.LoadSettingsOrWarn (DRagLint.CLI.Settings.pas), DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas), DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.ParseRoot, ExcludeTrailingPathDelimiter, ExpandFileName</para>
+    /// <para>constructor</para>
+    /// <para>Reads: FAnchor, FProjectFile, FLocalFile   Writes: FAnchor, FProjectFile, FLocalFile, FProjRoot, FLocalRoot</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.ParseRoot"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const pAnchor: string);
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FProjRoot, FLocalRoot</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>The effective value of one key.</summary>
     /// <param name="pKey">Catalog key.</param>
     /// <returns>Value, JSON text and source layer. A local value of a key that is not local-allowed is ignored.</returns>
     /// <exception cref="ESettingsError">pKey is not in the catalog.</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoDfmWrite.FileBdePolicy (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.Settings.DoGet (DRagLint.CLI.Settings.pas), DRagLint.CLI.Settings.ReportEdit (DRagLint.CLI.Settings.pas), DRagLint.Project.Settings.TProjectSettings.AsBool (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.AsString (DRagLint.Project.Settings.pas) (+1 more)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FindDef, DRagLint.Project.Settings.TProjectSettings.FindNode, DRagLint.Project.Settings.TProjectSettings.ToCompact</para>
+    /// <para>Reads: FLocalRoot, FProjRoot</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindDef"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindNode"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.ToCompact"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Get(const pKey: string): TSettingValue;
     /// <summary>Every catalog key's effective value.</summary>
     /// <returns>One entry per catalog key, catalog order.</returns>
+    /// <exception cref="ESettingsError"><!-- drag-lint:auto exc -->via DRagLint.Project.Settings.TProjectSettings.Get: unknown setting: %s (see: drag-lint settings list)</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.Settings.DoList (DRagLint.CLI.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.Get</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Get"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function List: TArray<TSettingValue>;
     /// <summary>Keys found in a file that the catalog does not know (or a local key that is not local-allowed).</summary>
     /// <returns>Entries `project:<key>` / `local:<key>`.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.Settings.DoList (DRagLint.CLI.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.CollectUnknown</para>
+    /// <para>Returns: nil</para>
+    /// <para>Reads: FProjRoot, FLocalRoot</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnknownKeys: TArray<string>;
     /// <summary>Stores one value in the project file or the local overlay.</summary>
     /// <param name="pKey">Catalog key; must be settable (and local-allowed for pLocal).</param>
@@ -129,21 +496,71 @@ type
     /// <param name="pLocal">True = the local overlay file.</param>
     /// <returns>False when that file already holds the value (nothing written).</returns>
     /// <exception cref="ESettingsError">Unknown key, key refused for that file, or the value does not parse for the key type.</exception>
-    /// <remarks>Write = temp file plus replace; 2-space indent, CRLF, 7-bit ASCII, key order kept.</remarks>
+    /// <remarks>
+    /// Write = temp file plus replace; 2-space indent, CRLF, 7-bit ASCII, key order kept.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.CheckEditable, DRagLint.Project.Settings.TProjectSettings.FindDef, DRagLint.Project.Settings.TProjectSettings.FindNode, DRagLint.Project.Settings.TProjectSettings.ParseValue, DRagLint.Project.Settings.TProjectSettings.PutNode, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.ToCompact, DRagLint.Project.Settings.TProjectSettings.WriteRoot</para>
+    /// <para>Returns: True</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindDef"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindNode"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.ParseValue"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.PutNode"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function SetValue(const pKey, pText: string; pLocal: Boolean): Boolean;
     /// <summary>Removes one key from one file; an object left empty is removed too.</summary>
     /// <param name="pKey">Catalog key.</param>
     /// <param name="pLocal">True = the local overlay file.</param>
     /// <returns>False when the key is absent from that file.</returns>
     /// <exception cref="ESettingsError">Unknown key or key refused for that file.</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.CheckEditable, DRagLint.Project.Settings.TProjectSettings.FindDef, DRagLint.Project.Settings.TProjectSettings.RemovePath, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.WriteRoot</para>
+    /// <para>Returns: RemovePath(RootFor(pLocal), pKey.Split(['.']), 0)</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindDef"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.RemovePath"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.RootFor"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.WriteRoot"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Unset(const pKey: string; pLocal: Boolean): Boolean;
     /// <summary>The effective value of a bool key.</summary>
     /// <param name="pKey">Catalog key.</param>
     /// <returns>True only when the effective JSON is `true`.</returns>
+    /// <exception cref="ESettingsError"><!-- drag-lint:auto exc -->via DRagLint.Project.Settings.TProjectSettings.Get: unknown setting: %s (see: drag-lint settings list)</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.Get</para>
+    /// <para>Returns: Get(pKey).ValueJson = 'true'</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Get"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsString"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AsBool(const pKey: string): Boolean;
     /// <summary>The effective value of a string or path key.</summary>
     /// <param name="pKey">Catalog key.</param>
     /// <returns>The unquoted string; '' when the effective value is not a JSON string.</returns>
+    /// <exception cref="ESettingsError"><!-- drag-lint:auto exc -->via DRagLint.Project.Settings.TProjectSettings.Get: unknown setting: %s (see: drag-lint settings list)</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.Get, TJSONString</para>
+    /// <para>Returns: ''; TJSONString(V).Value</para>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Get"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Catalog"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CollectUnknown"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AsString(const pKey: string): string;
     /// <summary>The anchor folder this instance was created for.</summary>
     property Anchor: string read FAnchor;

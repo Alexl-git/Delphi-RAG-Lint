@@ -72,37 +72,104 @@ const
 
 type
   /// <summary>Checker entry points of v164 lane D1; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. The rules are project-wide: only CheckProject
-  /// reports. Not thread-safe (one private connection per call).</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. The rules are project-wide: only CheckProject
+  /// reports. Not thread-safe (one private connection per call).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV164DIProjectRules = class
   public
     /// <summary>Declares the seven rule ids B1-B4, B8, B9 and B11 (category dependency-injection, ON by default).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check; the lane has none (its rules need the whole project).</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.Catalog"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.Catalog"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.Catalog"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TV164DIProjectRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check (lint-all): the container rules (B1-B4, B8, B9, B11) this run enabled.</summary>
     /// <param name="ACtx">The project; Store is the project index.</param>
     /// <returns>Findings; nil when no rule is enabled, the index holds no container fact or
     /// Store is nil.</returns>
-    /// <remarks>B1 anchors at the resolve site, B2 at the later registration of the pair's first
+    /// <remarks>
+    /// B1 anchors at the resolve site, B2 at the later registration of the pair's first
     /// shared interface, B3 at the routine's implementation header, B4 and B8 at the registration
     /// (B8: one finding per singleton registration, naming every captured dependency), B9 at the
     /// resolve, B11 ONCE, at the first registration of the project.
-    /// Reads the index and the registration source lines; writes nothing.</remarks>
+    /// Reads the index and the registration source lines; writes nothing.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.V164.DI.Project.TDiProject.CheckBuildMissing, DRagLint.V164.DI.Project.TDiProject.CheckCaptive, DRagLint.V164.DI.Project.TDiProject.CheckDuplicates, DRagLint.V164.DI.Project.TDiProject.CheckHotHandler, DRagLint.V164.DI.Project.TDiProject.CheckImplements, DRagLint.V164.DI.Project.TDiProject.CheckPerThreadInTask, DRagLint.V164.DI.Project.TDiProject.CheckRegisteredNeverResolved, DRagLint.V164.DI.Project.TDiProject.CheckUnreachable, DRagLint.V164.DI.Project.TDiProject.CheckUnregistered, DRagLint.V164.DI.Project.TDiProject.Create, DRagLint.V164.DI.Project.TV164DIProjectRules.CheckProject.Enabled, FileExists, SameText</para>
+    /// <para>Complexity: 22 (cyclomatic, outer body), 37 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TDiProject.CheckBuildMissing"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TDiProject.CheckCaptive"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TDiProject.CheckDuplicates"/>
+    /// <seealso cref="DRagLint.V164.DI.Project.TDiProject.CheckHotHandler"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

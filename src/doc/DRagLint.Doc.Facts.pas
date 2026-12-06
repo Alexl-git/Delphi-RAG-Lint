@@ -780,8 +780,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas)</para>
-    /// <para>Calls: ChangeFileExt, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindAccessorEchoUses, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNamesOfKind, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers (+58 more)</para>
-    /// <para>Complexity: 96 (cyclomatic, outer body), 1248 lines (full implementation)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindAccessorEchoUses, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNamesOfKind, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName (+57 more)</para>
+    /// <para>Complexity: 95 (cyclomatic, outer body), 1257 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAccessorEchoUses"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
@@ -988,7 +988,7 @@ type
 /// the doc-drift rule, and its cost is NOT where two successive guesses put it
 /// -- hence per-section accumulation rather than argument.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas)</para>
+/// <para>Called from: DRagLint.CLI.Hover.DoHover (DRagLint.CLI.Hover.pas), DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas)</para>
 /// <para>Calls: DRagLint.Doc.Facts.DocFactsBuildProfile.Per, DRagLint.Doc.Facts.DocFactsBuildProfile.S, Format</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Doc.Facts.DocFactsBuildProfile.Per"/>
@@ -1008,9 +1008,9 @@ function DocFactsBuildProfile: string;
 /// after every command, and a long-lived host (the LSP) may call it when it reopens its
 /// stores. Not thread-safe: call it from the thread that runs Build.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoDocument (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.OpenReaderStore (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: DRagLint.Doc.SymbolFacts.ClearCoveredByMemos</para>
-/// <seealso cref="DRagLint.Doc.SymbolFacts.ClearCoveredByMemos"/>
+/// <para>Called from: DRagLint.CLI.DoDocument (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), DRagLint.CLI.Run (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.OpenReaderStore (DRagLint.LSP.Server.pas)</para>
+/// <para>Calls: DRagLint.Doc.Facts.ClearMemoTables</para>
+/// <seealso cref="DRagLint.Doc.Facts.ClearMemoTables"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ClearDocFactsMemos;
@@ -1037,7 +1037,7 @@ procedure ResetSourceFilesRead;
 /// <remarks>
 /// Not thread-safe, as ResetSourceFilesRead.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RescanTamperedFacts (DRagLint.CLI.pas), DRagLint.CLI.StaleFactSources (DRagLint.CLI.pas), DRagLint.Lint.DocRules.StaleCalleeReads (DRagLint.Lint.DocRules.pas)</para>
+/// <para>Called from: DRagLint.CLI.StaleFactSources (DRagLint.CLI.pas)</para>
 /// <para>Returns: GSrcFilesRead.ToStringArray</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -1047,11 +1047,11 @@ function SourceFilesRead: TArray<string>;
   /// UNLESS ATotal > 15, in which case only the first 10 are kept and the caller
   /// appends '(+N more)' with N = ATotal - 10. Returns how many to display.</summary>
   /// <param name="ATotal"><!-- drag-lint:auto type -->Integer</param>
-  /// <returns><!-- drag-lint:auto -->Integer -- Observed: 10.</returns>
+  /// <returns><!-- drag-lint:auto -->Integer -- Observed: if ATotal &gt; 15 then 10.</returns>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
-  /// <para>Pure</para>
+  /// <para>Effect-free (proven)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   function DocDisplayCount(ATotal: Integer): Integer;
@@ -1122,7 +1122,7 @@ function SourceFilesRead: TArray<string>;
   /// implementation. This is the family whose every previous instance came from a site growing its
   /// own half-scanner. 152b DOC handover; declared in the interface (Doc.Drift calls it too).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Called from: DRagLint.Doc.Drift.ReadDeclLine (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.ReadDeclLine (DRagLint.Doc.Facts.pas)</para>
+  /// <para>Called from: DRagLint.Doc.Batch.DeclarationNames (DRagLint.Doc.Batch.pas), DRagLint.Doc.Drift.ReadDeclLine (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.ReadDeclLine (DRagLint.Doc.Facts.pas)</para>
   /// <para>Returns: 0</para>
   /// <para>Effect-free (proven)</para>
   /// <!-- drag-lint:auto END -->

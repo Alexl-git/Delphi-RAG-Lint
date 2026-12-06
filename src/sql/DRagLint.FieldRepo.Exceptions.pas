@@ -10,6 +10,12 @@ uses
 
 type
   /// <summary>One DL_EXCEPTIONS row.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Exceptions.pas), declaration (DRagLint.Lint.SchemaRules.pas), declaration (DRagLint.V164.RepoFacts.pas), DRagLint.FieldRepo.Exceptions.LoadExceptions (DRagLint.FieldRepo.Exceptions.pas), DRagLint.FieldRepo.Exceptions.RowMatchesTarget (DRagLint.FieldRepo.Exceptions.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Exceptions, DRagLint.FieldRepo.SchemaFactsEx, DRagLint.Lint.SchemaRules, DRagLint.V164.RepoFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrException = record
     /// <summary>Lint rule id or '*'.</summary>
     RuleId: string;
@@ -26,6 +32,12 @@ type
   end;
 
   /// <summary>The coordinates of one lint finding that an exception row may silence.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Lint.SchemaRules.TSchemaScan.AddFinding (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.Excepted (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V164.REPO.Dfm.Report (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.Silenced (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.Silenced (DRagLint.V165.REPO.Ext.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Exceptions, DRagLint.FieldRepo.SchemaFactsEx, DRagLint.Lint.SchemaRules, DRagLint.V154.SCHEMA.Support, DRagLint.V164.REPO.Dfm, DRagLint.V164.REPO.Lookup, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext, DRagLint.V165.REPO.Ext2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrFinding = record
     /// <summary>Rule that fired.</summary>
     RuleId: string;
@@ -42,6 +54,14 @@ type
 /// <summary>Loads every DL_EXCEPTIONS row.</summary>
 /// <param name="pConn">Open repository connection; a schema-1 file has no such table.</param>
 /// <returns>The rows ordered by key; empty for a schema-1 repository.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.SchemaFactsEx.TSchemaFacts.Create (DRagLint.FieldRepo.SchemaFactsEx.pas), DRagLint.Lint.SchemaRules.TSchemaScan.Create (DRagLint.Lint.SchemaRules.pas), DRagLint.V164.RepoFacts.TLintRepoFacts.Load (DRagLint.V164.RepoFacts.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <para>SQL: reads DL_EXCEPTIONS</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadExceptions(pConn: TFDConnection): TArray<TFrException>;
 
 /// <summary>Is a finding silenced by an exception row?</summary>
@@ -49,7 +69,16 @@ function LoadExceptions(pConn: TFDConnection): TArray<TFrException>;
 /// <param name="pFinding">The finding's coordinates.</param>
 /// <returns>True when EVERY non-empty key column of some row matches the finding (case-insensitively).
 /// An empty key column is a wildcard; RULE_ID '*' matches every rule.</returns>
-/// <remarks>Pure; no I/O. A row naming a property does not silence a finding without that property.</remarks>
+/// <remarks>
+/// Pure; no I/O. A row naming a property does not silence a finding without that property.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.SchemaFactsEx.TSchemaFacts.Excepted (DRagLint.FieldRepo.SchemaFactsEx.pas), DRagLint.Lint.SchemaRules.TSchemaScan.AddFinding (DRagLint.Lint.SchemaRules.pas), DRagLint.V164.RepoFacts.TLintRepoFacts.Excepted (DRagLint.V164.RepoFacts.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Exceptions.KeyMatches, DRagLint.FieldRepo.Exceptions.RowMatchesTarget</para>
+/// <para>Returns: False; True</para>
+/// <seealso cref="DRagLint.FieldRepo.Exceptions.KeyMatches"/>
+/// <seealso cref="DRagLint.FieldRepo.Exceptions.RowMatchesTarget"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsExcepted(const pExceptions: TArray<TFrException>; const pFinding: TFrFinding): Boolean;
 
 implementation

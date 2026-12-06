@@ -136,25 +136,39 @@ type
       /// <param name="AName">Bare routine name.</param>
       /// <param name="AMask">Type name, qualified name or * / ? mask; case-insensitive.</param>
       /// <returns>The rows and a total line naming how many sites were left out.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+      /// <para>Calls: Default, DRagLint.Query.Callers.ReceiverTypedCallersForName, Format, IntToStr</para>
+      /// <para>Returns: 'receiver_type needs the SQLite project store: ' + IntToStr(Unsupported) + ' served store(s) are of another kind, so no call-site answer is possible.'; SB.ToString</para>
+      /// <para>Reads: FMoreStores, FStore</para>
+      /// <seealso cref="DRagLint.Query.Callers.ReceiverTypedCallersForName"/>
+      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
+      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
+      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DispatchToolsCall"/>
+      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindCallersText"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function ReceiverCallersText(const AName, AMask: string): string;
       /// <summary>The tool dispatch itself; HandleToolsCall wraps it so an
       /// exception becomes an isError reply instead of ending the server.</summary>
       /// <param name="AId"><!-- drag-lint:auto type -->const TJSONValue</param>
       /// <param name="AParams"><!-- drag-lint:auto type -->const TJSONObject</param>
       /// <exception cref="ESchemaUnreadable"><!-- drag-lint:auto exc -->via DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable: :</exception>
+      /// <exception cref="Exception"><!-- drag-lint:auto exc -->impact: no symbol %s in this database</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.HandleToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: Default, DRagLint.Context.Bundler.TContextBundler.Build, DRagLint.Context.Bundler.TContextBundler.RenderJson, DRagLint.Core.Interfaces.ISymbolStore.FindByDocTag, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolSlice (+64 more)</para>
-      /// <para>Complexity: 166 (cyclomatic, outer body), 675 lines (full implementation)</para>
-      /// <para>Reads: FDbPaths, FStore, FLinter, FMoreStores, FCallNote   Writes: FCallNote</para>
+      /// <para>Calls: Default, DRagLint.Context.Bundler.TContextBundler.Build, DRagLint.Context.Bundler.TContextBundler.RenderJson, DRagLint.Core.Interfaces.ISymbolStore.FindByDocTag, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolSlice, DRagLint.Core.Model.JsonEscape (+65 more)</para>
+      /// <para>Complexity: 168 (cyclomatic, outer body), 675 lines (full implementation)</para>
+      /// <para>Reads: FDbPaths, FStore, FLinter, FCallNote   Writes: FCallNote</para>
       /// <para>Catches: EHbUsage (swallowed); EImplementorsTarget (swallowed)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.Build"/>
       /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.RenderJson"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindByDocTag"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
-      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers"/>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure DispatchToolsCall(const AId: TJSONValue; const AParams: TJSONObject);

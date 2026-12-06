@@ -26,7 +26,7 @@ uses
 /// <remarks>
 /// Pure; one tree-sitter parse of AText per call.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.FieldRepo.DfmRead.LoadRows (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.Handlers.DfmRows (DRagLint.FieldRepo.Handlers.pas), DRagLint.V154.SCHEMA.Support.ReadForm (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SqlText.ReadDfm (DRagLint.V154.SqlText.pas)</para>
 /// <para>Calls: DRagLint.Parser.DFM.ExtractDfmPropertyRowsFromBytes</para>
 /// <para>Returns: nil; ExtractDfmPropertyRowsFromBytes(TEncoding.UTF8.GetBytes(AText))</para>
 /// <seealso cref="DRagLint.Parser.DFM.ExtractDfmPropertyRowsFromBytes"/>

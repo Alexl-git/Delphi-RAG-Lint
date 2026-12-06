@@ -75,7 +75,7 @@ type
 /// <remarks>
 /// Port of Get-DragLintSettingsPath (Emit-Common.ps1:98).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Question.TQuestionArgs.Dot (DRagLint.Charts.Question.pas)</para>
+/// <para>Called from: DRagLint.Charts.Question.TQuestionArgs.Dot (DRagLint.Charts.Question.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas)</para>
 /// <para>Calls: DRagLint.Charts.Tools.JoinPath, GetEnvironmentVariable</para>
 /// <para>Returns: if AppData &lt;&gt; '' then JoinPath(AppData, SETTINGS_SUBPATH)</para>
 /// <seealso cref="DRagLint.Charts.Tools.JoinPath"/>
@@ -150,13 +150,13 @@ function ResolveChartTool(const pWhat, pParamName, pExplicit: string; const pSte
 /// trap closed: Get-Command searches PATH only (never the current folder), so PATH is walked
 /// entry by entry rather than through FileSearch, which looks in the current folder first.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Question.TQuestionArgs.Dot (DRagLint.Charts.Question.pas)</para>
-/// <para>Calls: DRagLint.Charts.Tools.DotOnPath, DRagLint.Charts.Tools.DragLintSetting, DRagLint.Charts.Tools.JoinPath, DRagLint.Charts.Tools.ResolveChartTool, DRagLint.Charts.Tools.TToolStep.Make, ExpandFileName, Format, GetEnvironmentVariable</para>
+/// <para>Called from: DRagLint.Charts.Question.TQuestionArgs.Dot (DRagLint.Charts.Question.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas)</para>
+/// <para>Calls: DRagLint.Charts.Tools.DotOnPath, DRagLint.Charts.Tools.DragLintSetting, DRagLint.Charts.Tools.ExpandEnvParts, DRagLint.Charts.Tools.JoinPath, DRagLint.Charts.Tools.ResolveChartTool, DRagLint.Charts.Tools.TToolStep.Make, ExpandFileName, Format, GetEnvironmentVariable</para>
 /// <seealso cref="DRagLint.Charts.Tools.DotOnPath"/>
 /// <seealso cref="DRagLint.Charts.Tools.DragLintSetting"/>
+/// <seealso cref="DRagLint.Charts.Tools.ExpandEnvParts"/>
 /// <seealso cref="DRagLint.Charts.Tools.JoinPath"/>
 /// <seealso cref="DRagLint.Charts.Tools.ResolveChartTool"/>
-/// <seealso cref="DRagLint.Charts.Tools.TToolStep.Make"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveGraphvizDot(const pExplicit, pSettingsPath, pChartsRoot, pScriptDir, pSharedDefault: string): string;
@@ -201,7 +201,7 @@ function ResolveChartsHome(const pExplicit: string; out pChartsRoot, pScriptDir,
 /// override, as in the PS. PS traps closed: Test-Path without -PathType accepts a folder too;
 /// EndsWith/StartsWith are OrdinalIgnoreCase; `-eq '1'` on the variable.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.Consumers.TConsumersChart.Create (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.CrossesBoundary.FarRows (DRagLint.Charts.Q.CrossesBoundary.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.Create (DRagLint.Charts.Q.FeedsFrom.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.Create (DRagLint.Charts.Q.LandsWhere.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Create (DRagLint.Charts.Q.RoundTrip.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.Create (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.CrossesBoundary.FarRows (DRagLint.Charts.Q.CrossesBoundary.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.Create (DRagLint.Charts.Q.FeedsFrom.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.Create (DRagLint.Charts.Q.LandsWhere.pas) (+3 more)</para>
 /// <para>Calls: DirectoryExists, DRagLint.Charts.Tools.IsBlank, ExpandFileName, FileExists, Format, GetEnvironmentVariable</para>
 /// <para>Returns: Full</para>
 /// <para>Mutates: pNote (out)</para>

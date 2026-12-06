@@ -22,36 +22,106 @@ const
 
 type
   /// <summary>Checker entry points of v156 lane DFM-R; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.
-  /// Findings for ids not declared in Catalog are a lane bug: --rule would never reach them.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// Findings for ids not declared in Catalog are a lane bug: --rule would never reach them.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV156DFMRRules = class
   public
     /// <summary>Declares every rule id this lane may emit.</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
-    /// Declares dfm-god-handler (structure, hint, OFF, parameter threshold = 5) and dfm-control-overlap (bug-patterns, info, OFF).</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
+    /// Declares dfm-god-handler (structure, hint, OFF, parameter threshold = 5) and dfm-control-overlap (bug-patterns, info, OFF).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: Default, DRagLint.V151.Api.V151Rule, IntToStr</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas; this lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.Catalog"/>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the .pas unit's sibling form file: both rules.</summary>
     /// <param name="ACtx">The file being linted; ACtx.DfmPath is not empty when this is called.</param>
     /// <returns>Findings located in the .dfm: one per handler wired to at least `threshold` events of two or more
     /// kinds (at its first binding), and one per control that covers an earlier visible sibling; nil when none or
     /// when the form file is binary or unreadable.</returns>
-    /// <remarks>Threshold = ThresholdFor('dfm-god-handler', 5). Overlap needs a stored Width and Height, ignores
-    /// Align, Anchors-to-the-far-edge, hidden controls, stacking parents and backdrops that contain a control.</remarks>
+    /// <remarks>
+    /// Threshold = ThresholdFor('dfm-god-handler', 5). Overlap needs a stored Width and Height, ignores
+    /// Align, Anchors-to-the-far-edge, hidden controls, stacking parents and backdrops that contain a control.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.Lint.Config.TLintConfig.ThresholdFor, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMB.Support.TDfmModel.Parse, DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp, DRagLint.V156.DFMR.AddFinding, DRagLint.V156.DFMR.Support.FindGodHandlers, DRagLint.V156.DFMR.Support.FindOverlaps, Format, SameText</para>
+    /// <para>Returns: nil; Found.ToArray</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 40 lines (full implementation)</para>
+    /// <para>Catches: Exception (swallowed)</para>
+    /// <para>Touches: file system</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ThresholdFor"/>
+    /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+    /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Parse"/>
+    /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the raw bytes; this lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.Catalog"/>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; this lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.Catalog"/>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V156.DFMR.TV156DFMRRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

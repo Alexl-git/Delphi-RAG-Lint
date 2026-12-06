@@ -20,6 +20,13 @@ const
 /// <summary>True for the sub-verb this unit runs: write-grid.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoGridWriteVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsGridLaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_WRITE_GRID)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoGridWriteSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo write-grid --dfm FILE [--unit FILE] --to VIEW [--table TABLE] [--apply | --select FILE]
@@ -36,7 +43,8 @@ function IsRepoGridWriteSub(const pSub: string): Boolean;
 /// no --to, no table (no --table, the view's dataset names none, the repository holds no column of the view and
 /// read-dfm resolves none), a --select file that does not exist, has no
 /// `# plan ID` line or names an unknown or blocked id (nothing is written).</returns>
-/// <remarks>--unit defaults to the .pas beside the DFM. --table defaults to the table of the view's dataset
+/// <remarks>
+/// --unit defaults to the .pas beside the DFM. --table defaults to the table of the view's dataset
 /// (UpdateOptions.UpdateTableName / UpdateTableName / TableName; 1.63: the TABLE= part of a TFDGPGridTableView's
 /// DescribeKey), else the TABLE_NAME of the repository's
 /// DL_GRID_COLUMNS rows of the view, else (1.67 TT-2) what `repo read-dfm` resolves for the view's dataset on this
@@ -45,7 +53,16 @@ function IsRepoGridWriteSub(const pSub: string): Boolean;
 /// are then offered). The default is a DRY RUN: no file changes. --apply writes every change that is
 /// not blocked, --select exactly the ids its file names (one id per line, or `all`; the file must hold the `# plan ID`
 /// line of the dry run); --dry-run wins over both. Every changed file (.dfm, .pas) gets a backup beside it. Not
-/// thread-safe; reads ParamStr.</remarks>
+/// thread-safe; reads ParamStr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoGridWrite.ReadOptions, DRagLint.CLI.RepoGridWrite.RunOptions, Writeln</para>
+/// <para>Returns: EXIT_USAGE; RunOptions(pPath, VOptions); if (E is EFrChangeSetError) or (E is EGridWriteUsage) or (E is EGridWriteSelectError) then EXIT_USAGE</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoGridWrite.ReadOptions"/>
+/// <seealso cref="DRagLint.CLI.RepoGridWrite.RunOptions"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoGridWriteVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
 implementation

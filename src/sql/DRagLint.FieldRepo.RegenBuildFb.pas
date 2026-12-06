@@ -17,6 +17,12 @@ uses
 
 type
   /// <summary>What regen-build is asked to do.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenBuild (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.RegenBuildFb.RunRegenBuild (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.FieldRepo.RegenBuildFb.TBuild.Create (DRagLint.FieldRepo.RegenBuildFb.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenBuildFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgBuildOptions = record
     /// <summary>--plan-dir: the reviewed plan directory.</summary>
     PlanDir: string;
@@ -35,6 +41,12 @@ type
   end;
 
   /// <summary>One loaded table.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Load (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuildFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgBuildTable = record
     /// <summary>Table name.</summary>
     Table: string;
@@ -49,6 +61,12 @@ type
   end;
 
   /// <summary>The outcome of RunRegenBuild.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenBuild (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.RegenBuildFb.RunRegenBuild (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.FieldRepo.RegenBuildFb.TBuild.Create (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Run (DRagLint.FieldRepo.RegenBuildFb.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenBuildFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgBuildResult = record
     /// <summary>The plan hash.</summary>
     PlanHash: string;
@@ -71,10 +89,19 @@ type
 /// <param name="pOptions">The flags.</param>
 /// <param name="pLog">Receives every report line (also journaled when Apply); may be nil.</param>
 /// <returns>The outcome; refusals and failures are reported in Failed with ExitCode 2, never raised.</returns>
-/// <remarks>Refused (nothing written): a plan directory that does not match its hash; a source other than the plan's,
+/// <remarks>
+/// Refused (nothing written): a plan directory that does not match its hash; a source other than the plan's,
 /// or one whose schema changed since the plan; a target that exists, is remote, relative, the source, or carries
 /// OpenMode / CreateDatabase / DropDatabase; seed tables without --seed-dir; not enough disk space. The source is read
-/// only (read-only SNAPSHOT transactions). Not thread-safe.</remarks>
+/// only (read-only SNAPSHOT transactions). Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenBuild (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenBuildFb.TBuild.Create, DRagLint.FieldRepo.RegenBuildFb.TBuild.Run</para>
+/// <para>Returns: VBuild.Run</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuildFb.TBuild.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuildFb.TBuild.Run"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRegenBuild(const pOptions: TRgBuildOptions; const pLog: TProc<string>): TRgBuildResult;
 
 /// <summary>repo regen-build --discard: deletes a target this plan created (spec 5.6).</summary>
@@ -83,6 +110,19 @@ function RunRegenBuild(const pOptions: TRgBuildOptions; const pLog: TProc<string
 /// <returns>The deleted file.</returns>
 /// <exception cref="ERgBuildError">The journal does not say this plan created that file (or it was discarded since),
 /// the target is not a local file, or it does not exist.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenBuild (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenBuild.ConnDatabase, DRagLint.FieldRepo.RegenBuild.JournalLine, DRagLint.FieldRepo.RegenBuild.JournalOwnsTarget, DRagLint.FieldRepo.RegenBuild.TargetRefusal, DRagLint.FieldRepo.RegenPlan.CheckPlanDir, ExpandFileName, Format</para>
+/// <para>Returns: ExpandFileName(ConnDatabase(pTarget))</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.ConnDatabase"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.JournalLine"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.JournalOwnsTarget"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.TargetRefusal"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.CheckPlanDir"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DiscardRegenTarget(const pPlanDir, pTarget: string): string;
 
 implementation

@@ -151,7 +151,7 @@ type
     /// <para>Called from: DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas)</para>
     /// <para>Calls: AssignmentTargetIndex, CollectExprUses, CollectReadsAndCallDefs, Copy, Default, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Refactor.ExtractMethod.LiveOutOfRun, DRagLint.Refactor.ExtractMethod.LocateStatementList, DRagLint.Refactor.ExtractMethod.RoutineBodyList (+7 more)</para>
     /// <para>Returns: Default(TExtractVars)</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 332 lines (full implementation)</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 337 lines (full implementation)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get"/>
@@ -180,9 +180,9 @@ type
     /// with 'not-yet-implemented' (Tasks 3-4 add classification + synthesis).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.ExtractMethod.ArgListText, DRagLint.Refactor.ExtractMethod.ClassHasMemberNamed, DRagLint.Refactor.ExtractMethod.EmitInternalDeletions, DRagLint.Refactor.ExtractMethod.FindDeclClass (+13 more)</para>
+    /// <para>Calls: Default, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.ExtractMethod.ArgListText, DRagLint.Refactor.ExtractMethod.ClassHasMemberNamed, DRagLint.Refactor.ExtractMethod.EmitInternalDeletions, DRagLint.Refactor.ExtractMethod.FindDeclClass (+14 more)</para>
     /// <para>Returns: nil; ' + OutName + '; Edits.ToArray</para>
-    /// <para>Complexity: 30 (cyclomatic, outer body), 226 lines (full implementation)</para>
+    /// <para>Complexity: 29 (cyclomatic, outer body), 235 lines (full implementation)</para>
     /// <para>Mutates: ARefuse (out)</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.ComputePreds"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBuilder.Build"/>
@@ -227,7 +227,7 @@ type
   /// <para>Called from: DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas)</para>
   /// <para>Calls: Default, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.ExtractMethod.ByteOfLineEnd, DRagLint.Refactor.ExtractMethod.ByteOfLineStart, DRagLint.Refactor.ExtractMethod.CollectEnclosingProcs, DRagLint.Refactor.ExtractMethod.ContainsGotoOrLabel, DRagLint.Refactor.ExtractMethod.FindEscapingControlFlow, DRagLint.Refactor.ExtractMethod.InnermostProc (+13 more)</para>
   /// <para>Returns: eoRefused; eoOK</para>
-  /// <para>Complexity: 37 (cyclomatic, outer body), 224 lines (full implementation)</para>
+  /// <para>Complexity: 37 (cyclomatic, outer body), 225 lines (full implementation)</para>
   /// <para>Mutates: ASel (out), ARefuse (out)</para>
   /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.ComputePreds"/>
   /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBuilder.Build"/>
@@ -275,7 +275,7 @@ type
   /// edit does not reach, which still refuses a project that does not build. Runner:
   /// tests\autotest\run_v152_GATE2_fixers.ps1.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Called from: DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+  /// <para>Called from: DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.WriteFixerEdits (DRagLint.CLI.pas), DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas)</para>
   /// <para>Calls: DRagLint.Refactor.ExtractMethod.DbOwnProject, DRagLint.Refactor.ExtractMethod.NearestProjectOf, ExtractFileName, Format</para>
   /// <para>Returns: fgvUnbuilt; fgvRefused; fgvGated</para>
   /// <para>Mutates: pGateProject (out), pMessage (out)</para>

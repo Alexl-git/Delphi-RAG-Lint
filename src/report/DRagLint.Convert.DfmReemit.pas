@@ -406,7 +406,7 @@ type
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitBlock.HandleNested (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitComponent (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.GlyphVacuum.HarvestFile (DRagLint.Convert.GlyphVacuum.pas)</para>
 /// <para>Calls: DRagLint.Convert.DfmReemit.ChildPosOf, DRagLint.Convert.DfmReemit.NodeText, DRagLint.Convert.DfmReemit.ObjectKeyword, DRagLint.Convert.DfmReemit.TReemitDfmNode.Create, DRagLint.Convert.DfmReemit.WalkNodeInto, DRagLint.Parser.DFM.tree_sitter_dfm, Integer, Move, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull (+8 more)</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 55 lines (full implementation)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 65 lines (full implementation)</para>
 /// <para>Mutates: ARoot (out)</para>
 /// <seealso cref="DRagLint.Convert.DfmReemit.ChildPosOf"/>
 /// <seealso cref="DRagLint.Convert.DfmReemit.NodeText"/>

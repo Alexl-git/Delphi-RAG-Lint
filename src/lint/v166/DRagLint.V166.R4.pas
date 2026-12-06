@@ -46,37 +46,123 @@ const
 
 type
   /// <summary>The six rule-reserve checks of lane R4 over one unit.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V166.R4.IfCondition (DRagLint.V166.R4.pas), DRagLint.V166.R4.ThenIsInherited (DRagLint.V166.R4.pas), DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
+  /// <para>Used in units: DRagLint.V166.R4</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TR4Checks = class
   public
     /// <summary>Blanks every comment and string literal of AText with spaces (line breaks and offsets are kept).</summary>
     /// <param name="AText">Unit source.</param>
     /// <returns>Text of the same length where comment and string bodies are spaces.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V166.R4.IfCondition (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.CookieWithoutSecure (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.FixedCipherIv (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.RsaKeyTooShort (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.UnusedLabels (DRagLint.V166.R4.pas) (+1 more)</para>
+    /// <para>Calls: CharInSet</para>
+    /// <para>Returns: string.Create(LChars)</para>
+    /// <para>Complexity: 30 (cyclomatic, outer body), 57 lines (full implementation)</para>
+    /// <para>Owns returned: new (caller owns)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.CookieWithoutSecure"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.NegatedWithElse"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.NestedTry"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.RsaKeyTooShort"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Strip(const AText: string): string; static;
     /// <summary>C7: labels declared and never the target of a goto.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="AText">Unit source.</param>
     /// <returns>One finding per unused label, at its declaration; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
+    /// <para>Calls: DRagLint.V166.R4.MakeFinding, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TLineIndex.Locate, DRagLint.V166.R4.TR4Checks.Strip, Format, Trim, TrimLeft</para>
+    /// <para>Returns: nil</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.R4.MakeFinding"/>
+    /// <seealso cref="DRagLint.V166.R4.TLineIndex.Create"/>
+    /// <seealso cref="DRagLint.V166.R4.TLineIndex.Locate"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.Strip"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.CookieWithoutSecure"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function UnusedLabels(const AFile, AText: string): TArray<TLintFinding>; static;
     /// <summary>C9: RSA keys generated with a literal size below 2048 bits.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="AText">Unit source.</param>
     /// <returns>One finding per short key size; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
+    /// <para>Calls: DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.Report, DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.ShortSize, DRagLint.V166.R4.TR4Checks.Strip, Format, MakeFinding, TryStrToInt</para>
+    /// <para>Returns: nil</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.R4.TLineIndex.Create"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.Report"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.ShortSize"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.Strip"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.CookieWithoutSecure"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function RsaKeyTooShort(const AFile, AText: string): TArray<TLintFinding>; static;
     /// <summary>C10: a constant IV handed to a cipher call.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="AText">Unit source.</param>
     /// <returns>One finding per fixed IV argument; nil when the unit mentions no cipher or none is found.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
+    /// <para>Calls: Copy, DRagLint.V166.R4.CloseParen, DRagLint.V166.R4.SplitArgs, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TR4Checks.FixedCipherIv.IsConstantIv, DRagLint.V166.R4.TR4Checks.FixedCipherIv.Report, DRagLint.V166.R4.TR4Checks.Strip, LowerCase, MakeFinding, SameText, Trim, TrimLeft</para>
+    /// <para>Returns: nil</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.R4.CloseParen"/>
+    /// <seealso cref="DRagLint.V166.R4.SplitArgs"/>
+    /// <seealso cref="DRagLint.V166.R4.TLineIndex.Create"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv.IsConstantIv"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv.Report"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function FixedCipherIv(const AFile, AText: string): TArray<TLintFinding>; static;
     /// <summary>C11: routines that add a cookie and never set Secure / HttpOnly.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="AText">Unit source.</param>
     /// <returns>One finding per cookie-adding routine missing a flag; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
+    /// <para>Calls: Copy, DRagLint.V166.R4.MakeFinding, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TLineIndex.Locate, DRagLint.V166.R4.TR4Checks.Strip, Format, IfThen</para>
+    /// <para>Returns: nil</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.R4.MakeFinding"/>
+    /// <seealso cref="DRagLint.V166.R4.TLineIndex.Create"/>
+    /// <seealso cref="DRagLint.V166.R4.TLineIndex.Locate"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.Strip"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CookieWithoutSecure(const AFile, AText: string): TArray<TLintFinding>; static;
     /// <summary>C6: try statements nested deeper than MAX_TRY_DEPTH.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>One finding per try at depth MAX_TRY_DEPTH + 1; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
+    /// <para>Calls: CmpFinding, DRagLint.V166.R4.TR4Checks.NestedTry.Walk, Format</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.NestedTry.Walk"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.CookieWithoutSecure"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.NegatedWithElse"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.RsaKeyTooShort"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function NestedTry(const AFile: string; const ARoot: TTSNode): TArray<TLintFinding>; static;
     /// <summary>C8: if-else statements whose condition is one plain negation.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
@@ -86,34 +172,114 @@ type
     /// <returns>One finding per standalone `if not X then .. else ..` -- not a link of an else-if chain, not the
     /// `if not (X is T) then inherited ..` Assign idiom, not an if header that follows a conditional-compilation
     /// directive (one variant of a preprocessor pair); nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
+    /// <para>Calls: CmpFinding, CmpText, DRagLint.V166.R4.TR4Checks.NegatedWithElse.Walk, IfCondition, IfHeaderIsVariant, IsElseIfLink, IsSingleNegation, StartsText, ThenIsInherited, Trim</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.NegatedWithElse.Walk"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.CookieWithoutSecure"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.NestedTry"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.RsaKeyTooShort"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function NegatedWithElse(const AFile: string; const ASrc, ARawSrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v166 lane R4; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV166R4Rules = class
   public
     /// <summary>Declares the six rule ids (C6 and C8 OFF; C7, C9, C10, C11 per the lane report).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: the rules this run enabled.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings; nil when none, when no rule is enabled or the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V166.R4.TR4Checks.CookieWithoutSecure, DRagLint.V166.R4.TR4Checks.FixedCipherIv, DRagLint.V166.R4.TR4Checks.NegatedWithElse, DRagLint.V166.R4.TR4Checks.NestedTry, DRagLint.V166.R4.TR4Checks.RsaKeyTooShort, DRagLint.V166.R4.TR4Checks.UnusedLabels, DRagLint.V166.R4.TV166R4Rules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 27 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.CookieWithoutSecure"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.NegatedWithElse"/>
+    /// <seealso cref="DRagLint.V166.R4.TR4Checks.NestedTry"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V166.R4.TV166R4Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

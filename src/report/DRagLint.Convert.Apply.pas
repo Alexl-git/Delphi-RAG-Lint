@@ -761,7 +761,7 @@ type
     /// <param name="AValue">The streamed value text.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas) ?, DRagLint.CLI.ConvertApply.BuildBlockClasses.RequireResolved (DRagLint.CLI.ConvertApply.pas) ?, DRagLint.CLI.ConvertApply.DoConvertApply (DRagLint.CLI.ConvertApply.pas) ?, DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas) ?, DRagLint.Convert.Apply.TConvertTreeCache.RefFactsFor (DRagLint.Convert.Apply.pas) (+80 more)</para>
+    /// <para>Called from: DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas) ?, DRagLint.CLI.ConvertApply.BuildBlockClasses.RequireResolved (DRagLint.CLI.ConvertApply.pas) ?, DRagLint.CLI.ConvertApply.DoConvertApply (DRagLint.CLI.ConvertApply.pas) ?, DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas) ?, DRagLint.Convert.Apply.TConvertTreeCache.RefFactsFor (DRagLint.Convert.Apply.pas) (+81 more)</para>
     /// <para>Calls: DRagLint.Convert.Apply.BareTypeTail, UpperCase</para>
     /// <para>Reads: FKeys   Writes: FRows</para>
     /// <seealso cref="DRagLint.Convert.Apply.BareTypeTail"/>
@@ -915,7 +915,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Used by: declaration (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.TConvertTreeCache.ClassFor (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.TConvertTreeCache.ClassSymbol (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.TConvertTreeCache.Create (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.TConvertTreeCache.Lookup (DRagLint.Convert.Apply.pas)</para>
-    /// <para>Used in units: DRagLint.Convert.Apply, DRagLint.Lint.TaintRules</para>
+    /// <para>Used in units: DRagLint.Convert.Apply, DRagLint.Lint.TaintRules, DRagLint.V164.REPO.Dfm</para>
     /// <seealso cref="DRagLint.Convert.Apply.TConvertTreeCache.CacheFor"/>
     /// <seealso cref="DRagLint.Convert.Apply.TConvertTreeCache.ClassFor"/>
     /// <seealso cref="DRagLint.Convert.Apply.TConvertTreeCache.ClassSymbol"/>
@@ -965,7 +965,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.Apply.TConvertTreeCache.ClassFor (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.TConvertTreeCache.ClassSymbol (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.TConvertTreeCache.Lookup (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.TConvertTreeCache.ResolveType (DRagLint.Convert.Apply.pas)</para>
-    /// <para>Calls: DRagLint.Convert.Apply.QualifiedClassIn, DRagLint.Convert.Apply.TConvertTreeCache.Lookup, DRagLint.Convert.Apply.TConvertTreeCache.ScopedClass, Pos, Trim, UpperCase</para>
+    /// <para>Calls: DRagLint.Convert.Apply.QualifiedClassIn, DRagLint.Convert.Apply.TConvertTreeCache.Lookup, DRagLint.Convert.Apply.TConvertTreeCache.ScopedClass, Trim, UpperCase</para>
     /// <para>Reads: FResolved, FStores</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.Convert.Apply.QualifiedClassIn"/>
@@ -1172,7 +1172,7 @@ type
     /// again is a no-op.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas), DRagLint.Convert.Apply.BuildApplyPlan (DRagLint.Convert.Apply.pas)</para>
-    /// <para>Calls: DRagLint.Convert.Apply.BareTypeTail, DRagLint.Convert.Apply.BookChosenUnits, DRagLint.Convert.Apply.TConvertTreeCache.UnitIndex, DRagLint.Convert.Apply.UnitFileIdIn, DRagLint.Convert.UsesReconcile.TUsesUnitIndex.SameUnit, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, MatchText, Pos, SameText</para>
+    /// <para>Calls: DRagLint.Convert.Apply.BareTypeTail, DRagLint.Convert.Apply.BookChosenUnits, DRagLint.Convert.Apply.TConvertTreeCache.UnitIndex, DRagLint.Convert.Apply.UnitFileIdIn, DRagLint.Convert.UsesReconcile.TUsesUnitIndex.SameUnit, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, MatchText, SameText</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 35 lines (full implementation)</para>
     /// <para>Reads: FScopePath, FStores, FToOnly, FScopeFileId, FScopeStore, FBookUnits, FResolved, FScoped   Writes: FScopePath, FScopeStore, FScopeFileId, FToOnly, FBookUnits, FFrameworkDone, FFramework, FFrameworkSrc</para>
     /// <seealso cref="DRagLint.Convert.Apply.BareTypeTail"/>
@@ -1673,7 +1673,7 @@ procedure AppendDescendantReport(const AUses: TArray<TDescendantUse>; const ADfm
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas)</para>
 /// <para>Calls: BookChosenUnits, BookHasUnitRules, BoundAccessSites, BuildToTypeAdd, CharColumn, Choose, CompareText, Copy, DanglingPasUses, Default (+76 more)</para>
 /// <para>Returns: if Length(Picked) = 1 then Spelling; Default(TApplyResult); TApplyResult.Refusal(UsesPlan.Error)</para>
-/// <para>Complexity: 38 (cyclomatic, outer body), 1565 lines (full implementation)</para>
+/// <para>Complexity: 38 (cyclomatic, outer body), 1567 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Convert.Apply.BareTypeTail"/>
 /// <seealso cref="DRagLint.Convert.Apply.BookNothingToDoReason"/>

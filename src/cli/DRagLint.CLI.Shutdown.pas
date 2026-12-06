@@ -30,9 +30,10 @@ uses
 /// DRagLint.Core.EngineHold) -- the IDE and the build run as the same user.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.EngineIsHeld, DRagLint.Core.EngineHold.HoldEngine, DRagLint.Core.EngineHold.ReleaseEngineHold, SameText, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Shutdown.HoldsJson, DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.EngineIsHeld, DRagLint.Core.EngineHold.HoldEngine, DRagLint.Core.EngineHold.ReleaseEngineHold, SameText, Writeln</para>
 /// <para>Returns: 0; 1</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 93 lines (full implementation)</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 112 lines (full implementation)</para>
+/// <seealso cref="DRagLint.CLI.Shutdown.HoldsJson"/>
 /// <seealso cref="DRagLint.Core.EngineHold.EngineHoldFilePath"/>
 /// <seealso cref="DRagLint.Core.EngineHold.EngineIsHeld"/>
 /// <seealso cref="DRagLint.Core.EngineHold.HoldEngine"/>
@@ -61,8 +62,8 @@ function DoIdeRelease(const AArgs: TArgs): Integer;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: Cardinal, CloseHandle, Copy, DRagLint.CLI.Shutdown.DoShutdown.DbList, DRagLint.CLI.Shutdown.DoShutdown.WaitGone, DRagLint.Core.ControlChannel.BeatDisplayText, DRagLint.Core.ControlChannel.ControlRequest, DRagLint.Core.ControlChannel.CurrentSessionId, DRagLint.Core.ControlChannel.CurrentUserSidString, DRagLint.Core.ControlChannel.ListControlPipesForThisUser (+13 more)</para>
-/// <para>Returns: 0; if Failed then 1</para>
-/// <para>Complexity: 32 (cyclomatic, outer body), 192 lines (full implementation)</para>
+/// <para>Returns: EXIT_STOPNOW_REFUSED; 0; if Failed then 1</para>
+/// <para>Complexity: 34 (cyclomatic, outer body), 203 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.Shutdown.DoShutdown.DbList"/>
 /// <seealso cref="DRagLint.CLI.Shutdown.DoShutdown.WaitGone"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.BeatDisplayText"/>

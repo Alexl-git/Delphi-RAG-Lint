@@ -16,6 +16,14 @@ const
 /// <summary>True for a sub-verb this unit runs: verify-preserve, or restore with --run on the command line.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True for verify-preserve (any case), and for restore when --run is given.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoPreserve.ArgValue, SameText</para>
+/// <para>Returns: SameText(pSub, SUB_VERIFY) or (SameText(pSub, SUB_RESTORE) and (ArgValue('--run') &lt;&gt; ''))</para>
+/// <seealso cref="DRagLint.CLI.RepoPreserve.ArgValue"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoPreserveSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo verify-preserve (--before &lt;dir|file&gt; --after &lt;dir|file&gt; | --run &lt;id&gt;) [--json]`
@@ -26,7 +34,19 @@ function IsRepoPreserveSub(const pSub: string): Boolean;
 /// <param name="pJson">--json.</param>
 /// <returns>verify-preserve: 0 nothing changed outside the regions, 1 a unit changed or is missing, 2 bad arguments.
 /// restore: 0 done (or a dry run), 1 --apply and a file REFUSED, 2 bad arguments or no readable manifest.</returns>
-/// <remarks>Reads no repository. Output on stdout when the exit code is 0 or the output is JSON, else on stderr.</remarks>
+/// <remarks>
+/// Reads no repository. Output on stdout when the exit code is 0 or the output is JSON, else on stderr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoPreserve.ArgFlag, DRagLint.CLI.RepoPreserve.RunManifest, DRagLint.CLI.RepoPreserve.Verify, DRagLint.FieldRepo.OrmRun.RestoreOrmRun, Format, SameText, Write</para>
+/// <para>Returns: if SameText(pSub, SUB_VERIFY) then Verify(pDefaultRunDir, pJson, VOut); EXIT_BAD_ARGS</para>
+/// <para>Catches: EInOutError (swallowed); EOrmPreserveError (swallowed); EOrmRunError (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoPreserve.ArgFlag"/>
+/// <seealso cref="DRagLint.CLI.RepoPreserve.RunManifest"/>
+/// <seealso cref="DRagLint.CLI.RepoPreserve.Verify"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmRun.RestoreOrmRun"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoPreserveVerb(const pSub: string; const pDefaultRunDir: TFunc<string>; pJson: Boolean): Integer;
 
 implementation

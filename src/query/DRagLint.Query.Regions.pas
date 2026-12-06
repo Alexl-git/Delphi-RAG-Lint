@@ -11,6 +11,12 @@ uses
 
 type
   /// <summary>One {$REGION 'id'} ... {$ENDREGION} pair.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Regions.pas), DRagLint.CLI.DoOutline (DRagLint.CLI.pas), DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas), DRagLint.Query.Regions.FindRegions (DRagLint.Query.Regions.pas), DRagLint.Query.Regions.FindRegionsInFile (DRagLint.Query.Regions.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.FieldRepo.OrmAdopt, DRagLint.Query.Regions</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRegionSpan = record
     /// <summary>The text of the quoted region id ('' for a bare {$REGION}).</summary>
     Id       : string ;
@@ -26,10 +32,26 @@ type
 /// <param name="AFileName">Path of the unit; an unreadable or missing file gives no rows.</param>
 /// <returns>One row per {$REGION} in the order the regions OPEN; a region never closed has EndLine 0; a stray
 /// {$ENDREGION} is ignored. A directive on a // comment line is ignored.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoOutline (DRagLint.CLI.pas), DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Query.Regions.FindRegions, Format, Writeln</para>
+/// <para>Returns: nil; FindRegions(TFile.ReadAllText(AFileName, TEncoding.Default))</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Query.Regions.FindRegions"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindRegionsInFile(const AFileName: string): TArray<TRegionSpan>;
 
 type
   /// <summary>1.65 ORMQ165 (T13): one indexed symbol that lies inside a region.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Regions.pas), DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas), DRagLint.Query.Regions.SymbolsInRegion (DRagLint.Query.Regions.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Query.Regions</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRegionSymbol = record
     /// <summary>symbols.kind as text ('method', 'field', 'property', ...).</summary>
     Kind         : string ;
@@ -48,6 +70,11 @@ type
 /// <param name="AId">The quoted id of a {$REGION} directive (TRegionSpan.Id).</param>
 /// <returns>The id with every space-separated word that starts with `hash=` (any case) removed and
 /// the rest joined by single spaces; '' for ''.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas), DRagLint.Query.Regions.RegionIdMatches (DRagLint.Query.Regions.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RegionKey(const AId: string): string;
 
 /// <summary>Whether a region id passes a `--region` filter.</summary>
@@ -56,6 +83,14 @@ function RegionKey(const AId: string): string;
 /// id, case-insensitive; or a plain text that passes when it equals the id or its RegionKey
 /// (case-insensitive), so `DB-RAD 2` selects `DB-RAD 2 hash=bb22` but not `DB-RAD 21`.</param>
 /// <returns>True when the region is selected.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Query.Regions.RegionKey, MatchesMask, SameText</para>
+/// <para>Returns: SameText(AId, APattern) or SameText(RegionKey(AId), RegionKey(APattern))</para>
+/// <seealso cref="DRagLint.Query.Regions.RegionKey"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RegionIdMatches(const AId, APattern: string): Boolean;
 
 /// <summary>Whether an indexed file passes the `query regions --file` filter.</summary>
@@ -64,6 +99,13 @@ function RegionIdMatches(const AId, APattern: string): Boolean;
 /// matched against the full path; or a path, which passes when it equals APath (after expansion) or is
 /// its trailing part (`uFoo.pas`, `OBJECTS\uFoo.pas`); all case-insensitive.</param>
 /// <returns>True when the file is selected.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
+/// <para>Calls: ExpandFileName, ExtractFileExt, MatchesMask, MatchText, SameText</para>
+/// <para>Returns: SameText(P, ExpandFileName(F)) or SameText(P, F) or P.ToLower.EndsWith('\' + F.ToLower)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RegionFileMatches(const APath, AFilter: string): Boolean;
 
 /// <summary>The indexed symbols of one unit that lie inside one region.</summary>
@@ -73,9 +115,16 @@ function RegionFileMatches(const APath, AFilter: string): Boolean;
 /// in [StartLine, EndLine], ordered by that line. Locals, parameters and the unit /
 /// program / package / initialization / finalization markers are left out: they are
 /// not what a region generates.</returns>
-/// <remarks>Pure function. A symbol in a NESTED region is reported by every region that encloses it.
+/// <remarks>
+/// Pure function. A symbol in a NESTED region is reported by every region that encloses it.
 /// Region spans come from the file on disk and symbol lines from the index, so a file edited since
-/// its last index can misplace symbols; callers warn on a newer file.</remarks>
+/// its last index can misplace symbols; callers warn on a newer file.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
+/// <para>Calls: CompareText, DRagLint.Core.Model.TSymbolKindHelper.ToText, InRange</para>
+/// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.ToText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SymbolsInRegion(const ARegion: TRegionSpan; const ASymbols: TArray<TSymbol>): TArray<TRegionSymbol>;
 
 /// <summary>The innermost routine whose BODY holds the whole region -- a DB-RAD region generated inside a
@@ -84,7 +133,14 @@ function SymbolsInRegion(const ARegion: TRegionSpan; const ASymbols: TArray<TSym
 /// <param name="ASymbols">Every symbol the index holds for the unit.</param>
 /// <returns>The qualified name of the routine (procedure / function / method / constructor / destructor)
 /// with ImplStartLine &lt; StartLine and ImplEndLine &gt; EndLine and the latest ImplStartLine; '' when none.</returns>
-/// <remarks>Pure function.</remarks>
+/// <remarks>
+/// Pure function.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
+/// <para>Returns: ''; S.QualifiedName</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EnclosingRoutine(const ARegion: TRegionSpan; const ASymbols: TArray<TSymbol>): string;
 
 implementation

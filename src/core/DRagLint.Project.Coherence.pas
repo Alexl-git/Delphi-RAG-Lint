@@ -96,7 +96,7 @@ function IsIncoherent(const AC: TMemberCoherence): Boolean;
 /// <remarks>
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DocForgetOptions (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.ProjectTagFor (DRagLint.CLI.pas), DRagLint.CLI.ProjectTagOfDb (DRagLint.CLI.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.ConfigAnchor.FindProjectFile (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.DocForgetOptions (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.ProjectFilesOfStore (DRagLint.CLI.pas) (+3 more)</para>
 /// <para>Calls: Pos, Trim</para>
 /// <para>Returns: Trim(AName)</para>
 /// <!-- drag-lint:auto END -->

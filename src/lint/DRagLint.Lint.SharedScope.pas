@@ -69,8 +69,8 @@ type
   /// the freshness probe are cached per path / per project for the object's life.
   /// Not thread-safe; one per lint run.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.UnusedGlobal.pas) ?, DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas) ?, DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
-  /// <para>Used in units: DRagLint.Lint.ProjectRules, DRagLint.Lint.UnusedGlobal, DRagLint.V152.ATLB</para>
+  /// <para>Used by: declaration (DRagLint.Lint.ReadNeverAssigned.pas) ?, declaration (DRagLint.Lint.UnusedGlobal.pas) ?, DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned (DRagLint.Lint.ReadNeverAssigned.pas) ?, DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.Lint.ProjectRules, DRagLint.Lint.ReadNeverAssigned, DRagLint.Lint.UnusedGlobal, DRagLint.V152.ATLB</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSharedScope = class
@@ -161,7 +161,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
     /// <para>constructor</para>
-    /// <para>Writes: FStore, FResolve, FLister, FListing, FWhyNot, FUsable</para>
+    /// <para>Writes: FStore, FResolve, FLister, FListing, FWhyNot, FUsable, FBlocked</para>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Destroy"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsSelf"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsUsable"/>
@@ -176,13 +176,14 @@ type
     /// Console processes: first writes one stderr line per listing project whose missing or stale index
     /// made verdicts svUndecided (how many, and the reindex command) -- a withheld finding is never silent.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FUsable, FWhyNot, FListing</para>
+    /// <para>Calls: DRagLint.Lint.SharedScope.AnnounceBlocked</para>
+    /// <para>Reads: FBlocked, FUsable, FWhyNot, FListing</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.Lint.SharedScope.AnnounceBlocked"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Create"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsSelf"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsUsable"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Judge"/>
-    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Open"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -194,10 +195,10 @@ type
     /// <returns>The verdict; see TSharedVerdict.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
+    /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
     /// <para>Calls: AUsed, DRagLint.Lint.SharedScope.TSharedScope.IsUsable, DRagLint.Lint.SharedScope.TSharedScope.Open, DRagLint.Lint.SharedScope.TSharedScope.ResolvePath, Format, LowerCase</para>
     /// <para>Returns: svUndecided; svUnusedEverywhere</para>
-    /// <para>Reads: FListing, FWhyNot</para>
+    /// <para>Reads: FListing, FWhyNot, FBlocked</para>
     /// <para>Mutates: AProjects (out)</para>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.IsUsable"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Open"/>
@@ -219,7 +220,7 @@ type
 /// whose finding was withheld for want of a fresh sibling index reads as "cannot judge", not
 /// "suppresses nothing" (DLOK-UNDECIDED).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
+/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
 /// <para>Calls: DRagLint.Lint.SharedScope.SiteKey</para>
 /// <seealso cref="DRagLint.Lint.SharedScope.SiteKey"/>
 /// <!-- drag-lint:auto END -->
@@ -289,6 +290,13 @@ procedure AddDiscoveredPeers(const APrimaryDb, AProjectPath: string; AIsCopy: Bo
 /// Pure path arithmetic; touches no file. A tie between two registered DBs is no mirror.
 /// REV-157 nit 1: a plugin DB in a worktree saw no sibling, because a worktree never keeps
 /// the CLI's copy BESIDE it, so a shared unit (Core.Model) was judged by the plugin alone.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas)</para>
+/// <para>Calls: ExpandFileName, ExtractFileDir, ExtractFileName, SameText</para>
+/// <para>Returns: False</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 46 lines (full implementation)</para>
+/// <para>Mutates: ARegRoot (out), ACopyRoot (out)</para>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function WorktreeMirror(const APrimaryDb: string; const ARegistered: TArray<string>;
   out ARegRoot, ACopyRoot: string): Boolean;
@@ -298,7 +306,14 @@ function WorktreeMirror(const APrimaryDb: string; const ARegistered: TArray<stri
 /// <param name="ARegRoot">The registered root WorktreeMirror found.</param>
 /// <param name="ACopyRoot">The copy's root WorktreeMirror found.</param>
 /// <returns>The mirrored path, or '' when ADb is not under ARegRoot (or a root is '').</returns>
-/// <remarks>Pure; the caller checks that the file exists.</remarks>
+/// <remarks>
+/// Pure; the caller checks that the file exists.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas)</para>
+/// <para>Calls: Copy, ExpandFileName, IncludeTrailingPathDelimiter, StartsText</para>
+/// <para>Returns: ''; IncludeTrailingPathDelimiter(ACopyRoot) + Copy(Db, Length(Prefix) + 1, MaxInt)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function WorktreeMirrorPath(const ADb, ARegRoot, ACopyRoot: string): string;
 
 implementation

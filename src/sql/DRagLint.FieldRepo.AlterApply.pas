@@ -17,9 +17,21 @@ uses
 
 type
   /// <summary>The apply was refused before anything was executed.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoAlter.SelectLines (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.AlterApply.CheckSelection (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterApply.CheckTicket (DRagLint.FieldRepo.AlterApply.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.FieldRepo.AlterApply</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFrAlterRefused = class(Exception);
 
   /// <summary>Proof that the pre-checks ran on this connection for this plan.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.AlterApply.pas), DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.AlterApply.ApplyAlterPlan (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterApply.CheckTicket (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterApply.RunPrechecks (DRagLint.FieldRepo.AlterApply.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.FieldRepo.AlterApply</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrPrecheckTicket = record
     /// <summary>IFrDbProvider.SessionId of the checked connection.</summary>
     SessionId: string;
@@ -28,12 +40,23 @@ type
   end;
 
   /// <summary>How a group ended.</summary>
-  /// <remarks>fgsLeftover = the group failed AND its clean-up failed: the temporary column is still there (the old
+  /// <remarks>
+  /// fgsLeftover = the group failed AND its clean-up failed: the temporary column is still there (the old
   /// column is intact). fgsUnknown = the rollback failed (the connection is gone): look at the table before anything
-  /// else.</remarks>
+  /// else.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.AlterApply.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrGroupState = (fgsNotRun, fgsCommitted, fgsRolledBack, fgsCompensated, fgsLeftover, fgsUnknown);
 
   /// <summary>One executed (or skipped) group.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterApply.RunPlain (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterApply.TFrAlterOutcome.Success (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterApply.TryRollback (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterReport.NotApplied (DRagLint.FieldRepo.AlterReport.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.AlterApply, DRagLint.FieldRepo.AlterReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrGroupOutcome = record
     Name: string;
     ChangeIds: TArray<Integer>;
@@ -45,12 +68,25 @@ type
   end;
 
   /// <summary>What an apply did.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.AlterApply.pas) ?, declaration (DRagLint.FieldRepo.AlterReport.pas) ?, DRagLint.CLI.RepoAlter.ScrubOutcome (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.FieldRepo.AlterApply.ApplyAlterPlan (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterReport.JsonOutcome (DRagLint.FieldRepo.AlterReport.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.FieldRepo.AlterApply, DRagLint.FieldRepo.AlterReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrAlterOutcome = record
     Groups: TArray<TFrGroupOutcome>;
     /// <summary>Verification problems found after the last commit.</summary>
     Problems: TArray<string>;
     /// <summary>True when every group committed and the verification found nothing.</summary>
     /// <returns>Success.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.AlterReport.JsonOutcome (DRagLint.FieldRepo.AlterReport.pas)</para>
+    /// <para>Reads: Problems, Groups</para>
+    /// <para>Effect-free (proven)</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Success: Boolean;
   end;
 
@@ -62,7 +98,16 @@ const
 /// <param name="pProvider">The connection the apply will use.</param>
 /// <param name="pPlan">The plan; counts, Blocked and Checked are set in place.</param>
 /// <returns>The ticket ApplyAlterPlan asks for.</returns>
-/// <remarks>Scans the table once per pre-check. A blocked change keeps its earlier reason and is not scanned.</remarks>
+/// <remarks>
+/// Scans the table once per pre-check. A blocked change keeps its earlier reason and is not scanned.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash, DRagLint.FieldRepo.DbProvider.IFrDbProvider.ReadScalar, DRagLint.FieldRepo.DbProvider.IFrDbProvider.SessionId, Format</para>
+/// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash"/>
+/// <seealso cref="DRagLint.FieldRepo.DbProvider.IFrDbProvider.ReadScalar"/>
+/// <seealso cref="DRagLint.FieldRepo.DbProvider.IFrDbProvider.SessionId"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunPrechecks(const pProvider: IFrDbProvider; var pPlan: TFrAlterPlan): TFrPrecheckTicket;
 
 /// <summary>Resolves the lines of a --select file against a plan.</summary>
@@ -72,6 +117,14 @@ function RunPrechecks(const pProvider: IFrDbProvider; var pPlan: TFrAlterPlan): 
 /// own id (beside 'all' or alone).</returns>
 /// <exception cref="EFrChangeSetError">An unknown id, a blocked change named by id, or a line that is neither an id nor
 /// 'all'.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.ChosenIds (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet, DRagLint.FieldRepo.ChangeSet.SelectChanges, SameText, Trim</para>
+/// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet"/>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.SelectChanges"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SelectAlterIds(const pPlan: TFrAlterPlan; const pLines: TArray<string>): TArray<Integer>;
 
 /// <summary>Executes the chosen changes of a plan.</summary>
@@ -85,8 +138,22 @@ function SelectAlterIds(const pPlan: TFrAlterPlan; const pLines: TArray<string>)
 /// <exception cref="EFrAlterRefused">Nothing was executed: no ticket, a ticket of another connection or plan, the
 /// table changed since the plan was made (asked again after pBeforeWrite), an unknown or blocked id, or a missing
 /// prerequisite.</exception>
-/// <remarks>A backup takes time: what changed in the DATA meanwhile is not scanned again. Firebird itself refuses a NOT
-/// NULL that has NULLs by then, and the safe path compares every row in its swap transaction.</remarks>
+/// <exception cref="EFrAlterError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.AlterApply.RunSafe: %d row(s) of the copy differ from column %s</exception>
+/// <remarks>
+/// A backup takes time: what changed in the DATA meanwhile is not scanned again. Firebird itself refuses a NOT
+/// NULL that has NULLs by then, and the safe path compares every row in its swap transaction.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.AlterApply.BuildGroups, DRagLint.FieldRepo.AlterApply.CheckSelection, DRagLint.FieldRepo.AlterApply.CheckTicket, DRagLint.FieldRepo.AlterApply.RunPlain, DRagLint.FieldRepo.AlterApply.RunSafe, DRagLint.FieldRepo.AlterApply.Verify, pBeforeWrite</para>
+/// <para>Returns: Default(TFrAlterOutcome)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.FieldRepo.AlterApply.BuildGroups"/>
+/// <seealso cref="DRagLint.FieldRepo.AlterApply.CheckSelection"/>
+/// <seealso cref="DRagLint.FieldRepo.AlterApply.CheckTicket"/>
+/// <seealso cref="DRagLint.FieldRepo.AlterApply.RunPlain"/>
+/// <seealso cref="DRagLint.FieldRepo.AlterApply.RunSafe"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ApplyAlterPlan(const pProvider: IFrDbProvider; const pPlan: TFrAlterPlan; const pTicket: TFrPrecheckTicket;
   const pIds: TArray<Integer>; const pBeforeWrite: TProc = nil): TFrAlterOutcome;
 

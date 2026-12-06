@@ -141,11 +141,6 @@ function ReadProjectFacts(const ADprojPath, APlatform, AConfig: string): TProjec
 
 /// <summary>The post-processors ReadProjectFacts checks for.</summary>
 /// <returns>EurekaLog and madExcept.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Project.Facts.ActivePostProcessors (DRagLint.Project.Facts.pas)</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
 function KnownPostProcessors: TArray<TPostProcessor>;
 
 /// <summary>The post-processors whose define is ON in AFacts (whether or not
@@ -155,8 +150,7 @@ function KnownPostProcessors: TArray<TPostProcessor>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas), DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas)</para>
-/// <para>Calls: DRagLint.Project.Facts.KnownPostProcessors, IndexText, StartsText</para>
-/// <seealso cref="DRagLint.Project.Facts.KnownPostProcessors"/>
+/// <para>Calls: IndexText, StartsText</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ActivePostProcessors(const AFacts: TProjectFacts): TArray<TPostProcessor>;

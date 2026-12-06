@@ -34,6 +34,11 @@ const
 
 type
   /// <summary>What a change does.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.IsSelected (DRagLint.FieldRepo.EnumAlter.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumAlterChangeKind = (
     /// <summary>ADD the byte column, UPDATE it from the old one by the code map.</summary>
     eakConvert,
@@ -42,6 +47,12 @@ type
   );
 
   /// <summary>One stored code and the byte it becomes.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumAlter.CodesText (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumAlter.CopyBlock (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumAlter.PutCode (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumAlter.TEnumAlterColumn.ByteOf (DRagLint.FieldRepo.EnumAlter.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumAlter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumAlterCode = record
     /// <summary>The stored code as text: 'A' for a text column, '-1' for an integer one.</summary>
     Code: string;
@@ -52,6 +63,12 @@ type
   end;
 
   /// <summary>One column the plan moves to D_BYTETAG.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.BuildColumn (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumAlter.ColumnName (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.PutCode (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.SqlCode (DRagLint.FieldRepo.EnumAlter.pas) ? (+9 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumAlter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumAlterColumn = record
     /// <summary>Table name as the input spells it.</summary>
     Table: string;
@@ -79,10 +96,24 @@ type
     /// <param name="pCode">The stored code as text.</param>
     /// <param name="pByte">The byte, when found.</param>
     /// <returns>True when the map has the code.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EnumAlter.BuildColumn (DRagLint.FieldRepo.EnumAlter.pas)</para>
+    /// <para>Returns: True; False</para>
+    /// <para>Reads: Codes</para>
+    /// <para>Mutates: pByte (out)</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ByteOf(const pCode: string; out pByte: Integer): Boolean;
   end;
 
   /// <summary>One change of the plan.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.AddChanges (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumAlter.StateText (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.IsSelected (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.UnselectedBlocked (DRagLint.FieldRepo.EnumAlter.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumAlter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumAlterChange = record
     /// <summary>bytetag-column:T.C or drop-old-column:T.C.</summary>
     Id: string;
@@ -97,6 +128,12 @@ type
   end;
 
   /// <summary>The plan: columns, changes, refusals.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.AddChanges (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.ApplySelect (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.TEnumAlter.Plan (DRagLint.FieldRepo.EnumAlter.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.FieldRepo.EnumAlter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumAlterPlan = record
     /// <summary>The columns that can move.</summary>
     Columns: TArray<TEnumAlterColumn>;
@@ -106,18 +143,54 @@ type
     Refusals: TArray<string>;
     /// <summary>The number of BLOCKED changes not selected.</summary>
     /// <returns>How many entries of Changes are BLOCKED and not selected (0 = the plan can be written as is).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EnumAlter.TEnumAlter.Report (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.ResultCode (DRagLint.FieldRepo.EnumAlter.pas)</para>
+    /// <para>Reads: Changes</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.IsSelected"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.ResultCode"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnselectedBlocked: Integer;
     /// <summary>True when the change of that kind for that column is selected.</summary>
     /// <param name="pColumnIndex">Index into Columns.</param>
     /// <param name="pKind">The change kind.</param>
     /// <returns>True when selected.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EnumAlter.ApplySelect (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumAlter.TEnumAlter.AlterScript (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumAlter.TEnumAlter.RollbackScript (DRagLint.FieldRepo.EnumAlter.pas)</para>
+    /// <para>Returns: False</para>
+    /// <para>Reads: Changes</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.ResultCode"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.UnselectedBlocked"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function IsSelected(pColumnIndex: Integer; pKind: TEnumAlterChangeKind): Boolean;
     /// <summary>The verb's exit code: 2 refusals, 1 BLOCKED changes not selected, 0 otherwise.</summary>
     /// <returns>0, 1 or 2.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.UnselectedBlocked</para>
+    /// <para>Returns: if UnselectedBlocked &gt; 0 then EXIT_BLOCKED</para>
+    /// <para>Reads: Refusals</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.UnselectedBlocked"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.IsSelected"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ResultCode: Integer;
   end;
 
   /// <summary>One --map entry: TABLE.COLUMN[=TEnumType][:CODE=BYTE[,CODE=BYTE...]].</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.BuildColumn (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.ParseCodes (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.TEnumAlter.ParseMap (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumAlter.TEnumAlter.Plan (DRagLint.FieldRepo.EnumAlter.pas) ?</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumAlter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumAlterMapEntry = record
     /// <summary>Table name.</summary>
     Table: string;
@@ -132,8 +205,14 @@ type
   end;
 
   /// <summary>E3: plans a CHAR(1) / SMALLINT -> D_BYTETAG move and prints the scripts and the report.</summary>
-  /// <remarks>Stateless; class methods only; thread-safe. Output is 7-bit ASCII with CRLF line ends and the same
-  /// bytes for the same inputs.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only; thread-safe. Output is 7-bit ASCII with CRLF line ends and the same
+  /// bytes for the same inputs.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumAlter = class
   public
     /// <summary>Parses --map: entries separated by ';', each TABLE.COLUMN[=TEnumType][:CODE=BYTE[,CODE=BYTE...]].</summary>
@@ -141,6 +220,19 @@ type
     /// <returns>The entries in the given order.</returns>
     /// <exception cref="EEnumAlterError">Raised for an entry without TABLE.COLUMN, a code without '=', a byte
     /// outside 0..255, or a column named twice.</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EnumAlter.TEnumAlter.Plan (DRagLint.FieldRepo.EnumAlter.pas)</para>
+    /// <para>Calls: Copy, Default, DRagLint.FieldRepo.EnumAlter.ParseCodes, Pos, SameText</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 27 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.ParseCodes"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlter.AlterScript"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlter.Plan"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlter.Report"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.TEnumAlter.RollbackScript"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ParseMap(const pMap: string): TArray<TEnumAlterMapEntry>; static;
     /// <summary>Builds the plan for the --map columns.</summary>
     /// <param name="pJson">An enum-candidates/1 document.</param>
@@ -150,24 +242,84 @@ type
     /// <returns>The plan. A column that cannot move (not in the input, a type other than CHAR(1) / VARCHAR(1) /
     /// SMALLINT / INTEGER, no code map, a database value without a byte) is a refusal, never a guess.</returns>
     /// <exception cref="EEnumAlterError">Raised when pJson is not enum-candidates/1 or pMap is empty or bad.</exception>
+    /// <exception cref="EEnumGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.EnumGen.TEnumGen.Plan: input is not an</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
+    /// <para>Calls: Default, DRagLint.FieldRepo.EnumAlter.AddChanges, DRagLint.FieldRepo.EnumAlter.ApplySelect, DRagLint.FieldRepo.EnumAlter.BuildColumn, DRagLint.FieldRepo.EnumAlter.FindColumn, DRagLint.FieldRepo.EnumAlter.IsAsciiName, DRagLint.FieldRepo.EnumAlter.JsonArr, DRagLint.FieldRepo.EnumAlter.JsonStr, DRagLint.FieldRepo.EnumAlter.TEnumAlter.ParseMap, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan, Format, TJSONObject</para>
+    /// <para>Returns: Default(TEnumAlterPlan)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.AddChanges"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.ApplySelect"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.BuildColumn"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.FindColumn"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.IsAsciiName"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Plan(const pJson, pMap, pSelect: string): TEnumAlterPlan; static;
     /// <summary>The forward isql script: domain check, then per selected change the guard, ADD, UPDATE CASE, the
     /// copy check, and (drop-old-column) DROP + rename.</summary>
     /// <param name="pPlan">From Plan.</param>
     /// <returns>SQL text, CRLF.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumAlter.Add, DRagLint.FieldRepo.EnumAlter.ColumnName, DRagLint.FieldRepo.EnumAlter.CopyBlock, DRagLint.FieldRepo.EnumAlter.Joined, DRagLint.FieldRepo.EnumAlter.QuoteIdent, DRagLint.FieldRepo.EnumAlter.ScriptHeader, DRagLint.FieldRepo.EnumAlter.SwapBlock, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.IsSelected, Format</para>
+    /// <para>Returns: Joined(VLines)</para>
+    /// <para>SQL: reads RDB$DATABASE</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.Add"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.ColumnName"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.CopyBlock"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.Joined"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.QuoteIdent"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function AlterScript(const pPlan: TEnumAlterPlan): string; static;
     /// <summary>The rollback isql script: undoes every selected change, last column first.</summary>
     /// <param name="pPlan">From Plan.</param>
     /// <returns>SQL text, CRLF.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumAlter.Add, DRagLint.FieldRepo.EnumAlter.ColumnName, DRagLint.FieldRepo.EnumAlter.CopyBlock, DRagLint.FieldRepo.EnumAlter.Joined, DRagLint.FieldRepo.EnumAlter.QuoteIdent, DRagLint.FieldRepo.EnumAlter.ScriptHeader, DRagLint.FieldRepo.EnumAlter.SwapBlock, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.IsSelected, Format</para>
+    /// <para>Returns: Joined(VLines)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.Add"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.ColumnName"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.CopyBlock"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.Joined"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.QuoteIdent"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function RollbackScript(const pPlan: TEnumAlterPlan): string; static;
     /// <summary>The report: per column the map, the database values, each change with its state; refusals; what the
     /// input does not say; a summary line.</summary>
     /// <param name="pPlan">From Plan.</param>
     /// <returns>Lines ending in CRLF.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas) ?, DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumAlter.Add, DRagLint.FieldRepo.EnumAlter.CodesText, DRagLint.FieldRepo.EnumAlter.ColumnName, DRagLint.FieldRepo.EnumAlter.Joined, DRagLint.FieldRepo.EnumAlter.StateText, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.UnselectedBlocked, Format, IntToStr</para>
+    /// <para>Returns: Joined(VLines)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.Add"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.CodesText"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.ColumnName"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.Joined"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.StateText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Report(const pPlan: TEnumAlterPlan): string; static;
   end;
 
   /// <summary>Raised for an input that is not enum-candidates/1 or a bad --map / --select.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.EnumAlter.ParseCodes (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumAlter.TEnumAlter.ParseMap (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumAlter.TEnumAlter.Plan (DRagLint.FieldRepo.EnumAlter.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumAlter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EEnumAlterError = class(Exception);
 
 implementation

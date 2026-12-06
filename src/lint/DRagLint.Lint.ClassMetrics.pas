@@ -60,14 +60,15 @@ type
     /// the file. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
-    /// <para>Calls: ARuleKept, CollectDefProcNodes, CollectIdentifiers, CompareText, Connected, Copy, Default, DelegateBaseField, DelegationField, DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear (+35 more)</para>
+    /// <para>Calls: ARuleKept, CharInSet, CollectDefProcNodes, CollectIdentifiers, CompareText, Connected, Copy, Default, DelegateBaseField, DelegationField (+44 more)</para>
     /// <para>Returns: Roots.Count; Default(TMiddleManResult); nil; Findings.ToArray</para>
-    /// <para>Complexity: 32 (cyclomatic, outer body), 1137 lines (full implementation)</para>
+    /// <para>Complexity: 32 (cyclomatic, outer body), 1216 lines (full implementation)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear"/>
     /// <seealso cref="DRagLint.Lint.ClassMetrics.TClassMetrics.Run.BuildInventory"/>
     /// <seealso cref="DRagLint.Lint.ClassMetrics.TClassMetrics.Run.ClassesToEmit"/>
     /// <seealso cref="DRagLint.Lint.ClassMetrics.TClassMetrics.Run.ComputeAllFanIn"/>
+    /// <seealso cref="DRagLint.Lint.ClassMetrics.TClassMetrics.Run.ComputeCBO"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Run(const AStore: ISymbolStore; const ACfg: TLintConfig;

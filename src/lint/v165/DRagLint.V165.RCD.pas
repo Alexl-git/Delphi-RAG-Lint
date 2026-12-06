@@ -32,7 +32,13 @@ const
 
 type
   /// <summary>The RC-D rules over one parsed unit.</summary>
-  /// <remarks>Stateless; class methods only.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V165.RCD.TV165RCDRules.CheckFile (DRagLint.V165.RCD.pas)</para>
+  /// <para>Used in units: DRagLint.V165.RCD</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcdChecks = class
   public
     /// <summary>Runs loop-index-exceeds-static-array over one unit.</summary>
@@ -40,6 +46,17 @@ type
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>Findings in source order; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.RCD.TV165RCDRules.CheckFile (DRagLint.V165.RCD.pas)</para>
+    /// <para>Calls: DRagLint.V165.RCD.TRcdRun.Create, DRagLint.V165.RCD.TRcdRun.RunLoopIndex</para>
+    /// <para>Returns: LRun.RunLoopIndex</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCD.TRcdRun.Create"/>
+    /// <seealso cref="DRagLint.V165.RCD.TRcdRun.RunLoopIndex"/>
+    /// <seealso cref="DRagLint.V165.RCD.TRcdChecks.CheckSetFocus"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckLoopIndex(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
     /// <summary>Runs setfocus-in-formcreate over one unit.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
@@ -47,35 +64,112 @@ type
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <param name="ACreateHandlers">Lower-case `Class.Method` names the DFM binds as the root OnCreate.</param>
     /// <returns>Findings in source order; nil when none or when ACreateHandlers is empty.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.RCD.TV165RCDRules.CheckFile (DRagLint.V165.RCD.pas)</para>
+    /// <para>Calls: DRagLint.V165.RCD.TRcdRun.Create, DRagLint.V165.RCD.TRcdRun.RunSetFocus</para>
+    /// <para>Returns: nil; LRun.RunSetFocus(ACreateHandlers)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCD.TRcdRun.Create"/>
+    /// <seealso cref="DRagLint.V165.RCD.TRcdRun.RunSetFocus"/>
+    /// <seealso cref="DRagLint.V165.RCD.TRcdChecks.CheckLoopIndex"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckSetFocus(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode;
       const ACreateHandlers: TArray<string>): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v165 lane RC-D; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV165RCDRules = class
   public
     /// <summary>Declares every rule id this lane may emit (both are warnings, ON).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: the RC-D rules this run enabled.</summary>
     /// <param name="ACtx">The file being linted; Store is used by setfocus-in-formcreate only (nil = silent).</param>
     /// <returns>Findings; nil when none, when no RC-D rule is enabled or the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V165.RCD.CreateHandlers, DRagLint.V165.RCD.TRcdChecks.CheckLoopIndex, DRagLint.V165.RCD.TRcdChecks.CheckSetFocus, DRagLint.V165.RCD.TV165RCDRules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V165.RCD.CreateHandlers"/>
+    /// <seealso cref="DRagLint.V165.RCD.TRcdChecks.CheckLoopIndex"/>
+    /// <seealso cref="DRagLint.V165.RCD.TRcdChecks.CheckSetFocus"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckFile.Enabled"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.RCD.TV165RCDRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

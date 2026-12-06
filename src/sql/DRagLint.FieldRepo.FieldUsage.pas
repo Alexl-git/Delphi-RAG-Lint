@@ -12,6 +12,11 @@ uses
 
 type
   /// <summary>The kind of one use of a field in a project.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoFieldUsage.pas) ?, declaration (DRagLint.FieldRepo.FieldUsage.pas) ?, DRagLint.CLI.RepoFieldUsage.KindWords (DRagLint.CLI.RepoFieldUsage.pas), DRagLint.FieldRepo.FieldUsage.AddUses (DRagLint.FieldRepo.FieldUsage.pas) ?</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFieldUseKind = (
     /// <summary>A data-aware edit control in a DFM: a component whose DataField property names the field.</summary>
     fukDfmControl,
@@ -23,9 +28,20 @@ type
     fukCode);
 
   /// <summary>A set of use kinds; empty = the field is unused.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FieldUsage.pas), DRagLint.CLI.RepoFieldUsage.FieldUsageJson (DRagLint.CLI.RepoFieldUsage.pas), DRagLint.CLI.RepoFieldUsage.KindWords (DRagLint.CLI.RepoFieldUsage.pas), DRagLint.CLI.RepoFieldUsage.RunRepoFieldUsageVerb (DRagLint.CLI.RepoFieldUsage.pas), DRagLint.FieldRepo.FieldUsage.FieldUseKinds (DRagLint.FieldRepo.FieldUsage.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFieldUseKinds = set of TFieldUseKind;
 
   /// <summary>One use of a field.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FieldUsage.pas), DRagLint.FieldRepo.FieldUsage.AddUses (DRagLint.FieldRepo.FieldUsage.pas), DRagLint.FieldRepo.FieldUsage.FieldUseKinds (DRagLint.FieldRepo.FieldUsage.pas), DRagLint.FieldRepo.FieldUsage.FindFieldUses (DRagLint.FieldRepo.FieldUsage.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.FieldUsage, DRagLint.V154.SCHEMA.Support</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFieldUse = record
     /// <summary>The kind of use.</summary>
     Kind: TFieldUseKind;
@@ -46,16 +62,33 @@ type
 /// <param name="pFieldName">The field name; case-insensitive; '' returns no use.</param>
 /// <returns>The uses ordered by kind, file path, line. A DB without the DFM property tables (an index older than
 /// schema 25) returns no DFM use and does not raise.</returns>
-/// <remarks>Kinds: fukDfmControl = DataField; fukGridColumn = FieldName / DataBinding.FieldName on a *Column object;
+/// <remarks>
+/// Kinds: fukDfmControl = DataField; fukGridColumn = FieldName / DataBinding.FieldName on a *Column object;
 /// fukLookup = KeyField, ListField, LookupKeyFields, LookupResultField, Properties.KeyFieldNames / ListFieldNames
 /// (one name or a ;-separated list); fukCode = a ds_field_accesses row with the literal field name. A field
-/// named by a constant in code, and a TField whose own FieldKind is fkLookup, are not seen. Blanks in pFieldName are ignored.</remarks>
+/// named by a constant in code, and a TField whose own FieldKind is fkLookup, are not seen. Blanks in pFieldName are ignored.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FieldUsage.FieldUseKinds (DRagLint.FieldRepo.FieldUsage.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FieldUsage.AddUses, DRagLint.FieldRepo.FieldUsage.TableExists, StringReplace, UpperCase</para>
+/// <para>Returns: nil</para>
+/// <seealso cref="DRagLint.FieldRepo.FieldUsage.AddUses"/>
+/// <seealso cref="DRagLint.FieldRepo.FieldUsage.TableExists"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindFieldUses(pProjectDb: TFDConnection; const pFieldName: string): TArray<TFieldUse>;  // dl:ok unused-public-symbol@2455 -- REVIEWED LINTFIX-B 2026-11-27: public so tests\fieldrepo\FieldUsageTests.dpr calls it directly (unit test surface)
 
 /// <summary>The kinds in which a field is used.</summary>
 /// <param name="pProjectDb">See FindFieldUses.</param>
 /// <param name="pFieldName">See FindFieldUses.</param>
 /// <returns>The set of kinds of FindFieldUses; empty when unused.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoFieldUsage.FieldUsageJson (DRagLint.CLI.RepoFieldUsage.pas), DRagLint.CLI.RepoFieldUsage.RunRepoFieldUsageVerb (DRagLint.CLI.RepoFieldUsage.pas), DRagLint.V165.REPO.Ext2.CheckUnused (DRagLint.V165.REPO.Ext2.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FieldUsage.FindFieldUses, Include</para>
+/// <para>Returns: []</para>
+/// <seealso cref="DRagLint.FieldRepo.FieldUsage.FindFieldUses"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FieldUseKinds(pProjectDb: TFDConnection; const pFieldName: string): TFieldUseKinds;
 
 implementation

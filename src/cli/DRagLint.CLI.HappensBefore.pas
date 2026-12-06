@@ -12,6 +12,11 @@ interface
 
 type
   /// <summary>The flags `happens-before` accepts.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.HappensBefore.pas) ?, DRagLint.CLI.HappensBefore.ParseArgs (DRagLint.CLI.HappensBefore.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THappensBeforeFlag = (hbfA, hbfB, hbfPreset, hbfDb, hbfJson, hbfMaxRoutines, hbfMaxSeconds, hbfHelp,
     hbfOutputEncoding);
 
@@ -24,8 +29,20 @@ const
 /// <summary>Runs the `happens-before` verb from the process command line.</summary>
 /// <returns>0 = YES; 1 = NO or MAY; 2 = usage error, unknown target, missing or unreadable --db;
 /// 3 = unknown flag.</returns>
-/// <remarks>Reads ParamStr(2..ParamCount) itself. The answer goes to stdout (text, or one JSON line with
-/// --json); every error goes to stderr and leaves stdout empty. Read-only: the index is never written.</remarks>
+/// <remarks>
+/// Reads ParamStr(2..ParamCount) itself. The answer goes to stdout (text, or one JSON line with
+/// --json); every error goes to stderr and leaves stdout empty. Read-only: the index is never written.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.HappensBefore.Answer, DRagLint.CLI.HappensBefore.DbUsable, DRagLint.CLI.HappensBefore.ParseArgs, DRagLint.CLI.HappensBefore.Usage, DRagLint.CLI.HappensBefore.Validate, DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, Flush</para>
+/// <para>Returns: EXIT_UNKNOWN_FLAG; EXIT_OK; EXIT_USAGE; Answer(Args, Options)</para>
+/// <seealso cref="DRagLint.CLI.HappensBefore.Answer"/>
+/// <seealso cref="DRagLint.CLI.HappensBefore.DbUsable"/>
+/// <seealso cref="DRagLint.CLI.HappensBefore.ParseArgs"/>
+/// <seealso cref="DRagLint.CLI.HappensBefore.Usage"/>
+/// <seealso cref="DRagLint.CLI.HappensBefore.Validate"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunHappensBeforeVerb: Integer;
 
 implementation

@@ -26,7 +26,18 @@ const
 /// <param name="pError">Empty on success; else why the map cannot be used: the file is missing, has no
 /// "Detailed map of segments" section (it was linked without DCC_MapFile=3), or names no linked unit.</param>
 /// <returns>True when the map has a detailed section that names at least one linked unit.</returns>
-/// <remarks>Not thread-safe on one pUnits. A unit whose segments are all empty is NOT listed.</remarks>
+/// <remarks>
+/// Not thread-safe on one pUnits. A unit whose segments are all empty is NOT listed.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Sbom.LoadMap (DRagLint.CLI.Sbom.pas)</para>
+/// <para>Calls: DRagLint.Report.MapFile.UnitOfSegmentLine, FileExists</para>
+/// <para>Returns: False; pError = ''</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 35 lines (full implementation)</para>
+/// <para>Mutates: pError (out)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Report.MapFile.UnitOfSegmentLine"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadLinkerMap(const pPath: string; const pUnits: TStrings; out pError: string): Boolean;
 
 implementation

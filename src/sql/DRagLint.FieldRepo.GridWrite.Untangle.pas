@@ -13,7 +13,13 @@ uses
 type
   /// <summary>1.62 GRIDPROP: one property of a selected existing column whose DFM value differs from the repository.
   /// Mirrored in TGridWritePlan.Changes (same Id, Checked = False).</summary>
-  /// <remarks>A value type. Made by PlanGridWrite.</remarks>
+  /// <remarks>
+  /// A value type. Made by PlanGridWrite.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.PropRowOf (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddPropRow (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanColumnProps (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEditorRows (DRagLint.FieldRepo.GridWrite.pas) ? (+12 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.GridWriteProps</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridWritePropRow = record
     /// <summary>Change id; property rows follow the inserts.</summary>
     Id: Integer;
@@ -48,6 +54,12 @@ type
 
   /// <summary>1.62 GRIDPROP: one hunk of a DFM object's text: lines From..LineTo (0-based, inclusive) of Before are
   /// replaced by Lines; LineTo = From - 1 inserts before line From.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.DfmTextJson (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddInsertTexts (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.CheckPropRows (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWriteProps.DiffHunk (DRagLint.FieldRepo.GridWriteProps.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.GridWriteProps</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridWriteHunk = record
     /// <summary>The change id whose tick applies the hunk.</summary>
     Id: Integer;

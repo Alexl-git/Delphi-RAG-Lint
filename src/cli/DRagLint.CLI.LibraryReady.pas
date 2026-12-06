@@ -62,7 +62,7 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas), DRagLint.CLI.PlanLibraryResolve (DRagLint.CLI.pas)</para>
-/// <para>Returns: 'ready'; 'missing'; 'unreadable'; 'schema-old'; 'rebuilding'; 'stale-extractor'; 'newer-than-engine'; 'never-completed'</para>
+/// <para>Returns: 'ready'; 'missing'; 'unreadable'; 'schema-old'; 'rebuilding'; 'stale-extractor'</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -99,7 +99,7 @@ function ProbeLibraryReadiness(const ALibDb, APlatform: string; out AWhy, AStamp
 /// <returns>The limb value, or '' when absent.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.KeepStoredBuild (DRagLint.CLI.pas), DRagLint.CLI.LibraryReady.ChooseLibraryPlatform (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.LibraryReady.ClassifyLibraryStamps (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.OneFileRefusal (DRagLint.CLI.pas), DRagLint.CLI.PlanOneFileIndex (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.KeepStoredBuild (DRagLint.CLI.pas), DRagLint.CLI.LibraryReady.ChooseLibraryPlatform (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.LibraryReady.ClassifyLibraryStamps (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.OneFileRefusal (DRagLint.CLI.pas), DRagLint.CLI.PlanOneFileIndex (DRagLint.CLI.pas) (+1 more)</para>
 /// <para>Calls: Copy</para>
 /// <para>Returns: ''</para>
 /// <!-- drag-lint:auto END -->
@@ -115,7 +115,7 @@ function FingerprintLimbValue(const AFingerprint, APrefix: string): string;
 /// <returns>A platform token such as 'Win64'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ContextDefaultLibraryDb (DRagLint.CLI.pas), DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.ContextDefaultLibraryDb (DRagLint.CLI.pas), DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas), DRagLint.CLI.Sbom.DefaultLibraryDb (DRagLint.CLI.Sbom.pas)</para>
 /// <para>Calls: DRagLint.CLI.LibraryReady.CanonicalPlatform, DRagLint.CLI.LibraryReady.FingerprintLimbValue, DRagLint.CLI.LibraryReady.PlatformOfDproj</para>
 /// <para>Returns: APlatformArg; Stamped; Plat; ADefaultPlatform</para>
 /// <para>Mutates: ASource (out)</para>

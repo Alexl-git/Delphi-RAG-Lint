@@ -24,8 +24,21 @@ uses
 /// <param name="pConnection">An open repository connection; not nil. The caller owns it.</param>
 /// <param name="pFileName">The script file to write; an existing file is replaced.</param>
 /// <exception cref="ERepoError">A character above 0x7F survived escaping (a bug).</exception>
-/// <remarks>Reads the repository only. Deterministic: the same rows give the same bytes. The file is ASCII,
-/// CRLF, written beside the target and renamed over it. Not thread-safe.</remarks>
+/// <remarks>
+/// Reads the repository only. Deterministic: the same rows give the same bytes. The file is ASCII,
+/// CRLF, written beside the target and renamed over it. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoBackup.RunRepoFormatBackup (DRagLint.CLI.RepoBackup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.Schema.RepoTableDdl, DRagLint.FieldRepo.Schema.RepoTablesFor, DRagLint.FieldRepo.SqlBackup.AddTableRows, DRagLint.FieldRepo.SqlBackup.OneLine, IntToStr</para>
+/// <para>Catches: Exception (re-raise)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoTableDdl"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoTablesFor"/>
+/// <seealso cref="DRagLint.FieldRepo.SqlBackup.AddTableRows"/>
+/// <seealso cref="DRagLint.FieldRepo.SqlBackup.OneLine"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure BackupRepositorySql(pConnection: TFDConnection; const pFileName: string);
 
 /// <summary>Restores a repository from a script written by BackupRepositorySql.</summary>
@@ -34,7 +47,21 @@ procedure BackupRepositorySql(pConnection: TFDConnection; const pFileName: strin
 /// <param name="pReplace">True = existing rows are replaced; False = a non-empty repository is refused.</param>
 /// <exception cref="ERepoBackupFormatError">The file is malformed; nothing was changed.</exception>
 /// <exception cref="ERepoError">The repository is not empty and pReplace is False, or the script is of a newer schema.</exception>
-/// <remarks>An older script restored into a newer repository gets the data steps of `repo migrate`. Not thread-safe.</remarks>
+/// <remarks>
+/// An older script restored into a newer repository gets the data steps of `repo migrate`. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoBackup.RestoreSqlInto (DRagLint.CLI.RepoBackup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.MigrateRepoRows, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.SqlBackup.AnyTableHasRows, DRagLint.FieldRepo.SqlBackup.InsertRows, DRagLint.FieldRepo.SqlBackup.SplitLines, DRagLint.FieldRepo.SqlBackup.TSqlParser.Create, DRagLint.FieldRepo.SqlBackup.TSqlParser.Parse</para>
+/// <para>Catches: Exception (re-raise)</para>
+/// <para>Touches: file system</para>
+/// <para>Transaction: starts, commits, rolls back</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.MigrateRepoRows"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <seealso cref="DRagLint.FieldRepo.SqlBackup.AnyTableHasRows"/>
+/// <seealso cref="DRagLint.FieldRepo.SqlBackup.InsertRows"/>
+/// <seealso cref="DRagLint.FieldRepo.SqlBackup.SplitLines"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure RestoreRepositorySql(pConnection: TFDConnection; const pFileName: string; pReplace: Boolean);
 
 implementation

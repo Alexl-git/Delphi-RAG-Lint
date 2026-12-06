@@ -61,7 +61,7 @@ type
   /// <remarks>
   /// Append only; tools and the surface runner branch on the literals.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Events.pas) ?, declaration (DRagLint.Query.HappensBefore.Fields.pas) ?, DRagLint.Query.HappensBefore.Events.HbIsNeverSet (DRagLint.Query.HappensBefore.Events.pas) ?, DRagLint.Query.HappensBefore.Fields.AddReason (DRagLint.Query.HappensBefore.Fields.pas) ?, DRagLint.Query.HappensBefore.SortedReasons (DRagLint.Query.HappensBefore.pas) (+18 more)</para>
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Events.pas) ?, declaration (DRagLint.Query.HappensBefore.Fields.pas) ?, DRagLint.Query.HappensBefore.Events.HbIsNeverSet (DRagLint.Query.HappensBefore.Events.pas) ?, DRagLint.Query.HappensBefore.Fields.AddReason (DRagLint.Query.HappensBefore.Fields.pas) ?, DRagLint.Query.HappensBefore.SortedReasons (DRagLint.Query.HappensBefore.pas) (+19 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   THbReason = (
@@ -77,7 +77,7 @@ type
   /// for class / interface / pointer / procedural targets (HB4). hwUnresolved, hwWithOpaque and
   /// hwAddressOf are SOFT writers: they never help prove SET and forbid NEVER-SET.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Events.pas), declaration (DRagLint.Query.HappensBefore.Types.pas), DRagLint.Query.HappensBefore.Events.TCollector.AddWriter (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.AssignHow (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Types.HowCode (DRagLint.Query.HappensBefore.Types.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Events.pas), declaration (DRagLint.Query.HappensBefore.Types.pas), DRagLint.Query.HappensBefore.Events.TCollector.AddWriter (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.AssignHow (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Types.HowCode (DRagLint.Query.HappensBefore.Types.pas) (+3 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   THbWriterHow = (hwAssign, hwAssignNil, hwVarArg, hwOutArg, hwCreateInto, hwDfmStream,
@@ -106,8 +106,8 @@ type
   /// Line and Col are 1-based; Col = 0 means "the whole line" (an `--at file:line` without
   /// a column). RoutineId = 0 when the site is not inside an indexed routine.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Events.TCollector.MakeSite (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Fields.SiteOf (DRagLint.Query.HappensBefore.Fields.pas) (+50 more)</para>
-  /// <para>Used in units: DRagLint.CLI.CheckInit, DRagLint.MCP.Server, DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Events, DRagLint.Query.HappensBefore.Fields, DRagLint.Query.HappensBefore.Handlers, DRagLint.Query.HappensBefore.Intra, DRagLint.Query.HappensBefore.Receiver, DRagLint.Query.HappensBefore.Render, DRagLint.Query.HappensBefore.Types</para>
+  /// <para>Used by: DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Events.TCollector.MakeSite (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Fields.SiteOf (DRagLint.Query.HappensBefore.Fields.pas) (+79 more)</para>
+  /// <para>Used in units: DRagLint.CLI.CheckInit, DRagLint.MCP.Server, DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Events, DRagLint.Query.HappensBefore.Fields, DRagLint.Query.HappensBefore.Handlers, DRagLint.Query.HappensBefore.Intra, DRagLint.Query.HappensBefore.Receiver, DRagLint.Query.HappensBefore.Render, DRagLint.Query.HappensBefore.Types, DRagLint.Query.HappensBefore.Verb</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   THbSite = record
@@ -144,7 +144,7 @@ type
   /// <summary>One writer row (JSON `writers[]`, plan D5 / ruling HB2).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Events.pas) ?, DRagLint.Query.HappensBefore.Events.TCollector.AddWriter (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.CallersOf (DRagLint.Query.HappensBefore.Events.pas) ?, DRagLint.Query.HappensBefore.Events.TCollector.Create (DRagLint.Query.HappensBefore.Events.pas) ?, DRagLint.Query.HappensBefore.Fields.TFieldSolver.LoadWrites (DRagLint.Query.HappensBefore.Fields.pas) (+5 more)</para>
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Events.pas) ?, DRagLint.Query.HappensBefore.Events.TCollector.AddWriter (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.Create (DRagLint.Query.HappensBefore.Events.pas) ?, DRagLint.Query.HappensBefore.Fields.TFieldSolver.LoadWrites (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.HbOrderSolve (DRagLint.Query.HappensBefore.pas) (+6 more)</para>
   /// <para>Used in units: DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Events, DRagLint.Query.HappensBefore.Fields, DRagLint.Query.HappensBefore.Render, DRagLint.Query.HappensBefore.Types</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -185,7 +185,7 @@ type
   /// <summary>The verdict for one judged use (JSON `uses[]`).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Receiver.pas) ?, DRagLint.Query.HappensBefore.AnswerEveryUse (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Fields.NoteReason (DRagLint.Query.HappensBefore.Fields.pas) ?, DRagLint.Query.HappensBefore.Fields.TFieldSolver.Run (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.TSolver.Run (DRagLint.Query.HappensBefore.pas) (+4 more)</para>
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Receiver.pas) ?, DRagLint.Query.HappensBefore.AnswerEveryUse (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Fields.NoteReason (DRagLint.Query.HappensBefore.Fields.pas) ?, DRagLint.Query.HappensBefore.Fields.TFieldSolver.Run (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.TSolver.RunUses (DRagLint.Query.HappensBefore.pas) (+5 more)</para>
   /// <para>Used in units: DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Fields, DRagLint.Query.HappensBefore.Receiver, DRagLint.Query.HappensBefore.Render, DRagLint.Query.HappensBefore.Types</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -240,7 +240,7 @@ type
   /// verdict when no use is judged. Proven is True only for SET / NEVER-SET backed by a proof.
   /// Reasons are answer-level codes (e.g. budget, multi-program) that belong to no single use.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Fields.pas) ?, DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas) ?, DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Fields.CheckInstanceField (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Fields.TFieldSolver.LoadWrites (DRagLint.Query.HappensBefore.Fields.pas) ? (+16 more)</para>
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Fields.pas) ?, DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas) ?, DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Fields.CheckInstanceField (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.HbOrderSolve (DRagLint.Query.HappensBefore.pas) (+18 more)</para>
   /// <para>Used in units: DRagLint.CLI.CheckInit, DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Fields, DRagLint.Query.HappensBefore.Receiver, DRagLint.Query.HappensBefore.Render, DRagLint.Query.HoverModel</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -264,8 +264,8 @@ type
   /// <summary>Query options from the CLI / MCP.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.pas) ?, DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas) ?, DRagLint.Query.HoverModel.AttachHoverSetBy (DRagLint.Query.HoverModel.pas)</para>
-  /// <para>Used in units: DRagLint.CLI.CheckInit, DRagLint.MCP.Server, DRagLint.Query.HappensBefore, DRagLint.Query.HoverModel</para>
+  /// <para>Used by: DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas), DRagLint.CLI.HappensBefore.BudgetError (DRagLint.CLI.HappensBefore.pas) ?, DRagLint.CLI.HappensBefore.Validate (DRagLint.CLI.HappensBefore.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HoverModel.AttachHoverSetBy (DRagLint.Query.HoverModel.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.CLI.CheckInit, DRagLint.CLI.HappensBefore, DRagLint.MCP.Server, DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Verb, DRagLint.Query.HoverModel</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   THbOptions = record
@@ -281,8 +281,8 @@ type
   /// different variable than the QName). The verb prints Message and Candidates and exits 2.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas) ?, DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveAt (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveName (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveTarget (DRagLint.Query.HappensBefore.Events.pas) (+2 more)</para>
-  /// <para>Used in units: DRagLint.CLI.CheckInit, DRagLint.MCP.Server, DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Events, DRagLint.Query.HoverModel</para>
+  /// <para>Used by: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveAt (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveName (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveTarget (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Verb.TEngine.Resolve (DRagLint.Query.HappensBefore.Verb.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.CLI.CheckInit, DRagLint.CLI.HappensBefore, DRagLint.MCP.Server, DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Events, DRagLint.Query.HappensBefore.Verb, DRagLint.Query.HoverModel</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EHbUsage = class(Exception)
@@ -294,7 +294,7 @@ type
     /// <param name="pCandidates">Candidate QNames (empty for an unknown target).</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveAt (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveName (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveTarget (DRagLint.Query.HappensBefore.Events.pas)</para>
+    /// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveAt (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveName (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.ResolveTarget (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Verb.TEngine.ResolveCall (DRagLint.Query.HappensBefore.Verb.pas) (+1 more)</para>
     /// <para>Calls: Create</para>
     /// <para>constructor</para>
     /// <para>Writes: FCandidates</para>
@@ -311,7 +311,7 @@ type
 /// <returns>The literal used in JSON and text.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.HappensBefore.Render.HbAnswerJson (DRagLint.Query.HappensBefore.Render.pas), DRagLint.Query.HappensBefore.Render.HbAnswerText (DRagLint.Query.HappensBefore.Render.pas), DRagLint.Query.HappensBefore.Render.UseJson (DRagLint.Query.HappensBefore.Render.pas), DRagLint.Query.HoverModel.BuildSetBy (DRagLint.Query.HoverModel.pas)</para>
+/// <para>Called from: DRagLint.Query.HappensBefore.Render.HbAnswerJson (DRagLint.Query.HappensBefore.Render.pas), DRagLint.Query.HappensBefore.Render.HbAnswerText (DRagLint.Query.HappensBefore.Render.pas), DRagLint.Query.HappensBefore.Render.UseJson (DRagLint.Query.HappensBefore.Render.pas), DRagLint.Query.HappensBefore.Verb.CheckInitProves (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HoverModel.BuildSetBy (DRagLint.Query.HoverModel.pas)</para>
 /// <para>Returns: VERDICT_CODES[pVerdict]</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -323,7 +323,7 @@ function VerdictCode(pVerdict: THbVerdict): string;
 /// <returns>e.g. 'writer-later-unit'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.HappensBefore.Render.ReasonsJson (DRagLint.Query.HappensBefore.Render.pas), DRagLint.Query.HappensBefore.Render.ReasonsText (DRagLint.Query.HappensBefore.Render.pas)</para>
+/// <para>Called from: DRagLint.Query.HappensBefore.Render.ReasonsJson (DRagLint.Query.HappensBefore.Render.pas), DRagLint.Query.HappensBefore.Render.ReasonsText (DRagLint.Query.HappensBefore.Render.pas), DRagLint.Query.HappensBefore.Verb.OrderProves (DRagLint.Query.HappensBefore.Verb.pas)</para>
 /// <para>Returns: REASON_CODES[pReason]</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -373,7 +373,7 @@ function ScopeCode(pScope: THbScope): string;
 /// <returns>The worse one.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.HappensBefore.Fields.TFieldSolver.Run (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Receiver.ApplyReceiverProof (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.TSolver.Run (DRagLint.Query.HappensBefore.pas)</para>
+/// <para>Called from: DRagLint.Query.HappensBefore.Fields.TFieldSolver.Run (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Receiver.ApplyReceiverProof (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.TSolver.RunUses (DRagLint.Query.HappensBefore.pas)</para>
 /// <para>Returns: if Ord(pA) &gt;= Ord(pB) then pA</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -387,7 +387,7 @@ function HbWorseVerdict(pA, pB: THbVerdict): THbVerdict;
 /// not a number &gt;= 1.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas)</para>
+/// <para>Called from: DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Verb.TEngine.ResolveSite (DRagLint.Query.HappensBefore.Verb.pas)</para>
 /// <para>Calls: Default, DRagLint.Query.HappensBefore.Types.SplitLastColon, Trim, TryStrToInt</para>
 /// <para>Returns: False; (pSite.FileName &lt;&gt; '') and (pSite.Line &gt;= 1)</para>
 /// <para>Mutates: pSite (out)</para>
@@ -402,7 +402,7 @@ function HbParseAt(const pAt: string; out pSite: THbSite): Boolean;
 /// Per thread (threadvar): one query at a time per thread. Every solver of check-init asks
 /// HbTimeUp before it builds a CFG and treats True like a spent --max-routines budget.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas)</para>
+/// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Verb.HappensBefore (DRagLint.Query.HappensBefore.Verb.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure HbStartClock(pMaxSeconds: Double);
@@ -411,7 +411,7 @@ procedure HbStartClock(pMaxSeconds: Double);
 /// <returns>False when no cap is in force.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.HappensBefore.Fields.TFieldSolver.Solve (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Solve (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.TSolver.RawSolve (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.Run (DRagLint.Query.HappensBefore.pas)</para>
+/// <para>Called from: DRagLint.Query.HappensBefore.Fields.TFieldSolver.Run (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Fields.TFieldSolver.Solve (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Receiver.ApplyReceiverProof (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Create (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Solve (DRagLint.Query.HappensBefore.Receiver.pas) (+10 more)</para>
 /// <para>Returns: (GHbDeadline &lt;&gt; 0) and (TStopwatch.GetTimeStamp &gt;= GHbDeadline)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -421,7 +421,7 @@ function HbTimeUp: Boolean;
 /// <returns>Whether the cap stopped the current query.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.HappensBefore.FinishLimits (DRagLint.Query.HappensBefore.pas)</para>
+/// <para>Called from: DRagLint.Query.HappensBefore.FinishLimits (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.HbOrderSolve (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Receiver.ApplyReceiverProof (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.TSolver.LoadPrograms (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.RunUses (DRagLint.Query.HappensBefore.pas)</para>
 /// <para>Returns: GHbTimedOut</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -433,7 +433,7 @@ function HbTimedOut: Boolean;
 /// <returns>The text, without the 'why not SET: ' prefix.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.HappensBefore.Fields.TFieldSolver.Run (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.FailNotSolved (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.TSolver.Run (DRagLint.Query.HappensBefore.pas)</para>
+/// <para>Called from: DRagLint.Query.HappensBefore.Fields.TFieldSolver.Run (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.FailNotSolved (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.TSolver.RunUses (DRagLint.Query.HappensBefore.pas)</para>
 /// <para>Calls: DRagLint.Query.HappensBefore.Types.HbCapText</para>
 /// <para>Returns: if GHbTimedOut then 'stopped after ' + HbCapText + ' s (--max-seconds)'</para>
 /// <para>Effect-free (proven)</para>
@@ -454,18 +454,37 @@ function HbBudgetWhy: string;
 function HbCapText: string;
 
 /// <summary>v152 HOVERCACHE: starts a fresh DRAGLINT_PROFILE phase list for one check-init call.</summary>
-/// <remarks>Off (every HbProfile* call a no-op) unless the environment variable DRAGLINT_PROFILE is set.
-/// Diagnostic only: one process-wide list, so concurrent check-init calls would interleave their phases.</remarks>
+/// <remarks>
+/// Off (every HbProfile* call a no-op) unless the environment variable DRAGLINT_PROFILE is set.
+/// Diagnostic only: one process-wide list, so concurrent check-init calls would interleave their phases.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas)</para>
+/// <para>Calls: GetEnvironmentVariable</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure HbProfileReset;
 
 /// <summary>v152 HOVERCACHE: appends one phase of the current check-init call to the profile list.</summary>
 /// <param name="pPhase">Phase name, e.g. 'init-orders'.</param>
 /// <param name="pMs">Its wall time in milliseconds.</param>
 /// <param name="pNote">'' or a word shown in brackets after the time (cached, computed, stopped).</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.LoadAnswers (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HappensBefore.TSolver.LoadPrograms (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.Run (DRagLint.Query.HappensBefore.pas)</para>
+/// <para>Calls: Format</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure HbProfileAdd(const pPhase: string; pMs: Int64; const pNote: string = '');
 
 /// <summary>v152 HOVERCACHE: the phases added since HbProfileReset, 'name N ms (note) | ...'.</summary>
 /// <returns>'' when profiling is off or nothing was added.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas)</para>
+/// <para>Returns: if GHbProfileOn then GHbProfile</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HbProfileText: string;
 
 implementation

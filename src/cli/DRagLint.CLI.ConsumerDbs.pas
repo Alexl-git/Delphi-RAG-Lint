@@ -52,7 +52,7 @@ function PlatformFromDprojFile(const ADproj: string): string;
 /// <returns>The loaded manifest; never nil-like, an empty manifest when none is found.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ResolveCompileCheckDb (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.RepoEnumCand.ResolveDbs (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.ResolveDbs (DRagLint.CLI.RepoEnumGen.pas), DRagLint.CLI.RepoFib.ResolveFibDb (DRagLint.CLI.RepoFib.pas), DRagLint.CLI.RepoFieldUsage.ResolveUsageDb (DRagLint.CLI.RepoFieldUsage.pas) (+2 more)</para>
 /// <para>Calls: DRagLint.CLI.Common.ResolveOwnProjectDb, DRagLint.CLI.ConsumerDbs.ManifestStartDir, DRagLint.Index.Manifest.TManifestIO.Load</para>
 /// <para>Returns: TManifestIO.Load(AEngineDir, ManifestStartDir(AProjectPath)); TManifestIO.Load(AEngineDir, GetCurrentDir)</para>
 /// <seealso cref="DRagLint.CLI.Common.ResolveOwnProjectDb"/>
@@ -104,7 +104,7 @@ procedure AutoCreateMissingProjectDb(const AArgs: TArgs; const AProjDb: string);
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Convert.DoConvertReemit (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertValidate (DRagLint.CLI.Convert.pas) (+24 more)</para>
 /// <para>Calls: DRagLint.CLI.Common.IsLibrarySectionDb, DRagLint.CLI.Common.LibrarySectionDbs, DRagLint.CLI.Common.ResolveOwnProjectDb, DRagLint.CLI.ConsumerDbs.AutoCreateMissingProjectDb, DRagLint.CLI.ConsumerDbs.LoadManifestForProject, DRagLint.CLI.ConsumerDbs.NoteOnce, DRagLint.CLI.ConsumerDbs.ReadPlatformFor, DRagLint.Index.DbSelect.TDbSelect.Resolve, DRagLint.Index.Manifest.OrderDbsByMembership, DRagLint.Project.Resolver.TProjectResolver.Create (+6 more)</para>
-/// <para>Complexity: 15 (cyclomatic, outer body), 132 lines (full implementation)</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 136 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.IsLibrarySectionDb"/>
@@ -118,7 +118,12 @@ function ResolveConsumerDbs(const AArgs: TArgs): TArray<string>;
 
 /// <summary>Forgets the once-per-run notes of ResolveConsumerDbs / AutoCreateMissingProjectDb
 /// (`no index owns`, the manifest claim, the auto-create line).</summary>
-/// <remarks>1.66 INPROC: the notes are once per RUN; a CLI process ends with its run, an in-process host (DLTester, the IDE / MCP hosts) does not, so DRagLint.CLI.Run calls this after every command. Not thread-safe: one Run at a time.</remarks>
+/// <remarks>
+/// 1.66 INPROC: the notes are once per RUN; a CLI process ends with its run, an in-process host (DLTester, the IDE / MCP hosts) does not, so DRagLint.CLI.Run calls this after every command. Not thread-safe: one Run at a time.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure ResetConsumerNotes;
 
 implementation

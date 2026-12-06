@@ -26,7 +26,7 @@ type
   /// TableTools "Update Fields Info" on a filled one (repo refresh-schema).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.CLI.Repo.RepoSeed (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.SchemaSeed.RunSchemaSeed (DRagLint.FieldRepo.SchemaSeed.pas)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.SchemaSeed.ApplySchemaChanges (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.FieldRepo.SchemaSeed.PlanSchemaChanges (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.FieldRepo.SchemaSeed.RunSchemaSeed (DRagLint.FieldRepo.SchemaSeed.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSchemaSeedMode = (ssmSeed, ssmRefresh);
@@ -41,8 +41,8 @@ type
   /// relation (the orphan check). PrimaryKeys: TABLE_NAME, FIELD_NAME, FIELD_POSITION, one
   /// row per primary-key segment. Generators: GENERATOR_NAME. A NULL integer reads as 0.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaSeed.pas) ?, DRagLint.CLI.Repo.RepoSeed (DRagLint.CLI.Repo.pas) ?, DRagLint.FieldRepo.SchemaSeed.OpenSchemaSources (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.FieldRepo.SchemaSeed.RunSchemaSeed (DRagLint.FieldRepo.SchemaSeed.pas) ?, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Create (DRagLint.FieldRepo.SchemaSeed.pas) ? (+1 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.SchemaSeed</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaSeed.pas) ?, DRagLint.FieldRepo.SchemaSeed.OpenSchemaSources (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.FieldRepo.SchemaSeed.RunSchemaSeed (DRagLint.FieldRepo.SchemaSeed.pas) ?, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Create (DRagLint.FieldRepo.SchemaSeed.pas) ?, DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel (DRagLint.FieldRepo.SchemaSeed.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.SchemaSeed</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSchemaSources = record
@@ -59,8 +59,8 @@ type
   /// "~ DATASET T DS_ID=n". Warnings: a (type, sub_type) without a dictionary entry,
   /// a value cut to its column length, a dataset skipped for an over-long KEY_FIELD.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaSeed.pas) ?, DRagLint.CLI.Repo.PrintSeedResult (DRagLint.CLI.Repo.pas) ?, DRagLint.CLI.Repo.RepoSeed (DRagLint.CLI.Repo.pas) ?, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Execute (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.UpdateFields (DRagLint.FieldRepo.SchemaSeed.pas) ? (+3 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.SchemaSeed</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaSeed.pas) ?, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.CleanOrphans (DRagLint.FieldRepo.SchemaSeed.pas) ?, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Execute (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.UpdateFields (DRagLint.FieldRepo.SchemaSeed.pas) ? (+2 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.SchemaSeed</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSchemaSeedResult = record
@@ -102,7 +102,6 @@ type
 /// UPDATE_TABLE_NAME) keeps its DS_ID, UPDATE_ONLY_MODIFIED_FIELDS and CONDITIONS and is
 /// rewritten only when its generated text changed; a new row gets MAX(DS_ID) + 1.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Repo.RepoSeed (DRagLint.CLI.Repo.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Create, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Execute</para>
 /// <para>Returns: Run.Execute</para>
 /// <para>Catches: Exception (re-raise)</para>
@@ -122,7 +121,6 @@ function RunSchemaSeed(pTarget: TFDConnection; const pSources: TSchemaSources;  
 /// datasets opened so far are freed first.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Repo.RepoSeed (DRagLint.CLI.Repo.pas)</para>
 /// <para>Calls: Default, DRagLint.FieldRepo.SchemaSeed.FreeSchemaSources, DRagLint.FieldRepo.SchemaSeed.OpenSchemaSources.OpenQuery</para>
 /// <para>Returns: Default(TSchemaSources)</para>
 /// <para>Catches: Exception (re-raise)</para>
@@ -136,7 +134,7 @@ function OpenSchemaSources(pFb: TFDConnection): TSchemaSources;  // dl:ok unused
 /// <param name="pSources">Sources from OpenSchemaSources; nil members are skipped.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Repo.RepoSeed (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.SchemaSeed.OpenSchemaSources (DRagLint.FieldRepo.SchemaSeed.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.SchemaSeed.OpenSchemaSources (DRagLint.FieldRepo.SchemaSeed.pas)</para>
 /// <para>Calls: FreeAndNil</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -151,14 +149,32 @@ procedure FreeSchemaSources(var pSources: TSchemaSources);  // dl:ok unused-publ
 /// changed schema-derived values are checked updates, one per column; rows whose source vanished are deletes,
 /// UNCHECKED. Hand-kept columns (captions, formats, widths, kinds, calc code, ...) never appear.</returns>
 /// <exception cref="ERepoError">The repository is schema 1 ("run repo migrate first") or, for seed, not empty.</exception>
-/// <remarks>Ids are 1-based in plan order, so the same repository and model always give the same ids. Schema 8: when the
+/// <remarks>
+/// Ids are 1-based in plan order, so the same repository and model always give the same ids. Schema 8: when the
 /// model carries the facts (FactsVersion 8) AND the repository is schema 8, the fact columns of DL_FIELDS_INFO, DL_DOMAINS,
 /// DL_CONSTRAINTS and DL_GENERATORS and the rows of DL_TABLES_INFO, DL_INDICES and DL_INDEX_SEGMENTS are planned too;
-/// otherwise none of them is (NULL stays "not captured"). A DDL source never plans OWNER_NAME.</remarks>
+/// otherwise none of them is (NULL stays "not captured"). A DDL source never plans OWNER_NAME.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.SchemaSeed.RequireV2, DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Plan</para>
+/// <para>Returns: Run.Plan</para>
+/// <para>Mutates: pWarnings (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoIsEmpty"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.RequireV2"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.Plan"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanSchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
   out pWarnings: TArray<string>): TFrChangeSet;
 
-/// <summary>What ApplySchemaChanges did.</summary>
+  /// <summary>What ApplySchemaChanges did.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaSeed.pas) ?, DRagLint.CLI.RepoSchema.PrintApplied (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.FieldRepo.SchemaSeed.ApplySchemaChanges (DRagLint.FieldRepo.SchemaSeed.pas) ?, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply (DRagLint.FieldRepo.SchemaSeed.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.SchemaSeed</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
 type
   TSchemaApplyResult = record
     /// <summary>Changes applied.</summary>
@@ -180,10 +196,21 @@ type
 /// <returns>Counts and the log lines. DL_DATASETS_INFO is regenerated from the repository when anything was applied.</returns>
 /// <exception cref="ERepoError">A chosen change is not in the plan the repository and model give now (re-run the dry run);
 /// nothing is written.</exception>
-/// <remarks>Writes DL_META schema_read_at_utc, schema_source and schema_database (the Database value only, never a
+/// <remarks>
+/// Writes DL_META schema_read_at_utc, schema_source and schema_database (the Database value only, never a
 /// password) and schema_refreshed_at_utc even when nothing was chosen, so the read itself is on record. Schema 8: writes
 /// DL_META schema_facts_version = 8 when the model carries the facts and every fact change of the plan was applied;
-/// otherwise clears it (a warning names how many fact changes were left out).</remarks>
+/// otherwise clears it (a warning names how many fact changes were left out).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.SchemaSeed.RequireV2, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply, DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel</para>
+/// <para>Returns: Run.Apply(pChosen, pStampUtc)</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoIsEmpty"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.RequireV2"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ApplySchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
   const pChosen: TArray<TFrChange>; pStampUtc: TDateTime): TSchemaApplyResult;
 

@@ -380,7 +380,7 @@ function IsReferenceTypeName(const AStore: ISymbolStore; const ATypeName: string
 /// ClearDocFactsMemos does, so every caller of that clears these too. Not
 /// thread-safe: the doc-facts path runs on one thread.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.Facts.ClearDocFactsMemos (DRagLint.Doc.Facts.pas)</para>
+/// <para>Called from: DRagLint.Doc.Facts.ClearMemoTables (DRagLint.Doc.Facts.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ClearCoveredByMemos;
@@ -561,7 +561,7 @@ type
       /// unanimity + object-type-gate ruleset.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: Default, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Diagnostics.AstChecks.TAstChecker.CyclomaticOf, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Doc.SymbolFacts.AnalyzeDfmEvent, DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams, DRagLint.Doc.SymbolFacts.AnalyzeReadsWrites, DRagLint.Doc.SymbolFacts.AnalyzeReturnsOwner, DRagLint.Doc.SymbolFacts.AnalyzeSqlTables, DRagLint.Doc.SymbolFacts.AnalyzeTouches (+7 more)</para>
+      /// <para>Calls: Default, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Diagnostics.AstChecks.TAstChecker.CyclomaticOf, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Doc.SymbolFacts.AnalyzeDfmEvent, DRagLint.Doc.SymbolFacts.AnalyzeMustWrites, DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams, DRagLint.Doc.SymbolFacts.AnalyzeReadsWrites, DRagLint.Doc.SymbolFacts.AnalyzeReturnsOwner, DRagLint.Doc.SymbolFacts.AnalyzeSqlTables (+9 more)</para>
       /// <para>Returns: Default(TSymbolFacts)</para>
       /// <para>Pure</para>
       /// <para>Mutates: AAst (out)</para>
@@ -570,7 +570,7 @@ type
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CyclomaticOf"/>
       /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
       /// <seealso cref="DRagLint.Doc.SymbolFacts.AnalyzeDfmEvent"/>
-      /// <seealso cref="DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams"/>
+      /// <seealso cref="DRagLint.Doc.SymbolFacts.AnalyzeMustWrites"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; const AStore: ISymbolStore;

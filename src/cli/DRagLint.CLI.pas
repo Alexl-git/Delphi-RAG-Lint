@@ -76,9 +76,12 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, main block (drag-lint.dpr)</para>
-/// <para>Calls: DRagLint.CLI.RunCommand, DRagLint.CLI.StdoutReaderGone, MatchText, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.EndCliRunState, DRagLint.CLI.ConsumerDbs.ResetConsumerNotes, DRagLint.CLI.RunCommand, DRagLint.CLI.StdoutReaderGone, DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear, DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearIncludeContexts, DRagLint.Doc.Document.ReportSkippedCallers, DRagLint.Doc.Document.ResetExistingDocMemo, DRagLint.Doc.Facts.ClearDocFactsMemos, DRagLint.Doc.SharedFacts.ResetSharedFactsRunState, DRagLint.V151.DFMA.Support.ResetDfmaRunCaches, MatchText, Writeln</para>
+/// <seealso cref="DRagLint.CLI.Common.EndCliRunState"/>
+/// <seealso cref="DRagLint.CLI.ConsumerDbs.ResetConsumerNotes"/>
 /// <seealso cref="DRagLint.CLI.RunCommand"/>
 /// <seealso cref="DRagLint.CLI.StdoutReaderGone"/>
+/// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function Run: Integer;

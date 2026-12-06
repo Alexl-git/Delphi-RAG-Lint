@@ -39,17 +39,44 @@ const
 /// <summary>The text with comments and string-literal contents blanked; line breaks and length are kept.</summary>
 /// <param name="AText">Source text.</param>
 /// <returns>Text of the same length where an offset is an offset in AText.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V165.RCA.TRcaRun.Run (DRagLint.V165.RCA.pas), DRagLint.V165.RCC.TRccRun.Run (DRagLint.V165.RCC.pas), DRagLint.V165.RCD.TRcdRun.CheckFor (DRagLint.V165.RCD.pas), DRagLint.V165.RCD.TRcdRun.RunLoopIndex (DRagLint.V165.RCD.pas), DRagLint.V165.RCD.TRcdRun.RunSetFocus (DRagLint.V165.RCD.pas) (+6 more)</para>
+/// <para>Calls: DRagLint.V165.RCA.MaskCode.Blank, Min</para>
+/// <para>Returns: AText</para>
+/// <para>Complexity: 21 (cyclomatic, outer body), 55 lines (full implementation)</para>
+/// <seealso cref="DRagLint.V165.RCA.MaskCode.Blank"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MaskCode(const AText: string): string;
 
 type
   /// <summary>The two RC-A rules over one parsed unit.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V165.RCA.TRcaRun.CheckMemOps.SizeOfVar (DRagLint.V165.RCA.pas), DRagLint.V165.RCA.TV165RCARules.CheckFile (DRagLint.V165.RCA.pas)</para>
+  /// <para>Used in units: DRagLint.V165.RCA</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcaChecks = class
   public
     /// <summary>Byte size of a declared type text, when it is one of the known shapes.</summary>
     /// <param name="ATypeText">Type text; blanks and case are ignored (array [0 .. 9] of Byte).</param>
     /// <param name="ASize">The size in bytes when known.</param>
     /// <returns>True when ASize is known; False for records, pointers, strings, dynamic arrays and the like.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.RCA.TRcaChecks.KnownSize (DRagLint.V165.RCA.pas), DRagLint.V165.RCA.TRcaRun.CheckMemOps.SizeOfVar (DRagLint.V165.RCA.pas)</para>
+    /// <para>Calls: Copy, DRagLint.V165.RCA.Squeeze, DRagLint.V165.RCA.TRcaChecks.KnownSize, MatchStr, StrToInt64</para>
+    /// <para>Returns: True; M.Success and KnownSize(M.Groups[3].Value, LElem); LCount &gt; 0</para>
+    /// <para>Recursive</para>
+    /// <para>Mutates: ASize (out)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCA.Squeeze"/>
+    /// <seealso cref="DRagLint.V165.RCA.TRcaChecks.Check"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function KnownSize(const ATypeText: string; out ASize: Int64): Boolean; static;
     /// <summary>Runs the wanted RC-A rules over one unit.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
@@ -58,35 +85,113 @@ type
     /// <param name="ASqlAdd">Compute sql-add-without-clear.</param>
     /// <param name="AMemOp">Compute memory-op-count-exceeds-buffer.</param>
     /// <returns>Findings in source order per routine; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V165.RCA.TV165RCARules.CheckFile (DRagLint.V165.RCA.pas)</para>
+    /// <para>Calls: DRagLint.V165.RCA.TRcaRun.Create, DRagLint.V165.RCA.TRcaRun.Run</para>
+    /// <para>Returns: LRun.Run(ASqlAdd, AMemOp)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCA.TRcaRun.Create"/>
+    /// <seealso cref="DRagLint.V165.RCA.TRcaRun.Run"/>
+    /// <seealso cref="DRagLint.V165.RCA.TRcaChecks.KnownSize"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode;
       ASqlAdd, AMemOp: Boolean): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v165 lane RC-A; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV165RCARules = class
   public
     /// <summary>Declares every rule id this lane may emit (sql-add-without-clear OFF, the other ON; both warnings).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: the RC-A rules this run enabled, from the parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings; nil when none, when no RC-A rule is enabled or the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V165.RCA.TRcaChecks.Check, DRagLint.V165.RCA.TV165RCARules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Returns: nil; TRcaChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, LSql, LMem)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V165.RCA.TRcaChecks.Check"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckFile.Enabled"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.Catalog"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.RCA.TV165RCARules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

@@ -56,9 +56,15 @@ type
 
   /// <summary>INCR18: one include directive a unit's closure scan tried to
   /// resolve, with the stamp of the file that answered.</summary>
-  /// <remarks>Name / BaseDir / Path are TPPIncludeProbe's (Path '' = no file
+  /// <remarks>
+  /// Name / BaseDir / Path are TPPIncludeProbe's (Path '' = no file
   /// answered). Size is the byte size and MTime the last-write FILETIME (100 ns
-  /// ticks, UTC) of Path at scan time; both 0 for an unresolved directive.</remarks>
+  /// ticks, UTC) of Path at scan time; both 0 for an unresolved directive.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Index.Closure.pas) ?, DRagLint.CLI.ClosureCacheRowsOf (DRagLint.CLI.pas) ?, DRagLint.Index.Closure.TClosureResolver.DepStillValid (DRagLint.Index.Closure.pas) ?, DRagLint.Index.Closure.TClosureResolver.ScanStillValid (DRagLint.Index.Closure.pas) ?, DRagLint.Index.Closure.TClosureResolver.StampDeps (DRagLint.Index.Closure.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Index.Closure</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TClosureDep = record
     Name   : string;
     BaseDir: string;
@@ -80,6 +86,10 @@ type
   /// depended on anything else (it asked the used-unit source, the preprocess
   /// fell back, a file was modified while the walk ran): such a scan is never
   /// reused and a caller drops the row it stored for Path.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Index.Closure.pas) ?, DRagLint.CLI.ClosureCacheRowsOf (DRagLint.CLI.pas) ?, DRagLint.CLI.ClosureScansOf (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Index.Closure</para>
+  /// <!-- drag-lint:auto END -->
   /// </remarks>
   TClosureScan = record
     Path     : string             ;
@@ -130,21 +140,160 @@ type
       FScanStartTicks     : Int64;
 
       // The byte size and last-write FILETIME of AFile; False when it is not a file.
+      /// <summary><!-- drag-lint:auto sum -->The byte size and last-write FILETIME of
+      /// AFile; False when it is not a file.</summary>
+      /// <param name="AFile"><!-- drag-lint:auto type -->const string</param>
+      /// <param name="ASize"><!-- drag-lint:auto type -->out Int64</param>
+      /// <param name="AMTime"><!-- drag-lint:auto type -->out Int64</param>
+      /// <returns><!-- drag-lint:auto -->Boolean -- Observed: ASize &gt;= 0.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.DepStillValid (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas) ?, DRagLint.Index.Closure.TClosureResolver.ScanStillValid (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.StampDeps (DRagLint.Index.Closure.pas)</para>
+      /// <para>Calls: GetFileAttributesEx, Int64, LowerCase, PChar</para>
+      /// <para>Reads: FStampMemo</para>
+      /// <para>Mutates: ASize (out), AMTime (out)</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function FileStamp(const AFile: string; out ASize, AMTime: Int64): Boolean;
       // PPResolveInclude over ASearchPaths, once per (name, base folder).
+      /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
+      /// <param name="ABaseDir"><!-- drag-lint:auto type -->const string</param>
+      /// <param name="ASearchPaths"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
+      /// <returns><!-- drag-lint:auto -->string -- Observed: PPResolveInclude(AName,
+      /// ABaseDir, SCAN_NEAR_SEARCH, ASearchPaths).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto -->PPResolveInclude over ASearchPaths, once per (name, base folder).
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.DepStillValid (DRagLint.Index.Closure.pas)</para>
+      /// <para>Calls: DRagLint.Preprocess.PPResolveInclude, LowerCase</para>
+      /// <para>Reads: FIncludeMemo</para>
+      /// <seealso cref="DRagLint.Preprocess.PPResolveInclude"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function ResolveIncludeOnce(const AName, ABaseDir: string; const ASearchPaths: TArray<string>): string;
       // The fingerprint of a walk over ASearchPaths (see ScanFingerprint).
+      /// <summary><!-- drag-lint:auto sum -->The fingerprint of a walk over ASearchPaths
+      /// (see ScanFingerprint).</summary>
+      /// <param name="ASearchPaths"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
+      /// <returns><!-- drag-lint:auto -->string -- Observed:
+      /// THashSHA2.GetHashString(Parts.ToString).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.PrepareScanCache (DRagLint.Index.Closure.pas)</para>
+      /// <para>Calls: Copy, IntToStr, LowerCase</para>
+      /// <para>Reads: FProfile, FScanVersionKey, FPreprocessEnabled, FLibraryRoots</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function BuildScanFingerprint(const ASearchPaths: TArray<string>): string;
       // Sets FScanFingerprint; a changed one empties FScanCache and FIncludeMemo.
+      /// <summary><!-- drag-lint:auto sum -->Sets FScanFingerprint; a changed one empties
+      /// FScanCache and FIncludeMemo.</summary>
+      /// <param name="ASearchPaths"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve (DRagLint.Index.Closure.pas)</para>
+      /// <para>Calls: DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint</para>
+      /// <para>Reads: FScanCacheOn, FScanFingerprint, FScanCache, FIncludeMemo   Writes: FScanFingerprint</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure PrepareScanCache(const ASearchPaths: TArray<string>);
       // True when AScan's unit and every Deps entry still answer as recorded.
+      /// <summary><!-- drag-lint:auto sum -->True when AScan's unit and every Deps entry
+      /// still answer as recorded.</summary>
+      /// <param name="AScan"><!-- drag-lint:auto type -->const TClosureScan</param>
+      /// <param name="ASearchPaths"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
+      /// <returns><!-- drag-lint:auto -->Boolean -- Observed: FileStamp(AScan.Path, Size,
+      /// MTime) and (Size = AScan.Size) and (MTime = AScan.MTime); DepStillValid(D,
+      /// ASearchPaths).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas)</para>
+      /// <para>Calls: DRagLint.Index.Closure.TClosureResolver.DepStillValid, DRagLint.Index.Closure.TClosureResolver.FileStamp</para>
+      /// <para>Reads: FIgnoreIncludeStamps</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FileStamp"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function ScanStillValid(const AScan: TClosureScan; const ASearchPaths: TArray<string>): Boolean;
       // True when ADep's name still resolves to the same file (or to none) and that file kept its stamp.
+      /// <summary><!-- drag-lint:auto sum -->True when ADep's name still resolves to the
+      /// same file (or to none) and that file kept its stamp.</summary>
+      /// <param name="ADep"><!-- drag-lint:auto type -->const TClosureDep</param>
+      /// <param name="ASearchPaths"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
+      /// <returns><!-- drag-lint:auto -->Boolean -- Observed: FileStamp(ADep.Path, Size,
+      /// MTime) and (Size = ADep.Size) and (MTime = ADep.MTime).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.ScanStillValid (DRagLint.Index.Closure.pas)</para>
+      /// <para>Calls: DRagLint.Index.Closure.TClosureResolver.FileStamp, DRagLint.Index.Closure.TClosureResolver.ResolveIncludeOnce, SameText</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FileStamp"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ResolveIncludeOnce"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function DepStillValid(const ADep: TClosureDep; const ASearchPaths: TArray<string>): Boolean;
       // Fills AScan.Deps from AProbes; False when a probe cannot be recorded or
       // a file that answered is gone or was modified while the walk ran.
+      /// <summary><!-- drag-lint:auto sum -->Fills AScan.Deps from AProbes; False when a
+      /// probe cannot be recorded or a file that answered is gone or was modified while
+      /// the walk ran.</summary>
+      /// <param name="AProbes"><!-- drag-lint:auto type -->const TArray&lt;TPPIncludeProbe&gt;</param>
+      /// <param name="AScan"><!-- drag-lint:auto type -->var TClosureScan</param>
+      /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas)</para>
+      /// <para>Calls: Default, DRagLint.Index.Closure.TClosureResolver.FileStamp, DRagLint.Index.Closure.TClosureResolver.StampIsRacy</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FileStamp"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.StampIsRacy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function StampDeps(const AProbes: TArray<TPPIncludeProbe>; var AScan: TClosureScan): Boolean;
       // True when AMTime is too close to (or after) the walk's start to trust.
+      /// <summary><!-- drag-lint:auto sum -->True when AMTime is too close to (or after)
+      /// the walk's start to trust.</summary>
+      /// <param name="AMTime"><!-- drag-lint:auto type -->Int64</param>
+      /// <returns><!-- drag-lint:auto -->Boolean -- Observed: AMTime &gt;=
+      /// FScanStartTicks - RACY_WINDOW_TICKS.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas) ?, DRagLint.Index.Closure.TClosureResolver.StampDeps (DRagLint.Index.Closure.pas)</para>
+      /// <para>Reads: FScanStartTicks</para>
+      /// <para>Effect-free (proven)</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function StampIsRacy(AMTime: Int64): Boolean;
 
       // Run the directive preprocessor over AContent under FProfile when
@@ -170,8 +319,8 @@ type
       /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.LogFallbackOnce"/>
       /// <seealso cref="DRagLint.Preprocess.Preprocess"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function MaybePreprocess(const AContent, AFileLabel: string): string;
@@ -186,11 +335,11 @@ type
       /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.MaybePreprocess (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.TryPreprocessWithSites (DRagLint.Index.Closure.pas)</para>
       /// <para>Calls: Format, Writeln</para>
       /// <para>Reads: FPreprocessFellBack   Writes: FPreprocessFellBack</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindIncFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindUnitFile"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure LogFallbackOnce(const AFileLabel: string; const AError: Exception);
@@ -214,20 +363,21 @@ type
       /// <param name="ASearchPaths"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
       /// <param name="AScanText"><!-- drag-lint:auto type -->out string</param>
       /// <param name="ASites"><!-- drag-lint:auto type -->out TArray&lt;TPPIncludeSite&gt;</param>
+      /// <param name="AProbes"><!-- drag-lint:auto type -->out TArray&lt;TPPIncludeProbe&gt;</param>
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: True; False.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve.ScanIncludes (DRagLint.Index.Closure.pas)</para>
-      /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Index.Closure.TClosureResolver.LogFallbackOnce, DRagLint.Preprocess.Preprocess/3, DRagLint.Preprocess.Types.TPPOptionsDefault</para>
+      /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Index.Closure.TClosureResolver.LogFallbackOnce, DRagLint.Preprocess.PreprocessReport, DRagLint.Preprocess.Types.TPPOptionsDefault</para>
       /// <para>Reads: FPreprocessEnabled, FProfile</para>
       /// <para>Catches: Exception (swallowed)</para>
-      /// <para>Mutates: AScanText (out), ASites (out)</para>
+      /// <para>Mutates: AScanText (out), ASites (out), AProbes (out)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.LogFallbackOnce"/>
-      /// <seealso cref="DRagLint.Preprocess.Preprocess"/>
+      /// <seealso cref="DRagLint.Preprocess.PreprocessReport"/>
       /// <seealso cref="DRagLint.Preprocess.Types.TPPOptionsDefault"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function TryPreprocessWithSites(const AContent, AFilePath: string;
@@ -247,11 +397,11 @@ type
       /// <para>Calls: LowerCase, StringReplace</para>
       /// <para>Reads: FLibraryRoots</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindIncFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindUnitFile"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IsLibraryFile(const AFile: string): Boolean;
@@ -267,11 +417,11 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindIncFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.IsLibraryFile"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindUnitFile(const AUnitName: string; const ASearchPaths: TArray<string>): string;
@@ -288,11 +438,11 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve.ScanIncludes (DRagLint.Index.Closure.pas)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindUnitFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.IsLibraryFile"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindIncFile(const AIncName, AFromDir: string; const ASearchPaths: TArray<string>): string;
@@ -316,10 +466,10 @@ type
       /// <para>Complexity: 10 (cyclomatic, outer body), 97 lines (full implementation)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindIncFile"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ParseDprUses(const AContent, ABaseDir: string; AUnitNames, AUnitFiles: TStringList);
@@ -334,11 +484,11 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve (DRagLint.Index.Closure.pas)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindIncFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindUnitFile"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ParseDprojRefs(const AContent, ABaseDir: string; AFiles: TStringList);
@@ -354,11 +504,11 @@ type
       /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.ProjectSearchPaths (DRagLint.Index.Closure.pas), DRagLint.Index.Closure.TClosureResolver.Resolve (DRagLint.Index.Closure.pas)</para>
       /// <para>Calls: Pos</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindIncFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindUnitFile"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure ParseDprojSearchPaths(const AContent, ABaseDir: string; APaths: TStringList);
@@ -380,11 +530,11 @@ type
       /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.ExtractUses (DRagLint.Index.Closure.pas)</para>
       /// <para>Complexity: 22 (cyclomatic, outer body), 110 lines (full implementation)</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindIncFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindUnitFile"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function StripCommentsAndStrings(const AText: string): string;
@@ -397,14 +547,14 @@ type
       /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: List.ToArray.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve (DRagLint.Index.Closure.pas)</para>
+      /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve.ScanUnit (DRagLint.Index.Closure.pas)</para>
       /// <para>Calls: Copy, DRagLint.Index.Closure.TClosureResolver.StripCommentsAndStrings, SameText</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.StripCommentsAndStrings"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindIncFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindUnitFile"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ExtractUses(const AText: string): TArray<string>;
@@ -418,11 +568,11 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Index.Closure.TClosureResolver.Resolve.ScanIncludes (DRagLint.Index.Closure.pas)</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindIncFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindUnitFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.IsLibraryFile"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ExtractIncludes(const AText: string): TArray<string>;
@@ -437,16 +587,27 @@ type
       /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas) (+2 more)</para>
       /// <para>Calls: Default</para>
       /// <para>constructor</para>
-      /// <para>Writes: FLibraryRoots, FPreprocessEnabled, FProfile, FPreprocessFellBack</para>
+      /// <para>Writes: FLibraryRoots, FPreprocessEnabled, FProfile, FPreprocessFellBack, FScanCache, FScanFresh, FStampMemo, FIncludeMemo</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindIncFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindUnitFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.IsLibraryFile"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(const ALibraryRoots: TArray<string>);
       /// <summary>Frees the scan cache.</summary>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Reads: FIncludeMemo, FStampMemo, FScanFresh, FScanCache</para>
+      /// <para>Directives: override</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       destructor Destroy; override;
       /// <summary>Lane INC2: the search path a project's walk resolves units and
       /// includes against, as Resolve builds it for a .dproj: the project folder first,
@@ -462,10 +623,10 @@ type
       /// <para>Catches: Exception (empty)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ParseDprojSearchPaths"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindIncFile"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ProjectSearchPaths(const ADproj: string): TArray<string>;
@@ -482,11 +643,11 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), DRagLint.Refactor.MultiProjectRename.ClosureUnits (DRagLint.Refactor.MultiProjectRename.pas)</para>
       /// <para>Writes: FPreprocessEnabled, FProfile, FPreprocessFellBack</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindIncFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindUnitFile"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile);
@@ -502,11 +663,11 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.TargetStudio.ResolveTargetClosure (DRagLint.Project.TargetStudio.pas)</para>
       /// <para>Writes: FLibraryTail</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindIncFile"/>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.FindUnitFile"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure SetLibraryTail(const ATail: TArray<string>);
@@ -527,6 +688,16 @@ type
       /// preprocessing is on; while a unit is scanned the installed source is
       /// wrapped to count what the scan asks it, so call this only from a
       /// single-threaded walk with no other preprocess run in flight.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
+      /// <para>Calls: GetSystemTimeAsFileTime, Int64</para>
+      /// <para>Writes: FScanCacheOn, FScanVersionKey, FIgnoreIncludeStamps, FScanStartTicks</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractIncludes"/>
+      /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure EnableScanCache(const AVersionKey: string; AIgnoreIncludeStamps: Boolean);
 
@@ -535,12 +706,36 @@ type
       /// when the next Resolve computes another one they are all dropped.</param>
       /// <param name="AScans">The scans; each is used only while its unit and
       /// every one of its Deps still answer as recorded.</param>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
+      /// <para>Calls: LowerCase</para>
+      /// <para>Reads: FScanCache   Writes: FScanFingerprint</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       procedure SeedScanCache(const AFingerprint: string; const AScans: TArray<TClosureScan>);
 
       /// <summary>INCR18: the scans this instance had to compute (new, changed
       /// or uncacheable units), in walk order, over every Resolve so far.</summary>
       /// <returns>Empty while the scan cache is off. An entry with Cacheable =
       /// False must not be stored (drop any stored row of its Path).</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
+      /// <para>Returns: FScanFresh.ToArray</para>
+      /// <para>Reads: FScanFresh</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function FreshScans: TArray<TClosureScan>;
 
       /// <summary>INCR18: what a scan depends on besides the unit and its include
@@ -550,6 +745,19 @@ type
       /// tail included) and the library roots.</summary>
       /// <returns>A SHA-256 hex digest; '' before the first Resolve with the
       /// scan cache on.</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
+      /// <para>Returns: FScanFingerprint</para>
+      /// <para>Reads: FScanFingerprint</para>
+      /// <para>Effect-free (proven)</para>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.BuildScanFingerprint"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Create"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.DepStillValid"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.Destroy"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.EnableScanCache"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function ScanFingerprint: string;
 
       /// <summary>INCR18: how many unit scans the cache answered, over every Resolve so far.</summary>
@@ -577,16 +785,16 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas), DRagLint.Index.Reconcile.TProjectReconciler.Analyze (DRagLint.Index.Reconcile.pas), DRagLint.Project.TargetStudio.ResolveTargetClosure (DRagLint.Project.TargetStudio.pas), DRagLint.Refactor.MultiProjectRename.ClosureUnits (DRagLint.Refactor.MultiProjectRename.pas)</para>
-      /// <para>Calls: BindUnit, DRagLint.Index.Closure.TClosureResolver.ExtractUses, DRagLint.Index.Closure.TClosureResolver.IsLibraryFile, DRagLint.Index.Closure.TClosureResolver.MaybePreprocess, DRagLint.Index.Closure.TClosureResolver.ParseDprojRefs, DRagLint.Index.Closure.TClosureResolver.ParseDprojSearchPaths, DRagLint.Index.Closure.TClosureResolver.ParseDprUses, DRagLint.Index.Closure.TClosureResolver.Resolve.BindListedUnits, DRagLint.Index.Closure.TClosureResolver.Resolve.BoundFile, DRagLint.Index.Closure.TClosureResolver.Resolve.EnqueueFile (+11 more)</para>
-      /// <para>Complexity: 30 (cyclomatic, outer body), 351 lines (full implementation)</para>
+      /// <para>Calls: BindUnit, Default, DRagLint.Index.Closure.TClosureResolver.IsLibraryFile, DRagLint.Index.Closure.TClosureResolver.MaybePreprocess, DRagLint.Index.Closure.TClosureResolver.ParseDprojRefs, DRagLint.Index.Closure.TClosureResolver.ParseDprojSearchPaths, DRagLint.Index.Closure.TClosureResolver.ParseDprUses, DRagLint.Index.Closure.TClosureResolver.PrepareScanCache, DRagLint.Index.Closure.TClosureResolver.Resolve.BindListedUnits, DRagLint.Index.Closure.TClosureResolver.Resolve.BoundFile (+19 more)</para>
+      /// <para>Complexity: 30 (cyclomatic, outer body), 413 lines (full implementation)</para>
       /// <para>Reads: FLibraryTail</para>
       /// <para>Catches: Exception (empty)</para>
       /// <para>Touches: file system</para>
-      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ExtractUses"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.IsLibraryFile"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.MaybePreprocess"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ParseDprojRefs"/>
       /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ParseDprojSearchPaths"/>
+      /// <seealso cref="DRagLint.Index.Closure.TClosureResolver.ParseDprUses"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Resolve(const AProjectFile: string; const AExclude: TArray<string>): TClosureResult;

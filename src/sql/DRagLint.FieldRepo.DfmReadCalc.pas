@@ -31,6 +31,12 @@ uses
 
 type
   /// <summary>A persistent field as the handler code sees it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadCalc.THandler.AssignEffect (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadCalc.THandler.FieldByDataName (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.THandler.FindField (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.THandler.TargetField (DRagLint.FieldRepo.DfmReadCalc.pas) ? (+10 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadCalc, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrCodeField = record
     /// <summary>Component name, e.g. tblOrdersQTY.</summary>
     CompName: string;
@@ -43,6 +49,12 @@ type
   end;
 
   /// <summary>The dataset a handler body is read for.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.FindHandler (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadCalc.THandler.Create (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadPlan.CodeContext (DRagLint.FieldRepo.DfmReadPlan.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadCalc, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrCodeContext = record
     /// <summary>Form class, e.g. TfrmOrders.</summary>
     FormClass: string;
@@ -55,6 +67,12 @@ type
   end;
 
   /// <summary>One body read from a handler.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.EventBody (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.THandler.CalcBody (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.CalcBodyOf (DRagLint.FieldRepo.DfmReadPlan.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadCalc, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrBody = record
     /// <summary>Pascal statements with macros (CRLF between lines); '' = nothing found.</summary>
     Text: string;
@@ -68,10 +86,27 @@ type
   end;
 
   /// <summary>The handlers of one form unit.</summary>
-  /// <remarks>Read only; not thread-safe. Holds the parse tree until freed.</remarks>
+  /// <remarks>
+  /// Read only; not thread-safe. Holds the parse tree until freed.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.CalcBodyOf (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadCalc (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.UnitOf (DRagLint.FieldRepo.DfmReadPlan.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrUnit = class
   strict private
   type
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.GeneratedIn (DRagLint.FieldRepo.DfmReadCalc.pas)</para>
+    /// <para>Used in units: DRagLint.FieldRepo.DfmReadCalc</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CreateFromText"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     TGenerated = record
       Id: string;
       First: Integer; // byte offset
@@ -82,18 +117,125 @@ type
     FSource: TBytes;
     FTree: TTSTree;
     FRegions: TArray<TGenerated>;
+    /// <summary><!-- drag-lint:auto sum -->Blanks the generated regions: their code came
+    /// from the repository. The semicolon a region starts with, which ends the hand code
+    /// before it, stays. A region the engine cannot trust stays, and its directive blocks
+    /// the handler around it.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse (DRagLint.FieldRepo.DfmReadCalc.pas)</para>
+    /// <para>Calls: CharInSet, Copy, DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion, DRagLint.FieldRepo.HandlersRegions.ScanPascal, DRagLint.FieldRepo.HandlersRegions.TPasDirective.Finish, DRagLint.FieldRepo.HandlersRegions.TPasDirective.RegionName</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 36 lines (full implementation)</para>
+    /// <para>Reads: FRaw, FRegions   Writes: FRegions, FRaw</para>
+    /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion"/>
+    /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.ScanPascal"/>
+    /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.TPasDirective.Finish"/>
+    /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.TPasDirective.RegionName"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure BlankRegions;
+    /// <param name="pFile"><!-- drag-lint:auto type -->const string</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Create (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CreateFromText (DRagLint.FieldRepo.DfmReadCalc.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions, DRagLint.LSP.SyntaxTree.ParseDelphiUtf8</para>
+    /// <para>Reads: FRaw, FSource   Writes: FSource, FTree</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions"/>
+    /// <seealso cref="DRagLint.LSP.SyntaxTree.ParseDelphiUtf8"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Parse(const pFile: string);
+    /// <summary><!-- drag-lint:auto sum -->The region of a handler that holds the code of
+    /// pField ('' = any region); '' = none.</summary>
+    /// <param name="pNode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="pField"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: ''; 'its code is in the
+    /// generated region DLFR ' + VItem.Id.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.FindHandler (DRagLint.FieldRepo.DfmReadCalc.pas)</para>
+    /// <para>Calls: Format, Integer, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Reads: FRegions</para>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.EndByte"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function GeneratedIn(const pNode: TTSNode; const pField: string): string;
+    /// <summary><!-- drag-lint:auto sum -->'' and the handler, or the reason it is not
+    /// read; pField as GeneratedIn.</summary>
+    /// <param name="pContext"><!-- drag-lint:auto type -->const TDfmrCodeContext</param>
+    /// <param name="pHandler"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pField"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pNode"><!-- drag-lint:auto type -->out TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: VQualified + (if VList.Count =
+    /// 0 then ' is not in the unit' else ' is in the unit more than once');
+    /// GeneratedIn(pNode, pField).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.EventBody (DRagLint.FieldRepo.DfmReadCalc.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.DfmReadCalc.FindMethods, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.GeneratedIn, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Reads: FTree, FSource</para>
+    /// <para>Mutates: pNode (out)</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.FindMethods"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.GeneratedIn"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FindHandler(const pContext: TDfmrCodeContext; const pHandler, pField: string; out pNode: TTSNode): string;
   public
     /// <summary>Reads and parses a unit.</summary>
     /// <param name="pFile">Path of the .pas. A file that cannot be read raises what TFile.ReadAllBytes raises.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.UnitOf (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+    /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FRaw</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CreateFromText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const pFile: string);
     /// <summary>Parses unit text (tests).</summary>
     /// <param name="pText">Unit source.</param>
     /// <param name="pFileName">Name the preprocessor sees.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FRaw</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor CreateFromText(const pText, pFileName: string);
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FTree</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CreateFromText"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.EventBody"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>The statements of an OnCalcFields handler that compute one field.</summary>
     /// <param name="pContext">Form and dataset.</param>
@@ -101,12 +243,38 @@ type
     /// <param name="pField">Component name of the calculated field.</param>
     /// <returns>The body; Text '' with Blocked '' = the handler does not assign the field. Text '' with a reason also when
     /// a generated region of the handler assigns it.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.CalcBodyOf (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+    /// <para>Calls: Default, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.FindHandler, DRagLint.FieldRepo.DfmReadCalc.THandler.CalcBody, DRagLint.FieldRepo.DfmReadCalc.THandler.Create, DRagLint.FieldRepo.DfmReadCalc.THandler.RefuseDirectives</para>
+    /// <para>Returns: Default(TDfmrBody); VHandler.CalcBody(pField)</para>
+    /// <para>Reads: FSource, FRaw</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.FindHandler"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.THandler.CalcBody"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.THandler.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.THandler.RefuseDirectives"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function CalcBody(const pContext: TDfmrCodeContext; const pHandler, pField: string): TDfmrBody;
     /// <summary>The whole body of a TField event handler.</summary>
     /// <param name="pContext">Form and dataset.</param>
     /// <param name="pHandler">Handler method name.</param>
     /// <param name="pParams">Standard parameter names of the event, in order.</param>
     /// <returns>The body; Text '' with a reason when the handler holds a generated region.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadEvents (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+    /// <para>Calls: Default, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.FindHandler, DRagLint.FieldRepo.DfmReadCalc.THandler.Create, DRagLint.FieldRepo.DfmReadCalc.THandler.EventBody, DRagLint.FieldRepo.DfmReadCalc.THandler.RefuseDirectives</para>
+    /// <para>Returns: Default(TDfmrBody); VHandler.EventBody</para>
+    /// <para>Reads: FSource, FRaw</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.FindHandler"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.THandler.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.THandler.EventBody"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.THandler.RefuseDirectives"/>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function EventBody(const pContext: TDfmrCodeContext; const pHandler: string;
       const pParams: TArray<string>): TDfmrBody;
   end;

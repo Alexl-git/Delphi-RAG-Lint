@@ -450,7 +450,7 @@ type
     /// <returns><!-- drag-lint:auto -->TArray&lt;TMenuLeaf&gt; -- Observed: Acc.ToArray.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.MenuDrift.ComputeMenuDrift (DRagLint.MenuDrift.pas), DRagLint.MenuTree.TMenuTree.ToPaths (DRagLint.MenuTree.pas)</para>
+    /// <para>Called from: DRagLint.MenuDrift.ComputeMenuDrift (DRagLint.MenuDrift.pas)</para>
     /// <para>Calls: DRagLint.MenuTree.TMenuNode.DisplayCaption, DRagLint.MenuTree.TMenuTree.CollectLeaves</para>
     /// <para>Reads: FRoots, FExternal</para>
     /// <seealso cref="DRagLint.MenuTree.TMenuNode.DisplayCaption"/>
@@ -469,12 +469,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuTree (DRagLint.CLI.Workspace.pas)</para>
-    /// <para>Calls: DRagLint.MenuTree.MenuConfidenceName, DRagLint.MenuTree.TMenuTree.Leaves, SameText</para>
+    /// <para>Calls: DRagLint.MenuTree.MenuConfidenceName, SameText</para>
     /// <seealso cref="DRagLint.MenuTree.MenuConfidenceName"/>
-    /// <seealso cref="DRagLint.MenuTree.TMenuTree.Leaves"/>
     /// <seealso cref="DRagLint.MenuTree.TMenuTree.AddNote"/>
     /// <seealso cref="DRagLint.MenuTree.TMenuTree.AddRoot"/>
     /// <seealso cref="DRagLint.MenuTree.TMenuTree.AdoptRoot"/>
+    /// <seealso cref="DRagLint.MenuTree.TMenuTree.CollectLeaves"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ToPaths: string;

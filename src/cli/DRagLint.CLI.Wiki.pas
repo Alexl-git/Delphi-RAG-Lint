@@ -22,7 +22,7 @@ uses
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Wiki.CollectWikiTopics, DRagLint.CLI.Wiki.PrintWikiTopic, DRagLint.CLI.Wiki.ResolveSeeCode, DRagLint.CLI.Wiki.WikiTopicToJson, DRagLint.Doc.Wiki.TWikiParser.CompareRanked, DRagLint.Doc.Wiki.TWikiParser.MatchScore, Format, LowerCase, SameText, Trim, Writeln</para>
-/// <para>Returns: 2; 0; 1</para>
+/// <para>Returns: 2; 0; if Matched = 0 then 1</para>
 /// <para>Complexity: 35 (cyclomatic, outer body), 212 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>

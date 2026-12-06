@@ -12,12 +12,28 @@ uses
 
 type
   /// <summary>The three places of a search (design 1.1), in the order their rows are printed.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.PlaceRows.pas) ?, DRagLint.Query.PlaceRows.ParsePlaces (DRagLint.Query.PlaceRows.pas), DRagLint.Query.PlaceRows.PlaceName (DRagLint.Query.PlaceRows.pas) ?, DRagLint.Query.PlaceRows.PlaceOfDb (DRagLint.Query.PlaceRows.pas) ?, DRagLint.Query.PlaceRows.PlaceSortOrder (DRagLint.Query.PlaceRows.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSearchPlace = (spProject, spRepository, spLibrary);
 
   /// <summary>A set of places.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.PlaceRows.pas), DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas), DRagLint.Query.PlaceRows.ParsePlaces (DRagLint.Query.PlaceRows.pas) (+1 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSearchPlaces = set of TSearchPlace;
 
   /// <summary>One repository row of `query --name`: a field (repo-field) or a table (repo-table) of the repository copy.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.PlaceRows.pas) ?, DRagLint.CLI.DoQuery (DRagLint.CLI.pas) ?, DRagLint.CLI.PrintSymbols (DRagLint.CLI.pas) ?, DRagLint.Query.PlaceRows.RepoNameRowJson (DRagLint.Query.PlaceRows.pas) ?, DRagLint.Query.PlaceRows.RepoNameRows (DRagLint.Query.PlaceRows.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Query.PlaceRows</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRepoNameRow = record
     /// <summary>repo-field or repo-table.</summary>
     Kind: string;
@@ -37,25 +53,60 @@ type
 /// <param name="pList">Comma-separated subset of library, project, repository; '' = all three.</param>
 /// <param name="pPlaces">The places named.</param>
 /// <returns>False when a value is unknown or the list names none; the caller prints the usage error and exits 2.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
+/// <para>Calls: Include, SameText, Trim</para>
+/// <para>Returns: True; False</para>
+/// <para>Mutates: pPlaces (out)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParsePlaces(const pList: string; out pPlaces: TSearchPlaces): Boolean;
 
 /// <summary>The usage line of an unknown --place value (design 1.3).</summary>
 /// <returns>The one-line ERROR text; the caller prints it and exits 2.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
+/// <para>Returns: 'ERROR: --place accepts library, project, repository'</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlaceUsageError: string;
 
 /// <summary>The place a resolved database answers for: library-*.sqlite is the library, any other is the project.</summary>
 /// <param name="pDb">Path or file name of a resolved database.</param>
 /// <returns>spLibrary for a library-*.sqlite file name, else spProject.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQuery.NotePlace (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas), DRagLint.Query.PlaceRows.FirstProjectDb (DRagLint.Query.PlaceRows.pas) (+1 more)</para>
+/// <para>Calls: ExtractFileName, StartsText</para>
+/// <para>Returns: if StartsText(LIBRARY_DB_PREFIX, ExtractFileName(pDb)) then spLibrary</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlaceOfDb(const pDb: string): TSearchPlace;
 
 /// <summary>The text of a place: project, repository or library.</summary>
 /// <param name="pPlace">The place.</param>
 /// <returns>The lower-case word printed after place= and accepted by --place.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery.NotePlace (DRagLint.CLI.pas), DRagLint.CLI.DoQuery.PlaceOrderRows (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
+/// <para>Returns: PLACE_TEXTS[pPlace]</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlaceName(pPlace: TSearchPlace): string;
 
 /// <summary>A stable print order for rows: project, repository, library, today's order inside a place.</summary>
 /// <param name="pPlaces">The place name of every row, in today's order.</param>
 /// <returns>The indexes of pPlaces in print order.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoQuery.PlaceOrderRows (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
+/// <para>Calls: SameText</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlaceSortOrder(const pPlaces: TArray<string>): TArray<Integer>;
 
 /// <summary>Repository rows of `query --name`: a table named pName (repo-table) or fields named pName (repo-field), exact, case-insensitive; a dotted name is TABLE.FIELD.</summary>
@@ -63,7 +114,19 @@ function PlaceSortOrder(const pPlaces: TArray<string>): TArray<Integer>;
 /// <param name="pName">The --name value.</param>
 /// <param name="pKinds">The --kind value (comma-separated); '' = every kind.</param>
 /// <returns>The rows; empty when the index has no repository copy.</returns>
-/// <remarks>Read-only; any failure to open or read the copy answers no rows.</remarks>
+/// <remarks>
+/// Read-only; any failure to open or read the copy answers no rows.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Query.PlaceRows.FirstProjectDb, DRagLint.Query.PlaceRows.KindListed, DRagLint.Query.PlaceRows.RepoPathOf, DRagLint.Query.PlaceRows.WithCopy, Pos, Trim</para>
+/// <para>Returns: nil; Rows</para>
+/// <para>SQL: reads CONCEPT_FIELDS</para>
+/// <seealso cref="DRagLint.Query.PlaceRows.FirstProjectDb"/>
+/// <seealso cref="DRagLint.Query.PlaceRows.KindListed"/>
+/// <seealso cref="DRagLint.Query.PlaceRows.RepoPathOf"/>
+/// <seealso cref="DRagLint.Query.PlaceRows.WithCopy"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RepoNameRows(const pDbs: TArray<string>; const pName, pKinds: string): TArray<TRepoNameRow>;
 
 /// <summary>Repository rows of `query --text`: concept_texts of place repository that match the phrase.</summary>
@@ -74,25 +137,66 @@ function RepoNameRows(const pDbs: TArray<string>; const pName, pKinds: string): 
 /// <param name="pKinds">--kind: text kinds (caption, hint, ...); '' = all.</param>
 /// <param name="pLimit">Row cap.</param>
 /// <returns>String-literal matches with Source = repo, StartLine = 0 and FilePath = the repository file.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Query.PlaceRows.EscapeLike, DRagLint.Query.PlaceRows.FirstProjectDb, DRagLint.Query.PlaceRows.KindListed, DRagLint.Query.PlaceRows.RepoPathOf, DRagLint.Query.PlaceRows.WithCopy, Format, IntToStr, SameText, Trim</para>
+/// <para>Returns: nil; Rows</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 62 lines (full implementation)</para>
+/// <para>SQL: reads CONCEPT_TEXTS</para>
+/// <seealso cref="DRagLint.Query.PlaceRows.EscapeLike"/>
+/// <seealso cref="DRagLint.Query.PlaceRows.FirstProjectDb"/>
+/// <seealso cref="DRagLint.Query.PlaceRows.KindListed"/>
+/// <seealso cref="DRagLint.Query.PlaceRows.RepoPathOf"/>
+/// <seealso cref="DRagLint.Query.PlaceRows.WithCopy"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RepoTextRows(const pDbs: TArray<string>; const pPhrase, pMode, pSource, pKinds: string; pLimit: Integer): TArray<TStringLitMatch>;
 
 /// <summary>The JSON object of a repository `--name` row (same keys as a symbol row, id 0, start_line 0).</summary>
 /// <param name="pRow">One repository row.</param>
 /// <returns>A new object; the caller owns it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.PlaceRows.AppendRepoRowsJson (DRagLint.Query.PlaceRows.pas)</para>
+/// <para>Returns: TJSONObject.Create</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RepoNameRowJson(const pRow: TRepoNameRow): TJSONObject; // dl:ok unused-public-symbol@1790 -- LINTFIX-A: the documented row renderer, kept public beside AppendRepoRowsJson / PrintRepoRowsText; callers outside this unit use those two
 
 /// <summary>The text line of a repository `--name` row, without the place token.</summary>
 /// <param name="pRow">One repository row.</param>
 /// <returns>The row as one text line.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.PlaceRows.PrintRepoRowsText (DRagLint.Query.PlaceRows.pas)</para>
+/// <para>Calls: Format</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RepoNameRowText(const pRow: TRepoNameRow): string; // dl:ok unused-public-symbol@0c31 -- LINTFIX-A: the documented row renderer, kept public beside AppendRepoRowsJson / PrintRepoRowsText; callers outside this unit use those two
 
 /// <summary>Appends the JSON objects of repository `--name` rows to a result array.</summary>
 /// <param name="pArr">The result array; the objects are added to it and it owns them.</param>
 /// <param name="pRows">The rows to append.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.PrintSymbols (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Query.PlaceRows.RepoNameRowJson</para>
+/// <seealso cref="DRagLint.Query.PlaceRows.RepoNameRowJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure AppendRepoRowsJson(pArr: TJSONArray; const pRows: TArray<TRepoNameRow>);
 
 /// <summary>Prints repository `--name` rows as text lines, each ending in the token place=repository.</summary>
 /// <param name="pRows">The rows to print.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.PrintSymbols (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Query.PlaceRows.RepoNameRowText, Writeln</para>
+/// <seealso cref="DRagLint.Query.PlaceRows.RepoNameRowText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure PrintRepoRowsText(const pRows: TArray<TRepoNameRow>);
 
 /// <summary>Prints the note lines of a name / text / find-unit run to STDERR (design 1.6): the one repository line and `library: not configured`.</summary>
@@ -102,6 +206,15 @@ procedure PrintRepoRowsText(const pRows: TArray<TRepoNameRow>);
 /// <param name="pHasRepoRow">True when at least one row of place repository is printed.</param>
 /// <param name="pRepoNote">False for find-unit: a repository declares no unit, so it prints no repository line.</param>
 /// <param name="pQuiet">True under --quiet: nothing is printed.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Query.PlaceRows.PlaceOfDb, DRagLint.Query.PlaceRows.RepoNote, Writeln</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Query.PlaceRows.PlaceOfDb"/>
+/// <seealso cref="DRagLint.Query.PlaceRows.RepoNote"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure PrintPlaceNotes(const pDbs: TArray<string>; pPlaces: TSearchPlaces; const pProjectFile: string;
   pHasRepoRow, pRepoNote, pQuiet: Boolean);
 

@@ -20,6 +20,12 @@ uses
 
 type
   /// <summary>One user domain (RDB$FIELDS row whose name is not RDB$-generated).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.FieldRepo.FbDdl.TDdlParser.ParseCreateDomain (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbSchemaRead.ReadDomains (DRagLint.FieldRepo.FbSchemaRead.pas), DRagLint.FieldRepo.RegenRepoRead.ReadDomains (DRagLint.FieldRepo.RegenRepoRead.pas), DRagLint.FieldRepo.RegenSql.FindDomain (DRagLint.FieldRepo.RegenSql.pas) (+15 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.FbDdl, DRagLint.FieldRepo.FbSchemaRead, DRagLint.FieldRepo.RegenPlan, DRagLint.FieldRepo.RegenRepoRead, DRagLint.FieldRepo.RegenSql, DRagLint.FieldRepo.SchemaSeed</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFbDomain = record
     Name: string;
     FieldType: Integer;
@@ -40,9 +46,20 @@ type
   end;
 
   /// <summary>Identity kind of a column (RDB$IDENTITY_TYPE: NULL, 0, 1).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbDdl.pas), declaration (DRagLint.FieldRepo.FbSchemaRead.pas), declaration (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.FieldRepo.FbSchemaRead.IdentityOf (DRagLint.FieldRepo.FbSchemaRead.pas), DRagLint.FieldRepo.SchemaSeed.IdentityTypeOf (DRagLint.FieldRepo.SchemaSeed.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFbIdentity = (fiNone, fiAlways, fiByDefault);
 
   /// <summary>One column of a user table.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.FbDdl.TDdlParser.ParseColumn (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbSchemaRead.ReadColumns (DRagLint.FieldRepo.FbSchemaRead.pas), DRagLint.FieldRepo.RegenPlan.DomainTypeKey (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.FindColumn (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenRepoRead.ReadColumns (DRagLint.FieldRepo.RegenRepoRead.pas) (+34 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.FbDdl, DRagLint.FieldRepo.FbSchemaRead, DRagLint.FieldRepo.RegenPlan, DRagLint.FieldRepo.RegenRepoRead, DRagLint.FieldRepo.RegenSql, DRagLint.FieldRepo.RegenVerifyFb, DRagLint.FieldRepo.SchemaSeed</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFbColumn = record
     TableName: string;
     ColumnName: string;
@@ -81,6 +98,12 @@ type
   end;
 
   /// <summary>One PRIMARY KEY / UNIQUE / FOREIGN KEY / CHECK constraint with its ordered columns.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.FieldRepo.FbDdl.TDdlParser.AddForeignKey (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbDdl.TDdlParser.AddKey (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbSchemaRead.ReadConstraints (DRagLint.FieldRepo.FbSchemaRead.pas), DRagLint.FieldRepo.RegenRepoRead.ReadConstraints (DRagLint.FieldRepo.RegenRepoRead.pas) (+20 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.FbDdl, DRagLint.FieldRepo.FbSchemaRead, DRagLint.FieldRepo.RegenPlan, DRagLint.FieldRepo.RegenRepoRead, DRagLint.FieldRepo.RegenSql, DRagLint.FieldRepo.RegenVerifyFb, DRagLint.FieldRepo.SchemaSeed</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFbConstraint = record
     Name: string;
     TableName: string;
@@ -101,6 +124,12 @@ type
   end;
 
   /// <summary>Schema 8: one user sequence / generator with its creation options.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.FieldRepo.FbDdl.TDdlParser.Create (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.FieldRepo.FbDdl.TDdlParser.ParseCreateSequence (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbSchemaRead.ReadGenerators (DRagLint.FieldRepo.FbSchemaRead.pas), DRagLint.FieldRepo.RegenRepoRead.ReadGenerators (DRagLint.FieldRepo.RegenRepoRead.pas) (+13 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.FbDdl, DRagLint.FieldRepo.FbSchemaRead, DRagLint.FieldRepo.RegenPlan, DRagLint.FieldRepo.RegenRepoRead, DRagLint.FieldRepo.RegenSql, DRagLint.FieldRepo.SchemaSeed</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFbGenerator = record
     Name: string;
     /// <summary>START WITH (RDB$INITIAL_VALUE); Firebird 4 defaults to 1.</summary>
@@ -112,6 +141,12 @@ type
   end;
 
   /// <summary>Schema 8: one stored table (views are not stored).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.FieldRepo.FbDdl.TDdlParser.ParseCreateTable (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbSchemaRead.ReadTables (DRagLint.FieldRepo.FbSchemaRead.pas), DRagLint.FieldRepo.RegenPlan.FindTable (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenRepoRead.ReadTables (DRagLint.FieldRepo.RegenRepoRead.pas) (+19 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.FbDdl, DRagLint.FieldRepo.FbSchemaRead, DRagLint.FieldRepo.RegenPlan, DRagLint.FieldRepo.RegenRepoRead, DRagLint.FieldRepo.RegenSql, DRagLint.FieldRepo.RegenVerifyFb, DRagLint.FieldRepo.SchemaSeed</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFbTable = record
     Name: string;
     /// <summary>One of REPO_RELKIND_* ('persistent', 'external', 'gtt-preserve', 'gtt-delete').</summary>
@@ -125,6 +160,12 @@ type
   end;
 
   /// <summary>Schema 8: one index that does not back a constraint.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.FieldRepo.FbDdl.TDdlParser.Create (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.FieldRepo.FbDdl.TDdlParser.ParseCreateIndex (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbSchemaRead.ReadIndices (DRagLint.FieldRepo.FbSchemaRead.pas), DRagLint.FieldRepo.RegenRepoRead.ReadIndices (DRagLint.FieldRepo.RegenRepoRead.pas) (+11 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.FbDdl, DRagLint.FieldRepo.FbSchemaRead, DRagLint.FieldRepo.RegenPlan, DRagLint.FieldRepo.RegenRepoRead, DRagLint.FieldRepo.RegenSql, DRagLint.FieldRepo.SchemaSeed</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFbIndex = record
     Name: string;
     TableName: string;
@@ -141,6 +182,12 @@ type
   end;
 
   /// <summary>Everything the repository stores about a database's schema.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.FieldRepo.FbSchemaRead.ReadSchemaModel (DRagLint.FieldRepo.FbSchemaRead.pas), DRagLint.FieldRepo.RegenPlan.TPlanner.Create (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel (DRagLint.FieldRepo.RegenRepoRead.pas) (+53 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.FbDdl, DRagLint.FieldRepo.FbSchemaRead, DRagLint.FieldRepo.RegenBuildFb, DRagLint.FieldRepo.RegenPlan, DRagLint.FieldRepo.RegenRepoRead, DRagLint.FieldRepo.RegenSql, DRagLint.FieldRepo.RegenVerify, DRagLint.FieldRepo.RegenVerifyFb, DRagLint.FieldRepo.SchemaSeed</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFbSchemaModel = record
     /// <summary>'live' or 'ddl'.</summary>
     Source: string;
@@ -163,6 +210,12 @@ type
   end;
 
   /// <summary>The result sets the live reader consumes; column names in the ReadSchemaModel remarks.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbSchemaRead.pas) ?, DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.FieldRepo.FbSchemaRead.FreeFbSchemaSources (DRagLint.FieldRepo.FbSchemaRead.pas) ?, DRagLint.FieldRepo.FbSchemaRead.OpenFbSchemaSources (DRagLint.FieldRepo.FbSchemaRead.pas), DRagLint.FieldRepo.FbSchemaRead.ReadSchemaModel (DRagLint.FieldRepo.FbSchemaRead.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.FbSchemaRead, DRagLint.FieldRepo.RegenVerifyFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFbSchemaSources = record
     Domains: TDataSet;
     Columns: TDataSet;
@@ -178,6 +231,12 @@ type
   end;
 
   /// <summary>Raised when a result set lacks a column the reader needs.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.FbSchemaRead.RequireColumns (DRagLint.FieldRepo.FbSchemaRead.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.FbSchemaRead</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFbSchemaReadError = class(Exception);
 
 /// <summary>Builds the schema model from the result sets.</summary>
@@ -198,28 +257,70 @@ type
 /// FactsVersion 8 when the three schema-8 sets were given, else 0.</returns>
 /// <exception cref="EFbSchemaReadError">A dataset is nil or lacks a named column (a schema-8 column when the schema-8
 /// sets are given).</exception>
-/// <remarks>Names are trimmed (RDB$ names are CHAR-padded); *_SOURCE text is trimmed. Datasets are read once, front
+/// <remarks>
+/// Names are trimmed (RDB$ names are CHAR-padded); *_SOURCE text is trimmed. Datasets are read once, front
 /// to back. RELATION_TYPE 2 / 4 / 5 map to external / gtt-preserve / gtt-delete, anything else to persistent (external
-/// when EXTERNAL_FILE is set); INDEX_TYPE 1 = descending; INACTIVE &lt;&gt; 0 = inactive.</remarks>
+/// when EXTERNAL_FILE is set); INDEX_TYPE 1 = descending; INACTIVE &lt;&gt; 0 = inactive.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.RegenVerifyFb.ReadSchema (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.FbSchemaRead.ReadColumns, DRagLint.FieldRepo.FbSchemaRead.ReadConstraints, DRagLint.FieldRepo.FbSchemaRead.ReadDomains, DRagLint.FieldRepo.FbSchemaRead.ReadGenerators, DRagLint.FieldRepo.FbSchemaRead.ReadIndices, DRagLint.FieldRepo.FbSchemaRead.ReadTables, DRagLint.FieldRepo.FbSchemaRead.SortSchemaModel</para>
+/// <para>Returns: Default(TFbSchemaModel)</para>
+/// <seealso cref="DRagLint.FieldRepo.FbSchemaRead.ReadColumns"/>
+/// <seealso cref="DRagLint.FieldRepo.FbSchemaRead.ReadConstraints"/>
+/// <seealso cref="DRagLint.FieldRepo.FbSchemaRead.ReadDomains"/>
+/// <seealso cref="DRagLint.FieldRepo.FbSchemaRead.ReadGenerators"/>
+/// <seealso cref="DRagLint.FieldRepo.FbSchemaRead.ReadIndices"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadSchemaModel(const pSources: TFbSchemaSources; const pSource, pDatabase: string): TFbSchemaModel;
 
 /// <summary>Sorts every list of a model by name (columns by table, then name) so two reads of the same schema compare equal.</summary>
 /// <param name="pModel">The model to sort in place.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FbDdl.TDdlParser.Result (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbSchemaRead.ReadSchemaModel (DRagLint.FieldRepo.FbSchemaRead.pas), DRagLint.FieldRepo.RegenPlan.TPlanner.TakeObjects (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel (DRagLint.FieldRepo.RegenRepoRead.pas)</para>
+/// <para>Calls: CompareStr, DRagLint.FieldRepo.FbSchemaRead.TByName.Sort</para>
+/// <seealso cref="DRagLint.FieldRepo.FbSchemaRead.TByName.Sort"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure SortSchemaModel(var pModel: TFbSchemaModel);
 
 /// <summary>The Database value of a FireDAC-style connection string: the only part of it that is ever stored.</summary>
 /// <param name="pConnection">'Database=..;User_Name=..;Password=..' pairs separated by ';'.</param>
 /// <returns>The Database value, trimmed; '' when the string has none. User, password and every other pair are dropped.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas)</para>
+/// <para>Calls: Copy, Pos, SameText, Trim</para>
+/// <para>Returns: ''; Trim(Copy(VPair, VEq + 1, MaxInt))</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DatabaseOfConnection(const pConnection: string): string;
 
 /// <summary>Opens the eight result sets (five 1.53 ones plus the three schema-8 ones) on a live Firebird connection,
 /// read only.</summary>
 /// <param name="pFb">An open Firebird 3+ connection; its transaction is switched to read only.</param>
 /// <returns>Open, fully fetched datasets; release with FreeFbSchemaSources.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.RegenVerifyFb.ReadSchema (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.FbSchemaRead.FreeFbSchemaSources, DRagLint.FieldRepo.FbSchemaRead.OpenFbSchemaSources.OpenQuery</para>
+/// <para>Returns: Default(TFbSchemaSources)</para>
+/// <para>Catches: Exception (re-raise)</para>
+/// <seealso cref="DRagLint.FieldRepo.FbSchemaRead.FreeFbSchemaSources"/>
+/// <seealso cref="DRagLint.FieldRepo.FbSchemaRead.OpenFbSchemaSources.OpenQuery"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OpenFbSchemaSources(pFb: TFDConnection): TFbSchemaSources;
 
 /// <summary>Frees the datasets of a TFbSchemaSources.</summary>
 /// <param name="pSources">The record to release; its fields are nil afterwards.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.FbSchemaRead.OpenFbSchemaSources (DRagLint.FieldRepo.FbSchemaRead.pas), DRagLint.FieldRepo.RegenVerifyFb.ReadSchema (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+/// <para>Calls: FreeAndNil</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure FreeFbSchemaSources(var pSources: TFbSchemaSources);
 
 implementation

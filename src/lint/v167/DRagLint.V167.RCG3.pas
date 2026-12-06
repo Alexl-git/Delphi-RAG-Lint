@@ -45,7 +45,13 @@ const
 
 type
   /// <summary>The four RC-G3 coded checks over one unit.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile (DRagLint.V167.RCG3.pas)</para>
+  /// <para>Used in units: DRagLint.V167.RCG3</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcg3Checks = class
   public
     /// <summary>G3.1: expected-exception tests that never Fail when no exception is raised.</summary>
@@ -53,52 +59,170 @@ type
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>One finding per try, on its `try` keyword, in source order; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile (DRagLint.V167.RCG3.pas)</para>
+    /// <para>Calls: CmpFinding, CmpText, DRagLint.V167.RCG3.MethodOf, DRagLint.V167.RCG3.NodesOf, DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail.CheckTry, DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail.CollectTests, HasAttribute, HasTypedHandler, Integer, LastSegment, MaskCode, Squash, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCG3.MethodOf"/>
+    /// <seealso cref="DRagLint.V167.RCG3.NodesOf"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail.CheckTry"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail.CollectTests"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ExpectedWithoutFail(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
     /// <summary>G3.2: inline loop-body variables captured by a later anonymous method.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>One finding per captured variable, on its declaration; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile (DRagLint.V167.RCG3.pas)</para>
+    /// <para>Calls: CapturingLine, CheckLoop, CmpFinding, CmpText, Copy, DeclaredNames, DRagLint.V167.RCG3.TRcg3Checks.InlineCaptured.Walk, Escapes, Format, IndexStr (+8 more)</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.InlineCaptured.Walk"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.MonitorWait"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.RaiseInHash"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function InlineCaptured(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
     /// <summary>G3.3: monitor / condition-variable waits that are not re-checked in a loop.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>One finding per wait call; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile (DRagLint.V167.RCG3.pas)</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V151.CMP.Support.CmpText, DRagLint.V167.RCG3.NodesOf, DRagLint.V167.RCG3.Squash, DRagLint.V167.RCG3.TRcg3Checks.MonitorWait.InLoop, DRagLint.V167.RCG3.TRcg3Checks.MonitorWait.IsConditionVariable, LastSegment, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpText"/>
+    /// <seealso cref="DRagLint.V167.RCG3.NodesOf"/>
+    /// <seealso cref="DRagLint.V167.RCG3.Squash"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.MonitorWait.InLoop"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function MonitorWait(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
     /// <summary>G3.4: raise statements that can escape an overridden Equals / GetHashCode / ToString.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <returns>One finding per raise; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile (DRagLint.V167.RCG3.pas)</para>
+    /// <para>Calls: CmpText, DeclArity, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCG3.MethodOf, DRagLint.V167.RCG3.NodesOf, DRagLint.V167.RCG3.TRcg3Checks.RaiseInHash.CollectOverrides, DRagLint.V167.RCG3.TRcg3Checks.RaiseInHash.MayBeCaught, Format, LastSegment, SameNode, Squash, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Returns: LOut.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
+    /// <seealso cref="DRagLint.V167.RCG3.MethodOf"/>
+    /// <seealso cref="DRagLint.V167.RCG3.NodesOf"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.RaiseInHash.CollectOverrides"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.RaiseInHash.MayBeCaught"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function RaiseInHash(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Checker entry points of v167 lane RC-G3; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV167RCG3Rules = class
   public
     /// <summary>Declares the four rule ids (all default OFF).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: the rules this run enabled, from the parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings; nil when none, when no RC-G3 rule is enabled or the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail, DRagLint.V167.RCG3.TRcg3Checks.InlineCaptured, DRagLint.V167.RCG3.TRcg3Checks.MonitorWait, DRagLint.V167.RCG3.TRcg3Checks.RaiseInHash, DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 21 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.ExpectedWithoutFail"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.InlineCaptured"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.MonitorWait"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TRcg3Checks.RaiseInHash"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V167.RCG3.TV167RCG3Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

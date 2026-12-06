@@ -20,8 +20,8 @@ type
   /// <remarks>
   /// Col is 1-based and set by the DFM-B parser; DFM-A leaves it 0.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMA.Support.LoadDfm (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMB.Support.CheckDisallowed (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmModel.Parse (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmObj.Create (DRagLint.V151.DFMB.Support.pas) ? (+3 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.ParamArray.Prepare, DRagLint.V151.Dfm.Common, DRagLint.V151.DFMA.Support, DRagLint.V151.DFMB.Support, DRagLint.V152.UNCONN.Support</para>
+  /// <para>Used by: declaration (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMA.Support.LoadDfm (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMB.Support.CheckDisallowed (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmModel.Parse (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmObj.Create (DRagLint.V151.DFMB.Support.pas) ? (+5 more)</para>
+  /// <para>Used in units: DRagLint.Index.RepoCopy, DRagLint.V151.Dfm.Common, DRagLint.V151.DFMA.Support, DRagLint.V151.DFMB.Support, DRagLint.V152.UNCONN.Support, DRagLint.V156.DFMR.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmProp = record

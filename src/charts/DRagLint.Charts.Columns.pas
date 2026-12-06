@@ -65,7 +65,7 @@ type
   /// Find-QuotedColumn result.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Columns.pas) ?, DRagLint.Charts.Columns.FindQuotedColumn (DRagLint.Charts.Columns.pas)</para>
+  /// <para>Used by: DRagLint.Charts.Columns.FindQuotedColumn (DRagLint.Charts.Columns.pas)</para>
   /// <para>Used in units: DRagLint.Charts.Columns</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

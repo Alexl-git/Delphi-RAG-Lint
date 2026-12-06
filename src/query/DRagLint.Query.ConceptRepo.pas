@@ -15,6 +15,12 @@ interface
 
 type
   /// <summary>One `query --concept` request, as DRagLint.CLI parsed it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.ConceptRepo.pas) ?, DRagLint.CLI.DoQueryConcept (DRagLint.CLI.pas), DRagLint.Query.ConceptRepo.TConceptRun.Create (DRagLint.Query.ConceptRepo.pas) ?, DRagLint.Query.ConceptRepo.TryRunConceptRepoQuery (DRagLint.Query.ConceptRepo.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Query.ConceptRepo</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TConceptRepoQuery = record
     /// <summary>The project index (an existing .sqlite file), the first resolved --db.</summary>
     DbPath: string;
@@ -52,8 +58,18 @@ type
 /// <returns>True = this unit printed the whole answer and the caller exits with pExitCode;
 /// False = nothing was printed and the caller runs its own search as before -- only when the
 /// project index has no concept-search table (the caller's exit 3).</returns>
-/// <remarks>Read-only: the databases are opened read-only and the live repository file is only
-/// STATed (size, modification time), never opened. Hits go to stdout, note lines to stderr.</remarks>
+/// <remarks>
+/// Read-only: the databases are opened read-only and the live repository file is only
+/// STATed (size, modification time), never opened. Hits go to stdout, note lines to stderr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoQueryConcept (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Query.ConceptRepo.TConceptRun.Create, DRagLint.Query.ConceptRepo.TConceptRun.Run</para>
+/// <para>Returns: Run.Run(pExitCode)</para>
+/// <para>Mutates: pExitCode (out)</para>
+/// <seealso cref="DRagLint.Query.ConceptRepo.TConceptRun.Create"/>
+/// <seealso cref="DRagLint.Query.ConceptRepo.TConceptRun.Run"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TryRunConceptRepoQuery(const pQuery: TConceptRepoQuery; out pExitCode: Integer): Boolean;
 
 implementation

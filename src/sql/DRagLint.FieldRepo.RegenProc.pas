@@ -13,12 +13,29 @@ uses
 
 type
   /// <summary>Raised when an extract cannot be turned into statements.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.RegenProc.TriggerStatement (DRagLint.FieldRepo.RegenProc.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenProc</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ERgProcError = class(Exception);
 
   /// <summary>The kinds of procedural object the regeneration recreates.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProcFb.NewObject (DRagLint.FieldRepo.RegenProcFb.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgKind = (rgkException, rgkProcedure, rgkFunction, rgkPackage, rgkView, rgkTrigger);
 
   /// <summary>One parameter of a procedure or function.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.ParamFact (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.ParamList (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProcFb.AddParams (DRagLint.FieldRepo.RegenProcFb.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenProc, DRagLint.FieldRepo.RegenProcFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgParam = record
     /// <summary>Name as stored in the catalog (no quotes).</summary>
     Name: string;
@@ -29,10 +46,16 @@ type
   end;
 
   /// <summary>One procedural object as read from the catalog.</summary>
-  /// <remarks>Source holds the catalog text as stored: the body after AS for a procedure or function, the
+  /// <remarks>
+  /// Source holds the catalog text as stored: the body after AS for a procedure or function, the
   /// SELECT for a view, the text from AS on for a trigger, the header after AS for a package, the message
   /// for an exception. SkipReason non-empty = no statement is written for it, but its facts still take part
-  /// in CompareExtracts, so a skipped object shows up as a MISS of the rebuilt database.</remarks>
+  /// in CompareExtracts, so a skipped object shows up as a MISS of the rebuilt database.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenProc.pas) ?, DRagLint.FieldRepo.RegenProc.CompareByName (DRagLint.FieldRepo.RegenProc.pas) ?, DRagLint.FieldRepo.RegenProc.CompareTriggers (DRagLint.FieldRepo.RegenProc.pas) ?, DRagLint.FieldRepo.RegenProc.ObjectKey (DRagLint.FieldRepo.RegenProc.pas) ?, DRagLint.FieldRepo.RegenProcFb.NewObject (DRagLint.FieldRepo.RegenProcFb.pas) (+14 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenProc, DRagLint.FieldRepo.RegenProcFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgObject = record
     /// <summary>The kind.</summary>
     Kind: TRgKind;
@@ -68,6 +91,12 @@ type
   end;
 
   /// <summary>One argument of a legacy external function as RDB$FUNCTION_ARGUMENTS holds it (lane v166 RG-C).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.UdfDeclaration (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.UdfIntegerText (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.UdfTypeText (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProcFb.UdfArgsFor (DRagLint.FieldRepo.RegenProcFb.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenProc, DRagLint.FieldRepo.RegenProcFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgUdfArg = record
     /// <summary>RDB$ARGUMENT_POSITION: 0 = the return value, 1.. = the inputs.</summary>
     Position: Integer;
@@ -91,6 +120,12 @@ type
   end;
 
   /// <summary>One privilege row.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.ExtractFacts (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.GrantStatements (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProcFb.GrantFromRow (DRagLint.FieldRepo.RegenProcFb.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenProc, DRagLint.FieldRepo.RegenProcFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgGrant = record
     /// <summary>Canonical fact text, grantor left out: privilege, object, column, grantee, option.</summary>
     Key: string;
@@ -99,6 +134,12 @@ type
   end;
 
   /// <summary>One description (COMMENT ON).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.CommentStatements (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.ExtractFacts (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProcFb.AddComments (DRagLint.FieldRepo.RegenProcFb.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenProc, DRagLint.FieldRepo.RegenProcFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgComment = record
     /// <summary>What it is on, as written after COMMENT ON, e.g. PROCEDURE "P1" or COLUMN "T"."C".</summary>
     Target: string;
@@ -107,6 +148,12 @@ type
   end;
 
   /// <summary>Everything procedural one database holds, as the regeneration sees it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenPlan.pas) ?, declaration (DRagLint.FieldRepo.RegenProc.pas) ?, DRagLint.FieldRepo.RegenBuildFb.TBuild.ReadSource (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.FieldRepo.RegenProc.ProceduralStatements (DRagLint.FieldRepo.RegenProc.pas) ?, DRagLint.FieldRepo.RegenProcFb.ReadProceduralObjects (DRagLint.FieldRepo.RegenProcFb.pas) (+12 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuildFb, DRagLint.FieldRepo.RegenPlan, DRagLint.FieldRepo.RegenProc, DRagLint.FieldRepo.RegenProcFb, DRagLint.FieldRepo.RegenVerify, DRagLint.FieldRepo.RegenVerifyFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgExtract = record
     /// <summary>Exceptions, procedures, functions, packages, views, triggers.</summary>
     Objects: TArray<TRgObject>;
@@ -124,6 +171,12 @@ type
   end;
 
   /// <summary>One comparable fact of an extract.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.AddFact (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.AddObjectFacts (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.CompareFacts (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.ExtractFacts (DRagLint.FieldRepo.RegenProc.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenProc</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgFact = record
     /// <summary>What it is about, e.g. PROCEDURE P1, GRANT ..., COMMENT ON ..., ROLE R.</summary>
     Key: string;
@@ -134,9 +187,20 @@ type
   end;
 
   /// <summary>How a fact differs between source and rebuilt.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.AddDifference (DRagLint.FieldRepo.RegenProc.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgDiffKind = (rdkMiss, rdkExtra, rdkChanged);
 
   /// <summary>One difference found by CompareExtracts.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.AddDifference (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.CompareDifferences (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.CompareExtracts (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.DifferenceText (DRagLint.FieldRepo.RegenProc.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenProc, DRagLint.FieldRepo.RegenProcFb, DRagLint.FieldRepo.RegenVerify</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgDifference = record
     /// <summary>MISS = in the source only (a miss of the regeneration); EXTRA = rebuilt only; CHANGED = both, a field differs.</summary>
     Kind: TRgDiffKind;
@@ -149,29 +213,66 @@ type
 /// <summary>Quotes a catalog name for DDL ("NAME", inner quotes doubled).</summary>
 /// <param name="pName">The stored name.</param>
 /// <returns>The quoted identifier.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.SetIdentities (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.SetSequences (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.SetStatistics (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.WriteDropped (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenBuildFb.TFbRowSink.InsertFor (DRagLint.FieldRepo.RegenBuildFb.pas) (+30 more)</para>
+/// <para>Calls: StringReplace</para>
+/// <para>Returns: '"' + StringReplace(pName, '"', '""', [rfReplaceAll]) + '"'</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function QuoteName(const pName: string): string;
 
 /// <summary>Quotes a string literal for DDL ('text', inner quotes doubled).</summary>
 /// <param name="pText">The text.</param>
 /// <returns>The literal.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenProc.CommentStatements (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.ProceduralStatements (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProc.UdfDeclaration (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenSql.CommentOn (DRagLint.FieldRepo.RegenSql.pas)</para>
+/// <para>Calls: StringReplace</para>
+/// <para>Returns: '''' + StringReplace(pText, '''', '''''', [rfReplaceAll]) + ''''</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function QuoteText(const pText: string): string;
 
 /// <summary>Whitespace normalisation used by the equality check: CR, LF and TAB become spaces, runs of spaces
 /// become one, ends are trimmed.</summary>
 /// <param name="pText">Catalog text.</param>
 /// <returns>The normalised text.</returns>
-/// <remarks>Spaces inside string literals are collapsed too (spec 6.2 "whitespace-normalised").</remarks>
+/// <remarks>
+/// Spaces inside string literals are collapsed too (spec 6.2 "whitespace-normalised").
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.ColumnValue (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.ConstraintFactName (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.ConstraintValue (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.FactMap (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.IndexValue (DRagLint.FieldRepo.RegenPlan.pas) (+3 more)</para>
+/// <para>Calls: CharInSet</para>
+/// <para>Returns: VBuilder.ToString</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function NormaliseSource(const pText: string): string;
 
 /// <summary>Decodes RDB$TRIGGER_TYPE into the DDL words after ACTIVE / INACTIVE.</summary>
 /// <param name="pType">The stored type: DML (1..114, multi-action included) or database (8192..8196).</param>
 /// <param name="pText">BEFORE INSERT OR UPDATE, AFTER DELETE, ON CONNECT, ON TRANSACTION COMMIT ...</param>
 /// <returns>False for a DDL trigger or a value that is no valid encoding; pText is then ''.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenProc.TriggerStatement (DRagLint.FieldRepo.RegenProc.pas), DRagLint.FieldRepo.RegenProcFb.ReadOthers (DRagLint.FieldRepo.RegenProcFb.pas)</para>
+/// <para>Calls: Include, InRange, Integer</para>
+/// <para>Returns: True; False; VSeen &lt;&gt; []</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 37 lines (full implementation)</para>
+/// <para>Mutates: pText (out)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TriggerTypeText(pType: Int64; out pText: string): Boolean;
 
 /// <summary>The fact key of an object, e.g. PROCEDURE P1 or TRIGGER T_BIU.</summary>
 /// <param name="pObject">The object.</param>
 /// <returns>Kind word, a space, the stored name.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.ReportText (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenProc.AddObjectFacts (DRagLint.FieldRepo.RegenProc.pas)</para>
+/// <para>Returns: KIND_WORDS[pObject.Kind] + ' ' + pObject.Name</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ObjectKey(const pObject: TRgObject): string;
 
 /// <summary>Creation order: exceptions, procedures + functions (stub pass), package headers, views, then the
@@ -179,8 +280,15 @@ function ObjectKey(const pObject: TRgObject): string;
 /// <param name="pObjects">Objects in any order.</param>
 /// <returns>The same objects ordered by kind rank; views and packages topologically by DependsOn, ties and the
 /// other kinds by name; triggers by relation, type, position, name.</returns>
-/// <remarks>A dependency cycle does not hang: the rest of the cycle follows in name order. DependsOn names that
-/// are not in the list are ignored.</remarks>
+/// <remarks>
+/// A dependency cycle does not hang: the rest of the cycle follows in name order. DependsOn names that
+/// are not in the list are ignored.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenProc.ProceduralStatements (DRagLint.FieldRepo.RegenProc.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.Topological</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.Topological"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrderObjects(const pObjects: TArray<TRgObject>): TArray<TRgObject>;  // dl:ok unused-public-symbol@620d -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
 
 /// <summary>The statements of file 70-procedural.sql (spec section 3), one string per statement, no terminator.</summary>
@@ -189,29 +297,70 @@ function OrderObjects(const pObjects: TArray<TRgObject>): TArray<TRgObject>;  //
 /// procedure has outputs, else EXIT / RETURN NULL); CREATE OR ALTER PACKAGE; CREATE OR ALTER VIEW; the procedures and functions again with their bodies;
 /// RECREATE PACKAGE BODY; CREATE OR ALTER TRIGGER -- in that order. Objects with a SkipReason get none.</returns>
 /// <exception cref="ERgProcError">A trigger that is not skipped has a type TriggerTypeText cannot decode.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildRegenPlan (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenProcFb.RebuildAndCompare (DRagLint.FieldRepo.RegenProcFb.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.OrderObjects, DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenProc.QuoteText, DRagLint.FieldRepo.RegenProc.RoutineHead, DRagLint.FieldRepo.RegenProc.StubStatement, DRagLint.FieldRepo.RegenProc.TriggerStatement, DRagLint.FieldRepo.RegenProc.ViewStatement</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.OrderObjects"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteText"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.RoutineHead"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.StubStatement"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ProceduralStatements(const pExtract: TRgExtract): TArray<string>;
 
 /// <summary>The statements of file 80-grants.sql: CREATE ROLE for every role, then every grant that has a
 /// statement, in extract order.</summary>
 /// <param name="pExtract">The source extract.</param>
 /// <returns>One statement per string.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildRegenPlan (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenProcFb.RebuildAndCompare (DRagLint.FieldRepo.RegenProcFb.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteName</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GrantStatements(const pExtract: TRgExtract): TArray<string>;
 
 /// <summary>The statements of file 90-comments.sql: COMMENT ON target IS 'text', in extract order.</summary>
 /// <param name="pExtract">The source extract.</param>
 /// <returns>One statement per string.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.CommentStatementsOf (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenProcFb.RebuildAndCompare (DRagLint.FieldRepo.RegenProcFb.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.QuoteText</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CommentStatements(const pExtract: TRgExtract): TArray<string>;
 
 /// <summary>An isql-style script of statements: SET TERM ^ ;, each statement followed by a line with ^, SET
 /// TERM ; ^.</summary>
 /// <param name="pStatements">Statements without terminators.</param>
 /// <returns>The script; every line break is CRLF; same input = same text.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.ProceduralFile (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Calls: AdjustLineBreaks</para>
+/// <para>Returns: VBuilder.ToString</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ScriptText(const pStatements: TArray<string>): string;  // dl:ok unused-public-symbol@8803 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
 
 /// <summary>The comparable facts of an extract (spec 6.2): per object its declaration and normalised source,
 /// trigger relation / type / position / active flag; roles; grants; comments; dependency lines.</summary>
 /// <param name="pExtract">An extract.</param>
 /// <returns>Facts sorted by key then field. Skipped objects are included.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenProc.CompareExtracts (DRagLint.FieldRepo.RegenProc.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.AddFact, DRagLint.FieldRepo.RegenProc.AddObjectFacts</para>
+/// <para>Returns: nil</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.AddFact"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.AddObjectFacts"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ExtractFacts(const pExtract: TRgExtract): TArray<TRgFact>;  // dl:ok unused-public-symbol@a607 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
 
 /// <summary>The equality check: every fact of the source that the rebuilt extract lacks is a MISS, every fact
@@ -219,12 +368,31 @@ function ExtractFacts(const pExtract: TRgExtract): TArray<TRgFact>;  // dl:ok un
 /// <param name="pSource">The source extract.</param>
 /// <param name="pRebuilt">The extract read back from the rebuilt database.</param>
 /// <returns>Differences sorted by key, then kind; empty = equal.</returns>
-/// <remarks>A key missing as a whole gives one MISS / EXTRA line, not one per field.</remarks>
+/// <remarks>
+/// A key missing as a whole gives one MISS / EXTRA line, not one per field.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenProcFb.RebuildAndCompare (DRagLint.FieldRepo.RegenProcFb.pas), DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan (DRagLint.FieldRepo.RegenVerify.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.AddDifference, DRagLint.FieldRepo.RegenProc.ExtractFacts, DRagLint.FieldRepo.RegenProc.FactMap, DRagLint.FieldRepo.RegenProc.KeySet, DRagLint.FieldRepo.RegenProc.Shorten</para>
+/// <para>Returns: nil</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.AddDifference"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.ExtractFacts"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.FactMap"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.KeySet"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.Shorten"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CompareExtracts(const pSource, pRebuilt: TRgExtract): TArray<TRgDifference>;
 
 /// <summary>One report line: MISS key, EXTRA key, or CHANGED key: detail.</summary>
 /// <param name="pDifference">The difference.</param>
 /// <returns>The line.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan (DRagLint.FieldRepo.RegenVerify.pas)</para>
+/// <para>Returns: 'MISS ' + pDifference.Key; 'EXTRA ' + pDifference.Key; 'CHANGED ' + pDifference.Key + ': ' + pDifference.Detail</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DifferenceText(const pDifference: TRgDifference): string;  // dl:ok unused-public-symbol@6223 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
 
 /// <summary>Writes the DECLARE EXTERNAL FUNCTION statement of a legacy UDF from its catalog rows (lane v166 RG-C:
@@ -240,8 +408,20 @@ function DifferenceText(const pDifference: TRgDifference): string;  // dl:ok unu
 /// <param name="pReason">Why it cannot be written (a type or mechanism the declaration syntax has no word for);
 /// '' when the result is True.</param>
 /// <returns>True when the statement was written.</returns>
-/// <remarks>Pure. Character types take their length in characters (bytes / BytesPerChar) and their character set
-/// (NONE included), so the declaration rebuilds the same RDB$FUNCTION_ARGUMENTS rows on Firebird 4.</remarks>
+/// <remarks>
+/// Pure. Character types take their length in characters (bytes / BytesPerChar) and their character set
+/// (NONE included), so the declaration rebuilds the same RDB$FUNCTION_ARGUMENTS rows on Firebird 4.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenProcFb.ReadRoutines (DRagLint.FieldRepo.RegenProcFb.pas)</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenProc.QuoteText, DRagLint.FieldRepo.RegenProc.UdfTypeText, Format, IntToStr</para>
+/// <para>Returns: False; True</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 61 lines (full implementation)</para>
+/// <para>Mutates: pStatement (out), pReason (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteText"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.UdfTypeText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function UdfDeclaration(const pName, pModule, pEntry: string; pReturnArg: Integer; const pArgs: TArray<TRgUdfArg>;
   out pStatement, pReason: string): Boolean;
 
@@ -256,7 +436,15 @@ function UdfDeclaration(const pName, pModule, pEntry: string; pReturnArg: Intege
 /// F function, K package, X exception, G sequence, D domain, O role), SORTED ordinally.</param>
 /// <returns>'' when both ends exist or are of a kind this check does not judge (users, PUBLIC); otherwise one line
 /// naming the grant and the missing end.</returns>
-/// <remarks>Pure.</remarks>
+/// <remarks>
+/// Pure.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenProcFb.ReadGrants (DRagLint.FieldRepo.RegenProcFb.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenProc.KnownLetter, Format</para>
+/// <para>Returns: ''; Format('grant on %s to %s: the grantee (object type %d) no longer exists', [pObject, pUser, pUserType]); Format('grant on %s to %s: the object (object type %d) no longer exists', [pObject, pUser, pObjectType])</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.KnownLetter"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrphanGrantReason(pUserType: Integer; const pUser: string; pObjectType: Integer; const pObject: string;
   const pKnown: TArray<string>): string;
 
@@ -266,7 +454,14 @@ function OrphanGrantReason(pUserType: Integer; const pUser: string; pObjectType:
 /// <param name="pPrivilege">RDB$PRIVILEGE (G = USAGE).</param>
 /// <param name="pObjectType">RDB$OBJECT_TYPE (9 = domain).</param>
 /// <returns>'' when the row can be granted again; otherwise the reason, without the object name.</returns>
-/// <remarks>Pure. Such rows are left out on both sides of regen-verify, so they are not compared.</remarks>
+/// <remarks>
+/// Pure. Such rows are left out on both sides of regen-verify, so they are not compared.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenProcFb.ReadGrants (DRagLint.FieldRepo.RegenProcFb.pas)</para>
+/// <para>Returns: if (pPrivilege = PRIV_USAGE) and (pObjectType = OBJ_DOMAIN) then</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function UngrantableReason(const pPrivilege: string; pObjectType: Integer): string;
 
 implementation

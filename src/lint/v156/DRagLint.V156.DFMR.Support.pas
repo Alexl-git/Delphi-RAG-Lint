@@ -14,7 +14,13 @@ uses
 
 type
   /// <summary>One event handler that is wired to many events of a form file.</summary>
-  /// <remarks>Plain value; Obj is borrowed from the model that produced it (do not free).</remarks>
+  /// <remarks>
+  /// Plain value; Obj is borrowed from the model that produced it (do not free).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V156.DFMR.Support.pas), DRagLint.V156.DFMR.Support.FindGodHandlers (DRagLint.V156.DFMR.Support.pas), DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas)</para>
+  /// <para>Used in units: DRagLint.V156.DFMR, DRagLint.V156.DFMR.Support</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGodHandler = record
     /// <summary>Handler method name as first spelled in the form file.</summary>
     Handler: string;
@@ -31,7 +37,13 @@ type
   end;
 
   /// <summary>One control that covers a sibling that precedes it in the form file.</summary>
-  /// <remarks>Plain value; Obj and Other are borrowed from the model that produced it (do not free).</remarks>
+  /// <remarks>
+  /// Plain value; Obj and Other are borrowed from the model that produced it (do not free).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V156.DFMR.Support.pas) ?, DRagLint.V156.DFMR.Support.FindOverlaps (DRagLint.V156.DFMR.Support.pas), DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas) ?</para>
+  /// <para>Used in units: DRagLint.V156.DFMR, DRagLint.V156.DFMR.Support</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOverlap = record
     /// <summary>The later sibling (drawn on top).</summary>
     Obj: TDfmObj;
@@ -49,16 +61,34 @@ const
 /// <param name="AModel">Parsed form file.</param>
 /// <param name="AThreshold">Fewest bindings that count (values below 2 are treated as 2).</param>
 /// <returns>One entry per handler, in file order of its first binding.</returns>
-/// <remarks>A handler shared by many controls for ONE event (every OnClick of a row of buttons, a Sender
-/// dispatcher) is the common deliberate pattern and is not reported.</remarks>
+/// <remarks>
+/// A handler shared by many controls for ONE event (every OnClick of a row of buttons, a Sender
+/// dispatcher) is the common deliberate pattern and is not reported.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas)</para>
+/// <para>Calls: Default, DRagLint.V156.DFMR.Support.IsEventBinding, LowerCase, Max, Trim</para>
+/// <para>Returns: Found.ToArray</para>
+/// <seealso cref="DRagLint.V156.DFMR.Support.IsEventBinding"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindGodHandlers(const AModel: TDfmModel; AThreshold: Integer): TArray<TGodHandler>;
 
 /// <summary>Finds the controls that cover an earlier visible sibling under the same parent.</summary>
 /// <param name="AModel">Parsed form file.</param>
 /// <returns>One entry per covering control, in file order.</returns>
-/// <remarks>Silent under stacking parents, for a pair where a backdrop contains the other control, and for
+/// <remarks>
+/// Silent under stacking parents, for a pair where a backdrop contains the other control, and for
 /// overlaps of one pixel (border sharing). A backdrop is a bevel, shape, group box, panel, scroll box, image,
-/// paint box or frame; a list, combo or check box is a control like any other.</remarks>
+/// paint box or frame; a list, combo or check box is a control like any other.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas)</para>
+/// <para>Calls: Default, DRagLint.V156.DFMR.Support.Covers, DRagLint.V156.DFMR.Support.FixedRect, DRagLint.V156.DFMR.Support.IsStackingParent</para>
+/// <para>Returns: Found.ToArray</para>
+/// <seealso cref="DRagLint.V156.DFMR.Support.Covers"/>
+/// <seealso cref="DRagLint.V156.DFMR.Support.FixedRect"/>
+/// <seealso cref="DRagLint.V156.DFMR.Support.IsStackingParent"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindOverlaps(const AModel: TDfmModel): TArray<TOverlap>;
 
 implementation

@@ -136,7 +136,7 @@ type
   /// constructs, whose constructor inversion is outside its closed whitelist; the reason names the line). Line is 0 when the
   /// refusal has no single line (an edge, a unit).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.AnchorRefusal (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.MakeRefusal (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.MechanisabilityGate (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.StaleRefusals (DRagLint.CLI.CycleFix.pas) (+17 more)</para>
+  /// <para>Used by: DRagLint.CLI.CycleFix.AnchorRefusal (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.CheckAnchors (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.MakeRefusal (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.MechanisabilityGate (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.StaleRefusals (DRagLint.CLI.CycleFix.pas) (+17 more)</para>
   /// <para>Used in units: DRagLint.CLI.CycleFix, DRagLint.Report.CyclePlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -389,7 +389,7 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CyclePlan.DecodeSource (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Returns: TEncoding.UTF8; TEncoding.ANSI</para>
+/// <para>Returns: if (Length(pBytes) &gt;= CBomLen) and (pBytes[0] = CBomEF) and (pBytes[1] = CBomBB) and (pBytes[2] = CBomBF) then TEncoding.UTF8</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SourceEncodingOf(const pBytes: TBytes): TEncoding;
@@ -402,7 +402,7 @@ function SourceEncodingOf(const pBytes: TBytes): TEncoding;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.StageShadow (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.TRepairFile.Create (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.NarrowParam.BuildGateFiles (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.NarrowParam.BuildNarrowEdits (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.RedundantCast.BuildGateFiles (DRagLint.Refactor.RedundantCast.pas) (+3 more)</para>
 /// <para>Calls: DRagLint.Report.CyclePlan.SourceEncodingOf</para>
-/// <para>Returns: TEncoding.UTF8.GetString(pBytes, Length(TEncoding.UTF8.GetPreamble), Length(pBytes) - Length(TEncoding.UTF8.GetPreamble)); TEncoding.ANSI.GetString(pBytes)</para>
+/// <para>Returns: if pEncoding = TEncoding.UTF8 then TEncoding.UTF8.GetString(pBytes, Length(TEncoding.UTF8.GetPreamble), Length(pBytes) - Length(TEncoding.UTF8.GetPreamble))</para>
 /// <para>Mutates: pEncoding (out)</para>
 /// <seealso cref="DRagLint.Report.CyclePlan.SourceEncodingOf"/>
 /// <!-- drag-lint:auto END -->
@@ -474,6 +474,7 @@ procedure VisitCyclePlans(const pStore: ISymbolStore; const pDbPath: string;
 /// the placeholder `&lt;your.dproj&gt;`.</param>
 /// <param name="pGroupHook">Hub-SCC P6 prep: asked first for every group; a group it plans is not
 /// planned here (nil = none, the default).</param>
+/// <param name="pFixNoHubSurface"><!-- drag-lint:auto type -->Boolean = False</param>
 /// <remarks>
 /// <para>An INTERFACE-coupled group gets Part A: every symbol that one member's
 /// interface takes from another moves into a new leaf unit

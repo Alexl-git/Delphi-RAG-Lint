@@ -104,10 +104,10 @@ const
 /// &lt;anchor&gt;\_D-RAG\drag-lint-project.json next to pDbPath) replaces the warning; a DB outside a
 /// _D-RAG folder or a missing / malformed file records nothing.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HoverModel.AttachHoverSetBy (DRagLint.Query.HoverModel.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Create, DRagLint.Query.HappensBefore.AddReason, DRagLint.Query.HappensBefore.AddWriterReasons, DRagLint.Query.HappensBefore.AnswerEveryUse, DRagLint.Query.HappensBefore.ApplyCalleeMarkers, DRagLint.Query.HappensBefore.Events.CollectEvents, DRagLint.Query.HappensBefore.Events.HbIsNeverSet, DRagLint.Query.HappensBefore.Fields.CheckInstanceField, DRagLint.Query.HappensBefore.FinishLimits (+12 more)</para>
+/// <para>Called from: DRagLint.CLI.CheckInit.RunCheckInit (DRagLint.CLI.CheckInit.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HappensBefore.Verb.CheckInitProves (DRagLint.Query.HappensBefore.Verb.pas), DRagLint.Query.HoverModel.AttachHoverSetBy (DRagLint.Query.HoverModel.pas)</para>
+/// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Create, DRagLint.Query.HappensBefore.AddReason, DRagLint.Query.HappensBefore.AddWriterReasons, DRagLint.Query.HappensBefore.AnswerEveryUse, DRagLint.Query.HappensBefore.ApplyCalleeMarkers, DRagLint.Query.HappensBefore.Events.CollectEvents, DRagLint.Query.HappensBefore.Events.HbIsNeverSet, DRagLint.Query.HappensBefore.Fields.CheckInstanceField, DRagLint.Query.HappensBefore.FinishLimits (+16 more)</para>
 /// <para>Returns: Default(THbAnswer); CheckInstanceField(Index, Store, Events, MaxR)</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 78 lines (full implementation)</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 93 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Create"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.AddReason"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.AddWriterReasons"/>
@@ -130,9 +130,21 @@ function CheckInit(const pDbPath, pTarget, pAt: string; const pOptions: THbOptio
 /// Reasons say why, in check-init's words: "writer" = a mark, "use" = the query). Budget is filled;
 /// an exhausted or timed-out solve proves nothing (no hvSet). Target, Writers and Summary are not
 /// filled.</returns>
-/// <remarks>Read-only. Not thread-safe. Does NOT start the wall clock: it honours the one the caller
+/// <remarks>
+/// Read-only. Not thread-safe. Does NOT start the wall clock: it honours the one the caller
 /// started (HbStartClock). A proof can lean on the handler-order heuristic or on indirect-call
-/// edges: the use then carries hrReliedOnHandlerOrder / hrReliedOnIndirectEdges.</remarks>
+/// edges: the use then carries hrReliedOnHandlerOrder / hrReliedOnIndirectEdges.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.HappensBefore.Verb.OrderProves (DRagLint.Query.HappensBefore.Verb.pas)</para>
+/// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Create, DRagLint.Query.HappensBefore.PlaceMainBlockSites, DRagLint.Query.HappensBefore.TSolver.Create, DRagLint.Query.HappensBefore.TSolver.Run, DRagLint.Query.HappensBefore.Types.HbTimedOut, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create</para>
+/// <para>Returns: Default(THbAnswer)</para>
+/// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Create"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.PlaceMainBlockSites"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.TSolver.Create"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.TSolver.Run"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.Types.HbTimedOut"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HbOrderSolve(const pDbPath: string; const pMarks, pQueries: TArray<THbSite>; pMaxRoutines: Integer): THbAnswer;
 
 implementation

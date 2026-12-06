@@ -18,6 +18,13 @@ const
 /// <summary>True for the sub-verb this unit runs.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True for field-usage.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_VERB)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoFieldUsageSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo field-usage --fields "A,B,C" [--json] [--db file | --project file]`.</summary>
@@ -25,7 +32,20 @@ function IsRepoFieldUsageSub(const pSub: string): Boolean;
 /// <param name="pProject">--project, '' when absent.</param>
 /// <param name="pJson">--json; without it one line "FIELD: dfm, grid" per used field is printed.</param>
 /// <returns>0 = ok; 1 = no project index or it cannot be opened; 2 = usage error (no --fields).</returns>
-/// <remarks>The index is --db when given, else the one the manifest names for --project.</remarks>
+/// <remarks>
+/// The index is --db when given, else the one the manifest names for --project.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoFieldUsage.CommandLineValue, DRagLint.CLI.RepoFieldUsage.FieldUsageJson, DRagLint.CLI.RepoFieldUsage.KindWords, DRagLint.CLI.RepoFieldUsage.ResolveUsageDb, DRagLint.CLI.RepoFieldUsage.SplitFieldNames, DRagLint.FieldRepo.FieldUsage.FieldUseKinds, FileExists, Write, Writeln</para>
+/// <para>Returns: EXIT_USAGE; EXIT_FAIL; EXIT_OK</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoFieldUsage.CommandLineValue"/>
+/// <seealso cref="DRagLint.CLI.RepoFieldUsage.FieldUsageJson"/>
+/// <seealso cref="DRagLint.CLI.RepoFieldUsage.KindWords"/>
+/// <seealso cref="DRagLint.CLI.RepoFieldUsage.ResolveUsageDb"/>
+/// <seealso cref="DRagLint.CLI.RepoFieldUsage.SplitFieldNames"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoFieldUsageVerb(const pSub, pProject: string; pJson: Boolean): Integer;
 
 implementation

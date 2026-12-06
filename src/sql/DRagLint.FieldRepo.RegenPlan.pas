@@ -33,14 +33,31 @@ const
 
 type
   /// <summary>Raised for an unusable selection or plan directory.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.RegenBuildFb.TBuild.Run (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.FieldRepo.RegenPlan.TPlanner.CheckSelection (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.WriteRegenPlan (DRagLint.FieldRepo.RegenPlan.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenBuildFb, DRagLint.FieldRepo.RegenPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ERgPlanError = class(Exception);
 
   /// <summary>What a change does to the source shape. rgcObject = a domain / sequence / constraint / index that
   /// differs; those follow the repository and are listed, never blocked, never selectable.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.ChangeKindText (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.TPlanner.AddChange (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.TPlanner.ChangeId (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.TPlanner.PlanBothColumns (DRagLint.FieldRepo.RegenPlan.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgChangeKind = (rgcAddTable, rgcDropTable, rgcAddColumn, rgcDropColumn, rgcWidenColumn, rgcChangeColumn,
     rgcAlterColumn, rgcObject);
 
   /// <summary>One difference between the source and the repository.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.CLI.RepoRegen.PrintPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.RegenPlan.TPlanner.AddChange (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.TPlanner.CheckSelection (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.TPlanner.Create (DRagLint.FieldRepo.RegenPlan.pas) ? (+3 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgChange = record
     /// <summary>Stable id: kind word, ':', TABLE or TABLE.COLUMN (object: 'object:' + the facts key).</summary>
     Id: string;
@@ -61,6 +78,12 @@ type
   end;
 
   /// <summary>The row count of one source table (from a read-only count at plan time).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenPlan.pas), declaration (DRagLint.FieldRepo.RegenVerifyFb.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.ReadSource (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenPlan.BuildLoads (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.RgTableCount (DRagLint.FieldRepo.RegenPlan.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuildFb, DRagLint.FieldRepo.RegenPlan, DRagLint.FieldRepo.RegenVerifyFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgTableCount = record
     /// <summary>Table name.</summary>
     Table: string;
@@ -69,6 +92,12 @@ type
   end;
 
   /// <summary>Everything the planner reads.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.CLI.RepoRegen.ReadSource (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.RegenPlan.BuildLoads (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.TPlanner.Create (DRagLint.FieldRepo.RegenPlan.pas) ? (+5 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgPlanInput = record
     /// <summary>The repository's schema (DRagLint.FieldRepo.RegenRepoRead).</summary>
     Repo: TFbSchemaModel;
@@ -94,6 +123,12 @@ type
   end;
 
   /// <summary>One file of the plan directory.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.FindPlanFile (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.MakeFile (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.ProceduralFile (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.SqlFile (DRagLint.FieldRepo.RegenPlan.pas) ? (+5 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgPlanFile = record
     /// <summary>File name inside the plan directory.</summary>
     Name: string;
@@ -104,6 +139,12 @@ type
   end;
 
   /// <summary>How one target column is filled by the load.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas), declaration (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenBuild.LoadedColumns (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.ParseBuildLoads (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.TCsvRowSource.OpenTable (DRagLint.FieldRepo.RegenBuildFb.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb, DRagLint.FieldRepo.RegenPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgLoadColumn = record
     /// <summary>Target column name.</summary>
     Name: string;
@@ -112,6 +153,12 @@ type
   end;
 
   /// <summary>The load of one target table (one entry of 30-load.json).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuild.pas) ?, DRagLint.FieldRepo.RegenBuild.LoadedColumns (DRagLint.FieldRepo.RegenBuild.pas) ?, DRagLint.FieldRepo.RegenBuild.ParseBuildLoads (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.PumpTable (DRagLint.FieldRepo.RegenBuild.pas) ?, DRagLint.FieldRepo.RegenPlan.BuildLoads (DRagLint.FieldRepo.RegenPlan.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.FieldRepo.RegenBuildFb, DRagLint.FieldRepo.RegenPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgLoad = record
     /// <summary>Table name.</summary>
     Table: string;
@@ -128,6 +175,12 @@ type
   end;
 
   /// <summary>A regeneration plan.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.CLI.RepoRegen.PrintPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.RegenPlan.BuildLoads (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.TPlanner.Run (DRagLint.FieldRepo.RegenPlan.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgPlan = record
     /// <summary>Every difference, sorted by id.</summary>
     Changes: TArray<TRgChange>;
@@ -149,11 +202,24 @@ type
 /// <param name="pTable">Table name.</param>
 /// <param name="pRows">Rows.</param>
 /// <returns>The count.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenVerifyFb.ReadSourceForPlan (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RgTableCount(const pTable: string; pRows: Int64): TRgTableCount;
 
 /// <summary>The id word of a change kind (add-table, drop-column, widen-column, ...).</summary>
 /// <param name="pKind">The kind.</param>
 /// <returns>The word.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.PlanJson (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.TPlanner.ChangeId (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Returns: KIND_WORDS[pKind]</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ChangeKindText(pKind: TRgChangeKind): string;
 
 /// <summary>Builds the plan.</summary>
@@ -161,23 +227,51 @@ function ChangeKindText(pKind: TRgChangeKind): string;
 /// <returns>The plan; deterministic: the same input gives the same files and hash.</returns>
 /// <exception cref="ERgPlanError">The selection names an id that is not in the change list.</exception>
 /// <exception cref="ERgSqlError">A schema fact cannot be written as DDL.</exception>
-/// <remarks>Blocked (spec 5.3): dropping a table that holds data, dropping a stored column, a type change that is not
+/// <remarks>
+/// Blocked (spec 5.3): dropping a table that holds data, dropping a stored column, a type change that is not
 /// a widening (same family, larger length / precision / integer size), NOT NULL on a column that has none, a new NOT
 /// NULL column without default. An unselected change keeps the source shape. External tables are left out (reported).
-/// A FOREIGN KEY whose referenced table or key is not in the target is left out (reported).</remarks>
+/// A FOREIGN KEY whose referenced table or key is not in the target is left out (reported).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Calls: CompareStr, DRagLint.FieldRepo.RegenPlan.BuildLoads, DRagLint.FieldRepo.RegenPlan.CommentStatementsOf, DRagLint.FieldRepo.RegenPlan.ComputedOf, DRagLint.FieldRepo.RegenPlan.ConstraintsOfKind, DRagLint.FieldRepo.RegenPlan.DomainStatementsOf, DRagLint.FieldRepo.RegenPlan.IndexStatementsOf, DRagLint.FieldRepo.RegenPlan.LoadJson, DRagLint.FieldRepo.RegenPlan.MakeFile, DRagLint.FieldRepo.RegenPlan.PlanHashOf (+13 more)</para>
+/// <para>Returns: VPlanner.Run</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.BuildLoads"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.CommentStatementsOf"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.ComputedOf"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.ConstraintsOfKind"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.DomainStatementsOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BuildRegenPlan(const pInput: TRgPlanInput): TRgPlan;
 
 /// <summary>The canonical schema facts of a model: one line per domain, sequence, table, column, constraint and index,
 /// key TAB value, sorted; source texts whitespace-normalised, column positions renumbered per table.</summary>
 /// <param name="pModel">The model.</param>
 /// <returns>The lines, each ending with CRLF.</returns>
-/// <remarks>Owner names and reader stamps are left out, so a live read and a repository read of the same schema give
-/// the same text.</remarks>
+/// <remarks>
+/// Owner names and reader stamps are left out, so a live read and a repository read of the same schema give
+/// the same text.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.ReadSource (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenPlan.BuildRegenPlan (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.PlanJson (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan (DRagLint.FieldRepo.RegenVerify.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenPlan.FactMap, DRagLint.FieldRepo.RegenPlan.SortedKeys</para>
+/// <para>Returns: VBuilder.ToString</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.FactMap"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.SortedKeys"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SchemaFactsText(const pModel: TFbSchemaModel): string;
 
 /// <summary>The plan hash: SHA-256 over name, LF, text, LF of every file except plan.json, in name order.</summary>
 /// <param name="pFiles">The files.</param>
 /// <returns>Lower-case hex.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildRegenPlan (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.CheckPlanDir (DRagLint.FieldRepo.RegenPlan.pas)</para>
+/// <para>Calls: CompareStr, Copy, LowerCase</para>
+/// <para>Returns: LowerCase(VHash.HashAsString)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanHashOf(const pFiles: TArray<TRgPlanFile>): string;
 
 /// <summary>Finds a plan file by name.</summary>
@@ -185,18 +279,42 @@ function PlanHashOf(const pFiles: TArray<TRgPlanFile>): string;
 /// <param name="pName">File name.</param>
 /// <param name="pFile">The file when found.</param>
 /// <returns>True when found.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: Default</para>
+/// <para>Returns: True; False</para>
+/// <para>Mutates: pFile (out)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindPlanFile(const pPlan: TRgPlan; const pName: string; out pFile: TRgPlanFile): Boolean;
 
 /// <summary>Writes the plan files into a directory (created when missing); files of an older plan are replaced.</summary>
 /// <param name="pPlan">The plan.</param>
 /// <param name="pDir">The plan directory.</param>
 /// <exception cref="ERgPlanError">The directory holds journal.txt: a build has started from it.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Touches: file system</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure WriteRegenPlan(const pPlan: TRgPlan; const pDir: string);
 
 /// <summary>Checks a plan directory against the hash its plan.json records.</summary>
 /// <param name="pDir">The plan directory.</param>
 /// <param name="pHash">The recorded hash ('' when plan.json is missing or has none).</param>
 /// <returns>True when plan.json and every file it hashes exist and the recomputed hash equals the recorded one.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuild.ReadPlanDir (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.RegenPlan.MakeFile, DRagLint.FieldRepo.RegenPlan.PlanHashOf, Pos, PosEx</para>
+/// <para>Returns: False; (pHash &lt;&gt; '') and (PlanHashOf(VFiles) = pHash)</para>
+/// <para>Mutates: pHash (out)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.MakeFile"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.PlanHashOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckPlanDir(const pDir: string; out pHash: string): Boolean;
 
 implementation

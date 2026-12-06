@@ -82,15 +82,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.TXT.Support.TxtCheckHeader, DRagLint.V151.TXT.Support.TxtIsBinaryDfm, DRagLint.V151.TXT.Support.TxtSanitizeUtf8, DRagLint.V151.TXT.Support.TxtScanChars, DRagLint.V151.TXT.Support.TxtScanText, ExtractFileExt, SameText</para>
+    /// <para>Calls: Copy, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Lint.Config.TLintConfig.StringOption, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.TXT.Support.TxtCheckHeader, DRagLint.V151.TXT.Support.TxtIsBinaryDfm, DRagLint.V151.TXT.Support.TxtSanitizeUtf8, DRagLint.V151.TXT.Support.TxtScanChars, DRagLint.V151.TXT.Support.TxtScanText, ExtractFileExt, SameText</para>
     /// <para>Returns: nil; Found.ToArray</para>
     /// <para>Complexity: 17 (cyclomatic, outer body), 35 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.StringOption"/>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
     /// <seealso cref="DRagLint.V151.TXT.Support.TxtCheckHeader"/>
     /// <seealso cref="DRagLint.V151.TXT.Support.TxtIsBinaryDfm"/>
-    /// <seealso cref="DRagLint.V151.TXT.Support.TxtSanitizeUtf8"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;

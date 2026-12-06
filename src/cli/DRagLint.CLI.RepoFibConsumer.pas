@@ -13,6 +13,13 @@ const
 /// <summary>True for a sub-verb this unit runs.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True for gen-fib-consumer (any case).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_VERB)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoFibConsumerSub(const pSub: string): Boolean;
 
 /// <summary>Runs `drag-lint repo gen-fib-consumer --table T [--mode const|dfm] [--unit U] [--datamodule M]
@@ -21,9 +28,22 @@ function IsRepoFibConsumerSub(const pSub: string): Boolean;
 /// <param name="pOutFile">--output value: the unit file to write; required.</param>
 /// <returns>0 = written; 1 = the repository is missing or unreadable; 2 = bad arguments (no --table, unknown or
 /// non-FIB$ table, bad --mode, --unit / --datamodule not an identifier, no --output, its folder missing).</returns>
-/// <remarks>--table takes the DL_ or the FIB$ name. --mode defaults to const. --unit defaults to the --output base
+/// <remarks>
+/// --table takes the DL_ or the FIB$ name. --mode defaults to const. --unit defaults to the --output base
 /// name; with --mode dfm the form is written beside the unit (same base name, .dfm), so --unit must equal it.
-/// The repository is opened read only. Not thread-safe; main thread only.</remarks>
+/// The repository is opened read only. Not thread-safe; main thread only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: ChangeFileExt, Default, DRagLint.CLI.RepoFibConsumer.CommandLineValue, DRagLint.CLI.RepoFibConsumer.Generate, DRagLint.CLI.RepoFibConsumer.UsageError, DRagLint.FieldRepo.FibConsumer.ParseFibConsumerMode, ExpandFileName, ExtractFileName, Trim, Writeln</para>
+/// <para>Returns: EXIT_FAIL; EXIT_USAGE; Generate(pRepoPath, ExpandFileName(pOutFile), VOpt)</para>
+/// <para>Catches: EFibConsumerError (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoFibConsumer.CommandLineValue"/>
+/// <seealso cref="DRagLint.CLI.RepoFibConsumer.Generate"/>
+/// <seealso cref="DRagLint.CLI.RepoFibConsumer.UsageError"/>
+/// <seealso cref="DRagLint.FieldRepo.FibConsumer.ParseFibConsumerMode"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoFibConsumerVerb(const pRepoPath, pOutFile: string): Integer;
 
 implementation

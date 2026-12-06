@@ -66,8 +66,8 @@ type
   /// <remarks>
   /// Thread-safe: no shared state.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), DRagLint.CLI.CircularUsesForFile.CycleReviewedAt (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas) (+13 more)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.RuleScope, DRagLint.Fix.Hygiene, DRagLint.Lint.MarkerHash, DRagLint.Lint.ProjectRules, DRagLint.Lint.ReviewMarker, DRagLint.LSP.Completion</para>
+  /// <para>Used by: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), DRagLint.CLI.CircularUsesForFile.CycleReviewedAt (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas) (+15 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.RuleScope, DRagLint.FieldRepo.OrmGen, DRagLint.Fix.Hygiene, DRagLint.Lint.MarkerHash, DRagLint.Lint.ProjectRules, DRagLint.Lint.ReviewMarker, DRagLint.LSP.Completion</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TReviewMarkers = class  // dl:ok high-response@140c -- REVIEWED 2026-11-21 SLZ-S05: RFC 56; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -80,7 +80,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ReviewMarker.TReviewMarkers.InsertInto (DRagLint.Lint.ReviewMarker.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse (DRagLint.Lint.ReviewMarker.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.RemoveFrom (DRagLint.Lint.ReviewMarker.pas)</para>
-    /// <para>Complexity: 20 (cyclomatic, outer body), 47 lines (full implementation)</para>
+    /// <para>Complexity: 20 (cyclomatic, outer body), 49 lines (full implementation)</para>
     /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
@@ -120,7 +120,7 @@ type
     /// AHash is ''.</summary>
     /// <param name="ARuleId"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AHash"><!-- drag-lint:auto type -->const string</param>
-    /// <returns><!-- drag-lint:auto -->string -- Observed: ARuleId.</returns>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: if AHash = '' then ARuleId.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker (DRagLint.Lint.ReviewMarker.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.InsertInto (DRagLint.Lint.ReviewMarker.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.RemoveFrom (DRagLint.Lint.ReviewMarker.pas)</para>
@@ -148,14 +148,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart (DRagLint.Lint.ReviewMarker.pas), DRagLint.Lint.ReviewMarker.TReviewMarkers.MarkerBearingLines (DRagLint.Lint.ReviewMarker.pas)</para>
-    /// <para>Complexity: 21 (cyclomatic, outer body), 79 lines (full implementation)</para>
+    /// <para>Calls: CharInSet, Copy, DRagLint.Lint.ReviewMarker.DocLineCarriesMarker, Odd, Trim</para>
+    /// <para>Complexity: 33 (cyclomatic, outer body), 116 lines (full implementation)</para>
     /// <para>Mutates: AInBlockAtStart (out), ACanBear (out)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.DocLineCarriesMarker"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine"/>
-    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure ScanCommentState(const ALines: TArray<string>;
@@ -304,17 +305,17 @@ type
     /// block state here would mean a second implementation of what
     /// MarkerBearingLines already does; do that only if the noise is observed.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas), DRagLint.LSP.Completion.MarkerReviews (DRagLint.LSP.Completion.pas) (+5 more)</para>
-    /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.NormalizedIsLoneKeyword, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine, DRagLint.Lint.ReviewMarker.TReviewMarkers.NormalizeLine, LowerCase</para>
+    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.SiteMarker (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.FindSupersededMarker (DRagLint.CLI.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.MarkWideDataClass (DRagLint.FieldRepo.OrmGen.pas) (+7 more)</para>
+    /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.NormalizedIsAttributeOnly, DRagLint.Lint.ReviewMarker.NormalizedIsLoneKeyword, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine, DRagLint.Lint.ReviewMarker.TReviewMarkers.NormalizeLine, LowerCase</para>
     /// <para>Returns: HashLine(ALines[AStartIdx]); LowerCase(Copy(THashSHA2.GetHashString(SB.ToString), 1, 4))</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 60 lines (full implementation)</para>
+    /// <para>Complexity: 13 (cyclomatic, outer body), 69 lines (full implementation)</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.NormalizedIsAttributeOnly"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.NormalizedIsLoneKeyword"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.NormalizeLine"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
-    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function HashWindow(const ALines: TArray<string>; AStartIdx: Integer;
@@ -509,9 +510,22 @@ type
     /// held it; a reason with no well-formed stamp comes back trimmed and otherwise unchanged.</summary>
     /// <param name="AReason">A dl:ok marker reason, as Parse returns it.</param>
     /// <returns>The reason, unstamped and trimmed.</returns>
-    /// <remarks>The same strip InsertInto applies when it re-hashes an entry (L3: a re-hash is not
+    /// <remarks>
+    /// The same strip InsertInto applies when it re-hashes an entry (L3: a re-hash is not
     /// a re-review); `allow` uses it when it MOVES a superseded marker's reason to the anchor line,
-    /// so the reviewer's text survives and only the vouching date goes. Pure.</remarks>
+    /// so the reviewer's text survives and only the vouching date goes. Pure.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoAllow (DRagLint.CLI.pas)</para>
+    /// <para>Calls: DRagLint.Lint.ReviewMarker.StripReviewStamp</para>
+    /// <para>Returns: StripReviewStamp(AReason)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.StripReviewStamp"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.BlockOpenAtLineStart"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.EmbeddedMarkers"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.FormatMarker"/>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function WithoutReviewStamp(const AReason: string): string; static;
     /// <summary>ALineText with a `dl:ok` entry for ARuleId recorded at the
     /// current hash: appended as a new marker, merged into the line's existing
@@ -545,7 +559,7 @@ type
     /// <para>Called from: DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), DRagLint.Lint.ReviewMarker.InsertIntoSegmented (DRagLint.Lint.ReviewMarker.pas), DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions (DRagLint.LSP.Completion.pas)</para>
     /// <para>Calls: Copy, DRagLint.Lint.ReviewMarker.InsertIntoSegmented, DRagLint.Lint.ReviewMarker.StripReviewStamp, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashLine, DRagLint.Lint.ReviewMarker.TReviewMarkers.LineCommentStart, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse, DRagLint.Lint.ReviewMarker.TReviewMarkers.RuleToken, IndexStr, LowerCase, Pos, SameText, Trim, TrimRight</para>
     /// <para>Returns: TrimRight(Result); TrimRight(Prefix + Body)</para>
-    /// <para>Complexity: 18 (cyclomatic, outer body), 95 lines (full implementation)</para>
+    /// <para>Complexity: 26 (cyclomatic, outer body), 105 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.InsertIntoSegmented"/>
     /// <seealso cref="DRagLint.Lint.ReviewMarker.StripReviewStamp"/>

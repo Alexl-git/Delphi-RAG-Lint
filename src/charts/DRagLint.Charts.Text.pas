@@ -65,7 +65,7 @@ type
 /// Port of ConvertTo-XmlText (Emit-Common.ps1:31). PS trap closed: `$null` reads as
 /// '' (Delphi strings are never nil). The single quote is NOT escaped, as in the PS.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Dot.AddDisclosureRow (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.AddRowCluster (DRagLint.Charts.Dot.pas), DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.AddUnitCluster (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+28 more)</para>
+/// <para>Called from: DRagLint.Charts.Adapter.Grid.CellOpen (DRagLint.Charts.Adapter.Grid.pas), DRagLint.Charts.Adapter.Grid.GridDot (DRagLint.Charts.Adapter.Grid.pas), DRagLint.Charts.Dot.AddDisclosureRow (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.AddRowCluster (DRagLint.Charts.Dot.pas), DRagLint.Charts.Q.ArchDelta.NodeLine (DRagLint.Charts.Q.ArchDelta.pas) (+41 more)</para>
 /// <para>Returns: pS.Replace('&amp;', '&amp;amp;').Replace('&lt;', '&amp;lt;').Replace('&gt;', '&amp;gt;').Replace('"', '&amp;quot;')</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -79,7 +79,7 @@ function XmlText(const pS: string): string;
 /// GetFileNameWithoutExtension splits on '/' as well as '\', Delphi's ExtractFileName does
 /// not, so '/' is normalised first; IsNullOrWhiteSpace is matched with Trim.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Chain.TChainWalker.ResolveRePointTable (DRagLint.Charts.Chain.pas), DRagLint.Charts.MemberAccess.CollectMemberAccess (DRagLint.Charts.MemberAccess.pas), DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.GroupByKey (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+39 more)</para>
+/// <para>Called from: DRagLint.Charts.Chain.TChainWalker.ResolveRePointTable (DRagLint.Charts.Chain.pas), DRagLint.Charts.MemberAccess.CollectMemberAccess (DRagLint.Charts.MemberAccess.pas), DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.GroupByKey (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+51 more)</para>
 /// <para>Calls: ChangeFileExt, DRagLint.Charts.Text.FileNameOf, Trim</para>
 /// <para>Returns: UNKNOWN_TEXT; ChangeFileExt(FileNameOf(pFile), '')</para>
 /// <seealso cref="DRagLint.Charts.Text.FileNameOf"/>
@@ -95,7 +95,7 @@ function UnitNameOf(const pFile: string): string;
 /// Port of Get-ShortName (Emit-Common.ps1:41). PS trap closed: the PS uses
 /// StartsWith(..., OrdinalIgnoreCase), so the unit match is case-blind (StartsText).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.AddUnitCluster (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RecheckColumn (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RoutineLabel (DRagLint.Charts.Q.Consumers.pas) (+19 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.AddUnitCluster (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RecheckColumn (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RoutineLabel (DRagLint.Charts.Q.Consumers.pas) (+25 more)</para>
 /// <para>Calls: Copy, StartsText, Trim</para>
 /// <para>Returns: ''; Copy(pQName, Length(pUnit) + 2, MaxInt); pQName</para>
 /// <!-- drag-lint:auto END -->
@@ -112,7 +112,7 @@ function ShortName(const pQName, pUnit: string): string;
 /// and writes every other UTF-8 byte as %XX in UPPERCASE hex (a space is %20, never '+').
 /// The '&amp;amp;' between the two parameters is literal, as the PS emits it.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.TAnchorLinker.Link (DRagLint.Charts.Ask.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.AddUnitCluster (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+30 more)</para>
+/// <para>Called from: DRagLint.Charts.Ask.TAnchorLinker.Link (DRagLint.Charts.Ask.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.AddUnitCluster (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas) (+49 more)</para>
 /// <para>Calls: DRagLint.Charts.Text.EscapeDataString, IntToStr</para>
 /// <seealso cref="DRagLint.Charts.Text.EscapeDataString"/>
 /// <!-- drag-lint:auto END -->
@@ -175,7 +175,7 @@ function PathZone(const pPath: string; pRootLen: Integer): string;
 /// helpers (the candidate list of Resolve-MemberSelection, Get-EdgelessDisclosure). PS trap
 /// closed: .NET splits on '/' as well as '\'; Delphi ExtractFileName does not.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.DotAnswerRows (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.ShellHtml (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.TextShellHtml (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.XrefText (DRagLint.Charts.Ask.pas), DRagLint.Charts.Chain.BareRhsStop (DRagLint.Charts.Chain.pas) (+58 more)</para>
+/// <para>Called from: DRagLint.Charts.Ask.DotAnswerRows (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.ShellHtml (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.TextShellHtml (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.XrefText (DRagLint.Charts.Ask.pas), DRagLint.Charts.Chain.BareRhsStop (DRagLint.Charts.Chain.pas) (+64 more)</para>
 /// <para>Calls: DRagLint.Charts.Text.NormalSeparators, ExtractFileName</para>
 /// <para>Returns: ExtractFileName(NormalSeparators(pPath))</para>
 /// <seealso cref="DRagLint.Charts.Text.NormalSeparators"/>

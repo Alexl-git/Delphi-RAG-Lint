@@ -37,7 +37,14 @@ uses
 type
   /// <summary>1.52.3 INCRPP-LIMITS: the project files a unit's constants depend on, so a
   /// host whose IF read that unit can be re-parsed when one of them changes.</summary>
-  /// <remarks>Implemented by TPPUnitSourceResolver; asked for through Supports.</remarks>
+  /// <remarks>
+  /// Implemented by TPPUnitSourceResolver; asked for through Supports.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Index.PPUnitSource.pas) ?, DRagLint.Core.Indexer.TRecordingUnitSource.UnitFiles (DRagLint.Core.Indexer.pas)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Index.PPUnitSource</para>
+  /// <para>Implemented by: TPPUnitSourceResolver</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IPPUnitDeps = interface
     ['{8533D028-07F6-4699-B842-C49E284F3F10}']
     /// <summary>The project file of AUnit plus the project file of every unit its scan
@@ -46,6 +53,11 @@ type
     /// <param name="AUnit">The unit name as the uses clause spells it.</param>
     /// <returns>Absolute paths, de-duplicated, AUnit's own first; library units are left
     /// out; empty when AUnit is not a project unit.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Core.Indexer.TRecordingUnitSource.UnitFiles (DRagLint.Core.Indexer.pas)</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnitFileClosure(const AUnit: string): TArray<string>;
   end;
 
@@ -115,7 +127,7 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: ''; S.GetFilePath(Sym.FileId).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LookupInUnit (DRagLint.Index.PPUnitSource.pas)</para>
+    /// <para>Called from: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LookupInUnit (DRagLint.Index.PPUnitSource.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFileClosure (DRagLint.Index.PPUnitSource.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFilePath (DRagLint.Index.PPUnitSource.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.OpenStores, LowerCase, SameText</para>
     /// <para>Reads: FUnitFiles, FProjStores</para>
     /// <para>Touches: file system</para>
@@ -135,7 +147,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.LookupInUnit (DRagLint.Index.PPUnitSource.pas)</para>
     /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Preprocess.PreprocessReport, DRagLint.Preprocess.Types.TPPOptionsDefault, LowerCase</para>
-    /// <para>Reads: FScanned, FInProgress, FProfile, FSearchPaths</para>
+    /// <para>Reads: FScanned, FInProgress, FScanStack, FProfile, FSearchPaths</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
@@ -197,7 +209,7 @@ type
     /// <para>Called from: DRagLint.Index.PPUnitSource.InstallPPUnitSource (DRagLint.Index.PPUnitSource.pas)</para>
     /// <para>Calls: LowerCase</para>
     /// <para>constructor</para>
-    /// <para>Reads: FDefines, FNumeric   Writes: FLock, FProfile, FSearchPaths, FProjectDbs, FLibraryDbs, FDefines, FNumeric, FUnitFiles (+3 more)</para>
+    /// <para>Reads: FDefines, FNumeric   Writes: FLock, FProfile, FSearchPaths, FProjectDbs, FLibraryDbs, FDefines, FNumeric, FUnitFiles (+5 more)</para>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AddUnitFiles"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AskLibrary"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Destroy"/>
@@ -209,7 +221,7 @@ type
     /// <summary>Frees the caches and closes the DBs.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FAnswers, FInProgress, FScanned, FUnitFiles, FNumeric, FDefines, FLock   Writes: FProjStores, FLibStores</para>
+    /// <para>Reads: FAnswers, FScanDeps, FScanStack, FInProgress, FScanned, FUnitFiles, FNumeric, FDefines (+1 more)   Writes: FProjStores, FLibStores</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AddUnitFiles"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AskLibrary"/>
@@ -248,8 +260,8 @@ type
     /// <para>Calls: Default, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AskLibrary, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFile, LowerCase</para>
     /// <para>Returns: pnkUnknown; pnkTypedConst; pnkDeclared; pnkConst; A.Kind</para>
     /// <para>Implements: DRagLint.Preprocess.Decls.IPPUnitSource.LookupInUnit</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 39 lines (full implementation)</para>
-    /// <para>Reads: FLock, FInProgress, FAnswers   Writes: FUnknownAnswers</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 51 lines (full implementation)</para>
+    /// <para>Reads: FLock, FScanStack, FScanDeps, FInProgress, FAnswers   Writes: FUnknownAnswers</para>
     /// <para>Mutates: AValue (out)</para>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AskLibrary"/>
     /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan"/>
@@ -278,13 +290,38 @@ type
     /// <summary>INCRPP (IPPUnitFiles): the project source file AUnit is answered from.</summary>
     /// <param name="AUnit">The unit name as the uses clause spells it.</param>
     /// <returns>The absolute path, or '' for a library or unknown unit.</returns>
-    /// <remarks>Thread-safe (the lookup lock).</remarks>
+    /// <remarks>
+    /// Thread-safe (the lookup lock).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFile</para>
+    /// <para>Returns: UnitFile(AUnit)</para>
+    /// <para>Implements: DRagLint.Preprocess.Decls.IPPUnitFiles.UnitFilePath</para>
+    /// <para>Reads: FLock</para>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFile"/>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AddUnitFiles"/>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AskLibrary"/>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Create"/>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnitFilePath(const AUnit: string): string;
     /// <summary>1.52.3 INCRPP-LIMITS (IPPUnitDeps): AUnit's project file and those of the
     /// units its scan read constants of, transitively.</summary>
     /// <param name="AUnit">The unit name as the uses clause spells it.</param>
     /// <returns>Absolute paths, AUnit's own first; empty for a library or unknown unit.</returns>
-    /// <remarks>Thread-safe (the lookup lock). Only units scanned this run carry deps.</remarks>
+    /// <remarks>
+    /// Thread-safe (the lookup lock). Only units scanned this run carry deps.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFile, LowerCase</para>
+    /// <para>Implements: DRagLint.Index.PPUnitSource.IPPUnitDeps.UnitFileClosure</para>
+    /// <para>Reads: FLock, FScanDeps</para>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.UnitFile"/>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AddUnitFiles"/>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.AskLibrary"/>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Create"/>
+    /// <seealso cref="DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnitFileClosure(const AUnit: string): TArray<string>;
     /// <summary>How many lookups answered pnkUnknown since the last AddUnitFiles
     /// -- zero means no IF needed a unit the source could not see, so a second

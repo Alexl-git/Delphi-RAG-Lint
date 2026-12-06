@@ -14,7 +14,13 @@ uses
 
 type
   /// <summary>Reads column types and distinct values of the candidate columns from Firebird.</summary>
-  /// <remarks>Stateless; class methods only. Read-only (snapshot, read-only transaction, rolled back).</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Read-only (snapshot, read-only transaction, rolled back).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.CollectJson (DRagLint.CLI.RepoEnumGen.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoEnumCand, DRagLint.CLI.RepoEnumGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumCandDb = class
   public
     /// <summary>Adds the database's columns of every FIELD: candidate (type from RDB$ metadata, Source 'database',
@@ -24,8 +30,19 @@ type
     /// <param name="ACands">Candidates; their Columns are extended in place. Call TEnumCandReport.Score afterwards.</param>
     /// <exception cref="EFbConnStringError">Raised for a refused connection key, before anything is opened.</exception>
     /// <exception cref="Exception">Raised when the database cannot be opened.</exception>
-    /// <remarks>A table or column name that is not a plain upper-case identifier is skipped (DbError says so); a
-    /// failing value query sets that column's DbError and the run goes on.</remarks>
+    /// <remarks>
+    /// A table or column name that is not a plain upper-case identifier is skipped (DbError says so); a
+    /// failing value query sets that column's DbError and the run goes on.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.CollectJson (DRagLint.CLI.RepoEnumGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumCandDb.AddDbColumns, DRagLint.FieldRepo.EnumCandDb.OpenFb, DRagLint.FieldRepo.EnumCandDb.ReadValues</para>
+    /// <para>Transaction: starts, rolls back</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandDb.AddDbColumns"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandDb.OpenFb"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumCandDb.ReadValues"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Fill(const AConnection: string; var ACands: TArray<TEnumCandidate>); static;
   end;
 

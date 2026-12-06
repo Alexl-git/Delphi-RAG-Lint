@@ -11,6 +11,12 @@ uses
 
 type
   /// <summary>One DL_FIELD_INPUTS row: an input alias of a field and the path it follows (design 2.2).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.CrossTable.pas), DRagLint.FieldRepo.Check.CheckInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckRepository (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.LoadInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.CrossTable.InputAliases (DRagLint.FieldRepo.CrossTable.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.CrossTable</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrFieldInput = record
     /// <summary>Home table of the field (T1).</summary>
     TableName: string;
@@ -28,6 +34,12 @@ type
 
   /// <summary>One field a selected field needs, with the path that reaches its table from the selected field's home
   /// table ('' = the home table).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.CrossTable.pas), DRagLint.FieldRepo.CrossTable.CrossTableClosure (DRagLint.FieldRepo.CrossTable.pas), DRagLint.FieldRepo.CrossTable.CrossTableClosure.Visit (DRagLint.FieldRepo.CrossTable.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.CrossTable</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrNeed = record
     /// <summary>Relation names from the home table, separated by REPO_PATH_SEPARATOR.</summary>
     Path: string;
@@ -38,8 +50,24 @@ type
   end;
 
   /// <summary>Returns the CALC_BODY of a field, '' when it has none.</summary>
+  /// <param name="pTable"><!-- drag-lint:auto type -->const string</param>
+  /// <param name="pField"><!-- drag-lint:auto type -->const string</param>
+  /// <returns><!-- drag-lint:auto type -->string</returns>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.CrossTable.pas), DRagLint.FieldRepo.CrossTable.CrossTableClosure (DRagLint.FieldRepo.CrossTable.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrBodyFunc = reference to function(const pTable, pField: string): string;
   /// <summary>Returns the input aliases of a field's DEFAULT binding.</summary>
+  /// <param name="pTable"><!-- drag-lint:auto type -->const string</param>
+  /// <param name="pField"><!-- drag-lint:auto type -->const string</param>
+  /// <returns><!-- drag-lint:auto type -->TArray&lt;TFrFieldInput&gt;</returns>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.CrossTable.pas), DRagLint.FieldRepo.CrossTable.CrossTableClosure (DRagLint.FieldRepo.CrossTable.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrInputsFunc = reference to function(const pTable, pField: string): TArray<TFrFieldInput>;
 
 /// <summary>Concatenates two input paths (design 2.4: a parent's own inputs are reached through the path to the
@@ -47,16 +75,35 @@ type
 /// <param name="pFirst">Path from the home table; '' = the home table.</param>
 /// <param name="pSecond">Path that starts where pFirst ends; '' = no further step.</param>
 /// <returns>`pFirst>pSecond`, or the one that is not empty.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.CrossTable.CrossTableClosure.Visit (DRagLint.FieldRepo.CrossTable.pas)</para>
+/// <para>Returns: pSecond; pFirst; pFirst + REPO_PATH_SEPARATOR + pSecond</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function JoinInputPath(const pFirst, pSecond: string): string;  // dl:ok unused-public-symbol@3517 -- REVIEWED 2026-11-26 XTABLE: public API of the X1 rule unit, called by tests\fieldrepo\CrossTableTests.dpr (outside this index) and by later slices (X3 read-dfm, the 1.56 dialog)
 
 /// <summary>The relation names of an input path.</summary>
 /// <param name="pPath">A DL_FIELD_INPUTS.PATH value.</param>
 /// <returns>The names in order, blanks trimmed; an empty array for ''.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.CheckInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadPlan.ApplyInput (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.UncheckOrphanInputs (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: Trim</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SplitInputPath(const pPath: string): TArray<string>;
 
 /// <summary>The alias names of a list of input rows, in order.</summary>
 /// <param name="pInputs">Input rows of one field and binding.</param>
 /// <returns>One alias per row.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.CrossTable.CrossTableClosure.Visit (DRagLint.FieldRepo.CrossTable.pas)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function InputAliases(const pInputs: TArray<TFrFieldInput>): TArray<string>;  // dl:ok unused-public-symbol@56c8 -- REVIEWED 2026-11-26 XTABLE: public API of the X1 rule unit, called by tests\fieldrepo\CrossTableTests.dpr (outside this index) and by later slices (X3 read-dfm, the 1.56 dialog)
 
 /// <summary>Every field a field needs, transitively, own and foreign (design 2.4, rule N7): selecting it brings
@@ -69,9 +116,16 @@ function InputAliases(const pInputs: TArray<TFrFieldInput>): TArray<string>;  //
 /// field itself is not in it.</returns>
 /// <exception cref="EFrKindError">A body has a malformed macro; EFrAliasError when it names an alias its field does not
 /// declare.</exception>
-/// <remarks>A parent's calc field brings its own inputs with the paths concatenated, so a need's path may be longer
+/// <remarks>
+/// A parent's calc field brings its own inputs with the paths concatenated, so a need's path may be longer
 /// than any searched path. Cycle guard over (table, field) on the current chain: A.X -> B.Y -> A.X stops at the second
-/// A.X, which is still listed once.</remarks>
+/// A.X, which is still listed once.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: CalcInputs, DRagLint.FieldRepo.CrossTable.CrossTableClosure.Visit, FieldKey, InputAliases, JoinInputPath, pBodyOf, pInputsOf, SameText, UpperCase</para>
+/// <para>Returns: VNeeds.ToArray</para>
+/// <seealso cref="DRagLint.FieldRepo.CrossTable.CrossTableClosure.Visit"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CrossTableClosure(const pTable, pField: string; const pBodyOf: TFrBodyFunc;  // dl:ok unused-public-symbol@1fdd, doc-drift@1fdd -- REVIEWED 2026-11-26 XTABLE: public API of the X1 rule unit, called by tests\fieldrepo\CrossTableTests.dpr (outside this index) and by later slices (X3 read-dfm, the 1.56 dialog); EFrKindError is raised by the body-parsing helper this routine calls; the documented contract is the propagated exception
   const pInputsOf: TFrInputsFunc): TArray<TFrNeed>;
 

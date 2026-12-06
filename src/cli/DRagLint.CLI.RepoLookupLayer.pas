@@ -15,6 +15,13 @@ const
 /// <summary>True for the sub-verb this unit runs: gen-lookup-layer.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoLookupLayerVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsV162LaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_NAME)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoLookupLayerSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo gen-lookup-layer`.</summary>
@@ -23,9 +30,22 @@ function IsRepoLookupLayerSub(const pSub: string): Boolean;
 /// <param name="pJson">--json: one JSON object instead of text.</param>
 /// <returns>0 done (dry run or written); 1 bad arguments, a repository or generator error, or --impl orm3 with a
 /// folder inside \COMMON\OBJECTS (the message is on stderr).</returns>
-/// <remarks>Flags read from ParamStr: --client-dir (required), --server-dir, --impl none|orm3 (default none),
+/// <remarks>
+/// Flags read from ParamStr: --client-dir (required), --server-dir, --impl none|orm3 (default none),
 /// --table T[,T], --apply, --no-backup (the file backup is on by default, as gen-dataservice). Dry run unless --apply. No index is read (the uses clauses of the ORM3 units come
-/// with their own generators). Not thread-safe.</remarks>
+/// with their own generators). Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoLookupLayer.CommandLineFlag, DRagLint.CLI.RepoLookupLayer.JsonOf, DRagLint.CLI.RepoLookupLayer.PrintText, DRagLint.CLI.RepoLookupLayer.ReadOptions, DRagLint.FieldRepo.LookupLayer.PlanLookupLayer, DRagLint.FieldRepo.OrmGen.ApplyOrmChanges, DRagLint.FieldRepo.Schema.OpenRepository, Writeln</para>
+/// <para>Returns: EXIT_FAIL; EXIT_OK</para>
+/// <para>Catches: EInOutError (swallowed); EOrmGenError (swallowed); ERepoError (swallowed); EStreamError (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoLookupLayer.CommandLineFlag"/>
+/// <seealso cref="DRagLint.CLI.RepoLookupLayer.JsonOf"/>
+/// <seealso cref="DRagLint.CLI.RepoLookupLayer.PrintText"/>
+/// <seealso cref="DRagLint.CLI.RepoLookupLayer.ReadOptions"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupLayer.PlanLookupLayer"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoLookupLayerVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
 implementation

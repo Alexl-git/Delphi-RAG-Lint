@@ -33,7 +33,13 @@ const
 
 type
   /// <summary>One entry of fieldrepo.lookup.loaders: a routine that loads a table into a dataset.</summary>
-  /// <remarks>Argument indexes are 0-based; -1 = the routine has no such argument.</remarks>
+  /// <remarks>
+  /// Argument indexes are 0-based; -1 = the routine has no such argument.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupFacts.pas) ?, declaration (DRagLint.FieldRepo.LookupTier.pas) ?, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets (DRagLint.FieldRepo.LookupFacts.pas) ?, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.LoaderSettings (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupTier.ReadLoaders (DRagLint.FieldRepo.LookupTier.pas) ?</para>
+  /// <para>Used in units: DRagLint.FieldRepo.LookupFacts, DRagLint.FieldRepo.LookupTier</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupLoaderSetting = record
     /// <summary>Qualified or bare routine name, as written in the settings file.</summary>
     Routine: string;
@@ -46,10 +52,16 @@ type
   end;
 
   /// <summary>The effective fieldrepo.lookup.* settings of one project (spec 6.4).</summary>
-  /// <remarks>Default(TLookupSettings) is NOT the default settings: use ReadLookupSettings(nil) or
+  /// <remarks>
+  /// Default(TLookupSettings) is NOT the default settings: use ReadLookupSettings(nil) or
   /// ParseLookupSettings('') for those (LocalComponent 'table', LayerImpl 'none', LoadCommands ['cmdTableLoad']).
   /// The two keys removed in 1.62 (layer.max_rows, layer.poll_seconds) have no field: they only add a
-  /// warning.</remarks>
+  /// warning.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupFacts.pas) ?, declaration (DRagLint.FieldRepo.LookupLayer.pas) ?, DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create (DRagLint.FieldRepo.LookupFacts.pas) ?, DRagLint.FieldRepo.LookupTier.DefaultLookupSettings (DRagLint.FieldRepo.LookupTier.pas) (+25 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.LookupFacts, DRagLint.FieldRepo.LookupLayer, DRagLint.FieldRepo.LookupLocal, DRagLint.FieldRepo.LookupSource, DRagLint.FieldRepo.LookupTables, DRagLint.FieldRepo.LookupTier</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupSettings = record
     /// <summary>fieldrepo.lookup.tier: 1, 2 or 3; 0 = not set (no fallback).</summary>
     Tier: Integer;
@@ -79,15 +91,39 @@ type
 /// <summary>The lookup settings of a project.</summary>
 /// <param name="pSettings">The project's settings store; nil = the defaults. Not freed here.</param>
 /// <returns>The effective settings; bad values are replaced by their default and named in Warnings.</returns>
-/// <remarks>Reads pSettings.ProjectFile (the local overlay is not consulted). A missing file, a file that does not
+/// <remarks>
+/// Reads pSettings.ProjectFile (the local overlay is not consulted). A missing file, a file that does not
 /// parse and a missing fieldrepo.lookup object all give the defaults; the unparsable file adds a warning. Never
-/// raises.</remarks>
+/// raises.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupTier.DefaultLookupSettings, DRagLint.FieldRepo.LookupTier.ParseLookupSettings, DRagLint.FieldRepo.LookupTier.Warn</para>
+/// <para>Returns: DefaultLookupSettings; ParseLookupSettings(Text)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.LookupTier.DefaultLookupSettings"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupTier.ParseLookupSettings"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupTier.Warn"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadLookupSettings(pSettings: TProjectSettings): TLookupSettings;
 
 /// <summary>The lookup settings held by one settings-file text.</summary>
 /// <param name="pJson">The whole drag-lint-project.json text; '' = the defaults.</param>
 /// <returns>As ReadLookupSettings.</returns>
-/// <remarks>The seam ReadLookupSettings and the tests share. Never raises.</remarks>
+/// <remarks>
+/// The seam ReadLookupSettings and the tests share. Never raises.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.LookupTier.ReadLookupSettings (DRagLint.FieldRepo.LookupTier.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupTier.Child, DRagLint.FieldRepo.LookupTier.DefaultLookupSettings, DRagLint.FieldRepo.LookupTier.ReadLookupObject, DRagLint.FieldRepo.LookupTier.Warn, TJSONObject</para>
+/// <para>Returns: DefaultLookupSettings</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.FieldRepo.LookupTier.Child"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupTier.DefaultLookupSettings"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupTier.ReadLookupObject"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupTier.Warn"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParseLookupSettings(const pJson: string): TLookupSettings;  // dl:ok unused-public-symbol@acf2 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 implementation

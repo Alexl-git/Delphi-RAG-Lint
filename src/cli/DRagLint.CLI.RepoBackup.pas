@@ -15,11 +15,26 @@ uses
 /// <param name="pSub">The sub-verb.</param>
 /// <param name="pConnection">--connection.</param>
 /// <returns>False only for `backup` with nothing but --repo, --project and --output on the command line.</returns>
-/// <remarks>So a database backup with a forgotten --connection never writes a text backup instead.</remarks>
+/// <remarks>
+/// So a database backup with a forgotten --connection never writes a text backup instead.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.StrayArgument, SameText</para>
+/// <seealso cref="DRagLint.CLI.RepoBackup.StrayArgument"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoDbBackup(const pSub, pConnection: string): Boolean;
 
 /// <summary>True when the command line asks for a backup format other than text (--format sql or zip).</summary>
 /// <returns>False for no --format and for --format text; True for sql, zip and any bad value (so the error is raised here).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.RepoFormatOf</para>
+/// <para>Returns: (RepoFormatOf(VFormat) &lt;&gt; '') or (VFormat &lt;&gt; FORMAT_TEXT)</para>
+/// <seealso cref="DRagLint.CLI.RepoBackup.RepoFormatOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoFormatBackup: Boolean;
 
 /// <summary>`repo backup --format sql|zip`: writes the repository as an SQL script or a zip archive.</summary>
@@ -27,7 +42,20 @@ function IsRepoFormatBackup: Boolean;
 /// <param name="pOutFile">--output; default the repository path plus .sql or .zip.</param>
 /// <returns>0 after printing the written path.</returns>
 /// <exception cref="ERepoError">The repository is missing, the format is unknown, or the writer failed.</exception>
-/// <remarks>Exceptions are for DRagLint.CLI.Repo.RunRepoVerb to print (a format error is exit 2).</remarks>
+/// <remarks>
+/// Exceptions are for DRagLint.CLI.Repo.RunRepoVerb to print (a format error is exit 2).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.RequiredFormat, DRagLint.FieldRepo.Schema.OpenRepository, DRagLint.FieldRepo.SqlBackup.BackupRepositorySql, DRagLint.FieldRepo.TextBackup.BackupRepository, DRagLint.FieldRepo.ZipBackup.BackupRepositoryZip, ExpandFileName, SameText, Writeln</para>
+/// <para>Returns: EXIT_OK</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoBackup.RequiredFormat"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.OpenRepository"/>
+/// <seealso cref="DRagLint.FieldRepo.SqlBackup.BackupRepositorySql"/>
+/// <seealso cref="DRagLint.FieldRepo.TextBackup.BackupRepository"/>
+/// <seealso cref="DRagLint.FieldRepo.ZipBackup.BackupRepositoryZip"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoFormatBackup(const pPath, pOutFile: string): Integer;
 
 /// <summary>`repo restore --format sql|zip --in <file>`: rebuilds the repository from an SQL script or a zip archive.</summary>
@@ -37,6 +65,17 @@ function RunRepoFormatBackup(const pPath, pOutFile: string): Integer;
 /// <returns>0 after printing the repository path.</returns>
 /// <exception cref="ERepoBackupFormatError">The file is malformed; the repository is unchanged.</exception>
 /// <exception cref="ERepoError">No --in, the file is missing, or the repository exists and pReplace is False.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.RequiredFormat, DRagLint.CLI.RepoBackup.RestoreSqlInto, DRagLint.FieldRepo.ZipBackup.RestoreRepositoryZip, ExpandFileName, SameText, Writeln</para>
+/// <para>Returns: EXIT_OK</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoBackup.RequiredFormat"/>
+/// <seealso cref="DRagLint.CLI.RepoBackup.RestoreSqlInto"/>
+/// <seealso cref="DRagLint.FieldRepo.ZipBackup.RestoreRepositoryZip"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoFormatRestore(const pPath, pInFile: string; pReplace: Boolean): Integer;
 
 /// <summary>Runs `repo backup --connection ...`, `repo backup list` or `repo backup purge --keep N [--apply]`.</summary>
@@ -45,17 +84,51 @@ function RunRepoFormatRestore(const pPath, pInFile: string; pReplace: Boolean): 
 /// <param name="pJson">--json: one JSON object on stdout.</param>
 /// <returns>0 = ok (a purge dry run included); 1 = bad arguments (a flag or word that does not belong, has no value or is
 /// given twice), a failed backup, a failed verification, or a file the purge could not delete.</returns>
-/// <remarks>Never prints a password. The purge deletes nothing without --apply and --connection, and then only backups of
-/// the database the connection opens.</remarks>
+/// <exception cref="EFrBackupError"><!-- drag-lint:auto --></exception>
+/// <remarks>
+/// Never prints a password. The purge deletes nothing without --apply and --connection, and then only backups of
+/// the database the connection opens.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.DbBackupProblem, DRagLint.CLI.RepoBackup.RunBackup, DRagLint.CLI.RepoBackup.RunList, DRagLint.CLI.RepoBackup.RunPurge, DRagLint.CLI.RepoBackup.ScrubSecrets, ParamStr, SameText, Writeln</para>
+/// <para>Returns: EXIT_FAIL; RunList(pConnection, pJson); RunPurge(pConnection, pJson); RunBackup(pConnection, pJson)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoBackup.DbBackupProblem"/>
+/// <seealso cref="DRagLint.CLI.RepoBackup.RunBackup"/>
+/// <seealso cref="DRagLint.CLI.RepoBackup.RunList"/>
+/// <seealso cref="DRagLint.CLI.RepoBackup.RunPurge"/>
+/// <seealso cref="DRagLint.CLI.RepoBackup.ScrubSecrets"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoDbBackup(const pRepo, pConnection: string; pJson: Boolean): Integer;
 
 /// <summary>What is wrong with --verify or --backup-name on this command line.</summary>
 /// <returns>'' = usable.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.ArgsProblem (DRagLint.CLI.RepoAlter.pas), DRagLint.CLI.RepoBackup.DbBackupProblem (DRagLint.CLI.RepoBackup.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.CommandLineFlag, DRagLint.CLI.RepoBackup.CommandLineValue, DRagLint.FieldRepo.BackupManifest.ResolveBackupName, DRagLint.FieldRepo.FbBackup.RemoteNameProblem, MatchText</para>
+/// <para>Returns: if CommandLineFlag('--verify') and not MatchText(CommandLineValue('--verify'), [VERIFY_FULL, VERIFY_QUICK]) then; '--backup-name: ' + VProblem; RemoteNameProblem(CommandLineValue(FLAG_CONNECTION), CommandLineValue('--backup-name'))</para>
+/// <seealso cref="DRagLint.CLI.RepoBackup.CommandLineFlag"/>
+/// <seealso cref="DRagLint.CLI.RepoBackup.CommandLineValue"/>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.ResolveBackupName"/>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteNameProblem"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BackupArgsProblem: string;
 
 /// <summary>What stops a backup of the server of --connection with the --verify of this command line.</summary>
 /// <param name="pConnection">--connection.</param>
 /// <returns>'' = nothing; a server on another machine needs --verify quick given explicitly (see RemoteVerifyProblem).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterTable (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.CommandLineValue, DRagLint.FieldRepo.FbBackup.RemoteVerifyProblem, SameText</para>
+/// <para>Returns: RemoteVerifyProblem(pConnection, if SameText(CommandLineValue('--verify'), VERIFY_QUICK) then fvmQuick else fvmFull)</para>
+/// <seealso cref="DRagLint.CLI.RepoBackup.CommandLineValue"/>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteVerifyProblem"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RemoteBackupProblem(const pConnection: string): string;
 
 /// <summary>Makes the verified, recorded backup of `alter-table --apply`.</summary>
@@ -65,12 +138,27 @@ function RemoteBackupProblem(const pConnection: string): string;
 /// <returns>What the report prints.</returns>
 /// <exception cref="EFrBackupError">The backup or its verification failed; the message may hold driver text, scrub it
 /// with ScrubSecrets.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.MakeBackup</para>
+/// <para>Returns: MakeBackup(pConnection, pTable, pIdentity)</para>
+/// <para>Catches: Exception (raises EFrBackupError)</para>
+/// <seealso cref="DRagLint.CLI.RepoBackup.MakeBackup"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BackupBeforeApply(const pConnection, pTable: string; pIdentity: Int64): TFrAlterBackup;
 
 /// <summary>Masks every password value of a connection string in a text.</summary>
 /// <param name="pText">The text.</param>
 /// <param name="pConnection">The connection string.</param>
 /// <returns>The text with each password replaced by ***.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterTable (DRagLint.CLI.RepoAlter.pas), DRagLint.CLI.RepoAlter.ScrubOutcome (DRagLint.CLI.RepoAlter.pas), DRagLint.CLI.RepoBackup.RunRepoDbBackup (DRagLint.CLI.RepoBackup.pas)</para>
+/// <para>Calls: Copy, MatchText, Pos, StringReplace, Trim</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ScrubSecrets(const pText, pConnection: string): string;
 
 implementation

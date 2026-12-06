@@ -12,6 +12,12 @@ uses
 
 type
   /// <summary>Where and when the schema facts of a repository were read.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaFacts.pas) ?, declaration (DRagLint.FieldRepo.SchemaFactsEx.pas) ?, DRagLint.FieldRepo.SchemaFacts.SchemaInfo (DRagLint.FieldRepo.SchemaFacts.pas), DRagLint.FieldRepo.SchemaFactsEx.TSchemaFacts.Info (DRagLint.FieldRepo.SchemaFactsEx.pas) ?, DRagLint.Lint.SchemaRules.SchemaFactsBanner (DRagLint.Lint.SchemaRules.pas) ?</para>
+  /// <para>Used in units: DRagLint.FieldRepo.SchemaFacts, DRagLint.FieldRepo.SchemaFactsEx, DRagLint.Lint.SchemaRules</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSchemaInfo = record
     /// <summary>UTC ISO-8601 time of the last applied schema read; '' when none.</summary>
     ReadAtUtc: string;
@@ -24,13 +30,31 @@ type
 /// <summary>True when schema facts were ever applied to the repository.</summary>
 /// <param name="pRepo">An open repository connection (any schema version).</param>
 /// <returns>False on a schema-1 repository and on a v2 repository that never had a schema read applied.</returns>
-/// <remarks>Read-only; the test is DL_META schema_read_at_utc, so a repository whose schema read legitimately
-/// found zero tables still reports True.</remarks>
+/// <remarks>
+/// Read-only; the test is DL_META schema_read_at_utc, so a repository whose schema read legitimately
+/// found zero tables still reports True.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoHandlers.PlanLengths (DRagLint.CLI.RepoHandlers.pas), DRagLint.CLI.RepoPaths.RunRepoPathsVerb (DRagLint.CLI.RepoPaths.pas), DRagLint.FieldRepo.AlterFacts.ReadRepoTable (DRagLint.FieldRepo.AlterFacts.pas), DRagLint.FieldRepo.SchemaFactsEx.LoadSchemaFacts (DRagLint.FieldRepo.SchemaFactsEx.pas), DRagLint.Lint.SchemaRules.RunLocalNaming (DRagLint.Lint.SchemaRules.pas) (+1 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.GetRepoMeta, DRagLint.FieldRepo.SchemaFacts.IsV2</para>
+/// <para>Returns: IsV2(pRepo) and (GetRepoMeta(pRepo, META_READ_AT) &lt;&gt; '')</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.GetRepoMeta"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaFacts.IsV2"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HasSchema(pRepo: TFDConnection): Boolean;
 
 /// <summary>The provenance of the schema facts.</summary>
 /// <param name="pRepo">An open repository connection.</param>
 /// <returns>A record with empty strings when no schema was applied.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.AlterFacts.ReadRepoTable (DRagLint.FieldRepo.AlterFacts.pas), DRagLint.FieldRepo.SchemaFactsEx.TSchemaFacts.Create (DRagLint.FieldRepo.SchemaFactsEx.pas), DRagLint.Lint.SchemaRules.SchemaFactsBanner (DRagLint.Lint.SchemaRules.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Schema.GetRepoMeta, DRagLint.FieldRepo.SchemaFacts.IsV2</para>
+/// <para>Returns: Default(TSchemaInfo)</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.GetRepoMeta"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaFacts.IsV2"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SchemaInfo(pRepo: TFDConnection): TSchemaInfo;
 
 /// <summary>Declared character length of a column.</summary>
@@ -39,12 +63,27 @@ function SchemaInfo(pRepo: TFDConnection): TSchemaInfo;
 /// <param name="pColumn">Column name (case-insensitive).</param>
 /// <returns>The field's own CHAR_LENGTH, else its domain's CHAR_LENGTH, else -1 (unknown, or not a
 /// character column, or no schema facts).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanWidthAndSize (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.SizeOfRow (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.Handlers.PlanMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.Lint.SchemaRules.TSchemaScan.CharLength (DRagLint.Lint.SchemaRules.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaFacts.IsV2</para>
+/// <para>Returns: CHAR_LENGTH_UNKNOWN; VQuery.Fields[0].AsInteger; VQuery.Fields[1].AsInteger</para>
+/// <seealso cref="DRagLint.FieldRepo.SchemaFacts.IsV2"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ColumnCharLength(pRepo: TFDConnection; const pTable, pColumn: string): Integer;
 
 /// <summary>Primary key columns of a table, in key order.</summary>
 /// <param name="pRepo">An open repository connection.</param>
 /// <param name="pTable">Table name (case-insensitive).</param>
 /// <returns>The column names; an empty array when the table has no primary key or no schema facts.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLookup (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.LookupKeyColumn (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaFacts.IsV2</para>
+/// <seealso cref="DRagLint.FieldRepo.SchemaFacts.IsV2"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PrimaryKey(pRepo: TFDConnection; const pTable: string): TArray<string>;  // dl:ok unused-public-symbol@db9b -- REVIEWED 2026-11-22 FR-SCHEMA: public API of the schema-in-repository feature: used by the CLI / tests / lane FR-LINT, outside this project index
 
 implementation

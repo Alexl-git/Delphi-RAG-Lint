@@ -13,9 +13,20 @@ uses
 /// <param name="pTable">Table name (case-insensitive).</param>
 /// <returns>The facts; Found = False when no data column row exists.</returns>
 /// <exception cref="EFrAlterError">The repository is schema 1 or holds no schema facts.</exception>
-/// <remarks>Data columns are the rows with FIELD_KIND NULL / 1 that are neither calculated nor lookup. CHAR_LENGTH is
+/// <remarks>
+/// Data columns are the rows with FIELD_KIND NULL / 1 that are neither calculated nor lookup. CHAR_LENGTH is
 /// the length of a character column; STRING_SIZE stands in when CHAR_LENGTH is NULL; two different values mark the
-/// row inconsistent.</remarks>
+/// row inconsistent.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.ReadRepository (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.AlterFacts.ReadColumn, DRagLint.FieldRepo.AlterFacts.ReadDomains, DRagLint.FieldRepo.SchemaFacts.HasSchema, DRagLint.FieldRepo.SchemaFacts.SchemaInfo</para>
+/// <para>Returns: Default(TFrRepoTable)</para>
+/// <seealso cref="DRagLint.FieldRepo.AlterFacts.ReadColumn"/>
+/// <seealso cref="DRagLint.FieldRepo.AlterFacts.ReadDomains"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaFacts.HasSchema"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaFacts.SchemaInfo"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadRepoTable(pRepo: TFDConnection; const pTable: string): TFrRepoTable;
 
 implementation

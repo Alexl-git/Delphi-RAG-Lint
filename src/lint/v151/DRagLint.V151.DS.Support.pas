@@ -237,8 +237,6 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Collect(const N: TTSNode; AFacts: TDsFacts; ARoot: Boolean);
-    /// <summary><!-- drag-lint:auto sum -->Reads a call out of an exprCall, an exprDot
-    /// used as a call, or (inside a with) a bare identifier.</summary>
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="ACall"><!-- drag-lint:auto type -->out TDsCall</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>

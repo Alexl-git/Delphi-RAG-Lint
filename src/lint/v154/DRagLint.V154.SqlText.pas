@@ -17,12 +17,23 @@ uses
 
 type
   /// <summary>What a SQL text does.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.VerbOf (DRagLint.V154.SqlText.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSqlVerb = (svNone, svSelect, svInsert, svUpdate, svDelete, svMerge, svProcedure, svOther);
 
   /// <summary>The facts of one SQL text.</summary>
-  /// <remarks>ParamReason = '' means ParamNames is the complete list; with a reason the list is not usable.
+  /// <remarks>
+  /// ParamReason = '' means ParamNames is the complete list; with a reason the list is not usable.
   /// Source is filled for svSelect only and has its own Reason. TargetColumns is the column list an INSERT names
-  /// (empty when it names none).</remarks>
+  /// (empty when it names none).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V154.SCHEMA.Support.pas) ?, declaration (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SCHEMA.Support.IsListed (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SqlText.ReadSqlText (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.ReadTarget (DRagLint.V154.SqlText.pas) ?</para>
+  /// <para>Used in units: DRagLint.V154.SCHEMA.Support, DRagLint.V154.SqlText</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSqlTextFacts = record
     /// <summary>The SQL text; '' = none.</summary>
     Sql          : string;
@@ -41,6 +52,14 @@ type
     /// <summary>True when the SQL has a parameter of that name (any case).</summary>
     /// <param name="AName">Parameter name without the colon.</param>
     /// <returns>False also when the names are not known.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SQL.Support.CheckSqlParams (DRagLint.V154.SQL.Support.pas)</para>
+    /// <para>Calls: MatchText</para>
+    /// <para>Returns: (ParamReason = '') and MatchText(AName, ParamNames)</para>
+    /// <para>Reads: ParamReason, ParamNames</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasParam(const AName: string): Boolean;
   end;
 
@@ -51,11 +70,20 @@ type
   /// sskParamsOther: any other use of Params, or a link that fills them (Member says which). sskRun: Open, ExecSQL, Execute, Active := True.
   /// sskField: FieldByName / FindField. sskNoParams: ParamCheck or parameter creation is switched. sskCreated: the
   /// variable is assigned. sskPassed: the dataset itself is passed on, stored or aliased.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlDataset.Has (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.AddSite (DRagLint.V154.SqlText.pas)</para>
+  /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSqlSiteKind = (sskSqlSet, sskSqlAdd, sskSqlClear, sskSqlOther, sskParam, sskParamsOther, sskRun, sskField, sskNoParams,
     sskCreated, sskPassed);
 
   /// <summary>One place where the unit touches a dataset.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V154.SCHEMA.Support.StatedAt (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.StatedInUnit (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SQL.Support.CallsInLoop (DRagLint.V154.SQL.Support.pas), DRagLint.V154.SqlText.TSqlTextScan.AddSite (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.OneText (DRagLint.V154.SqlText.pas) (+17 more)</para>
+  /// <para>Used in units: DRagLint.V154.SCHEMA.Support, DRagLint.V154.SQL.Support, DRagLint.V154.SqlText</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSqlSite = record
     Kind    : TSqlSiteKind;
     /// <summary>Member name, lower case ('parambyname', 'open', 'items').</summary>
@@ -81,9 +109,20 @@ type
   end;
 
   /// <summary>How the unit reaches a dataset.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.NewDataset (DRagLint.V154.SqlText.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSqlScope = (ssLocal, ssParameter, ssMember, ssUnitVar, ssOther);
 
   /// <summary>What the .dfm states about one dataset component.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SqlText.ReadDfm (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.BindDfm (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SqlText.TSqlTextScan.MemberKey (DRagLint.V154.SqlText.pas) ?</para>
+  /// <para>Used in units: DRagLint.V154.SqlText</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSqlDfmDataset = record
     Name       : string;
     ClassName  : string;
@@ -106,6 +145,12 @@ type
   end;
 
   /// <summary>One dataset of a unit.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V154.SCHEMA.Support.DatasetKeyOf (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.IsMadeField (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.StatedAt (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.StatedInUnit (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SqlText.TSqlTextScan.NewDataset (DRagLint.V154.SqlText.pas) (+33 more)</para>
+  /// <para>Used in units: DRagLint.V154.SCHEMA.Support, DRagLint.V154.SQL.Support, DRagLint.V154.SqlText</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSqlDataset = class
   strict private
     FName     : string;
@@ -123,6 +168,13 @@ type
     /// <summary>True when a site of one of AKinds exists.</summary>
     /// <param name="AKinds">Kinds to look for.</param>
     /// <returns>Whether one exists.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SCHEMA.Support.StatedAt (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.StatedInUnit (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SQL.Support.CheckSqlParams (DRagLint.V154.SQL.Support.pas), DRagLint.V154.SqlText.TSqlTextScan.Blocked (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.Conclude (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Returns: False</para>
+    /// <para>Effect-free (proven)</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Has(const AKinds: array of TSqlSiteKind): Boolean;
     /// <summary>The dataset as the code names it first (Q, dmMain.qryX).</summary>
     property Name: string read FName write FName;
@@ -150,20 +202,61 @@ type
   end;
 
   /// <summary>Every dataset one unit uses.</summary>
-  /// <remarks>Built in the constructor from the cached parse tree, the unit's own .dfm, the .dfm of another unit's
+  /// <remarks>
+  /// Built in the constructor from the cached parse tree, the unit's own .dfm, the .dfm of another unit's
   /// dataset (through the index) and the index. Without an index, names the unit does not declare stay ssOther with a
-  /// Reason. A text .dfm only: a binary one gives the reason "the DFM is binary". Not thread-safe.</remarks>
+  /// Reason. A text .dfm only: a binary one gives the reason "the DFM is binary". Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.CheckSiteType (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.StatedInUnit (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas), DRagLint.V154.SQL.TV154SQLRules.CheckFile (DRagLint.V154.SQL.pas) (+11 more)</para>
+  /// <para>Used in units: DRagLint.V154.SCHEMA, DRagLint.V154.SCHEMA.Support, DRagLint.V154.SQL, DRagLint.V154.SQL.Support</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSqlTextScan = class  // dl:ok god-class@0e13,high-response@0e13 -- REVIEWED 2026-11-23 v154 SQL: one walk over one unit; scope, with and statement-list state belong together
   public type
     { One link of an access chain: Q . SQL . Add ('x'). }
+    /// <summary><!-- drag-lint:auto sum -->One link of an access chain: Q . SQL . Add
+    /// ('x').</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Used by: declaration (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SqlText.ArgCountOf (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SqlText.ArgOf (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SqlText.TSqlTextScan.Flatten (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkChain (DRagLint.V154.SqlText.pas) ? (+3 more)</para>
+    /// <para>Used in units: DRagLint.Charts.Q.Effects, DRagLint.Index.RepoCopy, DRagLint.Refactor.Unwith, DRagLint.V154.SqlText</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AskOutside"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     TLink = record
       Name : string;
       Node : TTSNode;
       Args : TTSNode;   // exprArgs of a call or a subscript; null when none
       Sub  : Boolean;   // Args belong to [..]
     end;
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Used by: declaration (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.Flatten (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkChain (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkWith (DRagLint.V154.SqlText.pas) (+5 more)</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AskOutside"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     TLinks = TArray<TLink>;
     { One declaration a routine can see. }
+    /// <summary><!-- drag-lint:auto sum -->One declaration a routine can see.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Used by: declaration (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SqlText.TSqlTextScan.AddConst (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.AddVars (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.FindDecl (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment (DRagLint.V154.SqlText.pas) (+4 more)</para>
+    /// <para>Used in units: DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Walk, DRagLint.V154.SqlText</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AskOutside"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     TDecl = record
       Key    : string;
       TypeName: string;
@@ -171,6 +264,16 @@ type
       Value  : TTSNode; // initialiser of a constant; null for a variable
       IsConst: Boolean;
     end;
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Used by: declaration (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SqlText.TSqlTextScan.AddConst (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SqlText.TSqlTextScan.CollectUnit (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SqlText.TSqlTextScan.WalkRoutine (DRagLint.V154.SqlText.pas) (+1 more)</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AskOutside"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     TScopeMap = TDictionary<string, TDecl>;
   strict private
     FFile     : string;
@@ -195,44 +298,618 @@ type
     FAnswers  : TDictionary<string, string>;      // this scan's store answers: OutsideReason text, or 1/0 for a table
     FHasRecv  : Boolean;                          // the index has ref_receivers, ref_types and dfm_properties
     FRefs     : TDictionary<string, TPair<Int64, string>>;  // line:col:name -> symbol id and static type; nil until asked
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: '';
+    /// TEncoding.UTF8.GetString(FSrc, First, Last - First).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.AddConst (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.AddVars (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.CollectFields (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.CollectUnit (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.Eval (DRagLint.V154.SqlText.pas) (+5 more)</para>
+    /// <para>Calls: Integer, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Reads: FSrc</para>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.EndByte"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Txt(const ANode: TTSNode): string;
+    /// <summary><!-- drag-lint:auto sum -->Unit-level variables, constants and the fields
+    /// of every class. Routine bodies are not entered.</summary>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="AClass"><!-- drag-lint:auto type -->const string</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.CollectFields (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.CollectUnit (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.TSqlTextScan.AddConst, DRagLint.V154.SqlText.TSqlTextScan.AddVars, DRagLint.V154.SqlText.TSqlTextScan.CollectFields, DRagLint.V154.SqlText.TSqlTextScan.CollectUnit, DRagLint.V154.SqlText.TSqlTextScan.Txt, MatchStr, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Reads: FUnitVars</para>
+    /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.CollectFields"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Txt"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure CollectUnit(const ANode: TTSNode; const AClass: string);
+    /// <summary><!-- drag-lint:auto sum -->---- declarations ----</summary>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="AClass"><!-- drag-lint:auto type -->const string</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.CollectFields (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.CollectUnit (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.LeafName, DRagLint.V154.SqlText.TSqlTextScan.AddConst, DRagLint.V154.SqlText.TSqlTextScan.CollectFields, DRagLint.V154.SqlText.TSqlTextScan.CollectUnit, DRagLint.V154.SqlText.TSqlTextScan.Txt, LowerCase, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Reads: FFields</para>
+    /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.V154.SqlText.LeafName"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.CollectUnit"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Txt"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure CollectFields(const ANode: TTSNode; const AClass: string);
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="AMap"><!-- drag-lint:auto type -->TScopeMap</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.CollectFields (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.CollectUnit (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkRoutine (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.TSqlTextScan.Txt, LowerCase, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Reads: FConsts</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Txt"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure AddConst(const ANode: TTSNode; AMap: TScopeMap);
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="AMap"><!-- drag-lint:auto type -->TScopeMap</param>
+    /// <param name="AParam"><!-- drag-lint:auto type -->Boolean</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.CollectUnit (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkRoutine (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.LeafName, DRagLint.V154.SqlText.TSqlTextScan.Txt, Format, LowerCase, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <seealso cref="DRagLint.V154.SqlText.LeafName"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Txt"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure AddVars(const ANode: TTSNode; AMap: TScopeMap; AParam: Boolean);
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Walk (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.TSqlTextScan.AddConst, DRagLint.V154.SqlText.TSqlTextScan.AddVars, DRagLint.V154.SqlText.TSqlTextScan.Txt, DRagLint.V154.SqlText.TSqlTextScan.WalkChildren, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 50 lines (full implementation)</para>
+    /// <para>Reads: FOwner, FRoutine, FWith, FScopes   Writes: FRoutine, FOwner, FWith</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Txt"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.WalkChildren"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure WalkRoutine(const ANode: TTSNode);
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.Walk (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkChain (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkChildren (DRagLint.V154.SqlText.pas) (+2 more)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.ArrayHas, DRagLint.V154.SqlText.ListKey, DRagLint.V154.SqlText.TSqlTextScan.Walk, DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment, DRagLint.V154.SqlText.TSqlTextScan.WalkChain, DRagLint.V154.SqlText.TSqlTextScan.WalkChildren, DRagLint.V154.SqlText.TSqlTextScan.WalkControl, DRagLint.V154.SqlText.TSqlTextScan.WalkRoutine, DRagLint.V154.SqlText.TSqlTextScan.WalkWith, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 25 lines (full implementation)</para>
+    /// <para>Reads: FList0   Writes: FList0</para>
+    /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.V154.SqlText.ArrayHas"/>
+    /// <seealso cref="DRagLint.V154.SqlText.ListKey"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.WalkChain"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.WalkChildren"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Walk(const ANode: TTSNode);
+    /// <summary><!-- drag-lint:auto sum -->---- the walk ----</summary>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Walk (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkChain (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkRoutine (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.TSqlTextScan.Walk, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Walk"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure WalkChildren(const ANode: TTSNode);
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Walk (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.TSqlTextScan.AddSite, DRagLint.V154.SqlText.TSqlTextScan.DatasetOf, DRagLint.V154.SqlText.TSqlTextScan.Flatten, DRagLint.V154.SqlText.TSqlTextScan.Walk, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 31 lines (full implementation)</para>
+    /// <para>Reads: FWith</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.DatasetOf"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Flatten"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Walk"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure WalkWith(const ANode: TTSNode);
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Walk (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.LeafName, DRagLint.V154.SqlText.TSqlTextScan.AddCreated, DRagLint.V154.SqlText.TSqlTextScan.DatasetOf, DRagLint.V154.SqlText.TSqlTextScan.Flatten, DRagLint.V154.SqlText.TSqlTextScan.Txt, DRagLint.V154.SqlText.TSqlTextScan.Walk, DRagLint.V154.SqlText.TSqlTextScan.WalkChildren, Format, LowerCase (+6 more)</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 38 lines (full implementation)</para>
+    /// <para>Reads: FScopes</para>
+    /// <seealso cref="DRagLint.V154.SqlText.LeafName"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.DatasetOf"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Flatten"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Txt"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure WalkAssignment(const ANode: TTSNode);
+    /// <summary><!-- drag-lint:auto sum -->if / loop / case: a single statement below one
+    /// of these is a list of its own.</summary>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Walk (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.ListKey, DRagLint.V154.SqlText.TSqlTextScan.Walk, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
+    /// <para>Reads: FList0   Writes: FList0</para>
+    /// <seealso cref="DRagLint.V154.SqlText.ListKey"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Walk"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure WalkControl(const ANode: TTSNode);
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Walk (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.ArrayHas, DRagLint.V154.SqlText.IsDatasetMember, DRagLint.V154.SqlText.LeafName, DRagLint.V154.SqlText.TSqlTextScan.AddSite, DRagLint.V154.SqlText.TSqlTextScan.DatasetOf, DRagLint.V154.SqlText.TSqlTextScan.FindDecl, DRagLint.V154.SqlText.TSqlTextScan.Flatten, DRagLint.V154.SqlText.TSqlTextScan.Member, DRagLint.V154.SqlText.TSqlTextScan.Txt (+10 more)</para>
+    /// <para>Complexity: 24 (cyclomatic, outer body), 57 lines (full implementation)</para>
+    /// <para>Reads: FWith</para>
+    /// <seealso cref="DRagLint.V154.SqlText.ArrayHas"/>
+    /// <seealso cref="DRagLint.V154.SqlText.IsDatasetMember"/>
+    /// <seealso cref="DRagLint.V154.SqlText.LeafName"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.DatasetOf"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure WalkChain(const ANode: TTSNode);
+    /// <summary><!-- drag-lint:auto sum -->Splits a chain of names, calls and subscripts.
+    /// ABase is set when the chain starts with something else.</summary>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="ALinks"><!-- drag-lint:auto type -->out TLinks</param>
+    /// <param name="ABase"><!-- drag-lint:auto type -->out TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: True.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Eval (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.Flatten (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkChain (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkWith (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.TSqlTextScan.Flatten, DRagLint.V154.SqlText.TSqlTextScan.Txt, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 40 lines (full implementation)</para>
+    /// <para>Recursive</para>
+    /// <para>Mutates: ALinks (out), ABase (out)</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Txt"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Flatten(const ANode: TTSNode; out ALinks: TLinks; out ABase: TTSNode): Boolean;
+    /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
+    /// <param name="ALinks"><!-- drag-lint:auto type -->const TLinks</param>
+    /// <param name="AFrom"><!-- drag-lint:auto type -->Integer</param>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.WalkChain (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.ArgCountOf, DRagLint.V154.SqlText.ArgOf, DRagLint.V154.SqlText.ArrayHas, DRagLint.V154.SqlText.TSqlTextScan.AddSite, DRagLint.V154.SqlText.TSqlTextScan.ParamsMember, DRagLint.V154.SqlText.TSqlTextScan.RunMember, DRagLint.V154.SqlText.TSqlTextScan.SqlMember, LowerCase, MatchText</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 20 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.V154.SqlText.ArgCountOf"/>
+    /// <seealso cref="DRagLint.V154.SqlText.ArgOf"/>
+    /// <seealso cref="DRagLint.V154.SqlText.ArrayHas"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.ParamsMember"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Member(const AData: TSqlDataset; const ALinks: TLinks; AFrom: Integer; const ANode: TTSNode);
+    /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
+    /// <param name="ALinks"><!-- drag-lint:auto type -->const TLinks</param>
+    /// <param name="AFrom"><!-- drag-lint:auto type -->Integer</param>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Member (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.ArgCountOf, DRagLint.V154.SqlText.ArgOf, DRagLint.V154.SqlText.AssignedTo, DRagLint.V154.SqlText.TSqlTextScan.AddSite, LowerCase, MatchStr, SameText, TreeSitter.TTSNodeHelper.IsNull</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 25 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.V154.SqlText.ArgCountOf"/>
+    /// <seealso cref="DRagLint.V154.SqlText.ArgOf"/>
+    /// <seealso cref="DRagLint.V154.SqlText.AssignedTo"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure SqlMember(const AData: TSqlDataset; const ALinks: TLinks; AFrom: Integer; const ANode: TTSNode);
+    /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
+    /// <param name="ALinks"><!-- drag-lint:auto type -->const TLinks</param>
+    /// <param name="AFrom"><!-- drag-lint:auto type -->Integer</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Member (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.ArgCountOf, DRagLint.V154.SqlText.ArgOf, DRagLint.V154.SqlText.ArrayHas, DRagLint.V154.SqlText.TSqlTextScan.AddSite, LowerCase, TreeSitter.TTSNodeHelper.IsNull</para>
+    /// <seealso cref="DRagLint.V154.SqlText.ArgCountOf"/>
+    /// <seealso cref="DRagLint.V154.SqlText.ArgOf"/>
+    /// <seealso cref="DRagLint.V154.SqlText.ArrayHas"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure ParamsMember(const AData: TSqlDataset; const ALinks: TLinks; AFrom: Integer);
+    /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
+    /// <param name="ALink"><!-- drag-lint:auto type -->const TLink</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Member (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.ArgCountOf, DRagLint.V154.SqlText.ArgOf, DRagLint.V154.SqlText.AssignedTo, DRagLint.V154.SqlText.TSqlTextScan.AddSite, LowerCase, MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 23 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.V154.SqlText.ArgCountOf"/>
+    /// <seealso cref="DRagLint.V154.SqlText.ArgOf"/>
+    /// <seealso cref="DRagLint.V154.SqlText.AssignedTo"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure RunMember(const AData: TSqlDataset; const ALink: TLink);
+    /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="ADecl"><!-- drag-lint:auto type -->out TDecl</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.DatasetOf (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.EvalConst (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkChain (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, LowerCase</para>
+    /// <para>Reads: FScopes</para>
+    /// <para>Mutates: ADecl (out)</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AskOutside"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FindDecl(const AName: string; out ADecl: TDecl): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->The dataset the first ACount links name.
+    /// ACreate: a member access proves it is one even when its type is not seen.</summary>
+    /// <param name="ALinks"><!-- drag-lint:auto type -->const TLinks</param>
+    /// <param name="ACount"><!-- drag-lint:auto type -->Integer</param>
+    /// <param name="ACreate"><!-- drag-lint:auto type -->Boolean</param>
+    /// <returns><!-- drag-lint:auto -->TSqlDataset -- Observed: nil; NewDataset(Item.Key,
+    /// Name, Item.TypeName, (if Item.IsParam then ssParameter else ssLocal), Leaf, True);
+    /// NewDataset('M:' + LowerCase(FOwner + SEP + Name), Name, TypeName, ssMember, Leaf,
+    /// True); NewDataset('G:' + LowerCase(Name), Name, TypeName, ssUnitVar, Leaf, True);
+    /// NewDataset('X:' + LowerCase(FOwner + SEP + Name), Name, '', ssOther, Leaf,
+    /// ACreate); NewDataset('X:' + LowerCase(Name), Name, '', ssOther, Leaf, ACreate).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkChain (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkWith (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.IsSqlClass, DRagLint.V154.SqlText.TSqlTextScan.FindDecl, DRagLint.V154.SqlText.TSqlTextScan.MemberKey, DRagLint.V154.SqlText.TSqlTextScan.NewDataset, LowerCase, SameText, TreeSitter.TTSNodeHelper.IsNull</para>
+    /// <para>Complexity: 21 (cyclomatic, outer body), 40 lines (full implementation)</para>
+    /// <para>Reads: FByKey, FOwner, FUnitVars</para>
+    /// <seealso cref="DRagLint.V154.SqlText.IsSqlClass"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.FindDecl"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.MemberKey"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.NewDataset"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function DatasetOf(const ALinks: TLinks; ACount: Integer; ACreate: Boolean): TSqlDataset;
+    /// <summary><!-- drag-lint:auto sum -->A field of the class whose method is walked,
+    /// or a component of its form.</summary>
+    /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AType"><!-- drag-lint:auto type -->out string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.DatasetOf (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.TSqlTextScan.LoadDfm, LowerCase, SameText</para>
+    /// <para>Reads: FOwner, FFields, FFile, FDfmRoots, FDfms</para>
+    /// <para>Mutates: AType (out)</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.LoadDfm"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function MemberKey(const AName: string; out AType: string): Boolean;
+    /// <param name="AKey"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AType"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AScope"><!-- drag-lint:auto type -->TSqlScope</param>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="ACreate"><!-- drag-lint:auto type -->Boolean</param>
+    /// <returns><!-- drag-lint:auto -->TSqlDataset -- Observed: nil; TSqlDataset.Create.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.DatasetOf (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.TSqlTextScan.BindDfm, DRagLint.V154.SqlText.TSqlTextScan.BindSymbol</para>
+    /// <para>Reads: FByKey, FLate, FOwner, FDatasets</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.BindDfm"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.BindSymbol"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function NewDataset(const AKey, AName, AType: string; AScope: TSqlScope; const ANode: TTSNode;
       ACreate: Boolean): TSqlDataset;
+    /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
+    /// <param name="AKind"><!-- drag-lint:auto type -->TSqlSiteKind</param>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="AMember"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AArg"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="AArgs"><!-- drag-lint:auto type -->Integer</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.AddCreated (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.Member (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.ParamsMember (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.RunMember (DRagLint.V154.SqlText.pas) (+3 more)</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.V154.SqlText.TSqlTextScan.Eval, Integer, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Reads: FFile, FRoutine, FList0</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Eval"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.EndPoint"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure AddSite(const AData: TSqlDataset; AKind: TSqlSiteKind; const ANode: TTSNode; const AMember: string;
       const AArg: TTSNode; AArgs: Integer);
+    /// <summary><!-- drag-lint:auto sum -->The variable is assigned; AClass is the class
+    /// the right side creates, '' when it is something else.</summary>
+    /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="AClass"><!-- drag-lint:auto type -->const string</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.TSqlTextScan.AddSite</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AskOutside"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.BindDfm"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure AddCreated(const AData: TSqlDataset; const ANode: TTSNode; const AClass: string);
+    /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="AText"><!-- drag-lint:auto type -->out string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: True; False;
+    /// LiteralsOf(Value.NamedChild(Value.NamedChildCount - 1), Parsed.Src, AText).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Eval (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.SqlText.FindConstNode, DRagLint.V154.SqlText.LiteralsOf, DRagLint.V154.SqlText.TSqlTextScan.Eval, DRagLint.V154.SqlText.TSqlTextScan.FindDecl, DRagLint.V154.SqlText.TSqlTextScan.NewQuery, DRagLint.V154.SqlText.TSqlTextScan.SymbolAt, LowerCase, SameText, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 33 lines (full implementation)</para>
+    /// <para>Reads: FConsts</para>
+    /// <para>SQL: reads FILES, SYMBOLS</para>
+    /// <para>Mutates: AText (out)</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V154.SqlText.FindConstNode"/>
+    /// <seealso cref="DRagLint.V154.SqlText.LiteralsOf"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Eval"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.FindDecl"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function EvalConst(const AName: string; const ANode: TTSNode; out AText: string): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->A query on the index; the caller frees it.</summary>
+    /// <param name="ASql"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TObject -- Observed: Query.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.AskOutside (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.BindDfm (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.EvalConst (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.LoadRefs (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.TableExists (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection</para>
+    /// <para>Reads: FStore</para>
+    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function NewQuery(const ASql: string): TObject;
+    /// <summary><!-- drag-lint:auto sum -->The references of the file, read once: one
+    /// query per name costs seconds on a large form.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.RefAt (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.RefKey, DRagLint.V154.SqlText.TSqlTextScan.NewQuery</para>
+    /// <para>Reads: FFileId, FRefs   Writes: FRefs</para>
+    /// <para>SQL: reads REF_TYPES, REFS</para>
+    /// <seealso cref="DRagLint.V154.SqlText.RefKey"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.NewQuery"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure LoadRefs;
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->TPair&lt;Int64, string&gt; -- Observed:
+    /// Default(TPair&lt;Int64, string&gt;).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.StaticType (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.SymbolAt (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.V154.SqlText.RefKey, DRagLint.V154.SqlText.TSqlTextScan.LoadRefs, DRagLint.V154.SqlText.TSqlTextScan.Txt, Integer, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Reads: FHasRecv, FFileId, FRefs, FFile</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
+    /// <seealso cref="DRagLint.V154.SqlText.RefKey"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.LoadRefs"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Txt"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.StartPoint"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function RefAt(const ANode: TTSNode): TPair<Int64, string>;
+    /// <summary><!-- drag-lint:auto sum -->The symbol the index binds the name at ANode
+    /// to; 0 = none.</summary>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->Int64 -- Observed: RefAt(ANode).Key.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.BindSymbol (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.EvalConst (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.TSqlTextScan.RefAt</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.RefAt"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function SymbolAt(const ANode: TTSNode): Int64;
 
+    /// <summary><!-- drag-lint:auto sum -->The form is parsed once per process (and again
+    /// when the file changes), whichever unit asks.</summary>
+    /// <param name="ADfm"><!-- drag-lint:auto type -->const string</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.BindDfm (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.MemberKey (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.DfmCacheGet, DRagLint.V154.SqlText.DfmCachePut, DRagLint.V154.SqlText.ReadDfm, LowerCase, SameValue</para>
+    /// <para>Reads: FDfms, FDfmRoots, FDfmNotes   Writes: FDfmRoots, FDfms</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.V154.SqlText.DfmCacheGet"/>
+    /// <seealso cref="DRagLint.V154.SqlText.DfmCachePut"/>
+    /// <seealso cref="DRagLint.V154.SqlText.ReadDfm"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure LoadDfm(const ADfm: string);
+    /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.NewDataset (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.LeafName, DRagLint.V154.SqlText.TSqlTextScan.LoadDfm, DRagLint.V154.SqlText.TSqlTextScan.NewQuery, LowerCase, SameText</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 40 lines (full implementation)</para>
+    /// <para>Reads: FFile, FDfmNotes, FDfmRoots, FDfms</para>
+    /// <para>SQL: reads FILES, SYMBOLS</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.V154.SqlText.LeafName"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.LoadDfm"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.NewQuery"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure BindDfm(const AData: TSqlDataset);
+    /// <summary><!-- drag-lint:auto sum -->---- the index ----</summary>
+    /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
+    /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.NewDataset (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.TSqlTextScan.StaticType, DRagLint.V154.SqlText.TSqlTextScan.SymbolAt</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.StaticType"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.SymbolAt"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure BindSymbol(const AData: TSqlDataset; const ANode: TTSNode);
+    /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
+    /// <param name="AParams"><!-- drag-lint:auto type -->Boolean</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: ''; REASON_OUTSIDE;
+    /// REASON_OUTSIDE_PARAMS; REASON_DESCENDANT.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.OutsideReason (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.ArrayHas, DRagLint.V154.SqlText.TSqlTextScan.NewQuery, LowerCase</para>
+    /// <para>Complexity: 18 (cyclomatic, outer body), 35 lines (full implementation)</para>
+    /// <para>Reads: FStore, FHasRecv, FFileId</para>
+    /// <para>SQL: reads DFM_OBJECTS, DFM_PROPERTIES, REF_RECEIVERS, REFS</para>
+    /// <seealso cref="DRagLint.V154.SqlText.ArrayHas"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.NewQuery"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AskOutside(const AData: TSqlDataset; AParams: Boolean): string;
+    /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: CompareValue, DRagLint.FieldRepo.DfmReadSql.CleanTableName, DRagLint.V154.SqlText.ReadSqlText, DRagLint.V154.SqlText.TSqlDataset.Has, DRagLint.V154.SqlText.TSqlTextScan.Blocked, DRagLint.V154.SqlText.TSqlTextScan.OneText</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 30 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadSql.CleanTableName"/>
+    /// <seealso cref="DRagLint.V154.SqlText.ReadSqlText"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlDataset.Has"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Blocked"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.OneText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Conclude(const AData: TSqlDataset);
+    /// <summary><!-- drag-lint:auto sum -->The one SQL text of the dataset; the result is
+    /// the reason when there is none.</summary>
+    /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
+    /// <param name="AText"><!-- drag-lint:auto type -->out string</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: ''.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Conclude (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: Default</para>
+    /// <para>Complexity: 22 (cyclomatic, outer body), 37 lines (full implementation)</para>
+    /// <para>Mutates: AText (out)</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AskOutside"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function OneText(const AData: TSqlDataset; out AText: string): string;
+    /// <summary><!-- drag-lint:auto sum -->Why no SQL text of the dataset can be read at
+    /// all; '' = go on.</summary>
+    /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: AData.Reason.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Conclude (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.TSqlDataset.Has, SameText</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 20 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlDataset.Has"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Blocked(const AData: TSqlDataset): string;
+    /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False;
+    /// Query.Fields[0].AsInteger &gt; 0.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.TSqlTextScan.NewQuery, IfThen</para>
+    /// <para>Reads: FStore, FAnswers</para>
+    /// <para>SQL: reads SQLITE_MASTER</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.NewQuery"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function TableExists(const AName: string): Boolean;
 
   public
@@ -240,19 +917,71 @@ type
     /// <param name="AFile">The .pas file.</param>
     /// <param name="AStore">The project index; may be nil.</param>
     /// <param name="AFileId">AFile's id in AStore; 0 without one.</param>
-    /// <remarks>The caller frees the scan, which owns its datasets.</remarks>
+    /// <remarks>
+    /// The caller frees the scan, which owns its datasets.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas), DRagLint.V154.SQL.TV154SQLRules.CheckFile (DRagLint.V154.SQL.pas)</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.SqlText.TSqlTextScan.AddSite, DRagLint.V154.SqlText.TSqlTextScan.CollectUnit, DRagLint.V154.SqlText.TSqlTextScan.Conclude, DRagLint.V154.SqlText.TSqlTextScan.TableExists, DRagLint.V154.SqlText.TSqlTextScan.Walk, TreeSitter.TTSTree.RootNode</para>
+    /// <para>constructor</para>
+    /// <para>Reads: FLate, FByKey, FDatasets   Writes: FFile, FStore, FFileId, FDatasets, FByKey, FLate, FScopes, FUnitVars (+9 more)</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.CollectUnit"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Conclude"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.TableExists"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const AFile: string; const AStore: ISymbolStore; AFileId: Int64);
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FWith, FRefs, FLate, FDfmNotes, FAnswers, FDfmRoots, FDfms, FFields (+5 more)</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AskOutside"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>The text of a string expression made of literals, constants and + only.</summary>
     /// <param name="ANode">Expression node of this file.</param>
     /// <param name="AText">Receives the text.</param>
     /// <returns>False when the value is not one literal or constant.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.AddSite (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.Eval (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.EvalConst (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.LiteralText, DRagLint.V154.SqlText.TSqlTextScan.Eval, DRagLint.V154.SqlText.TSqlTextScan.EvalConst, DRagLint.V154.SqlText.TSqlTextScan.Flatten, DRagLint.V154.SqlText.TSqlTextScan.Txt, TreeSitter.TTSNodeHelper.Child, TreeSitter.TTSNodeHelper.ChildCount, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Returns: EvalConst(Links[High(Links)].Name, Links[High(Links)].Node, AText); False</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 20 lines (full implementation)</para>
+    /// <para>Recursive</para>
+    /// <para>Mutates: AText (out)</para>
+    /// <seealso cref="DRagLint.V154.SqlText.LiteralText"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.EvalConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Flatten"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Txt"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.Child"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Eval(const ANode: TTSNode; out AText: string): Boolean;
     /// <summary>Why another unit may change what this unit sees in the dataset.</summary>
     /// <param name="AData">One of Datasets.</param>
     /// <param name="AParams">True: setting parameters elsewhere counts too.</param>
     /// <returns>'' when the index shows no such use; a reason otherwise, also when there is no index to ask.
     /// Always '' for a local.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SCHEMA.Support.CheckSiteName (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckSiteType (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SQL.Support.ParamsFollowSql (DRagLint.V154.SQL.Support.pas), DRagLint.V154.SQL.Support.SettersSeen (DRagLint.V154.SQL.Support.pas)</para>
+    /// <para>Calls: BoolToStr, DRagLint.V154.SqlText.TSqlTextScan.AskOutside, Format</para>
+    /// <para>Returns: AskOutside(AData, AParams)</para>
+    /// <para>Reads: FStore, FHasRecv, FFileId, FAnswers</para>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AskOutside"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function OutsideReason(const AData: TSqlDataset; AParams: Boolean): string;
     /// <summary>The table column behind a field of the dataset.</summary>
     /// <param name="AData">One of Datasets.</param>
@@ -261,10 +990,35 @@ type
     /// <param name="AColumn">Receives the upper-case column.</param>
     /// <param name="AReason">Receives why there is none ('' when found).</param>
     /// <returns>True when the SELECT or the table property states the column.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SCHEMA.Support.CheckSites (DRagLint.V154.SCHEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn/6, UpperCase</para>
+    /// <para>Returns: (AReason = '') and SqlFieldColumn(AData.Facts.Source, AField, '', ATable, AColumn, AReason); AData.InDfm and (AData.Dfm.TableName &lt;&gt; '') and (AData.Table &lt;&gt; '') and (AData.Facts.Sql = '')</para>
+    /// <para>Mutates: ATable (out), AColumn (out), AReason (out)</para>
+    /// <seealso cref="DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddVars"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ColumnOf(const AData: TSqlDataset; const AField: string; out ATable, AColumn, AReason: string): Boolean;
     /// <summary>The static type the index records for a name.</summary>
     /// <param name="ANode">An identifier of this file.</param>
     /// <returns>The type name without a unit prefix; '' without an index or a fact.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SQL.Support.AsksOtherDatabase (DRagLint.V154.SQL.Support.pas), DRagLint.V154.SqlText.TSqlTextScan.BindSymbol (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Calls: DRagLint.V154.SqlText.LeafName, DRagLint.V154.SqlText.TSqlTextScan.RefAt</para>
+    /// <para>Returns: LeafName(RefAt(ANode).Value)</para>
+    /// <seealso cref="DRagLint.V154.SqlText.LeafName"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.RefAt"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
+    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function StaticType(const ANode: TTSNode): string;
     /// <summary>The datasets, in order of first use. Owned by the scan.</summary>
     property Datasets: TObjectList<TSqlDataset> read FDatasets;
@@ -274,11 +1028,30 @@ type
 /// <param name="ASql">SQL text as the component gets it.</param>
 /// <returns>The facts. ParamReason is set for an empty text, macros, positional or numbered parameters, a colon inside a
 /// comment, EXECUTE BLOCK and DDL (their colons are PSQL variables).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.SCHEMA.Support.StatedInUnit (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.TakeRow (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SQL.Support.RunsOtherStatement (DRagLint.V154.SQL.Support.pas), DRagLint.V154.SqlText.TSqlTextScan.Conclude (DRagLint.V154.SqlText.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.DfmReadSql.ReadSelectSource, DRagLint.V154.SqlText.ReadTarget, DRagLint.V154.SqlText.TSqlReader.Run, DRagLint.V154.SqlText.VerbOf, MatchText, SameText</para>
+/// <para>Returns: Default(TSqlTextFacts)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.ReadSelectSource"/>
+/// <seealso cref="DRagLint.V154.SqlText.ReadTarget"/>
+/// <seealso cref="DRagLint.V154.SqlText.TSqlReader.Run"/>
+/// <seealso cref="DRagLint.V154.SqlText.VerbOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadSqlText(const ASql: string): TSqlTextFacts;
 
 /// <summary>True for a class whose SQL text decides its parameters.</summary>
 /// <param name="AClass">Class name without a unit prefix.</param>
 /// <returns>True for the known query and command classes; descendants are not known here.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.SQL.Support.CheckParamByNameInLoop (DRagLint.V154.SQL.Support.pas), DRagLint.V154.SQL.Support.ParamsFollowSql (DRagLint.V154.SQL.Support.pas), DRagLint.V154.SQL.Support.RunsOnServer (DRagLint.V154.SQL.Support.pas), DRagLint.V154.SqlText.ReadDfm (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.DatasetOf (DRagLint.V154.SqlText.pas)</para>
+/// <para>Calls: DRagLint.V154.SqlText.ArrayHas</para>
+/// <para>Returns: ArrayHas(AClass, SQL_CLASSES)</para>
+/// <seealso cref="DRagLint.V154.SqlText.ArrayHas"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsSqlClass(const AClass: string): Boolean;
 
 implementation

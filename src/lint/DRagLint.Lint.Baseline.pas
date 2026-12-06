@@ -27,7 +27,7 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: if APath = '' then ''.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.FingerprintOf (DRagLint.Lint.Baseline.pas), DRagLint.Lint.Baseline.TBaseline.FingerprintsOf (DRagLint.Lint.Baseline.pas)</para>
+    /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.FingerprintOf (DRagLint.Lint.Baseline.pas), DRagLint.Lint.Baseline.TBaseline.FingerprintsWith (DRagLint.Lint.Baseline.pas)</para>
     /// <para>Calls: ExpandFileName, LowerCase, StringReplace</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
@@ -35,7 +35,7 @@ type
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.SourceLineText"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function NormPath(const APath: string): string; static;
@@ -43,12 +43,37 @@ type
     /// NOT expanded -- a relative path stays relative (REV-159 S5).</summary>
     /// <param name="APath">The finding's file path as the engine reports it.</param>
     /// <returns>The lowercased path as typed.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.FingerprintsWith (DRagLint.Lint.Baseline.pas)</para>
+    /// <para>Calls: LowerCase, StringReplace</para>
+    /// <para>Returns: LowerCase(StringReplace(APath, '/', '\', [rfReplaceAll]))</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsOf"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function LegacyNormPath(const APath: string): string; static;
     /// <summary>FingerprintsOf with the path spelling chosen: ALegacy = True hashes LegacyNormPath (the
     /// pre-1.59 recipe), False hashes NormPath.</summary>
     /// <param name="AFindings">The findings to fingerprint, in output order.</param>
     /// <param name="ALegacy">True for the pre-1.59 path spelling.</param>
     /// <returns>One fingerprint per finding, in the same order.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.Filter (DRagLint.Lint.Baseline.pas), DRagLint.Lint.Baseline.TBaseline.FingerprintsOf (DRagLint.Lint.Baseline.pas)</para>
+    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.LegacyNormPath, DRagLint.Lint.Baseline.TBaseline.NormPath, DRagLint.Lint.Baseline.TBaseline.SourceLineText, IntToStr, LowerCase</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.LegacyNormPath"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.NormPath"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.SourceLineText"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function FingerprintsWith(const AFindings: TArray<TLintFinding>; ALegacy: Boolean): TArray<string>; static;
     /// <summary>Reads (and caches in ACache) the trimmed text of line ALine
     /// (1-based) from AFile; '' if the file/line is unavailable.</summary>
@@ -58,7 +83,7 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: ''; Trim(Lines[ALine - 1]).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.FingerprintsOf (DRagLint.Lint.Baseline.pas)</para>
+    /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.FingerprintsWith (DRagLint.Lint.Baseline.pas)</para>
     /// <para>Calls: Trim</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
@@ -66,7 +91,7 @@ type
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.NormPath"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function SourceLineText(const AFile: string; ALine: Integer;
@@ -86,7 +111,6 @@ type
     /// Pure apart from reading the current directory. Callers that fingerprint text they hold in
     /// memory (the IDE new-only filter) call this instead of copying the recipe.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.FingerprintsOf (DRagLint.Lint.Baseline.pas)</para>
     /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.NormPath, IntToStr, LowerCase</para>
     /// <para>Returns: THashSHA2.GetHashString(LowerCase(ARuleId) + '|' + NormPath(AFilePath) + '|' + ALineText + Ord)</para>
     /// <para>Directives: static</para>
@@ -94,25 +118,26 @@ type
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.SourceLineText"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FingerprintOf(const ARuleId, AFilePath, ALineText: string; AOccurrence: Integer): string; static;
     /// <summary>Fingerprints with an occurrence ordinal appended pre-hash, so two
     /// findings on identical-text lines in the same (rule,file) disambiguate.</summary>
     /// <param name="AFindings"><!-- drag-lint:auto type -->const TArray&lt;TLintFinding&gt;</param>
-    /// <returns><!-- drag-lint:auto type -->TArray&lt;string&gt;</returns>
+    /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed:
+    /// FingerprintsWith(AFindings, False).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.Filter (DRagLint.Lint.Baseline.pas), DRagLint.Lint.Baseline.TBaseline.Fingerprint (DRagLint.Lint.Baseline.pas), DRagLint.Lint.Baseline.TBaseline.Write (DRagLint.Lint.Baseline.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.FingerprintOf, DRagLint.Lint.Baseline.TBaseline.NormPath, DRagLint.Lint.Baseline.TBaseline.SourceLineText, LowerCase</para>
+    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.FingerprintsWith</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.NormPath"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.SourceLineText"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.LegacyNormPath"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FingerprintsOf(const AFindings: TArray<TLintFinding>): TArray<string>; static;
@@ -128,8 +153,8 @@ type
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsOf"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.NormPath"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.SourceLineText"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.LegacyNormPath"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Fingerprint(const AFinding: TLintFinding): string; static;
@@ -147,7 +172,7 @@ type
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.NormPath"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Write(const APath: string; const AFindings: TArray<TLintFinding>); static;
@@ -162,14 +187,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.FingerprintsOf</para>
+    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.FingerprintsOf, DRagLint.Lint.Baseline.TBaseline.FingerprintsWith</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsOf"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.NormPath"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.SourceLineText"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.LegacyNormPath"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Filter(const APath: string; const AFindings: TArray<TLintFinding>): TArray<TLintFinding>; static;

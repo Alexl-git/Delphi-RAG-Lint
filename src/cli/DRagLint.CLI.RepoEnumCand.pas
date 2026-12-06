@@ -15,6 +15,13 @@ const
 /// <summary>True for the sub-verb this unit runs.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True for enum-candidates.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_VERB)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoEnumCandSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo enum-candidates [--db <index> ...] [--project <x.dproj>] [--repo <file.dlrepo>]
@@ -28,7 +35,21 @@ function IsRepoEnumCandSub(const pSub: string): Boolean;
 /// <param name="pJson">--json: one JSON object (format enum-candidates/1) instead of text.</param>
 /// <returns>0 = ok (also with no candidate); 1 = an index, the repository or the database cannot be read;
 /// 2 = usage error (no index).</returns>
-/// <remarks>Every --db is read (CLIENT + SERVER indexes in one run); a unit indexed by two is scanned once.</remarks>
+/// <remarks>
+/// Every --db is read (CLIENT + SERVER indexes in one run); a unit indexed by two is scanned once.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.RepoEnumCand.FlagValues, DRagLint.CLI.RepoEnumCand.ResolveDbs, DRagLint.CLI.RepoEnumCand.SplitFields, DRagLint.FieldRepo.EnumCandDb.TEnumCandDb.Fill, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Score, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToJson, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToText, FileExists, Write, Writeln</para>
+/// <para>Returns: EXIT_USAGE; EXIT_FAIL; EXIT_OK</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoEnumCand.FlagValues"/>
+/// <seealso cref="DRagLint.CLI.RepoEnumCand.ResolveDbs"/>
+/// <seealso cref="DRagLint.CLI.RepoEnumCand.SplitFields"/>
+/// <seealso cref="DRagLint.FieldRepo.EnumCandDb.TEnumCandDb.Fill"/>
+/// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoEnumCandVerb(const pSub, pRepo, pProject, pConnection, pOutFile: string; pJson: Boolean): Integer;
 
 implementation

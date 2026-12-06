@@ -26,7 +26,7 @@ type
   /// <summary>One use of the target (a read or member access).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Events.pas) ?, declaration (DRagLint.Query.HappensBefore.Fields.pas) ?, DRagLint.Query.HappensBefore.Events.TCollector.Collect (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Fields.TFieldSolver.LoadWrites (DRagLint.Query.HappensBefore.Fields.pas) ?, DRagLint.Query.HappensBefore.Fields.TFieldSolver.ReachBeforeWrite (DRagLint.Query.HappensBefore.Fields.pas) ? (+3 more)</para>
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Events.pas) ?, declaration (DRagLint.Query.HappensBefore.Fields.pas) ?, DRagLint.Query.HappensBefore.Events.TCollector.Collect (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Fields.TFieldSolver.LoadWrites (DRagLint.Query.HappensBefore.Fields.pas) ?, DRagLint.Query.HappensBefore.HbOrderSolve (DRagLint.Query.HappensBefore.pas) (+4 more)</para>
   /// <para>Used in units: DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Events, DRagLint.Query.HappensBefore.Fields</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -43,8 +43,8 @@ type
   /// Writers are sorted by file, line, column; so are UseSites. A writer row with
   /// Counts = False never helps to prove SET (assign-nil and every soft writer).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Events.pas) ?, DRagLint.Query.HappensBefore.Events.TCollector.Collect (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.CollectDfmStream (DRagLint.Query.HappensBefore.Events.pas) ?, DRagLint.Query.HappensBefore.Events.TCollector.LoadTarget (DRagLint.Query.HappensBefore.Events.pas) ?, DRagLint.Query.HappensBefore.Events.TCollector.ResolveTarget (DRagLint.Query.HappensBefore.Events.pas) ? (+12 more)</para>
-  /// <para>Used in units: DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Events, DRagLint.Query.HappensBefore.Fields</para>
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Events.pas) ?, DRagLint.Query.HappensBefore.Events.TCollector.Collect (DRagLint.Query.HappensBefore.Events.pas), DRagLint.Query.HappensBefore.Events.TCollector.LoadTarget (DRagLint.Query.HappensBefore.Events.pas) ?, DRagLint.Query.HappensBefore.Events.TCollector.ResolveTarget (DRagLint.Query.HappensBefore.Events.pas) ?, DRagLint.Query.HappensBefore.HbOrderSolve (DRagLint.Query.HappensBefore.pas) (+18 more)</para>
+  /// <para>Used in units: DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Events, DRagLint.Query.HappensBefore.Fields, DRagLint.Query.HappensBefore.Verb</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   THbEvents = record
@@ -82,7 +82,7 @@ type
 /// through `write F` is a counting writer, a read of P through `read F` is a use; an unresolved member
 /// write `X.F := ..` / `X.P := ..` (receiver type unknown) is a soft writer.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas)</para>
+/// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Verb.TEngine.VarEvents (DRagLint.Query.HappensBefore.Verb.pas)</para>
 /// <para>Calls: DRagLint.Query.HappensBefore.Events.TCollector.Collect, DRagLint.Query.HappensBefore.Events.TCollector.Create</para>
 /// <para>Returns: C.Collect(pTarget, pAt)</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Events.TCollector.Collect"/>

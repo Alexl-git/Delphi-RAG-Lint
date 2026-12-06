@@ -28,13 +28,27 @@ const
 /// <summary>Appends the unit uMicServerDataService: TMicServerDataService&lt;I: IMicObject&gt;, the
 /// FireDAC Load / Save / NextID of one table with the per-table parts as abstract methods.</summary>
 /// <param name="pOut">Receives the unit's lines; not cleared.</param>
-/// <remarks>The uses clauses are written as the template needs them; the generator recomputes them
-/// (DRagLint.FieldRepo.OrmUses) like every unit it writes.</remarks>
+/// <remarks>
+/// The uses clauses are written as the template needs them; the generator recomputes them
+/// (DRagLint.FieldRepo.OrmUses) like every unit it writes.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateBaseUnit (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmBase.AddAll</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmBase.AddAll"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure GenerateServerBaseUnit(pOut: TStrings);
 
 /// <summary>Appends the unit uMicClientDataService: TMicClientDataService&lt;I: IMicObject&gt;, the
 /// named-pipe Load / Save / Delete / NextID of one table with the per-table parts as abstract methods.</summary>
 /// <param name="pOut">Receives the unit's lines; not cleared.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateBaseUnit (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmBase.AddAll</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmBase.AddAll"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure GenerateClientBaseUnit(pOut: TStrings);
 
 implementation
