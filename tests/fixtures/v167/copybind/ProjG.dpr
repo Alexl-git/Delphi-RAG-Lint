@@ -6,7 +6,9 @@ program ProjG;
 {$APPTYPE CONSOLE}
 
 uses
-  GMain in 'GMain.pas';
+  GMain in 'GMain.pas',
+  GInit in 'GInit.pas',
+  GInit2 in 'GInit2.pas';
 
 begin
 end.

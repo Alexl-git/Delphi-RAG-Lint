@@ -17,6 +17,10 @@ type
     property Items[Index: Integer]: Pointer read Get; default;
   end;
 
+{$IFDEF PROJ_G}
+procedure GClassesOnly;
+{$ENDIF}
+
 implementation
 
 function TList.Get(Index: Integer): Pointer;
@@ -26,6 +30,10 @@ end;
 
 {$IFDEF PROJ_G}
 procedure TList.GOnly;
+begin
+end;
+
+procedure GClassesOnly;
 begin
 end;
 {$ENDIF}
