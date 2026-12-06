@@ -56,6 +56,11 @@ type
     /// SKIP warning. 0 is normalised to 2048 (the safe default).
     /// Override via CLI: --max-file-kb N (0 = unlimited).</summary>
     MaxParseFileKB: Integer;
+    /// <summary>1.67 COND-SEL: settings.conditionalCopies -- 'auto' lets
+    /// `index --project` copy a library unit into the project index when the
+    /// project's defines select different code in it; 'off' never copies. ''
+    /// (key absent) = the engine default (DRagLint.Project.CondSelect).</summary>
+    ConditionalCopies: string;
     /// <summary>Returns a record with all fields set to their documented defaults.</summary>
     /// <returns><!-- drag-lint:auto -->TIndexSettings -- Observed:
     /// Default(TIndexSettings).</returns>
@@ -146,7 +151,7 @@ type
   /// <para>Used by: declaration (DRagLint.Index.Manifest.pas), DRagLint.CLI.DoSelfTestManifestMerge (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseText (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseTextEx (DRagLint.Index.Manifest.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TSettingsKeySet = set of ( skCurrentProjectsIndexing, skDefaultPlatform, skSizeGuardMB, skEnginePath, skMaxJobs, skMaxParseFileKB, skMaxReturnCases, skMaxCallers, skAccessorTrivialMaxLines, skComplexityMin, skDialogRoutines, skMaxHandles );
+  TSettingsKeySet = set of ( skCurrentProjectsIndexing, skDefaultPlatform, skSizeGuardMB, skEnginePath, skMaxJobs, skMaxParseFileKB, skMaxReturnCases, skMaxCallers, skAccessorTrivialMaxLines, skComplexityMin, skDialogRoutines, skMaxHandles, skConditionalCopies );
 
   /// <summary>Describes one named index section within the manifest.</summary>
   /// <remarks>
@@ -187,6 +192,10 @@ type
     /// unless the manifest opts in. Ignored for library sections (a library never resolves
     /// against itself).</summary>
     LibraryResolve: Boolean;
+    /// <summary>Manifest key "studio" (COND-LIBVER): the BDS key ('23.0') of the RAD Studio
+    /// a library section targets; '' = the default Studio. Names the {compiler} label of
+    /// the section's db template (23.0 -> D12). Ignored by non-library sections.</summary>
+    Studio: string;
   end; // record
 
   /// <summary>Complete parsed and merged manifest for a drag-lint installation.</summary>
@@ -1285,6 +1294,9 @@ begin
 
   B:= GetManifestBool(AObj, 'libraryResolve', APath);
   if B <> nil then Result.LibraryResolve:= B.AsBoolean;
+
+  V:= AObj.GetValue('studio');
+  if V <> nil then Result.Studio:= V.Value;
 end; // function
 
 { ---------------------------------------------------------------------- }
@@ -1415,6 +1427,14 @@ begin
         if KB = 0 then KB:= 2048;
         Result.Settings.MaxParseFileKB:= KB;
         Include(ASettingsKeys, skMaxParseFileKB);
+      end;
+
+      { 1.67 COND-SEL: 'auto' / 'off'; the CLI says so when a value is neither. }
+      V:= JSettings.GetValue('conditionalCopies');
+      if (V <> nil) and (Trim(V.Value) <> '') then
+      begin
+        Result.Settings.ConditionalCopies:= LowerCase(Trim(V.Value));
+        Include(ASettingsKeys, skConditionalCopies);
       end;
     end; // if
 
@@ -1781,6 +1801,7 @@ begin
     if skMaxJobs                 in LocalKeys then Result.Settings.MaxJobs                := LocalManifest.Settings.MaxJobs;
     if skCurrentProjectsIndexing in LocalKeys then Result.Settings.CurrentProjectsIndexing:= LocalManifest.Settings.CurrentProjectsIndexing;
     if skMaxParseFileKB          in LocalKeys then Result.Settings.MaxParseFileKB         := LocalManifest.Settings.MaxParseFileKB;
+    if skConditionalCopies       in LocalKeys then Result.Settings.ConditionalCopies      := LocalManifest.Settings.ConditionalCopies;
     // Docs.* merges PER FIELD (like every Settings.* line above), not as one
     // whole-record copy: a local .drag-lint.json that overrides ONLY
     // max_callers (say) must not silently reset max_return_cases back to
@@ -1942,6 +1963,9 @@ begin
   JSettings.AddPair('enginePath', AManifest.Settings.EnginePath);
   JSettings.AddPair('maxJobs'       , TJSONNumber.Create(AManifest.Settings.MaxJobs       ));
   JSettings.AddPair('maxParseFileKB', TJSONNumber.Create(AManifest.Settings.MaxParseFileKB));
+  { 1.67 COND-SEL: written only when set, so a save does not pin today's default into the file. }
+  if AManifest.Settings.ConditionalCopies <> '' then
+    JSettings.AddPair('conditionalCopies', AManifest.Settings.ConditionalCopies);
 
   { docs }
   var JDocs:= TJSONObject.Create;
@@ -2023,6 +2047,7 @@ begin
 
     JSecObj.AddPair('sqlOnlyMS', TJSONBool.Create(Sec.SqlOnlyMS));
     if Sec.LibraryResolve then JSecObj.AddPair('libraryResolve', TJSONBool.Create(True));
+    if Sec.Studio <> '' then JSecObj.AddPair('studio', Sec.Studio);
   end; // for
 end; // function
 

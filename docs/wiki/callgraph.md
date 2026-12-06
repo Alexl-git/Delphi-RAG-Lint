@@ -13,6 +13,11 @@ drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] --db P
 usage line). `--depth N` bounds how deep the tree walks; the tree is
 cycle-guarded. `--json` emits machine-readable output.
 
+## Address edges and --calls-only (1.68)
+A routine that is only ASSIGNED or PASSED (`R.OnPage := HandlePage`, `R.Attach(HandlePage)`, `@Proc`) is an
+address edge (GitHub #24). The tree walks it by default in both directions; `--calls-only` leaves it out,
+so the tree shows what actually runs when the routine runs.
+
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Uses & Dependencies > Call Tree (callers or callees, N-deep)... with the caret on a routine.
 

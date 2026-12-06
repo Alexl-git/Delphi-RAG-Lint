@@ -434,9 +434,11 @@ managed:
 - **This repo's managed indexes (recommended here).** The `Library` section of
   the named-DB manifest (`third_party/dll-win64/drag-lint.json`) has
   `"source": "registry-libraries"` and rebuilds both platform DBs
-  (`C:\drag-lint-index\library-Win32.sqlite` /
-  `library-Win64.sqlite`) straight from the registry. Rebuild **only** that
-  section - no need to touch the project indexes:
+  (`C:\Projects\.drag-lint\library-Win32-D13.sqlite` /
+  `library-Win64-D13.sqlite`: one library per platform AND compiler, `D13` =
+  Studio 37.0; a legacy `library-<Platform>.sqlite` is still read until
+  `drag-lint migrate-dbs --apply` renames it) straight from the registry.
+  Rebuild **only** that section - no need to touch the project indexes:
 
   ```
   drag-lint index --all --only Library            # both platforms, from the manifest
@@ -470,6 +472,37 @@ Notes:
 - The scan reads the RTL/VCL/FMX and third-party **source** paths; components
   shipped as DCU-only still resolve for uses/dependency purposes but won't have
   browsable source bodies.
+
+### Conditional defines: project copies and per-project notes
+
+A project index is built with the project's own defines (`DEBUG`, `madExcept`,
+...), the platform library with the compiler's built-ins. Since 1.67 every index
+records each unit's conditional header and an active-code fingerprint, and:
+
+- **Project copies** (`"settings": { "conditionalCopies": "auto" }`, the default;
+  `"off"` turns them off). `index --project` gives the project its own copy of a
+  library unit it reaches when its defines select different code in it. The `Done.`
+  line ends with `copies=<n>` (`off`, or `n/a` for a library built before 1.67).
+  Environment defines (compiler, platform, CPU) never cause a copy. Copies are
+  never linted, dead-code-checked or documented as project code, and autodoc never
+  writes into a vendor unit.
+- **Lookup order**: the project index answers first; readers that merge several
+  indexes drop the library's rows for a file the project holds as a copy.
+- **Per-project notes**: when two indexes compile a unit differently (a copy vs.
+  the library, or a common unit under different defines), `hover` (md / json), the
+  LSP / IDE popup and MCP `get_symbol_doc` show every build's notes under its
+  project label, first a divergence line naming projects and defines:
+
+  ```
+  - Conditional code differs: ProjA (proj_x) | ProjB = library
+  - [ProjA] Called from: LibUnit.LibRun (LibUnit.pas), LibUnit.TLibThing.XOnly (LibUnit.pas), main block (ProjA.dpr)
+  - [ProjB] Called from: LibUnit.LibRun (LibUnit.pas), main block (ProjB.dpr) ?
+  ```
+
+  JSON: `project_notes[]` and `conditional_divergence`. `--project` narrows the
+  answer, not the notes. Builds that agree print exactly what they printed before.
+
+Wiki: [conditional-index](docs/wiki/conditional-index.md).
 
 ### Untangling unit dependencies (cycles + uses cleanup)
 
@@ -898,7 +931,7 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 <!-- dl:registry:begin feature-summary -->
 | Group | Features | Wiki |
 |---|---:|---|
-| [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 19 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
+| [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 20 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 41 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
 | [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 114 (+ 603 rules, 160 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 14 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
@@ -1083,8 +1116,8 @@ Win64 build.
 | `hover --qname <q>` | Hover card for a symbol (incl. declared type; a re-published property names its declaring ancestor; an overloaded qname names its overloads on stderr) | `--line N` (pick an overload by its declaration or implementation line), `--format plain\|md\|json` |
 | `typeat <file>:<line>:<col>` | Resolve the type of the expression at a cursor position | `--format text\|json` |
 | [`find-unit`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/find-unit) `--name <X> --in <file>` | Find which unit declares `X`, to add to `uses`. place=<library|project|repository> on every row; repository rows (repo-field / repo-table, --text source repo) come from the field-repository copy in the project index; --place narrows; notes on stderr (`--quiet` drops them). | `--apply`, `--place library,project,repository` |
-| [`find-callees`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/find-callees) `--qname <X>` or `--name <bare>` | Resolved outgoing calls of a routine (`--name` = every routine of that bare name, each under a `# <qname>` header when several; 1.52.1), one line per call site; exits 1 when the routine calls nothing (1.52, GitHub #17) (a target called N times repeats; for the distinct list use `callgraph --qname <X> --direction callees --depth 1`); library-bound callees follow, marked `(library`, bound from a stored `refs.external_target` or at read time through a second `--db` / `--library-db`; with no library open the text says `M external (library not open)` | `--json` (`external`, `via`: `edge`\|`oracle`), `--library-db` |
-| [`call-path`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/call-path) `--from <A> --to <B>` | Shortest resolved call path A -> B | `--max-depth N` |
+| [`find-callees`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/find-callees) `--qname <X>` or `--name <bare>` | Resolved outgoing calls of a routine (`--name` = every routine of that bare name, each under a `# <qname>` header when several; 1.52.1), one line per call site; exits 1 when the routine calls nothing (1.52, GitHub #17) (a target called N times repeats; for the distinct list use `callgraph --qname <X> --direction callees --depth 1`); library-bound callees follow, marked `(library`, bound from a stored `refs.external_target` or at read time through a second `--db` / `--library-db`; with no library open the text says `M external (library not open)`; a routine only assigned or passed there (`R.OnPage := Handler`, `@Proc`) is marked `[address]` (1.68, GitHub #24) | `--json` (`external`, `via`: `edge`\|`oracle`; `edge`: `address`), `--library-db`, `--calls-only` (leave address edges out) |
+| [`call-path`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/call-path) `--from <A> --to <B>` | Shortest resolved call path A -> B; walks address edges (a handler assigned or passed, 1.68) | `--max-depth N`, `--calls-only` (calls only) |
 | [`ambiguous-calls`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/ambiguous-calls) | Resolver-coverage diagnostic: unresolved/ambiguous call sites | `--qname`, `--in` |
 | [`helpers-of`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/helpers-of) `<T>` | Record/class helper edges targeting type `T` | `--json` |
 | `impact --qname <q>` | Blast radius: callers/units affected by a change, per depth level (a routine walks its RESOLVED callers, the rows `query find-callers --resolved` lists, so a same-named routine of another class is never counted; a qname that names no symbol exits 1); an interface method also lists its implementors (`implementors`, `via_dispatch` in JSON). `--all-projects` asks every manifest database instead of one (project DBs answer callers and implementors, the library declarations), with a line for each section that could not answer; a project the manifest does not name is not seen | `--depth N`, `--all-projects`, `--platform`, `--config` |
@@ -1267,9 +1300,9 @@ reason with no stamp, an invalid or future date, or a stamp older than
 | `gain` | Counted savings: sums the per-user usage log (`%LOCALAPPDATA%\drag-lint\usage.log`, one line per `context` / `query` / `find-callers` run; `DRAGLINT_USAGE_LOG=0` turns it off) per verb and day | `--since yyyy-mm-dd`, `--json` |
 | `overview --db <db>` | One bounded first-turn call: freshness, symbols per kind, units by dependency layer, top fan-in, entry points, forms -- every section capped, each cap reported as `N omitted by cap M; rerun with --max-rows K` | `--max-rows N`, `--json` |
 | `graph --db <db>` | Export the symbol graph | `--format dot\|mermaid\|json\|html` (json = `drag-lint.graph/1` edges; html = a self-contained page), `--name <substr>`, `--output <f>` |
-| [`callgraph`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/callgraph) `--qname <X> --db <db>` | N-deep resolved call tree | `--direction callers\|callees`, `--depth N`, `--json` / `--format text\|json` (dot/mermaid: `reverse-calltree`) |
-| `reverse-calltree --qname <X> --db <db>` | N-deep call tree, cycle-guarded | `--direction`, `--depth N`, `--format text\|json\|dot\|mermaid`, `--output F` |
-| [`butterfly`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/butterfly) `--qname <X> --db <db>` | Callers (upward wing) + callees (downward wing) composed into one chart | `--depth N`, `--format dot\|mermaid\|text\|json` |
+| [`callgraph`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/callgraph) `--qname <X> --db <db>` | N-deep resolved call tree (walks address edges, 1.68) | `--direction callers\|callees`, `--depth N`, `--calls-only`, `--json` / `--format text\|json` (dot/mermaid: `reverse-calltree`) |
+| `reverse-calltree --qname <X> --db <db>` | N-deep call tree, cycle-guarded | `--direction`, `--depth N`, `--calls-only`, `--format text\|json\|dot\|mermaid`, `--output F` |
+| [`butterfly`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/butterfly) `--qname <X> --db <db>` | Callers (upward wing) + callees (downward wing) composed into one chart | `--depth N`, `--calls-only`, `--format dot\|mermaid\|text\|json` |
 | `todos [<path>]` | Scan TODO/FIXME/HACK/XXX/REVIEW/NOTE comments | `--json` |
 | [`deps-report`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/deps-report) `--db <db>` | Third-party dependency rollup | `--edges`, `--format text\|json\|csv` |
 | `uses-report --output <f.csv>` | Uses graph as CSV | `--depth N`, `--include-external`, `--all-sources` (every unit across every `--db`, not just the first DB's files; `deps-report` takes it too), `--name <pattern>` (substring on the unit stem; a pattern matching NO source unit exits 2 with `ERROR: uses-report: no index passed contains a source unit named ...` and writes nothing, the same refusal `outline` gives an unindexed file) |
@@ -1362,7 +1395,7 @@ CLI-only verbs).
 | `find_callers` | Callers of a method/event-handler resolved through the call graph (as `query find-callers --resolved`), callbacks marked; a name match only when nothing resolves, said so; `context` adds surrounding source lines |
 | `find_usages` | Where a name is used (reads, writes, calls, type uses ...) in one of four scopes -- `symbol` (default: the declaration a position or qualified name is bound to), `project`, `group`, `everywhere` -- the same words as `usages --scope`; a bare name with no position is answered as scope project, said so |
 | `lint` | Run the linter (built-in + external `.scm` rules) on a file or folder |
-| `get_symbol_doc` | Structured DocInsight comment for a qualified symbol -- summary, params, returns, exceptions, since, deprecated, raw block |
+| `get_symbol_doc` | Structured DocInsight comment for a qualified symbol -- summary, params, returns, exceptions, since, deprecated, raw block; `project_notes` + `conditional_divergence` when the loaded indexes compile the unit differently |
 | `find_by_doc_tag` | Symbols tagged `deprecated`, or carrying a `since` annotation |
 | `find_undocumented` | Symbols with no doc comment; filter by `kind` / `public_only` |
 | `get_impact` | Transitive blast radius of a symbol: callers/units affected, per depth level |

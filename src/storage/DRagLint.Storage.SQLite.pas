@@ -159,6 +159,14 @@ function IsDuplicateColumnError(const pError: Exception): Boolean;
 /// </remarks>
 procedure ExecAdditiveDDL(const pConn: TFDConnection; const pSql: string);
 
+/// <summary>1.68 READ168 (GitHub #24): True when call_edges has the edge_kind column the 1.68
+/// extractor adds (NULL = a call, CALL_EDGE_KIND_ADDRESS = the site takes the routine's address).</summary>
+/// <param name="pConn">An open connection to a drag-lint index; read-only is fine (no DDL).</param>
+/// <returns>False on an index written before 1.68 -- every call_edges row there is a call.</returns>
+/// <remarks>Pair it with CallsOnlyEdgeSql (DRagLint.Core.Model): a reader that means "calls" adds
+/// `AND <CallsOnlyEdgeSql(alias, CallEdgeKindExists(Conn))>` to its call_edges SQL.</remarks>
+function CallEdgeKindExists(const pConn: TFDCustomConnection): Boolean;
+
 type
   /// <summary>Between-files gate (DEC-13): called by OpenFileTx before it opens a file transaction.</summary>
   /// <param name="AStore"><!-- drag-lint:auto type -->TObject</param>
@@ -220,6 +228,9 @@ type
       FQInsertSymbol         : TFDQuery     ;
       FQInsertTrigram        : TFDQuery     ;
       FQInsertRef            : TFDQuery     ;
+      FRefSlots              : TArray<Integer>; { 1.68 STORE2: FQInsertRef's params by position, resolved once (ParamSlots) }
+      FSymInsSlots           : TArray<Integer>; { 1.68 STORE2: FQInsertSymbol's BindSymbolParams params by position }
+      FSymUpdSlots           : TArray<Integer>; { 1.68 STORE2: FQUpdateSymbol's BindSymbolParams params by position }
       FQInsertCallEdge       : TFDQuery     ;
       FQSetRefSymbol         : TFDQuery     ;
       FQInsertMemberAccess   : TFDQuery     ; { 2026-09-16: member_accesses writer }
@@ -242,7 +253,10 @@ type
       FHasDataFlowValClass   : Integer      ; { 1.56 EXT-S (B3): -1 unprobed, 0 absent, 1 present -- see HasDataFlowValClass }
       FHasMustWrites         : Integer      ; { 1.56 EXT-S (B5): -1 unprobed, 0 absent, 1 present -- see HasMustWrites }
       FHasVariantPath        : Integer      ; { 1.63 FOLD-VREC (F8): -1 unprobed, 0 absent, 1 present -- see HasVariantPath }
+      FHasCallEdgeKind       : Integer      ; { 1.68 READ168: 0 unprobed or absent (re-probed), 1 present -- see HasCallEdgeKind }
       FHasV163Tables         : Integer      ; { 1.63 EXT163-EMIT: -1 unprobed, 0 absent, 1 present -- see HasV163Tables }
+      FHasCondFacts          : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasCondFacts }
+      FHasProjectCopies      : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasProjectCopies }
       FQExtFacts             : array[0..16] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@7c8e -- REVIEWED 2026-12-01 EXT163-EMIT: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.63 resize
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
@@ -265,6 +279,9 @@ type
       FQFindByNameCI         : TFDQuery     ;
       FQFindByQNameCI        : TFDQuery     ;
       FNocaseWarned          : Boolean      ; // one note per store, not per query
+      { HasNocaseNameIndex's answer, probed once per store: 0 not yet asked,
+        1 idx_symbols_name_nocase present, 2 absent (1.67 STORE-CASE). }
+      FNocaseIdx             : Integer      ;
       { HasTestRoutineMarkers' answer, cached on the STORE -- same "once per
         store, not once per call" idiom as FNocaseWarned above. It lives here
         rather than in a global memo at the call site because the answer is a
@@ -306,6 +323,7 @@ type
       FBatchOpen             : Boolean     ; // BeginFileBatch's outer transaction is open
       FBatchFiles            : Integer     ; // files opened in the current group
       FBatchStamp            : Int64       ; // TStopwatch time stamp at which the current group began
+      FTestLoseTxFile        : string      ; // 1.68 EXT168-STORE test hook DRAGLINT_STORE_TEST_LOSE_TX_FILE (read by BeginFileBatch)
       FBusyWait              : Pointer     ; // 1.41 SQLITE-BUSY-BEAT: ArmBeatAwareWait state of the writer connection; nil for a reader
       FQFileStamp            : TFDQuery    ; // FileStampIsCurrent
       FTrigramAvailable      : Boolean     ; // set by Migrate; False when fts5 lacks the trigram tokenizer (SQLite < 3.34): string_fts_tri absent, --substring unsupported
@@ -732,6 +750,9 @@ type
       /// <param name="ACandidates">Out: rows offered to the resolver.</param>
       /// <param name="ABound">Out: rows that earned a call edge (an identity-only
       /// proc-value bind is not counted: it is not a call).</param>
+      /// <param name="AAddress">Out: rows that earned an 'address' edge (1.67,
+      /// GitHub #24: a certain proc-value read -- the routine's address is taken,
+      /// it is not called). Counted apart from ABound for the same reason.</param>
       /// <remarks>
       /// Runs INSIDE ResolveCallTargets' transaction, AFTER the enum-value
       /// stream: that stream NULLs refs.symbol_id over every `read` of an
@@ -770,7 +791,7 @@ type
       /// </remarks>
       procedure ResolveParenlessCallRefs(AResolver: TCallResolver;
         const AScopeWhere, AStaleWhere: string;
-        out ACandidates, ABound: Int64);
+        out ACandidates, ABound, AAddress: Int64);
       /// <summary>2026-09-23 (resolver 1.8.0-alpha, D14 + D16a): the calls
       /// stage's FOURTH stream. Offers every still-unbound `read` ref named like
       /// a property or field to TCallResolver.ResolveBareMemberRead and records
@@ -833,7 +854,29 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WriteMemberAccess(ARefId: Int64; const AEdge: TCallEdge);
-      /// <summary>D13 (2026-09-23, resolver 1.8.0-alpha): the calls stage's
+      /// <summary>1.68 EXT168-STORE test hook (DRAGLINT_STORE_TEST_LOSE_TX_FILE): ends the
+      /// transaction INSIDE SQLite, behind FireDAC's back.</summary>
+      /// <remarks>The state SQLite leaves when SQLITE_FULL / IOERR / BUSY / NOMEM / INTERRUPT
+      /// rolled the transaction back on its own and FireDAC has not run a command since.
+      /// Called by CommitFileTx only when the hook names the file; never in a real run.</remarks>
+      procedure TestEndTxNatively;
+      /// <summary>1.68 EXT168-STORE (no-tx masking): True while SQLite itself holds a transaction
+      /// on FConn (sqlite3_get_autocommit = 0).</summary>
+      /// <remarks>FireDAC's own bookkeeping can lag behind: SQLite ends a transaction on its own
+      /// after SQLITE_FULL / IOERR / BUSY / NOMEM / INTERRUPT, and a COMMIT / ROLLBACK issued on
+      /// FireDAC's word then fails with "no transaction is active", replacing the real error.
+      /// True when the native handle is not reachable (the old behaviour: trust FireDAC).</remarks>
+      function NativeInTransaction: Boolean;
+      /// <summary>1.68 EXT168-STORE: lets FireDAC see that SQLite ended the transaction (any
+      /// command makes it re-read the autocommit state and drop its stale transaction and
+      /// savepoints), so the next StartTransaction is a real BEGIN.</summary>
+      procedure ResyncLostTransaction;
+      /// <summary>1.68 EXT168-STORE: ends the current FILE transaction after a failure, whatever
+      /// state SQLite left it in.</summary>
+      /// <returns>The files of the open batch that SQLite rolled back with it (0 when SQLite still
+      /// held the transaction or no batch was open); the batch is then reopened.</returns>
+      /// <remarks>Raises only when a ROLLBACK that SQLite can still perform fails.</remarks>
+      function AbandonFileTx: Integer;
       /// FIFTH stream. Offers every `write` ref -- a bare identifier on the left
       /// of `:=` -- to TCallResolver.ResolveWriteRef and sets refs.symbol_id to
       /// the declaration it assigns when that answer is certain.</summary>
@@ -1129,7 +1172,7 @@ type
       procedure CollectScopeReach(const AIdSetSql: string; AFileId: Int64);
       procedure LoadSymbolClaims(AFileId: Int64);
       procedure ClearEmitOwnedSymbolRows(AFileId: Int64);
-      procedure BindSymbolParams(AQ: TFDQuery; const ASymbol: TSymbol);
+      procedure BindSymbolParams(AQ: TFDQuery; var ASlots: TArray<Integer>; const ASymbol: TSymbol);
       procedure FillSymIdSet(const AIds: TList<Int64>);
       { SEARCHFAST: see the notes at the bodies. }
       procedure CorrectFtsShadowStats;
@@ -1433,6 +1476,12 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WarnIfNocaseIndexMissing;
+      { True when this DB carries idx_symbols_name_nocase, so a NOCASE name
+        lookup is an index search rather than a scan. Probed once per store. }
+      function HasNocaseNameIndex: Boolean;
+      { FindSymbolsByExactName (AAnyCase False) and FindSymbolsByNameAnyCase
+        (True) share this body: one name pipeline, two row sources. }
+      function FindByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsFuzzy (DRagLint.Storage.SQLite.pas)</para>
@@ -2330,8 +2379,11 @@ type
       /// <summary><!-- drag-lint:auto sum -->v14 (D5): resolved call-target edges
       /// (call_edges table).</summary>
       /// <param name="AToken"><!-- drag-lint:auto type -->const TFileTxToken</param>
-      /// <param name="AEdge"><!-- drag-lint:auto type -->const TCallEdge</param>
+      /// <param name="AEdge">The edge (INSERT OR REPLACE on ref_id). 1.68 GH24ADDR:
+      /// AEdge.EdgeKind is stored verbatim in call_edges.edge_kind, '' as NULL (a call);
+      /// CALL_EDGE_KIND_ADDRESS marks an address-taken routine.</param>
       /// <remarks>
+      /// A certain edge of either kind also writes refs.symbol_id.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveParenlessCallRefs (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: SameText</para>
@@ -2646,6 +2698,10 @@ type
       /// <returns><!-- drag-lint:auto -->TArray&lt;TCallEdge&gt; -- Observed:
       /// List.ToArray.</returns>
       /// <remarks>
+      /// Every call_edges row, 'address' edges included, with TCallEdge.EdgeKind
+      /// filled ('' on an index written before 1.67); a "calls" consumer must not
+      /// read EdgeKind &lt;&gt; '' as a call (the purity stage scores it as an
+      /// address taken: nothing runs).
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: Default</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.DumpAllCallEdges</para>
@@ -2901,6 +2957,12 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindSymbolsByExactName    (const AName : string): TArray<TSymbol>;
+      /// <summary>Every symbol named AName, Delphi-case-insensitively: exact-case
+      /// rows first, then the other-case rows, each in FindSymbolsByExactName's
+      /// order. See ISymbolStore.FindSymbolsByNameAnyCase.</summary>
+      /// <param name="AName">The name as written at the site.</param>
+      /// <returns>The case-insensitive row set; empty when nothing matches.</returns>
+      function FindSymbolsByNameAnyCase(const AName: string): TArray<TSymbol>;
       /// <param name="AQName"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto type -->TArray&lt;TSymbol&gt;</returns>
       /// <remarks>
@@ -3537,6 +3599,10 @@ type
       /// <summary>1.63 F8: True when symbol_extras has the variant_path column; probed once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.63 writer has opened: rows then read VariantPath ''.</returns>
       function HasVariantPath: Boolean;
+      /// <summary>1.68 READ168 (GitHub #24): True when call_edges has the edge_kind column; a positive
+      /// answer is cached, an absent one is re-probed (an index Migrate upgrades mid-session).</summary>
+      /// <returns>False on an index no 1.68 writer has opened: every call_edges row there is a call.</returns>
+      function HasCallEdgeKind: Boolean;
       /// <summary>1.63 F8: the symbol_extras SELECT list ReadSymbolExtraRow maps positionally:
       /// SYMBOL_EXTRAS_COLS, then variant_path (NULL AS variant_path on an older index).</summary>
       /// <returns>The column list.</returns>
@@ -3839,6 +3905,37 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PutIncVariants(const AToken: TFileTxToken; const ARows: TArray<TIncVariantRow>);
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.HasCondFacts (file_conditionals and
+      /// file_build, V167_COND_FACT_TABLES); probed once, forgotten by Migrate.</summary>
+      /// <returns>True when both tables exist.</returns>
+      function HasCondFacts: Boolean;
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.PutCondFacts.</summary>
+      /// <param name="AToken">The file's open tx.</param>
+      /// <param name="AConditionals">The file's conditional header; empty clears it.</param>
+      /// <param name="AProfileDigest">The define digest of the run ('' = built-ins).</param>
+      /// <param name="AActiveFp">The file's active-code fingerprint; '' writes no file_build row.</param>
+      procedure PutCondFacts(const AToken: TFileTxToken; const AConditionals: TArray<TFileConditionalRow>;
+        const AProfileDigest, AActiveFp: string);
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.GetFileConditionals.</summary>
+      /// <param name="AFileId">files.id of the file.</param>
+      /// <returns>The header rows ordered by symbol; empty when none or not recorded.</returns>
+      function GetFileConditionals(AFileId: Int64): TArray<TFileConditionalRow>;
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.GetFileBuild.</summary>
+      /// <param name="AFileId">files.id of the file.</param>
+      /// <param name="AProfileDigest">Receives profile_digest ('' when no row).</param>
+      /// <param name="AActiveFp">Receives active_fp ('' when no row).</param>
+      /// <returns>True when the file has a file_build row.</returns>
+      function GetFileBuild(AFileId: Int64; out AProfileDigest, AActiveFp: string): Boolean;
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.HasProjectCopies; probed once,
+      /// forgotten by Migrate.</summary>
+      /// <returns>True when project_copies exists.</returns>
+      function HasProjectCopies: Boolean;
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.PutProjectCopies.</summary>
+      /// <param name="ARows">The copies selected this run; they replace the whole table.</param>
+      procedure PutProjectCopies(const ARows: TArray<TProjectCopyRow>);
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.GetProjectCopies.</summary>
+      /// <returns>Every row with its files.id and path, ordered by path.</returns>
+      function GetProjectCopies: TArray<TProjectCopyRow>;
       /// <summary>1.52 EXTINC: implements ISymbolStore.GetIncVariantHosts.</summary>
       /// <param name="AIncPath">Absolute path of the include.</param>
       /// <returns>The include's current hosts with their stored context hash.</returns>
@@ -4190,14 +4287,17 @@ type
       function LastCallsScope(out AScope: TCallsScope): Boolean;
       /// <summary>Implements ISymbolStore.CallerRoutinesOf.</summary>
       /// <param name="ATargetId">symbols.id of the called routine.</param>
-      /// <returns>The distinct routines that hold an edge to it.</returns>
+      /// <returns>The distinct routines that hold a CALL edge to it (1.67: an
+      /// 'address' edge -- the routine's address taken -- makes no caller).</returns>
       function CallerRoutinesOf(ATargetId: Int64): TArray<Int64>;
       /// <summary>Implements ISymbolStore.DumpCallerTargets.</summary>
-      /// <returns>Distinct (caller routine, target) pairs.</returns>
+      /// <returns>Distinct (caller routine, target) pairs over CALL edges (1.67:
+      /// 'address' edges left out, as in CallerRoutinesOf).</returns>
       function DumpCallerTargets: TArray<TCallerTarget>;
       /// <summary>Implements ISymbolStore.DumpCallEdgesInFiles.</summary>
       /// <param name="AFileIds">files.id values.</param>
-      /// <returns>The call_edges rows of those files' refs.</returns>
+      /// <returns>The call_edges rows of those files' refs, every kind, with
+      /// TCallEdge.EdgeKind filled ('' on an index written before 1.67).</returns>
       function DumpCallEdgesInFiles(const AFileIds: TArray<Int64>): TArray<TCallEdge>;
       /// <summary>Implements ISymbolStore.DumpMemberAccessesInFiles.</summary>
       /// <param name="AFileIds">files.id values.</param>
@@ -5828,6 +5928,7 @@ uses
   , System.IOUtils
   , System.Math
   , System.Diagnostics        { v0.86: resolve-pass progress timing -- see ResolveLog }
+  , FireDAC.Phys.SQLiteWrapper { 1.68 EXT168-STORE: TSQLiteDatabase.InTransaction = sqlite3_get_autocommit (no-tx masking) }
   , DRagLint.Storage.Schema  // dl:unit DRagLint.Storage.Schema accepted -- the DDL constants exist only for this store: Migrate is their one reader, so they travel together
   , DRagLint.Storage.FileMembership { HeaderSaysWal: the read-only Connect names the journal mode the file already has }
   , DRagLint.Core.Versions { REBUILD_IN_PROGRESS_META_KEY: ClearAllFiles stamps it (B-23) }
@@ -5976,6 +6077,8 @@ begin
   FHasAttributes    := -1; { 1.52 BK-EXTRA (B09): probed lazily -- see HasAttributes }
   FHasV156Facts       := -1; { 1.56 EXT-S: the five probes below are lazy, and Migrate forgets them }
   FHasV163Tables      := -1; { 1.63 EXT163-EMIT: same rule }
+  FHasCondFacts       := -1; { 1.67 COND-EXT: same rule }
+  FHasProjectCopies   := -1;
   FHasIndirectEdges   := -1;
   FHasConceptTables   := -1;
   FHasDataFlowValClass:= -1;
@@ -6084,11 +6187,22 @@ begin
   Result:= FHasDataFlows = 1;
 end;
 
+{ 1.68 STORE2: one array-DML execution per DF_PUT_CHUNK rows instead of one ExecSQL per row (the
+  rows, their order and so their ids are unchanged -- golden_store_diff proves it). The params are
+  fetched once per call, not by name per row. }
 procedure TSQLiteSymbolStore.PutDataFlows(const AToken: TFileTxToken; const ARows: TArray<TDataFlowRow>);
+const
+  DF_PUT_CHUNK = 512; { rows per array-DML execution; the param arrays are sized once, at prepare }
 var
-  R: TDataFlowRow;
+  R   : TDataFlowRow;
+  P   : array[0..16] of TFDParam;
+  Done: Integer;
+  N   : Integer;
+  K   : Integer;
+  Val : Boolean;
 begin
   if (Length(ARows) = 0) or not HasDataFlows then Exit;
+  Val:= HasDataFlowValClass;
   if FQPutDataFlows = nil then
   begin
     FQPutDataFlows:= TFDQuery.Create(nil);
@@ -6111,28 +6225,54 @@ begin
     FQPutDataFlows.ParamByName('vl' ).DataType:= ftInteger;
     FQPutDataFlows.ParamByName('cd' ).DataType:= ftInteger;
     if HasDataFlowValClass then FQPutDataFlows.ParamByName('vc').DataType:= ftWideString;
+    FQPutDataFlows.Params.ArraySize:= DF_PUT_CHUNK;
     FQPutDataFlows.Prepare;
   end;
-  for R in ARows do
+  P[0] := FQPutDataFlows.ParamByName('fid');
+  P[1] := FQPutDataFlows.ParamByName('sid');
+  P[2] := FQPutDataFlows.ParamByName('own');
+  P[3] := FQPutDataFlows.ParamByName('dk' );
+  P[4] := FQPutDataFlows.ParamByName('dl' );
+  P[5] := FQPutDataFlows.ParamByName('dc' );
+  P[6] := FQPutDataFlows.ParamByName('di' );
+  P[7] := FQPutDataFlows.ParamByName('dn' );
+  P[8] := FQPutDataFlows.ParamByName('dr' );
+  P[9] := FQPutDataFlows.ParamByName('sk' );
+  P[10]:= FQPutDataFlows.ParamByName('si' );
+  P[11]:= FQPutDataFlows.ParamByName('sl' );
+  P[12]:= FQPutDataFlows.ParamByName('sc' );
+  P[13]:= FQPutDataFlows.ParamByName('sn' );
+  P[14]:= FQPutDataFlows.ParamByName('vl' );
+  P[15]:= FQPutDataFlows.ParamByName('cd' );
+  P[16]:= nil;
+  if Val then P[16]:= FQPutDataFlows.ParamByName('vc');
+  Done:= 0;
+  while Done < Length(ARows) do
   begin
-    FQPutDataFlows.ParamByName('fid').AsLargeInt  := AToken.FileId;
-    FQPutDataFlows.ParamByName('sid').AsLargeInt  := R.SymbolId;
-    FQPutDataFlows.ParamByName('own').AsLargeInt  := R.OwnerId;
-    FQPutDataFlows.ParamByName('dk' ).AsWideString:= R.DstKind;
-    FQPutDataFlows.ParamByName('dl' ).AsInteger   := R.DstLine;
-    FQPutDataFlows.ParamByName('dc' ).AsInteger   := R.DstCol;
-    FQPutDataFlows.ParamByName('di' ).AsInteger   := R.DstIndex;
-    FQPutDataFlows.ParamByName('dn' ).AsWideString:= R.DstName;
-    FQPutDataFlows.ParamByName('dr' ).AsWideString:= R.DstReceiver;
-    FQPutDataFlows.ParamByName('sk' ).AsWideString:= R.SrcKind;
-    FQPutDataFlows.ParamByName('si' ).AsInteger   := R.SrcIndex;
-    FQPutDataFlows.ParamByName('sl' ).AsInteger   := R.SrcLine;
-    FQPutDataFlows.ParamByName('sc' ).AsInteger   := R.SrcCol;
-    FQPutDataFlows.ParamByName('sn' ).AsWideString:= R.SrcName;
-    FQPutDataFlows.ParamByName('vl' ).AsInteger   := Ord(R.ViaLocal);
-    FQPutDataFlows.ParamByName('cd' ).AsInteger   := Ord(R.Cond);
-    if HasDataFlowValClass then FQPutDataFlows.ParamByName('vc').AsWideString:= R.ValClass;
-    FQPutDataFlows.ExecSQL;
+    N:= Min(DF_PUT_CHUNK, Length(ARows) - Done);
+    for K:= 0 to N - 1 do
+    begin
+      R:= ARows[Done + K];
+      P[0] .AsLargeInts[K]  := AToken.FileId;
+      P[1] .AsLargeInts[K]  := R.SymbolId;
+      P[2] .AsLargeInts[K]  := R.OwnerId;
+      P[3] .AsWideStrings[K]:= R.DstKind;
+      P[4] .AsIntegers[K]   := R.DstLine;
+      P[5] .AsIntegers[K]   := R.DstCol;
+      P[6] .AsIntegers[K]   := R.DstIndex;
+      P[7] .AsWideStrings[K]:= R.DstName;
+      P[8] .AsWideStrings[K]:= R.DstReceiver;
+      P[9] .AsWideStrings[K]:= R.SrcKind;
+      P[10].AsIntegers[K]   := R.SrcIndex;
+      P[11].AsIntegers[K]   := R.SrcLine;
+      P[12].AsIntegers[K]   := R.SrcCol;
+      P[13].AsWideStrings[K]:= R.SrcName;
+      P[14].AsIntegers[K]   := Ord(R.ViaLocal);
+      P[15].AsIntegers[K]   := Ord(R.Cond);
+      if Val then P[16].AsWideStrings[K]:= R.ValClass;
+    end;
+    FQPutDataFlows.Execute(N);
+    Inc(Done, N);
   end;
 end;
 
@@ -6361,6 +6501,12 @@ function TSQLiteSymbolStore.HasVariantPath: Boolean;
 begin
   if FHasVariantPath < 0 then FHasVariantPath:= if ColumnExists('symbol_extras', 'variant_path') then 1 else 0;
   Result:= FHasVariantPath = 1;
+end;
+
+function TSQLiteSymbolStore.HasCallEdgeKind: Boolean;
+begin
+  if FHasCallEdgeKind <> 1 then FHasCallEdgeKind:= if CallEdgeKindExists(FConn) then 1 else 0;
+  Result:= FHasCallEdgeKind = 1;
 end;
 
 function TSQLiteSymbolStore.SymbolExtrasSelectCols: string;
@@ -7600,6 +7746,168 @@ begin
   end;
 end;
 
+function TSQLiteSymbolStore.HasCondFacts: Boolean;
+begin
+  if FHasCondFacts < 0 then FHasCondFacts:= if AllTablesExist(V167_COND_FACT_TABLES) then 1 else 0;
+  Result:= FHasCondFacts = 1;
+end;
+
+procedure TSQLiteSymbolStore.PutCondFacts(const AToken: TFileTxToken;
+  const AConditionals: TArray<TFileConditionalRow>; const AProfileDigest, AActiveFp: string);
+var
+  Ins: TFDQuery;
+  R  : TFileConditionalRow;
+begin
+  if not HasCondFacts then Exit;
+  FConn.ExecSQL('DELETE FROM file_conditionals WHERE file_id = ?', [AToken.FileId]);
+  FConn.ExecSQL('DELETE FROM file_build WHERE file_id = ?', [AToken.FileId]);
+  if AActiveFp <> '' then
+    FConn.ExecSQL('INSERT INTO file_build(file_id, profile_digest, active_fp) VALUES (?, ?, ?)',
+      [AToken.FileId, AProfileDigest, AActiveFp]);
+  if Length(AConditionals) = 0 then Exit;
+  Ins:= TFDQuery.Create(nil);
+  try
+    Ins.Connection:= FConn;
+    { OR REPLACE: a symbol given twice keeps its last roles instead of failing the file tx. }
+    Ins.SQL.Text:= 'INSERT OR REPLACE INTO file_conditionals(file_id, symbol, roles) VALUES (:fid, :s, :r)';
+    for R in AConditionals do
+    begin
+      Ins.ParamByName('fid').AsLargeInt  := AToken.FileId;
+      Ins.ParamByName('s'  ).AsWideString:= R.Symbol;
+      Ins.ParamByName('r'  ).AsInteger   := R.Roles;
+      Ins.ExecSQL;  // dl:ok query-in-loop@8875 -- one prepared INSERT per row inside the open file tx, the store's write pattern (PutIncVariants, PutFileFacts)
+    end;
+  finally
+    Ins.Free;
+  end;
+end;
+
+function TSQLiteSymbolStore.GetFileConditionals(AFileId: Int64): TArray<TFileConditionalRow>;
+var
+  Q: TFDQuery;
+  L: TList<TFileConditionalRow>;
+  R: TFileConditionalRow;
+begin
+  Result:= nil;
+  if not HasCondFacts then Exit;
+  L:= TList<TFileConditionalRow>.Create;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT symbol, roles FROM file_conditionals WHERE file_id = :fid ORDER BY symbol';
+    Q.ParamByName('fid').AsLargeInt:= AFileId;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      R.Symbol:= Q.Fields[0].AsString;
+      R.Roles := Q.Fields[1].AsInteger;
+      L.Add(R);
+      Q.Next;
+    end;
+    Result:= L.ToArray;
+  finally
+    Q.Free;
+    L.Free;
+  end;
+end;
+
+function TSQLiteSymbolStore.GetFileBuild(AFileId: Int64; out AProfileDigest, AActiveFp: string): Boolean;
+var
+  Q: TFDQuery;
+begin
+  AProfileDigest:= '';
+  AActiveFp     := '';
+  if not HasCondFacts then Exit(False);
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT profile_digest, active_fp FROM file_build WHERE file_id = :fid';
+    Q.ParamByName('fid').AsLargeInt:= AFileId;
+    Q.Open;
+    Result:= not Q.Eof;
+    if Result then
+    begin
+      AProfileDigest:= Q.Fields[0].AsString;
+      AActiveFp     := Q.Fields[1].AsString;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+function TSQLiteSymbolStore.HasProjectCopies: Boolean;
+begin
+  if FHasProjectCopies < 0 then FHasProjectCopies:= if TableExists('project_copies') then 1 else 0;
+  Result:= FHasProjectCopies = 1;
+end;
+
+procedure TSQLiteSymbolStore.PutProjectCopies(const ARows: TArray<TProjectCopyRow>);
+var
+  Ins: TFDQuery;
+  R  : TProjectCopyRow;
+begin
+  if FReadOnly or not HasProjectCopies then Exit;
+  Ins:= TFDQuery.Create(nil);
+  try
+    Ins.Connection:= FConn;
+    { A path with no files row is skipped (the SELECT yields nothing). }
+    Ins.SQL.Text:= 'INSERT OR REPLACE INTO project_copies(file_id, library_db, library_fp, symbols, copied_at_unix) ' +
+                   'SELECT f.id, :db, :fp, :sy, :at FROM files f WHERE f.path = :p COLLATE NOCASE LIMIT 1';
+    FConn.StartTransaction;
+    try
+      FConn.ExecSQL('DELETE FROM project_copies');  // dl:ok sql-update-delete-without-where@b3cc -- the whole table is the selection of THIS run, replaced inside one transaction (the indirect_edges precedent)
+      for R in ARows do
+      begin
+        Ins.ParamByName('db').AsWideString:= R.LibraryDb;
+        Ins.ParamByName('fp').AsWideString:= R.LibraryFp;
+        Ins.ParamByName('sy').AsWideString:= R.Symbols;
+        Ins.ParamByName('at').AsLargeInt  := R.CopiedAtUnix;
+        Ins.ParamByName('p' ).AsWideString:= NormalizeStoredPath(R.Path);
+        Ins.ExecSQL;  // dl:ok query-in-loop@8875 -- one prepared INSERT per row inside the open transaction, the store's write pattern
+      end;
+      FConn.Commit;
+    except
+      FConn.Rollback;
+      raise;
+    end;
+  finally
+    Ins.Free;
+  end;
+end;
+
+function TSQLiteSymbolStore.GetProjectCopies: TArray<TProjectCopyRow>;
+var
+  Q: TFDQuery;
+  L: TList<TProjectCopyRow>;
+  R: TProjectCopyRow;
+begin
+  Result:= nil;
+  if not HasProjectCopies then Exit;
+  L:= TList<TProjectCopyRow>.Create;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT pc.file_id, f.path, pc.library_db, pc.library_fp, pc.symbols, pc.copied_at_unix ' +
+                 'FROM project_copies pc JOIN files f ON f.id = pc.file_id ORDER BY f.path';
+    Q.Open;
+    while not Q.Eof do
+    begin
+      R.FileId      := Q.Fields[0].AsLargeInt;
+      R.Path        := Q.Fields[1].AsString;
+      R.LibraryDb   := Q.Fields[2].AsString;
+      R.LibraryFp   := Q.Fields[3].AsString;
+      R.Symbols     := Q.Fields[4].AsString;
+      R.CopiedAtUnix:= Q.Fields[5].AsLargeInt;
+      L.Add(R);
+      Q.Next;
+    end;
+    Result:= L.ToArray;
+  finally
+    Q.Free;
+    L.Free;
+  end;
+end;
+
 function TSQLiteSymbolStore.GetIncVariantHosts(const AIncPath: string): TArray<TIncVariantRow>;
 var
   Q: TFDQuery;
@@ -8504,6 +8812,38 @@ begin
   end;
 end;
 
+function TSQLiteSymbolStore.HasNocaseNameIndex: Boolean;
+{ The any-case lookup runs its NOCASE statement on EVERY call, not only on a
+  miss, so on a database without the index it would be a full scan per call --
+  the 55 s proptree climb WarnIfNocaseIndexMissing describes, paid on hits too.
+  FindByName therefore asks this first and, on such a database, answers like
+  FindSymbolsByExactName instead. Every index run migrates its DB (the DDL is in
+  Migrate) and the shipped libraries carry the index, so the degraded answer is
+  reachable only from a read verb on a database not rebuilt since that DDL. }
+var
+  Q: TFDQuery;
+begin
+  if FNocaseIdx = 0 then
+  begin
+    FNocaseIdx:= 2;
+    Q:= TFDQuery.Create(nil);
+    try
+      Q.Connection:= FConn;
+      Q.SQL.Text  := 'SELECT 1 FROM sqlite_master WHERE type = ''index'' ' +
+                     'AND name = ''idx_symbols_name_nocase'' LIMIT 1';
+      try
+        Q.Open;
+        if not Q.IsEmpty then FNocaseIdx:= 1;
+      except
+        { an unreadable catalogue answers "absent": the exact path is always safe }
+      end;
+    finally
+      Q.Free;
+    end;
+  end;
+  Result:= FNocaseIdx = 1;
+end;
+
 destructor TSQLiteSymbolStore.Destroy;
 begin
   FScopeFiles.Free;
@@ -8754,6 +9094,13 @@ begin
   except on E: Exception do
     if not IsDuplicateColumnError(E) then raise;
   end;
+end;
+
+function CallEdgeKindExists(const pConn: TFDCustomConnection): Boolean;
+begin
+  { pragma_table_info of an absent table has no rows, so this cannot fail on an open connection }
+  Result:= pConn.ExecSQLScalar(
+    'SELECT COUNT(*) FROM pragma_table_info(''call_edges'') WHERE name = ''edge_kind''') = 1;
 end;
 
 procedure TSQLiteSymbolStore.Migrate;
@@ -9527,6 +9874,14 @@ begin
   for I:= Low(SCHEMA_DDL_V163_ALTER) to High(SCHEMA_DDL_V163_ALTER) do TryExec(SCHEMA_DDL_V163_ALTER[I]);
   FHasVariantPath     := -1; { 1.63 FOLD-VREC (F8): symbol_extras.variant_path may have just appeared }
   FHasV163Tables      := -1;
+  { 1.67 COND-EXT (SPEC-COND-INDEX 1.1-1.3): file_conditionals, file_build, project_copies.
+    ADDITIVE and probed (HasCondFacts, HasProjectCopies); SCHEMA_VERSION moves at the bump. }
+  for I:= Low(SCHEMA_DDL_V167) to High(SCHEMA_DDL_V167) do TryExec(SCHEMA_DDL_V167[I]);
+  FHasCondFacts       := -1;
+  FHasProjectCopies   := -1;
+  { 1.68 EXT168-STORE (GH24ADDR): call_edges.edge_kind (NULL = a call, 'address'). ADDITIVE;
+    it must exist before PrepareStatements, whose FQInsertCallEdge names it. }
+  for I:= Low(SCHEMA_DDL_V168_ALTER) to High(SCHEMA_DDL_V168_ALTER) do TryExec(SCHEMA_DDL_V168_ALTER[I]);
   { v0.85 PERF -- the three FK child columns that had no index.
 
     `PRAGMA foreign_keys = ON` is set on the write connection, so deleting a
@@ -10018,8 +10373,8 @@ begin
     'INSERT INTO refs(symbol_id, file_id, kind, name_text, ' + '  start_line, start_col, end_line, end_col, enclosing_symbol_id, receiver_text, access_mode) ' +
     'VALUES (:sid, :fid, :kind, :name, :sl, :sc, :el, :ec, :esid, :rcv, :am)');
   FQInsertCallEdge:= NewQuery(
-    'INSERT OR REPLACE INTO call_edges(ref_id, target_symbol_id, confidence, receiver_type_symbol_id) ' +
-    'VALUES (:rid, :tid, :conf, :rtid)');
+    'INSERT OR REPLACE INTO call_edges(ref_id, target_symbol_id, confidence, receiver_type_symbol_id, edge_kind) ' +
+    'VALUES (:rid, :tid, :conf, :rtid, :ek)');
   { refs.symbol_id, written from the SAME resolution that produces a call edge.
     See UpsertCallEdge for why only CERTAIN edges earn one. }
   FQSetRefSymbol:= NewQuery(
@@ -10256,7 +10611,11 @@ begin
 
   FQFindFileId:= NewQuery( 'SELECT id FROM files ' + 'WHERE LOWER(path) = LOWER(:p) LIMIT 1');
 
-  FQFindChildByName:= NewQuery( 'SELECT * FROM symbols WHERE parent_id = :pid AND name = :name LIMIT 1');
+  { 1.67 STORE-CASE: Delphi-case-insensitive, the exact spelling first. Both
+    single-column indexes return equal keys in rowid order, so `id` keeps the
+    pick the old byte-exact statement made among exact-case children. }
+  FQFindChildByName:= NewQuery( 'SELECT * FROM symbols WHERE parent_id = :pid AND name = :name COLLATE NOCASE ' +
+    'ORDER BY (CASE WHEN name = :exact THEN 0 ELSE 1 END), id LIMIT 1');
 
   // v0.94 (hover scope fix): innermost routine whose IMPL BODY span contains
   // the cursor line -- ORDER BY impl_start_line DESC so a nested routine
@@ -11064,18 +11423,39 @@ begin
   FBatchOpen := True;
   FBatchFiles:= 0;
   FBatchStamp:= TStopwatch.GetTimeStamp;
+  { 1.68 EXT168-STORE: the file whose commit finds the transaction already ended by SQLite
+    (run_v168_EXT168_STORE_notx.ps1); '' in every real run. }
+  FTestLoseTxFile:= GetEnvironmentVariable('DRAGLINT_STORE_TEST_LOSE_TX_FILE');
 end; // procedure
 
 procedure TSQLiteSymbolStore.EndFileBatch;
 begin
   if not FBatchOpen then Exit;
   FBatchOpen:= False;
+  { 1.68 EXT168-STORE: this runs in a FINALLY (DRagLint.CLI's walks), so an exception raised here
+    REPLACES the error that is unwinding -- the 'no transaction is active' masking. When SQLite
+    already ended the group there is nothing to commit: resynchronise and say so, never raise. }
+  if not NativeInTransaction then
+  begin
+    ResyncLostTransaction;
+    if FBatchFiles > 0 then
+      Writeln(ErrOutput, Format('  ERROR file batch: SQLite had ended it on its own; up to %d file(s) of the last ' +
+                                'group are not stored (the next index run re-parses them)', [FBatchFiles]));
+    Exit;
+  end;
   try
     FConn.Commit;
   except
     on E: Exception do
     begin
-      FConn.Rollback; { never leave the outer transaction open behind a closed batch }
+      { never leave the outer transaction open behind a closed batch -- and never let the
+        rollback replace E }
+      try
+        if NativeInTransaction then FConn.Rollback else ResyncLostTransaction;
+      except
+        on R: Exception do
+          Writeln(ErrOutput, Format('  ERROR file batch: rollback after a failed commit: %s: %s', [R.ClassName, R.Message]));
+      end;
       raise;
     end;
   end;
@@ -12178,38 +12558,79 @@ begin
   for Id in Claims.FOldName.Keys do AddName(Claims.FOldName[Id], Claims.FOldKind[Id], FScopeTypesBefore, False);
   for Id in Claims.FNewName.Keys do AddName(Claims.FNewName[Id], Claims.FNewKind[Id], FScopeTypesAfter, False);
 end;
-{ The parameters FQInsertSymbol and FQUpdateSymbol share (all but :fid / :id). }
-procedure TSQLiteSymbolStore.BindSymbolParams(AQ: TFDQuery; const ASymbol: TSymbol);
+{ 1.68 STORE2: the positions of AQ's named params, resolved by name ONCE. FireDAC's ParamByName is a
+  linear AnsiSameText scan of the statement's params, paid per param per row on a writer that runs
+  once per ref; the position of a param in an unchanged SQL text never moves. }
+function ParamSlots(AQ: TFDQuery; const ANames: array of string): TArray<Integer>;
 begin
-  AQ.ParamByName('pid').DataType:= ftLargeint;
-  if ASymbol.ParentId >= 0 then AQ.ParamByName('pid').AsLargeInt:= ASymbol.ParentId
-  else AQ.ParamByName('pid').Clear;
-  AQ.ParamByName('kind').AsWideString:= ASymbol.Kind.ToText;
-  AQ.ParamByName('name' ).AsWideString := ASymbol.Name;
-  AQ.ParamByName('qname').AsWideString := ASymbol.QualifiedName;
-  AQ.ParamByName('sig'  ).AsWideString := ASymbol.Signature;
-  AQ.ParamByName('mods' ).AsWideString := ASymbol.Modifiers;
-  AQ.ParamByName('sec'  ).AsWideString := ASymbol.Section;
+  SetLength(Result, Length(ANames));
+  for var I:= 0 to High(ANames) do Result[I]:= AQ.ParamByName(ANames[I]).Index;
+end;
+
+{ The parameters FQInsertSymbol and FQUpdateSymbol share (all but :fid / :id), in ParamSlots order. }
+const
+  SYM_PARAM_NAMES: array[0..20] of string = ('pid', 'kind', 'name', 'qname', 'sig', 'mods', 'sec', 'her', 'virt', 'ish',
+    'sl', 'sc', 'el', 'ec', 'isl', 'iel', 'pa', 'dirs', 'vexp', 'gp', 'iscm');
+
+procedure TSQLiteSymbolStore.BindSymbolParams(AQ: TFDQuery; var ASlots: TArray<Integer>; const ASymbol: TSymbol);
+const
+  { ASlots order -- SYM_PARAM_NAMES }
+  SP_PID  = 0;
+  SP_KIND = 1;
+  SP_NAME = 2;
+  SP_QNAME= 3;
+  SP_SIG  = 4;
+  SP_MODS = 5;
+  SP_SEC  = 6;
+  SP_HER  = 7;
+  SP_VIRT = 8;
+  SP_ISH  = 9;
+  SP_SL   = 10;
+  SP_SC   = 11;
+  SP_EL   = 12;
+  SP_EC   = 13;
+  SP_ISL  = 14;
+  SP_IEL  = 15;
+  SP_PA   = 16;
+  SP_DIRS = 17;
+  SP_VEXP = 18;
+  SP_GP   = 19;
+  SP_ISCM = 20;
+var
+  P: TFDParams;
+begin
+  { 1.68 STORE2: params by position, resolved once per statement (ParamSlots) }
+  if ASlots = nil then ASlots:= ParamSlots(AQ, SYM_PARAM_NAMES);
+  P:= AQ.Params;
+  P[ASlots[SP_PID]].DataType:= ftLargeint;
+  if ASymbol.ParentId >= 0 then P[ASlots[SP_PID]].AsLargeInt:= ASymbol.ParentId
+  else P[ASlots[SP_PID]].Clear;
+  P[ASlots[SP_KIND]].AsWideString:= ASymbol.Kind.ToText;
+  P[ASlots[SP_NAME]] .AsWideString := ASymbol.Name;
+  P[ASlots[SP_QNAME]].AsWideString := ASymbol.QualifiedName;
+  P[ASlots[SP_SIG]]  .AsWideString := ASymbol.Signature;
+  P[ASlots[SP_MODS]] .AsWideString := ASymbol.Modifiers;
+  P[ASlots[SP_SEC]]  .AsWideString := ASymbol.Section;
   { v11: NULL when no ancestors so non-class/interface rows stay clean. }
-  AQ.ParamByName('her'  ).DataType := ftString;
-  if ASymbol.Heritage <> '' then AQ.ParamByName('her').AsWideString:= ASymbol.Heritage
-  else AQ.ParamByName('her').Clear;
-  AQ.ParamByName('virt' ).AsInteger:= Ord(ASymbol.IsVirtual); { v12 }
-  AQ.ParamByName('ish'  ).AsInteger:= Ord(ASymbol.IsHelper); { v15 }
-  AQ.ParamByName('sl'   ).AsInteger:= ASymbol.StartLine;
-  AQ.ParamByName('sc'   ).AsInteger:= ASymbol.StartCol;
-  AQ.ParamByName('el'   ).AsInteger:= ASymbol.EndLine;
-  AQ.ParamByName('ec'   ).AsInteger:= ASymbol.EndCol;
-  AQ.ParamByName('isl'  ).AsInteger:= ASymbol.ImplStartLine; { v9 }
-  AQ.ParamByName('iel'  ).AsInteger:= ASymbol.ImplEndLine; { v9 }
+  P[ASlots[SP_HER]]  .DataType := ftString;
+  if ASymbol.Heritage <> '' then P[ASlots[SP_HER]].AsWideString:= ASymbol.Heritage
+  else P[ASlots[SP_HER]].Clear;
+  P[ASlots[SP_VIRT]] .AsInteger:= Ord(ASymbol.IsVirtual); { v12 }
+  P[ASlots[SP_ISH]]  .AsInteger:= Ord(ASymbol.IsHelper); { v15 }
+  P[ASlots[SP_SL]]   .AsInteger:= ASymbol.StartLine;
+  P[ASlots[SP_SC]]   .AsInteger:= ASymbol.StartCol;
+  P[ASlots[SP_EL]]   .AsInteger:= ASymbol.EndLine;
+  P[ASlots[SP_EC]]   .AsInteger:= ASymbol.EndCol;
+  P[ASlots[SP_ISL]]  .AsInteger:= ASymbol.ImplStartLine; { v9 }
+  P[ASlots[SP_IEL]]  .AsInteger:= ASymbol.ImplEndLine; { v9 }
   { v17 (Task 6/R1): a property's read/write accessor shape (ro/rw/wo). Stored
     NULL when '' -- both for every non-property symbol AND for a bare
     property redeclaration -- so an un-re-indexed pre-v17 row and a bare
     redeclaration both read back NULL, which proptree treats as writable/
     inherit-up-tree. Mirrors the heritage NULL-when-empty pattern above. }
-  AQ.ParamByName('pa'   ).DataType := ftString;
-  if ASymbol.PropAccess <> '' then AQ.ParamByName('pa').AsWideString:= ASymbol.PropAccess
-  else AQ.ParamByName('pa').Clear;
+  P[ASlots[SP_PA]]   .DataType := ftString;
+  if ASymbol.PropAccess <> '' then P[ASlots[SP_PA]].AsWideString:= ASymbol.PropAccess
+  else P[ASlots[SP_PA]].Clear;
   { v22: directives is bound as a STRING ALWAYS, INCLUDING the empty one -- the
     opposite of the heritage/prop_access NULL-when-empty idiom directly above,
     and the difference is load-bearing rather than an inconsistency.
@@ -12219,16 +12640,16 @@ begin
     not null -- unassertable. DataType is set explicitly for the same reason the
     heritage idiom sets it: without it FireDAC can infer the type from a null
     value and bind an empty string as NULL anyway. }
-  AQ.ParamByName('dirs' ).DataType := ftString;
-  AQ.ParamByName('dirs' ).AsWideString := ASymbol.Directives;
-  AQ.ParamByName('vexp' ).AsInteger:= Ord(ASymbol.VisExplicit);
+  P[ASlots[SP_DIRS]] .DataType := ftString;
+  P[ASlots[SP_DIRS]] .AsWideString := ASymbol.Directives;
+  P[ASlots[SP_VEXP]] .AsInteger:= Ord(ASymbol.VisExplicit);
   { v23: generic_params follows the prop_access NULL-when-empty idiom -- NULL
     means "not generic", and no consumer needs to tell that from "pre-v23 row"
     because the extractor bump re-parses every row anyway. }
-  AQ.ParamByName('gp'   ).DataType := ftString;
-  if ASymbol.GenericParams <> '' then AQ.ParamByName('gp').AsWideString:= ASymbol.GenericParams
-  else AQ.ParamByName('gp').Clear;
-  AQ.ParamByName('iscm' ).AsInteger:= Ord(ASymbol.IsClassMethod); { 1.40: always 0/1, NULL only on an older row }
+  P[ASlots[SP_GP]]   .DataType := ftString;
+  if ASymbol.GenericParams <> '' then P[ASlots[SP_GP]].AsWideString:= ASymbol.GenericParams
+  else P[ASlots[SP_GP]].Clear;
+  P[ASlots[SP_ISCM]] .AsInteger:= Ord(ASymbol.IsClassMethod); { 1.40: always 0/1, NULL only on an older row }
 end;
 
 function TSQLiteSymbolStore.OpenFileTx(const APath: string; AMtimeUnix: Int64; const ASha: string; const ALanguage: string): TFileTxToken;
@@ -12327,9 +12748,18 @@ begin
     end
     else ClearEmitOwnedSymbolRows(Result.FileId);
   except
-    FreeAndNil(FClaims);
-    FConn.Rollback;
-    raise;
+    on E: Exception do
+    begin
+      { 1.68 EXT168-STORE: end the file's transaction whatever state SQLite left it in, and never
+        let that replace E (the run dies on E, which already fails it -- lost batch files or not). }
+      try
+        AbandonFileTx;
+      except
+        on R: Exception do
+          Writeln(ErrOutput, Format('  ERROR rolling back %s: %s: %s', [NP, R.ClassName, R.Message]));
+      end;
+      raise;
+    end;
   end; // try
 end; // function
 
@@ -12407,7 +12837,7 @@ begin
       end
       else
       begin
-        BindSymbolParams(FQUpdateSymbol, ASymbol);
+        BindSymbolParams(FQUpdateSymbol, FSymUpdSlots, ASymbol);
         FQUpdateSymbol.ParamByName('fid').AsLargeInt:= AToken.FileId;
         FQUpdateSymbol.ParamByName('id' ).AsLargeInt:= OldId;
         FQUpdateSymbol.ExecSQL;
@@ -12433,7 +12863,7 @@ begin
     end;
   end;
   FQInsertSymbol.ParamByName('fid').AsLargeInt:= AToken.FileId;
-  BindSymbolParams(FQInsertSymbol, ASymbol);
+  BindSymbolParams(FQInsertSymbol, FSymInsSlots, ASymbol);
   FQInsertSymbol.ExecSQL;
   Result:= FConn.GetLastAutoGenValue('');
   if Claims <> nil then
@@ -12458,31 +12888,51 @@ begin
 end; // function
 
 procedure TSQLiteSymbolStore.UpsertReference(const AToken: TFileTxToken; const ARef: TReference);
+const
+  { FRefSlots order -- the names passed to ParamSlots below }
+  RP_SID  = 0;
+  RP_FID  = 1;
+  RP_KIND = 2;
+  RP_NAME = 3;
+  RP_SL   = 4;
+  RP_SC   = 5;
+  RP_EL   = 6;
+  RP_EC   = 7;
+  RP_ESID = 8;
+  RP_RCV  = 9;
+  RP_AM   = 10;
+var
+  P: TFDParams;
+  S: TArray<Integer>;
 begin
   if FClaims <> nil then FinishSymbolClaims; { 1.53.0 GH18: the symbol phase is over }
-  FQInsertRef.ParamByName('sid').DataType:= ftLargeint;
-  if ARef.SymbolId > 0 then FQInsertRef.ParamByName('sid').AsLargeInt:= ARef.SymbolId
-  else FQInsertRef.ParamByName('sid').Clear;
-  FQInsertRef.ParamByName('fid' ).AsLargeInt:= AToken.FileId;
-  FQInsertRef.ParamByName('kind').AsWideString  := ARef  .Kind;
-  FQInsertRef.ParamByName('name').AsWideString  := ARef  .NameText;
-  FQInsertRef.ParamByName('sl'  ).AsInteger := ARef  .StartLine;
-  FQInsertRef.ParamByName('sc'  ).AsInteger := ARef  .StartCol;
-  FQInsertRef.ParamByName('el'  ).AsInteger := ARef  .EndLine;
-  FQInsertRef.ParamByName('ec'  ).AsInteger := ARef  .EndCol;
+  if FRefSlots = nil then
+    FRefSlots:= ParamSlots(FQInsertRef, ['sid', 'fid', 'kind', 'name', 'sl', 'sc', 'el', 'ec', 'esid', 'rcv', 'am']);
+  P:= FQInsertRef.Params;
+  S:= FRefSlots;
+  P[S[RP_SID]].DataType:= ftLargeint;
+  if ARef.SymbolId > 0 then P[S[RP_SID]].AsLargeInt:= ARef.SymbolId
+  else P[S[RP_SID]].Clear;
+  P[S[RP_FID ]].AsLargeInt  := AToken.FileId;
+  P[S[RP_KIND]].AsWideString:= ARef.Kind;
+  P[S[RP_NAME]].AsWideString:= ARef.NameText;
+  P[S[RP_SL  ]].AsInteger   := ARef.StartLine;
+  P[S[RP_SC  ]].AsInteger   := ARef.StartCol;
+  P[S[RP_EL  ]].AsInteger   := ARef.EndLine;
+  P[S[RP_EC  ]].AsInteger   := ARef.EndCol;
   { v13 (v0.82): enclosing routine id; NULL when the ref is in no routine body. }
-  FQInsertRef.ParamByName('esid').DataType:= ftLargeint;
-  if ARef.EnclosingSymbolId > 0 then FQInsertRef.ParamByName('esid').AsLargeInt:= ARef.EnclosingSymbolId
-  else FQInsertRef.ParamByName('esid').Clear;
+  P[S[RP_ESID]].DataType:= ftLargeint;
+  if ARef.EnclosingSymbolId > 0 then P[S[RP_ESID]].AsLargeInt:= ARef.EnclosingSymbolId
+  else P[S[RP_ESID]].Clear;
   { N-05: a receiver the PARSER knows (the member of `Self.X`). Empty stays
     NULL -- the call stream fills its own refs later, unchanged. }
-  FQInsertRef.ParamByName('rcv').DataType:= ftString;
-  if ARef.ReceiverText <> '' then FQInsertRef.ParamByName('rcv').AsWideString:= ARef.ReceiverText
-  else FQInsertRef.ParamByName('rcv').Clear;
+  P[S[RP_RCV]].DataType:= ftString;
+  if ARef.ReceiverText <> '' then P[S[RP_RCV]].AsWideString:= ARef.ReceiverText
+  else P[S[RP_RCV]].Clear;
   { 1.63 X6-1: the parser's read / write mode of a member access (REF_ACCESS_*); '' stays NULL. }
-  FQInsertRef.ParamByName('am').DataType:= ftWideString;
-  if ARef.AccessMode <> '' then FQInsertRef.ParamByName('am').AsWideString:= ARef.AccessMode
-  else FQInsertRef.ParamByName('am').Clear;
+  P[S[RP_AM]].DataType:= ftWideString;
+  if ARef.AccessMode <> '' then P[S[RP_AM]].AsWideString:= ARef.AccessMode
+  else P[S[RP_AM]].Clear;
   FQInsertRef.ExecSQL;
 end;
 
@@ -12495,6 +12945,11 @@ begin
   FQInsertCallEdge.ParamByName('rtid').DataType:= ftLargeint;
   if AEdge.ReceiverTypeSymbolId > 0 then FQInsertCallEdge.ParamByName('rtid').AsLargeInt:= AEdge.ReceiverTypeSymbolId
   else FQInsertCallEdge.ParamByName('rtid').Clear;
+  { 1.68 GH24ADDR: edge_kind verbatim from the resolver; '' (a call) stays NULL. Set on EVERY
+    execution -- a prepared parameter keeps its last value. }
+  FQInsertCallEdge.ParamByName('ek').DataType:= ftWideString;
+  if AEdge.EdgeKind <> '' then FQInsertCallEdge.ParamByName('ek').AsWideString:= AEdge.EdgeKind
+  else FQInsertCallEdge.ParamByName('ek').Clear;
   FQInsertCallEdge.ExecSQL;
 
   { AND WRITE THE IDENTITY BACK ONTO THE REF. `refs.symbol_id` has been NULL on
@@ -13489,7 +13944,9 @@ const
 begin
   DropPurityMoveTriggers;
   FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_pur_refs (id INTEGER PRIMARY KEY, sid, xk, xt, rt, enc, k)');
-  FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_pur_edges (ref_id INTEGER PRIMARY KEY, tgt)');
+  { 1.67 (READ168 REQ-4): ek = the old edge_kind. Purity skips 'address' edges, so an edge that
+    keeps its target but changes kind moved what purity reads, as a changed target does. }
+  FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_pur_edges (ref_id INTEGER PRIMARY KEY, tgt, ek)');
   FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_pur_members (ref_id INTEGER PRIMARY KEY, mem, mode)');
   FConn.ExecSQL('DELETE FROM temp.dl_pur_refs');  // dl:ok sql-update-delete-without-where@9c67 -- REVIEWED 2026-11-19 (INCR18 step 4): empties this connection's own TEMP picture table before a pass refills it
   FConn.ExecSQL('DELETE FROM temp.dl_pur_edges');  // dl:ok sql-update-delete-without-where@0277 -- REVIEWED 2026-11-19 (INCR18 step 4): empties this connection's own TEMP picture table before a pass refills it
@@ -13498,16 +13955,20 @@ begin
                 'INSERT INTO dl_pur_refs(id, sid, xk, xt, rt, enc, k) ' +
                 'SELECT OLD.id, OLD.symbol_id, OLD.external_kind, OLD.external_target, OLD.receiver_text, ' +
                 'OLD.enclosing_symbol_id, OLD.kind WHERE NOT EXISTS (SELECT 1 FROM dl_pur_refs WHERE id = OLD.id); END');
+  var OldEk: string:= if HasCallEdgeKind then 'OLD.edge_kind' else 'NULL';
+  var CurEk: string:= if HasCallEdgeKind then
+    '(SELECT edge_kind FROM call_edges WHERE ref_id = NEW.ref_id LIMIT 1)' else 'NULL';
   FConn.ExecSQL('CREATE TEMP TRIGGER dl_pur_edges_i BEFORE INSERT ON call_edges BEGIN ' +
-                'INSERT INTO dl_pur_edges(ref_id, tgt) ' +
-                'SELECT NEW.ref_id, (SELECT target_symbol_id FROM call_edges WHERE ref_id = NEW.ref_id LIMIT 1) ' +
-                'WHERE NOT EXISTS (SELECT 1 FROM dl_pur_edges WHERE ref_id = NEW.ref_id); END');
+                'INSERT INTO dl_pur_edges(ref_id, tgt, ek) ' +
+                'SELECT NEW.ref_id, (SELECT target_symbol_id FROM call_edges WHERE ref_id = NEW.ref_id LIMIT 1), ' +
+                CurEk + ' WHERE NOT EXISTS (SELECT 1 FROM dl_pur_edges WHERE ref_id = NEW.ref_id); END');
   FConn.ExecSQL('CREATE TEMP TRIGGER dl_pur_edges_d AFTER DELETE ON call_edges BEGIN ' +
-                'INSERT INTO dl_pur_edges(ref_id, tgt) SELECT OLD.ref_id, OLD.target_symbol_id ' +
-                'WHERE NOT EXISTS (SELECT 1 FROM dl_pur_edges WHERE ref_id = OLD.ref_id); END');
-  FConn.ExecSQL('CREATE TEMP TRIGGER dl_pur_edges_u AFTER UPDATE OF target_symbol_id ON call_edges BEGIN ' +
-                'INSERT INTO dl_pur_edges(ref_id, tgt) SELECT OLD.ref_id, OLD.target_symbol_id ' +
-                'WHERE NOT EXISTS (SELECT 1 FROM dl_pur_edges WHERE ref_id = OLD.ref_id); END');
+                'INSERT INTO dl_pur_edges(ref_id, tgt, ek) SELECT OLD.ref_id, OLD.target_symbol_id, ' + OldEk +
+                ' WHERE NOT EXISTS (SELECT 1 FROM dl_pur_edges WHERE ref_id = OLD.ref_id); END');
+  FConn.ExecSQL('CREATE TEMP TRIGGER dl_pur_edges_u AFTER UPDATE OF target_symbol_id' +
+                (if HasCallEdgeKind then ', edge_kind' else '') + ' ON call_edges BEGIN ' +
+                'INSERT INTO dl_pur_edges(ref_id, tgt, ek) SELECT OLD.ref_id, OLD.target_symbol_id, ' + OldEk +
+                ' WHERE NOT EXISTS (SELECT 1 FROM dl_pur_edges WHERE ref_id = OLD.ref_id); END');
   if not HasMemberAccesses then Exit;
   FConn.ExecSQL('CREATE TEMP TRIGGER dl_pur_members_i BEFORE INSERT ON member_accesses BEGIN ' +
                 'INSERT INTO dl_pur_members(ref_id, mem, mode) ' +
@@ -13552,7 +14013,10 @@ begin
       'WHERE o.enc IS NOT NULL AND r.enclosing_symbol_id IS NOT o.enc ' +
       'UNION SELECT r.enclosing_symbol_id FROM temp.dl_pur_edges o JOIN refs r ON r.id = o.ref_id ' +
       'WHERE r.enclosing_symbol_id IS NOT NULL ' +
-      '  AND o.tgt IS NOT (SELECT target_symbol_id FROM call_edges WHERE ref_id = o.ref_id LIMIT 1) ' +
+      '  AND (o.tgt IS NOT (SELECT target_symbol_id FROM call_edges WHERE ref_id = o.ref_id LIMIT 1) ' +
+      { 1.67 (READ168 REQ-4): a call edge that became an 'address' edge (or back) moved too }
+      (if HasCallEdgeKind then
+      '    OR o.ek IS NOT (SELECT edge_kind FROM call_edges WHERE ref_id = o.ref_id LIMIT 1)' else '') + ') ' +
       { a routine whose body lies (partly) in a rewritten file it is not declared in -- an include }
       'UNION SELECT r.enclosing_symbol_id FROM refs r ' +
       'WHERE r.file_id IN (SELECT f FROM temp.dl_scope_files) AND r.enclosing_symbol_id IS NOT NULL';
@@ -13602,10 +14066,12 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    { DumpCallerTargets' own predicate, for one target. }
+    { DumpCallerTargets' own predicate, for one target. 1.67 (READ168 REQ-3): an 'address'
+      edge is not a call -- the routine taking an address does not run the target. }
     Q.SQL.Text:= 'SELECT DISTINCT r.enclosing_symbol_id FROM call_edges e ' +
                  'JOIN refs r ON r.id = e.ref_id ' +
-                 'WHERE e.target_symbol_id = :t AND r.enclosing_symbol_id IS NOT NULL';
+                 'WHERE e.target_symbol_id = :t AND r.enclosing_symbol_id IS NOT NULL ' +
+                 'AND ' + CallsOnlyEdgeSql('e', HasCallEdgeKind);
     Q.ParamByName('t').AsLargeInt:= ATargetId;
     Q.Open;
     while not Q.Eof do
@@ -13630,9 +14096,11 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
+    { 1.67 (READ168 REQ-3): CallerRoutinesOf's predicate -- call edges only, no 'address' edge. }
     Q.SQL.Text:= 'SELECT DISTINCT r.enclosing_symbol_id, e.target_symbol_id FROM call_edges e ' +
                  'JOIN refs r ON r.id = e.ref_id ' +
-                 'WHERE r.enclosing_symbol_id IS NOT NULL AND e.target_symbol_id <> 0';
+                 'WHERE r.enclosing_symbol_id IS NOT NULL AND e.target_symbol_id <> 0 ' +
+                 'AND ' + CallsOnlyEdgeSql('e', HasCallEdgeKind);
     Q.Open;
     while not Q.Eof do
     begin
@@ -13679,13 +14147,15 @@ begin
   try
     Q.Connection:= FConn;
     { DumpAllCallEdges' columns and row reading; the ids are integers this unit formats. }
-    Q.SQL.Text:= 'SELECT ref_id, target_symbol_id, confidence, receiver_type_symbol_id FROM call_edges ' +
+    Q.SQL.Text:= 'SELECT ref_id, target_symbol_id, confidence, receiver_type_symbol_id, ' +
+                 (if HasCallEdgeKind then 'edge_kind ' else 'NULL AS edge_kind ') + 'FROM call_edges ' +
                  'WHERE ref_id IN (SELECT id FROM refs WHERE file_id IN (' + PurityIdList(AFileIds) + ')) ORDER BY ref_id';
     Q.Open;
     var RefFld   : TField:= Q.FieldByName('ref_id'                 );
     var TargetFld: TField:= Q.FieldByName('target_symbol_id'       );
     var ConfFld  : TField:= Q.FieldByName('confidence'             );
     var RcvFld   : TField:= Q.FieldByName('receiver_type_symbol_id');
+    var KindFld  : TField:= Q.FieldByName('edge_kind'              );
     while not Q.Eof do
     begin
       E:= Default(TCallEdge);
@@ -13693,6 +14163,7 @@ begin
       E.TargetSymbolId:= TargetFld.AsLargeInt;
       E.Confidence    := ConfFld  .AsString;
       if not RcvFld.IsNull then E.ReceiverTypeSymbolId:= RcvFld.AsLargeInt;
+      E.EdgeKind      := KindFld  .AsString;
       List.Add(E);
       Q.Next;
     end;
@@ -13789,7 +14260,7 @@ begin
         'UNION ALL ' +
         'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ''certain'' AS confidence, ma.mode, ' +
         { 150-RS2 (2): the persisted var / out ARGUMENT use (accessor_kind on an accessor-less row). }
-        'CASE WHEN ma.accessor_symbol_id IS NULL AND ma.accessor_kind IN (''var-arg'', ''out-arg'') THEN ma.accessor_kind ELSE '''' END AS arg_use ' +
+        'CASE WHEN ma.accessor_symbol_id IS NULL AND ma.accessor_kind IN (''var-arg'', ''out-arg'') THEN ma.accessor_kind ELSE '''' END AS arg_use, NULL AS edge_kind ' +
         'FROM member_accesses ma ' +
         'JOIN refs r ON r.id = ma.ref_id ' +
         'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
@@ -13840,7 +14311,7 @@ begin
     ValueArm:=
       'UNION ALL ' +
       'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ''certain'' AS confidence, ' +
-      'CASE r.kind WHEN ''write'' THEN ''write'' ELSE ''read'' END AS mode, '''' AS arg_use ' +
+      'CASE r.kind WHEN ''write'' THEN ''write'' ELSE ''read'' END AS mode, '''' AS arg_use, NULL AS edge_kind ' +
       'FROM refs r ' +
       'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
       'JOIN files f ON f.id = r.file_id ' +
@@ -13858,7 +14329,7 @@ begin
         'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ''certain'' AS confidence, ' +
         'CASE WHEN r.kind = ''write'' THEN ''write'' ' +
         'WHEN (SELECT t.kind FROM symbols t WHERE t.id = :x) IN (''procedure'',''function'',''method'',''constructor'',''destructor'') THEN '''' ' +
-        'ELSE ''read'' END AS mode, '''' AS arg_use ' +
+        'ELSE ''read'' END AS mode, '''' AS arg_use, NULL AS edge_kind ' +
         'FROM ref_host_bindings hb ' +
         'JOIN refs r ON r.id = hb.ref_id ' +
         'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
@@ -13872,7 +14343,9 @@ begin
       { Wrapped in a subquery: a compound SELECT may only ORDER BY a result
         column, and the confidence CASE below is an expression. }
       'SELECT * FROM (' +
-      'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ce.confidence, '''' AS mode, '''' AS arg_use ' +
+      'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ce.confidence, '''' AS mode, '''' AS arg_use, ' +
+      { 1.68 READ168: an ADDRESS edge is reported, marked; each consumer decides (TResolvedCaller.EdgeKind). }
+      (if HasCallEdgeKind then 'ce.edge_kind ' else 'NULL AS edge_kind ') +
       'FROM call_edges ce ' +
       'JOIN refs r ON r.id = ce.ref_id ' +
       'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
@@ -13918,6 +14391,7 @@ begin
       if (ModeF <> nil) and not ModeF.IsNull then R.Mode:= ModeF.AsString else R.Mode:= '';
       var ArgF: TField:= Q.FindField('arg_use');
       if (ArgF <> nil) and not ArgF.IsNull then R.ArgUse:= ArgF.AsString;
+      R.EdgeKind:= Q.FieldByName('edge_kind').AsString;
       List.Add(R);
       Q.Next;
     end; // while
@@ -14330,8 +14804,12 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
+    { 1.68 READ168: edge_kind rides along (NULL on an older index) -- each consumer decides
+      whether an ADDRESS edge is a call (find-callees marks it, the tree verbs walk it unless
+      --calls-only, the "calls" readers skip it). }
     Q.SQL.Text:=
-      'SELECT ce.ref_id, ce.target_symbol_id, ce.confidence, ce.receiver_type_symbol_id ' +
+      'SELECT ce.ref_id, ce.target_symbol_id, ce.confidence, ce.receiver_type_symbol_id, ' +
+      (if HasCallEdgeKind then 'ce.edge_kind ' else 'NULL AS edge_kind ') +
       'FROM call_edges ce ' +
       'JOIN refs r ON r.id = ce.ref_id ' +
       'WHERE r.enclosing_symbol_id = :x';
@@ -14345,6 +14823,7 @@ begin
       E.Confidence    := Q.FieldByName('confidence'       ).AsString;
       if Q.FieldByName('receiver_type_symbol_id').IsNull then E.ReceiverTypeSymbolId:= 0
       else E.ReceiverTypeSymbolId:= Q.FieldByName('receiver_type_symbol_id').AsLargeInt;
+      E.EdgeKind:= Q.FieldByName('edge_kind').AsString;
       List.Add(E);
       Q.Next;
     end; // while
@@ -14950,17 +15429,26 @@ begin
   Q   := TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text  := 'SELECT ref_id, target_symbol_id, confidence, receiver_type_symbol_id ' +
+    { 1.67 (READ168 REQ-1): every row, edge_kind riding along (NULL on an older index) -- the
+      dump-call-edges diagnostic stays complete; the purity stage reads an 'address' row as no call. }
+    Q.SQL.Text  := 'SELECT ref_id, target_symbol_id, confidence, receiver_type_symbol_id, ' +
+                   (if HasCallEdgeKind then 'edge_kind ' else 'NULL AS edge_kind ') +
                    'FROM call_edges ORDER BY ref_id';
     Q.Open;
+    { DumpCallEdgesInFiles' row reading: the fields looked up once, not per row. }
+    var RefFld   : TField:= Q.FieldByName('ref_id'                 );
+    var TargetFld: TField:= Q.FieldByName('target_symbol_id'       );
+    var ConfFld  : TField:= Q.FieldByName('confidence'             );
+    var RcvFld   : TField:= Q.FieldByName('receiver_type_symbol_id');
+    var KindFld  : TField:= Q.FieldByName('edge_kind'              );
     while not Q.Eof do
     begin
       E:= Default(TCallEdge);
-      E.RefId         := Q.FieldByName('ref_id'          ).AsLargeInt;
-      E.TargetSymbolId:= Q.FieldByName('target_symbol_id').AsLargeInt;
-      E.Confidence    := Q.FieldByName('confidence'       ).AsString;
-      if not Q.FieldByName('receiver_type_symbol_id').IsNull then
-        E.ReceiverTypeSymbolId:= Q.FieldByName('receiver_type_symbol_id').AsLargeInt;
+      E.RefId         := RefFld   .AsLargeInt;
+      E.TargetSymbolId:= TargetFld.AsLargeInt;
+      E.Confidence    := ConfFld  .AsString;
+      if not RcvFld.IsNull then E.ReceiverTypeSymbolId:= RcvFld.AsLargeInt;
+      E.EdgeKind      := KindFld  .AsString;
       List.Add(E);
       Q.Next;
     end;
@@ -15915,8 +16403,62 @@ begin
   // Phase 1 omits chunk storage.
 end;
 
+procedure TSQLiteSymbolStore.TestEndTxNatively;
+var
+  Obj: TObject    ;
+  Sql: UTF8String ;
+begin
+  Obj:= TObject(FConn.CliObj);
+  if Obj is not TSQLiteDatabase then Exit;
+  Sql:= 'ROLLBACK';
+  TSQLiteDatabase(Obj).Lib.Fsqlite3_exec(TSQLiteDatabase(Obj).Handle, PByte(PAnsiChar(Sql)), nil, nil, nil);
+end;
+
+function TSQLiteSymbolStore.NativeInTransaction: Boolean;
+var
+  Obj: TObject;
+begin
+  Obj   := TObject(FConn.CliObj);
+  Result:= (Obj is not TSQLiteDatabase) or TSQLiteDatabase(Obj).InTransaction;
+end;
+
+procedure TSQLiteSymbolStore.ResyncLostTransaction;
+begin
+  { TFDPhysTransaction.InternalCheckState runs after every command (SQLite reports TxAutoCommit)
+    and calls TransactionFinished when sqlite3_get_autocommit says no transaction is open. }
+  FConn.ExecSQLScalar('SELECT 1');
+end;
+
+function TSQLiteSymbolStore.AbandonFileTx: Integer;
+begin
+  Result:= 0;
+  FreeAndNil(FClaims); { 1.53.0 GH18: the rollback restores the old rows; the claims go }
+  if NativeInTransaction then
+  begin
+    FConn.Rollback; { ROLLBACK TO the file's savepoint inside a batch, ROLLBACK outside one }
+    Exit;
+  end;
+  { SQLite already rolled back -- the file AND, inside a batch, every file committed earlier in
+    the group (a RELEASEd savepoint is part of the outer transaction). Resynchronise, reopen the
+    group so the walk goes on, and report the lost files (the current one is the caller's). }
+  ResyncLostTransaction;
+  if not FBatchOpen then Exit;
+  Result:= Max(FBatchFiles - 1, 0);
+  FConn.StartTransaction;
+  FBatchFiles:= 0;
+  FBatchStamp:= TStopwatch.GetTimeStamp;
+end;
+
 procedure TSQLiteSymbolStore.CommitFileTx(const AToken: TFileTxToken);
 begin
+  if (FTestLoseTxFile <> '') and SameText(ExtractFileName(AToken.Path), FTestLoseTxFile) then TestEndTxNatively;
+  { 1.68 EXT168-STORE: never stamp or COMMIT on FireDAC's word alone. When SQLite has ended the
+    transaction, the stamp below would AUTOCOMMIT on a row whose new contents are gone (measured:
+    the batch lost, the run exit 0) and the COMMIT would fail with "no transaction is active". }
+  if not NativeInTransaction then
+    raise EDatabaseError.Create('SQLite ended the transaction before this file was committed ' +
+                                '(an earlier statement failed and SQLite rolled back on its own); ' +
+                                'the file is not stored');
   { 1.53.0 GH18: end the symbol phase if no later write did, then the scope names. }
   if FClaims <> nil then
   begin
@@ -15991,9 +16533,13 @@ begin
 end;
 
 procedure TSQLiteSymbolStore.RollbackFileTx(const AToken: TFileTxToken);
+var
+  Lost: Integer;
 begin
-  FreeAndNil(FClaims); { 1.53.0 GH18: the savepoint restores the old rows; the claims go }
-  FConn.Rollback;
+  { 1.68 EXT168-STORE: a ROLLBACK only where SQLite still has something to roll back -- see
+    AbandonFileTx; a batch SQLite ended is reopened and its lost files reported. }
+  Lost:= AbandonFileTx;
+  if Lost > 0 then raise EFileBatchLost.CreateLost(Lost);
 end;
 
 function ReadSymbolFromQuery(AQ: TFDQuery): TSymbol;
@@ -16095,6 +16641,23 @@ begin
 end;
 
 function TSQLiteSymbolStore.FindSymbolsByExactName( const AName: string): TArray<TSymbol>;
+begin
+  Result:= FindByName(AName, False);
+end; // function
+
+function TSQLiteSymbolStore.FindSymbolsByNameAnyCase(const AName: string): TArray<TSymbol>;
+begin
+  { Without idx_symbols_name_nocase the NOCASE statement is a scan on every
+    call: answer like FindSymbolsByExactName and say so once (HasNocaseNameIndex). }
+  if not HasNocaseNameIndex then
+  begin
+    WarnIfNocaseIndexMissing;
+    Exit(FindByName(AName, False));
+  end;
+  Result:= FindByName(AName, True);
+end; // function
+
+function TSQLiteSymbolStore.FindByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
 var
   List: TList<TSymbol>;
 
@@ -16102,7 +16665,8 @@ var
     whose qualified name IS the stripped path or ENDS with it at a segment
     boundary, so 'TList<T>.Add' reaches gnB.TList.Add and 'TFoo.Load' is never
     satisfied by 'TBar.Load' (the ResolveExemptionEntry idiom). Case follows
-    the lookup that produced the rows -- see CaseSensitiveLookups. }
+    the lookup that produced the rows -- see CaseSensitiveLookups; the any-case
+    lookup is case-insensitive here too. }
   function KeepQualifiedSuffix(const ARows: TArray<TSymbol>; const APath: string): TArray<TSymbol>;
   var
     Hit: Boolean;
@@ -16110,10 +16674,35 @@ var
     Result:= nil;
     for var S: TSymbol in ARows do
     begin
-      if CaseSensitiveLookups then Hit:= (S.QualifiedName = APath) or EndsStr('.' + APath, S.QualifiedName)
-      else Hit:= SameText(S.QualifiedName, APath) or EndsText('.' + APath, S.QualifiedName);
+      Hit:= if CaseSensitiveLookups and not AAnyCase then (S.QualifiedName = APath) or EndsStr('.' + APath, S.QualifiedName)
+            else SameText(S.QualifiedName, APath) or EndsText('.' + APath, S.QualifiedName);
       if Hit then Result:= Result + [S];
     end;
+  end;
+
+  { 1.67 STORE-CASE, the any-case row source: ONE NOCASE statement. Its ORDER BY
+    is FQFindByName's and ends on the unique id, so the rows spelled exactly like
+    ABare come out in exactly the order the exact statement returns them; they
+    go first, the other spellings after them, each in statement order. }
+  procedure CollectAnyCase(const ABare: string);
+  var
+    Others: TArray<TSymbol>;
+  begin
+    Others:= nil;
+    try
+      if FQFindByNameCI.Active then FQFindByNameCI.Close;
+      FQFindByNameCI.ParamByName('name').AsWideString:= ABare;
+      FQFindByNameCI.Open;
+      while not FQFindByNameCI.Eof do
+      begin
+        var S: TSymbol:= ReadSymbolFromQuery(FQFindByNameCI);
+        if S.Name = ABare then List.Add(S) else Others:= Others + [S];
+        FQFindByNameCI.Next;
+      end;
+    finally
+      if FQFindByNameCI.Active then FQFindByNameCI.Close;
+    end;
+    List.AddRange(Others);
   end;
 
   { The exact-then-NOCASE-retry pair over FQFindByName/CI, so the two passes
@@ -16122,6 +16711,11 @@ var
     raise, and the second pass reopens the same long-lived datasets. }
   procedure CollectByName(const ABare: string);
   begin
+    if AAnyCase then
+    begin
+      CollectAnyCase(ABare);
+      Exit;
+    end;
     try
       if FQFindByName.Active then FQFindByName.Close;
       FQFindByName.ParamByName('name').AsWideString:= ABare;
@@ -18167,6 +18761,7 @@ begin
   if FQFindChildByName.Active then FQFindChildByName.Close;
   FQFindChildByName.ParamByName('pid' ).AsLargeInt:= AParentId;
   FQFindChildByName.ParamByName('name').AsWideString  := AName;
+  FQFindChildByName.ParamByName('exact').AsWideString := AName;
   FQFindChildByName.Open;
   try
     if not FQFindChildByName.IsEmpty then Result:= ReadSymbolFromQuery(FQFindChildByName);
@@ -18877,7 +19472,7 @@ var
     Anchor : string          ;
   begin
     Result:= Default(TSymbol);
-    Raw:= FindSymbolsByExactName(AName);
+    Raw:= FindSymbolsByNameAnyCase(AName); // 1.67 STORE-CASE: a same-spelled parameter never hides the type
     // keep only the type-declaring kinds we can resolve/chase.
     SetLength(Types, 0);
     for S in Raw do
@@ -21712,6 +22307,11 @@ begin
   if DelayMs > 0 then Sleep(DelayMs);  // dl:ok sleep-in-vcl@31b4 -- REVIEWED 2026-11-08: test seam in the console engine's resolve pass, no VCL message loop
   Total:= AConn.ExecSQLScalar('SELECT count(*) FROM (' + AQ.SQL.Text + ')');  // dl:ok taint-sql-injection@c459 -- REVIEWED 2026-11-04: AQ.SQL.Text is this store's own literal stream query; the reported source is the DB path, which never reaches SQL text
   BeatStep(AStep, Total);
+  { 1.68 STORE2: every stream reads its rows once, forward (Eof / Next only), so the dataset keeps no
+    row it has passed -- without this FireDAC held every fetched row of a million-row stream in memory
+    until Close. The fetch itself (on demand, rowset by rowset) and so the interleaving with the
+    stream's own writes are unchanged. }
+  AQ.FetchOptions.Unidirectional:= True;
   AQ.Open;  // dl:ok dataset-open-without-close@07d8 -- REVIEWED 2026-11-04: an opener by design; each stream closes and frees its own query
 end;
 
@@ -21808,7 +22408,7 @@ end;
   against the enum stream and the NULL-own-bindings argument live on the
   DECLARATION -- see the DocInsight block on ResolveParenlessCallRefs. }
 procedure TSQLiteSymbolStore.ResolveParenlessCallRefs(AResolver: TCallResolver;
-  const AScopeWhere, AStaleWhere: string; out ACandidates, ABound: Int64);
+  const AScopeWhere, AStaleWhere: string; out ACandidates, ABound, AAddress: Int64);
 const
   { The candidates: a `read` spelled like any function or method in the index,
     with no `call` ref at the identical position. The resolver narrows it. }
@@ -21839,6 +22439,7 @@ var
 begin
   ACandidates:= 0;
   ABound     := 0;
+  AAddress   := 0;
   Tok        := Default(TFileTxToken);
   Suffix     := '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
@@ -21873,7 +22474,9 @@ begin
       begin
         Edge.RefId:= Ref.Id;
         UpsertCallEdge(Tok, Edge);
-        Inc(ABound);
+        { 1.67 (GitHub #24): a certain proc-value read comes back with Reason '' and an 'address'
+          edge -- written like a call edge, counted apart: it is not a call. }
+        if Edge.EdgeKind = '' then Inc(ABound) else Inc(AAddress);
       end
       else if (Edge.TargetSymbolId > 0) and (Reason = 'proc-value') then
       begin
@@ -21918,6 +22521,10 @@ begin
     FQInsertCallEdge.ParamByName('rtid').DataType:= ftLargeint;
     if AEdge.ReceiverTypeSymbolId > 0 then FQInsertCallEdge.ParamByName('rtid').AsLargeInt:= AEdge.ReceiverTypeSymbolId
     else FQInsertCallEdge.ParamByName('rtid').Clear;
+    { 1.68 GH24ADDR: a getter / setter runs -- a CALL edge (edge_kind NULL), whatever the
+      previous execution of the shared statement bound. }
+    FQInsertCallEdge.ParamByName('ek').DataType:= ftWideString;
+    FQInsertCallEdge.ParamByName('ek').Clear;
     FQInsertCallEdge.ExecSQL;
   end;
 end;
@@ -23259,11 +23866,13 @@ var
   UnitValuesBefore : Int64  ; { Resolver.UnitValueBound before this ref's ResolveOne       }
   EnumBefore       : Int64  ; { found-in-150: Resolver.EnumStats.Bound before ResolveOne   }
   WrittenOtherValues: Int64 ; { found-in-150: rung 3c answers that are NOT enum values      }
+  WrittenAddress: Int64     ; { 1.67 GitHub #24: main-stream 'address' edges, not calls      }
   EnumCandidates: Int64     ; { Shape A -- bare `read` rows examined by the enum stream   }
   EnumBound     : Int64     ; { Shape A -- of those, the rows that bound                  }
   EnumShadowDecls: Int64    ; { size of the R3(c) unit-level const/var shadow set         }
   ParenCandidates: Int64    ; { parenless stream -- read rows offered to the resolver       }
   ParenBound     : Int64    ; { of those, the rows that earned a call edge                 }
+  ParenAddress   : Int64    ; { of those, the rows that earned an 'address' edge (1.67)    }
   MemberCandidates: Int64   ; { member-read stream -- read rows offered to the resolver     }
   MemberBound     : Int64   ; { of those, the rows bound to a property or field            }
   WriteCandidates: Int64    ; { D13 write stream -- write rows offered to the resolver      }
@@ -23405,11 +24014,13 @@ begin
   WrittenValues  := 0;
   WrittenUnitValues:= 0;
   WrittenOtherValues:= 0;
+  WrittenAddress := 0;
   EnumCandidates := 0;
   EnumBound      := 0;
   EnumShadowDecls:= 0;
   ParenCandidates:= 0;
   ParenBound     := 0;
+  ParenAddress   := 0;
   MemberCandidates:= 0;
   MemberBound     := 0;
   WriteCandidates:= 0;
@@ -23790,7 +24401,11 @@ begin
             Edge.RefId:= Ref.Id; // ensure the natural key is the ref we resolved
             UpsertCallEdge(DummyTok, Edge);
             if Profiled then Inc(AccEdge, TStopwatch.GetTimeStamp - TMark);
-            Inc(Written);
+            { 1.67 (GitHub #24): an 'address' edge (a routine's address taken, rung 3) is not a
+              call -- counted on its own line, so "edge(s)" keeps meaning call edges. Read off the
+              edge WRITTEN, not Resolver.AddressEdges: that counter also counts a decision the
+              routine / twin checks above then drop, and every host of a code include. }
+            if Edge.EdgeKind = '' then Inc(Written) else Inc(WrittenAddress);
           end;
         end;
         Inc(Streamed);
@@ -23809,7 +24424,7 @@ begin
         stream on purpose -- see ResolveParenlessCallRefs' remarks. Same
         transaction, so its edges share the pass's all-or-nothing lifetime. }
       PfMark:= Resolver.ProfBegin(cpsStreamParenless); { 151 PF }
-      ResolveParenlessCallRefs(Resolver, ScopeWhere, StaleWhere, ParenCandidates, ParenBound);
+      ResolveParenlessCallRefs(Resolver, ScopeWhere, StaleWhere, ParenCandidates, ParenBound, ParenAddress);
       Resolver.ProfEnd(cpsStreamParenless, PfMark);
       { 1.8.0 (D14 + D16a): the FOURTH stream, last of the READS, over the `read` refs the two
         streams above left unbound -- see ResolveMemberReadRefs' remarks. }
@@ -23987,6 +24602,10 @@ begin
     else
       ResolveLog(Format('calls      %d edge(s) from %d call-site ref(s), WHOLE DB  [%.1fs, clear %.1fs, maps %.1fs]',
         [Written, Streamed, ResolveSecs(T0), TClear, TMaps]));
+    { 1.67 (GitHub #24): the main stream's 'address' edges -- a routine whose address is taken
+      (`pR.OnTick := pO.Tick`), written to call_edges but not a call, so not in the line above.
+      The parenless stream's own address edges are on its line below. }
+    ResolveLog(Format('calls      address: %d edge(s)', [WrittenAddress]));
     { Item 4 (resolver 1.16.0-alpha). How the receivers typed, and what the library
       oracle did with the sites this index could not bind. `no-store` is the count a
       project indexed WITHOUT a library shows: every one of those sites had a type
@@ -24061,14 +24680,14 @@ begin
     { found-in-150 (RS2): rung 3c's NON-enum answers -- a record-field name in a typed-const initializer
       `(Alpha: 1)`, a class const -- on their own line; counted as Shape B they made the enum line print a
       false WARNING on every index holding a typed record const. }
-    ResolveLog(Format('calls      other-values: %d qualified non-enum value ref(s) bound (record-field initializers, class consts)', [WrittenOtherValues]));
+    ResolveLog(Format('calls      other-values: %d qualified non-enum value ref(s) bound (record-field initializers, class consts, calls through procedure-typed slots)', [WrittenOtherValues]));
     { 2026-09-23 (parenless-call binding). Every decline by reason, for the same
       reason as the enum line above: a declined read writes nothing, so these
       numbers are the only trace of what the stream refused. The edges it wrote
       are NOT in the 'edge(s)' count above, which remains the main stream's. }
-    ResolveLog(Format('calls      parenless: %d of %d bare read(s) bound as call(s); declined ' +
+    ResolveLog(Format('calls      parenless: %d of %d bare read(s) bound as call(s), %d address edge(s); declined ' +
       'not-found %d, shadowed %d, not-callable %d, proc-value %d, with-scope %d, qualified %d, unreadable %d',
-      [ParenBound, ParenCandidates,
+      [ParenBound, ParenCandidates, ParenAddress,
        Resolver.ParenlessStats.NotFound, Resolver.ParenlessStats.Shadowed, Resolver.ParenlessStats.NotCallable,
        Resolver.ParenlessStats.ProcValue, Resolver.ParenlessStats.WithScope, Resolver.ParenlessStats.Qualified,
        Resolver.ParenlessStats.Unreadable]));
@@ -24369,7 +24988,7 @@ var
   S    : TSymbol        ;
 begin
   Result:= 0;
-  Cands := FindSymbolsByExactName(AName);
+  Cands := FindSymbolsByNameAnyCase(AName); { 1.67 STORE-CASE: a parameter spelled like the type never hides it }
   for S in Cands do
     if S.Kind in [skClass, skInterface, skRecord] then
     begin
@@ -24410,7 +25029,7 @@ var
   S    : TSymbol        ;
 begin
   Result:= nil;
-  Cands := FindSymbolsByExactName(AName);
+  Cands := FindSymbolsByNameAnyCase(AName); { 1.67 STORE-CASE: every spelling is a candidate }
   { file-scoped candidate first -- it is the one the call site most likely meant }
   if AFileId > 0 then
     for S in Cands do
@@ -24621,7 +25240,7 @@ begin
   { 2. declared type symbol; chase aliases (cap depth to avoid cycles). }
   if ADepth > 8 then Exit;
   HaveBest:= False;
-  for S in FindSymbolsByExactName(N) do
+  for S in FindSymbolsByNameAnyCase(N) do { 1.67 STORE-CASE: `shade: Shade` -- the parameter never hides the type }
     if S.Kind in [skClass, skInterface, skEnum, skRecord, skTypeAlias] then
     begin
       if (AFileId > 0) and (S.FileId = AFileId) then begin Best:= S; HaveBest:= True; Break; end;

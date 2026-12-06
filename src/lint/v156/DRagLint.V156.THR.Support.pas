@@ -73,7 +73,7 @@ const
     'SELECT r.enclosing_symbol_id, r.start_line, r.start_col, ce.target_symbol_id, s.qualified_name ' +
     'FROM refs r JOIN call_edges ce ON ce.ref_id = r.id ' +
     'JOIN symbols s ON s.id = ce.target_symbol_id ' +
-    'WHERE r.enclosing_symbol_id IN (%s) ' +
+    'WHERE r.enclosing_symbol_id IN (%s) AND %s ' +
     'ORDER BY r.enclosing_symbol_id, r.start_line, r.start_col';
   CALL_ROUTINE_ID = 0;
   CALL_LINE       = 1;
@@ -245,7 +245,8 @@ function TLockOrderRun.CalleesOf(pRoutineId: Int64): TArray<Int64>;
 begin
   if FCallees.TryGetValue(pRoutineId, Result) then Exit;
   Result:= nil;
-  if FCalleeQuery = nil then FCalleeQuery:= NewQuery(SQL_CALLEES_OF);
+  if FCalleeQuery = nil then
+    FCalleeQuery:= NewQuery(SQL_CALLEES_OF + ' AND ' + CallsOnlyEdgeSql('ce', (FStore as TSQLiteSymbolStore).HasCallEdgeKind)); { 1.68: calls only }
   FCalleeQuery.Close;
   FCalleeQuery.ParamByName(PARAM_ID).AsLargeInt:= pRoutineId;
   FCalleeQuery.Open;
@@ -382,7 +383,7 @@ var
   Outer: TArray<Integer>;
   At: Integer;
 begin
-  var Query:= NewQuery(Format(SQL_CALLS_IN_ROUTINES, [pIdList]));
+  var Query:= NewQuery(Format(SQL_CALLS_IN_ROUTINES, [pIdList, CallsOnlyEdgeSql('ce', (FStore as TSQLiteSymbolStore).HasCallEdgeKind)]));
   try
     Query.Open;
     while not Query.Eof do

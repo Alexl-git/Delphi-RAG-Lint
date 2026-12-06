@@ -446,14 +446,16 @@ begin
   Writeln('  drag-lint dump-refs <file> --db PATH   (diagnostic: refs + enclosing_symbol_id attribution)');
   Writeln('  drag-lint doc-drift --qname X --db PATH [--json]   (diagnostic: deterministic doc-vs-code drift findings for one symbol)');
   Writeln('  drag-lint dump-call-edges --db PATH     (diagnostic: resolved call edges: ref_id|target_qname|confidence)');
-  Writeln('  drag-lint find-callees --qname <Foo.Bar> | --name <bare> --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)');
+  Writeln('  drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)');
   Writeln('                               library-bound callees follow, marked (library; --json rows carry external:true and via edge|oracle.');
   Writeln('                               With no library open the text ends N external (library not open) for the calls one could bind.');
+  Writeln('                               1.68: a routine only ASSIGNED or PASSED there (R.OnPage := Handler, R.Attach(Handler), @Proc) is listed marked [address] (--json "edge": "address"); --calls-only leaves it out (GitHub #24)');
   Writeln('  drag-lint ambiguous-calls [--qname <Foo.Bar>|--in <file>] --db PATH [--json]   (resolver-coverage diagnostic: unresolved/ambiguous call sites)');
-  Writeln('  drag-lint call-path --from <A> --to <B> [--max-depth N] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)');
+  Writeln('  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)');
   Writeln('                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)');
-  Writeln('  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; another --format exits 2 -- dot/mermaid: reverse-calltree)');
-  Writeln('  drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...]   (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)');
+  Writeln('                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)');
+  Writeln('  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; another --format exits 2 -- dot/mermaid: reverse-calltree)');
+  Writeln('  drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...]   (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)');
   Writeln('  drag-lint proptree --qname <X> [--depth N] [--rules <file>] [--progress-interval S] [--no-to-persistent] [--refs-as-leaves] [--no-write-back] [--min-visibility published|public] [--format text|json] [--json] --db PATH [--db ...]   (recursive deep-property enumerator: flattened dotted paths of a class''s own+inherited properties, recursing into class-typed types; depth = --depth N (an integer >= 1), else the --rules book''s #depth N (1..10), else 5 -- a K-segment path needs depth >= K-1; a bad --depth or #depth exits 2; --refs-as-leaves leaves TComponent-typed properties unexpanded (references, not owned sub-objects); types recovered by the ancestry-bridge are memoized back into the index automatically -- --no-write-back forces a read-only, non-mutating query; --min-visibility filters ' +
     'emitted leaves by effective visibility, default = all, schema proptree/2; --progress-interval S: see PROGRESS below)');
   Writeln('  drag-lint convert-validate --rules <file> [--from <FromType>] [--to <ToType>] [--print-parsed] [--glyph-stitch] [--db PATH ...]   (--glyph-stitch (OFF by default; also errors on a G[I/N] link whose --from class has no glyph-count reader); parse+validate a reFind-superset conversion-rules DSL; checks #link/#default paths against the real --from/--to members, segment by segment with no depth limit (a published leaf; each hop published, or public and class-typed; private never) -- lazily, per class, no tree is built, so --depth and the book''s #depth are ignored here (and by the hidden convert-reemit), though a bad #depth (not 1..10, or a second one) is a line N error, and so is a From-only header (''#convert TFoo -> '' or ''#convert TFoo'': ''#convert TFoo has no To type''; ''#useswap X -> '': ' +
@@ -485,7 +487,7 @@ begin
     'declares one of its inherited / inline .dfm objects, so --apply retypes them; units[] stays in --unit order; text prints ''convert-apply: units run ancestor-first: <names>'' when the order changed; info capability batch_units; 1.33.0: every apply/1 (single or units[]) carries exit_code (that unit''s); a --unit no --db indexes is REFUSED, dry run and --apply alike (reason ''<unit> is not covered by any supplied --db ...''); --progress writes one STDERR line per finished unit, flushed, stdout unchanged, off by default -- {"progress":{"verb":"convert-apply","unit_done":i,"units":N,"unit":"<path>","ok":b,"refused":b,"exit_code":E}} (info capability batch_progress); json has ok=false, refused=true (a JSON bool) and reason = that text -- every other outcome, success or failure, has refused=false and ' +
     'reason '''')');
   Writeln('  drag-lint glyph-vacuum --root DIR [--root DIR ...] --output DIR [--append] [--db PATH ...]   (measure every streamed graphic under the roots before writing a glyph rule: walks .dfm/.fmx, decodes each Picture.Data/Glyph.Data blob (wrapper class, format, width/height/bpp/palette), pairs it with its count property (NumGlyphs and kin), writes instances.tsv + classes.tsv + skipped.tsv + images\ + gallery.html into --output; --append merges into an existing --output; --db only qualifies class_unit / declared count default / runtime_refs)');
-  Writeln('  drag-lint butterfly --qname <X> [--depth N] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)');
+  Writeln('  drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)');
   Writeln('  drag-lint purge-locals --db PATH [--json]   (size escape hatch: drop skLocalVar/skParam symbols + VACUUM; call graph unchanged; re-inflated on next index)');
   Writeln('  drag-lint preprocess-file --in PATH [--define SYM]... [--numeric K=V]... [--include-mode off|defines-only] [--no-near-search] [--tolerances] [--include-sites]   (diagnostic: print {$IFDEF}-resolved source to stdout)');
   Writeln('  drag-lint pp-profile [--dproj PATH] [--platform win32|win64] [--config Release|Debug] [--in <file.pas> [--db <file.sqlite>]]   (diagnostic: print the resolved define profile, one symbol per line; --in prints the profile of the owning project''s active build)');
@@ -522,11 +524,14 @@ begin
   Writeln('                               Omit --project to model "no project active". Same resolution the IDE');
   Writeln('                               uses, so this is how it is verified without an IDE.');
   Writeln('                               No covering index: stdout empty ([] with --json), exit 0, a NOTE on stderr.');
+  Writeln('                               A platform library still under its legacy name (library-<Platform>.sqlite, no library-<Platform>-D13.sqlite yet)');
+  Writeln('                               is listed and named in a NOTE: drag-lint migrate-dbs --apply renames it (no re-parse).');
   Writeln('  drag-lint reconcile-project <App.dpr|.dproj> [--apply] [--to project|library] [--only <unit,...>] [--db <db>] [--full] [--json] [--config <path>] [--build-config <Release|Debug|name>] [--no-preprocess]  - sync project member list; flag stale used units. --only restricts MISSING (and therefore --apply) to a reviewed selection, so a dry run with --only previews exactly what --apply would write. --json carries `applied` (the OUTCOME, false when --apply had nothing to write) plus `backups` and `edited` when --apply is passed. MISSING = used units neither listed nor in the library (registry library path or the manifest library section''s include); each is judged by the project''s own roots: project unit (fix --apply) or third-party (fix --apply --to library, which adds its folder to that ' +
     'include in --config or the exe-dir drag-lint.json, .bak first). --json items carry owner, suggestedFix and folder');
   Writeln('                             --db heals the index+findings for every project member (re-scan + recompile) WITHOUT editing the .dpr; --full forces the recompile even when nothing is incoherent');
   Writeln('  drag-lint library-drift [--platform <p>] [--config <path>] [--json]               - registry library roots that have source on disk but none in the index (exit 2 if drift; roots the section exclude prunes are listed as excluded, not counted)');
   Writeln('  drag-lint migrate-dbs        [--config <drag-lint.json>] [--apply]   move project indexes into each project''s _D-RAG folder');
+  Writeln('                               and rename a legacy platform library library-<Platform>.sqlite to library-<Platform>-D13.sqlite (a rename, no re-parse; the dry run lists it)');
   Writeln('  drag-lint --version');
   Writeln('  drag-lint --help             Accepted AFTER A VERB too: `drag-lint lint --help`,');
   Writeln('                               `drag-lint query find-callers --help` and `drag-lint index --help` all print THIS');
@@ -799,6 +804,10 @@ begin
   Writeln('       ^ tokens_returned is measured only for context and query --text; the other readers are estimated at 15 tokens per row');
   Writeln('       ^ The log is per user and best effort: an unwritable LOCALAPPDATA loses lines silently by design');
   Writeln('       see wiki page: Gain-usage-log');
+  Writeln('  drag-lint hover --qname <Foo.Bar> --project <X.dproj> --format md|json   (indexes that compile the unit differently: a Conditional code differs: line, then each build''s notes under its project label; json project_notes, conditional_divergence)');
+  Writeln('       see wiki page: conditional-index');
+  Writeln('  drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line ends copies=<n>|off|n/a: library units the project''s defines compile differently, copied per settings.conditionalCopies auto|off)');
+  Writeln('       see wiki page: conditional-index');
   Writeln('  drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]');
   Writeln('       see wiki page: Format-Whole-Project-with-YADF');
   Writeln('  drag-lint index --project <file.dproj> --db <file.sqlite> [--build-config <Release|Debug|name>]');
@@ -853,6 +862,8 @@ begin
   Writeln('       see wiki page: lsp-proxy-merge');
   Writeln('  drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>]');
   Writeln('       see wiki page: lsp-proxy-merge');
+  Writeln('  drag-lint migrate-dbs [--apply]   (also renames a legacy library-<Platform>.sqlite to library-<Platform>-D13.sqlite: a rename, no re-parse)');
+  Writeln('       see wiki page: conditional-index');
   Writeln('  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj>) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]');
   Writeln('       see wiki page: narrow-param');
   Writeln('  drag-lint project-context --project <x.dproj|x.dpr> [--platform P] [--config C] [--output <file>] [--json] [--check] (writes <base>.dlcontext.json beside the project: platform, config and the complete effective define set, plus the .dproj SHA-1 for staleness; --check writes nothing and exits 1 saying why when the file is missing or stale; a .dpr with no .dproj exits 2 unless --platform and --config are both given)');
@@ -879,6 +890,8 @@ begin
   Writeln('       see wiki page: repo-backup-formats');
   Writeln('  drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per-field] [--table <T,...>] [--db <project db>] [--dry-run] [--json]');
   Writeln('       see wiki page: repo-gen-wiki');
+  Writeln('  drag-lint resolve-dbs [--platform win32|win64]   (library-<Platform>-<Compiler>.sqlite, e.g. library-Win64-D13.sqlite; a NOTE when only the legacy library-<Platform>.sqlite exists)');
+  Writeln('       see wiki page: conditional-index');
   Writeln('  drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> --line <N>] --reason "<text>" [--project <.dproj>] [--config <drag-lint-lint.json>] [--json|--format json]   (line = a dl:ok marker on the line; unit / project = rule_overrides in the project lint config, with reason and date; enable undoes one disable)');
   Writeln('       see wiki page: v152-disable-rule');
   Writeln('  drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\drag-lint-project.json; --local = this machine only, _D-RAG\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)');
@@ -1635,9 +1648,10 @@ begin
   end;
   if pVerb = 'find-callees' then
   begin
-    Writeln('  drag-lint find-callees --qname <Foo.Bar> | --name <bare> --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)');
+    Writeln('  drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)');
     Writeln('                               library-bound callees follow, marked (library; --json rows carry external:true and via edge|oracle.');
     Writeln('                               With no library open the text ends N external (library not open) for the calls one could bind.');
+    Writeln('                               1.68: a routine only ASSIGNED or PASSED there (R.OnPage := Handler, R.Attach(Handler), @Proc) is listed marked [address] (--json "edge": "address"); --calls-only leaves it out (GitHub #24)');
     Exit;
   end;
   if pVerb = 'ambiguous-calls' then
@@ -1647,18 +1661,19 @@ begin
   end;
   if pVerb = 'call-path' then
   begin
-    Writeln('  drag-lint call-path --from <A> --to <B> [--max-depth N] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)');
+    Writeln('  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)');
     Writeln('                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)');
+    Writeln('                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)');
     Exit;
   end;
   if pVerb = 'callgraph' then
   begin
-    Writeln('  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; another --format exits 2 -- dot/mermaid: reverse-calltree)');
+    Writeln('  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; another --format exits 2 -- dot/mermaid: reverse-calltree)');
     Exit;
   end;
   if pVerb = 'reverse-calltree' then
   begin
-    Writeln('  drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...]   (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)');
+    Writeln('  drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...]   (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)');
     Exit;
   end;
   if pVerb = 'proptree' then
@@ -1714,7 +1729,7 @@ begin
   end;
   if pVerb = 'butterfly' then
   begin
-    Writeln('  drag-lint butterfly --qname <X> [--depth N] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)');
+    Writeln('  drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)');
     Exit;
   end;
   if pVerb = 'purge-locals' then
@@ -1783,6 +1798,8 @@ begin
     Writeln('                               Omit --project to model "no project active". Same resolution the IDE');
     Writeln('                               uses, so this is how it is verified without an IDE.');
     Writeln('                               No covering index: stdout empty ([] with --json), exit 0, a NOTE on stderr.');
+    Writeln('                               A platform library still under its legacy name (library-<Platform>.sqlite, no library-<Platform>-D13.sqlite yet)');
+    Writeln('                               is listed and named in a NOTE: drag-lint migrate-dbs --apply renames it (no re-parse).');
     Exit;
   end;
   if pVerb = 'reconcile-project' then
@@ -1800,6 +1817,7 @@ begin
   if pVerb = 'migrate-dbs' then
   begin
     Writeln('  drag-lint migrate-dbs        [--config <drag-lint.json>] [--apply]   move project indexes into each project''s _D-RAG folder');
+    Writeln('                               and rename a legacy platform library library-<Platform>.sqlite to library-<Platform>-D13.sqlite (a rename, no re-parse; the dry run lists it)');
     Writeln('  drag-lint --version');
     Writeln('  drag-lint --help             Accepted AFTER A VERB too: `drag-lint lint --help`,');
     Writeln('                               `drag-lint query find-callers --help` and `drag-lint index --help` all print THIS');

@@ -161,6 +161,7 @@ type
       FIgnoreStack    : TIgnoreStack                       ; { v0.45: .gitignore/.hgignore stack; nil when not UseIgnoreFiles }
       FPreprocessEnabled: Boolean                          ; { PP-Task-9: run Preprocess before parsing }
       FProfile        : TDefineProfile                     ; { PP-Task-9: active define profile when preprocessing }
+      FProfileDigest  : string                             ; { 1.67 COND-EXT: file_build.profile_digest of this run ('' = built-ins) }
       FPreprocessFellBack: Boolean                         ; { PP-Task-9: one-shot fallback-log latch }
       FIncludeContext : Boolean                            ; { lane INC: parse an .inc from its host's include site }
       FIncSearchPaths : TArray<string>                     ; { lane INC: the build's search path for include resolution }
@@ -250,6 +251,11 @@ type
       /// the near search, so it appearing in a subfolder or parent level counts; and
       /// AUnitFiles carries the units a used unit's constants read, transitively
       /// (IPPUnitDeps).
+      /// 1.67 COND-SEL: a folder / library run (no include context) records its
+      /// resolved include paths too (AKeepContexts False: no include context is
+      /// kept, the caller passes no probes and no unit files), so editing an
+      /// include re-parses its host there as well -- before, only a project run
+      /// recorded them and a library host kept the active code of the old include.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.SetFileIncludes, LowerCase</para>
@@ -263,7 +269,7 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure RememberIncludeSites(const AHostPath: string; const ASites: TArray<TPPIncludeSite>;
-        const AProbes: TArray<TPPIncludeProbe>; const AUnitFiles: TArray<string>);
+        const AProbes: TArray<TPPIncludeProbe>; const AUnitFiles: TArray<string>; AKeepContexts: Boolean);
       /// <summary>1.52 EXTINC (owner ruling B9i): the distinct define contexts an include is parsed in --
       /// the inclusions met this run plus, for hosts the run skipped as up to date, the contexts the
       /// index stored for them (a skipped host whose stored context is not among them is
@@ -758,6 +764,8 @@ type
       procedure SetWalkFilter(const AFilter: TWalkFilter);
       /// <param name="AEnabled"><!-- drag-lint:auto type -->Boolean</param>
       /// <param name="AProfile"><!-- drag-lint:auto type -->const TDefineProfile</param>
+      /// <param name="AProfileDigest">1.67 COND-EXT: stored as file_build.profile_digest of every host
+      /// file this run indexes; '' for a built-ins run.</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.SetPreprocess</para>
@@ -770,7 +778,7 @@ type
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      procedure SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile);
+      procedure SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile; const AProfileDigest: string = '');
       /// <summary>Lane INC: include-context indexing for a project run; see
       /// IIndexer.SetIncludeContext.</summary>
       /// <param name="AEnabled">True for a project-scoped, preprocessed run.</param>
@@ -1130,6 +1138,19 @@ begin
     Result:= L.ToArray;
   finally
     L.Free;
+  end;
+end;
+
+// 1.67 COND-EXT: TPPReport.Conditionals as file_conditionals rows (same order: by symbol).
+function ConditionalRows(const AConds: TArray<TPPConditional>): TArray<TFileConditionalRow>;
+var
+  I: Integer;
+begin
+  SetLength(Result, Length(AConds));
+  for I:= 0 to High(AConds) do
+  begin
+    Result[I].Symbol:= AConds[I].Symbol;
+    Result[I].Roles := AConds[I].Roles;
   end;
 end;
 
@@ -1695,12 +1716,13 @@ begin
   if FWalkFilter.UseIgnoreFiles then FIgnoreStack:= TIgnoreStack.Create;
 end;
 
-procedure TIndexer.SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile);
+procedure TIndexer.SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile; const AProfileDigest: string);
 begin
   { PP-Task-9: latch the per-run flag + profile. Reset the one-shot fallback
     latch so each run gets its own first-fallback log line. }
   FPreprocessEnabled := AEnabled;
   FProfile           := AProfile;
+  FProfileDigest     := AProfileDigest; { 1.67 COND-EXT }
   FPreprocessFellBack:= False;
   { extractor 1.27.0: the facts analyzer (TSymbolFactsAnalyzer) reads its tree
     from TAstParseCache, which only lint / lint-all ever configured. So under
@@ -1720,7 +1742,7 @@ begin
 end;
 
 procedure TIndexer.RememberIncludeSites(const AHostPath: string; const ASites: TArray<TPPIncludeSite>;
-  const AProbes: TArray<TPPIncludeProbe>; const AUnitFiles: TArray<string>);
+  const AProbes: TArray<TPPIncludeProbe>; const AUnitFiles: TArray<string>; AKeepContexts: Boolean);
 var
   Paths: TList<string>;
   Seen : TList<string>;
@@ -1742,7 +1764,7 @@ begin
     begin
       var Key: string:= LowerCase(TPath.GetFullPath(Site.Path));
       { 1.52 EXTINC (B9i): every inclusion is kept -- the include is parsed in each distinct context. }
-      if Length(Site.Resolved) > 0 then
+      if AKeepContexts and (Length(Site.Resolved) > 0) then { 1.67 COND-SEL: a folder run keeps none }
       begin
         var Inc_: TIncInclusion;
         Inc_.HostPath:= AHostPath;
@@ -2710,6 +2732,8 @@ var
   PpUnitFiles   : TArray<string>             ; { INCRPP: their project files }
   PpProbes      : TArray<TPPIncludeProbe>    ; { INCRPP: the include directives the preprocess tried }
   PpRegions    : TArray<TPPRegion>          ; { 149 EX2: the file's conditional branches (pp_regions) }
+  CondRows      : TArray<TFileConditionalRow>; { 1.67 COND-EXT: the host's conditional header (file_conditionals) }
+  ActiveFp      : string                     ; { 1.67 COND-EXT: the host's active-code fingerprint (file_build); '' = none }
   IncInUses     : TArray<Boolean>            ; { 149 EX2: per IncSites entry, True = stands in a uses list }
   Token         : TFileTxToken               ;
   Sym           : TSymbol                    ;
@@ -2907,6 +2931,8 @@ begin
       PpOpts.IncludeMode:= 'defines-only';
       PpOpts.BaseDir    := TPath.GetDirectoryName(AFilePath);
       PpOpts.SearchPaths:= FIncSearchPaths; // lane INC: empty unless a project run set it
+      { 1.67 COND-EXT: a host unit's run also reports its conditional header. }
+      PpOpts.CollectConditionals:= MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']);
       // N-06: the report also hands back each active include's child output, so
       // a uses clause inside it can be extracted below; 149 EX2: and the file's
       // conditional branches (pp_regions). Same bytes as the 3-arg overload.
@@ -2929,6 +2955,11 @@ begin
       IncSites  := PpRep.Sites;
       PpProbes  := PpRep.Probes;
       PpRegions := PpRep.Regions;
+      if PpOpts.CollectConditionals then { 1.67 COND-EXT: host units only (SPEC-COND-INDEX 1.1 / 1.2) }
+      begin
+        CondRows:= ConditionalRows(PpRep.Conditionals);
+        ActiveFp:= PpRep.ActiveFp;
+      end;
     except
       on E: Exception do
       begin
@@ -2937,6 +2968,8 @@ begin
         IncSites  := nil;
         PpProbes  := nil;
         PpRegions := nil;
+        CondRows  := nil; { 1.67 COND-EXT: a raw-text parse has no active code to fingerprint }
+        ActiveFp  := '';
       end;
     end;
   end
@@ -2956,7 +2989,13 @@ begin
     IncSpots:= IncludePatchSpots(IncSites, Utf8, ParseBytes);
   end;
   if FIncludeContext and MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']) then
-    RememberIncludeSites(AFilePath, IncSites, PpProbes, PpUnitFiles);
+    RememberIncludeSites(AFilePath, IncSites, PpProbes, PpUnitFiles, True)
+  { 1.67 COND-SEL: a folder / library run records the host's RESOLVED includes as well, so an edited
+    include re-parses its host (file_build.active_fp and the header follow it). Unresolved probes are
+    not recorded here: re-asking their near search on every incremental library run costs a folder
+    listing per host. }
+  else if FPreprocessEnabled and MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']) then
+    RememberIncludeSites(AFilePath, IncSites, nil, nil, False);
   Inc(GProfPre, ProfNow - TPre);
   var TProf: Int64:= ProfNow;
   ParseRes:= Parser.Parse(ParseBytes, AFilePath);
@@ -3026,18 +3065,21 @@ begin
   try
     TProf:= ProfNow;
     Token:= FStore.OpenFileTx(AFilePath, Mtime, Sha, Parser.LanguageName);
-    FStore.RecordFileSize(AFilePath, Length(Source)); { in the file's transaction: the bytes just hashed }
-    // v0.16: clear stale doc rows for this file before emitting fresh ones
-    // (OpenFileTx already cleared refs; symbols are deleted, or under 1.53.0
-    // symbol-id reuse rewritten in place -- UpsertSymbol may return an OLD id).
-    FStore.DeleteFileDocs(Token.FileId);
-    if IsCtxInc then FStore.PutIncVariants(Token, IncVariantRows(IncVars)); { 1.52 EXTINC }
-    Inc(GProfOpenTx, ProfNow - TProf);
     IdxToId:= TDictionary<Integer, Int64>.Create;
     DfFieldsByParent:= nil; { taint T1: built lazily by the facts loop, freed below }
     DfCallees:= nil;
     try
       try
+        { 1.68 EXT168-STORE: these three write in the file's transaction, so they sit under the
+          handler that rolls it back. Above the try, a failure left the file's savepoint OPEN and
+          shifted every later nesting level of the batch (a file commit then released the batch). }
+        FStore.RecordFileSize(AFilePath, Length(Source)); { in the file's transaction: the bytes just hashed }
+        // v0.16: clear stale doc rows for this file before emitting fresh ones
+        // (OpenFileTx already cleared refs; symbols are deleted, or under 1.53.0
+        // symbol-id reuse rewritten in place -- UpsertSymbol may return an OLD id).
+        FStore.DeleteFileDocs(Token.FileId);
+        if IsCtxInc then FStore.PutIncVariants(Token, IncVariantRows(IncVars)); { 1.52 EXTINC }
+        Inc(GProfOpenTx, ProfNow - TProf);
         // adp2-docregion-fix: every symbol's StartLine in this file, sorted
         // ascending, so FindDocRegionAbove can reject a doc region that
         // actually belongs to an INTERVENING declaration (see its header
@@ -3134,6 +3176,9 @@ begin
         // 149 EX2 (schema v24): file_includes / dfm_objects / pp_regions, replaced every parse.
         FStore.PutFileFacts(Token, ParseRes.Includes, ParseRes.DfmObjects, ParseRes.PpRegions, ParseRes.PpDirectives,
           ParseRes.DfmProperties, ParseRes.CommentFacts, IdxToId, ParseRes.Attributes);
+        { 1.67 COND-EXT: the conditional header + active-code fingerprint, replaced every parse (a file
+          indexed without the preprocessor, or not a host unit, loses both). }
+        FStore.PutCondFacts(Token, CondRows, FProfileDigest, ActiveFp);
         { 150 Y2: every parsed .dfm replaces its navigation tree (a binary one deletes it). }
         if SameText(ExtractFileExt(AFilePath), '.dfm') then FStore.PutDfmNav(Token, ParseRes.DfmNavNodes, ParseRes.DfmNavProps);
         { 1.56 EXT-S: the file's 1.56 facts start from the parser's rows (B1 / B2 / B8 symbol extras,
@@ -3384,15 +3429,36 @@ begin
       except
         on E: Exception do
         begin
-          FStore.RollbackFileTx(Token);
           { F1: COUNTED, and on STDERR. The file keeps its previous rows (or
             none), so the caller must be able to fail the run -- see
             IIndexer.FailedFiles. Flush stdout first so the line lands after
-            the progress lines it follows when both streams share a pipe. }
+            the progress lines it follows when both streams share a pipe.
+            1.68 EXT168-STORE: the ORIGINAL error is printed BEFORE the
+            rollback, and the rollback can never replace it (INBOX
+            index-no-transaction-active: a ROLLBACK on a transaction SQLite had
+            already ended died FATAL and E was never shown). }
           Inc(FFailedFiles);
           Flush(Output);
           Writeln(ErrOutput, Format('  ERROR indexing %s: %s: %s', [AFilePath, E.ClassName, E.Message]));
           Flush(ErrOutput);
+          try
+            FStore.RollbackFileTx(Token);
+          except
+            on L: EFileBatchLost do
+            begin
+              { the store reopened the batch; the walk goes on, the lost files fail the run }
+              Inc(FFailedFiles, L.LostFiles);
+              Writeln(ErrOutput, '  ERROR ' + L.Message);
+              Flush(ErrOutput);
+            end;
+            on R: Exception do
+            begin
+              { the store's state is unknown: stop, after E has been shown }
+              Writeln(ErrOutput, Format('  ERROR rolling back %s: %s: %s', [AFilePath, R.ClassName, R.Message]));
+              Flush(ErrOutput);
+              raise;
+            end;
+          end;
         end;
       end; // try
     finally

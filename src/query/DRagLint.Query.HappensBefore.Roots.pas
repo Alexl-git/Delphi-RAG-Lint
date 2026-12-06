@@ -681,7 +681,7 @@ begin
   pAddressTaken:= False;
   pExported:= IsExportedByClause(pSym);
   for var R: TResolvedCaller in FStore.FindResolvedCallers(pSym.Id) do
-    if (R.Mode <> '') or SameText(R.Confidence, CONFIDENCE_CALLBACK) then pAddressTaken:= True
+    if (R.Mode <> '') or (R.EdgeKind <> '') or SameText(R.Confidence, CONFIDENCE_CALLBACK) then pAddressTaken:= True
     else if IsCallRefAt(pSym, R) then Result:= True
     else pAddressTaken:= True;
 end;

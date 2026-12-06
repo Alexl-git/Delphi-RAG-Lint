@@ -447,7 +447,7 @@ begin
   try
     Query.Connection:= (FCtx.Store as TSQLiteSymbolStore).GetConnection;
     Query.SQL.Text  := 'SELECT r.start_line, r.start_col, e.target_symbol_id FROM refs r JOIN call_edges e ON e.ref_id = r.id ' +
-      'AND e.confidence = ''certain'' WHERE r.file_id = :f AND e.target_symbol_id IS NOT NULL';
+      'AND e.confidence = ''certain'' WHERE r.file_id = :f AND e.target_symbol_id IS NOT NULL AND ' + CallsOnlyEdgeSql('e', (FCtx.Store as TSQLiteSymbolStore).HasCallEdgeKind); { 1.68: calls only }
     Query.ParamByName('f').AsLargeInt:= FCtx.FileId;
     Query.Open;
     while not Query.Eof do

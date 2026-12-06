@@ -249,7 +249,7 @@ implementation
 uses
   System.Classes, System.Generics.Collections, System.Generics.Defaults, System.Math,
   FireDAC.Stan.Option, FireDAC.Comp.Client,
-  DRagLint.Storage.SQLite, DRagLint.Diagnostics.ParseCache, DRagLint.Query.Halstead;
+  DRagLint.Storage.SQLite, DRagLint.Diagnostics.ParseCache, DRagLint.Query.Halstead, DRagLint.Core.Model;
 
 const
   LEVEL_NAMES: array[TMetricLevel] of string = ('routine', 'class', 'unit', 'folder', 'total');
@@ -298,7 +298,7 @@ const
   SQL_PARAMS = 'SELECT parent_id, name, signature FROM symbols WHERE kind = ''param'' ORDER BY parent_id, id';
   SQL_CALL_PAIRS = 'SELECT r.enclosing_symbol_id AS caller, e.target_symbol_id AS callee ' +
     'FROM call_edges e JOIN refs r ON r.id = e.ref_id ' +
-    'WHERE e.confidence = ''certain'' AND r.enclosing_symbol_id IS NOT NULL ' +
+    'WHERE e.confidence = ''certain'' AND r.enclosing_symbol_id IS NOT NULL AND %s ' +
     'AND r.enclosing_symbol_id <> e.target_symbol_id GROUP BY 1, 2';
   SQL_ANCESTORS = 'SELECT symbol_id, ancestor_symbol_id FROM type_ancestors ORDER BY symbol_id, ordinal';
   SQL_USES = 'SELECT file_id, unit_name_norm, target_file_id FROM unit_uses';
@@ -892,7 +892,7 @@ var
   LCaller, LCallee: Integer;
   LRow: TMetricRow;
 begin
-  Q:= Open(SQL_CALL_PAIRS);
+  Q:= Open(Format(SQL_CALL_PAIRS, [CallsOnlyEdgeSql('e', FStore.HasCallEdgeKind)])); { 1.68: fan-in / fan-out count calls }
   try
     while not Q.Eof do
     begin

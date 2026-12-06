@@ -98,6 +98,7 @@ uses
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   , DRagLint.Query.Implementors
+  , DRagLint.Query.CopyShadow { 1.67 COND-READ }
   ;
 
 const
@@ -173,12 +174,14 @@ begin
   for var S: ISymbolStore in Stores do
     if S = AHitStore then Seen:= True;
   if not Seen then Stores:= Stores + [AHitStore];
+  var Shadow: ICopyShadow:= LoadShadow(Stores); { 1.67 COND-READ: a descendant in a copied unit is found once, in the project copy }
   for var S: ISymbolStore in Stores do
     for var DName: string in S.FindDescendantNames(Owner.Name) do
     begin
       var Types: TArray<TSymbol>;
       if DName.Contains('.') then Types:= S.FindSymbolsByQualifiedName(DName)
       else Types:= S.FindSymbolsByExactName(DName);
+      Types:= KeepSymbols(Shadow, S.DbPath, S, Types);
       for var T: TSymbol in Types do
       begin
         if not IsTypeKind(T.Kind) then Continue;

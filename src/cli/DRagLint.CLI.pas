@@ -96,6 +96,7 @@ uses
   , DRagLint.Query.SyntaxCountVerb { syntax-count verb (GAP-SYNTAXQ, 1.42) }
   , DRagLint.Query.Regions { 1.56 IDX-U: outline region rows }
   , DRagLint.Query.ConceptRepo { 1.56 FRAME-1: query --concept over the field-repository copy (lane CON-Q) }
+  , DRagLint.Query.CopyShadow { 1.67 COND-READ: merging readers drop library rows of a file a project index holds as a conditional copy }
   , DRagLint.Query.PlaceRows { v156 TS-N: place on query --name / --text and find-unit rows, repository rows, --place, notes }
   , DRagLint.CLI.UsesRecover { uses-recover verb (148 HP): own flags, read-only }
   , DRagLint.CLI.Metrics { v156 W2FRAME: metrics verb (lane MET-1): own flags }
@@ -199,6 +200,7 @@ uses
   , DRagLint.Lint.OwnFilter { lint-all's third-party filter (1.54 OWNFILTER) }
   , DRagLint.Project.Facts
   , DRagLint.Project.DefineProfile
+  , DRagLint.Project.CondSelect
   , DRagLint.MCP        .Server
   , DRagLint.LSP        .Server
   , DRagLint.LSP        .Proxy   // v1.7 Task 1: `lsp --proxy` relay in front of DelphiLSP
@@ -688,6 +690,7 @@ function ResolveLibraryDbs(const AArgs: TArgs): TArray<string>; forward;
 function RefactorLibraries(const AArgs: TArgs): TArray<ISymbolStore>; forward;
 function OpenLibraryStores(const AArgs: TArgs): TArray<ISymbolStore>; forward;
 function LintLibraryDb     (const AArgs: TArgs): string        ; forward;
+function CondSelectLibraryDbs(const AArgs: TArgs; const APlatform: string): TArray<string>; forward;
 function ResolveFrameworkContextDb(const AArgs: TArgs; const APathsToScan: TArray<string>): string; forward;
 function MakeSiblingStoreResolver(const AArgs: TArgs;
   const AKeepAlive: TList<ISymbolStore>;
@@ -1419,6 +1422,7 @@ begin
     else if A = '--coverage'       then Result.WiringCoverage:= True
     else if (A = '--context') and (i < ParamCount) then begin Inc(i); Result.ContextLines:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--resolved' then Result.Resolved:= True // v14 (D5 T8): find-callers --resolved
+    else if A = '--calls-only' then Result.CallsOnly:= True // 1.68 READ168: tree / path verbs skip address edges
     else if A = '--rw' then Result.UsagesRw:= True
     else if (A = '--receiver-type') and (i < ParamCount) then // 1.65 T14: find-callers
     begin
@@ -2415,6 +2419,14 @@ begin
     JSecObj.AddPair('mode', ModeStr(PS.Mode));
     JSecObj.AddPair('db'      , PS.DbPath  );
     JSecObj.AddPair('platform', PS.Platform);
+    { COND-LIBVER: the compiler label, the fresh name a legacy-file fallback stands in for,
+      and whether index --all builds this section. Library sections only. }
+    if PS.CompilerLabel <> '' then
+    begin
+      JSecObj.AddPair('compiler', PS.CompilerLabel);
+      if PS.DbAliasFor <> '' then JSecObj.AddPair('db_alias_for', PS.DbAliasFor);
+      JSecObj.AddPair('skip_build', TJSONBool.Create(PS.SkipBuild));
+    end;
     { A7-I: the build config the section would be parsed with ('' = no .dproj:
       library / folder sections), so a dry run names the cause of a re-parse. }
     SecBuild:= SectionIndexBuild(PS, ABuildConfig);
@@ -2613,6 +2625,16 @@ begin
      SameText(ExtractFileExt(AItem.Roots[0]), '.dproj') then
     Dproj:= AItem.Roots[0];
   Result:= ResolveIndexBuild(Dproj, AItem.Platform, ABuildConfig);
+end;
+
+/// <summary>1.67 COND-EXT: the define digest an index run stores per host file as
+/// file_build.profile_digest -- the project build's Digest, '' for a built-ins build (library /
+/// folder sections), the same split IndexCfgLimb makes for the fingerprint.</summary>
+/// <param name="ABuild">The build the index run preprocesses with.</param>
+/// <returns>ABuild.Digest, or '' when ABuild names no .dproj.</returns>
+function IndexProfileDigest(const ABuild: TActiveBuild): string;
+begin
+  Result:= if ABuild.Dproj = '' then '' else ABuild.Digest;
 end;
 
 /// <summary>The fingerprint limb a PROJECT build adds: ';cfg=&lt;config&gt;;defs=&lt;digest&gt;'.</summary>
@@ -4036,7 +4058,7 @@ end;
 function BuildPlanItem(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
-  ARequireLibrary: Boolean = False): Boolean;
+  ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
 var
   Store          : ISymbolStore                              ;
   Indexer        : IIndexer                                  ;
@@ -4068,6 +4090,8 @@ var
   { A2: roots dropped from the WALK because another root of this same section
     already contains them. They keep their eviction standing -- see the use site. }
   DroppedRoots   : TArray<string>                            ;
+  SectionSearchPaths: TArray<string>                         ; { 1.67 COND-SEL }
+  CondRun        : TCondSelectRun                            ; { 1.67 COND-SEL: the project-copy stage }
 begin
   // Ensure output directory exists before creating the SQLite file.
   var DbDir:= ExtractFilePath(AItem.DbPath);
@@ -4147,7 +4171,7 @@ begin
     var SectionBuild: TActiveBuild:= SectionIndexBuild(AItem, ABuildConfig);
     var SectionProfile: TDefineProfile:= SectionBuild.Profile;
     var SectionCfgLimb: string:= IndexCfgLimb(SectionBuild);
-    Indexer.SetPreprocess(APreprocess, SectionProfile);
+    Indexer.SetPreprocess(APreprocess, SectionProfile, IndexProfileDigest(SectionBuild)); { 1.67 COND-EXT: file_build.profile_digest }
     if APreprocess then WriteIndexDefinesLine(SectionBuild);
     { INBOX 2.3: same fingerprint gate as the single-root path -- the manifest
       path is the one that builds the big shared indexes, so it is the one where
@@ -4338,6 +4362,7 @@ begin
               end;
               for W in CR.Warnings do Writeln('  ', W);
               Indexer.SetIncludeContext(APreprocess, CR.SearchPaths); // lane INC: as in DoIndex
+              SectionSearchPaths:= CR.SearchPaths; { 1.67 COND-SEL: the copies' include context (last root) }
               if PPSrc <> nil then PPSrc.AddUnitFiles(CR.Files, CR.SearchPaths); // lane INC3
               { Same scope expansion as `index --project` (sibling .dfm + the
                 project file). Before this, closure sections indexed .pas/.inc
@@ -4384,6 +4409,24 @@ begin
     finally
       Store.EndFileBatch;
     end; // try
+    end;
+
+    { 1.67 COND-SEL (SPEC-COND-INDEX 2.3): the project-copy stage, as in DoIndex --
+      after the walk, before the eviction (the copies join SectionScope). A section
+      with a dead project skips it: its scope is known to be partial. }
+    CondRun:= Default(TCondSelectRun);
+    if (AItem.Mode = smClosure) and (not AResolveOnly) and (Length(DeadProjects) = 0) and (Length(SectionScope) > 0) then
+    begin
+      var CondIn: TCondSelectInputs:= Default(TCondSelectInputs);
+      CondIn.Setting    := ACondCopies;
+      CondIn.LibraryDbs := CondSelectLibraryDbs(Default(TArgs), SectionBuild.Platform);
+      CondIn.Build      := SectionBuild;
+      CondIn.SearchPaths:= SectionSearchPaths;
+      CondIn.Scope      := SectionScope;
+      CondIn.DryEvict   := ANoPrune;
+      CondRun:= RunCondSelectStage(Store, Indexer, CondIn);
+      for var CondLine: string in CondRun.Lines do Writeln('  ', CondLine);
+      SectionScope:= SectionScope + CondRun.CopyPaths;
     end;
 
     { OUT-OF-SCOPE EVICTION -- drop rows for files that still EXIST and are no
@@ -4449,13 +4492,16 @@ begin
     { 1.41 IDX-HALFREAD: the clear is DEFERRED into the calls pass's transaction
       (ResolveCallsClearingFirst), so readers never see the cleared state. RanCalls
       below is True whenever this is. }
-    var ClearEdgesInPass: Boolean:= ResolverStale or AResolveOnly;
+    { 1.67 COND-SEL (COND-ORACLE request): a changed copy set moves edges of unchanged files too -- re-derive all. }
+    var ClearEdgesInPass: Boolean:= ResolverStale or AResolveOnly or CondRun.SetChanged;
     { A sweep writes no file, so the gate's mark did not fire; same reason (InstallIndexStandDownGate). }
-    if Length(Evicted) > 0 then Store.SetMetaValue(RESOLVER_FP_KEY, '');
+    if (Length(Evicted) > 0) or (Length(CondRun.Evicted) > 0) then Store.SetMetaValue(RESOLVER_FP_KEY, '');
     { Library-first resolve: a DB marked `pending` whose library is ready now re-resolves even when no file changed. }
     { SecPlatform: computed once, before the pre-walk gate (lf-order). }
     var LibRun: TLibraryRun:= PlanLibraryResolve(Store, AItem.LibraryResolve and (AItem.Mode <> smLibrary), SecPlatform, AItem.DbPath);
-    var RanCalls: Boolean:= (Indexer.ParsedFiles > 0) or ARebuild or (Length(Evicted) > 0) or
+    { 1.67 COND-SEL: an evicted or a changed copy set moved the corpus as a sweep does. }
+    var SectionMoved: Boolean:= (Length(Evicted) > 0) or (Length(CondRun.Evicted) > 0) or CondRun.SetChanged;
+    var RanCalls: Boolean:= (Indexer.ParsedFiles > 0) or ARebuild or SectionMoved or
        Store.CallEdgesNeedRebuild or ResolverStale or AResolveOnly or LibRun.Decision.RunPass;
     var SectionLibs: TArray<ISymbolStore>:= nil;
     if RanCalls then
@@ -5037,7 +5083,7 @@ begin
       Writeln('Index manifest (dry-run):');
       Writeln('  RootDir: ', Manifest.RootDir);
       Writeln('  OutDir:  ', Manifest.OutDir );
-      Writeln(Format('  Sections to build: %d', [Length(Plan.Items)]));
+      Writeln(Format('  Sections to build: %d', [Length(Plan.Items) - PlanSkippedCount(Plan)]));
       { The dry run prints the A2 scope decisions because they are the only place
         a walk's shape is decided BEFORE the walk, and a multi-hour library run is
         far too expensive to be the first place an operator learns what it will
@@ -5055,6 +5101,8 @@ begin
               PS.Name + (if PS.Platform <> '' then '[' + PS.Platform + ']' else ''),
               (function: string begin case PS.Mode of smFolderTree: Result:= 'folderTree'; smClosure: Result:= 'closure'; smLibrary: Result:= 'library'; else Result:= '?'; end; end)(),
               PS.DbPath]));
+          if PS.SkipBuild then Writeln('        skip-build: compiler ', PS.CompilerLabel, ' (only the default Studio''s library is built)');
+          if PS.DbAliasFor <> '' then Writeln('        legacy-name: ', PS.DbAliasFor, ' is the fresh name; migrate-dbs --apply renames');
           var DryBuild: TActiveBuild:= SectionIndexBuild(PS, AArgs.BuildConfig);
           if DryBuild.Dproj <> '' then
             Writeln('        ', IndexDefinesText(DryBuild));
@@ -5097,6 +5145,11 @@ begin
     end; // else
   end; // if
 
+  { COND-LIBVER: a library section pinned to a Studio other than the default resolves its
+    path (resolve-dbs, the dry run above) but is not built: only the default compiler's
+    library exists. Dropped here, after the dry run, so the dry run still names it. }
+  Plan.Items:= PlanBuildable(Plan);
+
   // Build each section: sequential or parallel based on --jobs / manifest.maxJobs.
   { DEC-13: `index --all` listens too. In-process sections stop at the storage gate; the
     parent of a --jobs pool stops spawning and forwards the stand-down to its children. }
@@ -5135,7 +5188,8 @@ begin
     begin
       if BatchStandDownTaken then Exit(CONTROL_EXIT_STOOD_DOWN);
       ApplySectionCompilerVersion(Plan.Items[i], AArgs);
-      if not BuildPlanItem(Plan.Items[i], AArgs.Docs, not AArgs.NoPreprocess, AArgs.ForceReparse, AArgs.Rebuild, AArgs.NoPrune, AArgs.ResolveOnly, AArgs.BuildConfig, AArgs.WaitLibraryMin, AArgs.RequireLibrary) then FailedNames:= FailedNames + [SectionLabel(Plan.Items[i])];
+      if not BuildPlanItem(Plan.Items[i], AArgs.Docs, not AArgs.NoPreprocess, AArgs.ForceReparse, AArgs.Rebuild, AArgs.NoPrune, AArgs.ResolveOnly, AArgs.BuildConfig, AArgs.WaitLibraryMin, AArgs.RequireLibrary,
+        Manifest.Settings.ConditionalCopies) then FailedNames:= FailedNames + [SectionLabel(Plan.Items[i])];
     end;
     Result:= ReportFailedSections(FailedNames, Length(Plan.Items));
     Exit;
@@ -6592,7 +6646,7 @@ begin
     Writeln(ErrOutput, '       Nothing was parsed. Run: drag-lint index --project <file.dproj> --db "', ResolvedDb, '"');
     Exit(2);
   end;
-  Indexer.SetPreprocess(not NoPp, IdxBuild.Profile);
+  Indexer.SetPreprocess(not NoPp, IdxBuild.Profile, IndexProfileDigest(IdxBuild)); { 1.67 COND-EXT: file_build.profile_digest }
   if not NoPp then WriteIndexDefinesLine(IdxBuild);
   { SIZE GUARD ON THE INDEX PATH TOO (INBOX-library-reindex-25x-slower-on-large-db).
 
@@ -6677,6 +6731,7 @@ begin
   end;
 
   IdxStudio:= Default(TTargetStudio); { read by the summary only when --project resolved it below }
+  var IdxSearchPaths: TArray<string>:= nil; { 1.67 COND-SEL: the closure's search path, for the copies' includes }
   // Resolve target folders once (--scan-libraries / --project) or fall back
   // to the explicit path. The watch loop re-walks these on every tick;
   // unchanged files are skipped via mtime+sha256.
@@ -6795,6 +6850,7 @@ begin
         { Lane INC: each .inc is parsed in its includer's define context, with
           include names resolved on the same search path the closure used. }
         Indexer.SetIncludeContext(not NoPp, CR.SearchPaths);
+        IdxSearchPaths:= CR.SearchPaths;
         for var W: string in CR.Warnings do Writeln('  ', W);
 
         if OneFile.Applies then Folders:= [AArgs.Path]
@@ -7062,6 +7118,25 @@ begin
         Store.EndFileBatch;
       end; // try
     end;
+    { 1.67 COND-SEL (SPEC-COND-INDEX 2.3): after the project walk, so the project's
+      own uses rows are current; before prune / eviction, so the copies join the
+      in-scope set (CondScope) and a deselected copy is evicted with the others. A
+      WRITER of this function: its parse counts in ParsedFiles, its evictions in
+      SweptRows below. Not for one file, --resolve-only or a folder walk. }
+    var CondRun: TCondSelectRun:= Default(TCondSelectRun);
+    if (AArgs.ProjectPath <> '') and (not OneFile.Applies) and (not AArgs.ResolveOnly) then
+    begin
+      var CondIn: TCondSelectInputs:= Default(TCondSelectInputs);
+      CondIn.Setting    := TargetManifest.Settings.ConditionalCopies;
+      CondIn.LibraryDbs := CondSelectLibraryDbs(AArgs, IdxBuild.Platform);
+      CondIn.Build      := IdxBuild;
+      CondIn.SearchPaths:= IdxSearchPaths;
+      CondIn.Scope      := Folders;
+      CondIn.DryEvict   := AArgs.NoPrune;
+      CondRun:= RunCondSelectStage(Store, Indexer, CondIn);
+      for var CondLine: string in CondRun.Lines do Writeln(CondLine);
+    end;
+    var CondScope: TArray<string>:= Folders + CondRun.CopyPaths;
     { --prune: drop rows for source that has been deleted, moved or renamed since
       the last run. The incremental walk adds and refreshes but has no notion of
       a file that went away, so without this the linter goes on reporting against
@@ -7097,7 +7172,7 @@ begin
     { Rows either sweep reported. Feeds the resolve-pass guard below, which is
       why a DRY sweep is counted too: over-counting costs a redundant pass,
       under-counting serves stale edges. }
-    var SweptRows: Integer:= 0;
+    var SweptRows: Integer:= Length(CondRun.Evicted); { 1.67 COND-SEL: an evicted copy moved the corpus too }
     if WantPrune then
     begin
       var Pruned: TArray<string>:= Store.PruneMissingFiles(Folders, DrySweep);
@@ -7156,7 +7231,7 @@ begin
       var InScope   : TArray<string>;
       if AArgs.ProjectPath <> '' then
       begin
-        InScope   := Folders;
+        InScope   := CondScope; { the closure + this run's copies (1.67 COND-SEL) }
         EvictRoots:= ProjectScopeRoots(AArgs.ProjectPath, Folders);
       end
       else
@@ -7204,7 +7279,7 @@ begin
     begin
       var ClosureSet: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
       try
-        for var CF in Folders do
+        for var CF in CondScope do { a copy is in this project's scope (1.67 COND-SEL) }
           ClosureSet.AddOrSetValue(LowerCase(CF), True);
         var Outside: TArray<string>:= nil;
         for var Stamp in Store.GetAllFileStamps do
@@ -7300,10 +7375,11 @@ begin
       flag would announce a re-derive and then skip it -- the one outcome worse
       than not having the flag. }
     { 1.41 IDX-HALFREAD: deferred into the calls pass's transaction (ResolveCallsClearingFirst). }
-    var ClearEdgesInPass: Boolean:= ResolverStale or AArgs.ResolveOnly;
+    { 1.67 COND-SEL (COND-ORACLE request): a changed copy set moves edges of unchanged files too -- re-derive all. }
+    var ClearEdgesInPass: Boolean:= ResolverStale or AArgs.ResolveOnly or CondRun.SetChanged;
     { A sweep writes no file, so the gate's mark did not fire; same reason (InstallIndexStandDownGate). }
     if SweptRows > 0 then Store.SetMetaValue(RESOLVER_FP_KEY, '');
-    var CorpusMoved: Boolean:= (Indexer.ParsedFiles > ParsedBeforeTick) or AArgs.Rebuild or (SweptRows > 0);
+    var CorpusMoved: Boolean:= (Indexer.ParsedFiles > ParsedBeforeTick) or AArgs.Rebuild or (SweptRows > 0) or CondRun.SetChanged;
     { Library-first resolve: an explicit --library-db names the store itself and clears any marker. }
     var LibRun: TLibraryRun:= PlanLibraryResolve(Store,
       (Length(AArgs.LibraryDbs) = 0) and ManifestSectionLibraryResolve(TargetManifest, ResolvedDb), AArgs.CheckPlatform, ResolvedDb);
@@ -7424,6 +7500,9 @@ begin
       on the line as on the manifest-section summary, so every 'Done. Files: N,' and
       'skipped M up-to-date' parser keeps matching. }
     var ParseErrNote: string:= ', parse-errors=' + IntToStr(Indexer.ParseErrorFiles - ParseErrBeforeTick);
+    { 1.67 COND-SEL: a project run says copies= always (spec 6: a fail-open stage must be visible), after
+      parse-errors= so every existing 'parse-errors=N' parser keeps matching. }
+    if CondRun.Field <> '' then ParseErrNote:= ParseErrNote + ', ' + CondRun.Field;
     if Indexer.SkippedUpToDate - SkippedBeforeTick > 0 then Writeln(Format(
         'Done. Files: %d, Symbols: %d, Refs: %d, skipped %d up-to-date%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, Indexer.SkippedUpToDate - SkippedBeforeTick, FailedNote, Elapsed, ParseErrNote]))
     else Writeln(Format('Done. Files: %d, Symbols: %d, Refs: %d%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, FailedNote, Elapsed, ParseErrNote]));  // dl:ok locale-sensitive-conversion@f9e5 -- REVIEWED 2026-11-16 v1511 D02: the Done line's %.2f elapsed is pre-existing (its sibling above is identical); this change only appended ParseErrNote
@@ -7981,6 +8060,7 @@ begin
   Map      := TDictionary<string, Integer>.Create;
   try
     var UsesLoaded: Boolean:= False;
+    var Shadow: ICopyShadow:= LoadShadow(PathsToScan); { 1.67 COND-READ }
     for var DbP in PathsToScan do
     begin
       if not TFile.Exists(DbP) then Continue;
@@ -7994,7 +8074,7 @@ begin
         if (not RoOk) and StaleDbRefusesRun(AArgs, 'resolve-uses', DbP) then Exit(2);
         Continue; { manifest-resolved: stale DB reported, scan the rest }
       end;
-      for S in Store.FindSymbolsByExactName(AArgs.Name) do
+      for S in KeepSymbols(Shadow, DbP, Store, Store.FindSymbolsByExactName(AArgs.Name)) do
       begin
         Syms    := Syms     + [S];
         SymPaths:= SymPaths + [Store.GetFilePath(S.FileId)];
@@ -9013,6 +9093,7 @@ begin
   SetLength(AllMatches, 0);
   SetLength(AllHops, 0);
   SeedFound:= False;
+  var Shadow: ICopyShadow:= LoadShadow(PathsToScan); { 1.67 COND-READ }
   for DbPath in PathsToScan do
   begin
     if PlaceOfDb(DbPath) not in TextPlaces then Continue; { v156 TS-N }
@@ -9044,6 +9125,7 @@ begin
       Matches:= Store.SearchText(AArgs.TextQuery, Mode, AArgs.TextSource, FetchLim, AArgs.Kind);
       for M in Matches do
       begin
+        if Shadow.Drops(DbPath, M.FilePath) then Continue; { 1.67 COND-READ: the copy holds the same text }
         SetLength(AllMatches, Length(AllMatches) + 1);
         AllMatches[High(AllMatches)]:= M;
         PlaceKeys:= PlaceKeys + [Format('%s|%d|%d|%s', [M.FilePath, M.StartLine, M.StartCol, M.Text])]; { v156 TS-N }
@@ -9409,6 +9491,7 @@ begin
 
   SetLength(All     , 0);
   SetLength(AllPaths, 0);
+  var Shadow: ICopyShadow:= LoadShadow(PathsToScan); { 1.67 COND-READ }
   for DbPath in PathsToScan do
   begin
     Store:= OpenReadOnlyStore(DbPath, Ok, {AQuiet=}True);
@@ -9416,6 +9499,7 @@ begin
     { FindByNameLike is on the concrete store rather than ISymbolStore, the same
       way FindChildSymbols is; the cast mirrors the existing call sites. }
     Found:= TSQLiteSymbolStore(Store).FindByNameLike(Term, AArgs.Kind, Limit);
+    Found:= KeepSymbols(Shadow, DbPath, Store, Found); { 1.67 COND-READ }
     for S in Found do
     begin
       All     := All      + [S];
@@ -9459,6 +9543,7 @@ function DoFindCallersByReceiverType(const AArgs: TArgs; const APaths: TArray<st
 begin
   var RtTally: TReceiverCallerTally:= Default(TReceiverCallerTally);
   var RtRows : TArray<TReceiverCallerRow>:= nil;
+  var Shadow: ICopyShadow:= LoadShadow(APaths); { 1.67 COND-READ }
   for var DbPath: string in APaths do
   begin
     var RoOk: Boolean;
@@ -9468,8 +9553,8 @@ begin
       if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
       Continue;
     end;
-    RtRows:= RtRows + ReceiverTypedCallersForName(  // an ARRAY append, once per database (one or two), not a string
-      Store, AArgs.Name, AArgs.ReceiverType, RtTally);
+    for var Rt: TReceiverCallerRow in ReceiverTypedCallersForName(Store, AArgs.Name, AArgs.ReceiverType, RtTally) do
+      if not Shadow.Drops(DbPath, Rt.FullPath) then RtRows:= RtRows + [Rt]; { 1.67 COND-READ: a library site inside a copied unit }
   end;
   if AArgs.AsJson then
   begin
@@ -9524,6 +9609,7 @@ begin
   var KeyOrder  : TArray<string>:= nil;
   var JOut: TJSONArray:= nil;
   if AArgs.AsJson then JOut:= TJSONArray.Create;
+  var Shadow: ICopyShadow:= LoadShadow(APaths); { 1.67 COND-READ }
   try
     for var DbPath: string in APaths do
     begin
@@ -9537,6 +9623,7 @@ begin
       for var Stamp: TFileStamp in Store.GetAllFileStamps do
       begin
         if not RegionFileMatches(Stamp.Path, AArgs.InFile) then Continue;
+        if Shadow.Drops(DbPath, Stamp.Path) then Continue; { 1.67 COND-READ: the project copy counts its regions }
         var Spans: TArray<TRegionSpan>:= FindRegionsInFile(Stamp.Path);
         if Length(Spans) = 0 then Continue;
         if TFile.Exists(Stamp.Path) and (DateTimeToUnix(TFile.GetLastWriteTimeUtc(Stamp.Path)) > Stamp.MTimeUnix) then
@@ -9717,6 +9804,9 @@ begin
   begin
     if not TFile.Exists(DbPath) then begin Writeln('ERROR: database not found: ', DbPath); Writeln('Run "drag-lint index <path>" first.'); Exit (2 ); end;
   end;
+  { 1.67 COND-READ: every loop below MERGES the stores' rows; a library row of a file a project index
+    holds as a conditional copy is dropped (the copy answers). Empty set = unchanged answers. }
+  var Shadow: ICopyShadow:= LoadShadow(PathsToScan);
   // Size guard: determine effective threshold then check each DB.
   if AArgs.SizeGuardMBSet then EffSizeGuardMB:= AArgs.SizeGuardMB
   else
@@ -9803,7 +9893,7 @@ begin
           if not NameKnown then NameKnown:= Length(Store.FindSymbolsByExactName(AArgs.Name)) > 0;
           if SizeNote = '' then SizeNote:= OversizeSkippedNote(Store);
 
-          for var Row in ResolvedCallersForName(Store, AArgs.Name, True) do
+          for var Row in KeepCallerRows(Shadow, DbPath, ResolvedCallersForName(Store, AArgs.Name, True)) do
           begin
             if AArgs.AsJson then
             begin
@@ -9836,6 +9926,8 @@ begin
               { Q-RESOLVED-PATH (owner ruling D1, 2026-11-03): path is the FULL path of the caller's file, so a
                 consumer can open it (file stays the bare name the diffs key on). It sits BEFORE
                 resolution, which stays the LAST key. Omitted when the row has no full path. }
+              { 1.68 READ168 (GitHub #24): a callback row whose site owns an ADDRESS edge says so. }
+              if Row.EdgeKind <> '' then JObj.AddPair('edge', Row.EdgeKind);
               if Row.FullPath <> '' then JObj.AddPair('path', Row.FullPath);
               JObj.AddPair('resolution', Row.Resolution);
               JOut.AddElement(JObj);
@@ -9969,6 +10061,7 @@ begin
             if Result = 0 then Result:= CompareValue(L.StartCol, R.StartCol);
           end));
         Refs:= CollapseRefsAtSameSite(Refs); { one row per call site -- see the note on the function }
+        Refs:= KeepRefs(Shadow, DbPath, Store, Refs); { 1.67 COND-READ }
         if AArgs.AsJson then AppendReferencesJson(Store, Refs, JRefs)
         else
           for var Rf: TReference in Refs do
@@ -10253,7 +10346,7 @@ begin
         if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
         Continue; { manifest-resolved: stale DB reported, scan the rest }
       end;
-      for S in Store.FindSymbolsByKind(AArgs.Kind, AArgs.PublicOnly, MaxInt) do
+      for S in KeepSymbols(Shadow, DbPath, Store, Store.FindSymbolsByKind(AArgs.Kind, AArgs.PublicOnly, MaxInt)) do
       begin
         SetLength(AllSymbols, Length(AllSymbols) + 1);
         AllSymbols[High(AllSymbols)]:= S;
@@ -10304,6 +10397,7 @@ begin
       if (Length(Symbols) = 0) and (Pos('.', AArgs.Name) > 0) then
         Symbols:= Store.FindSymbolsByQualifiedName(AArgs.Name);
     end;
+    Symbols:= KeepSymbols(Shadow, DbPath, Store, Symbols); { 1.67 COND-READ }
     for S in Symbols do
     begin
       SetLength(AllSymbols, Length(AllSymbols) + 1);
@@ -10334,6 +10428,7 @@ begin
         Continue; { manifest-resolved: stale DB reported, scan the rest }
       end;
       Symbols:= Store.FindSymbolsFuzzy(AArgs.Name, 10);
+      Symbols:= KeepSymbols(Shadow, DbPath, Store, Symbols); { 1.67 COND-READ }
       for S in Symbols do
       begin
         SetLength(AllSymbols, Length(AllSymbols) + 1);
@@ -11042,6 +11137,7 @@ begin
     JTargets:= TJSONArray.Create;
     JRoot.AddPair('name', AArgs.Name);
     JRoot.AddPair('targets', JTargets);
+    var Shadow: ICopyShadow:= LoadShadow(ADbs); { 1.67 COND-READ }
     for var DbPath: string in ADbs do
     begin
       if not TFile.Exists(DbPath) then Continue;
@@ -11052,7 +11148,7 @@ begin
         if (not RoOk) and StaleDbRefusesRun(AArgs, 'usages', DbPath) then Exit(2);
         Continue;
       end;
-      for var U: TMemberUsers in MemberUsersForName(Store, AArgs.Name) do
+      for var U: TMemberUsers in KeepMemberUsers(Shadow, DbPath, MemberUsersForName(Store, AArgs.Name)) do
       begin
         Inc(Found);
         { v167 DATAMOD-2: the .dfm properties that bind the declaration (DataSet = dmMain.qryCust), scoped to its own
@@ -11114,9 +11210,9 @@ begin
         end;
       end;
       var One: TUnboundUsers:= UnboundUsersForName(Store, AArgs.Name);
-      Unbound.Reads := Unbound.Reads  + One.Reads;
-      Unbound.Writes:= Unbound.Writes + One.Writes;
-      Unbound.Other := Unbound.Other  + One.Other;
+      Unbound.Reads := Unbound.Reads  + KeepRefs(Shadow, DbPath, Store, One.Reads);
+      Unbound.Writes:= Unbound.Writes + KeepRefs(Shadow, DbPath, Store, One.Writes);
+      Unbound.Other := Unbound.Other  + KeepRefs(Shadow, DbPath, Store, One.Other);
     end;
     var UnboundCount: Integer:= Length(Unbound.Reads) + Length(Unbound.Writes) + Length(Unbound.Other);
     if AsJson then
@@ -11368,6 +11464,7 @@ begin
   JRoot.AddPair('impact'      , JImpact);
   var JDbs: TJSONArray:= TJSONArray.Create;
   JRoot.AddPair('databases', JDbs); { 1.52 FUSCOPE: what the scope read }
+  var Shadow: ICopyShadow:= LoadShadow(ScanDbs); { 1.67 COND-READ: group / everywhere merge a library with its project copy }
   try
     for DbPath in ScanDbs do
     begin
@@ -11400,7 +11497,7 @@ begin
         Decls:= Store.FindSymbolsByExactName(QueryName);
         Refs := UsageRefsForName(Store, QueryName, Decls);
       end;
-      for S in Decls do
+      for S in KeepSymbols(Shadow, DbPath, Store, Decls) do
       begin
         DeclO:= TJSONObject.Create;
         DeclO.AddPair('kind', S.Kind.ToText);
@@ -11411,7 +11508,7 @@ begin
         JDecls.AddElement(DeclO);
       end;
 
-      for R in Refs do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution, R.AccessMode);
+      for R in KeepRefs(Shadow, DbPath, Store, Refs) do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution, R.AccessMode);
 
       { v167 DATAMOD-1 G1: the .dfm properties that name the component (DataSet = dmMain.qryCust). Scope symbol
         keeps the components the bound declarations declare; a symbol scope that bound nothing adds none. }
@@ -17528,7 +17625,11 @@ begin
   begin
     var LibOk: Boolean;
     var LibStore: ISymbolStore:= OpenReadOnlyStore(LibraryDb, LibOk, {AQuiet=}True);
-    if LibOk then Oracle:= TLibraryOracle.Create([LibStore])
+    if LibOk then
+    begin
+      Oracle:= TLibraryOracle.Create([LibStore]);
+      Oracle.SetShadow(Store); { 1.67 COND-READ: a chain into a copied library unit is answered from the project copy }
+    end
     else Writeln(ErrOutput, 'NOTE: context: the library index could not be opened (', LibraryDb, '); counting stored library calls only.');
   end;
   try
@@ -20666,6 +20767,30 @@ begin
   end;
 end;
 
+/// <summary>1.67 COND-SEL (SPEC-COND-INDEX 2.6): ASymbols without the ones declared in
+/// a conditional copy of a library unit (project_copies) -- vendor code the project
+/// index holds only for its defines, never the project's own.</summary>
+/// <param name="AStore">The project index.</param>
+/// <param name="ASymbols">Candidates.</param>
+/// <returns>ASymbols itself when the index holds no copy.</returns>
+function WithoutCopySymbols(const AStore: ISymbolStore; const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
+var
+  CopyIds: TDictionary<Int64, Boolean>;
+begin
+  Result:= ASymbols;
+  if not AStore.HasProjectCopies then Exit;
+  CopyIds:= TDictionary<Int64, Boolean>.Create;
+  try
+    for var CopyRow: TProjectCopyRow in AStore.GetProjectCopies do CopyIds.AddOrSetValue(CopyRow.FileId, True);
+    if CopyIds.Count = 0 then Exit;
+    Result:= nil;
+    for var S: TSymbol in ASymbols do
+      if not CopyIds.ContainsKey(S.FileId) then Result:= Result + [S];
+  finally
+    CopyIds.Free;
+  end;
+end;
+
 // v0.25: drag-lint find-deadcode [--kind K] [--include-private] [--db PATH]
 // Lists symbols with no callers in the index. Exit 0 if any found, 1 if none,
 // 2 on usage error.
@@ -20679,6 +20804,7 @@ begin
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'find-deadcode', AArgs.DbPath) then Exit(2);
   Symbols:= TDeadCodeFinder.Find(Store, AArgs.Kind, AArgs.IncludePrivate);
+  Symbols:= WithoutCopySymbols(Store, Symbols); { 1.67 COND-SEL: a copy's unused members are the library's }
   if Length(Symbols) > 0 then Writeln(TDeadCodeFinder.RenderText(Symbols, Store));
   Writeln(Format('Found %d dead-code candidate(s)', [Length(Symbols)]));
   if Length(Symbols) > 0 then Result:= 0
@@ -22025,6 +22151,8 @@ begin
   OwnSetup.Cfg    := Cfg;
   OwnSetup.ShowAll:= AArgs.LintThirdParty;
   OwnSetup.FixRun := AArgs.Fix;
+  for var CopyRow: TProjectCopyRow in Store.GetProjectCopies do { 1.67 COND-SEL: a copy is library code }
+    OwnSetup.Copies:= OwnSetup.Copies + [CopyRow.Path];
   var OwnProject: string:= AArgs.ProjectPath;
   if OwnProject = '' then OwnProject:= ManifestProjectFileForDb(ProjectDb);
   if OwnProject = '' then
@@ -28275,6 +28403,20 @@ begin
   Result:= if Length(All) > 0 then All[0] else '';
 end;
 
+/// <summary>1.67 COND-SEL: the library indexes the project-copy stage compares a
+/// project against -- every --library-db given, else every library index of the
+/// manifest for APlatform (a manifest may split the library across sections).</summary>
+/// <param name="AArgs">Parsed args (LibraryDbs; ProjectPath picks the manifest).</param>
+/// <param name="APlatform">The platform the project builds.</param>
+/// <returns>DB paths; empty when none is configured. Never raises.</returns>
+function CondSelectLibraryDbs(const AArgs: TArgs; const APlatform: string): TArray<string>;
+begin
+  if Length(AArgs.LibraryDbs) > 0 then Exit(AArgs.LibraryDbs);
+  var LibArgs: TArgs:= AArgs;
+  LibArgs.CheckPlatform:= APlatform;
+  Result:= ResolveLibraryDbs(LibArgs);
+end;
+
 /// <summary>Every existing LIBRARY index of the manifest for this run's platform, in
 /// manifest resolution order (151 RC).</summary>
 /// <param name="AArgs">Parsed args; CheckPlatform and ProjectPath pick the platform.</param>
@@ -28752,6 +28894,14 @@ begin
           Break;
         end;
     end;
+
+    { COND-LIBVER: a library listed under its legacy name (library-Win32.sqlite) because
+      the compiler-labelled name (library-Win32-D13.sqlite) is not on disk yet: say so, once. }
+    for PS in NotePlan.Items do
+      if (PS.DbAliasFor <> '') and TFile.Exists(PS.DbPath) then
+        EmitStatusLine(AArgs, Format(
+          'NOTE: %s is the legacy name of %s; run: drag-lint migrate-dbs --apply (renames it, no re-parse)',
+          [PS.DbPath, PS.DbAliasFor]));
 
     { Fallback: preserve pre-Task-9 default when no manifest is found -- but only
       when there is actually a path to fall back TO. AArgs.DbPath is '' unless
@@ -30304,8 +30454,8 @@ begin
 
           ProfileTgt:= AArgs.ProjectPath;
           if ProfileTgt = '' then ProfileTgt:= ProjectFile;
-          Indexer2.SetPreprocess(not AArgs.NoPreprocess,
-            ResolveIndexBuild(ProfileTgt, AArgs.CheckPlatform, AArgs.BuildConfig).Profile);
+          var RecBuild: TActiveBuild:= ResolveIndexBuild(ProfileTgt, AArgs.CheckPlatform, AArgs.BuildConfig);
+          Indexer2.SetPreprocess(not AArgs.NoPreprocess, RecBuild.Profile, IndexProfileDigest(RecBuild)); { 1.67 COND-EXT }
 
           Members:= PairDfmSiblings(RR.ClosureFiles);
           Coh:= ComputeCoherence(Store, Members);

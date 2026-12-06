@@ -1480,7 +1480,7 @@ begin
   if not FEdgeRoutines.ContainsKey(RK) then
   begin
     FEdgeRoutines.Add(RK, True);
-    for E in FStores[AStore].GetCallEdgesFromSymbol(AEnclosing) do
+    for E in CallEdgesOnly(FStores[AStore].GetCallEdgesFromSymbol(AEnclosing)) do
     begin
       K:= Format('%d|%d', [AStore, E.RefId]);
       if not FEdges.TryGetValue(K, L) then L:= nil;
@@ -2274,7 +2274,7 @@ begin
   try
     Bases:= [X] + BaseMethods(X);
     for B in Bases do
-      for Caller in FStores[STORE_PROJECT].FindResolvedCallers(B.Id) do
+      for Caller in ResolvedCallsOnly(FStores[STORE_PROJECT].FindResolvedCallers(B.Id)) do
       begin
         if Caller.EnclosingSymbolId <= 0 then Continue;
         if (not SameText(Caller.Confidence, CONF_CERTAIN)) and not FCfg.FollowAmbiguous then Continue;

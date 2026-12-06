@@ -15,6 +15,10 @@ far each wing walks. `--format` selects `dot` (the default), `mermaid`,
 "symbol not found" error come back as JSON too). `--output F` writes the chart to a file instead of
 stdout. `--db PATH` may be repeated.
 
+## Address edges and --calls-only (1.68)
+Both wings walk address edges -- a handler assigned or passed (`R.OnPage := HandlePage`) -- by default
+(GitHub #24); `--calls-only` draws real calls only.
+
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Uses & Dependencies > Call Graph (Butterfly)...
 That menu item does NOT call this verb: it runs `reverse-calltree` twice

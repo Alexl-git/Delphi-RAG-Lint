@@ -79,7 +79,8 @@ type
     NotCallable: Int64;
     /// <summary>Declined: the site takes the routine as a VALUE -- `@F`, or the
     /// whole right side of an assignment / a whole argument whose declared type
-    /// is procedural.</summary>
+    /// is procedural. 1.68 (GH24ADDR): a CERTAIN one is not declined any more -- it earns a
+    /// call_edges row of kind 'address' -- and is still counted here.</summary>
     ProcValue  : Int64;
     /// <summary>Declined: the enclosing routine contains a `with`, whose
     /// subject may supply the name.</summary>
@@ -637,6 +638,8 @@ type
     // FEnumStats.Bound because a unit var/const is not an enum value -- the
     // calls stage reconciles each against what it wrote.
     FUnitValueBound  : Int64;
+    // 1.68 EXT168-GH24ADDR: edges this resolver returned with EdgeKind 'address' (see AddressEdges).
+    FAddressEdges    : Int64;
     // E-RENAME-RESIDUE (1.52): the default property TypeOfSelectorChain's LAST '[' selector took, and
     // the type it was looked up on; 0 when that selector was not a default-property step. Read by
     // ResolveIndexAccess right after the call, reset per selector.
@@ -771,6 +774,23 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure KeepStoredExternal(const ACallRef: TReference; var AEdge: TCallEdge);
+    /// <summary>1.67 COND-ORACLE (SPEC-COND-INDEX section 3): when the library oracle's last answer
+    /// came from a PROJECT COPY of a library unit (TLibraryOracle.LastLocalId), binds the edge to
+    /// this index's symbol the way rungs 3 / 3b bind a member of a project type, instead of
+    /// writing the library name onto refs.external_target.</summary>
+    /// <param name="ARef">The site; its Kind and NameText pick the rung.</param>
+    /// <param name="AArgCount">The site's argument count (ResolveOne); -1 where none is counted.</param>
+    /// <param name="AArgsKnown">False where the arguments were not counted.</param>
+    /// <param name="AEdge">The edge whose ExternalTarget the oracle just filled; replaced by a
+    /// project binding, or left as it is.</param>
+    /// <remarks>
+    /// Only a plain answer (LastKind '') whose symbol is a member of a project class / record /
+    /// interface is taken: the member is looked up again on that owner (LookupMethodOnType /
+    /// LookupMemberOnType), so overloads, confidence, an address-taken procedure and a
+    /// property's accessor come out exactly as for a receiver typed in the project. Anything
+    /// else keeps the name. A no-op when the project has no project_copies row.
+    /// </remarks>
+    procedure AdoptCopyAnswer(const ARef: TReference; AArgCount: Integer; AArgsKnown: Boolean; var AEdge: TCallEdge);
 
     /// <summary>The type a bare type name at ARef names, by Delphi's scope order;
     /// the shared lookup behind ResolveTypeUse and ResolveEnumCast.</summary>
@@ -2515,6 +2535,47 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsAddressTakenProcedure(const ARef: TReference; ATargetId: Int64): Boolean;
+    /// <summary>1.68 EXT168-PROCVAR: binds a `call` ref to the SLOT it calls through -- a local, parameter,
+    /// field, property or own-unit var / typed const whose declared type is procedural
+    /// (`vF(1)`, `pF(2)`, `FOnPing(Self)`, `pT[0].GetVal(1)`).</summary>
+    /// <param name="ACallRef">A ref of kind 'call' that no routine rung bound.</param>
+    /// <param name="AReceiver">The receiver text ('' for a bare call, 'Self', or a value chain).</param>
+    /// <param name="ATypeId">The type the receiver typed to (0 when unknown); read only when
+    /// AReceiver is not ''.</param>
+    /// <param name="AEdge">The edge being built; on True its TargetSymbolId is the slot,
+    /// Confidence 'certain', ValueOnly True, and ReceiverTypeSymbolId 0 for a bare call (the
+    /// implicit Self is not a receiver the source wrote). Untouched on False.</param>
+    /// <returns>True when the slot was found and AEdge bound; False for not a call ref, no slot of
+    /// the name in the nearest scope, a slot whose type is not procedural (or cannot be resolved
+    /// in this index), a local declared but not covering the site, or two own-unit values of the
+    /// name.</returns>
+    /// <remarks>Scope order is the compiler's for a bare name -- a covering local / parameter,
+    /// then a field / property of the enclosing class chain, then a var / typed const of the own
+    /// unit. A used unit's interface var is NOT taken: it competes with every routine of the name
+    /// the other used units (the library) export, by uses-clause order, which is not modelled; the
+    /// indirect-call pass keeps its own by-name match for it. The identity only (ValueOnly): a
+    /// call_edges row targets a routine, never a variable.</remarks>
+    function BindProceduralSlot(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;
+      var AEdge: TCallEdge): Boolean;
+    /// <summary>1.68: the type symbol a DECLARATION's type text names, read with the declaration
+    /// in hand -- ResolveTypeNameToSymbol plus two answers a name lookup cannot give.
+    /// EXT168-ANONREC: an inline `record ... end` (also packed / bitpacked) on a var, field or
+    /// local has no type symbol; its fields hang under the declaration itself, so the declaration
+    /// IS the type (`GVar.GI`, `Holder.FData.DA`). EXT168-OVLOCAL: a type declared in the routine
+    /// that declares ADecl (or a routine it is nested in) is the nearest scope -- two overloads'
+    /// local types share one qualified name, so a lookup by name alone sees two and declines.</summary>
+    /// <param name="ATypeText">The declared type text of ADecl (its signature / LocalTypeText).</param>
+    /// <param name="ADecl">The local / parameter / field / property / var symbol the text belongs to.</param>
+    /// <param name="AFileId">The file the text is read in (ResolveTypeNameToSymbol's scope).</param>
+    /// <returns>ADecl.Id for an inline record text whose fields the index hangs under ADecl; the
+    /// routine-local type's id when the text is one plain identifier a routine on ADecl's chain
+    /// declares; otherwise ResolveTypeNameToSymbol(ATypeText, AFileId), unchanged.</returns>
+    /// <remarks>An inline record whose fields are NOT under ADecl (an index parsed before 1.68)
+    /// falls through unchanged (0). A parameter's type is read at the routine HEADER, before the
+    /// routine's own type section, so for a parameter the walk starts at the routine's parent;
+    /// the walk never starts for a class / record member or a unit-level value (their parent is
+    /// not a routine).</remarks>
+    function DeclaredTypeId(const ATypeText: string; const ADecl: TSymbol; AFileId: Int64): Int64;
     /// <summary>The one child of AParentId named AName (of a kind in AKinds)
     /// that a property accessor clause can mean. One candidate, or several
     /// with one signature, is that candidate (first-match, as before). An
@@ -3494,6 +3555,25 @@ type
     /// </remarks>
     function BareCallInNearScopes(const ACallRef: TReference; AArgCount: Integer;
       AArgsKnown: Boolean; var AEdge: TCallEdge): Boolean;
+    /// <summary>1.68 EXT168-PARSE2 (P2-2): the ROUTINE-LOCAL type a bare one-argument call
+    /// `PLocBytes(@X)` names -- a hard cast to a type the enclosing routine (or a routine it is
+    /// nested in) declares, the MStreams.pas `PDoubleBytes(AMemory).B[8]` shape.</summary>
+    /// <param name="ACallRef">The bare call ref; EnclosingSymbolId and NameText are consulted.</param>
+    /// <returns>The local type's symbol id; 0 when no routine on the lexical chain declares the
+    /// name as a type.</returns>
+    /// <remarks>
+    /// The NEAREST routine level that declares the name decides, as the compiler's scoping does:
+    /// a type there (record, type alias / pointer / array, interface, class -- RefStaticType's cast kinds)
+    /// answers it; any other declaration of the name there (a local, a parameter, a const, a
+    /// nested routine, an enum, a class reference) answers 0, and so do two type declarations of the name in one
+    /// routine (conditional twins: absence beats a guess). The walk climbs only while the parent
+    /// is itself a routine -- a class, record or unit ends it (unit-level types are not this
+    /// rung's). Enums are left to the enum-cast stream, which clears and rebinds every call ref
+    /// bound to an enum. ResolveOne runs this after BareCallInNearScopes, so a with member or a
+    /// nested routine of the name has already won.
+    /// Not thread-safe: the pass's one resolver, one thread.
+    /// </remarks>
+    function LocalCastTypeAt(const ACallRef: TReference): Int64;
     /// <summary>True when ATypeText names a PROCEDURAL type: written inline
     /// (`function: Integer`, `reference to ...`, `TFunc&lt;...&gt;`), or a type
     /// alias in this index whose declaration is one.</summary>
@@ -4105,6 +4185,16 @@ type
     /// the calls stage counts it apart from property/field accesses.</remarks>
     property UnitValueBound: Int64 read FUnitValueBound;
 
+    /// <summary>1.68 EXT168-GH24ADDR (GitHub #24): edges returned with EdgeKind =
+    /// CALL_EDGE_KIND_ADDRESS so far -- the member-access address sites of ResolveOne (rung 3) plus
+    /// the certain procedure values of ResolveParenlessRead.</summary>
+    /// <remarks>Cumulative over the resolver's lifetime; one resolver serves one pass. An edge
+    /// returned is not yet an edge WRITTEN: the calls stage still applies its routine and
+    /// call-twin checks to a member-access edge. Read the counter before and after one call to
+    /// tell an address edge from a call edge, the way UnitValueBound is read. A ref of a code
+    /// include with several hosts is asked once per host, and counted each time.</remarks>
+    property AddressEdges: Int64 read FAddressEdges;
+
     /// <summary>Rung 3c declines of a `Unit.enumValue` whose receiver names
     /// exactly one unit but is claimed by something nearer -- a local, parameter
     /// or class member spelled like the unit, or a `with` target that owns or
@@ -4122,14 +4212,17 @@ type
     /// StartCol and EnclosingSymbolId are consulted.</param>
     /// <param name="AReason">OUT: '' when the ref bound; otherwise the decline
     /// reason -- 'unreadable' | 'qualified' | 'with-scope' | 'shadowed' |
-    /// 'not-found' | 'not-callable' | 'proc-value'.</param>
+    /// 'not-found' | 'not-callable' | 'proc-value'. Since 1.68 (GH24ADDR) a CERTAIN proc-value is returned as ''
+    /// with EdgeKind = CALL_EDGE_KIND_ADDRESS (still tallied as ProcValue).</param>
     /// <returns>An edge whose TargetSymbolId is the called routine and whose
     /// Confidence is 'certain' or 'ambiguous' (a duplicate set, the
     /// same policy as a `call` ref), or TargetSymbolId = 0 for every decline --
     /// EXCEPT 'proc-value' (1.42): when the name is a procedure VALUE and the
     /// nearest scope answers with one routine (certain), TargetSymbolId names it
     /// so the caller can bind the read's identity; it is NOT a call and the
-    /// caller must not write a call edge for it.</returns>
+    /// caller must not write a call edge for it. 1.68 (GH24ADDR): only an UNCERTAIN
+    /// proc-value still comes back as 'proc-value' (TargetSymbolId 0); a certain one
+    /// is AReason '' plus EdgeKind 'address' -- the caller writes it as an address edge.</returns>
     /// <remarks>
     /// The NEAREST declaration of the name decides, exactly as the compiler's
     /// scoping does: lexical scopes, then the enclosing class and its ancestors,
@@ -5454,6 +5547,7 @@ begin
   FFileTypes  := TDictionary<Int64, TArray<TSymbol>>.Create;
   FWriteStats := Default(TWriteResolveStats);
   FOracle    := TLibraryOracle.Create(AExtraStores);
+  FOracle.SetShadow(AStore); { 1.67 COND-ORACLE: this index's project copies shadow the library's files }
   FReceiverStats  := Default(TReceiverStats);
   FFileUses  := TDictionary<Int64, TArray<string>>.Create;
   FDeclFileUses:= TDictionary<Int64, TArray<TUnitUse>>.Create;
@@ -5487,6 +5581,56 @@ begin
   AEdge.ExternalKind  := Stored.ExternalKind;
   if (AEdge.ReceiverTypeText = '') and (Stored.ReceiverTypeText <> '') then
     AEdge.ReceiverTypeText:= Stored.ReceiverTypeText;
+end;
+
+procedure TCallResolver.AdoptCopyAnswer(const ARef: TReference; AArgCount: Integer; AArgsKnown: Boolean;
+  var AEdge: TCallEdge);
+var
+  Conf: string;
+begin
+  if (AEdge.ExternalTarget = '') or (FOracle.LastLocalId <= 0) or (FOracle.LastKind <> '') then Exit;
+  var Hit: TSymbol:= SymbolById(FOracle.LastLocalId);
+  if (Hit.Id <= 0) or (Hit.ParentId <= 0) or (SymbolById(Hit.ParentId).Kind not in [skClass, skRecord, skInterface]) then
+    Exit;
+  var Owner : Int64  := Hit.ParentId;
+  var Target: Int64  := 0;
+  var Member: TSymbol:= Default(TSymbol);
+  if Hit.Kind in [skProperty, skField] then
+  begin
+    if SameText(ARef.Kind, 'member-access') then Member:= LookupMemberOnType(Owner, ARef.NameText);
+  end
+  else Target:= LookupMethodOnType(Owner, ARef.NameText, AArgCount, AArgsKnown, Conf);
+  if (Target <= 0) and (Member.Id <= 0) then Exit; { the project's own lookup declines: keep the copy's name }
+  AEdge.ExternalTarget:= '';
+  AEdge.ExternalKind  := '';
+  if Target > 0 then
+  begin
+    { rung 3, on the copy's declaring type }
+    AEdge.TargetSymbolId:= Target;
+    AEdge.Confidence    := Conf;
+    if SameText(ARef.Kind, 'member-access') and IsAddressTakenProcedure(ARef, Target) then
+      if SameText(Conf, 'certain') then
+      begin
+        AEdge.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
+        Inc(FAddressEdges);
+      end
+      else AEdge.ValueOnly:= True;
+    Exit;
+  end;
+  { rung 3b: a property or field, its mode and accessor }
+  AEdge.TargetSymbolId:= Member.Id;
+  AEdge.Confidence    := 'certain';
+  AEdge.MemberMode    := MemberAccessMode(ARef);
+  if AEdge.MemberMode = '' then AEdge.MemberMode:= 'read';
+  if Member.Kind = skProperty then
+  begin
+    var Acc: TSymbol:= ResolveAccessor(Member, AEdge.MemberMode);
+    if Acc.Id > 0 then
+    begin
+      AEdge.AccessorSymbolId:= Acc.Id;
+      AEdge.AccessorKind    := (if Acc.Kind = skField then 'field' else 'method');
+    end;
+  end;
 end;
 
 const
@@ -5855,6 +5999,7 @@ begin
         Result.AccessorSymbolId    := 0;
         Result.AccessorKind        := '';
         Result.ValueOnly           := False;
+        Result.EdgeKind            := ''; { 1.68 GH24ADDR: no target, no kind }
         AReason:= 'include-hosts-disagree';
       end;
     end;
@@ -7200,7 +7345,7 @@ begin
     without being split. Two units of one name is a decline, not a pick: the
     whole point of this rung is that the source qualified the value, and a
     receiver that names two units qualifies nothing. }
-  for S in FStore.FindSymbolsByExactName(AReceiver) do
+  for S in FStore.FindSymbolsByNameAnyCase(AReceiver) do { 1.67 STORE-CASE: `sysutils.X` names SysUtils }
     if S.Kind = skUnit then
     begin
       Inc(Hits);
@@ -8395,7 +8540,7 @@ begin
   Result:= 0;
   if ATypeId <= 0 then Exit;
   M:= LookupMemberOnType(ATypeId, AName);
-  if M.Id > 0 then Exit(ResolveTypeNameToSymbol(M.Signature, M.FileId));
+  if M.Id > 0 then Exit(DeclaredTypeId(M.Signature, M, M.FileId)); { 1.68 ANONREC: an inline record member }
   { A zero-argument function member stands for its result: `with Obj.Current do`. }
   Target:= LookupMethodOnType(ATypeId, AName, 0, True, Conf);
   if (Target <= 0) or (Conf <> 'certain') then Exit;
@@ -8476,12 +8621,12 @@ begin
     covers nothing here types to nothing, and still shadows everything below. }
   M:= LocalInScopeAt(ARef, AName, Declared);
   ATypeText:= Trim(LocalTypeText(M));
-  if M.Id > 0 then Exit(ResolveTypeNameToSymbol(ATypeText, ARef.FileId));
+  if M.Id > 0 then Exit(DeclaredTypeId(ATypeText, M, ARef.FileId)); { 1.68 OVLOCAL: a routine-local type first }
   if Declared then Exit(0);
   EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
   M:= LookupMemberOnType(ClassId, AName);
   ATypeText:= Trim(M.Signature);
-  if M.Id > 0 then Exit(ResolveTypeNameToSymbol(M.Signature, M.FileId));
+  if M.Id > 0 then Exit(DeclaredTypeId(M.Signature, M, M.FileId)); { 1.68 ANONREC: an inline record member }
   { A unit-level var or typed const visible from here: exactly one, or nothing.
     E-PARSER-NOREFS: `COne.Alpha` on `COne: TPoint2 = (Alpha: 1)` had no receiver type, so the rename
     that the field name in the initializer now allows still refused on the read. }
@@ -8503,7 +8648,7 @@ begin
   else if Hits = 1 then
   begin
     ATypeText:= if M.Kind = skConstDecl then ConstTypeText(M.Signature) else Trim(M.Signature);
-    Result:= ResolveTypeNameToSymbol(ATypeText, M.FileId);
+    Result:= DeclaredTypeId(ATypeText, M, M.FileId); { 1.68 ANONREC: GVar: record ... end }
   end
   else Result:= 0;
 end;
@@ -9112,6 +9257,17 @@ begin
     Matches.Free;
   end;
   TallyParenless(AReason);
+  { 1.68 EXT168-GH24ADDR (GitHub #24): a CERTAIN procedure value is the routine's ADDRESS taken
+    (`R.OnPage := HandlePage`, `R.Attach(HandlePage)`, `@Helper`). It is still tallied as
+    'proc-value' above, and now earns a call_edges row of kind 'address': AReason '' is what makes
+    the parenless stream write it (UpsertCallEdge, which also writes refs.symbol_id for a certain
+    edge -- the identity the 1.42 bind wrote). }
+  if (AReason = 'proc-value') and (Result.TargetSymbolId > 0) and SameText(Result.Confidence, 'certain') then
+  begin
+    AReason        := '';
+    Result.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
+    Inc(FAddressEdges);
+  end;
 end;
 
 { D14 + D16a (2026-09-23, resolver 1.8.0-alpha): the bare member-read pass.
@@ -9842,7 +9998,7 @@ var
       begin
         Found    := True;
         AStepText:= NormalizeTypeLeaf(Member.Signature);
-        Exit(DerefPointerAlias(ResolveTypeNameToSymbol(Member.Signature, Member.FileId)));
+        Exit(DerefPointerAlias(DeclaredTypeId(Member.Signature, Member, Member.FileId))); { 1.68 ANONREC }
       end;
     end
     else if not IsOneParenGroup(Args) then
@@ -10196,7 +10352,7 @@ begin
         CurText:= NormalizeTypeLeaf(SegMember.Signature);
         StopIx := SegIx + 1;
       end;
-      ChainType:= if SegMember.Id > 0 then DerefPointerAlias(ResolveTypeNameToSymbol(SegMember.Signature, SegFile)) else 0;
+      ChainType:= if SegMember.Id > 0 then DerefPointerAlias(DeclaredTypeId(SegMember.Signature, SegMember, SegFile)) else 0; { 1.68 ANONREC }
       Inc(SegIx);
     end;
     if ChainType > 0 then
@@ -10249,7 +10405,7 @@ begin
   begin
     var LocalType: string:= LocalTypeText(Member);
     AText.Text:= NormalizeTypeLeaf(LocalType);
-    Exit(KeepArgs(ResolveTypeNameToSymbol(LocalType, ACallRef.FileId), LocalType, Member));
+    Exit(KeepArgs(DeclaredTypeId(LocalType, Member, ACallRef.FileId), LocalType, Member)); { 1.68 OVLOCAL / ANONREC }
   end;
   if Declared then
     Exit; // a local/param of that name exists but none covers the site -> 0
@@ -10300,7 +10456,7 @@ begin
     if Member.Id > 0 then
     begin
       AText.Text:= NormalizeTypeLeaf(Member.Signature);
-      Exit(KeepArgs(ResolveTypeNameToSymbol(Member.Signature, ACallRef.FileId), Member.Signature, Member));
+      Exit(KeepArgs(DeclaredTypeId(Member.Signature, Member, ACallRef.FileId), Member.Signature, Member)); { 1.68 ANONREC }
     end;
   end;
 
@@ -10445,6 +10601,91 @@ begin
   { right: the statement ends -- no argument list, no further member, no operator }
   After:= TrimLeft(Copy(Line, ARef.StartCol + Length(ARef.NameText), MaxInt));
   Result:= (After = '') or After.StartsWith(';') or StartsText('end', After) or StartsText('else', After);
+end;
+
+function TCallResolver.BindProceduralSlot(const ACallRef: TReference; const AReceiver: string;
+  ATypeId: Int64; var AEdge: TCallEdge): Boolean;
+var
+  Slot    : TSymbol       ;
+  Declared: Boolean       ;
+  ClassId : Int64         ;
+  Values  : TList<TSymbol>;
+  S       : TSymbol       ;
+begin
+  Result:= False;
+  if not SameText(ACallRef.Kind, REF_KIND_CALL) then Exit;
+  Slot:= Default(TSymbol);
+  if AReceiver = '' then
+  begin
+    { The nearest declaration of a bare name: a local / parameter covering the site (one declared
+      but not covering it still shadows -- decline), the enclosing class chain, the own unit. }
+    Slot:= LocalInScopeAt(ACallRef, ACallRef.NameText, Declared);
+    if Declared and (Slot.Id = 0) then Exit;
+    if Slot.Id = 0 then
+    begin
+      EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, '', ClassId);
+      if ClassId > 0 then Slot:= LookupMemberOnType(ClassId, ACallRef.NameText);
+    end;
+    if (Slot.Id = 0) and FNameToUnitValues.TryGetValue(LowerCase(ACallRef.NameText), Values) then
+      for S in Values do
+        if DeclInRefUnit(S.FileId, ACallRef.FileId) then
+        begin
+          if Slot.Id > 0 then Exit; { two own-unit values of the name: undecidable here }
+          Slot:= S;
+        end;
+  end
+  else if ATypeId > 0 then
+    Slot:= LookupMemberOnType(ATypeId, ACallRef.NameText);
+  if (Slot.Id > 0) and (Slot.Kind in [skLocalVar, skParam, skVarDecl, skConstDecl, skField, skProperty])
+     and IsProceduralTypeText(LocalTypeText(Slot), Slot.FileId) then
+  begin
+    AEdge.TargetSymbolId:= Slot.Id;
+    AEdge.Confidence    := 'certain';
+    AEdge.ValueOnly     := True;
+    if AReceiver = '' then AEdge.ReceiverTypeSymbolId:= 0;
+    Result:= True;
+  end;
+end;
+
+function TCallResolver.DeclaredTypeId(const ATypeText: string; const ADecl: TSymbol; AFileId: Int64): Int64;
+var
+  Name : string ;
+  Scope: TSymbol;
+  T    : TSymbol;
+  Depth: Integer;
+  Plain: Boolean;
+  I    : Integer;
+  Kids : TList<TSymbol>;
+begin
+  Name:= LowerCase(Trim(ATypeText));
+  if StartsStr('bitpacked ', Name) then Name:= TrimLeft(Copy(Name, Length('bitpacked ') + 1, MaxInt))
+  else if StartsStr('packed ', Name) then Name:= TrimLeft(Copy(Name, Length('packed ') + 1, MaxInt));
+  if (ADecl.Id > 0) and StartsStr('record', Name) and ((Length(Name) = Length('record'))
+     or not IsIdentPart(Name[Length('record') + 1])) then
+  begin
+    Kids:= ChildrenOf(ADecl.Id);
+    if Kids <> nil then
+      for T in Kids do
+        if T.Kind = skField then Exit(ADecl.Id); { EXT168-ANONREC: the declaration is the type }
+  end;
+  Name := Trim(ATypeText);
+  Plain:= (ADecl.Id > 0) and (Name <> '') and IsIdentStart(Name[1]);
+  for I:= 2 to Length(Name) do
+    Plain:= Plain and IsIdentPart(Name[I]);
+  if Plain then
+  begin
+    Scope:= SymbolById(ADecl.ParentId);
+    if ADecl.Kind = skParam then Scope:= SymbolById(Scope.ParentId);
+    Depth:= 0;
+    while (Scope.Id > 0) and (Scope.Kind in METHOD_KINDS) and (Depth < MAX_LEXICAL_DEPTH) do
+    begin
+      T:= FindChildOfKind(Scope.Id, Name, TYPE_KINDS + [skTypeAlias, skEnum]);
+      if T.Id > 0 then Exit(T.Id);
+      Scope:= SymbolById(Scope.ParentId);
+      Inc(Depth);
+    end;
+  end;
+  Result:= ResolveTypeNameToSymbol(ATypeText, AFileId);
 end;
 
 function TCallResolver.MemberAccessMode(const ARef: TReference): string;
@@ -10734,6 +10975,38 @@ begin
   begin
     AEdge.TargetSymbolId:= Target;
     AEdge.Confidence    := Conf;
+  end;
+end;
+
+function TCallResolver.LocalCastTypeAt(const ACallRef: TReference): Int64;
+const
+  LOCAL_CAST_KINDS: TSymbolKindSet = [skRecord, skTypeAlias, skInterface, skClass]; { RefStaticType's 'cast' kinds, minus skEnum }
+begin
+  Result:= 0;
+  var ScopeId: Int64  := ACallRef.EnclosingSymbolId;
+  var Depth  : Integer:= 0;
+  while (ScopeId > 0) and (Depth < MAX_LEXICAL_DEPTH) do
+  begin
+    Inc(Depth);
+    var Scope: TSymbol:= SymbolById(ScopeId);
+    if (Scope.Id <= 0) or (Scope.Kind not in METHOD_KINDS) then Exit;
+    var Hits  : Integer:= 0;
+    var Found : Int64  := 0;
+    var Others: Boolean:= False;
+    var Kids: TList<TSymbol>:= ChildrenOf(ScopeId);
+    if Kids <> nil then
+      for var S: TSymbol in Kids do
+        if SameText(S.Name, ACallRef.NameText) then
+          if S.Kind in LOCAL_CAST_KINDS then
+          begin
+            Inc(Hits);
+            Found:= S.Id;
+          end
+          else Others:= True;
+    { The nearest level that declares the name decides; a value, routine or enum there is not this rung's. }
+    if Others or (Hits > 1) then Exit;
+    if Hits = 1 then Exit(Found);
+    ScopeId:= Scope.ParentId;
   end;
 end;
 
@@ -13077,6 +13350,22 @@ begin
       not pick. When the with scope decides (bound, or declined), nothing below
       may run for the call. }
     if BareCallInNearScopes(ACallRef, ArgCount, ArgsKnown, Result) then Exit;
+    { 1c'. 1.68 EXT168-PARSE2 (P2-2): `PLocBytes(@X)^` / `PDoubleBytes(AMemory).B[8]` (MStreams.pas) -- a
+      one-argument bare call naming a type the enclosing routine chain declares is a HARD CAST, not an
+      unbound call. Nothing nearer claimed the name (with scope, nested routine), and a routine-local
+      declaration is nearer than the class and the unit, so it is decided here: identity only (ValueOnly)
+      -- refs.symbol_id = the local type, no call_edges row; RefStaticType then types it 'cast'. }
+    if SameText(ACallRef.Kind, REF_KIND_CALL) and ArgsKnown and (ArgCount = 1) then
+    begin
+      Target:= LocalCastTypeAt(ACallRef);
+      if Target > 0 then
+      begin
+        Result.TargetSymbolId:= Target;
+        Result.Confidence    := 'certain';
+        Result.ValueOnly     := True;
+        Exit;
+      end;
+    end;
   end;
 
   // 2. type the receiver -> a class/interface/record symbol id.
@@ -13107,10 +13396,17 @@ begin
       Result.Confidence    := Conf;
       { 1.52 EXTGAPS (HBROOTS item 5): `H.OnEvt := H.Handler` names a PROCEDURE without calling
         it -- a procedure has no value, so as the whole right-hand side of `:=` it is its address
-        (an event binding). Identity only (ValueOnly): refs.symbol_id, no call edge. A function
-        stays a call (its value is the common reading). }
+        (an event binding). A function stays a call (its value is the common reading).
+        1.68 EXT168-GH24ADDR (GitHub #24): a CERTAIN address site earns a call_edges row of kind
+        'address' (the store writes refs.symbol_id with it, as the identity-only bind did);
+        an ambiguous one keeps the 1.52 identity-only bind (ValueOnly), no edge. }
       if SameText(ACallRef.Kind, 'member-access') and IsAddressTakenProcedure(ACallRef, Target) then
-        Result.ValueOnly:= True;
+        if SameText(Conf, 'certain') then
+        begin
+          Result.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
+          Inc(FAddressEdges);
+        end
+        else Result.ValueOnly:= True;
       Exit;
     end;
     { 3b. PROPERTY / FIELD (2026-09-16, property-refs-resolve). A member-access
@@ -13261,6 +13557,15 @@ begin
     end;
   end;
 
+  { 4d. 1.68 EXT168-PROCVAR: a CALL through a procedure-typed SLOT -- `vF(1)` on a local,
+    `pF(2)` on a parameter, `FOnPing(Self)` on a field, `pT[0].GetVal(1)` on a record field, a
+    global of the own unit -- names that slot, and no routine rung above found a routine of the
+    name. The slot is nearer than anything a library declares, so this runs before rung 5. The
+    identity only (ValueOnly): refs.symbol_id = the slot, no call_edges row (a call edge targets a
+    routine; the routine bound INTO the slot is indirect_edges' job). }
+  if (Result.TargetSymbolId = 0) and BindProceduralSlot(ACallRef, Rcv, TypeId, Result) then Exit;
+
+
   // 5. v21 CROSS-DB, and it runs LAST for a reason: only a call this index could
   // not resolve locally is offered to another index. A local answer always wins,
   // so adding a library store can never change an edge that already existed.
@@ -13297,6 +13602,7 @@ begin
     end;
     if Result.ExternalTarget <> '' then Result.ExternalKind:= FOracle.LastKind // D08 / D10 mark
     else KeepStoredExternal(ACallRef, Result); { 1.52 EXTR: no library store -> keep, never clear }
+    AdoptCopyAnswer(ACallRef, ArgCount, ArgsKnown, Result); { 1.67 COND-ORACLE: an answer from a project copy is local }
     { BindHead typed a head the project could not: that text is the fact now. }
     if (Result.ReceiverTypeText = '') and (RcvType.Text <> '') then
       Result.ReceiverTypeText:= RcvType.Text;

@@ -572,6 +572,8 @@ uses
   DRagLint.Refactor.RenameProof, // dl:ok uses-global-census@7543 -- its consts and routines are the public surface
   DRagLint.Refactor.MultiProjectRename,
   Winapi.Windows
+  , DRagLint.Query.CopyShadow { 1.67 COND-READ: find_symbol / find_usages drop a library row of a copied unit }
+  , DRagLint.Query.ProjectNotes { 1.67 COND-DOC: get_symbol_doc lists every build's notes + the divergence line }
   , System.Math
   , System.Generics.Defaults
   , DRagLint.Storage.Schema { 150 SC: IsSchemaReadable, the read gate of OpenStore }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
@@ -644,6 +646,7 @@ begin
     end;
     if WideNote <> '' then Note:= WideNote;
   end;
+  var Shadow: ICopyShadow:= LoadShadow(Stores); { 1.67 COND-READ: group / everywhere merge a library with its project copy }
   var SB: TStringBuilder:= TStringBuilder.Create;
   try
     SB.Append(Format('usages of "%s" -- scope %s', [Name, USAGE_SCOPE_NAMES[Scope]]));
@@ -661,9 +664,9 @@ begin
         Decls:= St.FindSymbolsByExactName(Name);
         Refs := UsageRefsForName(St, Name, Decls);
       end;
-      for var D: TSymbol in Decls do
+      for var D: TSymbol in KeepSymbols(Shadow, St.DbPath, St, Decls) do
         SB.AppendLine(Format('declaration %s  %s:%d', [D.QualifiedName, St.GetFilePath(D.FileId), D.StartLine]));
-      for var R: TReference in Refs do
+      for var R: TReference in KeepRefs(Shadow, St.DbPath, St, Refs) do
         SB.AppendLine(Format('%s  %s:%d:%d', [UsageBucketIn(R, Decls), St.GetFilePath(R.FileId), R.StartLine, R.StartCol]));
     end;
     SB.Append('databases: ' + string.Join('; ', Paths));
@@ -959,7 +962,8 @@ begin
 
   Tools.AddElement(ToolDescriptor(
       'get_symbol_doc', 'Return the structured doc comment for a Delphi symbol by its qualified ' + 'name. Returns format, summary, params, returns, exceptions, since, '
-        + 'deprecated flag, and raw_block.', '{"type":"object","properties":{' + '"qname":{"type":"string","description":"Qualified symbol name (e.g. Unit.TClass.Method)"},'
+        + 'deprecated flag, and raw_block; when the loaded indexes compile the unit differently (conditional defines), '
+        + 'also project_notes (each build''s notes under its project label) and conditional_divergence.', '{"type":"object","properties":{' + '"qname":{"type":"string","description":"Qualified symbol name (e.g. Unit.TClass.Method)"},'
         + '"db":{"type":"string","description":"Path to .sqlite database (optional if --db passed at startup)"}' + '},"required":["qname"]}'));
 
   Tools.AddElement(ToolDescriptor(
@@ -1207,11 +1211,13 @@ var
   Stores: TArray<ISymbolStore>;
   Syms  : TArray<TSymbol>     ;
   Files : TArray<string>      ;
+  Shadow: ICopyShadow         ; { 1.67 COND-READ: a library row of a file the project index holds as a copy is dropped }
 
   procedure Add(const AStore: ISymbolStore; const AFound: TArray<TSymbol>);
   begin
-    for var Sym: TSymbol in AFound do Files:= Files + [AStore.GetFilePath(Sym.FileId)];
-    Syms:= Syms + AFound;
+    var Kept: TArray<TSymbol>:= KeepSymbols(Shadow, AStore.DbPath, AStore, AFound); { 1.67 COND-READ }
+    for var Sym: TSymbol in Kept do Files:= Files + [AStore.GetFilePath(Sym.FileId)];
+    Syms:= Syms + Kept;
   end;
 
 begin
@@ -1219,6 +1225,7 @@ begin
   Files:= nil;
   Stores:= FMoreStores;
   if FStore <> nil then Stores:= [FStore] + Stores;
+  Shadow:= LoadShadow(Stores);
   for var S: ISymbolStore in Stores do
     if AQName <> '' then Add(S, S.FindSymbolsByQualifiedName(AQName))
     else Add(S, S.FindSymbolsByExactName(AName));
@@ -1718,8 +1725,23 @@ begin
       else
       begin
         var DocResult:= CallStore.GetSymbolDoc(SymsForDoc[0].Id);
-        if not DocResult.HasContent then ResultText:= '{"error":"no doc comment","qname":"' + JsonEscape(QNameVal) + '"}'
-        else ResultText:= FormatDocAsJson(SymsForDoc[0].QualifiedName, DocResult);
+        { 1.67 COND-DOC (help): another index of the session holds the unit with different active
+          code -> every build's notes under its project label plus the divergence line. }
+        var DocStores: TArray<ISymbolStore>:= FMoreStores;
+        if FStore <> nil then DocStores:= [FStore] + DocStores;
+        var DocNotes: TProjectNotes:= FindProjectBuilds(CallStore, SymsForDoc[0], DocStores);
+        if (not DocResult.HasContent) and (not DocNotes.Diverges) then ResultText:= '{"error":"no doc comment","qname":"' + JsonEscape(QNameVal) + '"}'
+        else
+        begin
+          ResultText:= FormatDocAsJson(SymsForDoc[0].QualifiedName, DocResult);
+          if DocNotes.Diverges then
+          begin
+            FillBuildFacts(DocNotes, 0);
+            ResultText:= Copy(ResultText, 1, Length(ResultText) - 1) + ',"project_notes":' +
+              ProjectNotesJson(DocNotes, DocNotes.Builds[0].FactLines) +
+              ',"conditional_divergence":"' + JsonEscape(DocNotes.Divergence) + '"}';
+          end;
+        end;
       end;
     end // if
     else if ToolName = 'find_by_doc_tag' then

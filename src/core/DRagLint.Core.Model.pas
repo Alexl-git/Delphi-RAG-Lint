@@ -337,7 +337,19 @@ const
       EXT165-PARSE). arg_count per top-level item, an include after ',' outside uses stays blank, nested includes
       compose (X8, X9, X11, EXT165-PP); DLINC placeholder symbols / refs / literal args are not stored (EXT165-STORE).
     EXT-PIN (2026-12-03) folded all of them into this ONE bump; the guards now hash code only (X16). }
-  DRAGLINT_EXTRACTOR_VERSION = '1.65.0-alpha';
+  { 1.65.0 -> 1.67.0 (2026-12-05, the 1.67 extraction block -- EXT168-PIN folds every lane into ONE bump,
+    with SCHEMA_VERSION 28 -> 29 and DRAGLINT_RESOLVER_VERSION 1.67.0):
+    * call_edges.edge_kind: 'address' for a routine whose address is taken (GitHub #24), NULL = a call
+      (EXT168-STORE); the 'no transaction is active' masking in the file commit (EXT168-STORE B).
+    * parse rows 3/4/5/7/8 (EXT168-PARSE): .dfm events without the On prefix / dotted / custom names
+      (GitHub #22), .dpk 'contains' entries as unit_uses (GitHub #28), noreturn on the implementation
+      header of a forward-declared routine, fields of an anonymous record type on a global variable,
+      'class abstract'; routine-local inline-record fields and casts to a routine-local type (EXT168-PARSE2).
+    * conditional indexing: the define-symbol set + active-code fingerprint per host unit, project_copies,
+      the project-copy selection (COND-EXT, COND-SEL); per-compiler library DBs (COND-LIBVER).
+    * forward-only resolve streams, param positions, data_flows array DML (STORE2); data_flows ref rows for
+      parameter-rooted member chains (EXT-PARAMCHAIN); case-insensitive binding lookups (STORE-CASE). }
+  DRAGLINT_EXTRACTOR_VERSION = '1.67.0-alpha';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -628,7 +640,14 @@ const
   /// (`A[(3 - 1)]`, `IDs[High(IDs)]`) is no longer read as a call / cast head, so the element type,
   /// ref_subscript_types and the following member binding come back (lane SUBFIX-165). Indexes the
   /// 1.65.0 resolver derived re-resolve on their next index run.</para>
-  DRAGLINT_RESOLVER_VERSION = '1.65.1-alpha';
+  /// <para>1.65.1-alpha -&gt; 1.67.0-alpha (2026-12-05, 1.67, rides the 1.67.0 extractor re-parse;
+  /// EXT168-PIN): a routine whose address is taken gets an 'address' call edge, a call through a
+  /// procedure-typed slot binds the slot, overloads keep their own local types, an anonymous record's
+  /// fields bind (EXT168-RES rows 1/2/6/7); the library oracle is shadowed by project copies
+  /// (COND-ORACLE); case-insensitive binding lookups (STORE-CASE); library class-ref types in any case
+  /// (TAILS167 R6); the purity stage reads an 'address' edge as no call and a type-bound call ref as a
+  /// cast, and the calls-stage log counts address edges apart (EXT168-PIN).</para>
+  DRAGLINT_RESOLVER_VERSION = '1.67.0-alpha';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
@@ -1160,6 +1179,15 @@ type
       mode/accessor to record). Default False so Default(TCallEdge) keeps its
       meaning. }
     ValueOnly           : Boolean;
+    /// <summary>1.68 EXT168-STORE (GitHub #24, contract row GH24ADDR): the kind of the edge,
+    /// persisted as call_edges.edge_kind by ISymbolStore.UpsertCallEdge. '' = a CALL (stored
+    /// NULL, the meaning of every row an engine before 1.68 wrote); CALL_EDGE_KIND_ADDRESS = the
+    /// site takes the routine's ADDRESS (`R.OnPage := HandlePage`, `R.Attach(HandlePage)`) and
+    /// does not call it.</summary>
+    /// <remarks>Set by the resolver; the store writes it verbatim and does not judge it. An
+    /// address edge earns refs.symbol_id exactly as a call edge does (certain only). Default ''
+    /// so Default(TCallEdge) keeps its meaning. Ignored when ValueOnly is True (no edge).</remarks>
+    EdgeKind            : string;
   end;
 
   /// <summary>One dispatch_edges row seen from either end (RB-5 P1).</summary>
@@ -1284,6 +1312,12 @@ type
     /// out parameter), stored by the calls pass in member_accesses.accessor_kind; '' otherwise.
     /// Filled by FindResolvedCallers' member_accesses arm only.</summary>
     ArgUse           : string;
+    /// <summary>1.68 READ168 (GitHub #24): call_edges.edge_kind of the row -- '' for a call (and on
+    /// every non-call_edges arm), CALL_EDGE_KIND_ADDRESS when the site takes the target's ADDRESS
+    /// (`R.OnPage := HandlePage`) instead of calling it.</summary>
+    /// <remarks>Filled by FindResolvedCallers' call_edges arm; '' on an index written before 1.68
+    /// (no edge_kind column). A consumer that means "calls" skips a non-empty value.</remarks>
+    EdgeKind         : string;
   end;
 
   /// <summary>One property access that ran a METHOD accessor (getter or
@@ -1623,6 +1657,39 @@ type
     Offset   : Integer;
     Region   : Integer;
     Branch   : Integer;
+  end;
+
+  /// <summary>1.67 COND-EXT (SPEC-COND-INDEX 1.1): one symbol of a host unit's
+  /// conditional header -- a row of the file_conditionals table.</summary>
+  /// <remarks>
+  /// Symbol is lowercased ('$d' style for an IFOPT switch test). Roles ORs
+  /// 1 tested, 2 defined, 4 undefined, 8 seen only via an include
+  /// (DRagLint.Preprocess.PP_COND_*). The set covers the unit's own text and
+  /// every include it reaches, active and inactive branches, so it does not
+  /// depend on the profile the unit was indexed with.
+  /// </remarks>
+  TFileConditionalRow = record
+    Symbol: string ;
+    Roles : Integer;
+  end;
+
+  /// <summary>1.67 COND-EXT (SPEC-COND-INDEX 1.3): a row of project_copies -- a
+  /// library unit a PROJECT index holds with the project's own defines.</summary>
+  /// <remarks>
+  /// Written by the project-copy stage (COND-SEL), never by the indexer's parse.
+  /// FileId is files.id in the project DB (filled on read; a writer gives Path,
+  /// the absolute path the library DB holds too). LibraryDb is the library DB the
+  /// unit was compared with, LibraryFp that unit's file_build.active_fp there,
+  /// Symbols the ';'-joined define names that made the difference, CopiedAtUnix
+  /// when the copy was selected.
+  /// </remarks>
+  TProjectCopyRow = record
+    FileId      : Int64  ;
+    Path        : string ;
+    LibraryDb   : string ;
+    LibraryFp   : string ;
+    Symbols     : string ;
+    CopiedAtUnix: Int64  ;
   end;
 
   /// <summary>151 ST (schema v25, additive): one property assignment of a text
@@ -3686,6 +3753,14 @@ const
   /// a symbol row: dead-code / unused-symbol rules see no declaration to judge, and the `@`
   /// keeps it from matching any real qualified name.</summary>
   INTRINSIC_DYNARRAY_CREATE = 'System.@intrinsic.DynArray.Create';
+  /// <summary>call_edges.edge_kind (TCallEdge.EdgeKind) of a site that takes a routine's ADDRESS
+  /// -- a method-pointer assignment or argument -- instead of calling it (GitHub #24, 1.68
+  /// EXT168-GH24ADDR). A call is stored as NULL (TCallEdge.EdgeKind '').</summary>
+  /// <remarks>A reader that means "calls" (fan-out, recursion, call-path with --calls-only)
+  /// filters `edge_kind IS NULL`; a reader that means "reaches" (dead-code reachability) keeps
+  /// both. An index written before 1.68 has no edge_kind column: probe it, every row is a
+  /// call.</remarks>
+  CALL_EDGE_KIND_ADDRESS = 'address';
   /// <summary>Caller-row `mode` of a site bound to an EVENT property (external_kind
   /// 'indirect'): the site fires whatever handler is assigned at run time.</summary>
   CALLER_MODE_EVENT    = 'event';
@@ -3814,6 +3889,31 @@ function CallSiteRefKindSql(const ARefAlias: string): string;
 /// </remarks>
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
 
+/// <summary>1.68 READ168 (GitHub #24): the SQL predicate a reader that means "calls" adds over
+/// the call_edges alias AAlias -- `(<alias>.edge_kind IS NULL)` -- so a site that only takes a
+/// routine's ADDRESS (edge_kind CALL_EDGE_KIND_ADDRESS) is not counted as a call.</summary>
+/// <param name="AAlias">The call_edges table alias in the reader's SQL (e.g. 'ce').</param>
+/// <param name="AHasEdgeKind">True when call_edges has the edge_kind column; probe it once per
+/// connection with CallEdgeKindExists (DRagLint.Storage.SQLite).</param>
+/// <returns>A parenthesised predicate, safe after AND; '(1 = 1)' when AHasEdgeKind is False (an
+/// index written before 1.68 holds calls only).</returns>
+function CallsOnlyEdgeSql(const AAlias: string; AHasEdgeKind: Boolean): string;
+
+/// <summary>1.68 READ168 (GitHub #24): AEdges without the ADDRESS edges (EdgeKind <> '') -- the
+/// outgoing CALLS of a routine, for a reader that means "calls" (recursion, raises, taint, init
+/// order, "Calls:" facts).</summary>
+/// <param name="AEdges">Rows of ISymbolStore.GetCallEdgesFromSymbol.</param>
+/// <param name="AApply">False returns AEdges unchanged (a verb's --calls-only switch, passed through).</param>
+/// <returns>The call rows, in their original order (a new array; AEdges is not changed).</returns>
+function CallEdgesOnly(const AEdges: TArray<TCallEdge>; AApply: Boolean = True): TArray<TCallEdge>;
+
+/// <summary>1.68 READ168 (GitHub #24): ACallers without the ADDRESS rows (EdgeKind <> '') -- the
+/// sites that CALL the target, for a reader that means "calls" ("Called from:", effect / taint /
+/// assert rules).</summary>
+/// <param name="ACallers">Rows of ISymbolStore.FindResolvedCallers.</param>
+/// <param name="AApply">False returns ACallers unchanged (a verb's --calls-only switch, passed through).</param>
+/// <returns>The other rows, in their original order (member / bound-usage rows are kept).</returns>
+function ResolvedCallsOnly(const ACallers: TArray<TResolvedCaller>; AApply: Boolean = True): TArray<TResolvedCaller>;
 /// <summary>The System-unit declaration of a Delphi COMPILER INTRINSIC, for
 /// display; '' when AName is not a recognized intrinsic.</summary>
 /// <param name="AName">A called identifier as written at the call site.
@@ -4618,6 +4718,26 @@ begin
   Result:= AKind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
 end;
 
+function CallsOnlyEdgeSql(const AAlias: string; AHasEdgeKind: Boolean): string;
+begin
+  Result:= if AHasEdgeKind then '(' + AAlias + '.edge_kind IS NULL)' else '(1 = 1)';
+end;
+
+function CallEdgesOnly(const AEdges: TArray<TCallEdge>; AApply: Boolean): TArray<TCallEdge>;
+begin
+  if not AApply then Exit(AEdges);
+  Result:= nil;
+  for var E in AEdges do
+    if E.EdgeKind = '' then Result:= Result + [E];
+end;
+
+function ResolvedCallsOnly(const ACallers: TArray<TResolvedCaller>; AApply: Boolean): TArray<TResolvedCaller>;
+begin
+  if not AApply then Exit(ACallers);
+  Result:= nil;
+  for var C in ACallers do
+    if C.EdgeKind = '' then Result:= Result + [C];
+end;
 class function TDocHandlesOptions.Defaults: TDocHandlesOptions;
 begin
   { The four VCL shapes a Delphi handler shows an error with. A project whose

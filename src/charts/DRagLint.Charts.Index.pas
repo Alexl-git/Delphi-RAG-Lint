@@ -442,6 +442,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function EnclosingRoutineJoin(const pRefAlias: string; const pJoinAlias: string = 'encl'): string;
+    /// <summary>1.68 READ168 (GitHub #24): the predicate a chart that means "calls" adds over its
+    /// call_edges alias -- (<alias>.edge_kind IS NULL), or '(1 = 1)' on an index written before 1.68.</summary>
+    /// <param name="pAlias">The call_edges alias in the chart's SQL.</param>
+    /// <returns>A parenthesised predicate, safe after AND / WHERE.</returns>
+    function CallsOnlySql(const pAlias: string): string;
     /// <summary>The NOTE lines the PS wrote to the host, oldest first.</summary>
     property Notes: TStrings read FNotes;
   end;
@@ -470,6 +475,7 @@ uses
   System.Generics.Defaults
   , FireDAC.Stan.Option
   , DRagLint.Charts.Text
+  , DRagLint.Core.Model
   ;
 
 const
@@ -880,6 +886,11 @@ end;
 class function TChartsIndex.EnclosingRoutineJoin(const pRefAlias, pJoinAlias: string): string;
 begin
   Result:= Format('LEFT JOIN symbols %s ON %s.id = %s.enclosing_symbol_id', [pJoinAlias, pJoinAlias, pRefAlias]);
+end;
+
+function TChartsIndex.CallsOnlySql(const pAlias: string): string;
+begin
+  Result:= CallsOnlyEdgeSql(pAlias, FStore.HasCallEdgeKind);
 end;
 
 end.

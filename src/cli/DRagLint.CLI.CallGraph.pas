@@ -421,6 +421,7 @@ begin
   Total:= 0;
   Ext:= Default(TExternalCalleeTally);
   Oracle:= TLibraryOracle.Create(LibStores);
+  Oracle.SetShadow(Store); { 1.67 COND-READ: a chain into a copied library unit is answered from the project copy }
   var JOut: TJSONArray:= nil;
   if AArgs.AsJson then JOut:= TJSONArray.Create;
   try
@@ -430,6 +431,9 @@ begin
         --json keeps its flat array, its shape is a contract). }
       if ByName and (Length(Targets) > 1) and not AArgs.AsJson then Writeln('# ', T.QualifiedName);
       Edges:= Store.GetCallEdgesFromSymbol(T.Id);
+      { 1.68 READ168 (GitHub #24): an ADDRESS edge (the routine is assigned / passed, not called) is
+        listed marked [address] / "edge": "address"; --calls-only leaves it out. }
+      Edges:= CallEdgesOnly(Edges, AArgs.CallsOnly);
       for E in Edges do
       begin
         QName:= if E.TargetSymbolId > 0 then Store.GetSymbolById(E.TargetSymbolId).QualifiedName else '';
@@ -438,10 +442,11 @@ begin
           var JObj:= TJSONObject.Create;
           JObj.AddPair('target_qname', QName        );
           JObj.AddPair('confidence'  , E.Confidence  );
+          if E.EdgeKind <> '' then JObj.AddPair('edge', E.EdgeKind); { 1.68: only on an address edge }
           JObj.AddPair('resolution'  , ResolutionOfConfidence(E.Confidence)); { XERJ item 3: LAST key }
           JOut.AddElement(JObj);
         end
-        else Writeln(Format('  %s  [%s]', [QName, E.Confidence]));
+        else Writeln(Format('  %s  [%s]%s', [QName, E.Confidence, (if E.EdgeKind <> '' then ' [' + E.EdgeKind + ']' else '')]));
         Inc(Total);
       end; // for E
       EmitExternalCallees(Store, Oracle, Length(LibStores) > 0, T.Id, JOut, Ext);
@@ -620,6 +625,7 @@ begin
       var D: Integer:= Depths[Cur];
       if D >= Cap then Continue; // depth cap: do not expand past the cap
       Edges:= Store.GetCallEdgesFromSymbol(Cur);
+      Edges:= CallEdgesOnly(Edges, AArgs.CallsOnly); { 1.68: address edges are walked unless --calls-only }
       for E in Edges do
       begin
         if E.TargetSymbolId <= 0 then Continue;
@@ -729,8 +735,9 @@ end; // function
 /// <param name="ACallees">True = callees direction, False = callers.</param>
 /// <param name="AIndent">Current indent prefix.</param>
 /// <param name="AVisited">Global visited set (shared across the whole tree).</param>
+/// <param name="ACallsOnly">1.68 --calls-only: skip ADDRESS edges (GitHub #24); False walks them.</param>
 procedure RenderCallGraphText(const AStore: ISymbolStore; AId: Int64; ADepth: Integer;
-  ACallees: Boolean; const AIndent: string; AVisited: TDictionary<Int64,Boolean>);
+  ACallees: Boolean; const AIndent: string; AVisited: TDictionary<Int64,Boolean>; ACallsOnly: Boolean);
 var
   QName    : string             ;
   Edges    : TArray<TCallEdge>  ;
@@ -755,6 +762,7 @@ begin
     if ACallees then
     begin
       Edges:= AStore.GetCallEdgesFromSymbol(AId);
+      Edges:= CallEdgesOnly(Edges, ACallsOnly);
       for E in Edges do
         if (E.TargetSymbolId > 0) and not ChildIds.Contains(E.TargetSymbolId) then
           ChildIds.Add(E.TargetSymbolId);
@@ -762,12 +770,13 @@ begin
     else
     begin
       Callers:= AStore.FindResolvedCallers(AId);
+      Callers:= ResolvedCallsOnly(Callers, ACallsOnly);
       for C in Callers do
         if (C.EnclosingSymbolId > 0) and not ChildIds.Contains(C.EnclosingSymbolId) then
           ChildIds.Add(C.EnclosingSymbolId);
     end;
     for Cid in ChildIds do
-      RenderCallGraphText(AStore, Cid, ADepth - 1, ACallees, AIndent + '  ', AVisited);
+      RenderCallGraphText(AStore, Cid, ADepth - 1, ACallees, AIndent + '  ', AVisited, ACallsOnly);
   finally
     ChildIds.Free;
   end; // try
@@ -782,9 +791,10 @@ end; // procedure
 /// <param name="ADepth">Remaining depth.</param>
 /// <param name="ACallees">True = callees, False = callers.</param>
 /// <param name="AVisited">Global visited set.</param>
+/// <param name="ACallsOnly">1.68 --calls-only: skip ADDRESS edges (GitHub #24); False walks them.</param>
 /// <returns>A newly allocated JSON node the caller must free.</returns>
 function BuildCallGraphJson(const AStore: ISymbolStore; AId: Int64; ADepth: Integer;
-  ACallees: Boolean; AVisited: TDictionary<Int64,Boolean>): TJSONObject;
+  ACallees: Boolean; AVisited: TDictionary<Int64,Boolean>; ACallsOnly: Boolean): TJSONObject;
 var
   QName   : string             ;
   Edges   : TArray<TCallEdge>  ;
@@ -813,6 +823,7 @@ begin
     if ACallees then
     begin
       Edges:= AStore.GetCallEdgesFromSymbol(AId);
+      Edges:= CallEdgesOnly(Edges, ACallsOnly);
       for E in Edges do
         if (E.TargetSymbolId > 0) and not ChildIds.Contains(E.TargetSymbolId) then
           ChildIds.Add(E.TargetSymbolId);
@@ -820,12 +831,13 @@ begin
     else
     begin
       Callers:= AStore.FindResolvedCallers(AId);
+      Callers:= ResolvedCallsOnly(Callers, ACallsOnly);
       for C in Callers do
         if (C.EnclosingSymbolId > 0) and not ChildIds.Contains(C.EnclosingSymbolId) then
           ChildIds.Add(C.EnclosingSymbolId);
     end;
     for Cid in ChildIds do
-      Kids.AddElement(BuildCallGraphJson(AStore, Cid, ADepth - 1, ACallees, AVisited));
+      Kids.AddElement(BuildCallGraphJson(AStore, Cid, ADepth - 1, ACallees, AVisited, ACallsOnly));
   finally
     ChildIds.Free;
   end; // try
@@ -896,7 +908,7 @@ begin
       begin
         Visited:= TDictionary<Int64,Boolean>.Create;
         try
-          var JTree: TJSONObject:= BuildCallGraphJson(Store, Rid, Depth, Callees, Visited);
+          var JTree: TJSONObject:= BuildCallGraphJson(Store, Rid, Depth, Callees, Visited, AArgs.CallsOnly);
           AddStalenessPairs(JTree, AArgs.DbPath); { ENG-3 }
           JRoots.AddElement(JTree);
         finally Visited.Free; end;
@@ -912,7 +924,7 @@ begin
     begin
       Visited:= TDictionary<Int64,Boolean>.Create;
       try
-        RenderCallGraphText(Store, Rid, Depth, Callees, '', Visited);
+        RenderCallGraphText(Store, Rid, Depth, Callees, '', Visited, AArgs.CallsOnly);
       finally Visited.Free; end;
     end;
   end;
@@ -1107,6 +1119,7 @@ begin
   end;
 
   Opts.Depth:= Depth;
+  Opts.CallsOnly:= AArgs.CallsOnly; { 1.68 READ168: --calls-only skips address edges }
 
   Trees:= TList<TRCallTree>.Create;
   try
@@ -1333,6 +1346,7 @@ begin
   end;
 
   Opts.Depth:= Depth;
+  Opts.CallsOnly:= AArgs.CallsOnly; { 1.68 READ168: --calls-only skips address edges }
 
   // Overloads: butterfly composes a SINGLE center node, so use the first
   // resolved root id (matches the common case; overload fan-out is out of

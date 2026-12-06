@@ -470,6 +470,7 @@ uses
   , DRagLint.Lint.MarkerHash   { MarkerVerdict: legacy + versioned metric markers (v1511 Y4) }
   , System.Math                { Max: the H2 doc-comment marker span }
   , DRagLint.Core.UsesInsert   { TUsesSection / SectionWord: unit-missing-from-uses data }
+  , DRagLint.Query.CopyShadow  { 1.67 COND-READ: bare-name completion drops a library row of a copied unit }
   , DRagLint.Lint.MissingUses  { unit-missing-from-uses: findings + their uses edits } // dl:unit DRagLint.Lint.MissingUses accepted -- MISSING_USES_RULE is the rule id the checker reports under, so the id travels with TMissingUsesChecker
   , DRagLint.LSP.UsesOnSave    { TUsesOnSave: the source.addMissingImports twin of the quickfix }
   , DRagLint.Lint.Autofix      { BuildBufferFixEdits: the "Fix: <rule>" quickfixes }
@@ -897,10 +898,12 @@ begin
       library index cannot crowd out the project's own symbols, which are the
       ones the user is most likely to want. }
     Emitted:= 0;
+    var Shadow: ICopyShadow:= LoadShadow(AStores); { 1.67 COND-READ: a copied unit's names come once, from the project copy }
     for SIdx:= 0 to High(AStores) do
     begin
       if AStores[SIdx] = nil then Continue;
       Matches:= AStores[SIdx].FindSymbolsByPrefix(PrefixStr, 50);
+      Matches:= KeepSymbols(Shadow, AStores[SIdx].DbPath, AStores[SIdx], Matches);
       for Sym in Matches do
       begin
         Result.AddElement(MakeCompletionItem(Sym, AStores[SIdx]));

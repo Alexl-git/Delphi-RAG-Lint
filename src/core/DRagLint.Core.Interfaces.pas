@@ -32,6 +32,24 @@ const
   ANCESTOR_FILES_META_KEY = 'file_ancestors:';
 
 type
+  /// <summary>1.68 EXT168-STORE (no-tx masking): raised by ISymbolStore.RollbackFileTx when
+  /// SQLite had already ended the transaction on its own (SQLITE_FULL / IOERR / BUSY / NOMEM /
+  /// INTERRUPT) and the open FILE BATCH went with it.</summary>
+  /// <remarks>Raised AFTER the store resynchronised its connection and reopened the batch, so
+  /// the walk can go on. LostFiles = the files committed earlier in that batch whose rows are
+  /// gone (their resume stamps went with them: the next run re-parses them); the failing file
+  /// itself is not counted. The indexer adds LostFiles to its failed-file count.</remarks>
+  EFileBatchLost = class(Exception)
+  strict private
+    FLostFiles: Integer;
+  public
+    /// <summary>Builds the message that names the lost files.</summary>
+    /// <param name="pLostFiles">Files of the batch whose committed rows SQLite rolled back.</param>
+    constructor CreateLost(pLostFiles: Integer);
+    /// <summary>Files of the batch whose committed rows SQLite rolled back (>= 1).</summary>
+    property LostFiles: Integer read FLostFiles;
+  end;
+
   /// <summary>Walk-filter settings passed to IIndexer.SetWalkFilter.
   /// Controls which files and directories are included or excluded during
   /// a folder-tree index walk.</summary>
@@ -759,6 +777,32 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FindSymbolsByExactName    (const AName : string): TArray<TSymbol>;
+    /// <summary>Every symbol whose bare name is <paramref name="AName"/> under
+    /// Delphi's case-INSENSITIVE identifier rule: the rows spelled exactly like
+    /// AName first, in FindSymbolsByExactName's order, then the rows spelled in
+    /// any other case, in that same order. For the lookups that DECIDE A
+    /// BINDING (the index-time library oracle, the store's type resolvers, the
+    /// query-time resolver).</summary>
+    /// <param name="AName">The name as written at the site; dotted names,
+    /// generic argument lists and forward stubs are handled as in
+    /// FindSymbolsByExactName.</param>
+    /// <returns>The case-insensitive row set; empty when nothing matches.</returns>
+    /// <remarks>WHY (1.67 STORE-CASE, INBOX-store-exact-case): FindSymbolsByExactName
+    /// retries case-insensitively only when the exact pass finds NOTHING, so a
+    /// parameter or field spelled exactly like a call (`power`) hid
+    /// System.Math.Power from `power(...)`. A binding lookup cannot use that
+    /// contract; a display lookup keeps it.
+    /// <para>Exact-case rows FIRST, so a consumer that takes the first row of a
+    /// kind keeps the winner it had whenever the exact spelling has one; the
+    /// other-case rows only add candidates the language says are the same
+    /// identifier.</para>
+    /// <para>Ignores CaseSensitiveLookups: that switch shapes what a query SHOWS,
+    /// and binding follows the language.</para>
+    /// <para>One NOCASE statement, served by idx_symbols_name_nocase. On a
+    /// database that lacks that index (never opened writable since its DDL) the
+    /// answer is FindSymbolsByExactName's, with its one-time stderr note,
+    /// rather than a full-table scan per call.</para></remarks>
+    function FindSymbolsByNameAnyCase(const AName: string): TArray<TSymbol>;
     /// <summary>Every symbol whose qualified_name equals <paramref name="AQName"/>
     /// exactly. A qualified name is NOT unique, so this routinely returns several
     /// rows.</summary>
@@ -2072,17 +2116,22 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FindSymbolByExactNameAnywhere(const AName: string): TSymbol;
+    /// <summary>The child of <paramref name="AParentId"/> named
+    /// <paramref name="AName"/>, compared Delphi-case-INSENSITIVELY: a child
+    /// spelled exactly like AName wins, then one spelled in any other case
+    /// (1.67 STORE-CASE). Default(TSymbol) (Id = 0) when the parent has no such
+    /// child.</summary>
     /// <param name="AParentId"><!-- drag-lint:auto type -->Int64</param>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto type -->TSymbol</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.AddInheritedUse (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.DeclaringAncestorOfField (DRagLint.Analysis.PurityStage.pas), DRagLint.Charts.Q.WhoCalls.DropRefsThatCannotBeCallers (DRagLint.Charts.Q.WhoCalls.pas), DRagLint.Convert.Apply.BoundAccessSites.ClassOfRoutine (DRagLint.Convert.Apply.pas), DRagLint.Convert.Apply.BoundAccessSites.ScopeOf (DRagLint.Convert.Apply.pas) (+43 more)</para>
+    /// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.AddInheritedUse (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.DeclaringAncestorOfField (DRagLint.Analysis.PurityStage.pas), DRagLint.Charts.Q.WhoCalls.DropRefsThatCannotBeCallers (DRagLint.Charts.Q.WhoCalls.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.Convert.Apply.BoundAccessSites.ClassOfRoutine (DRagLint.Convert.Apply.pas) (+48 more)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BuildSymbolSearch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallEdgesNeedRebuild"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CallerRoutinesOf"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.Checkpoint"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.ClearAllFiles"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FindChildSymbolByName(AParentId: Int64; const AName: string): TSymbol;
@@ -3258,6 +3307,52 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GetPpDirectives(AFileId: Int64): TArray<TPpDirectiveRow>;
+    /// <summary>1.67 COND-EXT: True when this database has file_conditionals
+    /// and file_build (SPEC-COND-INDEX 1.1 / 1.2); probed once.</summary>
+    /// <returns>False on an index built before 1.67 opened read-only (a
+    /// writable open adds the tables in Migrate).</returns>
+    function HasCondFacts: Boolean;
+    /// <summary>1.67 COND-EXT: replaces one file's conditional header
+    /// (file_conditionals) and active-code fingerprint (file_build). Called once
+    /// per indexed file, inside its file tx.</summary>
+    /// <param name="AToken">The open file tx; supplies file_id.</param>
+    /// <param name="AConditionals">The header rows (may be empty).</param>
+    /// <param name="AProfileDigest">The define digest the file was indexed with
+    /// (TActiveBuild.Digest); '' for a built-ins (library / folder) run.</param>
+    /// <param name="AActiveFp">TPPReport.ActiveFp of the file's preprocess; ''
+    /// writes no file_build row (not preprocessed, not a host unit).</param>
+    /// <remarks>The old rows are deleted first, also when both are empty, so a
+    /// file that lost its header loses its rows. A no-op when HasCondFacts is
+    /// False. Part of the extractor guard's emit list.</remarks>
+    procedure PutCondFacts(const AToken: TFileTxToken; const AConditionals: TArray<TFileConditionalRow>;
+      const AProfileDigest, AActiveFp: string);
+    /// <summary>1.67 COND-EXT: one file's conditional header, ordered by symbol.</summary>
+    /// <param name="AFileId">files.id of the file.</param>
+    /// <returns>Empty when the file tests nothing, was indexed without the
+    /// preprocessor or before 1.67, or when HasCondFacts is False.</returns>
+    function GetFileConditionals(AFileId: Int64): TArray<TFileConditionalRow>;
+    /// <summary>1.67 COND-EXT: one file's file_build row.</summary>
+    /// <param name="AFileId">files.id of the file.</param>
+    /// <param name="AProfileDigest">The stored define digest ('' = built-ins).</param>
+    /// <param name="AActiveFp">The stored active-code fingerprint.</param>
+    /// <returns>False (both out values '') when the file has no row or HasCondFacts is False.</returns>
+    function GetFileBuild(AFileId: Int64; out AProfileDigest, AActiveFp: string): Boolean;
+    /// <summary>1.67 COND-EXT: True when this database has project_copies
+    /// (SPEC-COND-INDEX 1.3); probed once.</summary>
+    /// <returns>False on an index built before 1.67 opened read-only; an absent
+    /// table reads as "no copy" everywhere (today's behaviour).</returns>
+    function HasProjectCopies: Boolean;
+    /// <summary>1.67 COND-EXT: replaces the WHOLE project_copies table with ARows
+    /// (the copies the project-copy stage selected this run), in one transaction.</summary>
+    /// <param name="ARows">One row per copied unit; FileId is ignored, the files
+    /// row is found by Path (a path with no files row is skipped).</param>
+    /// <remarks>Deletes no files row: evicting a copy that was not selected is
+    /// the caller's job. A no-op when HasProjectCopies is False. Not an extractor
+    /// emit (the indexer never calls it).</remarks>
+    procedure PutProjectCopies(const ARows: TArray<TProjectCopyRow>);
+    /// <summary>1.67 COND-EXT: every project_copies row, ordered by path.</summary>
+    /// <returns>Empty when there is none or HasProjectCopies is False.</returns>
+    function GetProjectCopies: TArray<TProjectCopyRow>;
     /// <summary>True when this database has the schema v24 file-fact tables
     /// (file_includes, dfm_objects, pp_regions); probed once.</summary>
     /// <returns>False on a DB below schema v24 opened read-only.</returns>
@@ -4187,6 +4282,10 @@ type
     /// path); False reverts to the prior raw all-branch behaviour.</param>
     /// <param name="AProfile">The active define profile (platform built-ins or
     /// a .dproj-derived config); ignored when AEnabled is False.</param>
+    /// <param name="AProfileDigest">1.67 COND-EXT: the digest that names AProfile
+    /// (TActiveBuild.Digest of a project build), stored per host file as
+    /// file_build.profile_digest; '' (the default) for a built-ins (library /
+    /// folder) run.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas)</para>
@@ -4197,7 +4296,7 @@ type
     /// <seealso cref="DRagLint.Core.Interfaces.IIndexer.IndexFolder"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile);
+    procedure SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile; const AProfileDigest: string = '');
     /// <summary>Lane INC: turns on include-context indexing for a PROJECT
     /// run. A host unit's active include sites (nested ones too) are
     /// remembered; when the walk then reaches that .inc it is parsed from the
@@ -4264,6 +4363,14 @@ type
   end;
 
 implementation
+
+constructor EFileBatchLost.CreateLost(pLostFiles: Integer);
+begin
+  inherited CreateFmt('SQLite had ended the open file batch on its own: %d file(s) committed earlier in ' +
+                      'that batch were rolled back with it and are not stored (the next index run re-parses them)',
+                      [pLostFiles]);
+  FLostFiles:= pLostFiles;
+end;
 
 class function TWalkFilter.Create: TWalkFilter;
 begin

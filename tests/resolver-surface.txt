@@ -97,6 +97,11 @@ src/storage/DRagLint.Storage.SQLite.pas::GetTransitiveAncestors
 # filters the parse-error DIAG / lint findings of a uses-fragment include.
 src/storage/DRagLint.Storage.SQLite.pas::GetIncludeHosts
 src/storage/DRagLint.Storage.SQLite.pas::GetIncludeTopLevelSymbols
+# 1.67 COND-ORACLE: TCallResolver.Create -> TLibraryOracle.SetShadow reads the project's copies once per
+# resolve; which files they name decides whether a library answer becomes a call edge into the project
+# copy or a refs.external_target name, so both readers are resolve surface.
+src/storage/DRagLint.Storage.SQLite.pas::HasProjectCopies
+src/storage/DRagLint.Storage.SQLite.pas::GetProjectCopies
 
 # Scope selection. These decide WHICH refs the calls pass rewrites, so a change
 # here changes what ends up stored even though neither writes anything itself.
@@ -260,6 +265,12 @@ src/storage/DRagLint.Storage.SQLite.pas::CallerRoutinesOf
 src/storage/DRagLint.Storage.SQLite.pas::DumpCallerTargets
 src/storage/DRagLint.Storage.SQLite.pas::DumpCallEdgesInFiles
 src/storage/DRagLint.Storage.SQLite.pas::DumpMemberAccessesInFiles
+# 1.67 EXT168-PIN (READ168 REQ-1..4, GitHub #24): the purity readers above read call_edges.edge_kind (an
+# 'address' edge is no call) behind this probe, and the caller closure filters with CallsOnlyEdgeSql -- both
+# now decide what purity writes, so by the closure rule they are surface. (HasCallEdgeKind was EXCLUDEd as a
+# query-side probe by READ168.)
+src/storage/DRagLint.Storage.SQLite.pas::HasCallEdgeKind
+src/core/DRagLint.Core.Model.pas::CallsOnlyEdgeSql
 #
 # NOT ADDED HERE, AND NAMED SO THE GAP IS AUDITABLE RATHER THAN INVISIBLE. The
 # stage reads eight further store routines -- FindAllChildSymbols,
@@ -292,6 +303,13 @@ EXCLUDE findhelpermembernamesinunit
 EXCLUDE findresolvedcallers
 EXCLUDE findunresolvednamecallers
 EXCLUDE getcalledgesfromsymbol
+# 1.68 READ168 (GitHub #24): the call_edges.edge_kind probe and the calls-only filters the query-side
+# readers apply (find-callees, find-callers, the tree verbs, the "calls" rules). Nothing in the resolve pass
+# calls them; they never decide what is WRITTEN. (hascalledgekind left this list in 1.67 EXT168-PIN -- the
+# purity readers above now gate their SQL on it; it is in the manifest with CallsOnlyEdgeSql.)
+EXCLUDE calledgekindexists
+EXCLUDE calledgesonly
+EXCLUDE resolvedcallsonly
 EXCLUDE countcalledges
 # (dumpallcalledges was here until 2026-09-21; it is now in the manifest above,
 # because the purity stage loads the whole edge set through it.)

@@ -623,7 +623,7 @@ begin
           LQ.Close;
         end;
         if Result <> '' then Break;
-        LNext:= LNext + IdsOf(SQL_CALLEES, P_ID, LId);
+        LNext:= LNext + IdsOf(SQL_CALLEES + ' AND ' + CallsOnlyEdgeSql('ce', (FStore as TSQLiteSymbolStore).HasCallEdgeKind), P_ID, LId);
       end;
       if (Result <> '') or (LNext = nil) then Break;
       LLevel:= LNext;

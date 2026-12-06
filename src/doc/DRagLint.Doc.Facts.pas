@@ -4989,7 +4989,7 @@ begin
       var ExSyms: TArray<TSymbol>:= ExStore.FindSymbolsByQualifiedName(ASym.QualifiedName);
       if Length(ExSyms) = 1 then
       begin
-        ResCallers:= ExStore.FindResolvedCallers(ExSyms[0].Id);
+        ResCallers:= ResolvedCallsOnly(ExStore.FindResolvedCallers(ExSyms[0].Id)); { 1.68: "Called from:" lists calls }
         for RC in ResCallers do
         begin
           { ExStore, not AStore: these rows' EnclosingSymbolId is meaningful only
@@ -5191,7 +5191,7 @@ begin
 
       // 1. Resolved callees (qualified), via call_edges.
       var TCe: Int64:= BTick;
-      var Edges: TArray<TCallEdge>:= AStore.GetCallEdgesFromSymbol(ASym.Id);
+      var Edges: TArray<TCallEdge>:= CallEdgesOnly(AStore.GetCallEdgesFromSymbol(ASym.Id)); { 1.68: "Calls:" lists calls, not address takes }
       for var Edge in Edges do
         if Edge.TargetSymbolId > 0 then
         begin
@@ -5440,7 +5440,7 @@ begin
   if AIncludeCalleeRaises then
   begin
     Result.CalleeRaises:= MineCalleeRaises(AStore, ASym,
-                                           AStore.GetCallEdgesFromSymbol(ASym.Id),
+                                           CallEdgesOnly(AStore.GetCallEdgesFromSymbol(ASym.Id)),
                                            True { the writer: a raise caught at the site is not ASym's });
     { Widen Raises to own UNION callee classes. Both emit loops and the repair
       reconciliation in Doc.Regions iterate Raises, so a class that only a
@@ -5647,7 +5647,7 @@ begin
       // 1. Resolved callees (qualified, ground-truth via call_edges).
       Inc(GCSeeDecl);
       var TS0: Int64:= BTick;
-      var SeeEdges: TArray<TCallEdge>:= AStore.GetCallEdgesFromSymbol(ASym.Id);
+      var SeeEdges: TArray<TCallEdge>:= CallEdgesOnly(AStore.GetCallEdgesFromSymbol(ASym.Id));
       for var SE in SeeEdges do
         if (SE.TargetSymbolId > 0) and (SE.TargetSymbolId <> ASym.Id) then
         begin

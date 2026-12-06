@@ -575,7 +575,9 @@ Write-Host '-- check 3: database paths' -ForegroundColor Cyan
 # The ONLY .sqlite files that still live directly inside a .drag-lint\ folder.
 # Everything else moved to <project folder>\_D-RAG\<project file base>.sqlite on
 # 2026-08-11, and the union DBs that preceded that layout were deleted outright.
-$LiveInSharedFolder = @('library-Win32', 'library-Win64')
+# 1.67 COND-LIBVER: the shipped manifest names the library per platform AND compiler (library-{platform}-{compiler}.sqlite,
+# D13 = Studio 37.0); the legacy names stay legitimate until migrate-dbs --apply renames them.
+$LiveInSharedFolder = @('library-Win32', 'library-Win64', 'library-Win32-D13', 'library-Win64-D13')
 
 $pathDocs = @(@('README.md', 'INSTALL.md', 'docs\INSTALL.md') | ForEach-Object { Join-Path $Repo $_ }) +
             @(Get-ChildItem -LiteralPath (Join-Path $Repo 'docs') -File -Filter 'AI-*.md' -ErrorAction SilentlyContinue |
@@ -609,7 +611,7 @@ foreach ($x in $deadPaths) { Write-Host "        $x" -ForegroundColor Red }
 if ($deadPaths.Count -gt 0) {
   Write-Host '        ^ that path cannot exist. A project index is now' -ForegroundColor Yellow
   Write-Host '          <project folder>\_D-RAG\<project file base name>.sqlite; only' -ForegroundColor Yellow
-  Write-Host '          library-Win32.sqlite / library-Win64.sqlite remain in .drag-lint\.' -ForegroundColor Yellow
+  Write-Host '          library-Win32[-D13].sqlite / library-Win64[-D13].sqlite remain in .drag-lint\.' -ForegroundColor Yellow
   Write-Host '          Do not hand-write the replacement either -- the doc should say' -ForegroundColor Yellow
   Write-Host '          `drag-lint resolve-dbs --project <x.dproj>` and let the tool answer.' -ForegroundColor Yellow
 }

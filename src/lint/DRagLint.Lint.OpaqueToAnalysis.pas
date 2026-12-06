@@ -176,6 +176,7 @@ begin
   FStore  := AStore;
   FLib    := ALib;
   FOracle := TLibraryOracle.Create([ALib]);
+  if ALib <> nil then FOracle.SetShadow(AStore); { 1.67 COND-READ: a chain into a copied library unit is answered from the project copy }
   FByName := TDictionary<string, TArray<TSymbol>>.Create;
   FLibName:= TDictionary<string, TArray<TSymbol>>.Create;
   FById   := TDictionary<Int64, TSymbol>.Create;
@@ -506,7 +507,7 @@ begin
               Names:= Names + [C.NameText];
           end;
         if Opaque < OPAQUE_MIN_CALLS then Continue;
-        var Total:= Opaque + Length(AStore.GetCallEdgesFromSymbol(R.Id));
+        var Total:= Opaque + Length(CallEdgesOnly(AStore.GetCallEdgesFromSymbol(R.Id)));
         if Opaque * PERCENT < OPAQUE_MIN_PERCENT * Total then Continue;
 
         var Line:= if R.ImplStartLine > 0 then R.ImplStartLine else R.StartLine;

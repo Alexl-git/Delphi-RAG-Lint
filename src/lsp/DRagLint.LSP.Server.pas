@@ -2477,6 +2477,13 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HoverExtraStores(const APath: string; const AHit: ISymbolStore): TArray<ISymbolStore>;
+      /// <summary>1.67 COND-DOC: the indexes a hover searches for another BUILD of APath's unit --
+      /// the file's context set and every startup store, libraries included (notes only; the
+      /// answer still comes from AHit).</summary>
+      /// <param name="APath">The hovered file.</param>
+      /// <param name="AHit">The store that answered; left out, as are the ephemeral store and repeats.</param>
+      /// <returns>The candidate stores, in context-set then startup order; [] for an empty path.</returns>
+      function HoverNoteStores(const APath: string; const AHit: ISymbolStore): TArray<ISymbolStore>;
       /// <summary>The 'Raises:' hover line of ASym as a one-element array, or [] (switch off,
       /// not a routine, a store with no path, nothing raised).</summary>
       /// <param name="AStore">The store ASym came from.</param>
@@ -2553,6 +2560,8 @@ uses
   DRagLint.Storage.Schema, { 150 SC: IsSchemaReadable, the read gate of the store opener }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
   System.RegularExpressions, { 1.44 lspctx: a project file's units and declared platform }
   DRagLint.Query.Implementors, { 1.40 ifrpt: the implementors counts of draglint/callerCounts }
+  DRagLint.Query.CopyShadow, { 1.67 COND-READ: merging requests drop a library row of a copied unit }
+  DRagLint.Query.ProjectNotes, { 1.67 COND-DOC: other builds' notes + the divergence line in a hover }
   DRagLint.Query.ExceptionFacts, { D1 (wave 148): the Raises: hover line and the exception lens }
   DRagLint.Lint.MissingUses, { MISSING_USES_RULE: publish + codeAction } // dl:unit DRagLint.Lint.MissingUses accepted -- MISSING_USES_RULE is the rule id the checker reports under, so the id travels with TMissingUsesChecker
   DRagLint.Project.DefineProfile,
@@ -3476,11 +3485,13 @@ begin
       exact-name matches; fall back to fuzzy when exact returns nothing.
       Per-store fallback is intentional -- if project DB has an exact hit
       we don't want library DB's fuzzy noise diluting the result. }
+    var WsShadow: ICopyShadow:= LoadShadow(FStores); { 1.67 COND-READ: a library row of a copied unit is answered by the project copy }
     for StIdx:= 0 to High(FStores) do
     begin
       StCur:= FStores[StIdx];
       Symbols:= StCur.FindSymbolsByExactName(AQuery);
       if Length(Symbols) = 0 then Symbols:= StCur.FindSymbolsFuzzy(AQuery, FUZZY_MAX_PER_STORE);
+      Symbols:= KeepSymbols(WsShadow, StCur.DbPath, StCur, Symbols);
       for Sym in Symbols do
       begin
         case Sym.Kind of
@@ -3552,9 +3563,10 @@ begin
         same symbol jumped into the RTL. Measured on the guard fixture: Apply in
         an unowned unit returned FarAwayLib.pas and never LooseUnit.pas. }
       var DefStores: TArray<ISymbolStore>:= StoresForFile(Path);
+      var DefShadow: ICopyShadow:= LoadShadow(DefStores); { 1.67 COND-READ: F12 lands once, on the project copy }
       for var StIdx:= 0 to High(DefStores) do
       begin
-        Symbols:= DefStores[StIdx].FindSymbolsByExactName(Ident);
+        Symbols:= KeepSymbols(DefShadow, DefStores[StIdx].DbPath, DefStores[StIdx], DefStores[StIdx].FindSymbolsByExactName(Ident));
         for Sym in Symbols do Arr.AddElement(LocationFromSymbol(Sym, DefStores[StIdx]));
         { The file's own declaration wins outright -- see EphemeralLeads. A name
           the loose unit does NOT declare finds nothing here and falls through to
@@ -4542,7 +4554,9 @@ function TLSPServer.StartupLibraryFor(const APlatform: string): string;
 begin
   Result:= '';
   for var P: string in FStorePaths do
-    if SameText(ChangeFileExt(ExtractFileName(P), ''), 'library-' + APlatform) then Exit(P);
+    { COND-LIBVER: the compiler-labelled name (library-Win32-D13) and the legacy one (library-Win32). }
+    if SameText(ChangeFileExt(ExtractFileName(P), ''), 'library-' + APlatform)
+       or SameText(ChangeFileExt(ExtractFileName(P), ''), 'library-' + APlatform + '-D13') then Exit(P);
 end;
 
 function TLSPServer.DbSetFor(const APath: string; const ACtx: TLspFileContext): TLspDbSet;
@@ -5524,7 +5538,10 @@ begin
     if FHoverFastOnly then HovFactLines:= [DEFERRED_PLACEHOLDER] { v152 ASYNC: the facts come with the second step }
     else
     begin
-      var HovFacts: TDocFacts:= TDocFactsBuilder.Build(HitStore, Sel, LoadDocHandlesOptions, False, False, '', HoverExtraStores(APath, HitStore)); { gap 3: the SAME 'Catches:' knob document writes with; 149 LX: + the file's other project stores }
+      { 1.67 COND-DOC: another build of this unit (a project copy, the library build, a common unit
+        under other defines) -- its notes come under its own label below; empty when there is none. }
+      var HovNotes: TProjectNotes:= FindProjectBuilds(HitStore, Sel, HoverNoteStores(APath, HitStore));
+      var HovFacts: TDocFacts:= TDocFactsBuilder.Build(HitStore, Sel, LoadDocHandlesOptions, False, False, '', OwnBuildExtras(HovNotes, HoverExtraStores(APath, HitStore))); { gap 3: the SAME 'Catches:' knob document writes with; 149 LX: + the file's other project stores; 1.67: of this build only }
       HovFactLines:= TDocRegions.FormatPhase2FactLines(HovFacts, LoadDocComplexityMin);
       { E-USE-EDGES-PHASE2: the property/field 'Used in:' line, same formatter as the doc block. }
       HovFactLines:= TDocRegions.FormatUsedInLines(HovFacts) + HovFactLines;
@@ -5537,6 +5554,12 @@ begin
       LapHoverTiming(HT, 'exceptions');
       HovFactLines:= HovFactLines + HoverSetByLines(HitStore, Sel); { v152 BK-VSHOVER (B51): the writer list, as in the bundle }
       LapHoverTiming(HT, 'set-by');
+      if HovNotes.Diverges then
+      begin
+        FillBuildFacts(HovNotes, 1);
+        HovFactLines:= LabelledNoteLines(HovNotes, HovFactLines); { 1.67 COND-DOC: divergence line, then every build's notes under its label }
+        LapHoverTiming(HT, 'project-notes');
+      end;
       { v152 ASYNC: kept for hoverBundle's model (built once per popup). }
       AOut.FactsReady    := True    ;
       AOut.FactsSymId    := Sel.Id  ;
@@ -5950,6 +5973,20 @@ begin
     for var Have: ISymbolStore in Result do
       if Have = St then Dup:= True;
     if (not Dup) and (St.FindFileIdByPath(APath) > 0) then Result:= Result + [St];
+  end;
+end;
+
+function TLSPServer.HoverNoteStores(const APath: string; const AHit: ISymbolStore): TArray<ISymbolStore>;
+begin
+  Result:= nil;
+  if APath = '' then Exit;
+  for var St: ISymbolStore in StoresForFile(APath) + FStores do
+  begin
+    if (St = nil) or (St = AHit) or (St = FEphemStore) then Continue;
+    var Dup: Boolean:= False;
+    for var Have: ISymbolStore in Result do
+      if Have = St then Dup:= True;
+    if not Dup then Result:= Result + [St];
   end;
 end;
 
@@ -6422,6 +6459,7 @@ begin
         if (PS <> nil) and ((PS = BindStore) or not IsLibraryDbPath(StorePathOf(PS))) then ProjectStores:= ProjectStores + [PS];
       if ProjectStores <> nil then ScanStores:= ProjectStores;
     end;
+    var UsShadow: ICopyShadow:= LoadShadow(ScanStores); { 1.67 COND-READ: a library row of a copied unit is answered by the project copy }
 
     for St in ScanStores do
     begin
@@ -6436,7 +6474,7 @@ begin
         Decls:= St.FindSymbolsByExactName(Nm);
         Refs := UsageRefsForName(St, Nm, Decls);
       end;
-      for S in Decls do
+      for S in KeepSymbols(UsShadow, St.DbPath, St, Decls) do
       begin
         DeclO:= TJSONObject.Create;
         DeclO.AddPair('kind'     , S.Kind.ToText);
@@ -6446,7 +6484,7 @@ begin
         DeclO.AddPair('signature', S.Signature);
         JDecls.AddElement(DeclO);
       end;
-      for R in Refs do
+      for R in KeepRefs(UsShadow, St.DbPath, St, Refs) do
         AddRefRow(GroupFor(R, Decls), St.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution);
       { v167 DATAMOD-1 G1: the .dfm bindings, as the CLI usages verb lists them (DRagLint.Query.DfmRefs). }
       if ((Scope <> usSymbol) or (Length(Decls) > 0)) and (St is TSQLiteSymbolStore) then
@@ -6673,7 +6711,7 @@ begin
       by, and the Purity verdict; no 'Called from:' (the popup has its grid). }
     var Reuse    : Boolean       := (not Fast) and Comp.FactsReady;
     var Asm_     : THoverAssembly:= AssembleHover(Comp.Store, Comp.Sel, not (Fast or Reuse), HoverExtraStores(Comp.Path, Comp.Store),
-      if Fast then [hskImplementors, hskSetBy] else []); { 149 LX: cross-DB uses; 1.52 HBHOVER: the fast step skips the slow sections }
+      if Fast then [hskImplementors, hskSetBy] else [], HoverNoteStores(Comp.Path, Comp.Store)); { 149 LX: cross-DB uses; 1.52 HBHOVER: the fast step skips the slow sections; 1.67 COND-DOC: other builds' notes }
     if Reuse then
     begin
       Asm_.FactLines:= TDocRegions.FormatUsedInLines(Comp.Facts) +
@@ -6682,6 +6720,10 @@ begin
       Asm_.Model.EffectFree   := Comp.Facts.EffectFree   ;
       Asm_.Model.EffectSummary:= Comp.Facts.EffectSummary;
       Asm_.Model.EffectWitness:= Comp.Facts.EffectWitness;
+      { 1.67 COND-DOC: the reused facts are the own build's (the markdown step filtered its extras);
+        label them and add the other builds' notes, as AssembleHover does on its own path. }
+      var ReuseNotes: TProjectNotes:= FindProjectBuilds(Comp.Store, Comp.Sel, HoverNoteStores(Comp.Path, Comp.Store));
+      AttachProjectNotes(ReuseNotes, Asm_);
     end;
     LapHoverTiming(HT, 'bundle-assemble');
     if Fast then FactLines:= Asm_.FactLines + [DEFERRED_PLACEHOLDER]

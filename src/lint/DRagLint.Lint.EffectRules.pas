@@ -654,7 +654,7 @@ begin
       var BoolRet: Boolean:= IsBooleanReturn(Sym.Signature);
       var Deliberate: Boolean:= CalleeIsDeliberate(AStore, Sym, Sum, SF.EffectWitness, BoolRet);
       var Fetch: Boolean:= CalleeIsAccumulatorFetch(Sym, Sum, BoolRet);
-      for var C in AStore.FindResolvedCallers(Sym.Id) do
+      for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         var FileId: Int64;
         if not AcceptCallSite(C, Sym.Id, AOnlyFileId, FileIdOf, Seen, FileId) then Continue;
@@ -1407,7 +1407,7 @@ begin
       if not ((Sym.Kind = skFunction) or ((Sym.Kind = skMethod) and SignatureReturnsValue(Sym.Signature))) then Continue;
       if Run.ClassifyName(LowerCase(Sym.Name)) <> lncProven then Continue;
       var Accessor: Integer:= -1; { unknown until a call site makes it worth a parse }
-      for var C in AStore.FindResolvedCallers(Sym.Id) do
+      for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         var FileId: Int64;
         if not AcceptCallSite(C, Sym.Id, AOnlyFileId, FileIdOf, Seen, FileId) then Continue;
@@ -1559,7 +1559,7 @@ var
   begin
     if not Callers.TryGetValue(AId, Result) then
     begin
-      Result:= AStore.FindResolvedCallers(AId);
+      Result:= ResolvedCallsOnly(AStore.FindResolvedCallers(AId));
       Callers.Add(AId, Result);
     end;
   end;

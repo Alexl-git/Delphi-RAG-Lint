@@ -535,6 +535,7 @@ begin
   begin
     Calls:= Query('SELECT DISTINCT e.target_symbol_id, s.name FROM refs r JOIN call_edges e ON e.ref_id = r.id AND e.confidence = ''certain'' ' +
       'JOIN symbols s ON s.id = e.target_symbol_id AND s.kind <> ''constructor'' WHERE r.enclosing_symbol_id = :i AND e.target_symbol_id <> :i ' +
+      'AND ' + CallsOnlyEdgeSql('e', FStore.HasCallEdgeKind) + ' ' +
       'AND NOT EXISTS (SELECT 1 FROM refs c WHERE c.enclosing_symbol_id = r.enclosing_symbol_id ' +
       'AND c.name_text COLLATE NOCASE IN (''TryGetValue'', ''ContainsKey'', ''AddOrSetValue''))', AId);
     try
@@ -586,7 +587,8 @@ begin
     Query.Connection:= (ACtx.Store as TSQLiteSymbolStore).GetConnection;
     Query.SQL.Text  := 'SELECT r.start_line, r.start_col, e.target_symbol_id, s.name FROM refs r JOIN call_edges e ON e.ref_id = r.id ' +
       'AND e.confidence = ''certain'' JOIN symbols s ON s.id = e.target_symbol_id WHERE r.file_id = :f ' +
-      'AND s.kind <> ''constructor'' AND COALESCE(s.directives, '''') NOT LIKE ''%abstract%''';
+      'AND s.kind <> ''constructor'' AND COALESCE(s.directives, '''') NOT LIKE ''%abstract%'' AND ' +
+      CallsOnlyEdgeSql('e', (ACtx.Store as TSQLiteSymbolStore).HasCallEdgeKind); { 1.68: calls only }
     Query.ParamByName('f').AsLargeInt:= ACtx.FileId;
     Query.Open;
     while not Query.Eof do

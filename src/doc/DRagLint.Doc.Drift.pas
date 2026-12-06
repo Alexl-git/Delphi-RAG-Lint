@@ -848,7 +848,7 @@ begin
   // own body, i.e. exactly where the rule was about to fire anyway.
   if not ALoaded then
   begin
-    ACallEdges:= AStore.GetCallEdgesFromSymbol(ASym.Id);
+    ACallEdges:= CallEdgesOnly(AStore.GetCallEdgesFromSymbol(ASym.Id)); { 1.68: an address edge raises nothing }
     ALoaded:= True;
   end;
 
@@ -891,7 +891,7 @@ begin
       begin
         var Callee: TSymbol:= AStore.GetSymbolById(Id);
         if (Callee.Id <= 0) or (Callee.ImplStartLine <= 0) then Continue; { fail safe }
-        var Edges: TArray<TCallEdge>:= AStore.GetCallEdgesFromSymbol(Callee.Id);
+        var Edges: TArray<TCallEdge>:= CallEdgesOnly(AStore.GetCallEdgesFromSymbol(Callee.Id));
         for var CR in TDocFactsBuilder.MineCalleeRaises(AStore, Callee, Edges) do
           if SameText(CR.ExcClass, ATypeName) then Exit(True);
         for var E in Edges do
@@ -1123,7 +1123,7 @@ begin
           end;
           if LibraryCallRaises(Lib, R, ATypeName, FileUses) then Exit(True);
         end;
-        for var E in AStore.GetCallEdgesFromSymbol(Id) do
+        for var E in CallEdgesOnly(AStore.GetCallEdgesFromSymbol(Id)) do
           if (E.TargetSymbolId > 0) and not Visited.ContainsKey(E.TargetSymbolId) then
           begin
             if Visited.Count >= CREF_RAISE_MAX_VISITS then Exit(False); { bounded: report }

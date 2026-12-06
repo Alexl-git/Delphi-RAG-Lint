@@ -40,7 +40,7 @@ uses
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, System.SysUtils, System.IOUtils,
   System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.SyncObjs, FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
-  DRagLint.Doc.Wiki;
+  DRagLint.Doc.Wiki, DRagLint.Query.CopyShadow;
 
 { ---------------------------------------------------------------------------
   drag-lint wiki -- concept topics written as dl:wiki blocks in doc comments.
@@ -93,6 +93,7 @@ begin
       Exit(2);
     end;
 
+  var Shadow: ICopyShadow:= LoadShadow(PathsToScan); { 1.67 COND-READ }
   for DbPath in PathsToScan do
   begin
     Store:= OpenReadOnlyStore(DbPath, Ok, {AQuiet=}True);
@@ -100,6 +101,7 @@ begin
     Rows:= TSQLiteSymbolStore(Store).FindWikiDocBlocks;
     for Row in Rows do
     begin
+      if Shadow.Drops(DbPath, Row.FilePath) then Continue; { a copied unit's topics come from the project index }
       Parsed:= TWikiParser.ParseRawBlock(Row.RawBlock, Row.QName, Row.Kind,
                                          Row.FilePath, Row.StartLine);
       for T in Parsed do

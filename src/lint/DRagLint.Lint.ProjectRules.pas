@@ -4091,7 +4091,7 @@ begin
         signature is ': Integer' -- which is why a `'):'` substring test would
         silently skip every one of them). }
       if (Sym.Kind <> skFunction) and (not SignatureDeclaresReturn(Sym.Signature)) then Continue;
-      for var C in AStore.FindResolvedCallers(Sym.Id) do
+      for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         if (C.FullPath = '') or (C.CallSiteLine <= 0) then Continue;
         var CFid: Int64;
@@ -4422,7 +4422,7 @@ begin
       var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
       { A PROVEN effect: '?' alone is a gap in the proof, not an effect. }
       if (Sum.Flags * [efGlobal, efHeap, efSelfFields] = []) and (Length(Sum.Params) = 0) then Continue;
-      for var C in AStore.FindResolvedCallers(Sym.Id) do
+      for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         { Resolved CALL edges only: Mode is '' for a call_edges row and
           'read'/'write' for a member or bound-usage row. }

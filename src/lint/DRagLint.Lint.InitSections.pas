@@ -802,7 +802,7 @@ begin
   if FEdges.TryGetValue(ASymbolId, Result) then Exit;
   var Live: TArray<TReference>:= RefsOf(Symbol(ASymbolId));
   Result:= nil;
-  for var E in FStore.GetCallEdgesFromSymbol(ASymbolId) do
+  for var E in CallEdgesOnly(FStore.GetCallEdgesFromSymbol(ASymbolId)) do { 1.68: an address take runs nothing at init }
     if (E.TargetSymbolId > 0) and (E.Confidence = CONFIDENCE_CERTAIN) and not FClosureRef.ContainsKey(E.RefId)
        and not IsValueUse(Self, Live, E) then
       Result:= Result + [E];
@@ -1451,7 +1451,7 @@ begin
       if ContainsText(Facts.Touches, CATEGORY_REGISTRY) then Note(CATEGORY_REGISTRY, Sym.QualifiedName);
       if ContainsText(Facts.Touches, CATEGORY_NETWORK) then Note(CATEGORY_NETWORK, Sym.QualifiedName);
       if Cur.Value >= LIBRARY_WALK_DEPTH then Continue;
-      for var E in ALib.GetCallEdgesFromSymbol(Cur.Key) do
+      for var E in CallEdgesOnly(ALib.GetCallEdgesFromSymbol(Cur.Key)) do
         if (E.TargetSymbolId > 0) and (E.Confidence = CONFIDENCE_CERTAIN) and not Seen.ContainsKey(E.TargetSymbolId) then
         begin
           Seen.Add(E.TargetSymbolId, True);

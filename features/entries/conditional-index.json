@@ -1,0 +1,83 @@
+{
+  "id": "conditional-index",
+  "title": "Conditional-define-aware indexing",
+  "group": "indexing",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.65.0-alpha",
+  "summary": "Library units your defines compile differently get a project copy; hover and help show every project's notes plus a divergence line",
+  "intro": "Read this when a project defines DEBUG, madExcept or any symbol a library or shared unit tests. index --project copies such a library unit into the project index (settings.conditionalCopies auto, the default; off disables), readers answer it from the copy, and hover / get_symbol_doc show each build's notes under its project label after one line naming the projects and defines that see different code. The library DB is named per platform and compiler (library-Win64-D13.sqlite).",
+  "wikiPage": "conditional-index",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "index",
+      "example": "drag-lint index --project <X.dproj>",
+      "usage": "drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line ends copies=<n>|off|n/a: library units the project's defines compile differently, copied per settings.conditionalCopies auto|off)"
+    },
+    {
+      "type": "cli",
+      "verb": "hover",
+      "example": "drag-lint hover --qname <Unit.TFoo.Bar> --format md --db <A.sqlite> --db <B.sqlite>",
+      "usage": "drag-lint hover --qname <Foo.Bar> --project <X.dproj> --format md|json   (indexes that compile the unit differently: a Conditional code differs: line, then each build's notes under its project label; json project_notes, conditional_divergence)"
+    },
+    {
+      "type": "cli",
+      "verb": "resolve-dbs",
+      "example": "drag-lint resolve-dbs --platform win64",
+      "usage": "drag-lint resolve-dbs [--platform win32|win64]   (library-<Platform>-<Compiler>.sqlite, e.g. library-Win64-D13.sqlite; a NOTE when only the legacy library-<Platform>.sqlite exists)"
+    },
+    {
+      "type": "cli",
+      "verb": "migrate-dbs",
+      "example": "drag-lint migrate-dbs --apply",
+      "usage": "drag-lint migrate-dbs [--apply]   (also renames a legacy library-<Platform>.sqlite to library-<Platform>-D13.sqlite: a rename, no re-parse)"
+    },
+    {
+      "type": "mcp",
+      "tool": "get_symbol_doc"
+    },
+    {
+      "type": "mcp",
+      "tool": "find_symbol"
+    },
+    {
+      "type": "lsp",
+      "method": "textDocument/hover"
+    },
+    {
+      "type": "lsp",
+      "method": "textDocument/definition"
+    }
+  ],
+  "audience": "both",
+  "related": ["hover-at-cursor", "migrate-dbs", "show-resolved-dbs-debug"],
+  "questions": [
+    {
+      "ask": "Does my project hold conditional copies of library units?",
+      "command": "drag-lint index --project <X.dproj>   (the copies=<n> field of the Done line)"
+    },
+    {
+      "ask": "How do I turn project copies off?",
+      "command": "\"settings\": { \"conditionalCopies\": \"off\" } in drag-lint.json, then drag-lint index --project <X.dproj> (evicts them)"
+    },
+    {
+      "ask": "Do two projects compile this unit differently, and what does each one see?",
+      "command": "drag-lint hover --qname <Unit.TFoo.Bar> --format md --db <A.sqlite> --db <B.sqlite>"
+    },
+    {
+      "ask": "Which library database file does the engine use for a platform?",
+      "command": "drag-lint resolve-dbs --platform win64"
+    },
+    {
+      "ask": "How do I rename the library index to the compiler-labelled name?",
+      "command": "drag-lint migrate-dbs --apply"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-04",
+    "by": "ENGINE",
+    "build": "1.65.0-alpha",
+    "surfaceHash": "739d0e8225245b45122a53e5a9641f91b2710fa81625cec5658fade0a131134a"
+  }
+}

@@ -330,7 +330,7 @@ begin
   Query:= TFDQuery.Create(nil);
   try
     Query.Connection:= (FStore as TSQLiteSymbolStore).GetConnection;
-    Query.SQL.Text  := EDGE_SQL;
+    Query.SQL.Text  := EDGE_SQL + ' AND ' + CallsOnlyEdgeSql('e', (FStore as TSQLiteSymbolStore).HasCallEdgeKind); { 1.68: calls only }
     Query.ParamByName('f').AsLargeInt:= FFileId;
     Query.Open;
     while not Query.Eof do
