@@ -1,7 +1,11 @@
-run_fieldrepo_lookup_filtered_rule.ps1 -> DLT.T3s7.FieldrepoLookupFilteredRule   (12 tests, 1:1)  WIP: NOT YET BUILT
-run_doc_p3_idempotency_sweep.ps1 -> DLT.T3s7.DocP3IdempotencySweep   (54 tests, 1:1)  WIP: NOT YET BUILT
-run_shared_unit_staleness.ps1 -> DLT.T3s7.SharedUnitStaleness   (35 tests, 1:1)  WIP: NOT YET BUILT
-run_v152_XCONST_fix.ps1 -> DLT.T3s7.V152XconstFix   PARTIAL (33 of 36 checks; a13/b5/e4 need a compiler)  WIP: NOT YET BUILT
-run_doc_p3_preserve_tags.ps1 -> DLT.T3s7.DocP3PreserveTags   (228 tests, 1:1)  WIP: NOT YET BUILT
-SKIPPED: see skipped.lst. UNTWINNED: run_fieldrepo_handlers, run_fieldrepo_dfmwrite (runner 126/0 with -SkipUnit -SkipForm), run_refact_extract_interface, run_refact_lazy_init.
-WIP commit: no compile, no area run, no RED proof, no HYG, no lint-all yet (see s7\STATE.md).
+DTEST3 slice 7 (1.67) -- DLTester twins, area t3s7, 362 tests (362/362 GREEN on the lane engine 1.66.0-alpha after a -Rebuild)
+run_fieldrepo_lookup_filtered_rule.ps1 -> DLT.T3s7.FieldrepoLookupFilteredRule   (12 tests, 1:1)   runner 12/0   AGREE
+run_doc_p3_idempotency_sweep.ps1 -> DLT.T3s7.DocP3IdempotencySweep   (54 tests, 1:1)   runner 54/0   AGREE
+run_shared_unit_staleness.ps1 -> DLT.T3s7.SharedUnitStaleness   (35 tests, 1:1)   runner 35/0   AGREE
+run_v152_XCONST_fix.ps1 -> DLT.T3s7.V152XconstFix   PARTIAL (33 of 36 checks; a13 / b5 / e4 build with dcc and stay in the runner)   runner 36/0 (3 build checks vacuous: run with -Rsvars C:\nonexistent\rsvars.bat, its no-compiler arm)   AGREE on the 33
+run_doc_p3_preserve_tags.ps1 -> DLT.T3s7.DocP3PreserveTags   (228 tests, 1:1)   runner 228/0   AGREE
+Every engine call of these twins is a spawned engine (TDLProcess, DLTESTER_ENGINE_EXE); no twin runs dcc, msbuild or a library DB.
+RED proofs: one flipped expectation per twin, see s7 red.txt (5/5 RED with the right message, restored byte-exact, -Rebuild, GREEN).
+Timing: the five runners took 78.9 + 84.1 + 84.1 + 79.3 + 74.8 = 401 s in the 1.66 battery (120 + 206 + 140 + 168 + 49 s when run alone on a busy machine); the twin area took ~10 min wall on the same busy machine (two other lanes were indexing).
+SKIPPED (skipped.lst): run_fieldrepo_ormgen_run (dcc), run_v151_FIX-OLD_fixers (dcc), run_index_two_writers_fk (python), run_reparse_acceptance_selftest (ps1 tool), run_legacy_cli_fixtures (dcc/.bat), run_unwith (library-db + dcc).
+UNTWINNED (go back to SLICES): run_fieldrepo_handlers (PARTIAL candidate: G0 / G3 / G6c / M2 need dcc), run_fieldrepo_dfmwrite (PARTIAL candidate: 126 engine-only checks, runner 126/0 with -SkipUnit -SkipForm), run_refact_extract_interface, run_refact_lazy_init (apply halves need dcc).
