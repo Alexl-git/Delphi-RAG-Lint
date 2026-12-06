@@ -10,7 +10,7 @@
 # Exit 0 = PASS. Scratch under %TEMP%, deleted at the end. No python, no poll loop.
 param([string]$Repo = '',
       [switch]$SkipBuild,
-      [int]$ExpectedPass = 137)
+      [int]$ExpectedPass = 140)
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
 $ErrorActionPreference = 'Stop'
 $canary = 'Canary-Pw-' + [guid]::NewGuid().ToString('N').Substring(0, 8)

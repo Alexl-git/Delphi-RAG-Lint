@@ -282,6 +282,14 @@ uses
   DRagLint.FieldRepo.OrmLegacyForm in '..\sql\DRagLint.FieldRepo.OrmLegacyForm.pas',
   DRagLint.FieldRepo.RegenBuild in '..\sql\DRagLint.FieldRepo.RegenBuild.pas',
   DRagLint.FieldRepo.RegenBuildFb in '..\sql\DRagLint.FieldRepo.RegenBuildFb.pas',
+  DRagLint.PipeMod.Protocol in '..\pipemod\DRagLint.PipeMod.Protocol.pas',
+  DRagLint.PipeMod.Wire in '..\pipemod\DRagLint.PipeMod.Wire.pas',
+  DRagLint.PipeMod.Driver in '..\pipemod\DRagLint.PipeMod.Driver.pas',
+  DRagLint.PipeMod.CsvText in '..\pipemod\DRagLint.PipeMod.CsvText.pas',
+  DRagLint.PipeMod.ModuleMain in '..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
+  DRagLint.PipeMod.Client in '..\sql\DRagLint.PipeMod.Client.pas',
+  DRagLint.PipeMod.Registry in '..\sql\DRagLint.PipeMod.Registry.pas',
+  DRagLint.PipeMod.Job in '..\sql\DRagLint.PipeMod.Job.pas',
   DRagLint.V164.REPO.Dfm in '..\lint\v164\DRagLint.V164.REPO.Dfm.pas',
   DRagLint.V164.REPO.Lookup in '..\lint\v164\DRagLint.V164.REPO.Lookup.pas',
   DRagLint.V156.MEMA.Support in '..\lint\v156\DRagLint.V156.MEMA.Support.pas',
@@ -388,6 +396,7 @@ uses
   DRagLint.Query.DfmRefs in '..\query\DRagLint.Query.DfmRefs.pas', { v167 DATAMOD-1 G1: .dfm bindings for usages / impact }
   DRagLint.Charts.Q.DataModuleMap in '..\charts\DRagLint.Charts.Q.DataModuleMap.pas', { v167 DATAMOD-2: ask datamodule-map }
   DRagLint.V167.DataModule in '..\lint\v167\DRagLint.V167.DataModule.pas', { v167 DATAMOD-2: the D2 data-module rules }
+  DRagLint.CLI.Data in 'DRagLint.CLI.Data.pas', { v167 PIPEMOD-HOST }
   DRagLint.Site.Generator in '..\site\DRagLint.Site.Generator.pas', { v160 FRAME scaffold, lane SITE }
   DRagLint.Site.Html in '..\site\DRagLint.Site.Html.pas', { v160 lane SITE }
   DRagLint.Site.Model in '..\site\DRagLint.Site.Model.pas', { v160 lane SITE }

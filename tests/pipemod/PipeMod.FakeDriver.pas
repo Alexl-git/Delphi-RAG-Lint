@@ -25,7 +25,9 @@ unit PipeMod.FakeDriver;
 
   TARGET (write-new): an in-memory store, or file-backed when conn "target_dir" is set (it survives a killed module:
   the kill / resume tests). One batch = one appended record + FlushFileBuffers. A write-new target_dir must be new /
-  empty or hold .dl-data-job naming this job id (S2: E_TARGET_NOT_JOB_OWNED otherwise). In write-new mode the fixture
+  empty, hold nothing but a .dl-data-job FOLDER without job.id (the host's journal folder), or hold
+  .dl-data-job\job.id naming this job id (S2: E_TARGET_NOT_JOB_OWNED otherwise; SPEC-PIPEMOD 5.2 / 8.3: the job
+  folder is a FOLDER, as in the CSV module). In write-new mode the fixture
   is hidden unless conn "fixture": true; a target table shadows a fixture table of the same name.
 
   FAULT SWITCHES (conn object, or the JSON in the environment variable DL_DATA_FAKE_FAULTS for the ones that act before
@@ -89,7 +91,8 @@ const
   UNITS_PER_DAY = 864000000;
   LAST_DAY = 3652058;
   BASE_DAY = 730000;
-  JOB_FILE = '.dl-data-job';
+  JOB_DIR = '.dl-data-job';
+  JOB_ID_FILE = 'job.id';
   ROWS_EXT = '.rows';
   COLS_EXT = '.cols.json';
   KEY_ID = 'ID';
@@ -240,6 +243,22 @@ begin
   inherited;
 end;
 
+{ True when a write-new target folder may be claimed by a new job (SPEC-PIPEMOD 5.2 / 8.3, the CSV module's rule): it
+  is empty, or it holds nothing but a .dl-data-job FOLDER without job.id -- the host's journal folder, created before
+  the sink is opened. }
+function TargetIsUnclaimed(const pDir: string): Boolean;
+var
+  VEntries: TArray<string>;
+  VJobDir: string;
+begin
+  VEntries := TDirectory.GetFileSystemEntries(pDir);
+  if Length(VEntries) = 0 then
+    Exit(True);
+  VJobDir := TPath.Combine(pDir, JOB_DIR);
+  Result := (Length(VEntries) = 1) and SameText(VEntries[0], VJobDir) and TDirectory.Exists(VJobDir) and
+    not TFile.Exists(TPath.Combine(VJobDir, JOB_ID_FILE));
+end;
+
 { ---- TFakeDriver ---- }
 
 constructor TFakeDriver.Create(const pContext: IPipeModContext; const pFaults: string);
@@ -369,10 +388,10 @@ begin
   if FTargetDir <> '' then
   begin
     FTargetDir := TPath.GetFullPath(FTargetDir);
-    VJobFile := TPath.Combine(FTargetDir, JOB_FILE);
+    VJobFile := TPath.Combine(TPath.Combine(FTargetDir, JOB_DIR), JOB_ID_FILE);
     if pWrite then
     begin
-      if TDirectory.Exists(FTargetDir) and not TDirectory.IsEmpty(FTargetDir) then
+      if TDirectory.Exists(FTargetDir) and not TargetIsUnclaimed(FTargetDir) then
       begin
         if pJob.CreateNew or not TFile.Exists(VJobFile) or (Trim(TFile.ReadAllText(VJobFile)) <> pJob.Id) then
           raise EPipeModError.CreateCode(E_TARGET_NOT_JOB_OWNED, Format('target_dir %s is not empty and not owned ' +
@@ -380,7 +399,7 @@ begin
       end
       else
       begin
-        TDirectory.CreateDirectory(FTargetDir);
+        TDirectory.CreateDirectory(TPath.GetDirectoryName(VJobFile));
         TFile.WriteAllText(VJobFile, pJob.Id, TEncoding.ASCII);
       end;
     end

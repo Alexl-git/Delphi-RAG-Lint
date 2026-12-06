@@ -1489,6 +1489,43 @@ begin
   finally
     VScript.Free;
   end;
+  { v167 PIPEMOD-HOST: .dl-data-job is a FOLDER (SPEC 5.2 / 8.3) holding job.id; the host's journal folder alone is
+    claimable, anything else beside it is not }
+  Check('P12.28a the job id is the FILE .dl-data-job\job.id inside the job FOLDER',
+    TFile.Exists(TPath.Combine(VTarget, '.dl-data-job\job.id')) and
+    (Trim(TFile.ReadAllText(TPath.Combine(VTarget, '.dl-data-job\job.id'))) = 'k1'));
+  VTarget := TPath.Combine(GTemp, 'target-hostjob');
+  TDirectory.CreateDirectory(TPath.Combine(VTarget, '.dl-data-job'));
+  TFile.WriteAllText(TPath.Combine(VTarget, '.dl-data-job\journal.txt'), 'host journal' + sLineBreak);
+  VScript := TScript.Create;
+  try
+    VScript.Put('{"t":"hello","protocol":1}');
+    VScript.Put('{"t":"open","mode":"write-new","conn":{"target_dir":"' + StringReplace(VTarget, '\', '\\',
+      [rfReplaceAll]) + '"},"job":{"id":"h1"}}');
+    VScript.Put('{"t":"close"}');
+    VScript.Run;
+    Check('P12.28b a target holding only the host''s .dl-data-job folder (no job.id) is claimed', (VScript.ErrorCode = '')
+      and (VScript.Msg(PM_T_OPENED) <> nil) and
+      (Trim(TFile.ReadAllText(TPath.Combine(VTarget, '.dl-data-job\job.id'))) = 'h1'), VScript.ErrorCode);
+  finally
+    VScript.Free;
+  end;
+  VTarget := TPath.Combine(GTemp, 'target-foreign');
+  TDirectory.CreateDirectory(TPath.Combine(VTarget, '.dl-data-job'));
+  TFile.WriteAllText(TPath.Combine(VTarget, 'foreign.txt'), 'not the job''s' + sLineBreak);
+  VScript := TScript.Create;
+  try
+    VScript.Put('{"t":"hello","protocol":1}');
+    VScript.Put('{"t":"open","mode":"write-new","conn":{"target_dir":"' + StringReplace(VTarget, '\', '\\',
+      [rfReplaceAll]) + '"},"job":{"id":"h2"}}');
+    VScript.Put('{"t":"close"}');
+    VScript.Run;
+    Check('P12.28c positive control: a job folder BESIDE a foreign file = E_TARGET_NOT_JOB_OWNED, nothing written',
+      (VScript.ErrorCode = E_TARGET_NOT_JOB_OWNED) and
+      not TFile.Exists(TPath.Combine(VTarget, '.dl-data-job\job.id')));
+  finally
+    VScript.Free;
+  end;
   { ack lost: committed, never acknowledged }
   VTarget := TPath.Combine(GTemp, 'target2');
   VScript := TScript.Create;

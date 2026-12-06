@@ -29,7 +29,8 @@ type
 
   /// <summary>The job a connection belongs to (the "job" object of open).</summary>
   TPipeModJob = record
-    /// <summary>Job id (also the CSV module's .dl-data-job content).</summary>
+    /// <summary>Job id; a file-based write-new target records it in the FILE .dl-data-job\job.id (.dl-data-job is a
+    /// FOLDER, SPEC-PIPEMOD 5.2 / 8.3; the host keeps its journal in the same folder).</summary>
     Id: string;
     /// <summary>Plan hash of a regeneration ('' outside one); the Firebird write gate compares it (S2).</summary>
     PlanHash: string;
