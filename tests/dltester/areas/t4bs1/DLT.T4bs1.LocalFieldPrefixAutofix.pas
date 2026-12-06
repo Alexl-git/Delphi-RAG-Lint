@@ -16,7 +16,6 @@ type
   TDLT4bs1LocalFieldPrefixAutofixTest = class
   strict private
     FRec: TC4Rec;
-    function Setup(pFx: TC4Fx; const pDir, pConfig: string): string;
   public
     /// <summary>Runs the whole script once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -40,7 +39,7 @@ uses
   DLT.T4bs1.Common;
 
 /// <summary>Makes a scratch dir with the fixture unit, a config and its index; returns the unit path.</summary>
-function TDLT4bs1LocalFieldPrefixAutofixTest.Setup(pFx: TC4Fx; const pDir, pConfig: string): string;
+function PrepCase(pFx: TC4Fx; const pDir, pConfig: string): string;
 begin
   TT4.PutFix(pFx, 'uLFP.pas.txt', pDir + '\uLFP.pas');
   pFx.Put(pDir + '\cfg.json', pConfig);
@@ -55,7 +54,7 @@ begin
   SetEnvironmentVariable('DRAGLINT_RENAME_TEST_UNGATED', '1');
   try
     var Rules: string:= TDLPaths.Repo('rules');
-    var OptIn: string:= Setup(Fx, 'optin', '{ "autofix": ["local-field-prefix"] }');
+    var OptIn: string:= PrepCase(Fx, 'optin', '{ "autofix": ["local-field-prefix"] }');
     TT3.Go(Fx, ['lint-all', '--db', Fx.P('optin\fx.sqlite'), '--rules-dir', Rules, '--config', Fx.P('optin\cfg.json'), '--rule', 'local-field-prefix',
       '--fix', '--apply', '--no-backup']);
     var After: string:= TFile.ReadAllText(OptIn);
@@ -67,7 +66,7 @@ begin
     FRec.Add('a local named exactly the prefix is left alone', TT4.RxC(After, '(?m)^\s*F: Integer;'));
     FRec.Add('a local stripping to a digit-leading name is left alone', TT4.RxC(After, '(?m)^\s*F1: Integer;'));
 
-    var NoOptIn: string:= Setup(Fx, 'nooptin', '{ "autofix_off": ["local-field-prefix"] }');
+    var NoOptIn: string:= PrepCase(Fx, 'nooptin', '{ "autofix_off": ["local-field-prefix"] }');
     var Before2: string:= TFile.ReadAllText(NoOptIn);
     var Out2: string:= TT3.Go(Fx, ['lint-all', '--db', Fx.P('nooptin\fx.sqlite'), '--rules-dir', Rules, '--config', Fx.P('nooptin\cfg.json'),
       '--rule', 'local-field-prefix', '--fix', '--apply', '--no-backup']).Both;

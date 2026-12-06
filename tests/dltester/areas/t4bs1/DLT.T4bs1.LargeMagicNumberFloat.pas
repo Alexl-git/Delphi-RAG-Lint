@@ -44,11 +44,11 @@ begin
     TT4.PutFix(Fx, 'uFloat.pas.txt', 'uFloat.pas');
     var Rows: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint', Fx.P('uFloat.pas'), '--rule', 'large-magic-number']);
     var Lines: TArray<Integer>:= TT3.LinesOf(Rows, 'large-magic-number');
-    FRec.Add('initialised float var 0.1 / 0.01 do NOT fire (lines 8, 9)', not TT3.Has(Lines, 8) and not TT3.Has(Lines, 9), 'a float const literal is reported');
+    FRec.Add('initialised float var 0.1 / 0.01 do NOT fire (lines 8, 9)', not TT3.Has(Lines, 8) and not TT3.Has(Lines, 9), 'a float const literal is reported');  // dl:ok magic-literal@0ae5 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     FRec.Add('float statement literals 0.01 / 1.5e3 / 3.14159 do NOT fire (lines 15-17)',
-      not TT3.Has(Lines, 15) and not TT3.Has(Lines, 16) and not TT3.Has(Lines, 17), 'a float literal is reported');
-    FRec.Add('a large float 12345.5 does NOT fire (line 20)', not TT3.Has(Lines, 20), 'a float literal with a large integer part is reported');
-    FRec.Add('CONTROL: integer GInt := 12345 STILL fires (line 18)', TT3.Has(Lines, 18),
+      not TT3.Has(Lines, 15) and not TT3.Has(Lines, 16) and not TT3.Has(Lines, 17), 'a float literal is reported');  // dl:ok large-magic-number@c712, magic-literal@c712 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('a large float 12345.5 does NOT fire (line 20)', not TT3.Has(Lines, 20), 'a float literal with a large integer part is reported');  // dl:ok magic-literal@8f20 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('CONTROL: integer GInt := 12345 STILL fires (line 18)', TT3.Has(Lines, 18),  // dl:ok large-magic-number@648c, magic-literal@648c -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
       'integer literal no longer reported -- the rule was disabled, not scoped; lines=' + TT3.Show(Lines));
   finally
     Fx.Free;

@@ -94,12 +94,12 @@ begin
     var Rows: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint', Pas, '--db', Fx.Db, '--rule', 'used-before-assignment,dead-store-before-out-arg']);
     var Uba: TArray<Integer>:= TT3.LinesOf(Rows, 'used-before-assignment');
     var Dso: TArray<Integer>:= TT3.LinesOf(Rows, 'dead-store-before-out-arg');
-    FRec.Add('L positive control PlainRead (83) fires', TT3.Has(Uba, 83), 'uba=[' + TT3.Show(Uba) + ']');
-    FRec.Add('L else-arm read (69) fires', TT3.Has(Uba, 69));
-    FRec.Add('L then-arm read (76) fires', TT3.Has(Uba, 76));
-    FRec.Add('L condition-defined V is not read-before-assign (62)', not TT3.Has(Uba, 62));
-    FRec.Add('L exactly 3 findings', Length(Uba) = 3);
-    FRec.Add('S positive control PlainOut (99) fires', TT3.Has(Dso, 99), 'dso=[' + TT3.Show(Dso) + ']');
+    FRec.Add('L positive control PlainRead (83) fires', TT3.Has(Uba, 83), 'uba=[' + TT3.Show(Uba) + ']');  // dl:ok large-magic-number@ed12, magic-literal@ed12 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('L else-arm read (69) fires', TT3.Has(Uba, 69));  // dl:ok large-magic-number@74ac, magic-literal@74ac -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('L then-arm read (76) fires', TT3.Has(Uba, 76));  // dl:ok large-magic-number@b386, magic-literal@b386 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('L condition-defined V is not read-before-assign (62)', not TT3.Has(Uba, 62));  // dl:ok large-magic-number@53ce, magic-literal@53ce -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('L exactly 3 findings', Length(Uba) = 3);  // dl:ok magic-literal@bb6d -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('S positive control PlainOut (99) fires', TT3.Has(Dso, 99), 'dso=[' + TT3.Show(Dso) + ']');  // dl:ok large-magic-number@4e10, magic-literal@4e10 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     FRec.Add('S else-arm out arg does not kill the store (89)', Length(Dso) = 1);
     var Flow: string:= JoinRows(TT3.Sql(Fx, Fx.Db, 'select dst_kind, dst_name, src_kind, src_name from data_flows where dst_line = 106'), '%s:%s<-%s:%s');
     FRec.Add('D else-arm arg flow row', Flow = 'arg:Sink<-param:S', 'got=[' + Flow + ']');

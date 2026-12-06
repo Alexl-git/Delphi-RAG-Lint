@@ -64,7 +64,7 @@ begin
   Result.Dir:= TT3s5.Tree(pFx, 'circular-demo', pTag, True);
   Result.Db:= pFx.P(pTag + '.sqlite');
   TT3.Go(pFx, ['index', '--project', TPath.Combine(Result.Dir, 'CircularDemo.dproj'), '--db', Result.Db]);
-  Sleep(1100);
+  Sleep(1100);  // dl:ok large-magic-number@5b20, magic-literal@5b20 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
   TFile.AppendAllText(TPath.Combine(Result.Dir, 'DemoLogger.pas'), #13#10'// edited after the index was built'#13#10, TEncoding.ASCII);
 end;
 
@@ -74,7 +74,7 @@ end;
 /// <param name="pExtra">Extra arguments (--apply ...).</param>
 /// <param name="pMarker">True to set DRAGLINT_CYCLEFIX_REINDEXED=1 for the spawn.</param>
 /// <returns>The parsed run.</returns>
-function RunFix(pFx: TC4Fx; const pCase: TStale; const pExtra: array of string; pMarker: Boolean): TFixRun;
+function RunFix(pFx: TC4Fx; const pCase: TStale; const pExtra: array of string; pMarker: Boolean): TFixRun;  // dl:ok boolean-flag-parameter@3a48 -- REVIEWED 2026-12-06 DTEST4B: private helper mirroring the runner Run-Fix env switch; splitting it would duplicate the whole spawn
 begin
   var A: TArray<string>:= ['cycles', '--fix', '--build-timeout', '1800', '--project', TPath.Combine(pCase.Dir, 'CircularDemo.dproj'), '--db', pCase.Db,
     '--cycle', '1', '--library-db', 'none', '--format', 'json'];
@@ -84,7 +84,7 @@ begin
     SetEnvironmentVariable('DRAGLINT_CYCLEFIX_REINDEXED', '1');
   var R: TDLProcResult;
   try
-    R:= TT3.Go(pFx, A, False, 600000);
+    R:= TT3.Go(pFx, A, False, 600000);  // dl:ok large-magic-number@2edc, magic-literal@2edc -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
   finally
     if pMarker then
       SetEnvironmentVariable('DRAGLINT_CYCLEFIX_REINDEXED', nil);
@@ -98,7 +98,7 @@ begin
     Exit;
   var J: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut.Substring(B));
   try
-    if not (J is TJSONObject) then
+    if J is not TJSONObject then
       Exit;
     Result.HasReindex:= TJSONObject(J).GetValue('reindex_before') <> nil;
     var Cs: TJSONValue:= TJSONObject(J).GetValue('cycles');

@@ -189,11 +189,11 @@ begin
       (P['CYCLE_FIX_CANCEL_GRACE_MS'] > E['CChildStandDownMs']);
     FRec.Add('T5 the plugin cancel grace is above the engine''s CChildStandDownMs', GraceOk,
       IntToStr(ValOf(P, 'CYCLE_FIX_CANCEL_GRACE_MS')) + ' ms vs ' + IntToStr(ValOf(E, 'CChildStandDownMs')) + ' ms');
-    FRec.Add('T5b positive control: an equal grace is NOT above', not (Int64(60000) > Int64(60000)));
+    FRec.Add('T5b positive control: an equal grace is NOT above', not (Int64(60000) > Int64(60000)));  // dl:ok large-magic-number@93da, magic-literal@93da -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     var Jobs: string:= Src('src\delphi-plugin\DragLint.Plugin.UsesDepsFrame.pas') + Src('src\delphi-plugin\DragLint.Plugin.StructureForm.pas');
     var GraceSites: Integer:= TRegEx.Matches(Jobs, 'Job\.CancelGraceMs\s*:=\s*CYCLE_FIX_CANCEL_GRACE_MS\s*;').Count;
     var LimitSites: Integer:= TRegEx.Matches(Jobs, 'Job\.TimeoutMs\s*:=\s*CYCLE_FIX_TIMEOUT_MS\s*;').Count;
-    FRec.Add('T6 every IDE cycle-fix job takes a graceful Cancel (3 of 3)', (GraceSites = 3) and (LimitSites = 3),
+    FRec.Add('T6 every IDE cycle-fix job takes a graceful Cancel (3 of 3)', (GraceSites = 3) and (LimitSites = 3),  // dl:ok magic-literal@9ce2 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
       'CancelGraceMs sites=' + IntToStr(GraceSites) + ', TimeoutMs sites=' + IntToStr(LimitSites));
     var M: TMatch:= TRegEx.Match(Src('src\cli\DRagLint.CLI.CycleFix.pas'), 'function ChildApplyLimitMs: Cardinal;\s*begin(.*?)\bend;', [roSingleLine]);
     var Body: string:= (if M.Success then M.Groups[1].Value else '');

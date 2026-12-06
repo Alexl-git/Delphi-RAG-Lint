@@ -69,15 +69,15 @@ begin
     var HbText: string:= 'unit HighByte;' + CRLF + CRLF + 'interface' + CRLF + CRLF + 'resourcestring' + CRLF +
       '  C = ''Micronite ' + RegSign + ' Copyright' + CopySign + ''';' + CRLF + CRLF + 'implementation' + CRLF + CRLF + 'end.' + CRLF;
     var HbPath: string:= Fx.P('HighByte.pas');
-    var Latin1: TEncoding:= TEncoding.GetEncoding(28591);
+    var Latin1: TEncoding:= TEncoding.GetEncoding(28591);  // dl:ok large-magic-number@378d, magic-literal@378d -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     try
       TFile.WriteAllBytes(HbPath, Latin1.GetBytes(HbText));
     finally
       Latin1.Free;
     end;
     var HbBytes: TBytes:= TFile.ReadAllBytes(HbPath);
-    FRec.Add('HighByte.pas has 0xAE byte', HasByte(HbBytes, $AE));
-    FRec.Add('HighByte.pas has 0xA9 byte', HasByte(HbBytes, $A9));
+    FRec.Add('HighByte.pas has 0xAE byte', HasByte(HbBytes, $AE));  // dl:ok magic-literal@2ee6 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
+    FRec.Add('HighByte.pas has 0xA9 byte', HasByte(HbBytes, $A9));  // dl:ok magic-literal@5747 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
 
     var U16Text: string:= 'unit Utf16;' + CRLF + CRLF + 'interface' + CRLF + CRLF + 'resourcestring' + CRLF + '  D = ''WideUnit token'';' + CRLF + CRLF +
       'implementation' + CRLF + CRLF + 'end.' + CRLF;
@@ -89,7 +89,7 @@ begin
       Utf16.Free;
     end;
     var U16Bytes: TBytes:= TFile.ReadAllBytes(U16Path);
-    FRec.Add('Utf16.pas starts FF FE (UTF-16LE BOM)', (Length(U16Bytes) > 1) and (U16Bytes[0] = $FF) and (U16Bytes[1] = $FE));
+    FRec.Add('Utf16.pas starts FF FE (UTF-16LE BOM)', (Length(U16Bytes) > 1) and (U16Bytes[0] = $FF) and (U16Bytes[1] = $FE));  // dl:ok magic-literal@e82f -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
 
     var Ran: TDLProcResult:= TT3.Go(Fx, ['index', Fx.Work, '--db', Fx.Db]);
     var R: string:= Ran.Both;

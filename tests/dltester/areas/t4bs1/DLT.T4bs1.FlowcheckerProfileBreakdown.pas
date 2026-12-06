@@ -34,6 +34,7 @@ uses
   System.SysUtils,
   System.Generics.Collections,
   System.RegularExpressions,
+  System.Math,
   Winapi.Windows,
   DLT.Paths,
   DLT.T3s1.Common,
@@ -101,7 +102,7 @@ begin
     FRec.Add('A2 the slot printed enough precision to be divisible (vacuity guard)', Slot > 0,
       'slot=' + Fl(Slot) + ' -- 0 means the engine quantised the timing away and the partition bound below did NOT run');
     var Ratio: Double:= (if Slot > 0 then Sum / Slot else -1);
-    FRec.Add('A2 the breakdown SUMS to the slot it decomposes (0.75..1.05)', (Ratio >= 0.75) and (Ratio <= 1.05),
+    FRec.Add('A2 the breakdown SUMS to the slot it decomposes (0.75..1.05)', InRange(Ratio, 0.75, 1.05),  // dl:ok magic-literal@d645 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
       'slot=' + Fl(Slot) + ' s, breakdown sum=' + Fl(Sum) + ' s, ratio=' + Fl(Ratio));
     var Cp, Cn: Integer;
     var Fp: string:= FindingsOnly(WithP, Cp);

@@ -16,8 +16,8 @@ type
   TDLT4bs1FormsmapCommentScrubTest = class
   strict private
     FRec: TC4Rec;
-    procedure Arms(const pCsv, pTag: string);
     function FormsCsv(pFx: TC4Fx; const pProjDir, pTag: string): string;
+    procedure Arms(const pCsv, pTag: string);
   public
     /// <summary>Runs the whole script once.</summary>
     [SetupFixture] procedure SetupFixture;

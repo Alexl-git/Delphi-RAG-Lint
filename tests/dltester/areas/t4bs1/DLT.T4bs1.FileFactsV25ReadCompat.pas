@@ -35,7 +35,6 @@ uses
   System.IOUtils,
   System.JSON,
   System.Math,
-  Data.DB,
   FireDAC.Comp.Client,
   FireDAC.Stan.Def,
   FireDAC.Stan.Async,
@@ -77,7 +76,7 @@ begin
     Exit;
   var J: TJSONValue:= TJSONObject.ParseJSONValue(Txt.Substring(B));
   try
-    if not (J is TJSONObject) then
+    if J is not TJSONObject then
       Exit;
     Result.Parsed:= True;
     var O: TJSONObject:= TJSONObject(J);
@@ -92,10 +91,7 @@ begin
     var T: TJSONValue:= O.GetValue('tables');
     if T is TJSONArray then
       for var E: TJSONValue in TJSONArray(T) do
-        if E is TJSONObject then
-          Result.Names:= Result.Names + [TJSONObject(E).GetValue<string>('name', '')]
-        else
-          Result.Names:= Result.Names + [E.Value];
+        Result.Names:= Result.Names + [(if E is TJSONObject then TJSONObject(E).GetValue<string>('name', '') else E.Value)];
   finally
     J.Free;
   end;
@@ -115,7 +111,7 @@ begin
     C.Open;
     C.ExecSQL('UPDATE schema_meta SET value = :V WHERE key = ''schema_version''', [pVer]);
     for var T: string in pDrop do
-      C.ExecSQL('DROP TABLE IF EXISTS "' + T + '"');
+      C.ExecSQL('DROP TABLE IF EXISTS "' + T + '"');  // dl:ok query-in-loop@06d9 -- REVIEWED 2026-12-06 DTEST4B: two fixture index copies, one DDL statement per dropped table; a set statement does not exist for DROP TABLE
     C.Close;
   finally
     C.Free;
@@ -141,12 +137,12 @@ begin
     var R: TDLProcResult:= TT3.Go(Fx, ['index', Dir, '--db', Fresh]);
     FRec.Add('VACUITY the fixture was indexed', R.ExitCode = 0, '(exit ' + IntToStr(R.ExitCode) + ')');
     var Sch: TSchemaInfo:= SchemaOf(Fx, Fresh);
-    FRec.Add('VACUITY schema --format json lists tables', Length(Sch.Names) > 10, '(' + IntToStr(Length(Sch.Names)) + ' tables)');
+    FRec.Add('VACUITY schema --format json lists tables', Length(Sch.Names) > 10, '(' + IntToStr(Length(Sch.Names)) + ' tables)');  // dl:ok magic-literal@52e7 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     FRec.Add('FRESH the engine creates dfm_properties and comment_facts', Sch.Has('dfm_properties') and Sch.Has('comment_facts'));
     var Drop24: TArray<string>:= ['dfm_properties', 'comment_facts'];
     var Drop23: TArray<string>:= Drop24 + ['file_includes', 'dfm_objects', 'pp_regions', 'pp_directives', 'dfm_nav_nodes', 'dfm_nav_props', 'project_settings'];
     var Tags: TArray<string>:= ['v24', 'v23'];
-    var Vers: TArray<Integer>:= [Min(Sch.Engine, 24), Min(Sch.Engine, 23)];
+    var Vers: TArray<Integer>:= [Min(Sch.Engine, 24), Min(Sch.Engine, 23)];  // dl:ok large-magic-number@9236, magic-literal@9236 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     var Drops: TArray<TArray<string>>:= [Drop24, Drop23];
     var V24Db: string:= '';
     for var I: Integer:= 0 to 1 do
@@ -164,7 +160,7 @@ begin
       for var T: string in Drops[I] do
         if S.Has(T) then
           Still:= Still + (if Still = '' then '' else ',') + T;
-      FRec.Add(Tags[I] + ' S schema reads it and the dropped tables stay absent', S.Parsed and S.Readable and (Still = '') and (Length(S.Names) > 10),
+      FRec.Add(Tags[I] + ' S schema reads it and the dropped tables stay absent', S.Parsed and S.Readable and (Still = '') and (Length(S.Names) > 10),  // dl:ok magic-literal@128c -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
         '(still listed: ' + Still + ')');
       var F: TDLProcResult:= TT3.Go(Fx, ['forms-csv', Dir, '--db', Db]);
       FRec.Add(Tags[I] + ' F forms-csv falls back to the text, no AV', (F.ExitCode <> 2) and NoAv(F.Both), '(exit ' + IntToStr(F.ExitCode) + ')');

@@ -60,6 +60,7 @@ type
     constructor Create(const pFile: string; const pNames: array of string; const pFindings: TArray<TTwinFind>);
     destructor Destroy; override;
     /// <summary>Whether every routine header was found.</summary>
+    /// <param name="pCount">The number of names looked for.</param>
     /// <returns>True when all names were located.</returns>
     function AllFound(pCount: Integer): Boolean;
     /// <summary>Findings of a rule inside a routine's span.</summary>
@@ -103,8 +104,9 @@ end;
 function TSpans.CountIn(const pRoutine, pRule: string): Integer;
 begin
   Result:= 0;
-  if FLo.ContainsKey(pRoutine) and FHi.ContainsKey(pRoutine) then
-    Result:= TT4.CountSpan(FAll, pRule, FLo[pRoutine], FHi[pRoutine]);
+  var Lo, Hi: Integer;
+  if FLo.TryGetValue(pRoutine, Lo) and FHi.TryGetValue(pRoutine, Hi) then
+    Result:= TT4.CountSpan(FAll, pRule, Lo, Hi);
 end;
 
 /// <summary>Runs `lint &lt;file&gt; --rule &lt;r&gt; --json` per rule and concatenates the findings of those rules.</summary>
@@ -130,7 +132,7 @@ begin
     var Hits: TArray<TTwinFind>:= LintRules(Fx, Fx.P('NoReturnPaths.pas'), [FR, OP]);
     var Sp: TSpans:= TSpans.Create(Fx.P('NoReturnPaths.pas'), ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'P1', 'P2', 'P3', 'P4'], Hits);
     try
-      FRec.Add('all twelve routine headers located', Sp.AllFound(12));
+      FRec.Add('all twelve routine headers located', Sp.AllFound(12));  // dl:ok magic-literal@fb0d -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
       FRec.Add('P1 plain Exit before assignment -> fires', Sp.CountIn('P1', FR) >= 1);
       FRec.Add('P2 raise arm + fall-through arm unassigned -> fires', Sp.CountIn('P2', FR) >= 1);
       FRec.Add('P3 guard raise then partial assignment -> fires', Sp.CountIn('P3', FR) >= 1);
@@ -156,7 +158,7 @@ begin
     var All2: TArray<TTwinFind>:= LintRules(Fx, Fx.P('NoReturnEdges.pas'), [FR, OL, WO]);
     var Sp2: TSpans:= TSpans.Create(Fx.P('NoReturnEdges.pas'), ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'S1', 'S2', 'L1', 'L2'], All2);
     try
-      FRec.Add('all twelve edge-case routine headers located', Sp2.AllFound(12));
+      FRec.Add('all twelve edge-case routine headers located', Sp2.AllFound(12));  // dl:ok magic-literal@32ed -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
       FRec.Add('U1 class declares its own Abort', Sp2.CountIn('U1', FR) >= 1);
       FRec.Add('U5 local routine named Halt', Sp2.CountIn('U5', FR) >= 1);
       FRec.Add('U6 ancestor outside the unit (cannot tell)', Sp2.CountIn('U6', FR) >= 1);
