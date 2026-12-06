@@ -71,7 +71,8 @@ type
     [TestCase('NEG-PROPGETTER', 'NEG-PROPGETTER,NextId,0')]
     [TestCase('NEG-PROPERTY', 'NEG-PROPERTY,Total,0')]
     procedure Check4NotBoundAsCall(const pMarker, pName, pProcValue: string);
-    /// <summary>Check 4c: a procedure value binds identity, never an edge.</summary>
+    /// <summary>Check 4c: a procedure value binds identity, never a CALL edge: since 1.68 (EXT168-GH24ADDR, GitHub #24)
+    /// its one call_edges row is an 'address' edge to the routine, which also carries the identity.</summary>
     /// <param name="pMarker">Fixture marker.</param>
     /// <param name="pName">Ref name.</param>
     [Test]
@@ -151,7 +152,7 @@ function TDLCrParenlessCallBindTest.RefsAt(const pDb, pWork: string; pLine: Inte
 begin
   Result:= TCR.Sql(pDb, pWork,
     'SELECT r.id AS id, r.kind AS kind, coalesce(r.symbol_id, '''') AS sid, coalesce(s.kind, '''') AS sk, ' +
-    'coalesce(s.qualified_name, '''') AS sq, coalesce(ce.target_symbol_id, '''') AS tid, coalesce(ce.confidence, '''') AS conf, ' +
+    'coalesce(s.qualified_name, '''') AS sq, coalesce(ce.target_symbol_id, '''') AS tid, coalesce(ce.confidence, '''') AS conf, coalesce(ce.edge_kind, '''') AS ek, ' +
     'coalesce(t.name, '''') AS tname, coalesce(t.qualified_name, '''') AS tq FROM refs r JOIN files f ON f.id = r.file_id ' +
     'LEFT JOIN symbols s ON s.id = r.symbol_id LEFT JOIN call_edges ce ON ce.ref_id = r.id LEFT JOIN symbols t ON t.id = ce.target_symbol_id ' +
     'WHERE f.path LIKE ''%uParenlessUse.pas'' AND r.start_line = ' + IntToStr(pLine) + ' AND r.name_text = ''' + pName + '''');
@@ -208,9 +209,13 @@ begin
   Assert.IsTrue(R.RowCount >= 1, pMarker + ': positive control, the ref exists');
   var Bad: Integer:= 0;
   for var I: Integer:= 0 to R.RowCount - 1 do
-    if (R.Cell(I, 'tname') = pName)
-       or ((pProcValue = '0') and ((R.Cell(I, 'sk') = 'function') or (R.Cell(I, 'sk') = 'method')) and R.Cell(I, 'sq').EndsWith('.' + pName)) then
+  begin
+    { 1.68 (EXT168-GH24ADDR): an 'address' edge to the name is not a call of it (check 4c pins it). }
+    var CallEdgeToName: Boolean:= (R.Cell(I, 'tname') = pName) and (R.Cell(I, 'ek') <> 'address');
+    var BoundToRoutine: Boolean:= (pProcValue = '0') and ((R.Cell(I, 'sk') = 'function') or (R.Cell(I, 'sk') = 'method')) and R.Cell(I, 'sq').EndsWith('.' + pName);
+    if CallEdgeToName or BoundToRoutine then
       Inc(Bad);
+  end;
   Assert.AreEqual(0, Bad, pMarker + ': refs bound as a call of ' + pName);
 end;
 
@@ -220,7 +225,8 @@ begin
   var Rows: TArray<Integer>:= ReadRows(FDb, FWork, LineOf(FUse, pMarker), pName);
   Assert.AreEqual(1, Integer(Length(Rows)), pMarker + ': read refs');
   Assert.AreEqual('uParenlessLib.' + pName, R.Cell(Rows[0], 'sq'), pMarker + ': bound symbol');
-  Assert.AreEqual('', R.Cell(Rows[0], 'tid'), pMarker + ': call edge');
+  Assert.AreEqual('uParenlessLib.' + pName, R.Cell(Rows[0], 'tq'), pMarker + ': address edge target');
+  Assert.AreEqual('address', R.Cell(Rows[0], 'ek'), pMarker + ': edge kind (no CALL edge)');
 end;
 
 procedure TDLCrParenlessCallBindTest.Check4cOverloadStaysUnbound;
@@ -241,12 +247,13 @@ end;
 
 procedure TDLCrParenlessCallBindTest.Check5IndexLogCounters;
 begin
-  // 7 bound of 20 candidates; declines: not-found 0, shadowed 5, not-callable 1, proc-value 7, with-scope 0, qualified 0, unreadable 0.
-  var M: TMatch:= TRegEx.Match(FIndexLog, 'parenless: (\d+) of (\d+) bare read\(s\) bound as call\(s\); declined not-found (\d+), shadowed (\d+), not-callable (\d+), proc-value (\d+), with-scope (\d+), qualified (\d+), unreadable (\d+)');
+  // 7 bound of 20 candidates, 7 address edges (1.67 EXT168-PIN RES REQ-1: the certain proc-value reads write an 'address' edge,
+  // counted apart); declines: not-found 0, shadowed 5, not-callable 1, proc-value 7, with-scope 0, qualified 0, unreadable 0.
+  var M: TMatch:= TRegEx.Match(FIndexLog, 'parenless: (\d+) of (\d+) bare read\(s\) bound as call\(s\), (\d+) address edge\(s\); declined not-found (\d+), shadowed (\d+), not-callable (\d+), proc-value (\d+), with-scope (\d+), qualified (\d+), unreadable (\d+)');
   Assert.IsTrue(M.Success, 'no `parenless:` line in the index output');
   var Got: string:= M.Groups[1].Value + ',' + M.Groups[2].Value + ',' + M.Groups[3].Value + ',' + M.Groups[4].Value + ',' +
-    M.Groups[5].Value + ',' + M.Groups[6].Value + ',' + M.Groups[7].Value + ',' + M.Groups[8].Value + ',' + M.Groups[9].Value;
-  Assert.AreEqual('7,20,0,5,1,7,0,0,0', Got, M.Value);
+    M.Groups[5].Value + ',' + M.Groups[6].Value + ',' + M.Groups[7].Value + ',' + M.Groups[8].Value + ',' + M.Groups[9].Value + ',' + M.Groups[10].Value;
+  Assert.AreEqual('7,20,7,0,5,1,7,0,0,0', Got, M.Value);
 end;
 
 procedure TDLCrParenlessCallBindTest.Check7ConsumerReach;

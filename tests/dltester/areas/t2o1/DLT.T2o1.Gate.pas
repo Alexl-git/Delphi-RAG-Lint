@@ -39,8 +39,9 @@ uses
 procedure TDLT2o1GateTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
+  { 1.67 TAILS167B appended 'data' after 'lint --fix': the name may sit anywhere in the list, not only last. }
   var Src: string:= TFile.ReadAllText(TDLPaths.Repo('src\core\DRagLint.Core.ControlChannel.pas'));
-  FRec.Add('S1 ControlChannelEnabledFor names ''lint --fix''', TRegEx.IsMatch(Src, 'function ControlChannelEnabledFor\(.*?MatchText\(ACommand, \[[^\]]*''lint --fix''\]\)', [roSingleLine]), 'the source no longer lists lint --fix');
+  FRec.Add('S1 ControlChannelEnabledFor names ''lint --fix''', TRegEx.IsMatch(Src, 'function ControlChannelEnabledFor\(.*?MatchText\(ACommand, \[[^\]]*''lint --fix''[^\]]*\]\)', [roSingleLine]), 'the source no longer lists lint --fix');
 end;
 
 procedure TDLT2o1GateTest.TearDownFixture;

@@ -96,7 +96,8 @@ try {
     Check 'AFTER: idx_call_edges_ref created'       ($state[3] -eq 'True')
     $rowCount = [int]$state[4]
     Check 'AFTER: call_edges POPULATED (> 0 rows)'  ($rowCount -gt 0) "(rows=$rowCount)"
-    $expectedCols = 'confidence,receiver_type_symbol_id,ref_id,target_symbol_id'
+    # 1.67 EXT168-STORE: call_edges.edge_kind (docs\INDEX-SCHEMA.md); the migration runs on to the current schema.
+    $expectedCols = 'confidence,edge_kind,receiver_type_symbol_id,ref_id,target_symbol_id'
     Check 'AFTER: call_edges has expected columns'  ($state[5] -eq $expectedCols) "(got: $($state[5]))"
 
     # --- 5. sanity: a resolved-callers query works against the migrated db ---
