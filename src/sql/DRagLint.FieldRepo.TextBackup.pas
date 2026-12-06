@@ -541,7 +541,7 @@ type
     FTables: TArray<TRepoTable>;
     FVersion: Integer;
     FRows: TList<TParsedRow>;
-    class procedure Fail(pLineNo: Integer; const pMessage: string); static;
+    class procedure Fail(pLineNo: Integer; const pMessage: string); static; noreturn;
     procedure CheckChars(pLineNo: Integer; const pLine: string);
     class function ColIndex(const pTable: TRepoTable; const pName: string): Integer; static;
     function ParseCell(pLineNo: Integer; const pCol: TRepoColumn; const pRaw: string): TCell;

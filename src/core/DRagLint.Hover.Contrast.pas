@@ -50,12 +50,23 @@ implementation
 uses
   System.Math, Winapi.Windows; // GetRValue etc.
 
+const
+  { WCAG 2.x sRGB relative-luminance constants (https://www.w3.org/TR/WCAG21/#dfn-relative-luminance). }
+  CSrgbLinearCutoff   = 0.03928; { channel value at or below which the linear segment applies }
+  CSrgbLinearDivisor  = 12.92;   { slope of the linear segment }
+  CSrgbGammaOffset    = 0.055;   { offset of the gamma segment }
+  CSrgbGammaDivisor   = 1.055;   { 1 + CSrgbGammaOffset }
+  CSrgbGammaExponent  = 2.4;     { exponent of the gamma segment }
+  { EnsureReadable nudges the colour in 12-per-channel steps; below mid luminance the background is dark. }
+  CDarkBackgroundLum  = 0.5;
+  CChannelStep        = 12;
+
 function Linearize(AChannel: Byte): Double;
 var
   C: Double;
 begin
   C:= AChannel / 255.0;
-  Result:= if C <= 0.03928 then C / 12.92 else Power((C + 0.055) / 1.055, 2.4);
+  Result:= if C <= CSrgbLinearCutoff then C / CSrgbLinearDivisor else Power((C + CSrgbGammaOffset) / CSrgbGammaDivisor, CSrgbGammaExponent);
 end;
 
 function RelLuminance(AColor: TColor): Double;
@@ -94,7 +105,7 @@ begin
   R:= GetRValue(SrcRGB); G:= GetGValue(SrcRGB); B:= GetBValue(SrcRGB);
   BgLum:= RelLuminance(ABackground);
   { push toward white on a dark bg, toward black on a light bg }
-  Step:= if BgLum < 0.5 then 12 else -12;
+  Step:= if BgLum < CDarkBackgroundLum then CChannelStep else -CChannelStep;
 
   for I:= 1 to 24 do
   begin
@@ -106,7 +117,7 @@ begin
     if ContrastRatio(Target, ABackground) >= AMinRatio then Exit(Target);
   end;
   { fell through -- clamp to the maximally-contrasting extreme }
-  Result:= if BgLum < 0.5 then clWhite else clBlack;
+  Result:= if BgLum < CDarkBackgroundLum then clWhite else clBlack;
 end;
 
 end.

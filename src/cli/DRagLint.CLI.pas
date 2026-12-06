@@ -9002,6 +9002,7 @@ end;
 function DoQueryText(const AArgs: TArgs): Integer;
 const
   TRIGRAM_MIN_CHARS = 3; // --substring floor: the trigram tokenizer cannot match a shorter needle
+  TEXT_DEFAULT_LIMIT = 200; // rows printed when --limit is absent
 var
   PathsToScan: TArray<string>         ;
   DbPath     : string                 ;
@@ -9035,7 +9036,7 @@ begin
   if AArgs.TextSubstring then Mode:= 'substring'
   else if AArgs.TextAnyOrder then Mode:= 'anyorder'
   else Mode:= 'phrase';
-  Lim:= if AArgs.Limit > 0 then AArgs.Limit else 200;
+  Lim:= if AArgs.Limit > 0 then AArgs.Limit else TEXT_DEFAULT_LIMIT;
   NearOn:= AArgs.NearQName <> '';
   if (not NearOn) and ((AArgs.HopsRaw <> '') or AArgs.HopsUses or AArgs.NearBoost) then
   begin

@@ -2480,7 +2480,7 @@ begin
     begin
       var S: TSymbol:= Syms[I];
       K:= SrcK[I];
-      S.ParentId:= if (S.ParentId >= 0) and (S.ParentId <= High(MapIdx[K])) then MapIdx[K][Integer(S.ParentId)] else -1;
+      S.ParentId:= if InRange(S.ParentId, 0, High(MapIdx[K])) then MapIdx[K][Integer(S.ParentId)] else -1;
       Syms[I]:= S;
     end;
     AMerged:= AParses[0];
@@ -3279,7 +3279,7 @@ begin
         begin
           Lit:= ParseRes.Literals[I];
           Lit.FileId:= Token.FileId;
-          EnclId:= if (Lit.StartLine >= 0) and (Lit.StartLine <= High(ContainingByLine)) and (ContainingByLine[Lit.StartLine] <> CContainingAmbiguous) then ContainingByLine[Lit.StartLine] else FStore.FindContainingSymbol(Token.FileId, Lit.StartLine).Id;
+          EnclId:= if InRange(Lit.StartLine, 0, High(ContainingByLine)) and (ContainingByLine[Lit.StartLine] <> CContainingAmbiguous) then ContainingByLine[Lit.StartLine] else FStore.FindContainingSymbol(Token.FileId, Lit.StartLine).Id;
           { doclit (body literals): the containing map answers by DECLARATION
             span, and a method's declaration is in its class, so a literal in
             the implementation body landed on the unit. The innermost routine

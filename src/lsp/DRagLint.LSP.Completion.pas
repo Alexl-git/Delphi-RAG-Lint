@@ -703,6 +703,8 @@ function EnclosingTypeDescendsFrom(const AStores: TArray<ISymbolStore>; const AF
   database, and the interesting case is precisely the cross-database one -- the
   edited class lives in the project index while its ancestor lives in the
   platform library index, so an id comparison could never succeed. }
+const
+  MAX_OWNER_WALK = 16; // nesting depth of enclosing symbols climbed before giving up
 var
   I, J  : Integer            ;
   St    : ISymbolStore       ;
@@ -730,7 +732,7 @@ begin
       procedure, so nothing protected is legal there. }
     Owner:= Sym;
     Guard:= 0;
-    while (Owner.Id > 0) and (Owner.Kind not in [skClass, skRecord, skInterface]) and (Guard < 16) do
+    while (Owner.Id > 0) and (Owner.Kind not in [skClass, skRecord, skInterface]) and (Guard < MAX_OWNER_WALK) do
     begin
       if Owner.ParentId <= 0 then Break;
       Owner:= St.GetSymbolById(Owner.ParentId);

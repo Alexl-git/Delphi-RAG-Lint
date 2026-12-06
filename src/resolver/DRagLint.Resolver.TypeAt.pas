@@ -1334,7 +1334,7 @@ begin
   if Res.HasResolved and (Res.Resolved.Kind in [skClass, skRecord, skInterface, skTypeAlias]) then
   begin
     Result:= Res.Resolved;
-    AStore:= if (Res.ResolvedStoreIndex >= 0) and (Res.ResolvedStoreIndex <= High(AStores)) then AStores[Res.ResolvedStoreIndex] else AStores[0];
+    AStore:= if InRange(Res.ResolvedStoreIndex, 0, High(AStores)) then AStores[Res.ResolvedStoreIndex] else AStores[0];
   end
   { 2. The LHS is a VALUE -- param, local, field, var. THIS is the step that was
        missing: Resolved.Kind is skParam/skLocalVar/skField here and never a class

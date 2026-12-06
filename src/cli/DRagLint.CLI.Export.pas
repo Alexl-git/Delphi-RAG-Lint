@@ -444,7 +444,12 @@ begin
         Q.Sql.Text:= 'SELECT u.name AS unit_name FROM symbols u WHERE u.kind = ''unit''';
         Q.Open;
         var LUnit_nameField := Q.FieldByName('unit_name');
-        while not Q.Eof do begin UnitName:= LUnit_nameField.AsString; UnitsByName.AddOrSetValue(UnitName, ObsidianSanitizeFilename(UnitName)); Q.Next; end;
+        while not Q.Eof do
+        begin
+          UnitName:= LUnit_nameField.AsString;
+          UnitsByName.AddOrSetValue(UnitName, ObsidianSanitizeFilename(UnitName));
+          Q.Next;
+        end;
       finally
         Q.Free;
       end;
@@ -581,6 +586,8 @@ end; // begin
 // --- top --------------------------------------------------------------------
 
 function DoTop(const AArgs: TArgs): Integer;
+const
+  TOP_DEFAULT_LIMIT = 50; // rows printed when --limit is absent
 var
   Conn : TFDConnection;
   Q    : TFDQuery     ;
@@ -591,7 +598,7 @@ var
 begin
   if AArgs.DbPath = '' then begin Writeln('ERROR: top requires --db'); Exit (2 ); end;
   if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
-  Limit:= if AArgs.Limit > 0 then AArgs.Limit else 50;
+  Limit:= if AArgs.Limit > 0 then AArgs.Limit else TOP_DEFAULT_LIMIT;
 
   Conn:= TFDConnection.Create(nil);
   Q   := TFDQuery     .Create(nil);
