@@ -15,7 +15,11 @@ unit DRagLint.Fix.V151.TYP;
     the statement is skipped instead of raising an access violation.
   * field-free-without-nil  -- turns `F.Free` into `FreeAndNil(F)`. Free and
     FreeAndNil free the same object; the field then holds nil instead of a
-    dangling reference, which only a later read of the field can observe. }
+    dangling reference, which only a later read of the field can observe.
+    Declines inside a `with` body (v167 TAILS167B B3): there the name may bind
+    to a PROPERTY of the with subject, and FreeAndNil(Prop) still compiles
+    (the const [ref] argument gets a temporary) but frees the object without
+    running the setter, leaving the property's field dangling. }
 
 interface
 
@@ -28,6 +32,8 @@ uses
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
   , DRagLint.Lint.Autofix
+  , TreeSitter
+  , DRagLint.Diagnostics.ParseCache
   ;
 
 { 'TClass.FField' -> 'FField'; '' when the finding carries no field. }
@@ -99,8 +105,35 @@ begin
   Result:= [E];
 end;
 
+{ True when some `with` statement below ANode spans the 0-based row ARow. }
+function WithSpansRow(const ANode: TTSNode; ARow: Integer): Boolean;
+begin
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+  begin
+    var Ch: TTSNode:= ANode.NamedChild(I);
+    if (Integer(Ch.StartPoint.Row) > ARow) or (Integer(Ch.EndPoint.Row) < ARow) then Continue;
+    if (Ch.NodeType = 'with') or WithSpansRow(Ch, ARow) then Exit(True);
+  end;
+  Result:= False;
+end;
+
+{ Static proof that the receiver on the 1-based line ALine of AFile is the FIELD
+  the finding names. The rule already proved by name that it is a field the
+  method's own class declares in this unit (TTypScan.FieldOf); what it cannot
+  see is a `with` body, where the name may bind to a member -- a property --
+  of the with subject. False there, and when the file does not parse. }
+function ReceiverIsOwnField(const AFile: string; ALine: Integer): Boolean;
+var
+  PF: TParsedFile;
+begin
+  PF:= TAstParseCache.Get(AFile);
+  if PF.Tree = nil then Exit(False);
+  Result:= not WithSpansRow(PF.Tree.RootNode, ALine - 1);
+end;
+
 { field-free-without-nil: `F.Free;` / `Self.F.Free;` -> `FreeAndNil(F);`, and
-  System.SysUtils in the implementation uses when it is missing. }
+  System.SysUtils in the implementation uses when it is missing. Declines in a
+  `with` body (ReceiverIsOwnField). }
 function FixFreeWithoutNil(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 var
   Fld, Line, T, Lo: string;
@@ -116,6 +149,7 @@ begin
   if (Lo <> LowerCase(Fld) + '.free;') and (Lo <> 'self.' + LowerCase(Fld) + '.free;') and
      (Lo <> LowerCase(Fld) + '.free();') then
     Exit;
+  if not ReceiverIsOwnField(AFinding.FilePath, AFinding.StartLine) then Exit;  { a with-bound property }
   E:= Default(TTextEdit);
   E.FilePath  := AFinding.FilePath;
   E.Kind      := tekReplaceLines;

@@ -3538,6 +3538,72 @@ var
       CreditCastFieldWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps);
   end;
 
+  { Credit every direct `Result.<field> :=` below ANode to AWrites when <field>
+    is in AFields. Stops at a nested routine or an anonymous method: each has
+    its OWN Result (CreditResultFieldWrites visits a nested routine itself). }
+  procedure CreditResultMembers(const ANode: TTSNode;
+    AFields: TDictionary<string, Boolean>; AWrites: TDictionary<string, Integer>);
+  var
+    I     : Integer;
+    Cnt   : Integer;
+    LhsN  : TTSNode;
+    Member: string ;
+  begin
+    if ANode.IsNull or (ANode.NodeType = 'defProc') or (ANode.NodeType = 'lambda') then Exit;
+    if ANode.NodeType = 'assignment' then
+    begin
+      LhsN:= ANode.ChildByField('lhs');
+      if (not LhsN.IsNull) and (LhsN.NodeType = 'exprDot')
+         and (LhsN.ChildByField('lhs').NodeType = 'identifier')
+         and SameText(Trim(NodeStr(LhsN.ChildByField('lhs'))), 'Result') then
+      begin
+        Member:= LhsMemberIdent(LhsN);
+        if (Member <> '') and AFields.ContainsKey(Member) then
+        begin
+          if AWrites.TryGetValue(Member, Cnt) then AWrites[Member]:= Cnt + 1
+          else AWrites.Add(Member, 1);
+        end;
+      end;
+    end;
+    for I:= 0 to ANode.NamedChildCount - 1 do
+      CreditResultMembers(ANode.NamedChild(I), AFields, AWrites);
+  end;
+
+  { A FACTORY write: `Result.<field> := x` in a function whose declared return
+    type is a collected class owning <field>, written OUTSIDE that class's own
+    methods -- another class's method or a plain routine of this unit (the field
+    is private, so unit code may set it). ProcessDefProcs walks only the class's
+    own methods, so such a field was reported "read but never written" (v167
+    TAILS167B B4: TDataModuleReport.FKind set by TDataModuleModel.Build;
+    Charts.MemberAccess's FShowWrite set by CollectMemberAccess). Exact for the
+    same reason as the cast credit: Result is the routine's own result and its
+    declared type names the class, so a same-named field of another class is
+    never credited. Walks the whole tree. }
+  procedure CreditResultFieldWrites(const ANode: TTSNode;
+    AClassMap: TDictionary<string, Integer>;
+    AWriteMaps: TArray<TDictionary<string, Integer>>;
+    AFieldMaps: TArray<TDictionary<string, Boolean>>);
+  var
+    I   : Integer;
+    Idx : Integer;
+    HdrN: TTSNode;
+    TyN : TTSNode;
+    Ty  : string ;
+  begin
+    if ANode.IsNull then Exit;
+    if ANode.NodeType = 'defProc' then
+    begin
+      HdrN:= ANode.ChildByField('header');
+      TyN:= if HdrN.IsNull then HdrN else HdrN.ChildByField('type');
+      Ty:= if TyN.IsNull then '' else LowerCase(Trim(NodeStr(TyN)));
+      Ty:= Copy(Ty, LastDelimiter('.', Ty) + 1, MaxInt);
+      if (Ty <> '') and AClassMap.TryGetValue(Ty, Idx) then
+        CreditResultMembers(ANode.ChildByField('body'), AFieldMaps[Idx], AWriteMaps[Idx]);
+    end;
+    for I:= 0 to ANode.NamedChildCount - 1 do
+      CreditResultFieldWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps);
+  end;
+
   { Main referenced-never-set check. }
   procedure CheckReferencedNeverSet;
   var
@@ -3579,6 +3645,7 @@ var
           ReadMaps, WriteMaps, FieldMaps);
         CreditPropertyFieldWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps, -1);
         CreditCastFieldWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps);
+        CreditResultFieldWrites(PF.Tree.RootNode, ClassMap, WriteMaps, FieldMaps);
 
         { Emit findings for fields with >= 1 read and 0 writes. }
         for I:= 0 to Classes.Count - 1 do
