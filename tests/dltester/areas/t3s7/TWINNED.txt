@@ -1,0 +1,7 @@
+run_fieldrepo_lookup_filtered_rule.ps1 -> DLT.T3s7.FieldrepoLookupFilteredRule   (12 tests, 1:1)  WIP: NOT YET BUILT
+run_doc_p3_idempotency_sweep.ps1 -> DLT.T3s7.DocP3IdempotencySweep   (54 tests, 1:1)  WIP: NOT YET BUILT
+run_shared_unit_staleness.ps1 -> DLT.T3s7.SharedUnitStaleness   (35 tests, 1:1)  WIP: NOT YET BUILT
+run_v152_XCONST_fix.ps1 -> DLT.T3s7.V152XconstFix   PARTIAL (33 of 36 checks; a13/b5/e4 need a compiler)  WIP: NOT YET BUILT
+run_doc_p3_preserve_tags.ps1 -> DLT.T3s7.DocP3PreserveTags   (228 tests, 1:1)  WIP: NOT YET BUILT
+SKIPPED: see skipped.lst. UNTWINNED: run_fieldrepo_handlers, run_fieldrepo_dfmwrite (runner 126/0 with -SkipUnit -SkipForm), run_refact_extract_interface, run_refact_lazy_init.
+WIP commit: no compile, no area run, no RED proof, no HYG, no lint-all yet (see s7\STATE.md).

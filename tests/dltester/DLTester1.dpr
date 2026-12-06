@@ -80,7 +80,8 @@ uses
   DLT.Area.T3s3 in 'areas\t3s3\DLT.Area.T3s3.pas',
   DLT.Area.T3s4 in 'areas\t3s4\DLT.Area.T3s4.pas',
   DLT.Area.T3s5 in 'areas\t3s5\DLT.Area.T3s5.pas',
-  DLT.Area.T3s6 in 'areas\t3s6\DLT.Area.T3s6.pas';
+  DLT.Area.T3s6 in 'areas\t3s6\DLT.Area.T3s6.pas',
+  DLT.Area.T3s7 in 'areas\t3s7\DLT.Area.T3s7.pas';
 
 const
   EXIT_FAILED = 1;
