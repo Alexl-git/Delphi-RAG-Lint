@@ -164,17 +164,28 @@ function Assert-EngineCompanions {
 }
 
 <#
-  Copy-EngineFolder -Source <engine dir> -Dest <dir>   (LENG v158)
-    Copies the WHOLE engine folder -- exe, every DLL, tool exes, casts.castlib, drag-lint.json and
-    rules\ -- so a lane / battery copy is never exe-alone. Skips *.bak*, logs and IDE package files.
+  Copy-EngineFolder -Source <engine dir> -Dest <dir> [-IncludeManifest <manifest you wrote>]   (LENG v158; M5 1.67)
+    Copies the WHOLE engine folder -- exe, every DLL, tool exes, casts.castlib and rules\ -- so a lane / battery
+    copy is never exe-alone. Skips *.bak*, logs and IDE package files.
+    NEVER copies the source folder's drag-lint.json (1.67 MANIFEST-SAFE M5, incident 2026-12-05: a lane copy of
+    dll-win64 kept the real manifest, and a fixture's `index --all` re-indexed 5 real ORM3 DBs). A caller whose run
+    needs a manifest writes its own and passes it as -IncludeManifest: that file is copied to <Dest>\drag-lint.json.
+    Refused (throws): the source folder's own drag-lint.json, and any ...\third_party\dll-win*\drag-lint.json.
     Returns the path of <Dest>\drag-lint.exe.
 #>
 function Copy-EngineFolder {
-  [CmdletBinding()] param([Parameter(Mandatory)][string] $Source, [Parameter(Mandatory)][string] $Dest)
+  [CmdletBinding()] param([Parameter(Mandatory)][string] $Source, [Parameter(Mandatory)][string] $Dest, [string] $IncludeManifest = '')
+  if ($IncludeManifest) {
+    $own = [IO.Path]::GetFullPath($IncludeManifest)
+    if (-not (Test-Path -LiteralPath $own -PathType Leaf)) { throw "Copy-EngineFolder: -IncludeManifest $own does not exist" }
+    if ($own -ieq [IO.Path]::GetFullPath((Join-Path $Source 'drag-lint.json'))) { throw "Copy-EngineFolder: -IncludeManifest names the source folder's own drag-lint.json ($own); write a manifest of your own" }
+    if ($own -match '\\third_party\\dll-win(32|64)\\drag-lint\.json$') { throw "Copy-EngineFolder: -IncludeManifest names a deployed / tracked engine manifest ($own); write a manifest of your own" }
+  }
   [void](New-Item -ItemType Directory -Force -Path $Dest)
-  foreach ($f in (Get-ChildItem -LiteralPath $Source -File | Where-Object { $_.Name -notmatch '\.bak|\.log$|\.bpl$|\.dcp$|\.rsm$|\.txt$' })) {
+  foreach ($f in (Get-ChildItem -LiteralPath $Source -File | Where-Object { ($_.Name -notmatch '\.bak|\.log$|\.bpl$|\.dcp$|\.rsm$|\.txt$') -and ($_.Name -ne 'drag-lint.json') })) {
     Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $Dest $f.Name) -Force
   }
+  if ($IncludeManifest) { Copy-Item -LiteralPath $own -Destination (Join-Path $Dest 'drag-lint.json') -Force }
   if (Test-Path -LiteralPath (Join-Path $Source 'rules')) {
     Copy-Item -LiteralPath (Join-Path $Source 'rules') -Destination $Dest -Recurse -Force
   }

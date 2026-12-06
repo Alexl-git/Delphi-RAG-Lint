@@ -50,8 +50,9 @@ try {
   Check 'no -RequireConfig: folder without drag-lint.json still passes (old behaviour kept)' ((Test-EngineCompanions -Exe (Join-Path $noCfg 'drag-lint.exe')).Ok)
   $rc = Test-EngineCompanions -Exe (Join-Path $noCfg 'drag-lint.exe') -RequireConfig
   Check '-RequireConfig: folder without drag-lint.json FAILS (positive control)' ((-not $rc.Ok) -and ($rc.Message -match 'drag-lint\.json')) $rc.Message
-  [IO.File]::WriteAllText((Join-Path $src 'drag-lint.json'), '{}')
-  $withCfg = Join-Path $work 'withcfg'; [void](Copy-EngineFolder -Source $src -Dest $withCfg)
+  # 1.67 MANIFEST-SAFE M5: the manifest travels only when the caller names one it wrote (-IncludeManifest).
+  $ownCfg = Join-Path $work 'own-drag-lint.json'; [IO.File]::WriteAllText($ownCfg, '{}')
+  $withCfg = Join-Path $work 'withcfg'; [void](Copy-EngineFolder -Source $src -Dest $withCfg -IncludeManifest $ownCfg)
   Check '-RequireConfig: folder with drag-lint.json passes' ((Test-EngineCompanions -Exe (Join-Path $withCfg 'drag-lint.exe') -RequireConfig).Ok)
   $rcl = Join-Path $Repo 'tests\autotest\lib\EngineCompanions.ps1'
   $o2 = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -Command ". '$rcl'; Assert-EngineCompanions -Exe '$noCfg\drag-lint.exe' -RequireConfig; 'REACHED'" 2>&1 | ForEach-Object { "$_" } } | Out-String   # exe-freshness: absent
@@ -76,6 +77,30 @@ try {
   Check 'copies rules\' (Test-Path "$cp\rules\r1.scm")
   Check 'skips *.bak*' (-not (Test-Path "$cp\drag-lint.exe.bak-old"))
   Check 'copy passes the companion check' ((Test-EngineCompanions -Exe $exe2).Ok)
+
+  Write-Host '[3b] Copy-EngineFolder never carries the source manifest (1.67 MANIFEST-SAFE M5, incident 2026-12-05)'
+  # A planted manifest beside the source exe stands for the REAL dll-win64 drag-lint.json (39 real sections): a copy that
+  # kept it re-indexed 5 real ORM3 DBs from a fixture's index --all.
+  $planted = Join-Path $work 'planted'
+  [void](New-Item -ItemType Directory -Force -Path $planted)
+  foreach ($n in 'drag-lint.exe', 'tree-sitter.dll', 'sqlite3.dll') { [IO.File]::WriteAllText((Join-Path $planted $n), 'x') }
+  [IO.File]::WriteAllText((Join-Path $planted 'drag-lint.json'), '{"indexes":{"sections":[{"name":"REAL","include":["C:\\real"]}]}}')
+  $m5 = Join-Path $work 'm5-default'
+  $ok5 = $true; try { [void](Copy-EngineFolder -Source $planted -Dest $m5) } catch { $ok5 = $false; $e5 = $_.Exception.Message }
+  Check 'M5 default copy runs' $ok5 "$e5"
+  Check 'M5 default copy has NO drag-lint.json (the planted manifest stays behind)' (-not (Test-Path -LiteralPath (Join-Path $m5 'drag-lint.json')))
+  Check 'M5 ... and still has the exe + companions' ((Test-Path -LiteralPath (Join-Path $m5 'drag-lint.exe')) -and (Test-Path -LiteralPath (Join-Path $m5 'sqlite3.dll')))
+  $mine = Join-Path $work 'lane-manifest.json'; [IO.File]::WriteAllText($mine, '{"indexes":{"sections":[]}}')
+  $m5b = Join-Path $work 'm5-include'
+  $okb = $true; try { [void](Copy-EngineFolder -Source $planted -Dest $m5b -IncludeManifest $mine) } catch { $okb = $false; $eb = $_.Exception.Message }
+  $got = if (Test-Path -LiteralPath (Join-Path $m5b 'drag-lint.json')) { [IO.File]::ReadAllText((Join-Path $m5b 'drag-lint.json')) } else { '<none>' }
+  Check 'M5 positive control: -IncludeManifest <a manifest the caller wrote> puts THAT file beside the copy' ($okb -and ($got -eq '{"indexes":{"sections":[]}}')) "$eb got=$got"
+  $okc = $true; try { [void](Copy-EngineFolder -Source $planted -Dest (Join-Path $work 'm5-self') -IncludeManifest (Join-Path $planted 'drag-lint.json')) } catch { $okc = $false }
+  Check 'M5 -IncludeManifest naming the SOURCE folder''s own drag-lint.json is refused' (-not $okc)
+  $fakeDep = Join-Path $work 'x\third_party\dll-win64'; [void](New-Item -ItemType Directory -Force -Path $fakeDep)
+  [IO.File]::WriteAllText((Join-Path $fakeDep 'drag-lint.json'), '{}')
+  $okd = $true; try { [void](Copy-EngineFolder -Source $planted -Dest (Join-Path $work 'm5-dep') -IncludeManifest (Join-Path $fakeDep 'drag-lint.json')) } catch { $okd = $false }
+  Check 'M5 -IncludeManifest naming a third_party\dll-win*\drag-lint.json is refused' (-not $okd)
 
   Write-Host '[4] Set-NoErrorPopup'
   $mode = Set-NoErrorPopup
