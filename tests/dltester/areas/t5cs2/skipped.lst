@@ -1,0 +1,1 @@
+run_doctests_v021	the wrapper runs tests\run_v021_doctests.bat, which stitches 27 legacy .bat fixtures that compile .dpr files with dcc64 and call a retired exe -- skipped: needs dcc + redesign line (a DUnitX port of each fixture's engine calls on the lane engine, with a TDLProcess dcc gate only where a fixture compiles; runner not run)

@@ -91,6 +91,7 @@ const
     'end;'#13#10 +
     'end.'#13#10;
 
+var
   GDir: string;
 
 
