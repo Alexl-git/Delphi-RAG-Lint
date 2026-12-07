@@ -140,7 +140,7 @@ end;
 procedure SelfTestSchema(const pDir: string; pSchema: Integer);
 const
   SchemaRestoredFrom = 7;  // a schema-7 fixture is migrated on open (FR-BUGS B3) ...
-  SchemaRestoredAs = 8;    // ... and reads as schema 8
+  SchemaRestoredAs = 9;    // ... and reads as schema 9 (1.67)
 var
   VPath, VTag: string;
   VPlain, VOver, VOther, VAll: TDLRepoTableDesc;
@@ -278,8 +278,8 @@ end;
 
 procedure SelfTestShared(const pDir: string);
 const
-  SchemaKnown = 8;  // newest schema the reader knows (1.63, contract C3)
-  SchemaNewer = 9;  // one above it: read by known columns, one remark
+  SchemaKnown = 9;  // newest schema the reader knows (1.67: homes; describe reads none of the new tables)
+  SchemaNewer = 10;  // one above it: read by known columns, one remark
 var
   VS7, VSynth, VBefore, VMsg: string;
   VDesc: TDLRepoTableDesc;
@@ -294,12 +294,12 @@ begin
   DescribeOf(VS7, 'FOLDERS', 'FoldersForm', 'gridFolders', '');
   Check(VBefore = FileStamp(VS7), 'file bytes + mtime unchanged after Describe');
   Check(not TFile.Exists(VS7 + '-journal') and not TFile.Exists(VS7 + '-wal'), 'no journal left behind');
-  VSynth := TPath.Combine(TPath.GetTempPath, 'fr3-synth8.dlrepo');
+  VSynth := TPath.Combine(TPath.GetTempPath, 'fr3-synth9.dlrepo');
   AddFutureColumn(VS7, VSynth, SchemaKnown);
   try
     VDesc := DescribeOf(VSynth, 'FOLDERS', '', '', '');
     Check((VDesc.Schema = SchemaKnown) and (Length(VDesc.Remarks) = 0) and (Length(VDesc.Fields) > 0),
-      'schema 8 (1.63, C3): known schema, no remark, an extra column ignored');
+      'schema 9 (1.67): known schema, no remark, an extra column ignored');
   finally
     TFile.Delete(VSynth);
   end;
@@ -308,7 +308,7 @@ begin
   try
     VDesc := DescribeOf(VSynth, 'FOLDERS', '', '', '');
     Check((VDesc.Schema = SchemaNewer) and (Length(VDesc.Remarks) = 1) and (Length(VDesc.Fields) > 0),
-      'schema 9: one remark, known columns read');
+      'schema 10: one remark, known columns read');
   finally
     TFile.Delete(VSynth);
   end;

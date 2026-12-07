@@ -18,7 +18,7 @@
 [CmdletBinding()]
 param([string]$Exe = '', [string]$WorkDir = '')
 # Defaults that need the script path are resolved in the body (see P1).
-if (-not $Exe)     { $Exe     = Join-Path $PSScriptRoot '..\..\src\cli\Win64\Debug\drag-lint.exe' }
+if (-not $Exe)     { $Exe     = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.67 L2 T-08: DRAGLINT_EXE, deployed, else this tree's Debug build
 if (-not $WorkDir) { $WorkDir = Join-Path ([IO.Path]::GetTempPath()) "v152-bk-tooling2b-$PID" }
 $ErrorActionPreference = 'Continue'
 $script:fail = 0; $script:pass = 0
@@ -129,7 +129,8 @@ try {
   $pcDir = Join-Path $WorkDir 'p1ctl'; [IO.Directory]::CreateDirectory($pcDir) | Out-Null
   [IO.File]::WriteAllText("$pcDir\ctl.ps1", "[CmdletBinding()]`r`nparam([string]`$Exe = `"`$PSScriptRoot\..\x.exe`", [string]`$RulesDir = (Join-Path `$PSScriptRoot 'r'))`r`n", [Text.Encoding]::ASCII)
   $ctlBad = @(Get-PathDefaultsInParam (Get-ChildItem -LiteralPath $pcDir -Filter *.ps1))
-  Check 'P1 CONTROL a fixture with $PSScriptRoot-derived -Exe and -RulesDir defaults inside param() is flagged' ($ctlBad.Count -eq 2) ($ctlBad -join '; ')  Check 'P1 no advanced runner has ANY default (-Exe, -RulesDir, -Repo, ...) derived from the script path inside param()' ($bad.Count -eq 0) ("$($bad.Count): " + (($bad | Select-Object -First 8) -join '; '))
+  Check 'P1 CONTROL a fixture with $PSScriptRoot-derived -Exe and -RulesDir defaults inside param() is flagged' ($ctlBad.Count -eq 2) ($ctlBad -join '; ')
+  Check 'P1 no advanced runner has ANY default (-Exe, -RulesDir, -Repo, ...) derived from the script path inside param()' ($bad.Count -eq 0) ("$($bad.Count): " + (($bad | Select-Object -First 8) -join '; '))
   Check 'P1 no advanced runner has a param() default derived from $PSScriptRoot / $MyInvocation / $PSCommandPath (-Exe, -RulesDir, -Repo, ...)' ($bad.Count -eq 0) ("$($bad.Count): " + (($bad | Select-Object -First 8) -join '; '))
   $pdir = Join-Path $WorkDir 'p\a\b'; [IO.Directory]::CreateDirectory($pdir) | Out-Null
   [IO.File]::WriteAllText("$pdir\old.ps1", "[CmdletBinding()]`r`nparam([string]`$Repo = (Resolve-Path `"`$PSScriptRoot\..\..`" -ErrorAction SilentlyContinue).Path)`r`n`"REPO=[`$Repo]`"`r`n", [Text.Encoding]::ASCII)
@@ -151,5 +152,6 @@ try {
   try { [IO.Directory]::Delete($WorkDir, $true) } catch { $null = $_ }
 }
 Write-Host ("run_v152_BK-TOOLING2B: {0} pass, {1} fail" -f $script:pass, $script:fail)
+if ($script:pass -eq 0) { Write-Host 'run_v152_BK-TOOLING2B: FAIL (no check ran: vacuous run)' -ForegroundColor Red; exit 1 }
 if ($script:fail -gt 0) { Write-Host 'run_v152_BK-TOOLING2B: FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'run_v152_BK-TOOLING2B: PASS' -ForegroundColor Green; exit 0

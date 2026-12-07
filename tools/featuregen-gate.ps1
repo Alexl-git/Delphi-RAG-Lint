@@ -13,7 +13,8 @@
   The exe is the tool's build output, src\tools\featuregen\featuregen.exe (gitignored).
   It is REBUILT here (build\_build_featuregen_local.bat) when missing or older than its
   sources (tools\featuregen-ensure.ps1); a failed build is GATE BROKEN. Or the file named by
-  the environment variable FEATUREGEN_EXE (used as is). The engine is <root>\third_party\dll-win64\drag-lint.exe.
+  the environment variable FEATUREGEN_EXE (used as is). The engine is the file named by DRAGLINT_EXE, else
+  <root>\third_party\dll-win64\drag-lint.exe, else (a lane worktree) <root>\src\cli\Win64\Debug\drag-lint.exe.
   The tool never ships: nothing here, and nothing in build\pack-lint-release.ps1,
   copies it into a payload.
 #>
@@ -23,7 +24,14 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path -LiteralPath $Repo).Path
 . (Join-Path $PSScriptRoot 'featuregen-ensure.ps1')
+# 1.67 L2 D-03: the engine whose --help / menu-tree the pages are harvested from. DRAGLINT_EXE (a lane's own engine) first, then the
+# deployed one, then this tree's own Debug build -- a lane worktree has no deployed exe, and a DIFFERENT engine's harvest churns site-pages.json.
 $engine = Join-Path $Repo 'third_party\dll-win64\drag-lint.exe'
+if ($env:DRAGLINT_EXE -and (Test-Path -LiteralPath $env:DRAGLINT_EXE)) { $engine = $env:DRAGLINT_EXE }
+elseif (-not (Test-Path -LiteralPath $engine)) {
+  $own = Join-Path $Repo 'src\cli\Win64\Debug\drag-lint.exe'
+  if (Test-Path -LiteralPath $own) { $engine = $own }
+}
 try { $exe = Get-FeatureGenExe -Repo $Repo }
 catch {
   Write-Host "feature pages: GATE BROKEN -- $($_.Exception.Message) (build\_build_featuregen_local.bat builds it, or set FEATUREGEN_EXE)" -ForegroundColor Red

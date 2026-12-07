@@ -19,7 +19,7 @@
     implicit ones below are followed; a table's own INTEGER PRIMARY KEY id is dropped. An id that points nowhere is
     written as <dangling> (0 / negative sentinels stay as they are). Paths lose the indexed root prefix.
   * masked: columns named *_at / *_at_unix / *_at_fingerprint (timestamps, engine stamp); schema_meta 10-digit unix
-    times; schema_meta indexer_fingerprint / resolver_fingerprint / grammar_dlls (version stamps; -KeepVersionStamps
+    times; schema_meta indexer_fingerprint / resolver_fingerprint / grammar_dlls / purity_inputs / concept_derived_stamp_unix (version stamps; -KeepVersionStamps
     compares them).
   * FTS5 tables: the virtual table is compared through fts5vocab ('col': term, column, docs, hits), so a rowid change
     is invisible but a different index is not; the FTS shadow tables (_data _idx _docsize _config) are skipped.
@@ -205,7 +205,8 @@ $script:ImplicitFk = @{
 # id-like columns that are NOT ids of this DB (kept raw on purpose)
 $script:RawIdOk = @('orm_links.delphi_symbol_id', 'orm_links.sql_symbol_id', 'fb_datasets.ds_id')
 $script:MaskColumn = '(_at|_at_unix|_at_fingerprint)$'
-$script:VersionKeys = @('indexer_fingerprint', 'resolver_fingerprint', 'grammar_dlls')
+# 1.67 L2 T-06: purity_inputs (sha1 of the proc-type names) and concept_derived_stamp_unix (a hash, not a time) are derived stamps like the fingerprints
+$script:VersionKeys = @('indexer_fingerprint', 'resolver_fingerprint', 'grammar_dlls', 'purity_inputs', 'concept_derived_stamp_unix')
 
 function Get-TableSql([string]$Db, [string]$Table, [ref]$Masked, [ref]$Warn) {
   $cols = [DlGoldenStore1]::Query($Db, "SELECT name, pk, type FROM pragma_table_info('$Table') ORDER BY cid")
