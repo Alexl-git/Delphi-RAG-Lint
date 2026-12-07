@@ -2177,7 +2177,9 @@ type
       /// read-safe init runs (connect + PrepareStatements), so query verbs and
       /// the LSP server never issue DDL-on-read (which on a win32 sqlite3.dll
       /// silently DROPs the string_literals sync triggers). Default False = the
-      /// write behaviour, byte-identical to before this parameter existed.</param>
+      /// write behaviour, byte-identical to before this parameter existed.
+      /// A file with the ReadOnly attribute is opened read-only (immutable, see
+      /// IsImmutableIndexFile) whatever AReadOnly says (1.68 LIBSHARE).</param>
       /// <remarks>
       /// Read-only callers should first check the schema READ gate (IsSchemaCurrent's
       /// AFound through IsSchemaReadable, or use OpenReadable) and emit the actionable
@@ -7182,7 +7184,10 @@ function IsLocalScopedKind(const AKindText: string): Boolean; forward; { 1.53.0 
 constructor TSQLiteSymbolStore.Create(const ADbPath: string; AReadOnly: Boolean = False);
 begin
   inherited Create;
-  FReadOnly      := AReadOnly;
+  { 1.68 LIBSHARE: a file with the ReadOnly attribute (a shared library copy) is
+    read, never written, even when a writer was asked for: Connect then opens it
+    immutable (no -wal / -shm beside it) and every FReadOnly guard skips its write. }
+  FReadOnly      := AReadOnly or IsImmutableIndexFile(ADbPath);
   FHasMemberAccesses:= -1; { probed lazily -- see HasMemberAccesses }
   FHasEffectCols    := -1; { probed lazily -- see HasEffectCols }
   FHasUseOriginCols := -1; { N-06: probed lazily -- see HasUseOriginCols }
@@ -7234,7 +7239,7 @@ begin
   FScopeWrites     := 0;
   FScopeNewWrites  := 0;
   FScopeWholeByShare:= False;
-  Connect(ADbPath, AReadOnly);
+  Connect(ADbPath, FReadOnly);
   { v0.86 Task 4: a read-only open still needs its SELECT queries built. In the
     write path PrepareStatements is Migrate's last step; read verbs never call
     Migrate, so build the statements here. PrepareStatements executes no SQL
