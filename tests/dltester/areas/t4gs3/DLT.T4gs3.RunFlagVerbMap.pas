@@ -70,7 +70,7 @@ const
     '--seed', '--warmup-ms', '--delphi-lsp-config', '--columns', '--field', '--form', '--impl', '--kinds', '--tables',
     '--view', '--server-unit', '--mode', '--plan-dir', '--seed-dir', '--backup-manifest', '--for-swap', '--legacy',
     '--discard', '--include-edited', '--map', '--to-bytetag', '--before', '--after', '--run', '--run-dir', '--no-manifest',
-    '--fix-callers', '--tests-dir'];
+    '--fix-callers', '--tests-dir', '--via-modules'];
 
 type
   TGap = record
