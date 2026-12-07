@@ -1021,9 +1021,11 @@ type
       /// <param name="AScopeWhere">The scoped pass's `refs` predicate, '' on a whole-DB pass.</param>
       /// <param name="AStaleWhere">The stale-file exclusion, '' when no file is stale.</param>
       /// <remarks>
-      /// Runs after every project read stream, inside the pass's transaction. First
-      /// clears what an earlier pass wrote on the reads in scope, so a library that is no longer
-      /// attached leaves no stale target. The counts are the resolver's LibReadStats. A library
+      /// Runs after every project read stream, inside the pass's transaction. A pass with no
+      /// library store open returns at once and KEEPS the targets of the last library run (1.52
+      /// EXTR H1: there is nothing to put back). A pass with a library store first clears what an
+      /// earlier pass wrote on the reads in scope, then re-resolves them, so a read the library no
+      /// longer answers loses its target. The counts are the resolver's LibReadStats. A library
       /// target never gets a call_edges row: the name on the ref is the edge.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
