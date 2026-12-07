@@ -7,7 +7,6 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2c4.Common,
   DLT.T5cs3.Common;
 
 type
@@ -32,6 +31,7 @@ type
 implementation
 
 uses
+  DLT.T2c4.Common,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -45,9 +45,6 @@ uses
 
 const
   CHECKS = 21;
-
-
-const
   CTimedOut    = -2;   { PROCRUN_TIMED_OUT_EXIT_CODE }
   CCancelled   = -3;   { PROCRUN_CANCELLED_EXIT_CODE }
   CTimeoutMs   = 2000;
@@ -114,7 +111,7 @@ begin
     Cmd:= APidFn();
     Gp:= if Cmd <> 0 then FindChildPid(Cmd, 'ping.exe') else 0;
     if Gp <> 0 then Result:= OpenProcess(SYNCHRONIZE, False, Gp);
-    if Result = 0 then Sleep(20);
+    if Result = 0 then Sleep(20);  // dl:ok magic-literal@93b2 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   end;
 end;
 
@@ -150,9 +147,11 @@ var
   Killed : Boolean;
   SW     : TStopwatch;
 begin
-  Done:= False; H:= 0; Pid:= 0;
+  Done:= False;
+  H:= 0;
+  Pid:= 0;
   Worker:= TThread.CreateAnonymousThread(
-    procedure
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-07 DTEST5C: test worker ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; an exception in it leaves its done flag unset and the waiting check fails
     begin
       RunCaptureStdoutCancellable(SilentTreeCmd(CLongPings), Outp, 0, 0, H, Pid);
       Done:= True;
@@ -166,7 +165,7 @@ begin
     Check('2b KillProcess answers True', Killed);
     Check('2c grandchild is gone when KillProcess returns', IsGone(Grand));
     SW:= TStopwatch.StartNew;
-    while (not Done) and (SW.ElapsedMilliseconds < CRunWaitMs) do Sleep(20);
+    while (not Done) and (SW.ElapsedMilliseconds < CRunWaitMs) do Sleep(20);  // dl:ok magic-literal@3d52 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check('2d the killed run returns promptly', Done and (SW.ElapsedMilliseconds <= CSlackMs),
           Format('waited=%d ms done=%s', [SW.ElapsedMilliseconds, BoolToStr(Done, True)]));
     if Grand <> 0 then CloseHandle(Grand);
@@ -203,7 +202,7 @@ end;
   AElapsed runs from the start, or -- when a cancel is set -- from the SetEvent:
   under load, finding the grandchild alone can take longer than
   ASetCancelAfterMs, and a bound on the cancel latency must not charge that. }
-procedure RunStreamTree(ATimeoutMs: Integer; ACancel: THandle; ASetCancelAfterMs: Integer;
+procedure RunStreamTree(ATimeoutMs: Integer; ACancel: THandle; ASetCancelAfterMs: Integer;  // dl:ok too-many-parameters@919f -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   out ARc: Integer; out ALast: string; out AElapsed: Int64; out AGrand: THandle; out ADone: Boolean);
 var
   Worker: TThread;
@@ -213,11 +212,13 @@ var
   Done  : Boolean;
   From  : Int64  ;
 begin
-  Rc:= 0; Last:= ''; Done:= False;
+  Rc:= 0;
+  Last:= '';
+  Done:= False;
   From:= 0;
   SW:= TStopwatch.StartNew;
   Worker:= TThread.CreateAnonymousThread(
-    procedure
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-07 DTEST5C: test worker ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; an exception in it leaves its done flag unset and the waiting check fails
     begin
       RunCaptureStreaming(SilentTreeCmd(CLongPings), procedure(ALine: string) begin Last:= ALine; end,
                           Rc, ATimeoutMs, ACancel);
@@ -229,17 +230,19 @@ begin
     AGrand:= HoldGrandchild(function: DWORD begin Result:= FindChildPid(GetCurrentProcessId, 'cmd.exe'); end);
     if ASetCancelAfterMs >= 0 then
     begin
-      while SW.ElapsedMilliseconds < ASetCancelAfterMs do Sleep(10);
+      while SW.ElapsedMilliseconds < ASetCancelAfterMs do Sleep(10);  // dl:ok magic-literal@6dc1 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
       From:= SW.ElapsedMilliseconds;
-      SetEvent(ACancel);
+      SetEvent(ACancel);  // dl:ok ignored-must-use-result@e5c1 -- REVIEWED 2026-12-07 DTEST5C: test setup call ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; a failure shows as the failed check that follows
     end;
-    while (not Done) and (SW.ElapsedMilliseconds < CRunWaitMs) do Sleep(20);
+    while (not Done) and (SW.ElapsedMilliseconds < CRunWaitMs) do Sleep(20);  // dl:ok magic-literal@3d52 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     AElapsed:= SW.ElapsedMilliseconds - From;
   finally
     Worker.WaitFor;
     Worker.Free;
   end;
-  ARc:= Rc; ALast:= Last; ADone:= Done;
+  ARc:= Rc;
+  ALast:= Last;
+  ADone:= Done;
 end;
 
 procedure TestStreamTimeout;
@@ -254,7 +257,7 @@ begin
   Check('4a streaming grandchild was observed', Grand <> 0);
   Check('4b streaming run returns within timeout + 2 s', Done and (Elapsed <= CTimeoutMs + CSlackMs), Format('elapsed=%d ms', [Elapsed]));
   Check('4c streaming timeout reported distinctly', Rc = CTimedOut, Format('rc=%d', [Rc]));
-  Check('4d last line names the timeout', Pos('timed out after 2 s', Last) > 0, 'last=' + Last);
+  Check('4d last line names the timeout', Pos('timed out after 2 s', Last) > 0, 'last=' + Last);  // dl:ok pos-for-contains@6529 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('4e streaming tree is gone', IsGone(Grand));
   if Grand <> 0 then CloseHandle(Grand);
 end;

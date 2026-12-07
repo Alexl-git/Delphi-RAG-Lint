@@ -7,7 +7,6 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2c4.Common,
   DLT.T5cs3.Common;
 
 type
@@ -32,6 +31,7 @@ type
 implementation
 
 uses
+  DLT.T2c4.Common,
   Winapi.Windows,
   System.SysUtils,
   System.Classes,
@@ -77,7 +77,7 @@ end;
 function ChildBeatOpen: Boolean;
 begin
   BeatBegin('index');
-  var Ch: TControlChannel:= TControlChannel.Create([], 'test', 'test', 'index', True);
+  var Ch: TControlChannel:= TControlChannel.Create([], 'test', 'test', 'index', True);  // dl:ok object-leak@f617 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts (on success the object lives until the child process ends, by design)
   var Err: string;
   Result:= Ch.Start(Err);
   if not Result then
@@ -86,14 +86,14 @@ end;
 
 procedure RunChild(const AMode: string);
 begin
-  if (AMode = 'advance') or (AMode = 'frozen') then
+  if (AMode = 'advance') or (AMode = 'frozen') then  // dl:ok collapsible-if@9f6b -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     if not ChildBeatOpen then
     begin
       Writeln('child: no heartbeat pipe');
       ExitCode:= CNoPipeExit;
       Exit;
     end;
-  if AMode = 'advance' then
+  if AMode = 'advance' then  // dl:ok string-if-chain@ce01 -- REVIEWED 2026-12-07 DTEST5C: verb dispatch of the fake child; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   begin
     BeatStep('work', CAdvanceMs div CAdvanceStep);
     var Sw: TStopwatch:= TStopwatch.StartNew;
@@ -135,7 +135,7 @@ begin
   Seen:= '';
   Stop:= False;
   var Probe: TThread:= TThread.CreateAnonymousThread(
-    procedure
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-07 DTEST5C: test worker ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; an exception in it leaves its done flag unset and the waiting check fails
     begin
       while not Stop do
       begin
@@ -154,8 +154,8 @@ begin
     Probe.Free;
   end;
   Check('H1a exit 0, not killed', Rc = 0, Format('rc=%d after %d ms', [Rc, Ms]));
-  Check('H1b its own output arrived', Pos('child-done advance', Outp) > 0, Outp);
-  Check('H5a ProcRunBeatText named the action while it ran', Pos('index', Seen) > 0, 'seen=' + Seen);
+  Check('H1b its own output arrived', Pos('child-done advance', Outp) > 0, Outp);  // dl:ok pos-for-contains@55fb -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('H5a ProcRunBeatText named the action while it ran', Pos('index', Seen) > 0, 'seen=' + Seen);  // dl:ok pos-for-contains@05ff -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('H5b and is empty once the run returned', ProcRunBeatText = '', 'now=' + ProcRunBeatText);
   Rc:= RunMode('frozen', Outp, Ms);
   Check('H2a killed as timed out', Rc = CTimedOut, Format('rc=%d', [Rc]));
@@ -191,7 +191,7 @@ initialization
   if (ParamCount >= 2) and (ParamStr(1) = CHILD_SWITCH) then
   begin
     RunChild(ParamStr(2));
-    Halt(ExitCode);
+    Halt(ExitCode);  // dl:ok halt-in-library@559a -- REVIEWED 2026-12-07 DTEST5C: child-process switch: DLTester1.exe re-launched as the ported program's own child ends here before DUnitX starts; never reached in a test run
   end;
   TC4Registry.Add('T5cs3ProcrunHeartbeatCheck', S3Ids(CHECKS));
   TDUnitX.RegisterTestFixture(TDLT5cs3ProcrunHeartbeatTest);

@@ -7,7 +7,6 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2c4.Common,
   DLT.T5cs3.Common;
 
 type
@@ -32,6 +31,7 @@ type
 implementation
 
 uses
+  DLT.T2c4.Common,
   System.SysUtils,
   System.Classes,
   System.IOUtils,

@@ -7,7 +7,6 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2c4.Common,
   DLT.T5cs3.Common;
 
 type
@@ -32,6 +31,7 @@ type
 implementation
 
 uses
+  DLT.T2c4.Common,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -61,7 +61,7 @@ end;
 
 procedure ResetMarker;
 begin
-  if TFile.Exists(GRan) then TFile.Delete(GRan);
+  if TFile.Exists(GRan) then TFile.Delete(GRan);  // dl:ok stat-gated-destructive@ea12 -- REVIEWED 2026-12-07 DTEST5C: scratch marker file in a DLT.Temp folder; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 { Lines the marker file holds, in order. Absent file = no lines, which is the
@@ -76,7 +76,7 @@ begin
   try
     { A job may be mid-write; a share-denied read here would look like a test
       failure rather than a timing artefact. }
-    try L.LoadFromFile(GRan); except Exit; end;
+    try L.LoadFromFile(GRan); except Exit; end;  // dl:ok bare-except@8b58, default-encoding-io@8b58, try-except-swallowed@8b58 -- REVIEWED 2026-12-07 DTEST5C: marker-file read racing the job that appends to it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: ASCII marker lines written by cmd echo; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Result:= L.ToStringArray;
   finally
     L.Free;
@@ -109,7 +109,7 @@ begin
   while SW.ElapsedMilliseconds < AMaxMs do
   begin
     if ACond() then Exit(True);
-    Sleep(50);
+    Sleep(50);  // dl:ok magic-literal@900a -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   end;
   Result:= ACond();
 end;
@@ -119,9 +119,7 @@ var
   Err: string;
 begin
   if not HoldEngine(ASeconds, Err) then
-  begin
     raise EInvalidOpException.Create('could not write the engine hold: ' + Err);
-  end;
 end;
 
 procedure Release;
@@ -141,7 +139,7 @@ begin
   ResetMarker;
   JobQueue.Enqueue(MakeMarkerJob('one', ''));
   Check('1 positive control: a job runs when nothing is held',
-        WaitFor(8000, function: Boolean begin Result:= MarkerCount >= 1 end),
+        WaitFor(8000, function: Boolean begin Result:= MarkerCount >= 1 end),  // dl:ok large-magic-number@051b, magic-literal@051b -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'the queue never ran a job, so nothing below measures the gate');
 end;
 
@@ -151,10 +149,10 @@ var
   St: TQueueState;
 begin
   ResetMarker;
-  Hold(6);
+  Hold(6);  // dl:ok magic-literal@6669 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   try
     JobQueue.Enqueue(MakeMarkerJob('held', ''));
-    Sleep(2000);
+    Sleep(2000);  // dl:ok large-magic-number@8843, magic-literal@8843 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check('2a the job did NOT run while the engine was held', MarkerCount = 0,
           Format('marker has %d line(s) -- the queue started a job inside a build window', [MarkerCount]));
     St:= JobQueue.GetState;
@@ -174,9 +172,9 @@ procedure TestRunsAfterRelease;
 begin
   Release;
   Check('3 the deferred job runs once the hold is released',
-        WaitFor(9000, function: Boolean begin Result:= MarkerCount >= 1 end),
+        WaitFor(9000, function: Boolean begin Result:= MarkerCount >= 1 end),  // dl:ok large-magic-number@7bec, magic-literal@7bec -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'the job was dropped rather than deferred -- worse than not gating at all');
-  Sleep(500);
+  Sleep(500);  // dl:ok large-magic-number@b199, magic-literal@b199 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('3b it ran exactly once', MarkerCount = 1,
         Format('marker has %d line(s)', [MarkerCount]));
 end;
@@ -186,20 +184,20 @@ end;
 procedure TestCoalesceUnderHold;
 begin
   ResetMarker;
-  Hold(4);
+  Hold(4);  // dl:ok magic-literal@d681 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   try
     JobQueue.Enqueue(MakeMarkerJob('c1', 'samekey'));
     JobQueue.Enqueue(MakeMarkerJob('c2', 'samekey'));
     JobQueue.Enqueue(MakeMarkerJob('c3', 'samekey'));
-    Sleep(300);
+    Sleep(300);  // dl:ok large-magic-number@2f1c, magic-literal@2f1c -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check('4a three jobs with one key collapse to one while held',
           JobQueue.GetState.QueueDepth = 1,
           Format('QueueDepth=%d', [JobQueue.GetState.QueueDepth]));
   finally
     Release;
   end;
-  WaitFor(9000, function: Boolean begin Result:= MarkerCount >= 1 end);
-  Sleep(500);
+  WaitFor(9000, function: Boolean begin Result:= MarkerCount >= 1 end);  // dl:ok large-magic-number@bb13, magic-literal@bb13 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Sleep(500);  // dl:ok large-magic-number@b199, magic-literal@b199 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('4b exactly one of them ran, and it is the LAST enqueued',
         (MarkerCount = 1) and (Length(MarkerLines) = 1) and (Trim(MarkerLines[0]) = 'c3'),
         Format('marker: [%s]', [string.Join('|', MarkerLines)]));
@@ -212,15 +210,15 @@ var
   Lines: TArray<string>;
 begin
   ResetMarker;
-  Hold(4);
+  Hold(4);  // dl:ok magic-literal@d681 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   try
     JobQueue.Enqueue(MakeMarkerJob('aaa', 'k-a'));
     JobQueue.Enqueue(MakeMarkerJob('bbb', 'k-b'));
   finally
     Release;
   end;
-  WaitFor(12000, function: Boolean begin Result:= MarkerCount >= 2 end);
-  Sleep(500);
+  WaitFor(12000, function: Boolean begin Result:= MarkerCount >= 2 end);  // dl:ok large-magic-number@5562, magic-literal@5562 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Sleep(500);  // dl:ok large-magic-number@b199, magic-literal@b199 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Lines:= MarkerLines;
   Check('5 deferred jobs keep their order',
         (Length(Lines) = 2) and (Trim(Lines[0]) = 'aaa') and (Trim(Lines[1]) = 'bbb'),
@@ -236,17 +234,17 @@ var
   Elaps: Int64     ;
 begin
   ResetMarker;
-  Hold(30);
+  Hold(30);  // dl:ok magic-literal@9459 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   try
     JobQueue.Enqueue(MakeMarkerJob('shutdown', ''));
-    Sleep(400);
+    Sleep(400);  // dl:ok large-magic-number@42f6, magic-literal@42f6 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     SW:= TStopwatch.StartNew;
     ShutdownJobQueue;
     Elaps:= SW.ElapsedMilliseconds;
     Check('6a shutdown returns promptly even with a job deferred',
-          Elaps < 2000,
+          Elaps < 2000,  // dl:ok large-magic-number@6a2b, magic-literal@6a2b -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
           Format('took %d ms -- a live hold must not pin IDE unload', [Elaps]));
-    Sleep(600);
+    Sleep(600);  // dl:ok large-magic-number@b071, magic-literal@b071 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check('6b the deferred job never ran', MarkerCount = 0,
           Format('marker has %d line(s)', [MarkerCount]));
   finally
@@ -269,21 +267,21 @@ begin
       if GHookText = '' then GHookText:= AText;
     end;
   try
-    Hold(8);
+    Hold(8);  // dl:ok magic-literal@6c9e -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     try
       JobQueue.Enqueue(MakeMarkerJob('hook', 'hookkey'));
       { Longer than one recheck interval (5 s), so a per-wait log would show up
         as two or more calls rather than one. }
-      Sleep(7000);
+      Sleep(7000);  // dl:ok large-magic-number@5dba, magic-literal@5dba -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
       Check('7a the deferral was reported exactly once', GHookCalls = 1,
             Format('hook called %d time(s)', [GHookCalls]));
       Check('7b the message names the job and its key',
-            (Pos('marker hook', GHookText) > 0) and (Pos('hookkey', GHookText) > 0),
+            (Pos('marker hook', GHookText) > 0) and (Pos('hookkey', GHookText) > 0),  // dl:ok pos-for-contains@4eff -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
             'got: ' + GHookText);
     finally
       Release;
     end;
-    WaitFor(9000, function: Boolean begin Result:= MarkerCount >= 1 end);
+    WaitFor(9000, function: Boolean begin Result:= MarkerCount >= 1 end);  // dl:ok large-magic-number@bb13, magic-literal@bb13 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   finally
     GJobQueueDeferredHook:= nil;
   end;

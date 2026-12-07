@@ -7,7 +7,6 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2c4.Common,
   DLT.T5cs3.Common;
 
 type
@@ -32,6 +31,7 @@ type
 implementation
 
 uses
+  DLT.T2c4.Common,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -42,9 +42,6 @@ uses
 
 const
   CHECKS = 18;
-
-
-const
   { Winapi.Windows declares this in recent RTLs; a distinct name avoids
     depending on which. }
   PROC_QUERY_LIMITED = $1000;
@@ -104,7 +101,7 @@ begin
   while SW.ElapsedMilliseconds < AMaxMs do
   begin
     if ACond() then Exit(True);
-    Sleep(25);
+    Sleep(25);  // dl:ok large-magic-number@7831, magic-literal@7831 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   end;
   Result:= ACond();
 end;
@@ -118,7 +115,7 @@ begin
   GPid   := 0;
   GDone  := False;
   TThread.CreateAnonymousThread(
-    procedure
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-07 DTEST5C: test worker ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; an exception in it leaves its done flag unset and the waiting check fails
     begin
       try
         GRc:= RunCaptureStdoutCancellable(ACmd, GOut, 0, APriority, GHandle, GPid);
@@ -143,8 +140,8 @@ begin
   H:= 0;
   Rc:= RunCaptureStdoutCancellable(PingCmd(2), Outp, 0, 0, H, Pid);
   Check('1a a cancellable run completes normally when nobody kills it',
-        (Rc = 0) and (Pos('127.0.0.1', Outp) > 0),
-        Format('rc=%d output=[%s]', [Rc, Copy(Outp, 1, 120)]));
+        (Rc = 0) and (Pos('127.0.0.1', Outp) > 0),  // dl:ok hardcoded-ip-address@0bf1, pos-for-contains@0bf1 -- REVIEWED 2026-12-07 DTEST5C: loopback ping target of the child-process fixture, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+        Format('rc=%d output=[%s]', [Rc, Copy(Outp, 1, 120)]));  // dl:ok large-magic-number@411e, magic-literal@411e -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('1b it published a handle and a pid', (H <> 0) and (Pid <> 0),
         Format('handle=%d pid=%d', [H, Pid]));
   { DECISION 3. If the spawner had closed the handle this call fails -- and in
@@ -163,9 +160,9 @@ end;
   29 and GDone would already be True. }
 procedure TestHandlePublishedWhileRunning;
 begin
-  SpawnAsync(PingCmd(30), 0);
+  SpawnAsync(PingCmd(30), 0);  // dl:ok magic-literal@d5cc -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('2a the handle appears while the child is still running',
-        WaitFor(5000, function: Boolean begin Result:= GHandle <> 0 end),
+        WaitFor(5000, function: Boolean begin Result:= GHandle <> 0 end),  // dl:ok large-magic-number@dfe4, magic-literal@dfe4 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'no handle within 5 s -- it is published after the blocking read, not before');
   Check('2b the spawn call had NOT returned when the handle appeared',
         not GDone,
@@ -212,8 +209,8 @@ var
   Res    : Boolean  ;
   Elapsed: Int64    ;
 begin
-  SpawnAsync(PingCmd(30), 0);
-  WaitFor(5000, function: Boolean begin Result:= GHandle <> 0 end);
+  SpawnAsync(PingCmd(30), 0);  // dl:ok magic-literal@d5cc -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  WaitFor(5000, function: Boolean begin Result:= GHandle <> 0 end);  // dl:ok large-magic-number@c697, magic-literal@c697 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Limited:= OpenProcess(SYNCHRONIZE, False, GPid);
   if Limited = 0 then
   begin
@@ -224,16 +221,16 @@ begin
   else
   begin
     SW:= TStopwatch.StartNew;
-    Res:= KillProcess(Limited, 400);
+    Res:= KillProcess(Limited, 400);  // dl:ok large-magic-number@e9ca, magic-literal@e9ca -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Elapsed:= SW.ElapsedMilliseconds;
     CloseHandle(Limited);
     Check('3c a kill that cannot terminate reports FAILURE', not Res,
           'it claimed success about a process it never killed');
-    Check('3d and it waited its full budget before saying so', Elapsed >= 300,
+    Check('3d and it waited its full budget before saying so', Elapsed >= 300,  // dl:ok large-magic-number@0367, magic-literal@0367 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
           Format('returned after %d ms of a 400 ms budget -- the wait is not there', [Elapsed]));
   end;
   KillProcess(GHandle);
-  WaitFor(3000, function: Boolean begin Result:= GDone end);
+  WaitFor(3000, function: Boolean begin Result:= GDone end);  // dl:ok large-magic-number@0c69, magic-literal@0c69 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   CloseProcessHandle(GHandle);
 end;
 
@@ -242,7 +239,7 @@ end;
 procedure TestKilledRunReturns;
 begin
   Check('4a the spawn call returns promptly after the kill',
-        WaitFor(3000, function: Boolean begin Result:= GDone end),
+        WaitFor(3000, function: Boolean begin Result:= GDone end),  // dl:ok large-magic-number@7d3f, magic-literal@7d3f -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'the worker thread is still parked -- a superseded run would leak a thread per keystroke');
   Check('4b the exit code carries the kill marker',
         GRc = PROCRUN_KILLED_EXIT_CODE,
@@ -257,24 +254,24 @@ procedure TestPriority;
 var
   Cls: DWORD;
 begin
-  SpawnAsync(PingCmd(30), BELOW_NORMAL_PRIORITY_CLASS);
-  WaitFor(5000, function: Boolean begin Result:= GHandle <> 0 end);
+  SpawnAsync(PingCmd(30), BELOW_NORMAL_PRIORITY_CLASS);  // dl:ok magic-literal@a2f0 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  WaitFor(5000, function: Boolean begin Result:= GHandle <> 0 end);  // dl:ok large-magic-number@c697, magic-literal@c697 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Cls:= GetPriorityClass(GHandle);
   Check('5a a child spawned with BELOW_NORMAL runs at BELOW_NORMAL',
         Cls = BELOW_NORMAL_PRIORITY_CLASS,
         Format('priority class = $%x', [Cls]));
   KillProcess(GHandle);
-  WaitFor(3000, function: Boolean begin Result:= GDone end);
+  WaitFor(3000, function: Boolean begin Result:= GDone end);  // dl:ok large-magic-number@0c69, magic-literal@0c69 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   CloseProcessHandle(GHandle);
 
-  SpawnAsync(PingCmd(30), 0);
-  WaitFor(5000, function: Boolean begin Result:= GHandle <> 0 end);
+  SpawnAsync(PingCmd(30), 0);  // dl:ok magic-literal@d5cc -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  WaitFor(5000, function: Boolean begin Result:= GHandle <> 0 end);  // dl:ok large-magic-number@c697, magic-literal@c697 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Cls:= GetPriorityClass(GHandle);
   Check('5b negative control: priority 0 leaves the parent''s class',
         Cls = GetPriorityClass(GetCurrentProcess),
         Format('child $%x parent $%x', [Cls, GetPriorityClass(GetCurrentProcess)]));
   KillProcess(GHandle);
-  WaitFor(3000, function: Boolean begin Result:= GDone end);
+  WaitFor(3000, function: Boolean begin Result:= GDone end);  // dl:ok large-magic-number@0c69, magic-literal@0c69 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   CloseProcessHandle(GHandle);
 end;
 
@@ -285,10 +282,10 @@ var
   Outp: string ;
   Rc  : Integer;
 begin
-  Rc:= RunCaptureStdout(PingCmd(1), Outp, 20000);
+  Rc:= RunCaptureStdout(PingCmd(1), Outp, 20000);  // dl:ok large-magic-number@9aba, magic-literal@9aba -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('6 RunCaptureStdout still captures output and the exit code',
-        (Rc = 0) and (Pos('127.0.0.1', Outp) > 0),
-        Format('rc=%d output=[%s]', [Rc, Copy(Outp, 1, 120)]));
+        (Rc = 0) and (Pos('127.0.0.1', Outp) > 0),  // dl:ok hardcoded-ip-address@0bf1, pos-for-contains@0bf1 -- REVIEWED 2026-12-07 DTEST5C: loopback ping target of the child-process fixture, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+        Format('rc=%d output=[%s]', [Rc, Copy(Outp, 1, 120)]));  // dl:ok large-magic-number@411e, magic-literal@411e -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 { 7 -- THE DEGENERATE CALLS. A worker that superseded a run which had just

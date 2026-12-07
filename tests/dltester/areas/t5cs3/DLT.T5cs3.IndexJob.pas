@@ -7,7 +7,6 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2c4.Common,
   DLT.T5cs3.Common;
 
 type
@@ -32,6 +31,7 @@ type
 implementation
 
 uses
+  DLT.T2c4.Common,
   System.SysUtils,
   System.StrUtils,
   DRagLint.Core.EngineHold,
@@ -53,9 +53,9 @@ begin
 end;
 
 const
-  EXE  = 'C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe';
-  PROJ = 'C:\Projects\DB\ORM3\CLIENT\Micronite2027.dproj';
-  DB   = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite';
+  EXE  = 'C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe';  // dl:ok hardcoded-absolute-path@c91b -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  PROJ = 'C:\Projects\DB\ORM3\CLIENT\Micronite2027.dproj';  // dl:ok hardcoded-absolute-path@f47c -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  DB   = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite';  // dl:ok hardcoded-absolute-path@abbc -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 
 procedure TestCmdLine;
 var
@@ -96,9 +96,9 @@ procedure TestQuoting;
 var
   Cmd: string;
 begin
-  Cmd:= BuildProjectIndexCmdLine('C:\Program Files\dl\drag-lint.exe',
-                                 'C:\My Projects\A B.dproj',
-                                 'C:\My Projects\_D-RAG\A B.sqlite', 'Win64');
+  Cmd:= BuildProjectIndexCmdLine('C:\Program Files\dl\drag-lint.exe',  // dl:ok hardcoded-absolute-path@9345 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+                                 'C:\My Projects\A B.dproj',  // dl:ok hardcoded-absolute-path@84f1 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+                                 'C:\My Projects\_D-RAG\A B.sqlite', 'Win64');  // dl:ok hardcoded-absolute-path@446c -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('3 every path with a space is quoted',
         ContainsText(Cmd, '"C:\Program Files\dl\drag-lint.exe"') and
         ContainsText(Cmd, '"C:\My Projects\A B.dproj"') and
@@ -112,7 +112,7 @@ var
 begin
   A:= ProjectIndexCoalesceKey(DB);
   B:= ProjectIndexCoalesceKey(UpperCase(DB));
-  C:= ProjectIndexCoalesceKey('C:\other\_D-RAG\Other.sqlite');
+  C:= ProjectIndexCoalesceKey('C:\other\_D-RAG\Other.sqlite');  // dl:ok hardcoded-absolute-path@6c13 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 
   Check('4a the key names the database', ContainsText(A, LowerCase(DB)), A);
   { Save All fires AfterSave once per module; every one of them resolves to the
@@ -154,7 +154,7 @@ end;
   the manifest's unique owner of the active project, or nothing at all. }
 procedure TestReindexTarget;
 const
-  OTHER_DB = 'C:\Projects\Other\_D-RAG\Other.sqlite';
+  OTHER_DB = 'C:\Projects\Other\_D-RAG\Other.sqlite';  // dl:ok hardcoded-absolute-path@4c0d -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 var
   Got, Why: string;
 begin
@@ -188,8 +188,8 @@ end;
   command buffer. The fallback is now a queue job too; these pin its shape. }
 procedure TestFileFallbackJob;
 const
-  UNIT_FILE = 'C:\Projects\DB\ORM3\CLIENT\uMain.pas';
-  OTHER_FILE = 'C:\Projects\DB\ORM3\CLIENT\uOther.pas';
+  UNIT_FILE = 'C:\Projects\DB\ORM3\CLIENT\uMain.pas';  // dl:ok hardcoded-absolute-path@3bc3 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  OTHER_FILE = 'C:\Projects\DB\ORM3\CLIENT\uOther.pas';  // dl:ok hardcoded-absolute-path@e340 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 var
   Job : TDragLintJob;
   Long: string;
@@ -227,11 +227,11 @@ begin
 
   { The old spawn copied into array[0..1023] of WideChar; a long command line
     overflowed it. A queue job carries a plain string of any length. }
-  Long:= 'C:\' + StringOfChar('x', 1500) + '\uLong.pas';
+  Long:= 'C:\' + StringOfChar('x', 1500) + '\uLong.pas';  // dl:ok hardcoded-absolute-path@8710, large-magic-number@8710 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Job:= BuildFileIndexJob(EXE, Long, DB);
   try
     Check('7k a >1024-char command line is carried whole',
-          (Length(Job.CmdLine) > 1024) and ContainsText(Job.CmdLine, Long),
+          (Length(Job.CmdLine) > 1024) and ContainsText(Job.CmdLine, Long),  // dl:ok magic-literal@b0c1 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
           Format('len=%d', [Length(Job.CmdLine)]));
   finally
     Job.Free;
@@ -293,7 +293,7 @@ begin
   Check('9c POSITIVE CONTROL: exit 2 without the lock text is a failure',
         ReindexResultText(2, 'usage: index needs --project') = 'reindex: failed');
   Check('9d exit 0 is done', ReindexResultText(0, '') = 'reindex: done');
-  Check('9e exit 3 keeps its code', ReindexResultText(3, LOCK_MSG) = 'reindex: failed (exit 3)');
+  Check('9e exit 3 keeps its code', ReindexResultText(3, LOCK_MSG) = 'reindex: failed (exit 3)');  // dl:ok magic-literal@6553 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 

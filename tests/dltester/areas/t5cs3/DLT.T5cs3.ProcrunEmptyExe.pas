@@ -7,7 +7,6 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2c4.Common,
   DLT.T5cs3.Common;
 
 type
@@ -32,6 +31,7 @@ type
 implementation
 
 uses
+  DLT.T2c4.Common,
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
@@ -65,9 +65,9 @@ begin
   Code:= RunCaptureStdout('   "" lint "x.pas"', Output, RUN_MS);
   Check('2 leading blanks: same refusal', (Code = -1) and (Output = ENGINE_TEXT), Output);
   Code:= RunCaptureStdout('cmd.exe /c echo hello', Output, RUN_MS);
-  Check('3 positive control: a real command runs', (Code = 0) and (Pos('hello', Output) > 0), Output);
+  Check('3 positive control: a real command runs', (Code = 0) and (Pos('hello', Output) > 0), Output);  // dl:ok pos-for-contains@db7c -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Code:= RunCaptureStdout('cmd.exe /c echo "" tail', Output, RUN_MS);
-  Check('4 positive control: a later doubled quote is not refused', (Code = 0) and (Pos('tail', Output) > 0), Output);
+  Check('4 positive control: a later doubled quote is not refused', (Code = 0) and (Pos('tail', Output) > 0), Output);  // dl:ok pos-for-contains@0325 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   GHookCalls:= 0;
   GEngineMissingHook:=
     procedure

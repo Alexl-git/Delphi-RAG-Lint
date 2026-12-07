@@ -7,7 +7,6 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2c4.Common,
   DLT.T5cs3.Common;
 
 type
@@ -32,6 +31,7 @@ type
 implementation
 
 uses
+  DLT.T2c4.Common,
   Winapi.Windows,
   System.SysUtils,
   System.Classes,
@@ -71,7 +71,7 @@ begin
     if not Ctl.Start(Err) then
     begin
       Writeln('child: channel not started: ', Err);
-      Halt(CNoChannelExit);
+      Halt(CNoChannelExit);  // dl:ok halt-in-library@2680 -- REVIEWED 2026-12-07 DTEST5C: child-process switch: DLTester1.exe re-launched as the ported program's own child ends here before DUnitX starts; never reached in a test run
     end;
   end;
   try
@@ -125,10 +125,10 @@ begin
   var Ev: THandle:= CreateEvent(nil, True, False, nil);
   try
     TThread.CreateAnonymousThread(
-      procedure
+      procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-07 DTEST5C: test worker ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; an exception in it leaves its done flag unset and the waiting check fails
       begin
         Sleep(CCancelAfterMs);
-        SetEvent(Ev);
+        SetEvent(Ev);  // dl:ok ignored-must-use-result@3e00 -- REVIEWED 2026-12-07 DTEST5C: test setup call ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; a failure shows as the failed check that follows
       end).Start;
     var Watch: TStopwatch:= TStopwatch.StartNew;
     Result:= RunCaptureStdout(Format('"%s" %s %s', [ParamStr(0), CHILD_SWITCH, AMode]), AOutput, 0, Ev, AGraceMs);
@@ -146,14 +146,14 @@ var
 begin
   var Code: Integer:= RunCancelled('honour', CGraceLongMs, Output, Ms);
   Check('S1a the child''s own exit code (1), not the cancelled code', Code = CExitRolledBack, Format('code=%d ms=%d out=%s', [Code, Ms, Output]));
-  Check('S1b its "cancelled -- rolled back" line is in the output', Pos('cancelled -- rolled back', Output) > 0, Output);
-  Check('S1c no kill line', Pos('killed', Output) = 0, Output);
+  Check('S1b its "cancelled -- rolled back" line is in the output', Pos('cancelled -- rolled back', Output) > 0, Output);  // dl:ok pos-for-contains@9985 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('S1c no kill line', Pos('killed', Output) = 0, Output);  // dl:ok pos-for-contains@20cd -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('S1d well inside the 10 s grace', Ms < CInsideLongMs, Format('ms=%d', [Ms]));
   Code:= RunCancelled('ignore', CGraceShortMs, Output, Ms);
   Check('S2a PROCRUN_CANCELLED_EXIT_CODE', Code = PROCRUN_CANCELLED_EXIT_CODE, Format('code=%d out=%s', [Code, Output]));
   Check('S2b not before the grace ended (cancel at 1.5 s + 2 s grace)', Ms >= CCancelAfterMs + CGraceShortMs - CEarlyToleranceMs, Format('ms=%d', [Ms]));
   Check('S2c and not long after it', Ms < CLateBoundMs, Format('ms=%d', [Ms]));
-  Check('S2d the "did not stand down" line', Pos('did not stand down', Output) > 0, Output);
+  Check('S2d the "did not stand down" line', Pos('did not stand down', Output) > 0, Output);  // dl:ok pos-for-contains@8fc1 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('S2e the child is gone', (ChildPid(Output) <> 0) and not IsAlive(ChildPid(Output)), Format('pid=%d', [ChildPid(Output)]));
   Code:= RunCancelled('none', CGraceShortMs, Output, Ms);
   Check('S3a PROCRUN_CANCELLED_EXIT_CODE', Code = PROCRUN_CANCELLED_EXIT_CODE, Format('code=%d out=%s', [Code, Output]));
@@ -162,8 +162,8 @@ begin
   Code:= RunCancelled('honour', 0, Output, Ms);
   Check('S4a PROCRUN_CANCELLED_EXIT_CODE', Code = PROCRUN_CANCELLED_EXIT_CODE, Format('code=%d out=%s', [Code, Output]));
   Check('S4b at once (no grace)', Ms < CCancelAfterMs + CAtOnceSlackMs, Format('ms=%d', [Ms]));
-  Check('S4c the plain cancelled line, no stand-down', (Pos('cancelled; the child process tree was killed', Output) > 0)
-    and (Pos('cancelled -- rolled back', Output) = 0), Output);
+  Check('S4c the plain cancelled line, no stand-down', (Pos('cancelled; the child process tree was killed', Output) > 0)  // dl:ok pos-for-contains@557f -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    and (Pos('cancelled -- rolled back', Output) = 0), Output);  // dl:ok pos-for-contains@5d42 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 procedure TDLT5cs3ProcrunStanddownTest.SetupFixture;
@@ -191,7 +191,7 @@ initialization
   if (ParamCount = 2) and (ParamStr(1) = CHILD_SWITCH) then
   begin
     RunChild(ParamStr(2));
-    Halt(ExitCode);
+    Halt(ExitCode);  // dl:ok halt-in-library@559a -- REVIEWED 2026-12-07 DTEST5C: child-process switch: DLTester1.exe re-launched as the ported program's own child ends here before DUnitX starts; never reached in a test run
   end;
   TC4Registry.Add('T5cs3ProcrunStanddownCheck', S3Ids(CHECKS));
   TDUnitX.RegisterTestFixture(TDLT5cs3ProcrunStanddownTest);

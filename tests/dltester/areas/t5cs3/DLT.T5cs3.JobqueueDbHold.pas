@@ -7,7 +7,6 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2c4.Common,
   DLT.T5cs3.Common;
 
 type
@@ -32,6 +31,7 @@ type
 implementation
 
 uses
+  DLT.T2c4.Common,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -44,11 +44,8 @@ uses
 
 const
   CHECKS = 12;
-
-
-const
-  DB_X = 'C:\NoSuch\P1Hold\ProjectX.sqlite';
-  DB_Y = 'C:\NoSuch\P1Hold\ProjectY.sqlite';
+  DB_X = 'C:\NoSuch\P1Hold\ProjectX.sqlite';  // dl:ok hardcoded-absolute-path@2323 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  DB_Y = 'C:\NoSuch\P1Hold\ProjectY.sqlite';  // dl:ok hardcoded-absolute-path@8468 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   RUN_WAIT_MS = 9000;
   SETTLE_MS = 1500;
 
@@ -67,14 +64,14 @@ begin
   if not TFile.Exists(GRan) then Exit;
   try
     Result:= TFile.ReadAllText(GRan);
-  except
+  except  // dl:ok bare-except@86a2 -- REVIEWED 2026-12-07 DTEST5C: marker-file read racing the job that appends to it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Result:= '';
   end;
 end;
 
 function Ran(const ATag: string): Boolean;
 begin
-  Result:= Pos(ATag, MarkerText) > 0;
+  Result:= Pos(ATag, MarkerText) > 0;  // dl:ok pos-for-contains@d03e -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 { Appends ATag to the marker file. The trailing `rem` carries the --db argument the
@@ -96,7 +93,7 @@ begin
   while SW.ElapsedMilliseconds < AMaxMs do
   begin
     if ACond() then Exit(True);
-    Sleep(50);
+    Sleep(50);  // dl:ok magic-literal@900a -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   end;
   Result:= ACond();
 end;
@@ -104,9 +101,9 @@ end;
 { 1 -- the parser the predicate keys on. }
 procedure TestJobDbArg;
 begin
-  Check('1a quoted --db', SameText(JobDbArg('"e.exe" index --project "a.dproj" --db "C:\a b\x.sqlite" --platform Win64'), 'C:\a b\x.sqlite'));
-  Check('1b bare --db', SameText(JobDbArg('e.exe lint-all --db C:\x.sqlite --out r.txt'), 'C:\x.sqlite'));
-  Check('1c the FIRST --db wins (lint-all passes the library second)', SameText(JobDbArg('e lint-all --db "C:\p.sqlite" --db "C:\lib.sqlite"'), 'C:\p.sqlite'));
+  Check('1a quoted --db', SameText(JobDbArg('"e.exe" index --project "a.dproj" --db "C:\a b\x.sqlite" --platform Win64'), 'C:\a b\x.sqlite'));  // dl:ok hardcoded-absolute-path@1ed1 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('1b bare --db', SameText(JobDbArg('e.exe lint-all --db C:\x.sqlite --out r.txt'), 'C:\x.sqlite'));  // dl:ok hardcoded-absolute-path@80d6 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('1c the FIRST --db wins (lint-all passes the library second)', SameText(JobDbArg('e lint-all --db "C:\p.sqlite" --db "C:\lib.sqlite"'), 'C:\p.sqlite'));  // dl:ok hardcoded-absolute-path@fa09 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('1d no --db', JobDbArg('e.exe info --json') = '');
 end;
 

@@ -42,9 +42,9 @@ procedure S3Check(const pName: string; pOk: Boolean);
 
 var
   /// <summary>Recorder the ported program's Check writes to; set by the fixture while its program runs.</summary>
-  GS3Rec: TS3Rec = nil;
+  GS3Rec: TS3Rec = nil;  // dl:ok mutable-global-variable@69ea -- REVIEWED 2026-12-07 DTEST5C: the recorder / scratch folder of the ported program running now; set and cleared by its fixture only
   /// <summary>Scratch folder of the running ported program (a DLT.Temp test dir); stands in for the program's temp folder.</summary>
-  GS3Temp: string = '';
+  GS3Temp: string = '';  // dl:ok mutable-global-variable@bc23 -- REVIEWED 2026-12-07 DTEST5C: the recorder / scratch folder of the ported program running now; set and cleared by its fixture only
 
 implementation
 
@@ -98,7 +98,7 @@ end;
 procedure TS3Rec.AssertCheck(const pId: string);
 begin
   var N: Integer:= StrToIntDef(Copy(pId, Length(ID_PREFIX) + 1, MaxInt), 0);
-  Assert.IsTrue((N >= 1) and (N <= FOk.Count), 'check ' + pId + ' never ran (the program stopped after ' + IntToStr(FOk.Count) + ' checks)');
+  Assert.IsTrue((N >= 1) and (N <= FOk.Count), 'check ' + pId + ' never ran (the program stopped after ' + IntToStr(FOk.Count) + ' checks)');  // dl:ok manual-inrange@8d43 -- REVIEWED 2026-12-07 DTEST5C: reads as the never-ran guard it is
   Assert.IsTrue(FOk[N - 1], pId + ' [' + FNames[N - 1] + '] failed');
   Assert.AreEqual<Integer>(FExpected, FOk.Count, 'the program made ' + IntToStr(FOk.Count) + ' checks, the twin expects ' + IntToStr(FExpected));
 end;

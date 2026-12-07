@@ -7,7 +7,6 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2c4.Common,
   DLT.T5cs3.Common;
 
 type
@@ -32,6 +31,7 @@ type
 implementation
 
 uses
+  DLT.T2c4.Common,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -113,9 +113,9 @@ var
   Outp: string ;
   Rc  : Integer;
 begin
-  Rc:= RunCaptureStdout(Format('"%s" /c echo hello-procrun', [SysExe('cmd.exe')]), Outp, 10000);
+  Rc:= RunCaptureStdout(Format('"%s" /c echo hello-procrun', [SysExe('cmd.exe')]), Outp, 10000);  // dl:ok large-magic-number@67a8, magic-literal@67a8 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('1a quick child exits 0', Rc = 0, Format('rc=%d', [Rc]));
-  Check('1b quick child output intact', Pos('hello-procrun', Outp) > 0, 'output=' + Outp);
+  Check('1b quick child output intact', Pos('hello-procrun', Outp) > 0, 'output=' + Outp);  // dl:ok pos-for-contains@1fdd -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 procedure TestBigOutput;
@@ -125,7 +125,7 @@ var
   Lines: TStringList;
 begin
   Rc:= RunCaptureStdout(Format('"%s" /c for /l %%i in (1,1,%d) do @echo line%%i',
-                               [SysExe('cmd.exe'), CLineCount]), Outp, 30000);
+                               [SysExe('cmd.exe'), CLineCount]), Outp, 30000);  // dl:ok large-magic-number@5005, magic-literal@5005 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Lines:= TStringList.Create;
   try
     Lines.Text:= Trim(Outp);
@@ -146,10 +146,14 @@ var
   GrandPid: DWORD;
   Grand   : THandle;
 begin
-  GDone:= False; GHandle:= 0; GPid:= 0; GOut:= ''; GRc:= 0;
+  GDone:= False;
+  GHandle:= 0;
+  GPid:= 0;
+  GOut:= '';
+  GRc:= 0;
   SW:= TStopwatch.StartNew;
   Worker:= TThread.CreateAnonymousThread(
-    procedure
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-07 DTEST5C: test worker ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; an exception in it leaves its done flag unset and the waiting check fails
     begin
       GRc:= RunCaptureStdoutCancellable(
               Format('"%s" /c "%s" -n 12 127.0.0.1 >nul', [SysExe('cmd.exe'), SysExe('ping.exe')]),
@@ -160,19 +164,20 @@ begin
   Worker.Start;
   try
     { find ping.exe under cmd.exe while the run is live; hold it by handle }
-    Grand:= 0; GrandPid:= 0;
+    Grand:= 0;
+    GrandPid:= 0;
     while (not GDone) and (Grand = 0) and (SW.ElapsedMilliseconds < CTimeoutMs) do
     begin
       if GPid <> 0 then GrandPid:= FindChildPid(GPid, 'ping.exe');
       if GrandPid <> 0 then Grand:= OpenProcess(SYNCHRONIZE, False, GrandPid);
-      if Grand = 0 then Sleep(20);
+      if Grand = 0 then Sleep(20);  // dl:ok magic-literal@fe5b -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     end;
-    while (not GDone) and (SW.ElapsedMilliseconds < 20000) do Sleep(20);
+    while (not GDone) and (SW.ElapsedMilliseconds < 20000) do Sleep(20);  // dl:ok large-magic-number@c69d, magic-literal@c69d -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     SW.Stop;
     Check('3a silent child returns within timeout + 2 s', GDone and (SW.ElapsedMilliseconds <= CTimeoutMs + CSlackMs),
           Format('elapsed=%d ms done=%s', [SW.ElapsedMilliseconds, BoolToStr(GDone, True)]));
     Check('3b timeout reported distinctly', GRc = CExpectedTimedOut, Format('rc=%d', [GRc]));
-    Check('3c output names the timeout', Pos('timed out after 2 s', GOut) > 0, 'output=' + GOut);
+    Check('3c output names the timeout', Pos('timed out after 2 s', GOut) > 0, 'output=' + GOut);  // dl:ok pos-for-contains@0f5e -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check('3d direct child is gone', (GHandle <> 0) and (WaitForSingleObject(GHandle, 0) = WAIT_OBJECT_0));
     Check('3e grandchild was observed', Grand <> 0, 'no ping.exe under cmd.exe pid ' + IntToStr(GPid));
     Check('3f grandchild (tree) is gone', (Grand <> 0) and (WaitForSingleObject(Grand, 0) = WAIT_OBJECT_0));
@@ -196,7 +201,7 @@ begin
   Rc:= RunCaptureStdout(Format('"%s" -n %d 127.0.0.1', [SysExe('ping.exe'), CChattyPings]), Outp, CTimeoutMs);
   Check('4a chatty child runs past the stall budget to its own exit 0', Rc = 0, Format('rc=%d', [Rc]));
   Check('4b every reply is kept', CountOf('TTL=', Outp) = CChattyPings, 'output=' + Outp);
-  Check('4c no timeout notice', Pos('timed out', Outp) = 0, 'output=' + Outp);
+  Check('4c no timeout notice', Pos('timed out', Outp) = 0, 'output=' + Outp);  // dl:ok pos-for-contains@c86a -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 { 7 (fix/late-results): a child that writes NOTHING but is busy on the CPU is
@@ -209,8 +214,8 @@ begin
   Rc:= RunCaptureStdout(Format('"%s" -NoProfile -NonInteractive -Command "$e=[DateTime]::Now.AddSeconds(%d); while([DateTime]::Now -lt $e){}; exit 7"',
                                [TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32\WindowsPowerShell\v1.0\powershell.exe'), CBusySeconds]),
                         Outp, CTimeoutMs);
-  Check('7a CPU-busy silent child runs past the stall budget to its own exit code', Rc = 7, Format('rc=%d output=%s', [Rc, Outp]));
-  Check('7b no timeout notice', Pos('timed out', Outp) = 0, 'output=' + Outp);
+  Check('7a CPU-busy silent child runs past the stall budget to its own exit code', Rc = 7, Format('rc=%d output=%s', [Rc, Outp]));  // dl:ok magic-literal@eb47 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('7b no timeout notice', Pos('timed out', Outp) = 0, 'output=' + Outp);  // dl:ok pos-for-contains@0f0c -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 { 5: ONE SILENT sleeping child (no output, no CPU -- the hung shape) under two
@@ -232,10 +237,10 @@ begin
   Check('5a silent sleeper past a short stall budget returns within it + 2 s',
         SW.ElapsedMilliseconds <= CShortTimeoutMs + CSlackMs, Format('elapsed=%d ms', [SW.ElapsedMilliseconds]));
   Check('5b sleeper reports the timeout', Rc = CExpectedTimedOut, Format('rc=%d', [Rc]));
-  Check('5c the notice names the stall', Pos('without progress', Outp) > 0, 'output=' + Outp);
+  Check('5c the notice names the stall', Pos('without progress', Outp) > 0, 'output=' + Outp);  // dl:ok pos-for-contains@ef94 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Rc:= RunCaptureStdout(Cmd, Outp, CLongTimeoutMs);
   Check('5d control: same sleeper under a long deadline exits 0', Rc = 0, Format('rc=%d', [Rc]));
-  Check('5e control: no timeout notice', Pos('timed out', Outp) = 0, 'output=' + Outp);
+  Check('5e control: no timeout notice', Pos('timed out', Outp) = 0, 'output=' + Outp);  // dl:ok pos-for-contains@cd8c -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 { 6: a child that writes CBigBytes as fast as it can (cmd /c type of a file)

@@ -7,7 +7,6 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DLT.T2c4.Common,
   DLT.T5cs3.Common;
 
 type
@@ -32,6 +31,7 @@ type
 implementation
 
 uses
+  DLT.T2c4.Common,
   System.SysUtils,
   System.IOUtils,
   Winapi.Windows,
@@ -72,10 +72,10 @@ begin
   var Roaming: string:= TPath.Combine(AppData, 'drag-lint\drag-lint.json');
   var Explicit: string:= TPath.Combine(Root, 'explicit\drag-lint.json');
   var C: TArray<string>;
-  ForceDirectories(ExtractFilePath(Roaming));
-  ForceDirectories(LocalAppData);
-  ForceDirectories(ExeDir);
-  ForceDirectories(BplDir);
+  ForceDirectories(ExtractFilePath(Roaming));  // dl:ok ignored-must-use-result@a7a7 -- REVIEWED 2026-12-07 DTEST5C: test setup call ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; a failure shows as the failed check that follows
+  ForceDirectories(LocalAppData);  // dl:ok ignored-must-use-result@7f08 -- REVIEWED 2026-12-07 DTEST5C: test setup call ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; a failure shows as the failed check that follows
+  ForceDirectories(ExeDir);  // dl:ok ignored-must-use-result@3512 -- REVIEWED 2026-12-07 DTEST5C: test setup call ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; a failure shows as the failed check that follows
+  ForceDirectories(BplDir);  // dl:ok ignored-must-use-result@5dd8 -- REVIEWED 2026-12-07 DTEST5C: test setup call ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; a failure shows as the failed check that follows
   SetEnv('APPDATA', AppData);
   SetEnv('LOCALAPPDATA', LocalAppData);
   SetEnv('DRAGLINT_MANIFEST', '');
