@@ -1,0 +1,45 @@
+unit uDr;
+
+interface
+
+type
+  TRec = record
+    M: Integer;
+    N: Integer;
+    L: Integer;
+  end;
+  PRec = ^TRec;
+
+function F: PRec;
+function G(A, B: Integer): PRec;
+procedure Use;
+
+implementation
+
+var
+  R: TRec;
+
+function F: PRec;
+begin
+  Result:= @R;
+end;
+
+function G(A, B: Integer): PRec;
+begin
+  Result:= @R;
+end;
+
+procedure Use;
+var
+  X: Integer;
+  P: PRec;
+begin
+  P:= F;
+  X:= F()^.M;
+  X:= G(1, 2)^.N;
+  X:= P^.M;
+  X:= F^.N;
+  X:= F().L;
+end;
+
+end.
