@@ -17,7 +17,7 @@ Tests read the live engine from the environment variable `FEATUREGEN_TEST_ENGINE
 
 Every verb takes `--repo <dir>` (default: found above the current directory) and the ones that
 read the live surface take `--engine <drag-lint.exe>` (default
-`third_party\dll-win64\drag-lint.exe`). `featuregen --help` is the full list. `featuregen` is not on PATH: call `src\tools\featuregen\featuregen.exe` from the repo root.
+`third_party\dll-win64\drag-lint.exe`). In a lane worktree there is no deployed exe: pass `--engine <worktree>\src\cli\Win64\Debug\drag-lint.exe` (the tree's own build) on every `build` / `check` run, or set `DRAGLINT_EXE` for `tools\featuregen-gate.ps1` (it picks that file, else the deployed exe, else the tree's own Debug build). Another engine's harvest rewrites `site-pages.json` and the help pages (churn), so never build with a foreign engine. `featuregen --help` is the full list. `featuregen` is not on PATH: call `src\tools\featuregen\featuregen.exe` from the repo root.
 
 | Verb | What it does |
 |---|---|
