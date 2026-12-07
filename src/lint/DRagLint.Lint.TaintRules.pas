@@ -72,7 +72,7 @@ unit DRagLint.Lint.TaintRules;
 /// symbol_id = symbols.id of the routine (by qualified_name), file_id = files.id (by path),
 /// owner_id = the routine's parent class symbols.id or 0, every position = the
 /// refs.start_line/start_col of the ref at that site; kinds = the DF_* text values;
-/// via_local/cond 0|1. The INSERT script is tests\lint-project\taint\fixture_rows.py
+/// via_local/cond 0|1. The INSERT script is tests\lint-project\taint\fixture_rows.ps1
 /// (python sqlite3, the run_purity_emit technique); a real T1 index of the same fixture
 /// must give a superset of those rows.
 /// All .pas source: strict 7-bit ASCII, CRLF line endings, no BOM.
