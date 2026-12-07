@@ -46,8 +46,9 @@
 
   Usage: pwsh -File tests\autotest\run_reconcile_only_selection.ps1
 #>
+param([string]$Exe = '')
 try {
-$Exe = . "$PSScriptRoot\_manifest_common.ps1"
+$Exe = . "$PSScriptRoot\_manifest_common.ps1" -Exe $Exe
 
 $fx = "$PSScriptRoot\..\fixtures\reconcile"
 
