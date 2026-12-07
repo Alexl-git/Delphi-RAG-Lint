@@ -730,7 +730,7 @@ begin
   Result:= Format(pFmt, [pPath]);
 end;
 
-// A scratch name under C:\TEMP that does not exist NOW: the pid-based name, else the same with a random
+// A scratch name under %TEMP% (the system temp folder when TEMP is unset) that does not exist NOW: the pid-based name, else the same with a random
 // suffix. A leftover dir of an earlier process with this pid is therefore never reused (its contents
 // never reach a build) and never deleted: whatever exists under a picked name at the end of the run,
 // THIS run created.
@@ -739,15 +739,18 @@ const
   CGuidHexFrom = 2; // past the opening brace
   CGuidHexLen  = 8;
 var
-  Pid: string;
+  Pid, Root: string;
 begin
   { DRAGLINT_TEST_SCRATCH_PID (test seam, only names a dir under C:\TEMP): stands in for the pid, so a runner
     can plant the would-be name before the run }
+  Root:= GetEnvironmentVariable('TEMP');
+  if (Root = '') or not TDirectory.Exists(Root) then Root:= TPath.GetTempPath;
+  Root:= IncludeTrailingPathDelimiter(Root);
   Pid:= GetEnvironmentVariable('DRAGLINT_TEST_SCRATCH_PID');
   if Pid = '' then Pid:= IntToStr(GetCurrentProcessId);
-  Result:= Format('C:\TEMP\draglint_cyclefix_%s%s\', [Pid, pTail]); // dl:ok hardcoded-absolute-path@022b -- the debug shadow location is fixed by the E18 design; --shadow-out overrides it
+  Result:= Format('%sdraglint_cyclefix_%s%s\', [Root, Pid, pTail]);
   if TDirectory.Exists(Result) then
-    Result:= Format('C:\TEMP\draglint_cyclefix_%s_%s%s\', [Pid, Copy(GUIDToString(TGUID.NewGuid), CGuidHexFrom, CGuidHexLen), pTail]); // dl:ok hardcoded-absolute-path@b155 -- same fixed location
+    Result:= Format('%sdraglint_cyclefix_%s_%s%s\', [Root, Pid, Copy(GUIDToString(TGUID.NewGuid), CGuidHexFrom, CGuidHexLen), pTail]);
 end;
 
 { The Studio build-environment batch, from the repo's one Studio-root resolver (T17b D4:

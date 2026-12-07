@@ -29,7 +29,7 @@ $ErrorActionPreference = 'Stop'; $fail = $false
 function Check($n,$ok,$d){ Write-Host ("[{0}] {1}" -f (@('FAIL','PASS')[[int]$ok]),$n) -ForegroundColor (@('Red','Green')[[int]$ok]); if(-not $ok){ if($d){Write-Host "      $d" -ForegroundColor DarkGray}; $script:fail=$true } }
 
 $exePath = (Resolve-Path $Exe).Path
-$scratch = Join-Path C:\TEMP ('draglint_vmpolish_{0}' -f [guid]::NewGuid().ToString('N').Substring(0,8))
+$scratch = Join-Path $env:TEMP ('draglint_vmpolish_{0}' -f [guid]::NewGuid().ToString('N').Substring(0,8))
 New-Item -ItemType Directory -Path $scratch | Out-Null
 $src = Join-Path $scratch 'src'
 New-Item -ItemType Directory -Path $src | Out-Null
@@ -87,7 +87,7 @@ Check 'P1b diagnostic names only the binary file' (-not ($all -match 'uTxtForm\.
 Write-Host "`n--- lint / lint-all must not crash on the binary dfm ---" -ForegroundColor Cyan
 $lo = & { $ErrorActionPreference = 'Continue'; & $exePath lint (Join-Path $src 'uBinForm.dfm') --db $db 2>&1 | ForEach-Object { "$_" } } | Out-String
 Check 'lint <binary.dfm> does not raise' (($LASTEXITCODE -lt 2) -and -not ($lo -match 'EEncodingError|Exception')) $lo
-$la = & { $ErrorActionPreference = 'Continue'; & $exePath lint-all --output "$env:TEMP\dl-lintall-$PID.txt" --db $db 2>&1 | ForEach-Object { "$_" } } | Out-String
+$la = & { $ErrorActionPreference = 'Continue'; & $exePath lint-all --output (Join-Path $scratch 'dl-lintall.txt') --db $db 2>&1 | ForEach-Object { "$_" } } | Out-String
 Check 'lint-all over the fixture DB does not raise' (($LASTEXITCODE -lt 2) -and -not ($la -match 'EEncodingError|Exception')) $la
 Check 'lint-all control: still reports/finishes on the text dfm + pas (non-empty output)' ($la.Trim().Length -gt 0) $la
 Write-Host "`n--- V-B: FTS5 probe not on stderr ---" -ForegroundColor Cyan

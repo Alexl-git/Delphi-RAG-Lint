@@ -31,7 +31,7 @@
 [CmdletBinding()]
 param(
   [string]$Exe     = '',
-  [string]$WorkDir = "C:\TEMP\draglint_explicit_db_strict_$PID",
+  [string]$WorkDir = "$env:TEMP\draglint_explicit_db_strict_$PID",
   [switch]$ListRedOnly   # print a RED/GREEN matrix and exit 0 -- for capturing evidence pre-fix
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
@@ -191,7 +191,7 @@ function Reset-Ghosts {
 function Run-Verb([string[]]$VerbArgs, [int]$TimeoutSec = 90, [string]$Label = '') {
   Reset-Ghosts
   $p = Start-Process -FilePath $exePath -ArgumentList $VerbArgs -NoNewWindow -PassThru `
-        -RedirectStandardOutput $out -RedirectStandardError $err -WorkingDirectory 'C:\TEMP'; $null = $p.Handle
+        -RedirectStandardOutput $out -RedirectStandardError $err -WorkingDirectory $env:TEMP; $null = $p.Handle
   if (-not $p.WaitForExit($TimeoutSec * 1000)) { try { $p.Kill($true) } catch {}; return @{ Code = -1; Out=''; Err='(timed out)' } }
   $made = @(@($ghost, $ghos2) | Where-Object { Test-Path $_ } | ForEach-Object { Split-Path $_ -Leaf })
   if ($made.Count -gt 0 -and $Label -ne '') { $script:creators += ("{0} -> {1}" -f $Label, ($made -join '+')) }
@@ -525,7 +525,7 @@ if ($haveSqlite) {
   function Run-Stale([string[]]$VerbArgs) {
     Reset-StaleDb
     $p = Start-Process -FilePath $exePath -ArgumentList $VerbArgs -NoNewWindow -PassThru `
-          -RedirectStandardOutput $out -RedirectStandardError $err -WorkingDirectory 'C:\TEMP'; $null = $p.Handle
+          -RedirectStandardOutput $out -RedirectStandardError $err -WorkingDirectory $env:TEMP; $null = $p.Handle
     if (-not $p.WaitForExit(90000)) { try { $p.Kill($true) } catch {}; return @{ Code=-1; Out=''; Err='(timed out)'; Ver='?' } }
     return @{
       Code = $p.ExitCode
@@ -623,5 +623,5 @@ if ($script:fail) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'PASS' -ForegroundColor Green; exit 0
 } finally {
   # D23: this run's scratch is $PID-suffixed; remove it so per-run folders do not pile up in TEMP.
-  foreach ($d23 in @("C:\TEMP\draglint_explicit_db_strict_$PID")) { if (Test-Path -LiteralPath $d23) { Remove-Item -LiteralPath $d23 -Recurse -Force -ErrorAction SilentlyContinue } }
+  foreach ($d23 in @("$env:TEMP\draglint_explicit_db_strict_$PID")) { if (Test-Path -LiteralPath $d23) { Remove-Item -LiteralPath $d23 -Recurse -Force -ErrorAction SilentlyContinue } }
 }
