@@ -8,6 +8,7 @@ interface
 uses
   System.SysUtils,
   System.JSON,
+  System.Generics.Collections,
   DLT.T2c4.Common;
 
 type
@@ -53,6 +54,14 @@ type
     Total: Integer;
   end;
 
+  /// <summary>The sql_reads and sql_writes text of one routine (symbol_facts).</summary>
+  TFactPair = record
+    /// <summary>symbol_facts.sql_reads.</summary>
+    Reads: string;
+    /// <summary>symbol_facts.sql_writes.</summary>
+    Writes: string;
+  end;
+
   /// <summary>Static helpers shared by the t4g twins.</summary>
   TT4g = class
   public
@@ -94,6 +103,44 @@ type
     /// <param name="pLine">Start line.</param>
     /// <returns>The matches.</returns>
     class function AtLine(const pAll: TArray<TT4gFind>; const pName: string; pLine: Integer): TArray<TT4gFind>;
+    /// <summary>Reads symbol_facts of every method / procedure / function of an indexed scratch folder (sql_reads / sql_writes), keyed by routine name.</summary>
+    /// <param name="pFx">The scratch folder.</param>
+    /// <param name="pDb">The index DB.</param>
+    /// <returns>A new dictionary the caller frees (a repeated name keeps the last row, like the runners' hashtable).</returns>
+    class function RoutineFacts(pFx: TC4Fx; const pDb: string): TDictionary<string, TFactPair>;
+    /// <summary>Records the two checks "name sql_reads = 'x'" and "name sql_writes = 'y'" of the sql_dollar / sql_quoted runners.</summary>
+    /// <param name="pRec">The recorder.</param>
+    /// <param name="pFacts">The routine facts.</param>
+    /// <param name="pName">The routine name.</param>
+    /// <param name="pReads">Expected sql_reads.</param>
+    /// <param name="pWrites">Expected sql_writes.</param>
+    /// <param name="pExact">True = case-sensitive compare (-ceq), False = PowerShell -eq.</param>
+    class procedure ExpectFact(pRec: TC4Rec; pFacts: TDictionary<string, TFactPair>; const pName, pReads, pWrites: string; pExact: Boolean);
+    /// <summary>Parses stdout as one JSON value, like ConvertFrom-Json (no leading-brace search).</summary>
+    /// <param name="pText">The stdout text.</param>
+    /// <returns>The value (caller frees) or nil when it does not parse.</returns>
+    class function AsJson(const pText: string): TJSONValue;
+    /// <summary>Count of the non-null elements of a key's value (absent or null = 0, a scalar = 1), the runners' CountOf.</summary>
+    /// <param name="pJ">The document (may be nil).</param>
+    /// <param name="pKey">The key.</param>
+    /// <returns>The count.</returns>
+    class function CountOf(pJ: TJSONValue; const pKey: string): Integer;
+    /// <summary>True when the object has the key at all (a null value counts).</summary>
+    /// <param name="pJ">The document (may be nil).</param>
+    /// <param name="pKey">The key.</param>
+    /// <returns>Presence.</returns>
+    class function HasKey(pJ: TJSONValue; const pKey: string): Boolean;
+    /// <summary>True when the key holds a JSON boolean equal to pWant (PowerShell $o.key -eq $true / $false).</summary>
+    /// <param name="pJ">The document (may be nil).</param>
+    /// <param name="pKey">The key.</param>
+    /// <param name="pWant">The wanted value.</param>
+    /// <returns>True on a match; an absent key or a non-boolean is False.</returns>
+    class function IsBool(pJ: TJSONValue; const pKey: string; pWant: Boolean): Boolean;
+    /// <summary>The non-empty string elements of a key's array.</summary>
+    /// <param name="pJ">The document (may be nil).</param>
+    /// <param name="pKey">The key.</param>
+    /// <returns>The strings.</returns>
+    class function PathList(pJ: TJSONValue; const pKey: string): TArray<string>;
     /// <summary>Reads a fixture of this area as ASCII text.</summary>
     /// <param name="pName">File name inside fixtures.</param>
     /// <returns>The text.</returns>
@@ -108,6 +155,7 @@ uses
   System.RegularExpressions,
   DLT.Paths,
   DLT.Process,
+  DLT.TwinKit,
   DLT.T3s1.Common;
 
 class function TT4g.Rx(const pText, pPattern: string): Boolean;
@@ -215,6 +263,82 @@ begin
   for var F: TT4gFind in InFile(pAll, pName) do
     if F.StartLine = pLine then
       Result:= Result + [F];
+end;
+
+class function TT4g.RoutineFacts(pFx: TC4Fx; const pDb: string): TDictionary<string, TFactPair>;
+begin
+  Result:= TDictionary<string, TFactPair>.Create;
+  var Q: TTwinRows:= TT3.Sql(pFx, pDb, 'select s.name, coalesce(f.sql_reads,''''), coalesce(f.sql_writes,'''') from symbol_facts f join symbols s on s.id = f.symbol_id where s.kind in (''method'',''procedure'',''function'')');
+  for var I: Integer:= 0 to Length(Q.Rows) - 1 do
+  begin
+    var P: TFactPair;
+    P.Reads:= Q.Rows[I][1];
+    P.Writes:= Q.Rows[I][2];
+    Result.AddOrSetValue(Q.Rows[I][0], P);
+  end;
+end;
+
+class procedure TT4g.ExpectFact(pRec: TC4Rec; pFacts: TDictionary<string, TFactPair>; const pName, pReads, pWrites: string; pExact: Boolean);
+begin
+  var P: TFactPair;
+  if not pFacts.TryGetValue(pName, P) then
+    P:= Default(TFactPair);
+  var Eq: TFunc<string, string, Boolean>:=
+    function(pA, pB: string): Boolean
+    begin
+      Result:= (if pExact then pA = pB else SameText(pA, pB));
+    end;
+  pRec.Add(pName + ' sql_reads = ''' + pReads + '''', Eq(P.Reads, pReads), 'actual=''' + P.Reads + '''');
+  pRec.Add(pName + ' sql_writes = ''' + pWrites + '''', Eq(P.Writes, pWrites), 'actual=''' + P.Writes + '''');
+end;
+
+class function TT4g.AsJson(const pText: string): TJSONValue;
+begin
+  Result:= TJSONObject.ParseJSONValue(pText.Trim);
+end;
+
+class function TT4g.CountOf(pJ: TJSONValue; const pKey: string): Integer;
+begin
+  Result:= 0;
+  if pJ is not TJSONObject then
+    Exit;
+  var V: TJSONValue:= TJSONObject(pJ).GetValue(pKey);
+  if (V = nil) or (V is TJSONNull) then
+    Exit;
+  if V is TJSONArray then
+  begin
+    for var E: TJSONValue in TJSONArray(V) do
+      if E is not TJSONNull then
+        Inc(Result);
+  end
+  else
+    Result:= 1;
+end;
+
+class function TT4g.HasKey(pJ: TJSONValue; const pKey: string): Boolean;
+begin
+  Result:= (pJ is TJSONObject) and (TJSONObject(pJ).GetValue(pKey) <> nil);
+end;
+
+class function TT4g.IsBool(pJ: TJSONValue; const pKey: string; pWant: Boolean): Boolean;
+begin
+  Result:= False;
+  if pJ is not TJSONObject then
+    Exit;
+  var V: TJSONValue:= TJSONObject(pJ).GetValue(pKey);
+  Result:= (V is TJSONBool) and (TJSONBool(V).AsBoolean = pWant);
+end;
+
+class function TT4g.PathList(pJ: TJSONValue; const pKey: string): TArray<string>;
+begin
+  Result:= nil;
+  if pJ is not TJSONObject then
+    Exit;
+  var V: TJSONValue:= TJSONObject(pJ).GetValue(pKey);
+  if V is TJSONArray then
+    for var E: TJSONValue in TJSONArray(V) do
+      if (E is TJSONString) and (E.Value <> '') then
+        Result:= Result + [E.Value];
 end;
 
 class function TT4g.Fix(const pName: string): string;

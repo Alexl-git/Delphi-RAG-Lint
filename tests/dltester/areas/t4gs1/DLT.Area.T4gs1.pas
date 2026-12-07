@@ -7,4 +7,13 @@ interface
 
 implementation
 
+uses
+  DLT.T4gs1.RaiseHandleTypes,
+  DLT.T4gs1.ReconcileAppliedOutcome,
+  DLT.T4gs1.ReconcileOnlySelection,
+  DLT.T4gs1.RoutineLocalDecls,
+  DLT.T4gs1.ScopedCallsWithLibraryGuard,
+  DLT.T4gs1.SqlDollarIdentifier,
+  DLT.T4gs1.SqlQuotedIdentifier;
+
 end.

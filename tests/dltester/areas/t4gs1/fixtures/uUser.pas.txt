@@ -1,0 +1,25 @@
+unit uUser;
+
+interface
+
+uses
+  uEdit;
+
+procedure UseIt;
+
+implementation
+
+procedure UseIt;
+var
+  Thing : TEditThing;
+  Things: array of TEditThing;
+begin
+  Thing := TEditThing.Create;
+  Thing.Bump;
+  SetLength(Things, 1);
+  Things[0] := Thing;
+  Things[0].Bump;
+  Thing.Free;
+end;
+
+end.
