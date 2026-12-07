@@ -1,0 +1,16 @@
+DTEST4C slice 7 (1.69) -- DLTester twins, area t4cs7, 196 tests (15 twins, 0 PARTIAL, 2 skipped, 0 runner-red); shared helper DLT.T4cs7.Common (S7IndexFixture: copy a tests\fixtures\v168 folder + spawn index; S7Sql/S7SqlDb: sql --json --limit 0 mapped onto column names; S7Want/S7One/S7Words). run_v1511_AST_fixes.ps1 is not a pure wrapper (it lints its own fixtures), so it is twinned; run_v1511_TLSPERF and run_v167_dltester_shards are skipped (skipped.lst)
+run_v166_SBOM_VEX.ps1 -> DLT.T4cs7.V166SbomVex   (22 tests; twin (22 tests, 1:1))   AGREE
+run_v167_ORM167_O2_lint.ps1 -> DLT.T4cs7.V167Orm167O2Lint   (5 tests; twin (5 tests, 1:1))   AGREE
+run_v167_STORE_CASE.ps1 -> DLT.T4cs7.StoreCase   (14 tests; twin (14 tests, 1:1))   AGREE
+run_v168_EXT_ANONREC_RES.ps1 -> DLT.T4cs7.ExtAnonrecRes   (5 tests; twin (5 tests, 1:1))   AGREE
+run_v168_EXT_ANONREC.ps1 -> DLT.T4cs7.ExtAnonrec   (12 tests; twin (12 tests, 1:1))   AGREE
+run_v168_EXT_CLSABSTRACT.ps1 -> DLT.T4cs7.ExtClsabstract   (6 tests; twin (6 tests, 1:1))   AGREE
+run_v168_EXT_GH22DFMEV.ps1 -> DLT.T4cs7.ExtGh22dfmev   (16 tests; twin (16 tests, 1:1))   AGREE
+run_v168_EXT_GH24ADDR.ps1 -> DLT.T4cs7.ExtGh24addr   (13 tests; twin (13 tests, 1:1))   AGREE
+run_v168_EXT_GH28DPK.ps1 -> DLT.T4cs7.ExtGh28dpk   (9 tests; twin (9 tests, 1:1))   AGREE
+run_v168_EXT_NORETFWD.ps1 -> DLT.T4cs7.ExtNoretfwd   (8 tests; twin (8 tests, 1:1))   AGREE
+run_v168_EXT_OVLOCAL.ps1 -> DLT.T4cs7.ExtOvlocal   (9 tests; twin (9 tests, 1:1))   AGREE
+run_v168_EXT_PARSE2.ps1 -> DLT.T4cs7.ExtParse2   (38 tests; twin (38 tests, 1:1))   AGREE
+run_v168_EXT_PROCVAR.ps1 -> DLT.T4cs7.ExtProcvar   (14 tests; twin (14 tests, 1:1))   AGREE
+run_v168_EXT168_STORE_notx.ps1 -> DLT.T4cs7.Ext168StoreNotx   (9 tests; twin (9 tests, 1:1))   AGREE
+run_v1511_AST_fixes.ps1 -> DLT.T4cs7.V1511AstFixes   (16 tests; twin (16 tests, 1:1))   AGREE
