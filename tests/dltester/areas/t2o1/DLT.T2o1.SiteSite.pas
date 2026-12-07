@@ -90,7 +90,7 @@ type
 
 class function TSiteKit.Run(pFx: TC4Fx; const pArgs: array of string): TRun;
 begin
-  SetEnvironmentVariable('DRAGLINT_DOT', DotExe);
+  SetEnvironmentVariable('DRAGLINT_DOT', PChar(DotExe));
   try
     var R: TDLRunResult:= TDLEngine.Run(pArgs, pFx.Work);
     Result.Code:= R.ExitCode;
