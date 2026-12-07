@@ -164,7 +164,9 @@ uses
   DragLint.Plugin.Cmd.IdxRange in '..\..\src\delphi-plugin\DragLint.Plugin.Cmd.IdxRange.pas',
   DragLint.Plugin.Cmd.GridCopy in '..\..\src\delphi-plugin\DragLint.Plugin.Cmd.GridCopy.pas',
   DragLint.Plugin.Cmd.FieldRepo in '..\..\src\delphi-plugin\DragLint.Plugin.Cmd.FieldRepo.pas',
-  DLT.Area.T5cs4 in 'areas\t5cs4\DLT.Area.T5cs4.pas';
+  DLT.Area.T5cs4 in 'areas\t5cs4\DLT.Area.T5cs4.pas',
+  DragLint.Plugin.SearchParse in '..\..\src\delphi-plugin\DragLint.Plugin.SearchParse.pas',
+  DLT.Area.T5cs2 in 'areas\t5cs2\DLT.Area.T5cs2.pas';
 
 const
   EXIT_FAILED = 1;
