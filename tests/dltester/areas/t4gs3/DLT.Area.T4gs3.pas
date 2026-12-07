@@ -7,4 +7,8 @@ interface
 
 implementation
 
+uses
+  DLT.T4gs3.HarvestParity,
+  DLT.T4gs3.RunFlagVerbMap;
+
 end.

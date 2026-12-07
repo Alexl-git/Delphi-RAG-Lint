@@ -1,0 +1,4 @@
+Port (part a): tests\autotest\lib\CliFlagVerbMap.ps1 -> DLT.T4gs3.FlagVerbMap; tests\autotest\lib\DocsSurfaceHarvest.ps1 -> DLT.T4gs3.DocsHarvest
+  parity: DLT.T4gs3.HarvestParity (5 tests) runs fixtures\harvest-dump.ps1 (dot-sources both .ps1 helpers) LIVE via pwsh on the tree's real sources + engine --help and compares line sets group by group; SKIP when the .ps1 helpers are retired
+run_flag_verb_map.ps1 -> DLT.T4gs3.RunFlagVerbMap   (43 tests, 1:1)
+RUNNER-RED run_flag_verb_map.ps1: 'flags that bind no TArgs field are named, not dropped' -- --via-modules (v167 PIPEMOD-FB d20c503f9 added it to ParseArgs' known-flag list; $KnownNoField was not updated). Stale runner, not an engine defect; the twin is red on the same check (AGREE).
