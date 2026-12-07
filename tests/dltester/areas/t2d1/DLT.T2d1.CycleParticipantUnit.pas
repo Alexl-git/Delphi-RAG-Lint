@@ -2,7 +2,7 @@ unit DLT.T2d1.CycleParticipantUnit;
 
 /// <summary>Lint rule cycle-participant-unit: one info finding on each member's `unit` line of a circular-uses
 /// group (interface and implementation-only variants), none on a bystander, the per-file view of a non-anchor
-/// member, and the controls (circular-uses sees the same cycle; the rule is off by default).</summary>
+/// member, and the controls (circular-uses sees the same cycle; the rule is ON by default since 1.67).</summary>
 /// <remarks>Twin of tests\autotest\run_cycle_participant_unit.ps1 (9 checks -> 9 tests). Category t2d1.</remarks>
 
 interface
@@ -41,8 +41,8 @@ type
     [Test] procedure T4_ImplOnly;
     /// <summary>P1: control, circular-uses sees the same cycle.</summary>
     [Test] procedure P1_CircularUsesSame;
-    /// <summary>P2: control, the rule is off by default.</summary>
-    [Test] procedure P2_OffByDefault;
+    /// <summary>P2: control, the rule is ON by default since 1.67 (DEFAULTS167): a plain lint-all prints exactly the T1 findings.</summary>
+    [Test] procedure P2_OnByDefault;
   end;
 
 implementation
@@ -184,10 +184,10 @@ begin
   Assert.IsTrue(TDA.RxCs(F[0], 'uA') and TDA.RxCs(F[0], 'uB'), F[0]);
 end;
 
-procedure TDLT2d1CycleParticipantUnitTest.P2_OffByDefault;
+procedure TDLT2d1CycleParticipantUnitTest.P2_OnByDefault;
 begin
   var F: TArray<string>:= Findings(['lint-all', '--db', FDbI], 'cycle-participant-unit');
-  Assert.AreEqual(0, Integer(Length(F)), string.Join(' | ', F));
+  Assert.AreEqual('uA.pas:3,uB.pas:3', Where(F), string.Join(' | ', F));
 end;
 
 initialization
