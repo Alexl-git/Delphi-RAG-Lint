@@ -111,6 +111,8 @@ const
     'interface-object-mixing', 'multiple-statements-per-line', 'magic-literal', 'string-equality-comparison',
     'nil-comparison', 'public-writable-field', 'split-variable',
     'separate-query-from-modifier', 'ifdef-undefined-symbol', 'review-marker-reason-unreviewed',
+    { NOISEFIX-167: housekeeping, summarised in one stderr line by FinalizeAndOutput }
+    'review-marker-remeasured',
     { clippy-parity wave (L0): OFF-by-default new built-ins }
     'else-after-exit',
     'too-many-bool-fields',
@@ -790,7 +792,7 @@ begin
       clean over it). ON, because it cannot flood: it needs a known rule id AND a
       hash no hash function produces, and in block comments only the all-zero
       form counts, so prose quoting the grammar stays silent. }
-    B('review-marker-remeasured', 'review-markers', 'hint', 'dl:ok marker still valid but stamped under the 1.51.0 hash or an older measure algorithm -- re-measured under the v2 hash; re-stamp with `allow`');
+    B('review-marker-remeasured', 'review-markers', 'hint', 'dl:ok marker still valid but stamped under the 1.51.0 hash or an older measure algorithm -- re-measured under the v2 hash; re-stamp with `allow` (OFF: a default run prints one stderr summary line instead)', False);
     B('review-marker-placeholder-hash', 'review-markers', 'hint', 'dl:ok carries a placeholder or malformed @hash (e.g. @0000) -- it suppresses nothing; re-record it with `allow`');
     { OWNER RULING OWN-7 (2026-09-23). The @hash covers CODE only, so a reason
       can go false without the marker ever going stale (INBOX B2). The optional
