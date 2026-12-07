@@ -96,11 +96,15 @@ try {
   $testBat = Join-Path $Repo 'tests\pipemod\build_pipemod_tests.bat'
   $fakeBat = Join-Path $Repo 'src\tools\data-modules\fake\build_fake.bat'
   foreach ($plat in 'Win64', 'Win32') {
+    $exe = Join-Path $Repo "tests\pipemod\bin\$plat\PipeModTests.exe"
     if (-not $SkipBuild) {
+      # 1.67 L2 T-11: a failed build must not leave the PREVIOUS exe to be run and reported green
+      $fakeOld = Join-Path $Repo "src\tools\data-modules\fake\$plat\Debug\dl-data-fake.exe"
+      foreach ($old in $exe, $fakeOld) { if (Test-Path -LiteralPath $old) { [IO.File]::Delete($old) } }
       Check "build PipeModTests $plat" (Invoke-Bat $testBat $plat (Join-Path $work "tests-$plat.log"))
       Check "build dl-data-fake $plat" (Invoke-Bat $fakeBat $plat (Join-Path $work "fake-$plat.log"))
     }
-    $exe = Join-Path $Repo "tests\pipemod\bin\$plat\PipeModTests.exe"
+    if (-not (Test-Path -LiteralPath $exe)) { Check "PipeModTests $plat exe exists" $false $exe; continue }
     $log = Join-Path $work "run-$plat.log"
     & { $ErrorActionPreference = 'Continue'; & $exe *> $log }
     $code = $LASTEXITCODE
@@ -112,6 +116,7 @@ try {
 
   foreach ($plat in 'Win64', 'Win32') {
     $fake = Join-Path $Repo "src\tools\data-modules\fake\$plat\Debug\dl-data-fake.exe"
+    if (-not (Test-Path -LiteralPath $fake)) { Check "dl-data-fake $plat exe exists" $false $fake; continue }
     $bits = if ($plat -eq 'Win64') { 64 } else { 32 }
     $r = Invoke-Module $fake @(
       '{"t":"hello","protocol":1,"host_version":"runner","max_frame":16777216}',
