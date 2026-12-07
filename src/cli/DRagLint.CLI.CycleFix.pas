@@ -1161,8 +1161,8 @@ begin
   if not TFile.Exists(pLogPath) then Exit;
   try
     Text:= Trim(TFile.ReadAllText(pLogPath, TEncoding.ANSI));
-  except
-    on EInOutError do Exit; // best effort: an unreadable log only loses the quote
+  except  // dl:ok try-except-swallowed@065c -- best effort: an unreadable build log only loses the quoted tail of an already-reported failure
+    on EInOutError do Exit;
   end;
   if Length(Text) > CLogTailChars then Text:= '...' + Copy(Text, Length(Text) - CLogTailChars + 1, CLogTailChars);
   Text:= StringReplace(StringReplace(Text, #13#10, ' | ', [rfReplaceAll]), #10, ' | ', [rfReplaceAll]);
