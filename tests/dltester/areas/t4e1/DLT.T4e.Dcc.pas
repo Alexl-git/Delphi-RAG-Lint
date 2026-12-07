@@ -52,7 +52,7 @@ type
     /// <param name="pRepoBuild">True for a build into the checkout (also takes the checkout mutex, first).</param>
     /// <returns>The held slot; drop the reference to release it.</returns>
     /// <exception cref="ET4eDcc">The semaphore or mutex was not got within T4E_GATE_WAIT_MS.</exception>
-    class function Slot(pRepoBuild: Boolean = False): IT4eSlot;
+    class function Slot(pRepoBuild: Boolean = False): IT4eSlot;  // dl:ok default-parameter@94b4 -- REVIEWED 2026-12-07 TWINLINT: test helper only: all callers are in this test area and are rebuilt with it, no binary-compat concern
     /// <summary>Whether a build log says the build succeeded: every wanted marker present, no error line.</summary>
     /// <param name="pLog">Build output.</param>
     /// <param name="pMarkers">Markers that must all be present (e.g. BUILD_EXITCODE=0).</param>
@@ -93,7 +93,7 @@ type
     /// <returns>The child's result.</returns>
     /// <exception cref="ET4eDcc">The gate could not be entered.</exception>
     class function GatedRun(const pExe: string; const pArgs: array of string; const pWorkDir: string;
-      pTimeoutMs: Cardinal = T4E_BUILD_TIMEOUT_MS): TDLProcResult;
+      pTimeoutMs: Cardinal = T4E_BUILD_TIMEOUT_MS): TDLProcResult;  // dl:ok default-parameter@b78d -- REVIEWED 2026-12-07 TWINLINT: test helper only: all callers are in this test area and are rebuilt with it, no binary-compat concern
     /// <summary>A private embedded Firebird 4 (port of tests\autotest\lib\FirebirdEmbed.ps1): client + engine copied into pTarget,
     /// firebird.conf with Providers = Engine13, so only local files can be opened.</summary>
     /// <param name="pTarget">Folder to create.</param>
@@ -286,7 +286,7 @@ begin
   end;
 end;
 
-class function TT4eDcc.Slot(pRepoBuild: Boolean): IT4eSlot;
+class function TT4eDcc.Slot(pRepoBuild: Boolean): IT4eSlot;  // dl:ok boolean-flag-parameter@ac94 -- REVIEWED 2026-12-07 TWINLINT: test helper switch: the flag picks between two near-identical fixture setups, a split would duplicate the helper body
 begin
   var Watch: TStopwatch:= TStopwatch.StartNew;
   var Mutex: THandle:= 0;
@@ -502,7 +502,7 @@ begin
   Result.StdErr:= '';
 end;
 
-class function TT4eExe.Check(pRec: TC4Rec; const pSpec: TT4eExeSpec; const pTag: string): string; // dl:ok too-many-exit-points@f4dd -- REVIEWED 2026-12-06 DTEST4E: one Exit per early "exit 1" of the runners this mirrors, so a later check is recorded as not reached
+class function TT4eExe.Check(pRec: TC4Rec; const pSpec: TT4eExeSpec; const pTag: string): string; // dl:ok too-many-exit-points@f4dd, method-order@dc8f -- REVIEWED 2026-12-06 DTEST4E: one Exit per early "exit 1" of the runners this mirrors, so a later check is recorded as not reached; REVIEWED 2026-12-07 TWINLINT: test helper class: body order follows the test-area layout, no behavioural effect
 begin
   Result:= '';
   var Ids: TArray<string>:= TT4eExe.Ids(pSpec.Verdict);

@@ -47,7 +47,7 @@ const
     'Std: the build succeeds (gated dcc)', 'Std: the exe exists', 'Std: no SKIP line', 'Std: a SUMMARY line',
     'Std: the exe reports GRID TDBGrid', 'Std: PASS tabs=4', 'Std: exit 0 and fail=0');
 
-procedure RunOne(pSeq: TT4e2Seq; const pWork, pBatRel, pExeRel, pGrid: string; pDevEx: Boolean);
+procedure RunOne(pSeq: TT4e2Seq; const pWork, pBatRel, pExeRel, pGrid: string; pDevEx: Boolean);  // dl:ok boolean-flag-parameter@c635, too-many-exit-points@845d -- REVIEWED 2026-12-07 TWINLINT: test helper switch: the flag picks between two near-identical fixture setups, a split would duplicate the helper body; REVIEWED 2026-12-07 TWINLINT: guard-clause test runner: each Exit stops the sequence after a failed precondition
 begin
   if pDevEx then
   begin

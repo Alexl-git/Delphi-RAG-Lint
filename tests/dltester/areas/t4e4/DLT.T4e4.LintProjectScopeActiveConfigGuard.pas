@@ -64,7 +64,6 @@ const
   'e marker Debug + --build-config Release: uReleaseOnly in scope',
   'e marker Debug + --build-config Release: uDebugOnly out of scope');
 
-const
   LIT_COMMON = 48611;
   LIT_DEBUG = 48622;
   LIT_RELEASE = 48633;

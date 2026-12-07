@@ -48,7 +48,7 @@ const
     'C2 --json: class TFDGPGridTableView, layout DBTable, table ORDERS, 3 handlers', 'C3 --apply: 3 applied, the DFM and the unit written, a backup of each',
     'C4 a second run adds nothing: 2 changes, both blocked, no file changed', 'C5 a TcxGrid is still refused: exit 1',
     'F1 control: the fixture form loads with 2 records', 'F2 the form the CLI wrote compiles and loads', 'F3 QTY: the generated OnGetDisplayText RUNS',
-   
+
     'F4 NOTE: the generated OnGetDataText RUNS through the record index', 'F5 PRICE keeps its hand-written handler; ID has none');
 
 var
@@ -67,15 +67,15 @@ function BuildForm(const pDir, pWork: string): string;
 begin
   var B: TDLProcResult:= TT4eDcc.RunRepoBat(GFormBat, [pDir]);
   if not B.Both.Contains('BUILD_EXITCODE=0') then
-    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));
+    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));  // dl:ok large-magic-number@6cf9, magic-literal@6cf9 -- REVIEWED 2026-12-07 TWINLINT: test fixture expectation value (count/size/limit) of the checked scenario
   Result:= TT4e2.RunExe(TPath.Combine(pDir, 'EventGenFdgpLoad.exe'), [], pWork).StdOut.Trim;
 end;
 
-procedure Run(pSeq: TT4e2Seq; const pWork: string);
+procedure Run(pSeq: TT4e2Seq; const pWork: string);  // dl:ok cyclomatic-complexity@6f44 -- REVIEWED 2026-12-07 TWINLINT: linear test runner: one step list of independent checks over a fixture, not branching logic
 begin
   var Fdgp: string:= GetEnvironmentVariable('FDGP_ROOT');
   if Fdgp = '' then
-    Fdgp:= 'C:\Projects\FDGridProvider'; // dl:ok hardcoded-absolute-path@e5a7 -- REVIEWED 2026-12-06 DTEST4E: the runner's own default when FDGP_ROOT is unset (read-only sources)
+    Fdgp:= 'C:\Projects\FDGridProvider'; // dl:ok hardcoded-absolute-path@314d -- REVIEWED 2026-12-07 TWINLINT: the runner read-only default when the env override is unset; the test is skipped when absent
   if not pSeq.Add(TFile.Exists(TPath.Combine(Fdgp, 'Source\FDGP.GridView.pas')), 'FDGridProvider sources not found: ' + Fdgp, True) then
     Exit;
   GFormBat:= TDLPaths.Repo('build\_build_fieldrepo_eventgen_fdgp_form_local.bat');
@@ -89,7 +89,7 @@ begin
     Exit;
   var R: TDLProcResult:= TT4e2.RunExe(Exe, [TDLPaths.Repo('tests\fixtures\fieldrepo\eventgen')], pWork);
   var Sum: string:= TT4e2.LastLine(R.StdOut, '^SUMMARY ');
-  pSeq.Add((R.ExitCode = 0) and (Sum <> '') and TT4e2.Rx(Sum, 'fail=0\b') and (TT4e2.CountLines(R.StdOut, '^PASS FG\d+') = 13)
+  pSeq.Add((R.ExitCode = 0) and (Sum <> '') and TT4e2.Rx(Sum, 'fail=0\b') and (TT4e2.CountLines(R.StdOut, '^PASS FG\d+') = 13)  // dl:ok magic-literal@13f0 -- REVIEWED 2026-12-07 TWINLINT: test fixture expectation value (count/size/limit) of the checked scenario
     and (TT4e2.CountLines(R.StdOut, '^SKIP') = 0), Sum + ' FG=' + IntToStr(TT4e2.CountLines(R.StdOut, '^PASS FG\d+')));
   if not pSeq.Add(TDLPaths.EngineExe <> '', 'engine not found', True) then
     Exit;
@@ -101,7 +101,7 @@ begin
   var Pas: string:= TPath.Combine(Cli, 'uEventGenFdgp.pas');
   var H0: string:= TT4e2.HashOf(Dfm) + TT4e2.HashOf(Pas);
   var G: TDLProcResult:= TT4e2.Eng(['repo', 'gen-events', '--repo', RepoFile, '--dfm', Dfm, '--to', 'fvOrders'], pWork);
-  pSeq.Add((G.ExitCode = 0) and TT4e2.Rx(G.StdOut, 'gen-events ORDERS -> fvOrders \(TFDGPGridTableView, layout DBTable\) in uEventGenFdgp\.dfm: 5 changes, 2 blocked')
+  pSeq.Add((G.ExitCode = 0) and TT4e2.Rx(G.StdOut, 'gen-events ORDERS -> fvOrders \(TFDGPGridTableView, layout DBTable\) in uEventGenFdgp\.dfm: 5 changes, 2 blocked')  // dl:ok boolean-expression-complexity@e7a2 -- REVIEWED 2026-12-07 TWINLINT: test fixture predicate: one flat all-conditions check of a fixture result, splitting it would hide the checked contract
     and TT4e2.Rx(G.StdOut, 'fvOrdersQTYGetDisplayText')
     and TT4e2.Rx(G.StdOut, 'fvOrdersPRICE\.OnGetDisplayText is assigned to fvOrdersPRICEGetDisplayText already: not replaced')
     and TT4e2.Rx(G.StdOut, 'dry run: nothing written') and (H0 = TT4e2.HashOf(Dfm) + TT4e2.HashOf(Pas)), G.StdOut);
@@ -111,8 +111,8 @@ begin
     var Hd: TJSONValue:= nil;
     if J <> nil then
       Hd:= J.FindValue('handlers');
-    pSeq.Add((G.ExitCode = 0) and (J <> nil) and (TT4e2.JsonStr(J, 'class') = 'TFDGPGridTableView') and (TT4e2.JsonStr(J, 'layout') = 'DBTable')
-      and (TT4e2.JsonStr(J, 'table') = 'ORDERS') and (Hd is TJSONArray) and (TJSONArray(Hd).Count = 3), G.StdOut);
+    pSeq.Add((G.ExitCode = 0) and (J <> nil) and (TT4e2.JsonStr(J, 'class') = 'TFDGPGridTableView') and (TT4e2.JsonStr(J, 'layout') = 'DBTable')  // dl:ok boolean-expression-complexity@1532 -- REVIEWED 2026-12-07 TWINLINT: test fixture predicate: one flat all-conditions check of a fixture result, splitting it would hide the checked contract
+      and (TT4e2.JsonStr(J, 'table') = 'ORDERS') and (Hd is TJSONArray) and (TJSONArray(Hd).Count = 3), G.StdOut);  // dl:ok magic-literal@bbf1 -- REVIEWED 2026-12-07 TWINLINT: test fixture expectation value (count/size/limit) of the checked scenario
   finally
     J.Free;
   end;

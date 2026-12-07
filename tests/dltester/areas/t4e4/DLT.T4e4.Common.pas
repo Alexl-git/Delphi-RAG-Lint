@@ -22,12 +22,12 @@ type
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pArgs">Engine arguments.</param>
     /// <returns>The combined output.</returns>
-    class function Both(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean = False): string;
+    class function Both(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean = False): string;  // dl:ok default-parameter@f143 -- REVIEWED 2026-12-07 TWINLINT: test helper only: all callers are in this test area and are rebuilt with it, no binary-compat concern
     /// <summary>Runs the engine and returns its exit code only.</summary>
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pArgs">Engine arguments.</param>
     /// <returns>The exit code.</returns>
-    class function Code(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean = False): Integer;
+    class function Code(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean = False): Integer;  // dl:ok default-parameter@99f3 -- REVIEWED 2026-12-07 TWINLINT: test helper only: all callers are in this test area and are rebuilt with it, no binary-compat concern
     /// <summary>A stable fingerprint of every file directly in a folder: 'name=sha256' lines in name order (the runners' Get-FileHash listing).</summary>
     /// <param name="pDir">The folder.</param>
     /// <returns>The listing.</returns>
@@ -36,7 +36,7 @@ type
     /// <param name="pText">Engine output.</param>
     /// <param name="pArray">True to look for an array start.</param>
     /// <returns>The parsed value, owned by the caller; nil when there is none or it does not parse.</returns>
-    class function Json(const pText: string; pArray: Boolean = False): TJSONValue;
+    class function Json(const pText: string; pArray: Boolean = False): TJSONValue;  // dl:ok default-parameter@f0a8 -- REVIEWED 2026-12-07 TWINLINT: test helper only: all callers are in this test area and are rebuilt with it, no binary-compat concern
     /// <summary>The elements of a JSON array member that is an object holding a string member with the given value.</summary>
     /// <param name="pJ">Parsed document (may be nil).</param>
     /// <param name="pArrayKey">Array member name.</param>
@@ -86,7 +86,7 @@ type
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pName">Unit name; also the file name without .pas.</param>
     /// <param name="pSub">Optional sub folder of the scratch fixture.</param>
-    class procedure Stub(pFx: TC4Fx; const pName: string; const pSub: string = '');
+    class procedure Stub(pFx: TC4Fx; const pName: string; const pSub: string = '');  // dl:ok default-parameter@fed4 -- REVIEWED 2026-12-07 TWINLINT: test helper only: all callers are in this test area and are rebuilt with it, no binary-compat concern
     /// <summary>The compact JSON text of one member (a PowerShell ConvertTo-Json -Compress of the member), empty when absent.</summary>
     /// <param name="pJ">Parsed document (may be nil).</param>
     /// <param name="pKey">Member name.</param>

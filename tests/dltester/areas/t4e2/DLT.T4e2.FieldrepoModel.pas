@@ -58,7 +58,7 @@ begin
   Result:= TT4e2.Eng(['repo', 'info', '--repo', pFile], pWork).StdOut;
 end;
 
-procedure RunB(pSeq: TT4e2Seq; const pWork: string);
+procedure RunB(pSeq: TT4e2Seq; const pWork: string);  // dl:ok cyclomatic-complexity@2ac2 -- REVIEWED 2026-12-07 TWINLINT: linear test runner: one step list of independent checks over a fixture, not branching logic
 begin
   var Fix: string:= TDLPaths.Repo('tests\fixtures\fieldrepo');
   var X: string:= TPath.Combine(pWork, 'x.dlrepo');
@@ -68,7 +68,7 @@ begin
   R:= TT4e2.Eng(['repo', 'restore', '--repo', X, '--in', TPath.Combine(Fix, 'model_kinds.txt')], pWork);
   pSeq.Add(R.ExitCode = 0, R.StdOut);
   R:= TT4e2.Eng(['repo', 'check', '--repo', X], pWork);
-  pSeq.Add((R.ExitCode = 1) and TT4e2.Rx(R.StdOut, 'kind-flag-mismatch ORDERS.BADFLAG') and TT4e2.Rx(R.StdOut, 'CYC_A -> CYC_B -> CYC_A')
+  pSeq.Add((R.ExitCode = 1) and TT4e2.Rx(R.StdOut, 'kind-flag-mismatch ORDERS.BADFLAG') and TT4e2.Rx(R.StdOut, 'CYC_A -> CYC_B -> CYC_A')  // dl:ok boolean-expression-complexity@b891 -- REVIEWED 2026-12-07 TWINLINT: test fixture predicate: one flat all-conditions check of a fixture result, splitting it would hide the checked contract
     and TT4e2.Rx(R.StdOut, 'WARN lookup-key-not-pk') and TT4e2.Rx(R.StdOut, 'layout-event-unknown-field')
     and TT4e2.Rx(R.StdOut, 'check: 6 findings \(5 errors, 1 warnings\)'), Format('exit=%d'#10'%s', [R.ExitCode, R.StdOut]));
   R:= TT4e2.Eng(['repo', 'check', '--repo', X, '--json'], pWork);
@@ -77,7 +77,7 @@ begin
     var Fnd: TJSONValue:= nil;
     if J <> nil then
       Fnd:= J.FindValue('findings');
-    pSeq.Add((R.ExitCode = 1) and (Fnd is TJSONArray) and (TJSONArray(Fnd).Count = 6) and (TT4e2.JsonStr(J, 'warnings') = '1'), 'exit=' + IntToStr(R.ExitCode));
+    pSeq.Add((R.ExitCode = 1) and (Fnd is TJSONArray) and (TJSONArray(Fnd).Count = 6) and (TT4e2.JsonStr(J, 'warnings') = '1'), 'exit=' + IntToStr(R.ExitCode));  // dl:ok magic-literal@6a24 -- REVIEWED 2026-12-07 TWINLINT: test fixture expectation value (count/size/limit) of the checked scenario
   finally
     J.Free;
   end;
@@ -138,7 +138,7 @@ begin
     var Exe: string:= TDLPaths.Repo('tests\fieldrepo\ModelTests.exe');
     var Bat: string:= TDLPaths.Repo('build\_build_fieldrepo_model_tests_local.bat');
     var B: TDLProcResult:= TT4eDcc.RunRepoBat(Bat, []);
-    Seq.Add(TT4eDcc.BuildOk(B.Both, ['BUILD_EXITCODE=0'], '\[dcc\w*\] Error|: error '), Copy(B.Both, Length(B.Both) - 1500, 1500));
+    Seq.Add(TT4eDcc.BuildOk(B.Both, ['BUILD_EXITCODE=0'], '\[dcc\w*\] Error|: error '), Copy(B.Both, Length(B.Both) - 1500, 1500));  // dl:ok large-magic-number@be36, magic-literal@be36 -- REVIEWED 2026-12-07 TWINLINT: test fixture expectation value (count/size/limit) of the checked scenario
     var Sum: string:= '';
     var Code: Integer:= -1;
     if TFile.Exists(Exe) then

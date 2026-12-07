@@ -557,8 +557,8 @@ end;
 
 { TT4fPipe }
 
-function MakePipe(out pRead, pWrite: THandle; pChildReads: Boolean): Boolean;
-var  // dl:ok boolean-flag-parameter@c868 -- REVIEWED 2026-12-06 DTEST4F: a private two-way switch between the two stdio wire formats; both callers name the format
+function MakePipe(out pRead, pWrite: THandle; pChildReads: Boolean): Boolean;  // dl:ok boolean-flag-parameter@6bad -- REVIEWED 2026-12-07 TWINLINT: a private two-way switch between the two stdio wire formats; both callers name the format
+var
   Sa: TSecurityAttributes;
 begin
   Sa.nLength:= SizeOf(Sa);
@@ -584,8 +584,8 @@ begin
     Exit;
   end;
   if Avail = 0 then Exit;
-  var Old: Integer:= Length(FBuf);
-  SetLength(FBuf, Old + Integer(Avail));  // dl:ok index-possibly-out-of-range@e22c -- REVIEWED 2026-12-06 DTEST4F: FBuf was grown by Avail (> 0, checked above) right before, so FBuf[Old] is the first new byte
+  var Old: Integer:= Length(FBuf);  // dl:ok index-possibly-out-of-range@f610 -- REVIEWED 2026-12-07 TWINLINT: FBuf was grown by Avail (> 0, checked above) right before, so FBuf[Old] is the first new byte
+  SetLength(FBuf, Old + Integer(Avail));
   if not ReadFile(FOutR, FBuf[Old], Avail, Got, nil) then Got:= 0;
   SetLength(FBuf, Old + Integer(Got));
   Result:= Got > 0;
