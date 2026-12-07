@@ -1,0 +1,18 @@
+DTEST4C slice 5 (1.69) -- DLTester twins, area t4cs5, 275 tests (17 twins, 0 PARTIAL, 3 skipped, 0 runner-red); shared helper DLT.T4cs5.Common (S5Go: engine run with the folder the runner pushed into as cwd; S5SetEnv/S5RestoreEnv: the UNGATED rename switch; S5Cx: the runner's case-sensitive -cmatch; S5Tree: the runner's Snapshot)
+run_rename_encoding.ps1 -> DLT.T4cs5.RenameEncoding   (35 tests; twin (35 tests, 1:1))   AGREE
+run_rename_implheader.ps1 -> DLT.T4cs5.RenameImplheader   (9 tests; twin (9 tests, 1:1))   AGREE
+run_rename_inactive_local.ps1 -> DLT.T4cs5.RenameInactiveLocal   (3 tests; twin (3 tests, 1:1))   AGREE
+run_rename_inc_refuse.ps1 -> DLT.T4cs5.RenameIncRefuse   (21 tests; twin (21 tests, 1:1))   AGREE
+run_rename_local_scope.ps1 -> DLT.T4cs5.RenameLocalScope   (36 tests; twin (36 tests, 1:1))   AGREE
+run_rename_missing_db_exit.ps1 -> DLT.T4cs5.RenameMissingDbExit   (4 tests; twin (4 tests, 1:1))   AGREE
+run_rename_nested_local.ps1 -> DLT.T4cs5.RenameNestedLocal   (12 tests; twin (12 tests, 1:1))   AGREE
+run_rename_same_name_handlers.ps1 -> DLT.T4cs5.RenameSameNameHandlers   (30 tests; twin (30 tests, 1:1))   AGREE
+run_rename_unresolved_by_name.ps1 -> DLT.T4cs5.RenameUnresolvedByName   (11 tests; twin (11 tests, 1:1))   AGREE
+run_repo_cli_schema.ps1 -> DLT.T4cs5.RepoCliSchema   (32 tests; twin (32 tests, 1:1))   AGREE
+run_resolution_kind.ps1 -> DLT.T4cs5.ResolutionKind   (16 tests; twin (16 tests, 1:1))   AGREE
+run_resolver_version_guard.ps1 -> DLT.T4cs5.ResolverVersionGuard   (7 tests; twin (7 tests, 1:1))   AGREE
+run_sleep_in_vcl_scope.ps1 -> DLT.T4cs5.SleepInVclScope   (3 tests; twin (3 tests, 1:1))   AGREE
+run_v151_CMP_store_rules.ps1 -> DLT.T4cs5.V151CmpStoreRules   (14 tests; twin (14 tests, 1:1))   AGREE
+run_v151_DFMA_form_rules.ps1 -> DLT.T4cs5.V151DfmaFormRules   (25 tests; twin (25 tests, 1:1))   AGREE
+run_v151_frame_guard.ps1 -> DLT.T4cs5.V151FrameGuard   (11 tests; twin (11 tests, 1:1))   AGREE
+run_v151_LIBFX_lib_effects.ps1 -> DLT.T4cs5.V151LibfxLibEffects   (6 tests; twin (6 tests, 1:1))   AGREE
