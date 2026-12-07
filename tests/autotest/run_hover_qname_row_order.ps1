@@ -127,23 +127,15 @@ end.
 # --- read rows straight out of the DB -------------------------------------
 # The DB is the only place the ROW SET is visible; the CLI shows one row by
 # construction, which is the thing under test.
-$rowPy = Join-Path $WorkDir 'rows.py'
-@'
-import sqlite3, sys, json
-con = sqlite3.connect(sys.argv[1])
-rows = [dict(id=r[0], file_id=r[1], kind=r[2], heritage=(r[3] or ''),
-             start_line=r[4], end_line=r[5], impl=(r[6] or 0))
-        for r in con.execute(
-            "SELECT id, file_id, kind, heritage, start_line, end_line, impl_start_line "
-            "FROM symbols WHERE qualified_name = ? "
-            "ORDER BY file_id, start_line, id", (sys.argv[2],))]
-print(json.dumps(rows))
-'@ | Set-Content -LiteralPath $rowPy -Encoding ascii
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
 
 function Get-Rows([string]$qname) {
-    $j = (& python $rowPy $db $qname) -join ''
-    if ([string]::IsNullOrWhiteSpace($j)) { return @() }
-    return @(($j | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+    $q = $qname.Replace("'", "''")
+    $rs = [DlSqlite]::Query($db, "SELECT id, file_id, kind, heritage, start_line, end_line, impl_start_line FROM symbols WHERE qualified_name = '$q' ORDER BY file_id, start_line, id")
+    return @($rs | ForEach-Object {
+        [pscustomobject]@{ id = $_[0]; file_id = $_[1]; kind = $_[2]; heritage = [string]$_[3]; start_line = $_[4]; end_line = $_[5]; impl = ($null -eq $_[6]) ? 0 : $_[6] }
+    })
 }
 function Get-HoverDefLine([string]$qname) {
     $raw = (& { $ErrorActionPreference = 'Continue'; & $exePath hover --qname $qname --db $db --format json 2>$null }) -join ''
