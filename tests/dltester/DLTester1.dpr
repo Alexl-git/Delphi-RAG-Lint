@@ -93,6 +93,7 @@ uses
   DLT.Area.T3s12 in 'areas\t3s12\DLT.Area.T3s12.pas',
   DLT.Area.T5as1 in 'areas\t5as1\DLT.Area.T5as1.pas',
   DLT.Area.T5as2 in 'areas\t5as2\DLT.Area.T5as2.pas',
+  DLT.Area.T5as3 in 'areas\t5as3\DLT.Area.T5as3.pas',
   DLT.Area.T5as5 in 'areas\t5as5\DLT.Area.T5as5.pas';
 
 const
