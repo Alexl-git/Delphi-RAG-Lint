@@ -187,11 +187,26 @@ $projS = Join-Path $Work 'ProjS.dproj'
 SetCopiesWithLibrary 'off'
 $null = Run $Exe @('index', '--project', $projS, '--db', $DbSo)
 $rSo = Run $Exe @('index', '--project', $projS, '--db', $DbSo)
-SetCopiesWithLibrary 'auto'
+# 1.67 OD-4: 'auto' copies only for a project that resolves against a library (libraryResolve or --library-db);
+# this section does not, so S24 turns copies on EXPLICITLY ('on' overrides auto either way).
+SetCopiesWithLibrary 'on'
 $rSa = Run $Exe @('index', '--project', $projS, '--db', $DbSo)
-SetCopies 'auto'
 Check 'S24 ProjS: the copy appears with no project file changed, and the resolve pass runs WHOLE-DB (not scoped to the one new file)' `
   (($rSo.Out -match 'copies=off') -and ((Leafs @(Copies $DbSo)) -eq 'LibUnit.pas=proj_x') -and ($rSa.Out -match 'resolve: calls\s+starting WHOLE-DB pass')) $rSa.Out
+
+# ---- A: 1.67 OD-4 -- 'auto' holds copies ONLY when the project resolves against a library ----
+$DbSn = Join-Path $WorkDir 'projS-auto-nolib.sqlite'
+SetCopiesWithLibrary 'auto'
+$rSn = Run $Exe @('index', '--project', $projS, '--db', $DbSn)
+Check 'A1 auto, no libraryResolve, no --library-db (manifest library only): copies=off naming libraryResolve, no copy, LibUnit not indexed' `
+  (($rSn.Code -eq 0) -and ($rSn.Out -match '(?m)^cond-select: copies=off \(.*libraryResolve') -and (@(Copies $DbSn).Count -eq 0) -and (-not (HasFile $DbSn 'LibUnit.pas'))) $rSn.Out
+$rSn2 = Run $Exe @('index', '--project', $projS, '--db', $DbSo)
+Check 'A2 auto on an index that held a copy (made by on), no libraryResolve: the copy is evicted' `
+  (($rSn2.Code -eq 0) -and (@(Copies $DbSo).Count -eq 0) -and (-not (HasFile $DbSo 'LibUnit.pas')) -and ($rSn2.Out -match 'cond-select: evicted 1 copy')) $rSn2.Out
+$rSl = Run $Exe @('index', '--project', $projS, '--db', $DbSn, '--library-db', $LibDb)
+Check 'A3 auto with an explicit --library-db (the CLI form of libraryResolve): the copy is made' `
+  (($rSl.Code -eq 0) -and ((Leafs @(Copies $DbSn)) -eq 'LibUnit.pas=proj_x')) $rSl.Out
+SetCopies 'auto'
 
 # ---- S: lint-all and document never treat a copy as project code (spec 2.6) ----
 $la = Run $Exe @('lint-all', '--db', $DbA, '--library-db', $LibDb, '--enable', 'magic-literal,multiple-statements-per-line,commented-out-code')
@@ -251,11 +266,18 @@ $allMan = @"
     { "name": "Library", "source": "registry-libraries", "platforms": ["Win32"], "include": ["lib"] },
     { "name": "ProjA", "include": ["ProjA.dproj"] } ] } }
 "@
+# 1.67 OD-4: the ProjA section without libraryResolve holds no copy under auto (A4); with it, it does (S20).
 [IO.File]::WriteAllText($Manifest, $allMan, [Text.Encoding]::ASCII)
+$rAll0 = Run $Exe @('index', '--all', '--jobs', '1')
+$allDb0 = @(Get-ChildItem (Join-Path $Work '_D-RAG') -Filter 'ProjA.sqlite' -ErrorAction SilentlyContinue)
+$allCopies0 = if ($allDb0.Count -eq 1) { Leafs @(Copies $allDb0[0].FullName) } else { "<$($allDb0.Count) project DBs>" }
+Check 'A4 index --all, ProjA section without libraryResolve, auto: cond-select copies=off, no copy' `
+  (($rAll0.Out -match '(?m)^\s+cond-select: copies=off \(.*libraryResolve') -and ($allCopies0 -eq '')) "copies='$allCopies0'`n$($rAll0.Out)"
+[IO.File]::WriteAllText($Manifest, $allMan.Replace('"include": ["ProjA.dproj"] }', '"include": ["ProjA.dproj"], "libraryResolve": true }'), [Text.Encoding]::ASCII)
 $rAll = Run $Exe @('index', '--all', '--jobs', '1')
 $allDb = @(Get-ChildItem (Join-Path $Work '_D-RAG') -Filter 'ProjA.sqlite' -ErrorAction SilentlyContinue)
 $allCopies = if ($allDb.Count -eq 1) { Leafs (Copies $allDb[0].FullName) } else { "<$($allDb.Count) project DBs>" }
-Check 'S20 index --all: the ProjA section prints cond-select and copies LibUnit' `
+Check 'S20 index --all: the ProjA section (libraryResolve) prints cond-select and copies LibUnit' `
   (($rAll.Out -match '(?m)^\s+cond-select: copies=1') -and ($allCopies -eq 'LibUnit.pas=proj_x')) "copies='$allCopies'`n$($rAll.Out)"
 SetCopies 'auto'
 

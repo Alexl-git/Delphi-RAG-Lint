@@ -4423,6 +4423,7 @@ begin
     begin
       var CondIn: TCondSelectInputs:= Default(TCondSelectInputs);
       CondIn.Setting    := ACondCopies;
+      CondIn.LibraryResolve:= AItem.LibraryResolve; { OD-4: auto copies only for a libraryResolve section }
       CondIn.LibraryDbs := CondSelectLibraryDbs(Default(TArgs), SectionBuild.Platform);
       CondIn.Build      := SectionBuild;
       CondIn.SearchPaths:= SectionSearchPaths;
@@ -7125,6 +7126,7 @@ begin
     begin
       var CondIn: TCondSelectInputs:= Default(TCondSelectInputs);
       CondIn.Setting    := TargetManifest.Settings.ConditionalCopies;
+      CondIn.LibraryResolve:= (Length(AArgs.LibraryDbs) > 0) or ManifestSectionLibraryResolve(TargetManifest, ResolvedDb); { OD-4 }
       CondIn.LibraryDbs := CondSelectLibraryDbs(AArgs, IdxBuild.Platform);
       CondIn.Build      := IdxBuild;
       CondIn.SearchPaths:= IdxSearchPaths;

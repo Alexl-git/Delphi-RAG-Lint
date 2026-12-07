@@ -809,7 +809,7 @@ begin
   Writeln('       see wiki page: Gain-usage-log');
   Writeln('  drag-lint hover --qname <Foo.Bar> --project <X.dproj> --format md|json   (indexes that compile the unit differently: a Conditional code differs: line, then each build''s notes under its project label; json project_notes, conditional_divergence)');
   Writeln('       see wiki page: conditional-index');
-  Writeln('  drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line ends copies=<n>|off|n/a: library units the project''s defines compile differently, copied per settings.conditionalCopies auto|off)');
+  Writeln('  drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line ends copies=<n>|off|n/a: library units the project''s defines compile differently, copied per settings.conditionalCopies auto|on|off; auto = only when the project resolves against a library: libraryResolve or --library-db)');
   Writeln('       see wiki page: conditional-index');
   Writeln('  drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]');
   Writeln('       see wiki page: Format-Whole-Project-with-YADF');
