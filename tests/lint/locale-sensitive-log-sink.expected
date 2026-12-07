@@ -1,0 +1,8 @@
+# NOISEFIX-167: a Format whose text goes straight to a human sink -- Writeln/Write to
+# ErrOutput or a *Log( routine -- is diagnostic text read in the user's own locale, not
+# data (DL noise audit 12/12 FP: timing lines). Lines 10-11 silent. Positive controls:
+# the same Format stored in a string (12) and FloatToStr (13) still fire.
+!locale-sensitive-conversion 10
+!locale-sensitive-conversion 11
+locale-sensitive-conversion 12
+locale-sensitive-conversion 13
