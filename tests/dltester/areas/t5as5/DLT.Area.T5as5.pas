@@ -15,11 +15,13 @@ uses
   DLT.T5as5.BaselineTests,
   DLT.T5as5.CallerLine,
   DLT.T5as5.CsvModuleSmoke,
+  DLT.T5as5.EnumValueRefsBind,
   DLT.T5as5.ExceptionHandles,
   DLT.T5as5.FixOldFixers,
   DLT.T5as5.IndexCoverage,
   DLT.T5as5.LookupConformance,
   DLT.T5as5.RepoDescribe,
+  DLT.T5as5.Returns,
   DLT.T5as5.ReturnsOwnerOrder,
   DLT.T5as5.StackedRegion;
 
