@@ -387,7 +387,7 @@ $ctorBody = ($srcLines[$ctorFrom..$ctorTo] -join "`n")
 Check 'S3 found the --db constructor' ($ctorFrom -ge 0) "from=$ctorFrom to=$ctorTo"
 # LSP-1 CORE moved the open into TLSPServer.OpenReaderStore (the lazily opened per-context
 # sets use it too): the constructor must delegate to it, and IT must open READ-ONLY.
-$oprFrom = [Array]::FindIndex($srcLines, [Predicate[string]]{ param($x) $x -match '^function TLSPServer\.OpenReaderStore\(' })
+$oprFrom = [Array]::FindIndex($srcLines, [Predicate[string]]{ param($x) $x -match '^(class )?function TLSPServer\.OpenReaderStore\(' })
 $oprTo   = $oprFrom
 while ($oprFrom -ge 0 -and $oprTo -lt $srcLines.Count -and $srcLines[$oprTo] -notmatch '^end;') { $oprTo++ }
 $oprBody = if ($oprFrom -ge 0) { ($srcLines[$oprFrom..$oprTo] -join "`n") } else { '' }
