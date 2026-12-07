@@ -144,8 +144,8 @@
     "version": "1.55.0-alpha"
   },
   "features/conditional-index.md": {
-    "hash": "5f5a530ad488ebbbd559e72a82bd08c2d66e39ae57f2d34d0c40c940962f7f56",
-    "version": "1.65.0-alpha"
+    "hash": "f5d37ae425ffcb7c6b8bc819bccd9c304ce5987c004c6043af49bde9e30ce66e",
+    "version": "1.66.0-alpha"
   },
   "features/context.md": {
     "hash": "42182b9b5cfc4bc27231eda5fdbb7b1cd0556d71310cfdf638cfe1a4646bf4c4",
@@ -836,8 +836,8 @@
     "version": "1.55.0-alpha"
   },
   "features/query-name-like.md": {
-    "hash": "eae5026b8308d9278810519e87b6118c1da60851584e2adcd77d4f3cb18e696a",
-    "version": "1.55.0-alpha"
+    "hash": "cdc2f744eca5149defe0626b91f8602589ed996431237640e24142bcea612ab6",
+    "version": "1.66.0-alpha"
   },
   "features/query-regions.md": {
     "hash": "3d01ed3e301646f4b1f584393011a4ac5a6d6a032934dfef68d409ed468a9747",

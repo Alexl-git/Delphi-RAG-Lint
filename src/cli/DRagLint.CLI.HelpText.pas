@@ -1011,7 +1011,7 @@ begin
     Writeln('       ^ searches STRING LITERALS, DFM/SQL text AND COMMENT PROSE (// { } (* *) ///).');
     Writeln('       ^ place=<library|project|repository> on every row; repository rows (repo-field / repo-table, --text source repo) come from the field-repository copy in the project index; --place narrows; notes on stderr.');
     Writeln('       ^ a phrase must sit inside ONE string literal / comment: a message built as ''a '' + ''b'' over several literals (or lines) is not one phrase -- search one piece, or --any-order.');
-  Writeln('         Except SQL: text built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored JOINED (--kind sql-joined, also under --source sql).');
+    Writeln('         Except SQL: text built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored JOINED (--kind sql-joined, also under --source sql).');
     Writeln('         --source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).');
     Writeln('         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined');
     Writeln('         narrows it; --kind literal reproduces the pre-comment behaviour exactly.');
