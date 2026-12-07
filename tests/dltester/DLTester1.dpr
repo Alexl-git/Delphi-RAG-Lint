@@ -124,7 +124,9 @@ uses
   DLT.Area.T4gs1 in 'areas\t4gs1\DLT.Area.T4gs1.pas',
   DLT.Area.T4gs2 in 'areas\t4gs2\DLT.Area.T4gs2.pas',
   DLT.Area.T4gs3 in 'areas\t4gs3\DLT.Area.T4gs3.pas',
-  DLT.Area.L4ps in 'areas\l4ps\DLT.Area.L4ps.pas';
+  DLT.Area.L4ps in 'areas\l4ps\DLT.Area.L4ps.pas',
+  DLT.Area.T4as4 in 'areas\t4as4\DLT.Area.T4as4.pas',
+  DLT.Area.T4as5 in 'areas\t4as5\DLT.Area.T4as5.pas';
 
 const
   EXIT_FAILED = 1;
