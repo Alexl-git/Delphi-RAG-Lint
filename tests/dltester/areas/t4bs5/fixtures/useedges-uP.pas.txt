@@ -1,0 +1,61 @@
+unit uP;
+
+interface
+
+type
+  TAlpha = class
+  private
+    FFlag: Boolean;
+    FRO: Integer;
+    function GetItem(pI: Integer): Integer;
+    procedure SetItem(pI: Integer; const pV: Integer);
+    procedure SetWO(const pV: Integer);
+  public
+    Cnt: Integer;
+    property Flag: Boolean read FFlag write FFlag;
+    property RO: Integer read FRO;
+    property WO: Integer write SetWO;
+    property Items[pI: Integer]: Integer read GetItem write SetItem;
+  end;
+
+  TBeta = class
+  private
+    FFlag: Boolean;
+  public
+    property Flag: Boolean read FFlag write FFlag;
+  end;
+
+procedure Bump(var pV: Integer);
+procedure Take(out pV: Integer);
+procedure Show(const pV: Integer);
+
+implementation
+
+function TAlpha.GetItem(pI: Integer): Integer;
+begin
+  Result := pI;
+end;
+
+procedure TAlpha.SetItem(pI: Integer; const pV: Integer);
+begin
+end;
+
+procedure TAlpha.SetWO(const pV: Integer);
+begin
+end;
+
+procedure Bump(var pV: Integer);
+begin
+  pV := pV + 1;
+end;
+
+procedure Take(out pV: Integer);
+begin
+  pV := 0;
+end;
+
+procedure Show(const pV: Integer);
+begin
+end;
+
+end.
