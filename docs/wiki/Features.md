@@ -167,12 +167,11 @@ Rules, autofix, suppression markers and project-wide checks.
 | platform | 16 | 4 |
 | policy | 6 | - |
 | project-wide | 73 | 9 |
-| refactoring | 40 | 19 |
+| refactoring | 41 | 19 |
 | resource-lifetime | 25 | 9 |
 | review-markers | 6 | 2 |
 | security | 44 | 2 |
 | structure | 36 | 17 |
-| style | 1 | - |
 | ui | 1 | 1 |
 | **Total** | **603** | **160** |
 

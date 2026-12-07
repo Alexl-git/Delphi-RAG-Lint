@@ -59,5 +59,15 @@ try {
 $newIds = 'loop-condition-invariant','disallowed-method','index-loop-to-for-in','duplicate-unit-on-search-path'
 foreach ($nid in $newIds) { Assert "clippy builtin $nid registered" (($json.rules | Where-Object { $_.id -eq $nid }).Count -eq 1) }
 Assert "policy + modernize categories exist" ((@($json.rules | Where-Object { $_.category -eq 'policy' }).Count -ge 3) -and (@($json.rules | Where-Object { $_.category -eq 'modernize' }).Count -ge 1))
+# every category `rules --json` reports is a canonical bucket (CanonicalBuckets in RuleCatalogTests.dpr).
+# The Delphi runner only links the registry units it uses, so a late-wave rule with an off-list category
+# (negated-condition-with-else was 'style', CATFIX-167) slipped past it; this checks the real exe catalog.
+$dprText = [IO.File]::ReadAllText((Join-Path $repo 'tests\rules-catalog\RuleCatalogTests.dpr'))
+$bm = [regex]::Match($dprText, 'CanonicalBuckets: array\[[^\]]*\] of string = \((.*?)\);', 'Singleline')
+$canon = @([regex]::Matches(([regex]::Replace($bm.Groups[1].Value, '\{[^}]*\}', '')), "'([a-z-]+)'") | ForEach-Object { $_.Groups[1].Value })
+Assert "canonical bucket list parsed from the dpr" ($canon.Count -ge 20)
+$offList = @($json.rules | Where-Object { $canon -notcontains $_.category } | ForEach-Object { "$($_.id)=$($_.category)" })
+Assert "every rules --json category is canonical (off-list: $($offList -join ', '))" ($offList.Count -eq 0)
+Assert "negated-condition-with-else is refactoring (sibling of use-last-element)" ((($json.rules | Where-Object { $_.id -eq 'negated-condition-with-else' }).category) -eq 'refactoring')
 Write-Host ""
 if ($fail -gt 0) { Write-Host "rules-cli: $fail FAIL"; exit 1 } else { Write-Host "rules-cli: all pass"; exit 0 }
