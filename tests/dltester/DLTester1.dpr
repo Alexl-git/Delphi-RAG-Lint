@@ -114,7 +114,10 @@ uses
   DLT.Area.T4ds7 in 'areas\t4ds7\DLT.Area.T4ds7.pas',
   DLT.Area.T4ds5 in 'areas\t4ds5\DLT.Area.T4ds5.pas',
   DLT.Area.T4ds5b in 'areas\t4ds5b\DLT.Area.T4ds5b.pas',
-  DLT.Area.T4ds1b in 'areas\t4ds1b\DLT.Area.T4ds1b.pas';
+  DLT.Area.T4ds1b in 'areas\t4ds1b\DLT.Area.T4ds1b.pas',
+  DLT.Area.T4e1 in 'areas\t4e1\DLT.Area.T4e1.pas',
+  DLT.Area.T4e4 in 'areas\t4e4\DLT.Area.T4e4.pas',
+  DLT.Area.T4e2 in 'areas\t4e2\DLT.Area.T4e2.pas';
 
 const
   EXIT_FAILED = 1;

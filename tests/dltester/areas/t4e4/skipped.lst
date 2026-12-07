@@ -1,0 +1,1 @@
+run_publish_release_guard	runs build\pack-lint-release.ps1 -SkipBuild (a staging step: stages C:\TEMP\rel-zz-guard-PID and runs the release pack gate) and publish-release.ps1 -DryRun against the live repo; a twin may never run a staging / release build -- skipped (runner not run)
