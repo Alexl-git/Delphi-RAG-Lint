@@ -39,11 +39,11 @@ drag-lint ask <id> --target <t> --project <x.dproj>   (or --in <any .pas/.dfm of
 * It resolves the project index with the engine's `resolve-dbs`, takes the SERVER and SQL indexes from `charts\report-pairs.json`, and writes the bundle under `%TEMP%\drag-lint-reports`. A stale index stops it (exit 3) with the incremental `index` command printed; it never indexes.
 * Read stdout. By DEFAULT it is a DocInsight `/// <remarks>` block, byte for byte what the IDE's drag-lint > Reports menu puts on the clipboard (R5, owner 2026-10-05; since 2026-10-14 that mode runs `drag-lint ask`, whose DRagLint.Charts.DocInsight is the one formatter) -- ready to paste above a declaration. With `-Plain`: `BUNDLE <folder>`, one `INDEX <db>` line per index read (`(server)` / `(sql)` / `(counterpart)` after the first), then the answer -- the whole Form A trace for `round-trip` (plus `NOTE the chart could not be drawn: <why>` if dot failed), else a `CHART` header with the counts, `TARGET <name> @File.pas:line` for the chart's own selection, one `<name> @File.pas:line` line per result row, and `... +N more ... not shown (-Cap N; raise -Cap to see them)` whenever the chart drew fewer rows than its header counts. Exit 1 = the question refused (reason on stderr), 2 = setup (what to pass or edit), 3 = stale.
 * Give the target the way the verb takes it: `who-writes` wants `Blueprint4.ViewModel.TBlueprint_ViewModel.FSuppressEvents`, not `TBlueprint_ViewModel.FSuppressEvents`.
-* `--resolve-only` prints the indexes it would read; `--db` / `--server-db` / `--sql-db` override resolution. Tests: `src\Test-AskReport.ps1` (~70 s measured 2026-09-28, not in the gate). Several of its cases read the clones under `scratch\db` and need them FRESH (Ask-Report checks freshness first and answers exit 3 once a source file they index changes -- re-take the clones); `AR-STALE` needs the DL clone to stay stale.
+* `--resolve-only` prints the indexes it would read; `--db` / `--server-db` / `--sql-db` override resolution. Its light test script `Test-AskReport.ps1` was retired in v168 (it was never in the gate); the in-process `ask` verb is covered by `tests\charts`.
 
 ## Where the engine and Graphviz are found (R2, 2026-10-06)
 
-Every chart script (`Ask-Report.ps1`, `New-ExampleGallery.ps1`, every `Emit-*.ps1`) takes `-Engine` and,
+Every chart script (`Ask-Report.ps1`, every `Emit-*.ps1`) takes `-Engine` and,
 for the emitters, `-Dot` with an EMPTY default; `Resolve-DragLintEngine` / `Resolve-GraphvizDot` in
 `src\Emit-Common.ps1` take the first that exists:
 
@@ -64,7 +64,7 @@ key, or an unset variable is skipped. Any path someone SET -- `-Engine` / `-Dot`
 `DRAGLINT_DOT`, or the `settings.json` key -- that does not exist is an error naming where it was set
 (a typo never silently picks another file); when nothing exists the error names every place looked at,
 in order. Relative paths are taken against the current PowerShell location and the full path is used.
-Ask-Report and New-ExampleGallery pass the engine they resolved to the charts they draw (through
+Ask-Report passes the engine they resolved to the charts they draw (through
 `DRAGLINT_ENGINE`, restored afterwards). The shared engine
 sits BEFORE the repo-relative one on purpose: a worktree's own `third_party\dll-win64` can hold an older
 build (this one held 1.16.0-alpha against a deployed 1.22.0-alpha), and taking it would give every chart
@@ -154,16 +154,16 @@ and edge must be a fact with a file and a line.
 **26 of the 27 catalogue questions ship** (2026-09-23; `round-trip` 2026-09-28); only `compare` does
 not, parked by the owner. The scoreboard is `STATUS-questions.md`, the question
 set and each question's caveat is `question-catalogue.md`, the gate is
-`src\Test-Emitters.ps1`, and `src\New-ExampleGallery.ps1` renders worked
+`src\Test-Emitters.ps1`, and the retired `New-ExampleGallery.ps1` (removed v168) rendered worked
 examples into `docs\examples\index.html` -- 76 over the 25 shipped question
 names (26 rows; `protocol-trace` is two), three or four each, measured on a
 2026-09-28 run into a scratch `-OutRoot` (the copy under `docs\examples` on
 this machine is from 2026-09-23/24, except `round-trip`, regenerated with its charts on
-2026-10-06 by `New-ExampleGallery.ps1 -Only round-trip`).
+2026-10-06 by the since-retired `New-ExampleGallery.ps1 -Only round-trip`).
 `round-trip`'s three carry the trace in a `<pre>` (a bundle made since DOC-R1 links each
 `@file:line` anchor into the IDE) under the chart drawn from it (R5, 2026-10-06); the rest are charts.
 
-(`src\New-ExampleGallery.ps1` is dev-only and not shipped: it needs the frozen clones under `scratch\db`, and since 2026-10-14 it renders every example through `drag-lint ask`.)
+(`New-ExampleGallery.ps1` was dev-only, never shipped, and was removed in v168; the gallery is no longer regenerated.)
 
 ### The last four (PLAN-last-four-verbs.md)
 
