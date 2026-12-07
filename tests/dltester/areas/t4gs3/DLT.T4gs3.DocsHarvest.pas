@@ -18,7 +18,7 @@ type
   TT4gSources = TArray<TPair<string, string>>;
 
   /// <summary>The functions of DocsSurfaceHarvest.ps1, one class function each.</summary>
-  TT4gDocsHarvest = class
+  TT4gDocsHarvest = class  // dl:ok high-response@7990 -- REVIEWED 2026-12-06 DTEST4G: one class per ported .ps1 module: the response set is the module function count
   public
     /// <summary>Get-HelpVerbList: verbs of the `  drag-lint verb` lines.</summary>
     /// <param name="pHelpText">The --help text.</param>
@@ -44,7 +44,7 @@ type
     /// <param name="pRepo">Repository root.</param>
     /// <param name="pExcludeDialogButtons">Drop dialog-button captions first (the feature registry's view).</param>
     /// <returns>A new case-sensitive set; the caller frees it.</returns>
-    class function LiveMenuCaptions(const pRepo: string; pExcludeDialogButtons: Boolean = False): TT4gStrSet; static;
+    class function LiveMenuCaptions(const pRepo: string; pExcludeDialogButtons: Boolean = False): TT4gStrSet; static;  // dl:ok default-parameter@5d06 -- REVIEWED 2026-12-06 DTEST4G: mirrors the optional parameter of the .ps1 function it ports
     /// <summary>Get-CaptionKey: normalised, lower-case caption key.</summary>
     /// <param name="pS">A caption or a doc's menu path segment.</param>
     /// <returns>The key.</returns>
@@ -92,21 +92,26 @@ end;
 
 class function TT4gDocsHarvest.MenuSourceText(const pRepo: string): string;
 begin
-  Result:= '';
-  for var Rel: string in ['src\delphi-plugin\DragLint.Plugin.Editor.pas', 'src\delphi-plugin\DragLint.Plugin.AboutForm.pas',
-    'src\delphi-plugin\DragLint.Plugin.ReportText.pas'] do
-  begin
-    var P: string:= TPath.Combine(pRepo, Rel);
-    if TFile.Exists(P) then Result:= Result + ReadRaw(P);
-  end;
-  var PlugDir: string:= TPath.Combine(pRepo, 'src\delphi-plugin');
-  if TDirectory.Exists(PlugDir) then
-  begin
-    var Names: TArray<string>:= TDirectory.GetFiles(PlugDir, 'DragLint.Plugin.Cmd.*.pas');
-    for var I: Integer:= 0 to High(Names) do Names[I]:= ExtractFileName(Names[I]);
-    TArray.Sort<string>(Names, TStringComparer.Ordinal);
-    for var N: string in Names do
-      if N.StartsWith('DragLint.Plugin.Cmd.', True) and N.EndsWith('.pas', True) then Result:= Result + ReadRaw(TPath.Combine(PlugDir, N));
+  var SB: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var Rel: string in ['src\delphi-plugin\DragLint.Plugin.Editor.pas', 'src\delphi-plugin\DragLint.Plugin.AboutForm.pas',
+      'src\delphi-plugin\DragLint.Plugin.ReportText.pas'] do
+    begin
+      var P: string:= TPath.Combine(pRepo, Rel);
+      if TFile.Exists(P) then SB.Append(ReadRaw(P));
+    end;
+    var PlugDir: string:= TPath.Combine(pRepo, 'src\delphi-plugin');
+    if TDirectory.Exists(PlugDir) then
+    begin
+      var Names: TArray<string>:= TDirectory.GetFiles(PlugDir, 'DragLint.Plugin.Cmd.*.pas');
+      for var I: Integer:= 0 to High(Names) do Names[I]:= ExtractFileName(Names[I]);
+      TArray.Sort<string>(Names, TStringComparer.Ordinal);
+      for var N: string in Names do
+        if N.StartsWith('DragLint.Plugin.Cmd.', True) and N.EndsWith('.pas', True) then SB.Append(ReadRaw(TPath.Combine(PlugDir, N)));
+    end;
+    Result:= SB.ToString;
+  finally
+    SB.Free;
   end;
 end;
 
@@ -149,7 +154,7 @@ begin
   end;
 end;
 
-class function TT4gDocsHarvest.LiveMenuCaptions(const pRepo: string; pExcludeDialogButtons: Boolean): TT4gStrSet;
+class function TT4gDocsHarvest.LiveMenuCaptions(const pRepo: string; pExcludeDialogButtons: Boolean): TT4gStrSet;  // dl:ok boolean-flag-parameter@5e52 -- REVIEWED 2026-12-06 DTEST4G: mirrors the .ps1 switch parameter it ports (-IgnoreCase / -ExcludeDialogButtons)
 const
   CAPTION_RXS: array[0..6] of string = (
     'AddWrappedItem\(\s*\w+\s*,\s*''([^'']+)''',

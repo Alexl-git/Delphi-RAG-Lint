@@ -11,7 +11,7 @@ unit DLT.T4gs3.RunFlagVerbMap;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-06 DTEST4G: DUnitX is resolved by the DLTester build search path; the lint DB is indexed with --library-db none
   DLT.T2c4.Common;
 
 type
@@ -206,7 +206,7 @@ begin
   Result:= TRegEx.Matches(pText, '\bArgs\.Rule\b').Count;
 end;
 
-procedure TDLT4gs3RunFlagVerbMapTest.SetupFixture;
+procedure TDLT4gs3RunFlagVerbMapTest.SetupFixture;  // dl:ok method-too-long@0a11 -- REVIEWED 2026-12-06 DTEST4G: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the run state
 begin
   FRec:= TC4Rec.Create;
   var Repo: string:= TDLPaths.RepoRoot;
@@ -273,7 +273,7 @@ begin
     FRec.Add('CONTROL an undocumented NON-alias flag is still counted after the fold',
       (Pg.Missing = 1) and (Length(Pg.Rows) = 1) and SameText(Pg.Rows[0].Value, '--zz-undoc'),
       Format('missing=%d flags=%s', [Pg.Missing, PgFlags]));
-    FRec.Add('PLANT an alias of a flag the line names is one option, not a second cell', Pg.Total = 3,
+    FRec.Add('PLANT an alias of a flag the line names is one option, not a second cell', Pg.Total = 3,  // dl:ok magic-literal@f703 -- REVIEWED 2026-12-06 DTEST4G: expected number or byte copied from the runner check
       Format('consumes=%d (canon+short fold to 1, + undoc + named)', [Pg.Total]));
     var Pg2: TGap:= VerbGap(PVerbs, PBlocks, PHelp, PNone, [], PNoAlias);
     FRec.Add('CONTROL without the alias table the same alias IS a missing cell (the fold is what removes it)', Pg2.Missing = 2,
@@ -392,7 +392,7 @@ begin
         if TFile.Exists(AliasPath) then
         begin
           var Js: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(AliasPath));
-          try
+          try  // dl:ok nested-try-depth@2639 -- REVIEWED 2026-12-06 DTEST4G: try-finally per owned object, mirroring the runner scopes; splitting would pass half the run state around
             for var Row: TJSONValue in (Js.GetValue<TJSONArray>('aliases')) do
             begin
               var Canon: string:= Row.GetValue<string>('canonical');
@@ -446,7 +446,7 @@ begin
               if T <> '' then Listed.AddOrSetValue(T, AM.Groups[1].Value);
         end;
         var Unlisted: TList<string>:= TList<string>.Create;
-        try
+        try  // dl:ok nested-try-depth@91ec -- REVIEWED 2026-12-06 DTEST4G: try-finally per owned object, mirroring the runner scopes; splitting would pass half the run state around
           for var A: TPair<string, string> in AliasOf do
           begin
             var Under: string;

@@ -12,7 +12,7 @@ unit DLT.T4gs3.HarvestParity;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-06 DTEST4G: DUnitX is resolved by the DLTester build search path; the lint DB is indexed with --library-db none
   DLT.T2c4.Common;
 
 type
@@ -61,6 +61,10 @@ uses
 const
   PARITY_TIMEOUT_MS = 600000;
   MAX_SHOWN = 8;
+  PARITY_GROUPS = 4;
+  MAX_LINE_SHOWN = 240;
+  MIN_PS_LINES = 1000;
+  MAX_ERR_SHOWN = 400;
 
 function JoinSorted(const pItems: TArray<string>): string;
 begin
@@ -168,7 +172,7 @@ type
 
 function Groups: TArray<TParityGroup>;
 begin
-  SetLength(Result, 4);
+  SetLength(Result, PARITY_GROUPS);
   Result[0].Id:= 'P1 lexer + conditional resolver (LEX RES UE SPLIT SPLITCODE)';
   Result[0].Prefixes:= ['LEX', 'RES', 'UE', 'SPLIT', 'SPLITCODE'];
   Result[1].Id:= 'P2 Get-CliVerbFlagMap (VF FF FD RT DP GL NF NR NE OR)';
@@ -199,7 +203,7 @@ begin
         if InGroup(S, pG) and not InB.Contains(S) then
         begin
           Inc(pCount);
-          if Shown.Count < MAX_SHOWN then Shown.Add(Copy(S, 1, 240));
+          if Shown.Count < MAX_SHOWN then Shown.Add(Copy(S, 1, MAX_LINE_SHOWN));
         end;
       Result:= string.Join(' || ', Shown.ToArray);
     finally
@@ -227,8 +231,8 @@ begin
   var Ps: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-NonInteractive', '-File', Script, '-Repo', Repo,
     '-Exe', Exe], '', PARITY_TIMEOUT_MS);
   var PsLines: TArray<string>:= TT4gFlagVerbMap.SplitLines(Ps.StdOut.TrimRight);
-  FRec.Add('P0 the PowerShell probe ran (exit 0, > 1000 lines)', (Ps.ExitCode = 0) and (Length(PsLines) > 1000),
-    Format('exit=%d lines=%d err=%s', [Ps.ExitCode, Length(PsLines), Copy(Ps.StdErr, 1, 400)]));
+  FRec.Add('P0 the PowerShell probe ran (exit 0, > 1000 lines)', (Ps.ExitCode = 0) and (Length(PsLines) > MIN_PS_LINES),
+    Format('exit=%d lines=%d err=%s', [Ps.ExitCode, Length(PsLines), Copy(Ps.StdErr, 1, MAX_ERR_SHOWN)]));
   var DLines: TArray<string>:= TT4gHarvestDump.Lines(Repo, Help.StdOut + Help.StdErr);
   for var G: TParityGroup in Groups do
   begin
