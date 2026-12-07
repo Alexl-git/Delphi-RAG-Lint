@@ -99,7 +99,7 @@ function CountWhere(const pAll: TArray<TTwinFind>; const pMsg1, pMsg2, pSeverity
 begin
   Result:= 0;
   for var F: TTwinFind in pAll do
-    if TRegEx.IsMatch(F.Msg, pMsg1, [roIgnoreCase]) and TRegEx.IsMatch(F.Msg, pMsg2, [roIgnoreCase]) and ((pSeverity = '') or SameText(F.Severity, pSeverity)) then
+    if TRegEx.IsMatch(F.Msg, pMsg1, [roIgnoreCase]) and ((pMsg2 = '') or TRegEx.IsMatch(F.Msg, pMsg2, [roIgnoreCase])) and ((pSeverity = '') or SameText(F.Severity, pSeverity)) then
       Inc(Result);
 end;
 

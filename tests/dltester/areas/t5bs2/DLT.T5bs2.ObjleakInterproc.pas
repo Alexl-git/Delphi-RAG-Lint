@@ -35,6 +35,10 @@ uses
   DLT.T3s1.Common,
   DLT.T5bs2.Common;
 
+const
+  cLeakLine = 12;
+  cCleanLine = 19;
+
 procedure TDLT5bs2ObjleakInterprocTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -43,8 +47,8 @@ begin
     TT5.CopySrc(Fx, 'tests\lint-project\objleak-interproc', 'src');
     TT3.Go(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
     var Leaks: TArray<Integer>:= TT5.RuleLines(TT5.Json(Fx, ['check-ast', Fx.P('src\callers.pas'), '--db', Fx.Db]), 'object-leak');
-    var At12: Boolean:= TT3.Has(Leaks, 12);
-    var At19: Boolean:= TT3.Has(Leaks, 19);
+    var At12: Boolean:= TT3.Has(Leaks, cLeakLine);
+    var At19: Boolean:= TT3.Has(Leaks, cCleanLine);
     FRec.Add('leak via non-owning at 12; clean via owning at 19', At12 and not At19, 'at12=' + BoolToStr(At12, True) + ' at19=' + BoolToStr(At19, True));
   finally
     Fx.Free;
