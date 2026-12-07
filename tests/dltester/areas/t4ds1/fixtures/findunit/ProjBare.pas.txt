@@ -1,0 +1,17 @@
+unit ProjBare;
+
+interface
+
+type
+  TBareThing = class(TObject)
+  public
+    procedure Go;
+  end;
+
+implementation
+
+procedure TBareThing.Go;
+begin
+end;
+
+end.

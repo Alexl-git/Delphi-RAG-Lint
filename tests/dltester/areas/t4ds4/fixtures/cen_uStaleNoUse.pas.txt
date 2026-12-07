@@ -1,0 +1,11 @@
+unit uStaleNoUse;
+interface
+uses uProvider; // dl:census-ok uNowhere
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gProvOne then
+    gProvTwo:= cProvMax;
+end;
+end.

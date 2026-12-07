@@ -1,0 +1,17 @@
+unit LibHelper;
+
+interface
+
+type
+  THelper = class(TObject)
+  public
+    procedure Help;
+  end;
+
+implementation
+
+procedure THelper.Help;
+begin
+end;
+
+end.

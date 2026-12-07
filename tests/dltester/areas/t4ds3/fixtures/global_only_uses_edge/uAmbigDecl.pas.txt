@@ -1,0 +1,6 @@
+unit uAmbigDecl;
+interface
+var
+  gAmbig: Integer;
+implementation
+end.

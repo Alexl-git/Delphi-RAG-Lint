@@ -1,0 +1,12 @@
+unit uProvider;
+interface
+type
+  TProvThing = class
+  end;
+const
+  cProvMax = 10;
+var
+  gProvOne: Boolean;
+  gProvTwo: Integer;
+implementation
+end.

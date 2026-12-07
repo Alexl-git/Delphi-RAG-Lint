@@ -1,0 +1,18 @@
+unit LibUnit;
+
+interface
+
+type
+  TLibBase = class
+  public
+    constructor Create; virtual;
+  end;
+  TLibBaseClass = class of TLibBase;
+{COLLIDE-DECL}
+implementation
+{COLLIDE-IMPL}
+constructor TLibBase.Create;
+begin
+end;
+
+end.

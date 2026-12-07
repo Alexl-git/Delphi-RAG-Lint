@@ -1,0 +1,56 @@
+unit uBase;
+
+interface
+
+type
+  TBaseThing = class
+  private
+    FCaption: string;
+  published
+    property Caption: string read FCaption write FCaption;
+    property Font: TObject read FFont write FFont;
+    property Columns: TObject read FCols write FCols;
+  private
+    FFont: TObject;
+    FCols: TObject;
+  end;
+
+  TDerivedThing = class(TBaseThing)
+  end;
+
+  TForeignThing = class(TSomethingNotInThisIndex)
+  end;
+
+  TStreamerBase = class
+  protected
+    procedure DefineProperties(Filer: TObject);
+    procedure Decoyer;
+  end;
+
+  TStreamer = class(TStreamerBase)
+  end;
+
+  TShadowedFrame = class(TFrameNotInThisIndex)
+  end;
+
+implementation
+
+procedure ShadowOwner;
+type
+  TFrameNotInThisIndex = record
+    Depth: Integer;
+  end;
+begin
+end;
+
+procedure TStreamerBase.DefineProperties(Filer: TObject);
+begin
+    Filer.DefineProperty('Streamed');
+end;
+
+procedure TStreamerBase.Decoyer;
+begin
+    WriteLn('Decoy');
+end;
+
+end.

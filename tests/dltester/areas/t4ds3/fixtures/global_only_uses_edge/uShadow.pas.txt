@@ -1,0 +1,12 @@
+unit uShadow;
+interface
+uses uGlobalsB;
+var
+  gShadowed: Integer;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  gShadowed:= gShadowed + 1;
+end;
+end.

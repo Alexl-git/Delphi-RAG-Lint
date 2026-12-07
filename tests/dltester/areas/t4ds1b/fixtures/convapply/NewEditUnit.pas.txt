@@ -1,0 +1,51 @@
+unit NewEditUnit;
+
+interface
+
+uses
+  Classes;
+
+type
+  TNotifyEvent = procedure(Sender: TObject) of object;
+
+  TFont2 = class(TPersistent)
+  private
+    FSize: Integer;
+  published
+    property Size: Integer read FSize write FSize;
+  end;
+
+  TActiveStyle = class(TPersistent)
+  private
+    FFont: TFont2;
+  published
+    property Font: TFont2 read FFont write FFont;
+  end;
+
+  TStyle2 = class(TPersistent)
+  private
+    FActive: TActiveStyle;
+  published
+    property Active: TActiveStyle read FActive write FActive;
+  end;
+
+  TNewEdit = class(TComponent)
+  private
+    FText: string;
+    FStyle: TStyle2;
+    FOnClick2: TNotifyEvent;
+    FEnabled2: Boolean;
+    FHint2: string;
+  published
+    property Text: string read FText write FText;
+    property Style: TStyle2 read FStyle write FStyle;
+    property OnClick2: TNotifyEvent read FOnClick2 write FOnClick2;
+    { Phase 8. Enabled2's default deliberately DISAGREES with TOldEdit.Enabled's,
+      so carrying nothing across would silently change the value. }
+    property Enabled2: Boolean read FEnabled2 write FEnabled2 default False;
+    property Hint2: string read FHint2 write FHint2;
+  end;
+
+implementation
+
+end.

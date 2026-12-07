@@ -1,0 +1,6 @@
+#convert TOldEdit -> TNewEdit, NewEditUnit
+#mapping CapMap from U.TCapEnum to U.TNewEdit
+#mapping CapMap #when Caption = 'Nope' -> Text = 'X'
+#apply CapMap
+#link Style.Active.Font.Size <- Font.Size
+#link OnClick2 <- OnClick

@@ -1,0 +1,57 @@
+unit fpobrself;
+
+interface
+
+procedure InlineVar;
+procedure VarSection;
+procedure Conditional(const pOn: Boolean);
+procedure DeadStore;
+
+implementation
+
+uses System.SysUtils, System.Diagnostics;
+
+procedure Work;
+begin
+  Sleep(1);
+end;
+
+procedure InlineVar;
+begin
+  var lT: Int64 := TStopwatch.GetTimeStamp;
+  Work;
+  lT := TStopwatch.GetTimeStamp - lT;
+  if GetEnvironmentVariable('X') <> '' then
+    Writeln(Format('%8.2f', [lT / TStopwatch.Frequency]));
+end;
+
+procedure VarSection;
+var
+  lX: TDateTime;
+begin
+  lX := Now;
+  Work;
+  lX := Now - lX;
+  Writeln(FloatToStr(lX));
+end;
+
+procedure Conditional(const pOn: Boolean);
+var
+  lX: TDateTime;
+begin
+  lX := Now;
+  if pOn then
+    lX := Now - lX;
+  Writeln(FloatToStr(lX));
+end;
+
+procedure DeadStore;
+var
+  lX: Integer;
+begin
+  lX := 1;
+  lX := 2;
+  Writeln(lX);
+end;
+
+end.

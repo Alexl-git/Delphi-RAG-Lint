@@ -1,0 +1,57 @@
+unit fprnsother;
+
+interface
+
+type
+  TNode = class
+  private
+    FParent: TNode;
+    FSibling: TNode;
+    FNever: Integer;
+  public
+    procedure Adopt(pChild: TNode);
+    procedure Link;
+    function Depth: Integer;
+  end;
+
+  TOther = class
+  private
+    FParent: TNode;
+  public
+    procedure Steal(pNode: TNode);
+    function Has: Boolean;
+  end;
+
+implementation
+
+procedure TNode.Adopt(pChild: TNode);
+begin
+  pChild.FParent := Self;
+end;
+
+procedure TNode.Link;
+var
+  lPeer: TNode;
+begin
+  lPeer := TNode.Create;
+  lPeer.FSibling := Self;
+end;
+
+function TNode.Depth: Integer;
+begin
+  Result := FNever;
+  if FParent <> nil then Inc(Result);
+  if FSibling <> nil then Inc(Result);
+end;
+
+procedure TOther.Steal(pNode: TNode);
+begin
+  pNode.FParent := nil;
+end;
+
+function TOther.Has: Boolean;
+begin
+  Result := FParent <> nil;
+end;
+
+end.

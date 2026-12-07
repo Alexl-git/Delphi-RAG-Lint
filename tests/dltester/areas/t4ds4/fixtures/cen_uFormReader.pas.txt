@@ -1,0 +1,11 @@
+unit uFormReader;
+interface
+uses uFormProv;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gFormGlobal then
+    Exit;
+end;
+end.

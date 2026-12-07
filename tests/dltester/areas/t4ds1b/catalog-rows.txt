@@ -1,0 +1,3 @@
+run_engine_heartbeat_guard.ps1	DLT.T4ds1b.EngineHeartbeatGuard	t4ds1b	6 tests	twin (6 tests, 1:1)
+run_convert_glyph_strip.ps1	DLT.T4ds1b.ConvertGlyphStrip	t4ds1b	63 tests	twin (63 tests; PARTIAL: R1-R4 handed to 4E/4F realdb)
+run_convert_apply.ps1	DLT.T4ds1b.ConvertApplyDry+Write+Remainders	t4ds1b	177 tests	twin (177 tests, 1:1, three units)

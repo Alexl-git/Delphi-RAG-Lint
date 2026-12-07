@@ -1,0 +1,18 @@
+unit uSeBase;
+interface
+type
+  TSeRec = record
+    csWith: Integer;
+  end;
+  TSeBase = class
+  protected
+    csThree: Integer;
+    FProp: Integer;
+    property csProp: Integer read FProp;
+    property Left: Integer read FProp;
+    property Top: Integer read FProp;
+    FAlign: TSeAlign;
+    property Client: TSeAlign read FAlign;
+  end;
+implementation
+end.

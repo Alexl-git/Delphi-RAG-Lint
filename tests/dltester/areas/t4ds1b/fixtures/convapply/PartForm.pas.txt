@@ -1,0 +1,17 @@
+unit PartForm;
+
+interface
+
+uses
+  Classes, OldEditUnit, PartUnit;
+
+type
+  TPartForm = class(TForm)
+    Edit1: TOldEdit;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

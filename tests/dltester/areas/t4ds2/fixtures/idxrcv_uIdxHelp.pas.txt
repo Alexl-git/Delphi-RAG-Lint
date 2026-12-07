@@ -1,0 +1,17 @@
+unit uIdxHelp;
+
+interface
+
+type
+  TIdxCharHelper = record helper for Char
+    function IdxBlank: Boolean;
+  end;
+
+implementation
+
+function TIdxCharHelper.IdxBlank: Boolean;
+begin
+  Result:= Self = ' ';
+end;
+
+end.

@@ -1,0 +1,17 @@
+unit uUser;
+
+interface
+
+uses
+  uLib;
+
+function ReadIt(const pK: TKeeper): Integer;
+
+implementation
+
+function ReadIt(const pK: TKeeper): Integer;
+begin
+  Result:= pK.Value;
+end;
+
+end.

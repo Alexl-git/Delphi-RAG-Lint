@@ -1,0 +1,27 @@
+unit uRecvReader;
+interface
+uses uGlobalsB;
+type
+  TLocalGrid = class
+  public
+    procedure RefreshView;
+  end;
+procedure DoWork;
+implementation
+procedure TLocalGrid.RefreshView;
+begin
+end;
+procedure DoWork;
+var
+  FGrid: TLocalGrid;
+begin
+  if gOnlyLink then
+    Exit;
+  FGrid:= TLocalGrid.Create;
+  try
+    FGrid.RefreshView;
+  finally
+    FGrid.Free;
+  end;
+end;
+end.

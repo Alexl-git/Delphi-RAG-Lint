@@ -1,0 +1,11 @@
+unit uDmProv;
+interface
+uses System.Classes;
+type
+  TdmProv = class(TDataModule)
+  end;
+var
+  gDmGlobal: Boolean;
+  gDmOther : Integer;
+implementation
+end.

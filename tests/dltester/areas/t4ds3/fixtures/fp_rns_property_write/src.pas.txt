@@ -1,0 +1,39 @@
+unit fprnsprop;
+
+interface
+
+type
+  TBox = class
+  private
+    FMenus: Integer;
+    FRoOnly: Integer;
+    FLazy: Integer;
+    FSet: Integer;
+  public
+    procedure SetSet(pV: Integer);
+    procedure SetLazy(pV: Integer);
+    function Sum: Integer;
+    property Menus: Integer read FMenus write FMenus;
+    property RoOnly: Integer read FRoOnly;
+    property Lazy: Integer read FLazy write SetLazy;
+    property Setd: Integer read FSet write SetSet;
+  end;
+
+implementation
+
+procedure TBox.SetSet(pV: Integer);
+begin
+  FSet := pV;
+end;
+
+procedure TBox.SetLazy(pV: Integer);
+begin
+  if FLazy > pV then Exit;
+end;
+
+function TBox.Sum: Integer;
+begin
+  Result := FMenus + FRoOnly + FLazy + FSet;
+end;
+
+end.

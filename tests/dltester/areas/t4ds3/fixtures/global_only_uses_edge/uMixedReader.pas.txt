@@ -1,0 +1,14 @@
+unit uMixedReader;
+interface
+uses System.Classes, Vcl.Forms, uMixedB;
+type
+  TfrmMixedReader = class(TForm)
+  end;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gMixOnly then
+    Exit;
+end;
+end.

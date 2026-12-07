@@ -1,0 +1,18 @@
+DTEST4D slice 1 (1.69) -- DLTester twins, area t4ds1, 217 tests (217/217 GREEN on the lane engine; 13 twins, 0 PARTIAL beyond the runner's own skipped pair)
+run_cond_ext.ps1 -> DLT.T4ds1.CondExt   (18 tests; twin (18 tests; 18 of 20 checks: the additive-migration pair P1 / X9 needs -OldExe, which the runner itself skips without; SKIP-ONLY))   AGREE
+run_cond_oracle.ps1 -> DLT.T4ds1.CondOracle   (21 tests; twin (21 tests, 1:1; the runner's C# sqlite3 writer is TT4.Exec on the engine's own sqlite3.dll; settings.conditionalCopies pinned off by a .drag-lint.json in the scratch cwd))   AGREE
+run_cycles_f2047.ps1 -> DLT.T4ds1.CyclesF2047   (12 tests; twin (12 tests, 1:1))   AGREE
+run_cycles_hub.ps1 -> DLT.T4ds1.CyclesHub   (20 tests; twin (20 tests, 1:1))   AGREE
+run_cycles_local_var_scope.ps1 -> DLT.T4ds1.CyclesLocalVarScope   (5 tests; twin (5 tests, 1:1))   AGREE
+run_enum_bare_read_scoped.ps1 -> DLT.T4ds1.EnumBareReadScoped   (56 tests; twin (56 tests, 1:1; fixtures in fixtures\enumscoped as .txt; manifest-driven index --all --config --only))   AGREE
+run_find_callees_external.ps1 -> DLT.T4ds1.CalleesExternal   (24 tests; twin (24 tests, 1:1; fixture tests\callresolve\fixtures\xtyped))   AGREE
+run_find_callers_callback_reach.ps1 -> DLT.T4ds1.CallersCallbackReach   (9 tests; twin (9 tests, 1:1))   AGREE
+run_find_unit_multidb.ps1 -> DLT.T4ds1.FindUnitMultidb   (9 tests; twin (9 tests, 1:1))   AGREE
+run_flow_correlated_else_arms.ps1 -> DLT.T4ds1.FlowCorrelatedElseArms   (6 tests; twin (6 tests, 1:1))   AGREE
+run_flow_loop_and_case_fp.ps1 -> DLT.T4ds1.FlowLoopAndCaseFp   (8 tests; twin (8 tests, 1:1))   AGREE
+run_flow_nil_guard_predicate.ps1 -> DLT.T4ds1.FlowNilGuardPredicate   (8 tests; twin (8 tests, 1:1))   AGREE
+run_flow_oracle_memo.ps1 -> DLT.T4ds1.FlowOracleMemo   (21 tests; twin (21 tests, 1:1; DRAGLINT_PROFILE / DRAGLINT_VERIFY_ORACLE set around each spawned lint-all only))   AGREE
+RUNNER-RED: none.
+UNTWINNED (not reached; 3): run_engine_heartbeat_guard (6 checks: needs a concurrent named-pipe sampler and the engine pid: TDLProcess would need an async start that returns the pid), run_convert_glyph_strip (48 checks: hand-built BMP / DFM byte builders + lib\DfmLoadCheck.ps1 + lib\GlyphDecodeCheck.ps1), run_convert_apply (177 checks, 1457 lines).
+Shared: DLT.T4ds1.Common (TT4: Q = sql --limit 0, One, Run, Exec = hand sqlite writer over the engine's sqlite3.dll, Parse / Js JSON, Fix = area fixtures). Also reused: DLT.T3s1.Common TT3, DLT.TwinKit, DLT.T2c4.Common.
+SKIP-ONLY: run_cond_ext P1 / X9 (the runner prints [SKIP] without -OldExe; no pre-1.67 engine in the lane).

@@ -1,0 +1,36 @@
+unit PartUnit;
+
+interface
+
+uses
+  Classes;
+
+type
+  TOldCol = class(TComponent)
+  private
+    FWidth: Integer;
+    FFlag : Boolean;
+  published
+    property Width: Integer read FWidth write FWidth;
+    { 5d: absent from Col1's .dfm block BECAUSE it sits at this declared default.
+      Whether a part's resolved defaults reach apply/1 at all was INFERRED, never
+      measured -- AI-CONVERT-RUNBOOK reads as if they do not. This property is
+      what makes the question answerable. }
+    property Flag: Boolean read FFlag write FFlag default True;
+  end;
+
+  TNewCol = class(TComponent)
+  private
+    FWidth: Integer;
+    FFlag2: Boolean;
+  published
+    property Width: Integer read FWidth write FWidth;
+    { Default deliberately DISAGREES with TOldCol.Flag's, so a value that is NOT
+      carried across means the opposite of what the form said -- the same trap
+      Phase 8's Enabled/Enabled2 pair pins at the top level. }
+    property Flag2: Boolean read FFlag2 write FFlag2 default False;
+  end;
+
+implementation
+
+end.

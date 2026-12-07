@@ -1,0 +1,6 @@
+object FrmD: TFrmD
+  object Btn4: TcxButton
+    OptionsImage.NumGlyphs = 2
+    OptionsImage.Glyph.Data = $(ConvertTo-DfmHex $payCx)
+  end
+end

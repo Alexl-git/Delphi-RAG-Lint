@@ -1,0 +1,14 @@
+unit uUnresReader;
+interface
+uses System.Classes, Vcl.Forms, uUnresB;
+type
+  TfrmUnresReader = class(TForm)
+  end;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gUnresOnly then
+    Exit;
+end;
+end.

@@ -1,0 +1,7 @@
+DTEST4D slice 1b (1.69) -- DLTester twins, area t4ds1b: the three runners slice 1 left untwinned
+run_engine_heartbeat_guard.ps1 -> DLT.T4ds1b.EngineHeartbeatGuard   (6 tests, 1:1; engine run on a worker thread, heartbeat pipe sampled from the test thread, pid found from the new beat pipe whose image is the engine exe)   AGREE
+run_convert_glyph_strip.ps1 -> DLT.T4ds1b.ConvertGlyphStrip   (63 tests, 1:1 with the runner run without -RealDfm; PARTIAL: the 4 R checks on the ORM3 VARINSP.DFM are handed to 4E/4F realdb; W1 in-process via ObjectTextToBinary; D checks use the cached GlyphDecodeCheck.exe, SKIP when absent)   AGREE
+run_convert_apply.ps1 -> DLT.T4ds1b.ConvertApplyDry (72) + ConvertApplyWrite (48) + ConvertApplyRemainders (57)   (177 tests, 1:1 with the runner; Assert-AsciiCrlf ids prefixed phase2: / phase3:; fixtures extracted from the runner into fixtures\convapply)   AGREE
+RUNNER-RED: none.
+UNTWINNED: none.
+SHARED: DLT.T4ds1b.Common (TBeatRun / TBeatKit), DLT.T4ds1b.GlyphKit (BMP / DFM byte builders), DLT.T4ds1b.ConvertApplyKit (TCAEnv, Mt = PowerShell -match case-insensitive, Block, JSON helpers). Also reused: DLT.T3s1.Common TT3, DLT.T2c4.Common.

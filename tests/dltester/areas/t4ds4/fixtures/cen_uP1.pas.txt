@@ -1,0 +1,6 @@
+unit uP1;
+interface
+var
+  gP1Flag: Boolean;
+implementation
+end.

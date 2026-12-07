@@ -1,0 +1,8 @@
+object dmMixed: TdmMixed
+  Height = 200
+  Width = 300
+  object styOther: TFixStyleM
+  end
+  object qryOther: TFixQueryM
+  end
+end

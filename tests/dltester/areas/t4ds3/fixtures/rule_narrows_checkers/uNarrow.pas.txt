@@ -1,0 +1,27 @@
+unit uNarrow;
+interface
+type
+  TNarrow = class
+  public
+    procedure NeverCalled;
+  end;
+function IsHalf(const AValue: Double): Boolean;
+procedure ReadsUnset;
+implementation
+function IsHalf(const AValue: Double): Boolean;
+begin
+  Result:= AValue = 1.5;
+end;
+procedure ReadsUnset;
+var
+  X, Y: Integer;
+begin
+  Y:= X + 1;
+  Writeln(Y);
+end;
+procedure TNarrow.NeverCalled;
+var
+  Idle: Integer;
+begin
+end;
+end.

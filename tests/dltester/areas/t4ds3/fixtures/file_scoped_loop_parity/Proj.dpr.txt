@@ -1,0 +1,7 @@
+program Proj;
+
+uses
+  uLib, uGod, uMain, uUser;
+
+begin
+end.

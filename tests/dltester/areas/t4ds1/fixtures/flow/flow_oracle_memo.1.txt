@@ -1,0 +1,42 @@
+unit uOracleLib;
+
+interface
+
+type
+  TStat = record
+    Total: Integer;
+    procedure Reset;
+  end;
+
+  TThing = class
+  public
+    Tag: Integer;
+  end;
+
+{ var parameter: the param-mode oracle must see pmVar and treat the argument
+  as DEFINED at the call site. }
+procedure FetchValue(var AOut: Integer);
+
+{ Reads its object argument and never stores it, so the owns oracle answers
+  False -- which is what lets the caller's un-freed local surface as a leak. }
+procedure Inspect(const AObj: TThing);
+
+implementation
+
+procedure TStat.Reset;
+begin
+  Total := 0;
+end;
+
+procedure FetchValue(var AOut: Integer);
+begin
+  AOut := 42;
+end;
+
+procedure Inspect(const AObj: TThing);
+begin
+  if AObj.Tag > 0 then
+    Exit;
+end;
+
+end.

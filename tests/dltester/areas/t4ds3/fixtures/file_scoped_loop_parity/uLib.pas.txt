@@ -1,0 +1,33 @@
+unit uLib;
+
+interface
+
+type
+  TKeeper = class
+  private
+    FNeverRead: Integer;
+    FUsed: Integer;
+  public
+    function Value: Integer;
+  end;
+
+procedure PublicNeverCalled;
+function Used: Integer;
+
+implementation
+
+function TKeeper.Value: Integer;
+begin
+  Result:= FUsed;
+end;
+
+procedure PublicNeverCalled;
+begin
+end;
+
+function Used: Integer;
+begin
+  Result:= 1;
+end;
+
+end.

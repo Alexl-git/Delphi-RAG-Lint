@@ -1,0 +1,11 @@
+unit uMulti;
+interface
+uses uP1, uP2; // dl:census-ok uP1
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gP1Flag then Exit;
+  if gP2Flag then Exit;
+end;
+end.

@@ -1,0 +1,25 @@
+unit uCnt;
+interface
+type
+  TCnt = class
+  public
+    FCount: Integer;
+    procedure Bump(var AValue: Integer);
+  end;
+procedure Run(C: TCnt);
+implementation
+procedure TCnt.Bump(var AValue: Integer);
+begin
+  AValue := AValue + 1;
+end;
+procedure Run(C: TCnt);
+var
+  N: Integer;
+begin
+  C.FCount := 0;
+  Inc(C.FCount);
+  C.Bump(C.FCount);
+  N := C.FCount;
+  C.Bump(N);
+end;
+end.
