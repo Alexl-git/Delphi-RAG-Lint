@@ -4,7 +4,7 @@
 # run_v158_viewer_driver.ps1. POSITIVE CONTROL: the nodes check is run on a page whose node list is cut and must fail.
 # Runs under Windows PowerShell 5.1 and pwsh 7.
 param([string] $Exe = '',
-      [string] $Dot = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe')
+      [string] $Dot = '')
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
@@ -33,7 +33,8 @@ try {
   }
   $null = Run @('index','--project',$proj,'--db',$db)
   Check 'fixture indexed' (Test-Path $db)
-  if (-not (Test-Path $Dot)) { Write-Host "  [FAIL] no dot.exe at $Dot" -ForegroundColor Red; exit 1 }
+  $Dot = if ($Dot) { $Dot } else { [string](& "$PSScriptRoot\lib\DotExe.ps1") }
+  if (-not $Dot -or -not (Test-Path -LiteralPath $Dot)) { Write-Host "[SKIP] Graphviz dot.exe not found (set DRAGLINT_DOT or install Graphviz; tried: $Dot) -- runner skipped" -ForegroundColor Yellow; exit 0 }
   $r = Run @('ask','who-writes','--target','Unit1.TFoo.FName','--project',$proj,'--db',$db,'--plain','--out-root',"$work\out")
   Check 'ask who-writes exits 0' ($r.Exit -eq 0) "exit=$($r.Exit) err=$($r.Err)"
   $page = Get-ChildItem "$work\out" -Recurse -Filter index.html | Select-Object -First 1

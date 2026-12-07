@@ -30,7 +30,7 @@
 #>
 [CmdletBinding()]
 param([string]$Exe = '', [string]$BaseExe = '',
-      [string]$Dot = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe', [switch]$KeepScratch)
+      [string]$Dot = '', [switch]$KeepScratch)
 
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSVersion.Major -lt 7) { Write-Host 'run_v156_FB1: needs pwsh 7' -ForegroundColor Red; exit 2 }
@@ -40,7 +40,8 @@ if ($Exe -eq '') {
   if (-not (Test-Path $Exe)) { $Exe = Join-Path $repo 'third_party\dll-win64\drag-lint.exe' }
 }
 if (-not (Test-Path $Exe)) { Write-Host "run_v156_FB1: no engine at $Exe" -ForegroundColor Red; exit 2 }
-if (-not (Test-Path $Dot)) { Write-Host "run_v156_FB1: no dot.exe at $Dot (pass -Dot)" -ForegroundColor Red; exit 2 }
+$Dot = if ($Dot) { $Dot } else { [string](& "$PSScriptRoot\lib\DotExe.ps1") }
+if (-not $Dot -or -not (Test-Path -LiteralPath $Dot)) { Write-Host "[SKIP] Graphviz dot.exe not found (set DRAGLINT_DOT or install Graphviz; tried: $Dot) -- runner skipped" -ForegroundColor Yellow; exit 0 }
 $fxSrc = Join-Path $repo 'tests\fixtures\v156\FB-1'
 $work  = Join-Path $env:TEMP ('dl-v156-fb1-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force $work | Out-Null

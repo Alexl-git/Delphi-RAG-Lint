@@ -12,10 +12,6 @@ uses
   DLT.T2c4.Common,
   DLT.TwinKit;
 
-const
-  /// <summary>graphviz dot.exe, the tool the site runners point DRAGLINT_DOT at (their -Dot default); a tool path, never a project DB or a temp location.</summary>
-  DotExe = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';  // dl:ok hardcoded-absolute-path@8ac0 -- REVIEWED 2026-12-05 DTEST3: the graphviz dot.exe tool path of the site runners (their -Dot default), not a project DB or a temp location
-
 type
   /// <summary>Static helpers shared by the t3s2 twins.</summary>
   TT3s2 = class

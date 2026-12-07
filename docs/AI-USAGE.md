@@ -1850,6 +1850,8 @@ a named pipe). Separate and even-more-experimental ? feedback welcome there too.
 
 ## 7. Report questions (charts)
 
+Pictures (`ask`, `site`) run Graphviz `dot.exe`, found in this order: env `DRAGLINT_DOT`, the settings.json `dot` key, `dot.exe` on PATH, `%ProgramFiles%\Graphviz\bin`. Test runners (tests\autotest\lib\DotExe.ps1, DLT.DotExe) use the same order, then C:\Projects\GraphWiz\*\bin, and SKIP when none is found.
+
 The report verbs answer a PATH or a SET: what happens when a grid field is edited and saved, who
 writes or reads a field, who calls a routine, what a change breaks, which tables it touches. Each row
 of the answer is anchored `@File.pas:line`. They are answered in-process by the engine's `ask` verb; one command asks any of them, resolves every index itself and never reindexes (a stale index

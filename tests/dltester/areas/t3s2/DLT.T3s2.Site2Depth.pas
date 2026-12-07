@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  DLT.DotExe,
   System.Classes,
   System.IOUtils,
   System.Hash,
@@ -312,8 +313,8 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t3s2site2');
   var S: TSite2:= TSite2.Create(Fx);
   try
-    if not TFile.Exists(DotExe) then
-      raise EFileNotFoundException.Create('no dot.exe at ' + DotExe);
+    if DotExe = '' then
+      Exit;  // SKIP: every check reports it
     Fx.CopyFixture('tests\fixtures\site2');
     var Db: string:= Fx.P('site2.sqlite');
     var Proj: string:= Fx.P('SiteFix2.dproj');
@@ -401,6 +402,11 @@ end;
 
 procedure TDLT3s2Site2DepthTest.T1Site2Check(const pId: string);
 begin
+  if DotExe = '' then
+  begin
+    Assert.Pass('SKIP: ' + DotSkipReason);
+    Exit;
+  end;
   FRec.AssertCheck(pId);
 end;
 

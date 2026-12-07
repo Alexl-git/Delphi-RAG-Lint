@@ -4,7 +4,7 @@ unit DLT.T2a1.AskNoGraphviz;
 /// file on stderr, prints no answer and writes no bundle; with a real dot.exe it answers (positive control).</summary>
 /// <remarks>Twin of tests\autotest\run_ask_no_graphviz.ps1 (6 checks -> 6 tests, same expectations; fixture
 /// tests\fixtures\compare-verb). The engine is SPAWNED with DRAGLINT_ASK_REPORT / DRAGLINT_DOT set in this process.
-/// Without Graphviz at C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe the positive-control test passes with a
+/// Without Graphviz (DLT.DotExe lookup) the positive-control test passes with a
 /// 'SKIP' message (named in TWINNED.txt, SKIP-ONLY); the old runner FAILED in that case. Category t2a1.</remarks>
 
 interface
@@ -52,6 +52,7 @@ implementation
 
 uses
   System.SysUtils,
+  DLT.DotExe,
   System.IOUtils,
   System.RegularExpressions,
   Winapi.Windows,
@@ -61,7 +62,6 @@ uses
   DLT.WorkDir;
 
 const
-  DOT_EXE = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';  // dl:ok hardcoded-absolute-path@f6d0 -- REVIEWED 2026-12-03 DTEST2a: the old runner own fixed tool path; the check skips when it is absent
   ASK_TIMEOUT_MS = 180000;
 
 procedure TDLT2a1AskNoGraphvizTest.RunAsk(const pDotEnv, pOutRoot: string; out pExit: Integer; out pOut, pErr: string);
@@ -94,10 +94,10 @@ begin
   FDb:= TPath.Combine(FWork, 'cmp.sqlite');
   TDLEngine.Run(['index', '--project', FProj, '--db', FDb], FWork);
   FIndexed:= TFile.Exists(FDb);
-  FDotOk:= TFile.Exists(DOT_EXE);
+  FDotOk:= DotExe <> '';
   FOkExit:= -1;
   if FDotOk then
-    RunAsk(DOT_EXE, TPath.Combine(FWork, 'ok'), FOkExit, FOkOut, FOkErr);
+    RunAsk(DotExe, TPath.Combine(FWork, 'ok'), FOkExit, FOkOut, FOkErr);
   RunAsk(TPath.Combine(FWork, 'nope\dot.exe'), TPath.Combine(FWork, 'bad'), FBadExit, FBadOut, FBadErr);
   FBadFiles:= 0;
   if TDirectory.Exists(TPath.Combine(FWork, 'bad')) then
@@ -117,7 +117,7 @@ end;
 procedure TDLT2a1AskNoGraphvizTest.PositiveControlRealDotAnswers;
 begin
   if not FDotOk then
-    Assert.Pass('SKIP no dot.exe at ' + DOT_EXE + ' : positive control cannot run');
+    Assert.Pass('SKIP ' + DotSkipReason + ' : positive control cannot run');
   Assert.IsTrue((FOkExit = 0) and TRegEx.IsMatch(FOkOut, '(?m)^COMMAND who-writes '), 'POSITIVE CONTROL: a real dot.exe answers, exit 0; exit=' + IntToStr(FOkExit) + ' err=' + FOkErr);
 end;
 

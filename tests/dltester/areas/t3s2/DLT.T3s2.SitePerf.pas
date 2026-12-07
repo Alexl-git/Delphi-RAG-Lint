@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  DLT.DotExe,
   System.IOUtils,
   System.RegularExpressions,
   DLT.Process,
@@ -45,8 +46,8 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t3s2siteperf');
   try
-    if not TFile.Exists(DotExe) then
-      raise EFileNotFoundException.Create('no dot.exe at ' + DotExe);
+    if DotExe = '' then
+      Exit;  // SKIP: every check reports it
     Fx.CopyFixture('tests\fixtures\site2');
     var Db: string:= Fx.P('site2.sqlite');
     var Env: TArray<string>:= ['DRAGLINT_DOT', DotExe, 'DRAGLINT_PROFILE', '1'];
@@ -74,6 +75,11 @@ end;
 
 procedure TDLT3s2SitePerfTest.T1SitePerfCheck(const pId: string);
 begin
+  if DotExe = '' then
+  begin
+    Assert.Pass('SKIP: ' + DotSkipReason);
+    Exit;
+  end;
   FRec.AssertCheck(pId);
 end;
 

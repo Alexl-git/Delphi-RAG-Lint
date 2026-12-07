@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  DLT.DotExe,
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
@@ -42,7 +43,6 @@ uses
   DLT.TwinKit;
 
 const
-  DotExe = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';  // dl:ok hardcoded-absolute-path@8ac0 -- REVIEWED 2026-12-04 DTEST2o: the Graphviz install the runner names as its default -Dot
   PageSymbols = 8;
   MaxPages = 3;
   MaxAscii = $7F;
@@ -246,6 +246,7 @@ end;
 procedure TDLT2o1SiteSiteTest.SetupFixture;  // dl:ok cyclomatic-complexity@a4df -- REVIEWED 2026-12-04 DTEST2o: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the scratch state
 begin
   FRec:= TC4Rec.Create;
+  if DotExe = '' then Exit;  // SKIP: every check reports it
   var Fx: TC4Fx:= TC4Fx.Create('t2osite');
   try
     Fx.CopyFixture('tests\fixtures\site');
@@ -402,6 +403,11 @@ end;
 
 procedure TDLT2o1SiteSiteTest.O1SiteSiteCheck(const pId: string);
 begin
+  if DotExe = '' then
+  begin
+    Assert.Pass('SKIP: ' + DotSkipReason);
+    Exit;
+  end;
   FRec.AssertCheck(pId);
 end;
 

@@ -138,7 +138,7 @@ Auto Document leaves it alone. The same submenu holds **Forms for testers
 **From a terminal or an AI agent:** `drag-lint ask <id> --target <name>
 --project <x.dproj> [--open]` -- it finds the indexes itself and prints the
 answer as text. Every question is answered in-process by the engine; no
-PowerShell is needed (pictures need Graphviz).
+PowerShell is needed (pictures need Graphviz; `dot.exe` is found via env `DRAGLINT_DOT`, the settings.json `dot` key, PATH, then `%ProgramFiles%\Graphviz\bin`).
 
 drag-lint is not a model: every chart comes from a formal call, and every row in
 it is a fact from the index with a file and a line. Each answer is a bundle --

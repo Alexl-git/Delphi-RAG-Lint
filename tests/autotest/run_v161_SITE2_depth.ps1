@@ -6,7 +6,7 @@
 # Fixture: tests\fixtures\site2 (SiteCore is called by SiteUse and by the SiteForm button handler; SiteFar is unrelated).
 # Runs under Windows PowerShell 5.1 and pwsh 7.
 param([string] $Exe = '',
-      [string] $Dot = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe')
+      [string] $Dot = '')
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
 $ErrorActionPreference = 'Stop'
 $script:Failed = $false
@@ -15,7 +15,8 @@ function Check([string]$Name, [bool]$Ok, [string]$Detail='') {
   if (-not $Ok) { $script:Failed = $true }
 }
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
-if (-not (Test-Path $Dot)) { Write-Host "FATAL: no dot.exe at $Dot" -ForegroundColor Red; exit 2 }
+$Dot = if ($Dot) { $Dot } else { [string](& "$PSScriptRoot\lib\DotExe.ps1") }
+if (-not $Dot -or -not (Test-Path -LiteralPath $Dot)) { Write-Host "[SKIP] Graphviz dot.exe not found (set DRAGLINT_DOT or install Graphviz; tried: $Dot) -- runner skipped" -ForegroundColor Yellow; exit 0 }
 $Exe = (Resolve-Path $Exe).Path
 $work = Join-Path $env:TEMP ('draglint_site2_' + [guid]::NewGuid().ToString('N'))
 
