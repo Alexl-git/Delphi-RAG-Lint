@@ -6,7 +6,7 @@ unit DLT.T5as1.AdjacentDecls;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T5as1.Common;
 
 type
@@ -73,7 +73,7 @@ begin
   Result:= '';
   pFound:= False;
   if pDecl < 0 then Exit;
-  var J: Integer:= pDecl - 1;
+  var J: Integer:= pDecl - 1;  // dl:ok index-possibly-out-of-range@9202 -- REVIEWED 2026-12-07 DTEST5A: pDecl is a line index from the caller own scan of the same array
   if (J >= 0) and (pLines[J].Trim = '') then Dec(J);
   while (J >= 0) and pLines[J].TrimLeft.StartsWith('///') do
   begin

@@ -6,7 +6,7 @@ unit DLT.T5as1.DocP2Hover;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T5as1.Common;
 
 type
@@ -103,7 +103,7 @@ begin
   FRec.Note('c03', F1, Md1);
   var M: TMatch:= TRegEx.Match(Cx1, 'Complexity: (\d+) \(cyclomatic, outer body\), (\d+) lines \(full implementation\)');
   FRec.Note('c04', F1 and M.Success, Cx1);
-  FRec.Note('c05', F1 and M.Success and (StrToInt(M.Groups[1].Value) >= 10), Cx1);
+  FRec.Note('c05', F1 and M.Success and (StrToInt(M.Groups[1].Value) >= 10), Cx1);  // dl:ok magic-literal@5ee0 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
   FRec.Note('c06', F1 and M.Success and (StrToInt(M.Groups[2].Value) > 0), Cx1);
   var Rw1: string:= FactLine(Md1, 'Reads', F2);
   FRec.Note('c07', F2 and (Rw1 = 'Reads: FCount   Writes: FCount'), Rw1);

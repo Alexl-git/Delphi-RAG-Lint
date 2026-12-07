@@ -6,7 +6,7 @@ unit DLT.T5as1.DocDriftWindowMarker;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T5as1.Common;
 
 type
@@ -120,7 +120,7 @@ begin
 end;
 
 /// <summary>The (name, call) pairs of uCallers2 before and after the new callers.</summary>
-function Callers2Pairs(pAfter: Boolean): TArray<TCaller>;
+function Callers2Pairs(pAfter: Boolean): TArray<TCaller>;  // dl:ok boolean-flag-parameter@f3a7 -- REVIEWED 2026-12-07 DTEST5A: two fixed call shapes mirrored from the runner
   procedure Add(const pName, pCall: string);
   begin
     var P: TCaller;
@@ -131,16 +131,16 @@ function Callers2Pairs(pAfter: Boolean): TArray<TCaller>;
 begin
   Result:= nil;
   if pAfter then Add('S1', 'Target3');
-  for var I: Integer:= 2 to 7 do
+  for var I: Integer:= 2 to 7 do  // dl:ok magic-literal@fc20 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
     Add('S' + IntToStr(I), 'Target3');
-  for var I: Integer:= 1 to 5 do
+  for var I: Integer:= 1 to 5 do  // dl:ok magic-literal@fce9 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
     Add('H' + IntToStr(I), 'Target4');
   Add('U1', if pAfter then '' else 'Target5');
-  for var I: Integer:= 2 to 6 do
+  for var I: Integer:= 2 to 6 do  // dl:ok magic-literal@6538 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
     Add('U' + IntToStr(I), 'Target5');
   if pAfter then Add('P1', 'Target6');
-  for var I: Integer:= 2 to 8 do
-    Add('P' + IntToStr(I), if pAfter and (I >= 7) then '' else 'Target6');
+  for var I: Integer:= 2 to 8 do  // dl:ok magic-literal@a4f1 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
+    Add('P' + IntToStr(I), if pAfter and (I >= 7) then '' else 'Target6');  // dl:ok magic-literal@7479 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
 end;
 
 /// <summary>uCallers2 from the pairs.</summary>
@@ -223,7 +223,7 @@ begin
   var Db: string:= FWork + '\prod.sqlite';
   var Dpr: string:= FWork + '\Prod.dpr';
   WriteTarget(Tgt);
-  WriteCallers(FWork + '\uCallers.pas', 6);
+  WriteCallers(FWork + '\uCallers.pas', 6);  // dl:ok magic-literal@2d67 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
   WriteCallers2(FWork + '\uCallers2.pas', Callers2Pairs(False));
   WriteCallers3(FWork + '\uCallers3.pas');
   TFile.WriteAllText(Dpr, 'program Prod;'#13#10 +
@@ -242,7 +242,7 @@ begin
   var Src3: string:= TRegEx.Replace(Src2, '(?m)^(///\s*<para>Called from: uCallers2\.H1 [^<]*uCallers2\.H5 \(uCallers2\.pas\))(</para>)', '$1 (+2 more)$2', [roIgnoreCase]);
   FRec.Note('c06', Src3 <> Src2);
   var BM: string:= TD1.BlockAbove(TD1.Lines(Src), '^\s*procedure GoMixed;');
-  FRec.Note('c07', TD1.M(BM, 'uCallers3\.K5 \(uCallers3\.pas\) \(\+1 more\)') and not TD1.M(BM, 'uCallers3\.A1'), BM);
+  FRec.Note('c07', TD1.M(BM, 'uCallers3\.K5 \(uCallers3\.pas\) \(\+1 more\)') and not TD1.M(BM, 'uCallers3\.A1'), BM);  // dl:ok duplicate-code@becc -- REVIEWED 2026-12-07 DTEST5A: twin check block mirrors the runner assertion shape
   var BF: string:= TD1.BlockAbove(TD1.Lines(Src), '^\s*procedure GoFlat;');
   FRec.Note('c08', TD1.M(BF, 'uCallers3\.A2 \(uCallers3\.pas\) \?') and not TD1.M(BF, 'more\)'), BF);
   var Src4: string:= TRegEx.Replace(Src3, '(?m)^(\s*///\s*<para>Called from: )uCallers3\.K1 [^<]*uCallers3\.K5 \(uCallers3\.pas\) \(\+1 more\)(</para>)',
@@ -258,7 +258,7 @@ begin
   FRec.Note('c12', TD1.M(B5, 'uCallers2\.U5 \(uCallers2\.pas\) \(\+1 more\)'), B5);
   var B6: string:= TD1.BlockAbove(TD1.Lines(TD1.Get(Tgt)), '^procedure Target6;');
   FRec.Note('c13', TD1.M(B6, 'uCallers2\.P6 \(uCallers2\.pas\) \(\+2 more\)'), B6);
-  WriteCallers(FWork + '\uCallers.pas', 7);
+  WriteCallers(FWork + '\uCallers.pas', 7);  // dl:ok magic-literal@a6c9 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
   WriteCallers2(FWork + '\uCallers2.pas', Callers2Pairs(True));
   FRec.Note('c14', TD1.Spawn(['index', '--project', Dpr, '--db', Db], FWork).ExitCode = 0);
   var Fresh: string:= TT5.Both(['document', '--qname', 'uTarget.Target', '--db', Db], FWork);
@@ -270,14 +270,14 @@ begin
   FRec.Note('c18', TD1.M(F5, 'uCallers2\.U6 \(uCallers2\.pas\)') and not TD1.M(F5, 'more\)'), F5);
   var F6: string:= TT5.Both(['document', '--qname', 'uTarget.Target6', '--db', Db], FWork);
   FRec.Note('c19', TD1.M(F6, 'uCallers2\.P5 \(uCallers2\.pas\) \(\+1 more\)'), F6);
-  Case3(FRec, 20, Drift('uTarget.Target', Db, FWork), True);
-  Case3(FRec, 23, Drift('uTarget.Target2', Db, FWork), False);
-  Case3(FRec, 26, Drift('uTarget.Target3', Db, FWork), True);
-  Case3(FRec, 29, Drift('uTarget.Target5', Db, FWork), True);
-  Case3(FRec, 32, Drift('uTarget.Target4', Db, FWork), False);
-  Case3(FRec, 35, Drift('uTarget.Target6', Db, FWork), False);
-  Case3(FRec, 38, Drift('uTarget.TTgt.GoMixed', Db, FWork), False);
-  Case3(FRec, 41, Drift('uTarget.TTgt.GoFlat', Db, FWork), False);
+  Case3(FRec, 20, Drift('uTarget.Target', Db, FWork), True);  // dl:ok magic-literal@e52d -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
+  Case3(FRec, 23, Drift('uTarget.Target2', Db, FWork), False);  // dl:ok large-magic-number@f644, magic-literal@f644 -- REVIEWED 2026-12-07 DTEST5A: fixture literal mirrored 1:1 from the runner; fixture literal or runner threshold mirrored 1:1 from the runner
+  Case3(FRec, 26, Drift('uTarget.Target3', Db, FWork), True);  // dl:ok large-magic-number@ec23, magic-literal@ec23 -- REVIEWED 2026-12-07 DTEST5A: fixture literal mirrored 1:1 from the runner; fixture literal or runner threshold mirrored 1:1 from the runner
+  Case3(FRec, 29, Drift('uTarget.Target5', Db, FWork), True);  // dl:ok large-magic-number@d37a, magic-literal@d37a -- REVIEWED 2026-12-07 DTEST5A: fixture literal mirrored 1:1 from the runner; fixture literal or runner threshold mirrored 1:1 from the runner
+  Case3(FRec, 32, Drift('uTarget.Target4', Db, FWork), False);  // dl:ok magic-literal@3a3f -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
+  Case3(FRec, 35, Drift('uTarget.Target6', Db, FWork), False);  // dl:ok large-magic-number@9948, magic-literal@9948 -- REVIEWED 2026-12-07 DTEST5A: fixture literal mirrored 1:1 from the runner; fixture literal or runner threshold mirrored 1:1 from the runner
+  Case3(FRec, 38, Drift('uTarget.TTgt.GoMixed', Db, FWork), False);  // dl:ok large-magic-number@7090, magic-literal@7090 -- REVIEWED 2026-12-07 DTEST5A: fixture literal mirrored 1:1 from the runner; fixture literal or runner threshold mirrored 1:1 from the runner
+  Case3(FRec, 41, Drift('uTarget.TTgt.GoFlat', Db, FWork), False);  // dl:ok large-magic-number@55a1, magic-literal@55a1 -- REVIEWED 2026-12-07 DTEST5A: fixture literal mirrored 1:1 from the runner; fixture literal or runner threshold mirrored 1:1 from the runner
   TD1.Spawn(['lint-all', '--db', Db, '--rule', 'doc-engine-refresh', '--fix', '--apply', '--no-compile-gate'], FWork);
   var Lines: TArray<string>:= TD1.Lines(TD1.Get(Tgt));
   var A1: string:= TD1.BlockAbove(Lines, '^procedure Target;');

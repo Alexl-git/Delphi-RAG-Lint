@@ -24,7 +24,7 @@ type
     /// <param name="pId">Check id (unique per fixture).</param>
     /// <param name="pOk">The outcome.</param>
     /// <param name="pWhy">Detail shown when the check fails.</param>
-    procedure Note(const pId: string; pOk: Boolean; const pWhy: string = '');
+    procedure Note(const pId: string; pOk: Boolean; const pWhy: string = '');  // dl:ok default-parameter@fff9 -- REVIEWED 2026-12-07 DTEST5A: optional failure text keeps the twin Note calls 1:1 with the runner Check lines
     /// <summary>Asserts a recorded outcome.</summary>
     /// <param name="pId">Check id.</param>
     /// <exception cref="ETestFailure">The check failed, or never ran.</exception>
@@ -100,7 +100,7 @@ uses
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.FX,
   DLT.Paths,
   DLT.Process,
@@ -131,7 +131,7 @@ begin
   var Ok: Boolean;
   if not FOk.TryGetValue(pId, Ok) then
     Assert.Fail('check never ran: ' + pId);
-  Assert.IsTrue(Ok, FWhy[pId]);
+  Assert.IsTrue(Ok, FWhy[pId]);  // dl:ok dictionary-get-without-check@06e2 -- REVIEWED 2026-12-07 DTEST5A: FWhy is filled together with FOk, TryGetValue above proves the key exists
 end;
 
 class function TT5.StageFx(const pTag: string; const pNames: array of string; out pSrc: string): string;

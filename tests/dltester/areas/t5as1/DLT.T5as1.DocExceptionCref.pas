@@ -6,7 +6,7 @@ unit DLT.T5as1.DocExceptionCref;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T5as1.Common;
 
 type
@@ -62,7 +62,7 @@ begin
   var Lines: TArray<string>:= TD1.Lines(pText);
   for var I: Integer:= 0 to High(Lines) do
     if TD1.M(Lines[I], 'procedure Quiet;') then
-      for var J: Integer:= Max(0, I - 6) to I do
+      for var J: Integer:= Max(0, I - 6) to I do  // dl:ok magic-literal@463c -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
         Result:= Result + Lines[J] + #10;
 end;
 
@@ -73,7 +73,7 @@ begin
   for var L: string in TD1.Lines(pText) do
     if L.TrimLeft.StartsWith('///') then
       for var C: Char in L do
-        if Ord(C) > 126 then Exit(True);
+        if Ord(C) > 126 then Exit(True);  // dl:ok large-magic-number@9bf0, magic-literal@9bf0 -- REVIEWED 2026-12-07 DTEST5A: fixture literal mirrored 1:1 from the runner; fixture literal or runner threshold mirrored 1:1 from the runner
 end;
 
 procedure TDLT5as1DocExceptionCrefTest.SetupFixture;

@@ -6,7 +6,7 @@ unit DLT.T5as1.DocFactTerminator;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T5as1.Common;
 
 type
@@ -83,6 +83,7 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.FX,
+  DLT.Json,
   DLT.Paths,
   DLT.WorkDir,
   DLT.Doc1.Util;
@@ -237,10 +238,10 @@ begin
   FRec.Note('c09', TD1.M(BRep, '<para>Used in units: Echo\.Client, Zed\.Types</para>'), BRep);
   var UsedLines: string:= '';
   for var L: string in BRep.Split([#10]) do
-    if TD1.M(L, 'Used by:') then UsedLines:= UsedLines + L;
-  FRec.Note('c10', TT5.Count(UsedLines, '\(\w') = 3, UsedLines);
+    if TD1.M(L, 'Used by:') then UsedLines:= UsedLines + L;  // dl:ok concat-in-loop@5dc7 -- REVIEWED 2026-12-07 DTEST5A: few lines of doc-drift output, bounded
+  FRec.Note('c10', TT5.Count(UsedLines, '\(\w') = 3, UsedLines);  // dl:ok magic-literal@8651 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
   FRec.Note('c11', TD1.M(BWide, '<para>Used by: Echo\.Client\.W1 \(Echo\.Client\.pas\), Echo\.Client\.W2 \(Echo\.Client\.pas\), Echo\.Client\.W3 \(Echo\.Client\.pas\), Echo\.Client\.W4 \(Echo\.Client\.pas\), Echo\.Client\.W5 \(Echo\.Client\.pas\) \(\+4 more\)</para>'), BWide);
-  FRec.Note('c12', TRegEx.Matches(BIn, '(?m)^\s*///\s*<seealso cref="Zed\.Types\.TOuter\.\w+"/>\s*$', [roIgnoreCase]).Count = 4, BIn);
+  FRec.Note('c12', TRegEx.Matches(BIn, '(?m)^\s*///\s*<seealso cref="Zed\.Types\.TOuter\.\w+"/>\s*$', [roIgnoreCase]).Count = 4, BIn);  // dl:ok magic-literal@0335 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
   FRec.Note('c13', TD1.M(BIn, 'Zed\.Types\.TOuter\.Create') and TD1.M(BIn, 'Zed\.Types\.TOuter\.Ping') and TD1.M(BIn, 'Zed\.Types\.TOuter\.Pong'), BIn);
   FRec.Note('c14', TD1.M(BIn, '<para>Used in units: Zed\.Types</para>'), BIn);
   var ProseWanted: string:= '/// <para>An INBOUND list (' + BT + 'Called from:' + BT + ', ' + BT + 'Used by:' + BT + ', ' + BT + 'Used in units:' + BT + ') is prose.</para>';
@@ -296,7 +297,7 @@ begin
   var RefsLeft: Integer:= 0;
   for var N: string in ['TInner', 'TRep', 'TMode'] do
   begin
-    var Q: TDLSqlResult:= TFX.Sql(W2 + '\f.sqlite', W2, 'SELECT count(*) AS n FROM refs WHERE name_text=''' + N + '''');
+    var Q: TDLSqlResult:= TFX.Sql(W2 + '\f.sqlite', W2, 'SELECT count(*) AS n FROM refs WHERE name_text=''' + N + '''');  // dl:ok sql-injection-concat@f30c -- REVIEWED 2026-12-07 DTEST5A: scratch fixture DB, N is a literal from the fixture
     RefsLeft:= RefsLeft + StrToIntDef(Q.Cell(0, 'n'), 1);
   end;
   FRec.Note('c25', RefsLeft = 0, 'refs=' + IntToStr(RefsLeft));
@@ -312,8 +313,8 @@ begin
   FRec.Note('c30', TD1.M(DIn, '"fixable":true'), DIn);
   FRec.Note('c31', TD1.M(DRep, '"fixable":true'), DRep);
   Doc(W2, 'Zed.Types.pas');
-  FRec.Note('c32', not TD1.M(GetBlock(Dz, '^\s*TInner = record'), 'drag-lint:auto BEGIN'));
-  FRec.Note('c33', not TD1.M(GetBlock(Dz, '^\s*TRep = record'), 'drag-lint:auto BEGIN'));
+  FRec.Note('c32', not TD1.M(GetBlock(Dz, '^\s*TInner = record'), 'drag-lint:auto BEGIN'));  // dl:ok doc-orphan-block@ab0d -- REVIEWED 2026-12-07 DTEST5A: regex over fixture text, not a real doc block
+  FRec.Note('c33', not TD1.M(GetBlock(Dz, '^\s*TRep = record'), 'drag-lint:auto BEGIN'));  // dl:ok doc-orphan-block@7d17 -- REVIEWED 2026-12-07 DTEST5A: regex over fixture text, not a real doc block
   FRec.Note('c34', not TD1.M(GetBlock(Dz, '^\s*TMode = \('), 'drag-lint:auto BEGIN'));
   Idx(W2);
   FRec.Note('c35', not TD1.M(DriftOf(W2, 'Zed.Types.TRep'), 'ddFactsBlockStale'));
@@ -326,7 +327,7 @@ begin
   EditText(Hz, '<para>Used in units: Zed\.Types</para>',
     '<para>Used in units: Zed.Types, Zed.Types <seealso cref="Zed.Types.TOuter.Create"/> <seealso cref="Zed.Types.TOuter.Destroy"/> <seealso cref="Zed.Types.TOuter.Ping"/> <seealso cref="Zed.Types.TOuter.Pong"/></para>');
   Idx(W3);
-  FRec.Note('c36', SwallowCount(GetBlock(Hz, '^\s*TInner = record')) = 4);
+  FRec.Note('c36', SwallowCount(GetBlock(Hz, '^\s*TInner = record')) = 4);  // dl:ok magic-literal@0955 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
   var DHeal: string:= DriftOf(W3, 'Zed.Types.TOuter.TInner');
   FRec.Note('c37', TD1.M(DHeal, '"fixable":true'), DHeal);
   Doc(W3, 'Zed.Types.pas');

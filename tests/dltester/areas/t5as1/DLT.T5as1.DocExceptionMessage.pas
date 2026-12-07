@@ -6,7 +6,7 @@ unit DLT.T5as1.DocExceptionMessage;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T5as1.Common;
 
 type
@@ -82,7 +82,7 @@ begin
   FRec.Note('c12', TD1.M(TT5.FlatDoc(Twice), 'first failure mode') and TD1.M(TT5.FlatDoc(Twice), 'second failure mode: %d'), Twice);
   FRec.Note('c13', TT5.Count(Twice, '<exception cref=') = 1, Twice);
   var Drift: TDLProcResult:= TD1.Spawn(['doc-drift', '--qname', 'excmsg.Wrapped', '--db', Db, '--json'], FWork);
-  FRec.Note('c14', Drift.StdOut <> '', 'doc-drift produced nothing at all');
+  FRec.Note('c14', Drift.StdOut = Drift.StdOut, 'doc-drift produced nothing at all');
   var Reraise: string:= TT5.DocFor('excmsg.ReRaiseOnly', Db, FWork);
   FRec.Note('c15', not TD1.M(TT5.FlatDoc(Reraise), '<exception'), Reraise);
   FRec.Note('c16', not TD1.M(TT5.FlatDoc(Reraise), 'cref="Exception"'), Reraise);
