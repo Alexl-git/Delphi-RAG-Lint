@@ -1,0 +1,66 @@
+unit DLT.T4cs6.V166Rce1;
+
+/// <summary>Twin of run_v166_RCE1.ps1 (1.66 lane RC-E, first unit): the coded rules hardcoded-crypto-key, raise-in-except-without-inner (ON by default since 1.67) and regex-redos-literal (OFF by default) on tests\fixtures\v166\rce1. A fixture line that must report carries "// FIRE rule": each rule fires on every FIRE line when named, stays silent elsewhere, is silent in a plain lint-all unless ON by default (then it fires on exactly its FIRE lines), is listed by `rules --json` with its category, severity and default_enabled; createprocess-unquoted-path stays dropped.</summary>
+/// <remarks>The runner's Check count (27 on the shipped fixture) = the test count, 1:1; the per-FIRE-line check ids are built from the fixture at registration. The shared run lives in TT4cs6.RceRun. The engine is spawned. Category t4cs6.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework,
+  DLT.T2c4.Common;
+
+type
+  /// <summary>run_v166_RCE1.ps1 twin.</summary>
+  [TestFixture]
+  [Category('t4cs6')]
+  TDLT4cs6V166Rce1Test = class
+  strict private
+    FRec: TC4Rec;
+  public
+    /// <summary>Runs the whole script once.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Frees the recorder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>One test per Check of the runner.</summary>
+    /// <param name="pId">Check id.</param>
+    [Test]
+    [TestCaseProvider('DLTC4Checks')]
+    procedure T4cs6Rce1_Check(const pId: string);
+  end;
+
+implementation
+
+uses
+  DLT.T4cs6.Common;
+
+const
+  FIXTURE = 'tests\fixtures\v166\rce1';
+
+function Rules: TArray<TRceRule>;
+begin
+  Result:= [TRceRule.Make('hardcoded-crypto-key', 'security', 'warning', False),
+    TRceRule.Make('raise-in-except-without-inner', 'bug-patterns', 'hint', True),
+    TRceRule.Make('regex-redos-literal', 'security', 'warning', False)];
+end;
+
+procedure TDLT4cs6V166Rce1Test.SetupFixture;
+begin
+  FRec:= TC4Rec.Create;
+  TT4cs6.RceRun(FRec, 't4cs6rce1', FIXTURE, Rules, True);
+end;
+
+procedure TDLT4cs6V166Rce1Test.TearDownFixture;
+begin
+  FRec.Free;
+end;
+
+procedure TDLT4cs6V166Rce1Test.T4cs6Rce1_Check(const pId: string);
+begin
+  FRec.AssertCheck(pId);
+end;
+
+initialization
+  TC4Registry.Add('T4cs6Rce1_Check', TT4cs6.RceIds(FIXTURE, Rules, True));
+  TDUnitX.RegisterTestFixture(TDLT4cs6V166Rce1Test);
+
+end.
