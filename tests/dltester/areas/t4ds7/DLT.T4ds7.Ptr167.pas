@@ -198,7 +198,7 @@ begin
         if V = 'refs=0' then
           Inc(Missing);
       FRec.Add('I5 instrument: every probed ref read back in both runs', Missing = 0, Show);
-      var POnly: TTwinRows:= Sql(DbAuto, 'SELECT s.qualified_name AS q FROM refs r JOIN files f ON f.id = r.file_id JOIN symbols s ON s.id = r.symbol_id WHERE lower(f.path) LIKE ''%\pmain.pas'' AND r.kind = ''call'' AND r.name_text = ''POnly'' AND r.start_line = ' + IntToStr(FLines['P3']));
+      var POnly: TTwinRows:= Sql(DbAuto, 'SELECT s.qualified_name AS q FROM refs r JOIN files f ON f.id = r.file_id JOIN symbols s ON s.id = r.symbol_id WHERE lower(f.path) LIKE ''%\pmain.pas'' AND r.kind = ''call'' AND r.name_text = ''POnly'' AND r.start_line = ' + IntToStr(FLines['P3']));  // dl:ok dictionary-get-without-check@b85b -- REVIEWED 2026-12-06 DTEST4D: FLines is filled from the fixture line markers before this read; a missing P3 key means a broken fixture and must raise in the test
       var Both: TFunc<string, TFunc<string, Boolean>, Boolean>:= function(pKey: string; pOk: TFunc<string, Boolean>): Boolean
         begin
           Result:= pOk(O[pKey]) and pOk(A[pKey]);

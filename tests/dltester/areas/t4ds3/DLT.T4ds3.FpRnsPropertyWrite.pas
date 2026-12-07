@@ -33,7 +33,7 @@ implementation
 uses
   DLT.T4ds3.Common;
 
-procedure TDLT4ds3FpRnsPropertyWriteTest.SetupFixture;
+procedure TDLT4ds3FpRnsPropertyWriteTest.SetupFixture;  // dl:ok duplicate-code@0c50 -- REVIEWED 2026-12-06 DTEST4D: fp_* twins are generated from one template (s3 genfp.ps1); shared steps already in Common, the remaining block is per-runner fixture data
 begin
   FRec:= TC4Rec.Create;
   var O: string:= TT43.LintOnce('t4ds3fprnspropertywrite', 'fp_rns_property_write\src.pas.txt', 'fprnsprop.pas', ['--rule', 'referenced-never-set']);

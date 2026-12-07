@@ -33,7 +33,7 @@ implementation
 uses
   DLT.T4ds3.Common;
 
-procedure TDLT4ds3FpParensGenericCallTest.SetupFixture;
+procedure TDLT4ds3FpParensGenericCallTest.SetupFixture;  // dl:ok duplicate-code@d521 -- REVIEWED 2026-12-06 DTEST4D: fp_* twins are generated from one template (s3 genfp.ps1); shared steps already in Common, the remaining block is per-runner fixture data
 begin
   FRec:= TC4Rec.Create;
   var O: string:= TT43.LintOnce('t4ds3fpparensgenericcall', 'fp_parens_generic_call\src.pas.txt', 'fpparen.pas', ['--rule', 'redundant-parentheses']);
