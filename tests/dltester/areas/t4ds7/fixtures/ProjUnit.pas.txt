@@ -1,0 +1,52 @@
+unit ProjUnit;
+
+interface
+
+uses
+  LibUnit;
+
+type
+  TMine = class(TLibBase)
+  public
+    constructor Create; override;
+  end;
+  TLocalBase = class
+  end;
+  TLocalBaseClass = class of TLocalBase;
+  TLocalMine = class(TLocalBase)
+  end;
+
+procedure MakeLibLower(AClass: tlibbaseclass);
+procedure MakeLib(AClass: TLibBaseClass);
+procedure MakeLocal(AClass: TLocalBaseClass);
+procedure Run;
+
+implementation
+
+constructor TMine.Create;
+begin
+  inherited Create;
+end;
+
+procedure MakeLibLower(AClass: tlibbaseclass);
+begin
+  AClass.Create;
+end;
+
+procedure MakeLib(AClass: TLibBaseClass);
+begin
+  AClass.Create;
+end;
+
+procedure MakeLocal(AClass: TLocalBaseClass);
+begin
+end;
+
+procedure Run;
+begin
+  MakeLibLower(TMine);
+  MakeLib(TMine);
+  MakeLocal(TLocalMine);
+end;
+
+end.

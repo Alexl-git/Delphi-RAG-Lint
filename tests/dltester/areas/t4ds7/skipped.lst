@@ -1,0 +1,3 @@
+run_v156_CHB1	ask class-diagram and ask sequence need Graphviz dot.exe, absent on this machine: the runner is RED here (exit 1, 10 of 13 checks) -- RUNNER-RED, no twin. Redesign: pass -Dot / DRAGLINT_DOT to a Graphviz copy, or let the runner SKIP when no dot is found
+run_v166_TAILS_runner_default_exe	RUNNER-RED: check B fails because run_v167_TAILS167_classref_library_case.ps1 and run_v167_TAILS167_typeat_param_scope.ps1 still carry the dll-win64-only default -Exe line; convert them (COLLECTOR), then twin it as a plain source sweep
+run_v168_STORE2_golden	pure wrapper of golden_store_diff.ps1 / golden_store_corpus.ps1 (corpus rebuilt from git, C# sqlite shim, about 150 s). Redesign: port the golden row-identity harness to Delphi
