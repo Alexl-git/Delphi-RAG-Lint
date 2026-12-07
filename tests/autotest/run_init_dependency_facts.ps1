@@ -90,16 +90,15 @@ Check 'A5 POSITIVE CONTROL facts win over the allow-list: dxSkinFakeReg -> WARNI
 Check 'A6 uIncomplete: incomplete facts -> fallback (old INFO, not the facts message)' (($inc -match 'VERIFY BEFORE REMOVING') -and ($inc -notmatch 'init-dependency facts')) "$inc"
 
 # A7: a library DB without the stamp (an index from before 1.52.1) behaves exactly as before.
-$py = Get-Command python -ErrorAction SilentlyContinue
-if ($py) {
-  $oldLib = Join-Path $WorkDir 'oldlib.sqlite'
-  Copy-Item $libDb $oldLib
-  & $py.Source -I -c "import sqlite3,sys;c=sqlite3.connect(sys.argv[1]);c.execute('delete from schema_meta where key=?',('init_deps_format',));c.commit()" $oldLib
-  $old = @(Run-Lint $oldLib $prjDb 'old')
-  $oreg = Line $old 'uReg'; $oskin = Line $old 'dxSkinFakeReg'
-  Check 'A7 POSITIVE CONTROL unstamped: uReg back to the old INFO finding' (($oreg -match 'VERIFY BEFORE REMOVING') -and ($oreg -notmatch 'init-dependency facts')) "$oreg"
-  Check 'A7 unstamped: dxSkinFakeReg skipped by the allow-list again' ($oskin -eq '') "$oskin"
-} else { Write-Host '  [SKIP] A7 unstamped copy (no python)' -ForegroundColor Yellow }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path (Resolve-Path $Exe).Path -Parent) 'sqlite3.dll')
+$oldLib = Join-Path $WorkDir 'oldlib.sqlite'
+Copy-Item $libDb $oldLib
+$null = [DlSqlite]::Exec($oldLib, "DELETE FROM schema_meta WHERE key = 'init_deps_format'")
+$old = @(Run-Lint $oldLib $prjDb 'old')
+$oreg = Line $old 'uReg'; $oskin = Line $old 'dxSkinFakeReg'
+Check 'A7 POSITIVE CONTROL unstamped: uReg back to the old INFO finding' (($oreg -match 'VERIFY BEFORE REMOVING') -and ($oreg -notmatch 'init-dependency facts')) "$oreg"
+Check 'A7 unstamped: dxSkinFakeReg skipped by the allow-list again' ($oskin -eq '') "$oskin"
 
 if ($script:Failed) { Write-Host 'INIT DEPENDENCY FACTS GUARD: FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'INIT DEPENDENCY FACTS GUARD: PASS' -ForegroundColor Green
