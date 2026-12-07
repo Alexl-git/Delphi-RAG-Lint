@@ -144,8 +144,8 @@
     "version": "1.55.0-alpha"
   },
   "features/conditional-index.md": {
-    "hash": "5f5a530ad488ebbbd559e72a82bd08c2d66e39ae57f2d34d0c40c940962f7f56",
-    "version": "1.65.0-alpha"
+    "hash": "8f94fc0c779404ce2533475a371ddedfa104d35a06390090f95ec62ba583ecb9",
+    "version": "1.66.0-alpha"
   },
   "features/context.md": {
     "hash": "42182b9b5cfc4bc27231eda5fdbb7b1cd0556d71310cfdf638cfe1a4646bf4c4",
@@ -452,7 +452,7 @@
     "version": "1.66.0-alpha"
   },
   "features/field-repository.md": {
-    "hash": "58d203bd35f9ecd495182f9f110e151c195fba44c5a93efdc383e83f90959659",
+    "hash": "08295a279dd12bc82b79e62b7df035ada85c11521f30b2778dc392759f287d34",
     "version": "1.66.0-alpha"
   },
   "features/fieldrepo-describe.md": {

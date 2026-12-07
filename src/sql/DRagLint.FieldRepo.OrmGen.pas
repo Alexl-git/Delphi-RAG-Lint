@@ -2271,7 +2271,7 @@ begin
   InterfaceObject.Add('end.'          );
 end;
 
-procedure TOrmGenerator.GenerateNewServerObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@5309, param-name-prefix@81ae -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22)
+procedure TOrmGenerator.GenerateNewServerObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@755c -- REVIEWED 2026-12-07 (re-hashed L2E: 369 lines after L2C T-12 body reorder; was 2026-11-17) v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output
 var
   SectionCode : TStringList;
   TableId   : string;
@@ -3393,12 +3393,12 @@ begin
   EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Load', 'Obj.');
 end; // procedure
 
-procedure TOrmGenerator.GenerateCLSectionSAVE(SectionCode: TStringList; const TableName0: string);  // dl:ok duplicate-code@c2b0, param-name-prefix@c2b0 -- REVIEWED 2026-11-17 v152 TTGEN: TableTools section generators differ only in emitted text; kept 1:1 with the ported source; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22)
+procedure TOrmGenerator.GenerateCLSectionSAVE(SectionCode: TStringList; const TableName0: string);  // dl:ok duplicate-code@c2b0 -- REVIEWED 2026-11-17 v152 TTGEN: TableTools section generators differ only in emitted text; kept 1:1 with the ported source
 begin
   EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Save', 'Obj.');
 end; // procedure
 
-procedure TOrmGenerator.GenerateCLSectionDEL(SectionCode: TStringList; const TableName0: string);  // dl:ok duplicate-code@7072, param-name-prefix@7072 -- REVIEWED 2026-11-17 v152 TTGEN: TableTools section generators differ only in emitted text; kept 1:1 with the ported source; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22)
+procedure TOrmGenerator.GenerateCLSectionDEL(SectionCode: TStringList; const TableName0: string);  // dl:ok duplicate-code@7072 -- REVIEWED 2026-11-17 v152 TTGEN: TableTools section generators differ only in emitted text; kept 1:1 with the ported source
 begin
   EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Delete', 'A');
 end; // procedure
@@ -3926,7 +3926,7 @@ begin
   end; // for
 end;
 
-procedure TOrmGenerator.GenerateNewClientObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@1e76, param-name-prefix@6622 -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2 grew it to 351 lines; was 2026-11-17) v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22)
+procedure TOrmGenerator.GenerateNewClientObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@1e76 -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2 grew it to 351 lines; was 2026-11-17) v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output
 var
   SectionCode  : TStringList;
   TableId    : string;
@@ -5128,6 +5128,19 @@ begin
   Result:= if M.Success then pRegion3.Finish.Finish + M.Length else 0;
 end;
 
+{ 1.67 L2E: the offset behind the end of the AssignTo body that follows region 6 (the line that ends region 6, the inner
+  'end;' and the closing 'end;'), where gen-orm writes regions 17 / 19 (method-order: the bodies follow the class
+  declaration); 0 when the text after region 6 has another shape. }
+function AssignToEndAnchor(const pText: string; const pRegion6: TDlfrRegion): Integer;
+const
+  PAT_END_LINES = '\A[^\r\n]*\r?\n(?:[ \t]*\r?\n)*[ \t]*end[ \t]*;[^\r\n]*\r?\n(?:[ \t]*\r?\n)*[ \t]*end[ \t]*;[ \t]*(?://[^\r\n]*)?\r?\n';
+var
+  M: TMatch;
+begin
+  M:= TRegEx.Match(Copy(pText, pRegion6.Finish.Finish, MaxInt), PAT_END_LINES, [roIgnoreCase]);
+  Result:= if M.Success then pRegion6.Finish.Finish + M.Length else 0;
+end;
+
 { 1.65 ORMT-A3 / 1.66 ORMT2-A: what both region inserters share. pDecl = a region of the class declaration, wanted at
   pAtDecl unless pHasDecl; pImpl = a region of the implementation, wanted at pAtImpl unless pHasImpl; an offset 0 = no
   anchor. pReason = why the unit cannot take them, found by the caller ('' = nothing). Inserts the missing ones as empty
@@ -5164,16 +5177,26 @@ begin
     Result:= Copy(Result, 1, pAtDecl - 1) + Pair(pDecl) + Copy(Result, pAtDecl, MaxInt);
 end;
 
+{ 1.67 L2E: where the stream regions 17 / 19 go in a unit that has none: behind the AssignTo body (after region 6), as
+  gen-orm writes them; behind Initialize (the 1.65 place) when that shape is not there; 0 when neither anchor is found }
+function ImplAnchor(const pText: string; pHas6: Boolean; const pRegion6: TDlfrRegion; pHas3: Boolean;
+  const pRegion3: TDlfrRegion): Integer;
+begin
+  Result:= if pHas6 then AssignToEndAnchor(pText, pRegion6) else 0;
+  if (Result = 0) and pHas3 then
+    Result:= InitializeEndAnchor(pText, pRegion3);
+end;
+
 { 1.65 ORMT-A3: a u unit that predates ORMT-A1 has region 2 but no region 16 / 17. Inserts the missing ones as empty
-  marker pairs at the places gen-orm writes them (region 16 after the AssignTo declaration, region 17 after the end of
-  Initialize), spelled like region 2 (DB-RAD / DLFR); the region pass then fills them. Nothing else changes: removing the
+  marker pairs at the places gen-orm writes them (region 16 after the AssignTo declaration, region 17 behind the AssignTo body, else
+  after the end of Initialize), spelled like region 2 (DB-RAD / DLFR); the region pass then fills them. Nothing else changes: removing the
   inserted lines gives pText back. All or nothing: when an anchor is missing, pText comes back and pNote says why. }
 function InsertByteStreamRegions(const pText: string; out pNote: string): string;
 var
   Regions: TArray<TDlfrRegion>;
-  Region, Region3: TDlfrRegion;
+  Region, Region3, Region6: TDlfrRegion;
   Kind, Reason: string;
-  Has16, Has17, Has3: Boolean;
+  Has16, Has17, Has3, Has6: Boolean;
   At16, At17: Integer;
 begin
   Result:= pText;
@@ -5183,9 +5206,16 @@ begin
   Has16:= False;
   Has17:= False;
   Has3:= False;
+  Has6:= False;
+  Region6:= Default(TDlfrRegion);
   for Region in Regions do
     if Region.Id = '2' then
       Kind:= Trim(Region.Start.RegionName).Split([' '])[0]
+    else if Region.Id = '6' then
+    begin
+      Has6:= True;
+      Region6:= Region;
+    end
     else if Region.Id = '16' then
       Has16:= True
     else if Region.Id = '17' then
@@ -5198,7 +5228,7 @@ begin
   if (Kind = '') or (Has16 and Has17) then
     Exit;
   At16:= if Has16 then 0 else AssignToAnchor(pText, Regions);
-  At17:= if Has17 or not Has3 then 0 else InitializeEndAnchor(pText, Region3);  // dl:ok used-before-assignment@225f -- REVIEWED 2026-12-03 INT-165: has3 is set exactly where region3 is assigned (witness flag); the read is guarded
+  At17:= if Has17 then 0 else ImplAnchor(pText, Has6, Region6, Has3, Region3);
   Reason:= if not Has16 and DeclaresDefineProperties(pText) then 'the class declares its own DefineProperties' else '';
   Result:= InsertRegionPair(pText, Kind, Reason, '16', '17', Has16, Has17, At16, At17, pNote);
   if pNote <> '' then
@@ -5261,9 +5291,9 @@ end;
 function InsertBinaryRegions(const pText: string; out pNote: string): string;
 var
   Regions: TArray<TDlfrRegion>;
-  Region, Region3, Region16, Region17: TDlfrRegion;
+  Region, Region3, Region6, Region16, Region17: TDlfrRegion;
   Kind, Reason: string;
-  Has3, Has16, Has17, Has18, Has19: Boolean;
+  Has3, Has6, Has16, Has17, Has18, Has19: Boolean;
   At18, At19: Integer;
 begin
   Result:= pText;
@@ -5271,6 +5301,8 @@ begin
   Regions:= TrustedRegions(pText);
   Kind:= '';
   Region3:= Default(TDlfrRegion);
+  Region6:= Default(TDlfrRegion);
+  Has6:= False;
   Region16:= Default(TDlfrRegion);
   Region17:= Default(TDlfrRegion);
   Has3:= False;
@@ -5285,6 +5317,11 @@ begin
     begin
       Has3:= True;
       Region3:= Region;
+    end
+    else if Region.Id = '6' then
+    begin
+      Has6:= True;
+      Region6:= Region;
     end
     else if Region.Id = '16' then
     begin
@@ -5304,7 +5341,7 @@ begin
     Exit;
   At18:= if Has18 then 0 else if Has16 then BehindLine(pText, Region16.Finish.Finish) else AssignToAnchor(pText, Regions);
   At19:= if Has19 then 0 else if Has17 then BehindLine(pText, Region17.Finish.Finish)
-    else if Has3 then InitializeEndAnchor(pText, Region3) else 0;
+    else ImplAnchor(pText, Has6, Region6, Has3, Region3);
   Reason:= if not Has18 and DeclaresBinStream(pText) then 'the class declares its own BinWrite / BinRead' else '';
   Result:= InsertRegionPair(pText, Kind, Reason, '18', '19', Has18, Has19, At18, At19, pNote);
   { the uses clause lies before both regions: its offsets still hold }
