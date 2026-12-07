@@ -16919,9 +16919,10 @@ begin
         with-hiding walk, the flow checker and the project pass, and the
         type-name-prefix ancestry hop (the exception-ancestry chain continues
         into the library index), and param-name-prefix (1.65 FP165: the methods of a
-        library interface the class implements, e.g. IInterface / ToolsAPI). }
+        library interface the class implements, e.g. IInterface / ToolsAPI), and
+        property-accessor-name (1.67 L5-LINTFIX: a library ancestor's virtual Get/Set<Prop>). }
       if (FlowStore <> nil) and
-         (LintRuleWants(NarrowRule, ['with-hides-outer-symbol', 'enum-read-inside-with'])
+         (LintRuleWants(NarrowRule, ['with-hides-outer-symbol', 'enum-read-inside-with', 'property-accessor-name'])  // dl:ok boolean-expression-complexity@1117 -- REVIEWED 2026-12-07 L5-LINTFIX: one OR per independent checker family that reads the library store; naming each sub-expression would only restate the rule list
           or LintRuleWants(NarrowRule, LINT_GATE_FLOW) or LintRuleWants(NarrowRule, LINT_GATE_PROJECT_RULES)
           or LintRuleWants(NarrowRule, ['type-name-prefix', 'param-name-prefix', MISSING_USES_RULE])
           or LintRuleWants(NarrowRule, LINT_GATE_TYPE_AWARE) or LintRuleWants(NarrowRule, LINT_GATE_DEAD_CODE)
@@ -17181,7 +17182,7 @@ begin
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('declparity');
       if LintRuleWants(NarrowRule, LINT_GATE_DECL_PARITY) then
-        for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(EffPath, Cfg, FlowStore, FlowFid) do
+        for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(EffPath, Cfg, FlowStore, FlowFid, FlowLibStore) do  // dl:ok duplicate-code@60b0 -- REVIEWED 2026-12-07 L5-LINTFIX: sibling checker calls of the per-file lint path differ only in the checker and its store arguments; merging them is a refactor of its own
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       TraceLintChecker('parityext');
       if LintRuleWants(NarrowRule, LINT_GATE_PARITY_EXT) then
@@ -22420,7 +22421,7 @@ begin
         if LintRuleWants(Nr, LINT_GATE_EXCEPTION_THREAD) then
           for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_DECL_PARITY) then
-          for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_PARITY_EXT) then
           for F in DRagLint.Diagnostics.ParityExtChecks.TParityExtChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_LIFETIME_SHAPE) then
