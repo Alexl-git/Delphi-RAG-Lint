@@ -84,7 +84,7 @@
     "version": "1.43.0-alpha"
   },
   "features/charts-and-the-ide.md": {
-    "hash": "d4faaa33af13dd1d9247e7d0f622a6edd81cf2808296e777242ca3a875d5b041",
+    "hash": "4f86db09a910570ae711dadf363f64b8fe2047219519af87a5dc8aadf0abf067",
     "version": "1.66.0-alpha"
   },
   "features/check-init.md": {
@@ -104,8 +104,8 @@
     "version": "1.55.0-alpha"
   },
   "features/compare.md": {
-    "hash": "c3ed7e8e370b016bf7fe0f573e4b9282effc75c9d73140ce0ba08c95932c2cc7",
-    "version": "1.55.0-alpha"
+    "hash": "0ee7f06ea92f82711e48e71090184c0ba3ef917ee87287f86a9d238b334e0dc6",
+    "version": "1.66.0-alpha"
   },
   "features/compile-buffer-unsaved.md": {
     "hash": "d113c39313d0aaa3cf35a7b4fc218946ae761f20311445c285c6b696464a4685",
