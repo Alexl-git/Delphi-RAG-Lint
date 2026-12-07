@@ -107,7 +107,10 @@ if (-not $SkipLint) {
   Get-ChildItem -LiteralPath (Join-Path $fx 'new') -Filter *.pas -File | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $ld $_.Name), $true) }
   $r = Get-LintFindings $ld
   Check "lint ran on the generated units ($($r.Total) findings over the project)" ($r.Total -gt 0)
-  $bad = @($r.Gen | Where-Object { -not $openRules.ContainsKey($_.rule) })
+  # 1.67 L2 T-12 (decided per finding): component-palette-icon is a DEPLOYMENT asset (.dcr added by the IDE package that registers the
+  # component), never generator output; this runner compiles the units in a bare temp tree, so the rule cannot be satisfied here.
+  $reasonedOff = @{ 'component-palette-icon' = 'icon resource belongs to the registering package, not the generated unit' }
+  $bad = @($r.Gen | Where-Object { -not $openRules.ContainsKey($_.rule) -and -not $reasonedOff.ContainsKey($_.rule) })
   Check "lint new: every rule = 0 outside the open slices ($($bad.Count))" ($bad.Count -eq 0) (@($bad | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
   foreach ($o in $openRules.Keys) { Check "lint new: open slice $o still fires ($($openRules[$o])) -- else drop it from the list" (@($r.Gen | Where-Object rule -eq $o).Count -gt 0) }
   # v159 ORMGEN2 S6 (owner Q158-ORM-4): the generator verbs computing the uses clauses with the index
