@@ -1,0 +1,28 @@
+unit uUser;
+interface
+uses uProps;
+procedure ReadIt(const pFoo: TFoo);
+procedure WriteIt(const pFoo: TFoo);
+procedure BarIt(const pBar: TBar);
+implementation
+procedure ReadIt(const pFoo: TFoo);
+var
+  N: Integer;
+begin
+  N:= pFoo.Plain; { R1 }
+  N:= N + pFoo.Other; { R2 }
+  N:= N + pFoo.Ro;
+  N:= N + pFoo.Mixed; { R3 }
+  if N > 0 then pFoo.Touch; { C1 }
+end;
+procedure WriteIt(const pFoo: TFoo);
+begin
+  pFoo.Plain:= 1; { W1 }
+  pFoo.Other:= 2; { W2 }
+  pFoo.Mixed:= 3; { W3 }
+end;
+procedure BarIt(const pBar: TBar);
+begin
+  pBar.Plain:= 'x'; { B1 }
+end;
+end.

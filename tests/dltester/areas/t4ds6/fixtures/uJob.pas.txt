@@ -1,0 +1,27 @@
+unit uJob;
+interface
+type
+  TJob = class
+  public
+    Streaming: Boolean;
+    procedure Reset;
+  end;
+  TOther = class
+  public
+    Streaming: Boolean;
+  end;
+function MakeJob: TJob;
+implementation
+procedure TJob.Reset;
+begin
+  Streaming := False;                 { W1 bare write }
+end;
+function MakeJob: TJob;
+var
+  LJob: TJob;
+begin
+  LJob := TJob.Create;
+  LJob.Streaming := True;             { W2 dotted write }
+  Result := LJob;
+end;
+end.

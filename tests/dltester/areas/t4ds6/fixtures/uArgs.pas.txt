@@ -1,0 +1,36 @@
+unit uArgs;
+interface
+type
+  TArgs = class
+  private
+    FCnt: Integer;
+    FVar: Integer;
+    FOut: Integer;
+    FVal: Integer;
+    FMix: Integer;
+    FUnr: Integer;
+    FLong: Integer;
+  public
+    procedure Run;
+  end;
+procedure TakeVar(var A: Integer; const B: Integer; out C: Integer);
+procedure TakeTwo(A, B: Integer; var D, E: Integer);
+implementation
+procedure TakeVar(var A: Integer; const B: Integer; out C: Integer);
+begin
+end;
+procedure TakeTwo(A, B: Integer; var D, E: Integer);
+begin
+end;
+procedure TArgs.Run;
+begin
+  Inc(FCnt); { A1 }
+  Dec(FCnt, 2); { A2 }
+  TakeVar(FVar, FVal, FOut); { A3 }
+  TakeTwo(FVal, FVal,
+    FMix, FMix); { A4 }
+  Nobody(FUnr); { A5 }
+  FVal:= FCnt + 1; { A6 }
+  TakeVar(FLong + 1, FVal, FVal); { A7 }
+end;
+end.

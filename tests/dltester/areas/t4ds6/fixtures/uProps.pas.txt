@@ -1,0 +1,49 @@
+unit uProps;
+interface
+type
+  TFoo = class
+  private
+    FPlain: Integer;
+    FOther: Integer;
+    FRo: Integer;
+    FMixed: Integer;
+    FUnused: Integer;
+    function GetOther: Integer;
+    procedure SetOther(pValue: Integer);
+    procedure SetMixed(pValue: Integer);
+  public
+    procedure Touch;
+    property Plain: Integer read FPlain write FPlain;
+    property Other: Integer read GetOther write SetOther;
+    property Ro: Integer read FRo;
+    property Mixed: Integer
+      read FMixed
+      write SetMixed;
+    property Unused: Integer read FUnused write FUnused;
+  end;
+  TBar = class
+  public
+    Plain: string;
+  end;
+implementation
+function TFoo.GetOther: Integer;
+begin
+  Result:= FOther;
+end;
+procedure TFoo.SetOther(pValue: Integer);
+begin
+  FOther:= pValue;
+end;
+procedure TFoo.SetMixed(pValue: Integer);
+begin
+  FMixed:= pValue;
+end;
+procedure TFoo.Touch;
+begin
+  FPlain:= 1; { D1 }
+  FRo:= FPlain; { D2 }
+  FUnused:= 2; { U1 }
+  FRo:= FUnused; { U2 }
+  FRo:= GetOther; { G1 }
+end;
+end.
