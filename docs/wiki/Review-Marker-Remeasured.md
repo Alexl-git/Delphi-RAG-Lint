@@ -6,7 +6,7 @@ marker that still suppresses its finding but was not stamped under the current h
 Since 1.67 it is housekeeping, not a finding: a default run prints ONE stderr line instead,
 `` drag-lint: note: <N> dl:ok marker(s) are still valid but stamped under an older hash -- re-stamp them
 with `allow`, or list them with --enable review-marker-remeasured. `` Pass `--enable review-marker-remeasured`
-(or `--rule review-marker-remeasured`) to list each marker as before.
+(or narrow the run with `--rule <the marker's rule>`) to list each marker as before.
 
 ## When it fires
 

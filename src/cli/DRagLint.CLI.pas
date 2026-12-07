@@ -14116,6 +14116,9 @@ begin
         end;
       { 1.38: a compat rule is OFF by default and ON when the target predates its construct }
       if IsDefDis and GRunTargetGate.ForcesOn(F.RuleId) then IsDefDis:= False;
+      { NOISEFIX-167: under --rule X a review-marker-remeasured hint ABOUT X (it survived the
+        narrowing above) is part of X's answer, as for every review-marker-* (D4) -- listed. }
+      if IsDefDis and (AArgs.Rule <> '') and SameText(F.RuleId, RULE_MARKER_REMEASURED) then IsDefDis:= False;
       if Cfg.ShouldKeep(F.RuleId, IsDefDis) then
       begin
         MF:= F;
