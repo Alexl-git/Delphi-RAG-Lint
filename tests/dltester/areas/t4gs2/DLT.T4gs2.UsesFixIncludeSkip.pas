@@ -83,7 +83,7 @@ begin
         var Arr: TJSONValue:= Doc.FindValue('skipped_include');
         if Arr is TJSONArray then
           for var E: TJSONValue in TJSONArray(Arr) do
-            if (E.GetValue<string>('unit', '') = 'Leaf') and (E.GetValue<Integer>('include_line', -1) = 2) and (E.GetValue<Integer>('host_line', -1) = 9) then  // dl:ok magic-literal -- REVIEWED 2026-12-06 DTEST4G: fixture lines copied from the runner check
+            if (E.GetValue<string>('unit', '') = 'Leaf') and (E.GetValue<Integer>('include_line', -1) = 2) and (E.GetValue<Integer>('host_line', -1) = 9) then  // dl:ok magic-literal@4689 -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
               Inc(Leaf);
       end;
       FRec.Add('a: JSON skipped_include has Leaf', (Doc <> nil) and (Leaf = 1), '');
@@ -109,7 +109,7 @@ begin
     T:= Both(Fx, ['create-enum-helper', '--qname', 'HostE.TColorE', '--tostring', 'rtti', '--json', '--db', Fx.Db], Rc);
     FRec.Add('d: create-enum-helper rtti -> uses_in_include', TT4g.Rx(T, 'uses_in_include'), T.Trim);
     T:= Both(Fx, ['create-enum-helper', '--qname', 'HostE.TColorE', '--tostring', 'case', '--json', '--db', Fx.Db], Rc);
-    FRec.Add('d: CONTROL: --tostring case builds', TT4g.Rx(T, '"built"'), T.Substring(0, Min(300, T.Length)));  // dl:ok magic-literal -- REVIEWED 2026-12-06 DTEST4G: detail excerpt length copied from the runner
+    FRec.Add('d: CONTROL: --tostring case builds', TT4g.Rx(T, '"built"'), T.Substring(0, Min(300, T.Length)));  // dl:ok large-magic-number@7809, magic-literal@7809 -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
     FRec.Add('d: CONTROL: no edit lands on or before the {$I} line 13 in the implementation', not TT4g.Rx(T, '"line"\s*:\s*1[0-3]\b'), '');
   finally
     Fx.Free;

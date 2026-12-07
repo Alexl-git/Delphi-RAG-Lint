@@ -79,7 +79,7 @@ begin
     var Writes: TDictionary<string, string>:= TDictionary<string, string>.Create;
     try
       for var Row: TArray<string> in T.Rows do
-        if Length(Row) >= 3 then
+        if Length(Row) >= 3 then  // dl:ok magic-literal@3277 -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
         begin
           Reads.AddOrSetValue(Row[0], Row[1]);
           Writes.AddOrSetValue(Row[0], Row[2]);

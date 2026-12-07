@@ -64,7 +64,7 @@ begin
       Hits:= Hits + (if Hits = '' then '' else ', ') + W;
   FRec.Add('2 the frame writes no source file itself (the engine owns the edit)', Hits = '', 'found: ' + Hits);
   var OnlyArms: Integer:= TRegEx.Matches(Src, 'Format\(''[^''\r\n]*--only %s --apply').Count;
-  FRec.Add('2b BOTH apply command lines pass the ticked names as --only', OnlyArms = 2, 'found ' + IntToStr(OnlyArms) + ' of 2');  // dl:ok magic-literal -- REVIEWED 2026-12-06 DTEST4G: the runner's count of apply arms
+  FRec.Add('2b BOTH apply command lines pass the ticked names as --only', OnlyArms = 2, 'found ' + IntToStr(OnlyArms) + ' of 2');
 
   var Factory: string:= TRegEx.Match(Src, 'procedure CreateEmbeddedUsesDeps\([^)]*\);\r?\nvar[\s\S]*?\r?\nend;').Value;
   FRec.Add('3a the factory IMPLEMENTATION body was found', TT4g.Rx(Factory, 'TUsesDepsFrame\.Create'),
