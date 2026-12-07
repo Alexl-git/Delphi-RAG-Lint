@@ -3,7 +3,7 @@
 # transitive, cross-unit-resolved ancestor closure (the IsDescendantOf surface).
 $ErrorActionPreference = 'Stop'
 $dir = $PSScriptRoot
-$exe = Join-Path $dir '..\..\third_party\dll-win64\drag-lint.exe'
+$exe = if ($env:DRAGLINT_EXE -and (Test-Path -LiteralPath $env:DRAGLINT_EXE)) { $env:DRAGLINT_EXE } else { Join-Path $dir '..\..\third_party\dll-win64\drag-lint.exe' }
 $db  = Join-Path $env:TEMP ('ancestry-test-{0}.sqlite' -f $PID)
 
 $fail = 0

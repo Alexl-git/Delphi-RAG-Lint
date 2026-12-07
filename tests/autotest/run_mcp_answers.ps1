@@ -20,7 +20,7 @@
         sources (declaring + calling unit) with the store opened read-only, and
         leaves the index DB byte-identical; the dry run is the positive control
 
-  M4 needs python on PATH (it ages the schema of a copy); SKIP 77 otherwise
+  M4 ages the schema of a copy by patching its bytes (no python)
   for that arm only. Run from a NEUTRAL CWD, pwsh 7.
 #>
 [CmdletBinding()]
@@ -187,22 +187,25 @@ $k6 = try { $c6 | ConvertFrom-Json | ForEach-Object { $_ } } catch { $null }
 Check 'M6 the CLI context --format json carries the same content' ($k6 -and ($k6.PSObject.Properties.Name -contains 'slice') -and @($k6.slice | Where-Object { $_ }).Count -gt 0) $c6
 
 # --- M4: old schema, refused and not migrated -------------------------------------
-$python = Get-Command python -ErrorAction SilentlyContinue
-if ($python) {
-  $old = Join-Path $WorkDir 'old.sqlite'
-  Copy-Item $db $old
-  $py = Join-Path $WorkDir 'age.py'
-  [IO.File]::WriteAllText($py, "import sqlite3,sys`ncon=sqlite3.connect(sys.argv[1])`nif len(sys.argv)>2:`n  con.execute(""UPDATE schema_meta SET value=? WHERE key='schema_version'"",(sys.argv[2],));con.commit()`nprint(con.execute(""SELECT value FROM schema_meta WHERE key='schema_version'"").fetchone()[0])`n", [Text.Encoding]::ASCII)
-  $null = & $python.Source -I $py $old '22'
-  $r4 = Invoke-Serve @((Call 1 'get_impact' @{ qname = 'uLib.TA.Run'; db = $old })) 'm4'
-  $msg = if ($r4['1'].error) { [string]$r4['1'].error.message } else { Text $r4['1'] }
-  Check 'M4 an old-schema db is refused, naming the schema' ($msg -match 'schema v22 < v\d+') $msg
-  $after = (& $python.Source -I $py $old | Out-String).Trim()
-  Check 'M4 ... and NOT migrated (still v22)' ($after -eq '22') "schema_version now $after"
-} else {
-  Write-Host 'SKIP: python not on PATH -- M4 not run' -ForegroundColor Yellow
+# M4 ages a COPY by patching the schema_version text in the sqlite file (key and value sit
+# contiguous in one record; same length, so the page layout is untouched). No python.
+function Get-SchemaVersionText([string]$pPath) {
+  $s = [Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($pPath))
+  $m = [regex]::Matches($s, 'schema_version(\d{2})')
+  if ($m.Count -eq 1) { return $m[0].Groups[1].Value }
+  return "matches=$($m.Count)"
 }
-
+$old = Join-Path $WorkDir 'old.sqlite'
+Copy-Item $db $old
+$enc = [Text.Encoding]::GetEncoding(28591)
+$bytes = [IO.File]::ReadAllBytes($old)
+$s4 = [regex]::Replace($enc.GetString($bytes), 'schema_version\d{2}', 'schema_version22')
+[IO.File]::WriteAllBytes($old, $enc.GetBytes($s4))
+Check 'M4 control: the copy was aged to v22' ((Get-SchemaVersionText $old) -eq '22') (Get-SchemaVersionText $old)
+$r4 = Invoke-Serve @((Call 1 'get_impact' @{ qname = 'uLib.TA.Run'; db = $old })) 'm4'
+$msg = if ($r4['1'].error) { [string]$r4['1'].error.message } else { Text $r4['1'] }
+Check 'M4 an old-schema db is refused, naming the schema' ($msg -match 'schema v22 < v\d+') $msg
+Check 'M4 ... and NOT migrated (still v22)' ((Get-SchemaVersionText $old) -eq '22') (Get-SchemaVersionText $old)
 # --- M7: rename_symbol still WRITES SOURCES while the store is read-only ------------
 # serve opens every store read-only now (M4); rename_symbol with dry_run=false is the
 # one tool that changes files. It must still apply its edits, and must not touch the
