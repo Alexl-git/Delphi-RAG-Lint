@@ -76,40 +76,37 @@ Write-Unit 'uD' @('delta_four')
 Write-Unit 'uE' @('echo_five')
 Write-Unit 'uF' @('foxtrot_six pruned')
 
-$py = @'
-import sqlite3, sys, shutil
-mode, db = sys.argv[1], sys.argv[2]
-def vocab(path):
-    c = sqlite3.connect(path)
-    out = []
-    for t in ('string_fts', 'string_fts_tri'):
-        c.execute(f"CREATE VIRTUAL TABLE IF NOT EXISTS temp.v_{t} USING fts5vocab(main, {t}, 'instance')")
-        out += [(t,) + r for r in c.execute(f"SELECT term, doc, col, offset FROM temp.v_{t} ORDER BY 1,2,3,4")]
-    c.close()
-    return out
-if mode == 'integrity':
-    c = sqlite3.connect(db)
-    for t in ('string_fts', 'string_fts_tri'):
-        c.execute(f"INSERT INTO {t}({t}, rank) VALUES('integrity-check', 1)")
-    print('OK')
-elif mode == 'vs-rebuild':
-    ref = db + '.rebuilt'
-    shutil.copy(db, ref)
-    c = sqlite3.connect(ref)
-    for t in ('string_fts', 'string_fts_tri'):
-        c.execute(f"INSERT INTO {t}({t}) VALUES('rebuild')")
-    c.commit(); c.close()
-    a, b = vocab(db), vocab(ref)
-    print('SAME' if a == b else f'DIFF patched={len(a)} rebuilt={len(b)}')
-elif mode == 'match':
-    c = sqlite3.connect(db)
-    for term in sys.argv[3:]:
-        n = c.execute("SELECT COUNT(*) FROM string_fts WHERE string_fts MATCH ?", ('"' + term + '"',)).fetchone()[0]
-        m = c.execute("SELECT COUNT(*) FROM string_fts_tri WHERE string_fts_tri MATCH ?", ('"' + term + '"',)).fetchone()[0]
-        print(f'{term}={n}/{m}')
-'@
-$pyf = Join-Path $scratch 'fts.py'
-Write-Ascii $pyf $py
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
+$ftsTables = 'string_fts', 'string_fts_tri'
+
+# fts5vocab 'instance' rows of both text indexes, read from a private copy (the vocab tables are created in it).
+function Get-FtsVocab([string]$Path) {
+  $cp = "$Path.vocab"; [IO.File]::Copy($Path, $cp, $true)
+  $null = [DlSqlite]::Exec($cp, (($ftsTables | ForEach-Object { "CREATE VIRTUAL TABLE IF NOT EXISTS v_$_ USING fts5vocab($_, 'instance');" }) -join ' '))
+  $out = foreach ($t in $ftsTables) {
+    foreach ($r in [DlSqlite]::Query($cp, "SELECT term, doc, col, offset FROM v_$t ORDER BY 1,2,3,4")) { "$t|" + ($r -join '|') }
+  }
+  [IO.File]::Delete($cp)
+  return @($out)
+}
+function Get-FtsIntegrity([string]$Path) {
+  $sql = ($ftsTables | ForEach-Object { "INSERT INTO $_($_, rank) VALUES('integrity-check', 1);" }) -join ' '
+  if ([DlSqlite]::Exec($Path, $sql) -eq 0) { 'OK' } else { 'integrity-check failed' }
+}
+function Get-FtsVsRebuild([string]$Path) {
+  $ref = "$Path.rebuilt"; [IO.File]::Copy($Path, $ref, $true)
+  $null = [DlSqlite]::Exec($ref, (($ftsTables | ForEach-Object { "INSERT INTO $_($_) VALUES('rebuild');" }) -join ' '))
+  $a = Get-FtsVocab $Path; $b = Get-FtsVocab $ref
+  if ((($a -join "`n") -ceq ($b -join "`n"))) { 'SAME' } else { "DIFF patched=$($a.Count) rebuilt=$($b.Count)" }
+}
+function Get-FtsMatch([string]$Path, [string[]]$Terms) {
+  foreach ($term in $Terms) {
+    $n = [DlSqlite]::Scalar($Path, "SELECT COUNT(*) FROM string_fts WHERE string_fts MATCH '""$term""'")
+    $m = [DlSqlite]::Scalar($Path, "SELECT COUNT(*) FROM string_fts_tri WHERE string_fts_tri MATCH '""$term""'")
+    "$term=$n/$m"
+  }
+}
 
 Push-Location C:\TEMP
 try {
@@ -123,13 +120,13 @@ try {
   $out2 = & { $ErrorActionPreference = 'Continue'; & $exePath index $src --db $db 2>&1 | ForEach-Object { "$_" } } | Out-String
   Check 'the incremental run PATCHES the text indexes instead of rebuilding' ($out2 -match 'fts +patched both text indexes') $out2
 
-  $integ = & { $ErrorActionPreference = 'Continue'; & python $pyf integrity $db 2>&1 | ForEach-Object { "$_" } } | Out-String
+  $integ = Get-FtsIntegrity $db
   Check 'FTS5 integrity-check passes on both patched indexes' ($integ -match 'OK') $integ
 
-  $cmp = & { $ErrorActionPreference = 'Continue'; & python $pyf vs-rebuild $db 2>&1 | ForEach-Object { "$_" } } | Out-String
+  $cmp = Get-FtsVsRebuild $db
   Check 'the patched indexes equal a rebuild of the same table (fts5vocab instance rows)' ($cmp -match 'SAME') $cmp
 
-  $m = & { $ErrorActionPreference = 'Continue'; & python $pyf match $db 'omega_new' 'alpha_one' 'added_later' 'gone_soon' 'foxtrot_six' 'bravo_two' 2>&1 | ForEach-Object { "$_" } } | Out-String
+  $m = (Get-FtsMatch $db @('omega_new', 'alpha_one', 'added_later', 'gone_soon', 'foxtrot_six', 'bravo_two')) -join "`n"
   Check 'queries see the new text, not the old, and untouched files stay' `
         ($m -match 'omega_new=1/1' -and $m -match 'alpha_one=0/0' -and $m -match 'added_later=1/1' -and
          $m -match 'gone_soon=0/0' -and $m -match 'foxtrot_six=0/0' -and $m -match 'bravo_two=1/1') $m
