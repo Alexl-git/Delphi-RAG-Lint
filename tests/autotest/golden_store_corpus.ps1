@@ -20,8 +20,10 @@ param(
   [Parameter(Mandatory)][string]$Dest,
   [ValidateSet('small','full')][string]$Size = 'full',
   [string]$Commit = '4f1aa886e',
-  [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+  [string]$RepoRoot = ''
 )
+# Resolved here, not in param(): Windows PowerShell 5 run with -File leaves $PSScriptRoot empty inside param (1.67 L2 T-08 / BK-TOOLING2B P1)
+if (-not $RepoRoot) { $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path }
 $ErrorActionPreference = 'Stop'
 
 $paths = if ($Size -eq 'full') {
