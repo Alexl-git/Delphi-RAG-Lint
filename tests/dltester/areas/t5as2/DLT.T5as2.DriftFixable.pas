@@ -6,12 +6,12 @@ unit DLT.T5as2.DriftFixable;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX is not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
   DLT.Doc2.Util;
 
 type
   /// <summary>run_doc_p3_drift_fixable.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@0f8c -- REVIEWED 2026-12-07 DTEST5A: one fixture class twins one runner; its checks are the class surface
   [Category('t5as2')]
   TDLT5as2DriftFixableTest = class
   strict private

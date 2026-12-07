@@ -6,12 +6,12 @@ unit DLT.T5as2.DecayRouting;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX is not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
   DLT.Doc2.Util;
 
 type
   /// <summary>run_doc_p3_decayrouting.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@ab3d -- REVIEWED 2026-12-07 DTEST5A: one fixture class twins one runner; its checks are the class surface
   [Category('t5as2')]
   TDLT5as2DecayRoutingTest = class
   strict private
@@ -173,7 +173,7 @@ begin
   FRec.Check('FixtureBlocksLocated', (ExactBefore <> '') and (NearBefore <> ''));
   FRec.Check('FixtureQuoteSpelling', ExactBefore.Contains('(decayrouting.pas)') and NearBefore.Contains('(decayrouting.pos)'));
   var Md5s: array[1..3] of string;
-  for var Cycle: Integer:= 1 to 3 do
+  for var Cycle: Integer:= 1 to 3 do  // dl:ok magic-literal@00d8 -- REVIEWED 2026-12-07 DTEST5A: expected line number / count copied from the runner check it twins
   begin
     FRec.Check('Cycle' + IntToStr(Cycle) + 'Index', TFX.Index(Src, Db, FWork).ExitCode = 0);
     FRec.Check('Cycle' + IntToStr(Cycle) + 'Apply', TFX.Document(['document', '--unit', Target, '--db', Db, '--stubs', '--apply', '--json'], FWork).ExitCode = 0);

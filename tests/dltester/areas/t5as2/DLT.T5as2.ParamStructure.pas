@@ -6,7 +6,7 @@ unit DLT.T5as2.ParamStructure;
 interface
 
 uses
-  DUnitX.TestFramework;
+  DUnitX.TestFramework;  // dl:ok used-unit-not-resolvable@104a -- REVIEWED 2026-12-07 DTEST5A: DUnitX is not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
 
 type
   /// <summary>run_doc_p3_param_structure.ps1 twin.</summary>
@@ -15,7 +15,7 @@ type
   TDLT5as2ParamStructureTest = class
   strict private
     FWork: string;
-    FTarget: string;
+    FTarget: string;  // dl:ok field-could-be-local@74d5 -- REVIEWED 2026-12-07 DTEST5A: fixture field kept beside the twin set-up as in the runner script scope
     FPre: TArray<string>;
     FBlkPlain: string;
     FBlkNoted: string;
@@ -81,7 +81,6 @@ uses
   System.RegularExpressions,
   DLT.FX,
   DLT.Doc2.Util,
-  DLT.Process,
   DLT.T5as2.Common,
   DLT.WorkDir;
 
@@ -96,7 +95,7 @@ begin
       Result:= Result + L.Trim + ' | ';
 end;
 
-function TDLT5as2ParamStructureTest.Body(const pBlock, pName: string): string;
+function TDLT5as2ParamStructureTest.Body(const pBlock, pName: string): string;  // dl:ok method-could-be-static@f9cf -- REVIEWED 2026-12-07 DTEST5A: DUnitX fixture method kept as an instance method like its siblings
 begin
   T5S2.ParamBody(pBlock, pName, Result);
 end;

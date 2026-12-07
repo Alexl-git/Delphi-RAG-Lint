@@ -6,12 +6,12 @@ unit DLT.T5as2.Guards;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX is not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
   DLT.Doc2.Util;
 
 type
   /// <summary>run_doc_p3_guards.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@0e52 -- REVIEWED 2026-12-07 DTEST5A: one fixture class twins one runner; its checks are the class surface
   [Category('t5as2')]
   TDLT5as2GuardsTest = class
   strict private
@@ -197,7 +197,7 @@ begin
   FRec.Check('FixtureUnfencedBare', (UnfenceBefore <> '') and not UnfenceBefore.Contains(AUTO_BEGIN) and not UnfenceBefore.Contains(AUTO_MARK));
 
   var Md5s: array[1..3] of string;
-  for var Cycle: Integer:= 1 to 3 do
+  for var Cycle: Integer:= 1 to 3 do  // dl:ok magic-literal@00d8 -- REVIEWED 2026-12-07 DTEST5A: expected line number / count copied from the runner check it twins
   begin
     FRec.Check('Cycle' + IntToStr(Cycle) + 'Index', TFX.Index(Src, Db, FWork).ExitCode = 0);
     FRec.Check('Cycle' + IntToStr(Cycle) + 'Apply', TFX.Document(['document', '--unit', Target, '--db', Db, '--stubs', '--apply', '--json'], FWork).ExitCode = 0);
@@ -234,7 +234,7 @@ begin
   var Names: TArray<string>:= ['Unterminated', 'Stray', 'Decayed', 'Unfenced', 'Blast', 'Since'];
   var Qnames: TArray<string>:= ['guards.UnterminatedFenceHandProse', 'guards.StrayFenceEndHandProse', 'guards.ValueBesideDecayedFence',
     'guards.UnfencedRemarksTail', 'guards.AbortBlastRadius', 'guards.TwoSinceTags'];
-  for var I: Integer:= 0 to 5 do
+  for var I: Integer:= 0 to 5 do  // dl:ok magic-literal@c816 -- REVIEWED 2026-12-07 DTEST5A: expected line number / count copied from the runner check it twins
   begin
     var J: TDLProcResult:= TFX.Document(['document', '--qname', Qnames[I], '--db', Db, '--json'], FWork);
     FRec.Check('Q' + Names[I] + 'Exit', J.ExitCode = 0, J.StdOut);

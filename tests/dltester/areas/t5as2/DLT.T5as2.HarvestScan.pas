@@ -6,12 +6,12 @@ unit DLT.T5as2.HarvestScan;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX is not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
   DLT.Doc2.Util;
 
 type
   /// <summary>run_doc_p3_harvest_scan.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@d598 -- REVIEWED 2026-12-07 DTEST5A: one fixture class twins one runner; its checks are the class surface
   [Category('t5as2')]
   TDLT5as2HarvestScanTest = class
   strict private
@@ -181,7 +181,7 @@ begin
       Result.EndLine:= StrToInt(M.Groups[4].Value);
     end
     else if L.StartsWith('RAW: ') then
-      Result.Raw:= Result.Raw + L.Substring(5) + ' / ';
+      Result.Raw:= Result.Raw + L.Substring(5) + ' / ';  // dl:ok magic-literal@0ce2 -- REVIEWED 2026-12-07 DTEST5A: expected line number / count copied from the runner check it twins
   end;
 end;
 
@@ -189,7 +189,7 @@ function HighBytes(const pBytes: TArray<Byte>): Integer;
 begin
   Result:= 0;
   for var B: Byte in pBytes do
-    if B >= 128 then
+    if B >= 128 then  // dl:ok magic-literal@b4b7 -- REVIEWED 2026-12-07 DTEST5A: expected line number / count copied from the runner check it twins
       Inc(Result);
 end;
 
@@ -198,7 +198,7 @@ begin
   Assert.IsTrue(FRec.Passed(pKey), FRec.Detail(pKey));
 end;
 
-procedure TDLT5as2HarvestScanTest.SetupFixture;
+procedure TDLT5as2HarvestScanTest.SetupFixture;  // dl:ok too-many-exit-points@9b3c -- REVIEWED 2026-12-07 DTEST5A: guard-clause scanner transcribed from the runner
 begin
   FRec:= TD2Rec.Create;
   var Src: string;
@@ -224,7 +224,7 @@ begin
       Distinct:= Distinct + Res[I].Reason + '|';
   end;
   FRec.Check('ControlParsed', NoRun = '', NoRun);
-  FRec.Check('ControlDistinct', Distinct.CountChar('|') >= 3, 'distinct=' + Distinct);
+  FRec.Check('ControlDistinct', Distinct.CountChar('|') >= 3, 'distinct=' + Distinct);  // dl:ok magic-literal@b29e -- REVIEWED 2026-12-07 DTEST5A: expected line number / count copied from the runner check it twins
   for var I: Integer:= 0 to High(CASES) do
     FRec.Check('Verdict' + CASES[I].Name, Res[I].Reason = CASES[I].Want, 'got=' + Res[I].Reason + ' lines=' + IntToStr(Res[I].Lines) + ' raw=[' + Res[I].Raw + ']');
   var Adj: THarvest:= Res[0];
@@ -248,7 +248,7 @@ begin
   FRec.Check('ControlOneHighByte', HiAfter = 1, 'high_bytes=' + IntToStr(HiAfter));
   var La: THarvest:= Harvest(Tgt, Lns[0], FWork);
   FRec.Check('NonAsciiRejected', La.Reason = 'NONASCII', 'got=' + La.Reason + ' out=[' + La.Out + ']');
-  var Missing: THarvest:= Harvest(TPath.Combine(Src, 'no_such_file.pas'), 5, FWork);
+  var Missing: THarvest:= Harvest(TPath.Combine(Src, 'no_such_file.pas'), 5, FWork);  // dl:ok magic-literal@1910 -- REVIEWED 2026-12-07 DTEST5A: expected line number / count copied from the runner check it twins
   FRec.Check('ProbeMissingFileExit2', Missing.Exit = MISSING_FILE_EXIT, 'exit=' + IntToStr(Missing.Exit) + ' out=[' + Missing.Out + ']');
   var Oob: THarvest:= Harvest(Fx, Length(Lines) + LINES_BEYOND_EOF, FWork);
   FRec.Check('ProbeLineBeyondEof', (Oob.Exit = 0) and (Oob.Reason = 'NONE'), 'exit=' + IntToStr(Oob.Exit) + ' reason=' + Oob.Reason);

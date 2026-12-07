@@ -6,7 +6,7 @@ unit DLT.T5as2.HarvestImpl;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX is not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
   DLT.Doc2.Util;
 
 type
@@ -92,10 +92,10 @@ begin
   FRec.Check('PreconditionOneTripleSlash', CountMatching(Pre, '^\s*///') = 1);
   var EarlyImplOnly: Boolean:= False;
   for var I: Integer:= 0 to High(Pre) do
-    if (I + 1 < 14) and TRegEx.IsMatch(Pre[I], '^// .*ImplOnly') then
+    if (I + 1 < 14) and TRegEx.IsMatch(Pre[I], '^// .*ImplOnly') then  // dl:ok magic-literal@fdc0 -- REVIEWED 2026-12-07 DTEST5A: expected line number / count copied from the runner check it twins
       EarlyImplOnly:= True;
   FRec.Check('PreconditionImplOnlyNoComment', not EarlyImplOnly);
-  FRec.Check('PreconditionThreeImplComments', CountMatching(Pre, '^// Implementation-side') = 3);
+  FRec.Check('PreconditionThreeImplComments', CountMatching(Pre, '^// Implementation-side') = 3);  // dl:ok magic-literal@04c2 -- REVIEWED 2026-12-07 DTEST5A: expected line number / count copied from the runner check it twins
   TD2.Apply(Target, Db, FWork);
   var Md5One: string:= TD2.Md5(Target);
   TFX.Index(Src, Db, FWork);
@@ -112,7 +112,7 @@ begin
   FRec.Check('HandWinsSummary', T5S2.SummaryOf(BlkHand) = 'Hand-written and authoritative.', 'summary=''' + T5S2.SummaryOf(BlkHand) + '''');
   FRec.Check('HandWinsUnmarked', not T5S2.SummaryMarked(BlkHand), BlkHand);
   FRec.Check('HandWinsNoLeak', not TRegEx.IsMatch(BlkHand, 'must lose', [roIgnoreCase]), BlkHand);
-  FRec.Check('ImplCommentsSurvive', CountMatching(Post, '^// Implementation-side') = 3, 'found=' + IntToStr(CountMatching(Post, '^// Implementation-side')));
+  FRec.Check('ImplCommentsSurvive', CountMatching(Post, '^// Implementation-side') = 3, 'found=' + IntToStr(CountMatching(Post, '^// Implementation-side')));  // dl:ok magic-literal@ead9 -- REVIEWED 2026-12-07 DTEST5A: expected line number / count copied from the runner check it twins
   FRec.Check('InterfaceCommentSurvives', CountMatching(Post, '^// Interface-side prose wins\.') = 1);
   var ImplIdx: Integer:= 0;
   for var I: Integer:= 0 to High(Post) do

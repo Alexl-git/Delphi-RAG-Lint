@@ -6,7 +6,7 @@ unit DLT.T5as2.Decay;
 interface
 
 uses
-  DUnitX.TestFramework;
+  DUnitX.TestFramework;  // dl:ok used-unit-not-resolvable@104a -- REVIEWED 2026-12-07 DTEST5A: DUnitX is not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
 
 type
   /// <summary>run_doc_p3_decay.ps1 twin.</summary>

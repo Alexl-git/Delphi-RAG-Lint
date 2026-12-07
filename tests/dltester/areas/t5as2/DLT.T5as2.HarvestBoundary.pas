@@ -6,12 +6,12 @@ unit DLT.T5as2.HarvestBoundary;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX is not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
   DLT.Doc2.Util;
 
 type
   /// <summary>run_doc_p3_harvest_boundary.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@485e -- REVIEWED 2026-12-07 DTEST5A: one fixture class twins one runner; its checks are the class surface
   [Category('t5as2')]
   TDLT5as2HarvestBoundaryTest = class
   strict private
@@ -158,7 +158,7 @@ begin
   var Lines: TArray<string>:= TFile.ReadAllLines(Tgt);
   var Names: TArray<string>:= ['BlockBoundary', 'ForeignNote', 'LocalMention', 'PlainProse', 'OwnershipHandover'];
   var Blk: array[0..4] of string;
-  for var I: Integer:= 0 to 4 do
+  for var I: Integer:= 0 to 4 do  // dl:ok magic-literal@c2b9 -- REVIEWED 2026-12-07 DTEST5A: expected line number / count copied from the runner check it twins
   begin
     var Ln: Integer:= TD2.DeclLine(Db, Names[I], FWork);
     FRec.Check(Names[I] + 'Located', Ln > 0, 'line=' + IntToStr(Ln));

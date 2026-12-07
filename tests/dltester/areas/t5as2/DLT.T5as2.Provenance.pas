@@ -6,11 +6,11 @@ unit DLT.T5as2.Provenance;
 interface
 
 uses
-  DUnitX.TestFramework;
+  DUnitX.TestFramework;  // dl:ok used-unit-not-resolvable@104a -- REVIEWED 2026-12-07 DTEST5A: DUnitX is not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
 
 type
   /// <summary>run_doc_p3_provenance.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@af28 -- REVIEWED 2026-12-07 DTEST5A: one fixture class twins one runner; its checks are the class surface
   [Category('t5as2')]
   TDLT5as2ProvenanceTest = class
   strict private

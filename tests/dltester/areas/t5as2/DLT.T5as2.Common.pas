@@ -101,7 +101,7 @@ begin
   Result:= TDLProcess.Run(TDLPaths.EngineExe, pArgs, pWork);
 end;
 
-class function T5S2.DriftCount(const pOut, pKind: string; pFixable, pAnyFixable: Boolean): Integer;
+class function T5S2.DriftCount(const pOut, pKind: string; pFixable, pAnyFixable: Boolean): Integer;  // dl:ok boolean-flag-parameter@c59a -- REVIEWED 2026-12-07 DTEST5A: helper mirrors the runner function signature
 begin
   Result:= 0;
   for var Ln: string in pOut.Split([#10]) do
