@@ -146,6 +146,20 @@ begin
     end;
 end;
 
+{ NOISEFIX-167: True when a symbol of the file carries a DUnitX [TestFixture] attribute
+  (short or dotted spelling, with or without the Attribute suffix). }
+function HasTestFixtureAttribute(const AStore: ISymbolStore; const AFileId: Int64): Boolean;
+begin
+  Result:= False;
+  if not AStore.HasAttributes then Exit;
+  for var Atr: TAttributeRow in AStore.GetAttributes(AFileId) do
+  begin
+    var AName: string:= Copy(Atr.Name, LastDelimiter('.', Atr.Name) + 1, MaxInt);
+    if SameText(AName, 'TestFixture') or SameText(AName, 'TestFixtureAttribute') then
+      Exit(True);
+  end;
+end;
+
 function MakeFinding(const APath: string; ALine: Integer; const AUnit, AProgram: string; AIsForm: Boolean): TLintFinding;
 begin
   Result:= Default(TLintFinding);
@@ -232,6 +246,10 @@ begin
               skInitialization: HasInit:= True;
               skClass         : Classes.Add(Sym.Name);
             end;
+          { NOISEFIX-167: a [TestFixture] class is found by DUnitX through RTTI once the unit
+            is linked -- the .dpr listing IS its use (DL noise audit 12/12 FP, e.g.
+            tests\charts\ChartsTests.ProducerDelphi.pas). }
+          if HasTestFixtureAttribute(AStore, UnitId) then Continue;
           if FormPath = '' then
           begin
             if HasInit or RegistersInContainer(AStore, UnitId, Classes) then Continue;

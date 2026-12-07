@@ -55,6 +55,16 @@ const
 /// </remarks>
 function CollectAncestorNotInProject(const AStore, ALibStore: ISymbolStore): TArray<TLintFinding>;
 
+/// <summary>True when AClassName is the ROOT class of the text .dfm / .fmx beside the unit
+/// APasPath (first line <c>object|inherited|inline Name: TClass</c>) -- a designer-owned
+/// form, frame or data module.</summary>
+/// <param name="APasPath">Path of the unit that declares the class.</param>
+/// <param name="AClassName">Class name to test (case-insensitive).</param>
+/// <returns>False when no form file exists, it is binary or unreadable, or its root is another class.</returns>
+/// <remarks>Never raises. NOISEFIX-167: god-class / high-response skip designer forms, whose
+/// component fields and handler methods the IDE writes.</remarks>
+function IsDesignerFormClass(const APasPath, AClassName: string): Boolean;
+
 implementation
 
 uses
@@ -109,6 +119,18 @@ begin
   except
     on EFOpenError do Result:= '';
     on EStreamError do Result:= '';
+  end;
+end;
+
+function IsDesignerFormClass(const APasPath, AClassName: string): Boolean;
+begin
+  Result:= False;
+  if (APasPath = '') or (AClassName = '') then Exit;
+  for var Ext in DFM_EXTENSIONS do
+  begin
+    var FormFile: string:= ChangeFileExt(APasPath, Ext);
+    if FileExists(FormFile) and SameText(FormRootClass(FormFile), AClassName) then
+      Exit(True);
   end;
 end;
 

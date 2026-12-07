@@ -5987,6 +5987,10 @@ begin
                 skMethod, skFunction, skProcedure, skConstructor, skDestructor: Inc(NMethods);
                 skField: Inc(NFields);
               end;
+            { NOISEFIX-167: a designer-owned form (the root class of the .dfm beside
+              its unit) carries its components as fields by construction -- ORM3
+              noise audit, 4 of 9 FPs. }
+            if IsDesignerFormClass(Path, Sym.Name) then NFields:= 0;
             if (NMethods > 20) and (NFields > 15) then  // dl:ok magic-literal@ddfd -- REVIEWED 2026-11-21 SLZ-S05: literal 20,15; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
               Add('god-class', 'info', Format('God class: %s has %d methods and %d fields -- consider splitting responsibilities', [Sym.Name, NMethods, NFields]), Sym);
           end;
