@@ -1638,6 +1638,15 @@ var
               and (not IsShortAllCaps(VarName))
               and (Length(VarName) > 1);
             var HasFieldPfx: Boolean:= (ANaming.FieldPrefix <> '') and HasPrefix(VarName, ANaming.FieldPrefix);
+            { NOISEFIX-167: a local typed as a DATASET field (TField, TFieldDef,
+              TStringField, ...) wearing F is the F-for-Field naming set (FText,
+              FSL: TField), not a field-prefix carry -- DL noise audit, 5 of 9 FPs. }
+            if HasFieldPfx and (not TypeNode.IsNull) then
+            begin
+              var LTypeTxt: string:= LowerCase(Trim(NodeStr(TypeNode)));
+              if LTypeTxt.StartsWith('t') and (LTypeTxt.EndsWith('field') or LTypeTxt.EndsWith('fielddef')) then
+                HasFieldPfx:= False;
+            end;
             var HasParamPfx: Boolean:= (ANaming.ParamPrefix <> '') and HasPrefix(VarName, ANaming.ParamPrefix);
             { Prefix first, and the two are mutually exclusive: an F-prefixed
               local is reported ONLY as local-field-prefix, never also as a
