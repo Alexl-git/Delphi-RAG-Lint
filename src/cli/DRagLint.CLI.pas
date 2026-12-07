@@ -342,7 +342,7 @@ const
   /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..105] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..107] of TEnvVarHelp = (
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
@@ -408,9 +408,11 @@ const
     (Name: 'DRAGLINT_SCOPED_LOCAL_NAMES';             Purpose: '1|on|yes|true keeps local / parameter names in the scoped resolve pass (the scope before 1.52.1; A/B)'),
     (Name: 'DRAGLINT_SCOPED_RESOLVE_ADDITIONS';       Purpose: 'scoped-resolve escape hatch (unset = widened; an unknown value = off)'),
     (Name: 'DRAGLINT_SCOPED_RESOLVE_REMOVALS';        Purpose: 'scoped-resolve escape hatch (unset = widened; an unknown value = off)'),
+    (Name: 'DRAGLINT_SHADOW_NOTED';                   Purpose: 'internal: index --all --jobs N sets it so the local .drag-lint.json shadow note prints once, in the parent; any value silences the note'),
     (Name: 'DRAGLINT_STAGE_HEARTBEAT_MS';             Purpose: 'test hook: stage heartbeat period in ms'),
     (Name: 'DRAGLINT_STAGE_STALL_EXIT_MS';            Purpose: 'test hook: --stall-exit-min in ms'),
     (Name: 'DRAGLINT_STAGE_STALL_WARN_MS';            Purpose: 'test hook: stall-warning threshold in ms (default 15 min)'),
+    (Name: 'DRAGLINT_STORE_TEST_LOSE_TX_FILE';        Purpose: 'test hook: the store ends the open transaction while the file with this name is written'),
     (Name: 'DRAGLINT_TEST_AVAIL_PHYS_MB';             Purpose: 'test hook: pretends this much free physical memory'),
     (Name: 'DRAGLINT_TEST_BDS_REGISTRY';              Purpose: 'test hook: replaces the BDS registry lookup'),
     (Name: 'DRAGLINT_TEST_BEAT_MOVES';                Purpose: 'test hook: heartbeat moves'),
