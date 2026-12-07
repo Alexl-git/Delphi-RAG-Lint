@@ -1,0 +1,7 @@
+program App;
+
+uses
+  uF in 'uF.pas';
+
+begin
+end.
