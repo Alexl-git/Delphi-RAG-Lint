@@ -57,6 +57,19 @@ begin
     Result:= Result + ' [' + pR.Cell(I, 'qn') + ' ' + pR.Cell(I, 'mode') + ' ' + pR.Cell(I, 'acc') + ' ' + pR.Cell(I, 'ak') + ' ' + pR.Cell(I, 'edge') + ']';
 end;
 
+/// <summary>True when the single row has the wanted cells; '*' leaves a cell unchecked.</summary>
+function RowIs(const pR: TTwinRows; const pQn, pMode, pAcc, pAk, pEdge: string): Boolean;
+
+  function Same(const pCol, pWant: string): Boolean;
+  begin
+    Result:= (pWant = '*') or (pR.Cell(0, pCol) = pWant);
+  end;
+
+begin
+  Result:= (pR.Count = 1) and Same('qn', pQn) and Same('mode', pMode);
+  Result:= Result and Same('acc', pAcc) and Same('ak', pAk) and Same('edge', pEdge);
+end;
+
 /// <summary>Writers of the first target of `usages --name X --rw --json`: path and line pairs.</summary>
 function Writers(pFx: TC4Fx; const pName: string): TArray<string>;
 begin
@@ -81,13 +94,18 @@ begin
   end;
 end;
 
-/// <summary>How many writers sit in a file at a line.</summary>
-function CountAt(const pW: TArray<string>; const pFile: string; pLine: Integer): Integer;
+/// <summary>True when each wanted "file|line" pair is a writer exactly once and there are no other writers.</summary>
+function OnceEach(const pW: TArray<string>; const pWanted: array of string): Boolean;
 begin
-  Result:= 0;
-  for var X: string in pW do
-    if X.EndsWith('\' + pFile + '|' + IntToStr(pLine), True) then
-      Inc(Result);
+  Result:= Length(pW) = Length(pWanted);
+  for var Want: string in pWanted do
+  begin
+    var N: Integer:= 0;
+    for var X: string in pW do
+      if X.EndsWith('\' + Want, True) then
+        Inc(N);
+    Result:= Result and (N = 1);
+  end;
 end;
 
 procedure TDLT4gs2UseEdgesBareWriteTest.SetupFixture;
@@ -112,27 +130,25 @@ begin
 
     var R: TTwinRows:= Site(Fx, 'uProv.pas', B2, 'read', 'FFlag');
     FRec.Add('1 bare read B2 FFlag: member_accesses mode read',
-      (R.Count = 1) and (R.Cell(0, 'qn') = 'uProv.TProvider.FFlag') and (R.Cell(0, 'mode') = 'read'), Show(R));
+      RowIs(R, 'uProv.TProvider.FFlag', 'read', '*', '*', '*'), Show(R));
     R:= Site(Fx, 'uProv.pas', B1, 'write', 'FFlag');
     FRec.Add('2 B1 FFlag := True: mode write, no accessor',
-      (R.Count = 1) and (R.Cell(0, 'qn') = 'uProv.TProvider.FFlag') and (R.Cell(0, 'mode') = 'write') and (R.Cell(0, 'acc') = ''), Show(R));
+      RowIs(R, 'uProv.TProvider.FFlag', 'write', '', '*', '*'), Show(R));
     R:= Site(Fx, 'uProv.pas', B3, 'write', 'Value');
     FRec.Add('3 B3 Value := 5: mode write, accessor SetValue (method), call edge SetValue',
-      (R.Count = 1) and (R.Cell(0, 'qn') = 'uProv.TProvider.Value') and (R.Cell(0, 'mode') = 'write') and (R.Cell(0, 'acc') = 'SetValue')
-      and (R.Cell(0, 'ak') = 'method') and (R.Cell(0, 'edge') = 'SetValue'), Show(R));
+      RowIs(R, 'uProv.TProvider.Value', 'write', 'SetValue', 'method', 'SetValue'), Show(R));
     R:= Site(Fx, 'uProv.pas', B5, 'write', 'Flag');
     FRec.Add('4 B5 Flag := False: mode write, accessor FFlag (field), no edge',
-      (R.Count = 1) and (R.Cell(0, 'qn') = 'uProv.TProvider.Flag') and (R.Cell(0, 'mode') = 'write') and (R.Cell(0, 'acc') = 'FFlag')
-      and (R.Cell(0, 'ak') = 'field') and (R.Cell(0, 'edge') = ''), Show(R));
+      RowIs(R, 'uProv.TProvider.Flag', 'write', 'FFlag', 'field', ''), Show(R));
     R:= Site(Fx, 'uProv.pas', B6, 'write', 'FInh');
     FRec.Add('5 B6 inherited FInh := L: mode write',
-      (R.Count = 1) and (R.Cell(0, 'qn') = 'uProv.TBase.FInh') and (R.Cell(0, 'mode') = 'write'), Show(R));
+      RowIs(R, 'uProv.TBase.FInh', 'write', '*', '*', '*'), Show(R));
     R:= Site(Fx, 'uProv.pas', B8, 'write', 'FFlag');
     FRec.Add('6 B8 Self.FFlag := False: mode write',
-      (R.Count = 1) and (R.Cell(0, 'qn') = 'uProv.TProvider.FFlag') and (R.Cell(0, 'mode') = 'write'), Show(R));
+      RowIs(R, 'uProv.TProvider.FFlag', 'write', '*', '*', '*'), Show(R));
     R:= Site(Fx, 'uCons.pas', C4, 'write', 'Flag');
     FRec.Add('7 C4 with FProv do Flag := True: mode write, accessor FFlag',
-      (R.Count = 1) and (R.Cell(0, 'qn') = 'uProv.TProvider.Flag') and (R.Cell(0, 'mode') = 'write') and (R.Cell(0, 'acc') = 'FFlag'), Show(R));
+      RowIs(R, 'uProv.TProvider.Flag', 'write', 'FFlag', '*', '*'), Show(R));
 
     R:= Site(Fx, 'uProv.pas', B9, 'write', 'L');
     FRec.Add('8a L := 1: bound to the local, no member_accesses row',
@@ -148,11 +164,10 @@ begin
 
     var W: TArray<string>:= Writers(Fx, 'FFlag');
     FRec.Add('11a FFlag writers: B1 B5 B8 C4, once each',
-      (CountAt(W, 'uProv.pas', B1) = 1) and (CountAt(W, 'uProv.pas', B5) = 1) and (CountAt(W, 'uProv.pas', B8) = 1)
-      and (CountAt(W, 'uCons.pas', C4) = 1) and (Length(W) = 4), string.Join(' ', W));
+      OnceEach(W, ['uProv.pas|' + IntToStr(B1), 'uProv.pas|' + IntToStr(B5), 'uProv.pas|' + IntToStr(B8), 'uCons.pas|' + IntToStr(C4)]), string.Join(' ', W));
     W:= Writers(Fx, 'SetValue');
     FRec.Add('11b SetValue writers: B3 and C2, once each',
-      (CountAt(W, 'uProv.pas', B3) = 1) and (CountAt(W, 'uCons.pas', C2) = 1) and (Length(W) = 2), string.Join(' ', W));
+      OnceEach(W, ['uProv.pas|' + IntToStr(B3), 'uCons.pas|' + IntToStr(C2)]), string.Join(' ', W));
   finally
     Fx.Free;
   end;

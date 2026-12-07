@@ -56,7 +56,7 @@ function TDeclLines.Get(const pName: string): Integer;
 begin
   Result:= -1;
   for var I: Integer:= 0 to High(Names) do
-    if SameText(Names[I], pName) then
+    if SameText(Names[I], pName) and (I < Length(Lines)) then
       Exit(Lines[I]);
 end;
 
@@ -118,7 +118,7 @@ begin
   pRec.Add(pTag + '-B10 Svc = interface: asks I', Ok, D);
   Ok:= One('Rec', 'info', '^Record .*the "T" prefix', D);
   pRec.Add(pTag + '-B11 Rec = record: asks T, says Record', Ok, D);
-  pRec.Add(pTag + ' total finding count is 9 (nothing extra)', Length(pFs) = 9, 'count=' + IntToStr(Length(pFs)));
+  pRec.Add(pTag + ' total finding count is 9 (nothing extra)', Length(pFs) = 9, 'count=' + IntToStr(Length(pFs)));  // dl:ok magic-literal@41c7 -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
 end;
 
 procedure TDLT4gs2TypePrefixExceptionAncestorTest.SetupFixture;
@@ -134,11 +134,11 @@ begin
       'implementation', '', 'end.']));
     var A: TArray<TT4sFind>:= ProjFindings(Fx, ['lint', Fx.P('ExcPrefix.pas'), '--rule', CRule, '--json']);
     var Ad: string:= 'lines: ' + TT4s.LinesText(A);
-    FRec.Add('X1 EKeyViolation = class(EDatabaseError): no finding', Length(TT4s.AtLine(A, 9)) = 0, Ad);
-    FRec.Add('X2 EQualified = class(Data.DB.EDatabaseError): no finding', Length(TT4s.AtLine(A, 10)) = 0, Ad);
-    FRec.Add('X3 EPlain = class(Exception): no finding', Length(TT4s.AtLine(A, 11)) = 0, Ad);
-    FRec.Add('X4 Widget = class(TObject) still fires (positive control)', Length(TT4s.AtLine(A, 12)) > 0, Ad);
-    FRec.Add('X5 EWidget = class(TObject) still fires: E alone is no exemption', Length(TT4s.AtLine(A, 13)) > 0, Ad);
+    FRec.Add('X1 EKeyViolation = class(EDatabaseError): no finding', Length(TT4s.AtLine(A, 9)) = 0, Ad);  // dl:ok magic-literal@44dc -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
+    FRec.Add('X2 EQualified = class(Data.DB.EDatabaseError): no finding', Length(TT4s.AtLine(A, 10)) = 0, Ad);  // dl:ok magic-literal@1168 -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
+    FRec.Add('X3 EPlain = class(Exception): no finding', Length(TT4s.AtLine(A, 11)) = 0, Ad);  // dl:ok magic-literal@b41f -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
+    FRec.Add('X4 Widget = class(TObject) still fires (positive control)', Length(TT4s.AtLine(A, 12)) > 0, Ad);  // dl:ok magic-literal@f3da -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
+    FRec.Add('X5 EWidget = class(TObject) still fires: E alone is no exemption', Length(TT4s.AtLine(A, 13)) > 0, Ad);  // dl:ok magic-literal@6c74 -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
 
     // Section Y: store-backed, library store forced nil
     Fx.Put('store\StoreChain.pas', TT4s.Src(['unit StoreChain;', '', 'interface', '', 'type',
@@ -147,9 +147,9 @@ begin
     var S: TArray<TT4sFind>:= ProjFindings(Fx, ['lint', Fx.P('store\StoreChain.pas'), '--db', Fx.P('store.sqlite'),
       '--library-db', Fx.P('no-such-library.sqlite'), '--rule', CRule, '--json']);
     var Sd: string:= 'lines: ' + TT4s.LinesText(S);
-    FRec.Add('Y1 store-backed, no lib: EWidget = class(TObject) asks for T', PrefixT(S, 6), Sd);
-    FRec.Add('Y2 store-backed, no lib: Foo = class(EWidget) asks for T', PrefixT(S, 7), Sd);
-    FRec.Add('Y3 store-backed, no lib: Widget = class(TObject) asks for T', PrefixT(S, 8), Sd);
+    FRec.Add('Y1 store-backed, no lib: EWidget = class(TObject) asks for T', PrefixT(S, 6), Sd);  // dl:ok magic-literal@95bb -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
+    FRec.Add('Y2 store-backed, no lib: Foo = class(EWidget) asks for T', PrefixT(S, 7), Sd);  // dl:ok magic-literal@e007 -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
+    FRec.Add('Y3 store-backed, no lib: Widget = class(TObject) asks for T', PrefixT(S, 8), Sd);  // dl:ok magic-literal@c1ad -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
 
     // Section B: split library/project fixture
     var FixDir: string:= TDLPaths.Repo('tests\lint-project\typeprefix-split');
@@ -216,9 +216,9 @@ begin
       '  EStale1 = class(Exception);', '  Stale2 = class(TObject);', '', 'implementation', '', 'end.']));
     var Stf: TArray<TT4sFind>:= ProjFindings(Fx, ['lint', StPas, '--db', Fx.P('stale.sqlite'), '--library-db', LibDb, '--rule', CRule, '--json']);
     var Stl: string:= 'lines: ' + TT4s.LinesText(Stf);
-    FRec.Add('S1 stale: indexed Widget = class(TObject) still asks for T (positive control)', PrefixT(Stf, 6), Stl);
-    FRec.Add('S2 stale: EStale1 = class(Exception) has no finding', Length(TT4s.AtLine(Stf, 7)) = 0, Stl);
-    FRec.Add('S3 stale: Stale2 = class(TObject) has no finding', Length(TT4s.AtLine(Stf, 8)) = 0, Stl);
+    FRec.Add('S1 stale: indexed Widget = class(TObject) still asks for T (positive control)', PrefixT(Stf, 6), Stl);  // dl:ok magic-literal@08ad -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
+    FRec.Add('S2 stale: EStale1 = class(Exception) has no finding', Length(TT4s.AtLine(Stf, 7)) = 0, Stl);  // dl:ok magic-literal@410b -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
+    FRec.Add('S3 stale: Stale2 = class(TObject) has no finding', Length(TT4s.AtLine(Stf, 8)) = 0, Stl);  // dl:ok magic-literal@5745 -- REVIEWED 2026-12-06 DTEST4G: expected fixture line number or literal copied from the runner check
     TT3.Go(Fx, ['lint', StPas, '--db', Fx.P('stale.sqlite'), '--library-db', LibDb, '--fix', '--fix-naming', '--apply', '--rule', CRule]);
     var StOut: TArray<string>:= TFile.ReadAllLines(StPas, TEncoding.ASCII);
     FRec.Add('S4 stale --fix --fix-naming: EStale1 unchanged', HasLine(StOut, '  EStale1 = class(Exception);'), string.Join(#10, StOut));
