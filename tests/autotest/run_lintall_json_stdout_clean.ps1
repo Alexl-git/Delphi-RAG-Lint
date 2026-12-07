@@ -76,6 +76,8 @@ $idxCode = $LASTEXITCODE
 if (-not (Test-Path $db)) { $hint = Get-ExeStartFailureHint $idxCode; if ($hint) { Write-Host "FATAL: $hint" -ForegroundColor Red }; Write-Host "FATAL: index did not produce $db" -ForegroundColor Red; exit 2 }
 
 function Run([string[]]$ArgList) {
+  # 1.67 L2 T-07: the fixture is hermetic; say so (--library-db none) or an engine copy without drag-lint.json warns on stderr
+  if ($ArgList[0] -in 'lint-all', 'lint-project') { $ArgList = $ArgList + @('--library-db', 'none') }
   $o = Join-Path $WorkDir 'out.txt'; $e = Join-Path $WorkDir 'err.txt'
   $q = $ArgList | ForEach-Object { if ($_ -match '[\s"]') { '"' + $_ + '"' } else { $_ } }
   Start-Process -FilePath $Exe -ArgumentList $q -WorkingDirectory $WorkDir -NoNewWindow -Wait `
