@@ -6,7 +6,7 @@ unit DLT.T5as4.FixStaleIndexGuard;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: the unit is outside the lane index
   DLT.T2c4.Common;
 
 type

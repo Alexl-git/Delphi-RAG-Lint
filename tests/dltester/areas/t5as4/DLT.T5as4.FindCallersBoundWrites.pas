@@ -6,7 +6,7 @@ unit DLT.T5as4.FindCallersBoundWrites;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: the unit is outside the lane index
   DLT.T2c4.Common;
 
 type
@@ -234,7 +234,7 @@ begin
     var Rows: TArray<TG3Caller>:= (if S.Name = 'FFlag' then FRows else GRows);
     var At: TArray<TG3Caller>:= RowsAt(Rows, S.FileName, S.Line);
     FRec.Add(Format('c%.2d', [7 + 2 * I]), (Length(At) >= 1) and SameText(At[0].CallerQName, S.Caller) and SameText(At[0].TargetQName, S.QName), S.Caller);  // dl:ok magic-literal@7572 -- REVIEWED 2026-12-07 DTEST5A runner expected count
-    FRec.Add(Format('c%.2d', [8 + 2 * I]), AllMode(At, 'write'), S.Caller);
+    FRec.Add(Format('c%.2d', [8 + 2 * I]), AllMode(At, 'write'), S.Caller);  // dl:ok magic-literal@23e7 -- REVIEWED 2026-12-07 DTEST5A: test-id offset and stride mirrored from the runner
   end;
   var StrayF: Integer:= 0;
   for var R: TG3Caller in FRows do
