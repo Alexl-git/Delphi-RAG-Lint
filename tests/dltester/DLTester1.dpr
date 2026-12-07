@@ -108,7 +108,22 @@ uses
   DragLint.Plugin.StructureCache in '..\..\src\delphi-plugin\DragLint.Plugin.StructureCache.pas',
   DragLint.Plugin.CliAsync in '..\..\src\delphi-plugin\DragLint.Plugin.CliAsync.pas',
   DragLint.Plugin.RefactorForm in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorForm.pas',
-  DLT.Area.T5cs3 in 'areas\t5cs3\DLT.Area.T5cs3.pas';
+  DLT.Area.T5cs3 in 'areas\t5cs3\DLT.Area.T5cs3.pas',
+  DragLint.Plugin.ReportText in '..\..\src\delphi-plugin\DragLint.Plugin.ReportText.pas',
+  DragLint.Plugin.SurfaceSplit in '..\..\src\delphi-plugin\DragLint.Plugin.SurfaceSplit.pas',
+  DragLint.Plugin.UnsavedPolicy in '..\..\src\delphi-plugin\DragLint.Plugin.UnsavedPolicy.pas',
+  DragLint.Plugin.Updates in '..\..\src\delphi-plugin\DragLint.Plugin.Updates.pas',
+  DragLint.Plugin.UsagesQuery in '..\..\src\delphi-plugin\DragLint.Plugin.UsagesQuery.pas',
+  DragLint.Plugin.FieldSelectModel in '..\..\src\delphi-plugin\DragLint.Plugin.FieldSelectModel.pas',
+  DragLint.Plugin.HoverNote in '..\..\src\delphi-plugin\DragLint.Plugin.HoverNote.pas',
+  DragLint.Plugin.ChartHost in '..\..\src\delphi-plugin\DragLint.Plugin.ChartHost.pas',
+  DragLint.Plugin.FormApply in '..\..\src\delphi-plugin\DragLint.Plugin.FormApply.pas',
+  DragLint.Plugin.Cmd152 in '..\..\src\delphi-plugin\DragLint.Plugin.Cmd152.pas',
+  DragLint.Plugin.Cmd.CheckInit in '..\..\src\delphi-plugin\DragLint.Plugin.Cmd.CheckInit.pas',
+  DragLint.Plugin.Cmd.IdxRange in '..\..\src\delphi-plugin\DragLint.Plugin.Cmd.IdxRange.pas',
+  DragLint.Plugin.Cmd.GridCopy in '..\..\src\delphi-plugin\DragLint.Plugin.Cmd.GridCopy.pas',
+  DragLint.Plugin.Cmd.FieldRepo in '..\..\src\delphi-plugin\DragLint.Plugin.Cmd.FieldRepo.pas',
+  DLT.Area.T5cs4 in 'areas\t5cs4\DLT.Area.T5cs4.pas';
 
 const
   EXIT_FAILED = 1;
