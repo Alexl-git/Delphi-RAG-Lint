@@ -624,9 +624,17 @@ end; // procedure
   The DB sets below are copied from ConvRulesEditor.dpr (FromDbs / ToDbs / the
   project DB the From-Unit picker uses). Skipped (not failed) when the exe or the
   required DBs are absent, so the suite still passes on a lean machine. }
+function LibWin32: string;
+begin
+  Result:= LibDbsFor(cpWin32, 'C:\Projects\.drag-lint\')[0];
+end;
+
+function LibWin64: string;
+begin
+  Result:= LibDbsFor(cpWin64, 'C:\Projects\.drag-lint\')[0];
+end;
+
 const
-  LibWin32 = 'C:\Projects\.drag-lint\library-Win32.sqlite';
-  LibWin64 = 'C:\Projects\.drag-lint\library-Win64.sqlite';
   { ORM3's CLIENT project index. It is per-PROJECT and lives in that project's own
     _D-RAG folder: the union DB this used to name (DB\ORM3\drag-lint.sqlite) was
     DELETED in the 2026-08-11 one-DB-per-project migration. A --db that does not
@@ -919,6 +927,7 @@ var
   d32  : TArray<string>;
   d64  : TArray<string>;
   dboth: TArray<string>;
+  tmpDir: string;
 begin
   // ParsePlatform: case-insensitive, default fallback.
   Check('platform.parse.win32'           , ParsePlatform('Win32', cpBoth ) = cpWin32);
@@ -941,6 +950,34 @@ begin
   dboth:= LibDbsFor(cpBoth, LibDir);
   Check('platform.libdbs.both.count', Length(dboth) = 2);
   Check('platform.libdbs.both.order', (dboth[0] = 'C:\Lib\library-Win32.sqlite') and (dboth[1] = 'C:\Lib\library-Win64.sqlite'));
+
+  // COND-LIBVER: the -D13 name wins when it exists, the legacy name is the fallback.
+  // Temp dir only -- never the real C:\Projects\.drag-lint.
+  tmpDir:= TPath.Combine(TPath.GetTempPath, 'convlib-' + TGUID.NewGuid.ToString);
+  TDirectory.CreateDirectory(tmpDir);
+  try
+    // legacy only -> legacy names
+    TFile.WriteAllText(TPath.Combine(tmpDir, 'library-Win32.sqlite'), 'x');
+    TFile.WriteAllText(TPath.Combine(tmpDir, 'library-Win64.sqlite'), 'x');
+    dboth:= LibDbsFor(cpBoth, tmpDir);
+    Check('platform.libdbs.legacy.fallback',
+      (dboth[0] = TPath.Combine(tmpDir, 'library-Win32.sqlite'))
+      and (dboth[1] = TPath.Combine(tmpDir, 'library-Win64.sqlite')));
+    // Win64 gains a -D13 file -> Win64 switches, Win32 stays legacy
+    TFile.WriteAllText(TPath.Combine(tmpDir, 'library-Win64-D13.sqlite'), 'x');
+    dboth:= LibDbsFor(cpBoth, tmpDir);
+    Check('platform.libdbs.d13.preferred',
+      dboth[1] = TPath.Combine(tmpDir, 'library-Win64-D13.sqlite'));
+    Check('platform.libdbs.d13.other.stays.legacy',
+      dboth[0] = TPath.Combine(tmpDir, 'library-Win32.sqlite'));
+    // both -D13 present -> both switch (positive control for the preference)
+    TFile.WriteAllText(TPath.Combine(tmpDir, 'library-Win32-D13.sqlite'), 'x');
+    d32:= LibDbsFor(cpWin32, tmpDir);
+    Check('platform.libdbs.d13.win32',
+      (Length(d32) = 1) and (d32[0] = TPath.Combine(tmpDir, 'library-Win32-D13.sqlite')));
+  finally
+    TDirectory.Delete(tmpDir, True);
+  end; // try
 end; // procedure
 
 procedure TestEngineSetDbs;
@@ -981,8 +1018,8 @@ var
   ok32     : Boolean       ;
 begin
   Exe:= ResolveExe;
-  if (Exe = '') or (not TFile.Exists(LibDir + 'library-Win64.sqlite'))
-     or (not TFile.Exists(LibDir + 'library-Win32.sqlite'))
+  if (Exe = '') or (not TFile.Exists(LibDbsFor(cpWin64, LibDir)[0]))
+     or (not TFile.Exists(LibDbsFor(cpWin32, LibDir)[0]))
      or (not TFile.Exists(ProjectDb)) then
   begin
     Skip('platform.rescope', 'exe, library DBs or ORM3 project db absent');
