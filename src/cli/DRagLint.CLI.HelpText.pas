@@ -105,8 +105,9 @@ begin
   Writeln('       ^ searches STRING LITERALS, DFM/SQL text AND COMMENT PROSE (// { } (* *) ///).');
   Writeln('       ^ place=<library|project|repository> on every row; repository rows (repo-field / repo-table, --text source repo) come from the field-repository copy in the project index; --place narrows; notes on stderr.');
   Writeln('       ^ a phrase must sit inside ONE string literal / comment: a message built as ''a '' + ''b'' over several literals (or lines) is not one phrase -- search one piece, or --any-order.');
+  Writeln('         Except SQL: text built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored JOINED (--kind sql-joined, also under --source sql).');
   Writeln('         --source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).');
-  Writeln('         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception');
+  Writeln('         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined');
   Writeln('         narrows it; --kind literal reproduces the pre-comment behaviour exactly.');
   Writeln('                               searches STRING LITERALS ONLY -- string constants, resourcestrings,');
   Writeln('                               DFM captions, SQL exception messages. NOT source text: identifiers,');
@@ -809,7 +810,7 @@ begin
   Writeln('       see wiki page: Gain-usage-log');
   Writeln('  drag-lint hover --qname <Foo.Bar> --project <X.dproj> --format md|json   (indexes that compile the unit differently: a Conditional code differs: line, then each build''s notes under its project label; json project_notes, conditional_divergence)');
   Writeln('       see wiki page: conditional-index');
-  Writeln('  drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line ends copies=<n>|off|n/a: library units the project''s defines compile differently, copied per settings.conditionalCopies auto|off)');
+  Writeln('  drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line ends copies=<n>|off|n/a: library units the project''s defines compile differently, copied per settings.conditionalCopies auto|on|off; auto = only when the project resolves against a library: libraryResolve or --library-db)');
   Writeln('       see wiki page: conditional-index');
   Writeln('  drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]');
   Writeln('       see wiki page: Format-Whole-Project-with-YADF');
@@ -881,7 +882,7 @@ begin
   Writeln('       see wiki page: caption-concepts');
   Writeln('  drag-lint query --name <symbol-name> [--db ...] [--json] [--case-sensitive] [--exact] [--project <x.dproj> [--no-create]]');
   Writeln('       ^ a project DB IS the compile closure, so a hit is membership and a MISS is non-membership.');
-  Writeln('       ^ STRING LITERALS, DFM, SQL *and COMMENT PROSE* -- // { } (* *) and ///. Filter with --kind: literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception. --kind literal is what this returned before comments were indexed.');
+  Writeln('       ^ STRING LITERALS, DFM, SQL *and COMMENT PROSE* -- // { } (* *) and ///. Filter with --kind: literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined. --kind literal is what this returned before comments were indexed.');
   Writeln('       see wiki page: query-name-like');
   Writeln('  drag-lint query --text "<phrase>" --near <QName> [--hops 1..3] [--hops-uses] [--near-boost] [--db ...] [--json]');
   Writeln('       ^ The default RESTRICTS: a hit outside N hops is dropped, not demoted; --near-boost keeps it.');
@@ -1012,7 +1013,7 @@ begin
     Writeln('       ^ a phrase must sit inside ONE string literal / comment: a message built as ''a '' + ''b'' over several literals (or lines) is not one phrase -- search one piece, or --any-order.');
     Writeln('         Except SQL: text built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored JOINED (--kind sql-joined, also under --source sql).');
     Writeln('         --source md: Markdown text nodes (headings, paragraphs, list items of the .md files beside a project file).');
-    Writeln('         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception');
+    Writeln('         --kind literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined');
     Writeln('         narrows it; --kind literal reproduces the pre-comment behaviour exactly.');
     Writeln('                               searches STRING LITERALS ONLY -- string constants, resourcestrings,');
     Writeln('                               DFM captions, SQL exception messages. NOT source text: identifiers,');
