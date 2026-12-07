@@ -91,7 +91,24 @@ uses
   DLT.Area.T3s10 in 'areas\t3s10\DLT.Area.T3s10.pas',
   DLT.Area.T3s11 in 'areas\t3s11\DLT.Area.T3s11.pas',
   DLT.Area.T3s12 in 'areas\t3s12\DLT.Area.T3s12.pas',
-  DLT.Area.T5cs1 in 'areas\t5cs1\DLT.Area.T5cs1.pas';
+  DLT.Area.T5cs1 in 'areas\t5cs1\DLT.Area.T5cs1.pas',
+  DragLint.Plugin.FixCommand in '..\..\src\delphi-plugin\DragLint.Plugin.FixCommand.pas',
+  DragLint.Plugin.ManifestPaths in '..\..\src\delphi-plugin\DragLint.Plugin.ManifestPaths.pas',
+  DragLint.Plugin.ReferenceDb in '..\..\src\delphi-plugin\DragLint.Plugin.ReferenceDb.pas',
+  DragLint.Plugin.ProcRun in '..\..\src\delphi-plugin\DragLint.Plugin.ProcRun.pas',
+  DragLint.Plugin.JobQueue in '..\..\src\delphi-plugin\DragLint.Plugin.JobQueue.pas',
+  DragLint.Plugin.IndexJob in '..\..\src\delphi-plugin\DragLint.Plugin.IndexJob.pas',
+  DragLint.Plugin.FanOutState in '..\..\src\delphi-plugin\DragLint.Plugin.FanOutState.pas',
+  DragLint.Plugin.LogPaths in '..\..\src\delphi-plugin\DragLint.Plugin.LogPaths.pas',
+  DragLint.Plugin.Telemetry in '..\..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
+  DragLint.Plugin.LspWriteQueue in '..\..\src\delphi-plugin\DragLint.Plugin.LspWriteQueue.pas',
+  DragLint.Plugin.LspClient in '..\..\src\delphi-plugin\DragLint.Plugin.LspClient.pas',
+  DragLint.Plugin.HoverGate in '..\..\src\delphi-plugin\DragLint.Plugin.HoverGate.pas',
+  DragLint.Plugin.CodeLensCache in '..\..\src\delphi-plugin\DragLint.Plugin.CodeLensCache.pas',
+  DragLint.Plugin.StructureCache in '..\..\src\delphi-plugin\DragLint.Plugin.StructureCache.pas',
+  DragLint.Plugin.CliAsync in '..\..\src\delphi-plugin\DragLint.Plugin.CliAsync.pas',
+  DragLint.Plugin.RefactorForm in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorForm.pas',
+  DLT.Area.T5cs3 in 'areas\t5cs3\DLT.Area.T5cs3.pas';
 
 const
   EXIT_FAILED = 1;
