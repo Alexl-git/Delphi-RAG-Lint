@@ -1,4 +1,4 @@
-unit DLT.Area.Pipemod;
+unit DLT.Area.Pipemod;  // dl:ok unit-used-by-no-unit@5753 -- REVIEWED 2026-12-07 INT-MERGE2: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
 
 /// <summary>Area manifest "pipemod": linking this unit registers every fixture of the area (each test unit registers
 /// itself in its initialization).</summary>

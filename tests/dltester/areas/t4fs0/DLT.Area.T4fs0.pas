@@ -1,4 +1,4 @@
-unit DLT.Area.T4fs0;
+unit DLT.Area.T4fs0;  // dl:ok unit-used-by-no-unit@6ee3 -- REVIEWED 2026-12-07 INT-MERGE2: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
 
 /// <summary>Area manifest "t4fs0": the shared helpers of the DTEST4F twins (DLT.T4f.Common: scripted and live lsp / serve stdio
 /// sessions, the real-DB guard, one-at-a-time scratch DB copies) and their self-tests (1.68/1.69, lane DTEST4F).</summary>
