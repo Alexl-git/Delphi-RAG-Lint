@@ -1,0 +1,101 @@
+unit uSqlQuoted;
+
+interface
+
+type
+  TStrs = class
+  public
+    procedure Add(const S: string);
+    procedure Clear;
+  end;
+
+  TQry = class
+  public
+    SQL: TStrs;
+    procedure Prepare;
+  end;
+
+  TSvc = class
+  public
+    procedure SelectMixed(Q: TQry);
+    procedure InsertQuoted(Q: TQry);
+    procedure UpdateQuoted(Q: TQry);
+    procedure DeleteQuoted(Q: TQry);
+    procedure UpsertQuotedDollar(Q: TQry);
+    procedure MultiAddQuoted(Q: TQry);
+    procedure EscapedQuote(Q: TQry);
+    procedure PlainControl(Q: TQry);
+    procedure DollarControl(Q: TQry);
+    procedure LiteralWithQuote(Q: TQry);
+  end;
+
+implementation
+
+procedure TStrs.Add(const S: string);
+begin
+end;
+
+procedure TStrs.Clear;
+begin
+end;
+
+procedure TQry.Prepare;
+begin
+end;
+
+procedure TSvc.SelectMixed(Q: TQry);
+begin
+  Q.SQL.Add('SELECT ID FROM "Mixed Case" WHERE ID = 1');
+end;
+
+procedure TSvc.InsertQuoted(Q: TQry);
+begin
+  Q.SQL.Add('INSERT INTO "T" (A) VALUES (1)');
+end;
+
+procedure TSvc.UpdateQuoted(Q: TQry);
+begin
+  Q.SQL.Add('UPDATE "UpdT" SET A = 1');
+end;
+
+procedure TSvc.DeleteQuoted(Q: TQry);
+begin
+  Q.SQL.Add('DELETE FROM "delT" WHERE A = 1');
+end;
+
+procedure TSvc.UpsertQuotedDollar(Q: TQry);
+begin
+  Q.SQL.Add('UPDATE OR INSERT INTO "FIB$X" (A) VALUES (1)');
+end;
+
+procedure TSvc.MultiAddQuoted(Q: TQry);
+begin
+  Q.SQL.Clear;
+  Q.SQL.Add('SELECT a.ID');
+  Q.SQL.Add('FROM "Order Lines" a');
+  Q.SQL.Add('  WHERE a.ID = :ID');
+  Q.Prepare;
+end;
+
+procedure TSvc.EscapedQuote(Q: TQry);
+begin
+  Q.SQL.Add('SELECT * FROM "He said ""hi""" WHERE 1 = 1');
+end;
+
+procedure TSvc.PlainControl(Q: TQry);
+begin
+  Q.SQL.Add('SELECT ID');
+  Q.SQL.Add('FROM plaintab');
+end;
+
+procedure TSvc.DollarControl(Q: TQry);
+begin
+  Q.SQL.Add('DELETE FROM FIB$FIELDS_INFO WHERE ID = 1');
+end;
+
+procedure TSvc.LiteralWithQuote(Q: TQry);
+begin
+  Q.SQL.Add('SELECT ID FROM litq WHERE NOTE = ''say "x"''');
+end;
+
+end.

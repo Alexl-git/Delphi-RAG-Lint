@@ -1,0 +1,12 @@
+unit uCalled;
+interface
+function Elapsed: Cardinal;
+implementation
+function Elapsed: Cardinal;
+var
+  T: Cardinal;
+begin
+  T := GETTICKCOUNT();
+  Result := T;
+end;
+end.

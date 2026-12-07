@@ -1,0 +1,21 @@
+DTEST4C slice 2 (1.69) -- DLTester twins, area t4cs2, 225 tests (20 twins, 0 PARTIAL, 0 skipped, 0 runner-red); shared helper DLT.T4cs2.Common (TT4Proc: background child in a Job Object + log read while running; lock-file holds)
+run_hover_contrast.ps1 -> DLT.T4cs2.HoverContrast   (4 tests; twin (4 tests, 1:1))   AGREE
+run_hover_multidb.ps1 -> DLT.T4cs2.HoverMultidb   (10 tests; twin (10 tests, 1:1))   AGREE
+run_hover_returns.ps1 -> DLT.T4cs2.HoverReturns   (15 tests; twin (15 tests, 1:1))   AGREE
+run_impl_only_signature_type_uses.ps1 -> DLT.T4cs2.ImplOnlySignatureTypeUses   (9 tests; twin (9 tests, 1:1))   AGREE
+run_include_host_invalidation.ps1 -> DLT.T4cs2.IncludeHostInvalidation   (6 tests; twin (6 tests, 1:1))   AGREE
+run_include_uses_lint.ps1 -> DLT.T4cs2.IncludeUsesLint   (8 tests; twin (8 tests, 1:1))   AGREE
+run_include_uses.ps1 -> DLT.T4cs2.IncludeUses   (16 tests; twin (16 tests, 1:1))   AGREE
+run_index_all_project_tag_stamp.ps1 -> DLT.T4cs2.IndexAllProjectTagStamp   (8 tests; twin (8 tests, 1:1; the manifest is a scratch .drag-lint.json written in the scratch folder))   AGREE
+run_index_kill_resolve_guard.ps1 -> DLT.T4cs2.IndexKillResolveGuard   (19 tests; twin (19 tests, 1:1; real kills through a Job Object (DLT.T4cs2.Common TT4Proc); the DRAGLINT_TEST_* hooks go into the child environment block only; about 90 s))   AGREE
+run_index_lock_all_writers.ps1 -> DLT.T4cs2.IndexLockAllWriters   (18 tests; twin (18 tests, 1:1; the lock is held through a Win32 handle with no sharing))   AGREE
+run_index_lock_dryrun_pending.ps1 -> DLT.T4cs2.IndexLockDryrunPending   (5 tests; twin (5 tests, 1:1; the delete-pending lock file is made through two Win32 handles; the 300 ms retry control starts the engine on a TT4Proc))   AGREE
+run_index_lock_released_before_warm.ps1 -> DLT.T4cs2.IndexLockReleasedBeforeWarm   (4 tests; twin (4 tests, 1:1; run A is a TT4Proc with DRAGLINT_TEST_WARM_DELAY_MS in its environment block only))   AGREE
+run_index_names_new_db.ps1 -> DLT.T4cs2.IndexNamesNewDb   (4 tests; twin (4 tests, 1:1; the engine exe, its DLLs and rules are copied into the scratch folder, as the runner does))   AGREE
+run_index_nonansi_identifiers.ps1 -> DLT.T4cs2.IndexNonansiIdentifiers   (13 tests; twin (13 tests, 1:1; the check names carry symbolic tags instead of the runner's hex digests))   AGREE
+run_index_nonansi_path.ps1 -> DLT.T4cs2.IndexNonansiPath   (9 tests; twin (9 tests, 1:1))   AGREE
+run_index_parse_errors_summary.ps1 -> DLT.T4cs2.IndexParseErrorsSummary   (5 tests; twin (5 tests, 1:1; scratch --config with one section and a scratch outDir))   AGREE
+run_index_pp_consts.ps1 -> DLT.T4cs2.IndexPpConsts   (30 tests; twin (30 tests, 1:1; the library is the fixture's own lib folder indexed into a scratch DB))   AGREE
+run_index_progress_flush.ps1 -> DLT.T4cs2.IndexProgressFlush   (7 tests; twin (7 tests, 1:1; a work dir above the 84-byte path budget fails every check (the runner exits 2); in-flight samples read while the child writes))   AGREE
+run_index_project_reports_out_of_closure.ps1 -> DLT.T4cs2.IndexProjectReportsOutOfClosure   (16 tests; twin (16 tests, 1:1))   AGREE
+run_index_project_tag_refusal.ps1 -> DLT.T4cs2.IndexProjectTagRefusal   (19 tests; twin (19 tests, 1:1; byte identity by SHA-256 of the DB file))   AGREE

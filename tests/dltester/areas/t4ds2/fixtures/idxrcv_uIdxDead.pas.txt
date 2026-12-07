@@ -1,0 +1,16 @@
+unit uIdxDead;
+
+interface
+
+uses uIdxHelp;
+
+function Nothing: Integer;
+
+implementation
+
+function Nothing: Integer;
+begin
+  Result:= 0;
+end;
+
+end.

@@ -1,0 +1,13 @@
+unit uReaderType;
+interface
+uses uProvider;
+procedure DoWork;
+implementation
+procedure DoWork;
+var
+  T: TProvThing;
+begin
+  T:= nil;
+  if T = nil then Exit;
+end;
+end.

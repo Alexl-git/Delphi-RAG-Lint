@@ -1,0 +1,20 @@
+run_manifest_parity.ps1	DLT.T4bs2.ManifestParity	t4bs2	7 tests	twin
+run_menu_tree_guard.ps1	DLT.T4bs2.MenuTreeGuard	t4bs2	10 tests	twin
+run_menu_verb_help.ps1	DLT.T4bs2.MenuVerbHelp	t4bs2	44 tests	twin
+run_nested_routine_symbols.ps1	DLT.T4bs2.NestedRoutineSymbols	t4bs2	22 tests	twin
+run_object_leak_dynarray_create.ps1	DLT.T4bs2.ObjectLeakDynarrayCreate	t4bs2	7 tests	twin
+run_object_leak_owned.ps1	DLT.T4bs2.ObjectLeakOwned	t4bs2	5 tests	twin
+run_object_leak_owner_arg_no_store.ps1	DLT.T4bs2.ObjectLeakOwnerArgNoStore	t4bs2	8 tests	twin
+run_object_leak_padded_free.ps1	DLT.T4bs2.ObjectLeakPaddedFree	t4bs2	7 tests	twin
+run_object_leak_split_chain.ps1	DLT.T4bs2.ObjectLeakSplitChain	t4bs2	8 tests	twin
+run_param_prefix_intf_bound.ps1	DLT.T4bs2.ParamPrefixIntfBound	t4bs2	7 tests	twin
+run_param_prefix_list_autofix.ps1	DLT.T4bs2.ParamPrefixListAutofix	t4bs2	26 tests	twin
+run_param_prefix_optin.ps1	DLT.T4bs2.ParamPrefixOptin	t4bs2	5 tests	twin
+run_plugin_savenotifier_queued.ps1	DLT.T4bs2.PluginSavenotifierQueued	t4bs2	17 tests	twin
+run_public_field_records.ps1	DLT.T4bs2.PublicFieldRecords	t4bs2	5 tests	twin
+run_purity_byvalue_param.ps1	DLT.T4bs2.PurityByvalueParam	t4bs2	14 tests	twin
+run_purity_proc_type_call.ps1	DLT.T4bs2.PurityProcTypeCall	t4bs2	17 tests	twin
+run_purity_symbol_lookup_cost.ps1	DLT.T4bs2.PuritySymbolLookupCost	t4bs2	7 tests	twin
+run_purity_unit_qualified_write.ps1	DLT.T4bs2.PurityUnitQualifiedWrite	t4bs2	7 tests	twin
+run_qcli_142_guard.ps1	DLT.T4bs2.Qcli142Guard	t4bs2	17 tests	twin
+run_raise_handle_refs.ps1	DLT.T4bs2.RaiseHandleRefs	t4bs2	17 tests	PARTIAL twin

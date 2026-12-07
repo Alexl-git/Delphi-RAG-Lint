@@ -1,0 +1,3 @@
+object frmCodeLink: TfrmCodeLink
+  Caption = 'CodeLink'
+end

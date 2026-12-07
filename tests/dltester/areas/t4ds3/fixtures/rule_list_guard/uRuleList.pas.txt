@@ -1,0 +1,11 @@
+unit uRuleList;
+interface
+procedure Demo(O: TObject);
+implementation
+procedure Demo(O: TObject);
+var X: Integer;
+begin
+  X:= 4242;
+  if O = nil then X:= X + 977;
+end;
+end.

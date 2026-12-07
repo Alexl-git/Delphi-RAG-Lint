@@ -1,0 +1,139 @@
+unit NoReturnPaths;
+
+interface
+
+uses System.SysUtils;
+
+function G1(A: Integer): Integer;
+function G2(A: Integer): Integer;
+function G3(A: Integer): Integer;
+function G4(A: Integer): Integer;
+function G5(A: Integer): Integer;
+function G6(A: Integer): Integer;
+function G7(A: Integer): Integer;
+procedure G8(A: Integer; out B: Integer);
+function P1(A: Integer): Integer;
+function P2(A: Integer): Integer;
+function P3(A: Integer): Integer;
+procedure P4(A: Integer; out B: Integer);
+
+implementation
+
+function G1(A: Integer): Integer;
+begin
+  if A > 99 then
+    raise EArgumentOutOfRangeException.CreateFmt('x %d', [A]);
+  if A > 0 then
+  begin
+    Result := 1;
+  end
+  else
+  begin
+    Result := 2;
+  end;
+end;
+
+function G2(A: Integer): Integer;
+begin
+  if A > 99 then
+    raise Exception.Create('x');
+  if A > 0 then
+    Result := 1
+  else
+    Result := 2;
+end;
+
+function G3(A: Integer): Integer;
+begin
+  if A > 0 then
+    Result := 1
+  else
+  begin
+    if A < -5 then
+    begin
+      Writeln('bad');
+      raise Exception.Create('x');
+    end;
+    Result := 2;
+  end;
+end;
+
+function G4(A: Integer): Integer;
+begin
+  try
+    Result := 100 div A;
+  except
+    Writeln('failed');
+    raise;
+  end;
+end;
+
+function G5(A: Integer): Integer;
+begin
+  if A > 99 then
+  begin
+    Writeln('fatal');
+    Halt(1);
+  end
+  else
+    Result := 2;
+end;
+
+function G6(A: Integer): Integer;
+begin
+  if A > 99 then
+  begin
+    Writeln('silent');
+    Abort;
+  end
+  else
+    Result := 2;
+end;
+
+function G7(A: Integer): Integer;
+begin
+  if A > 99 then
+    Exit(0);
+  Result := 2;
+end;
+
+procedure G8(A: Integer; out B: Integer);
+begin
+  if A > 99 then
+    raise Exception.Create('x');
+  B := A;
+end;
+
+function P1(A: Integer): Integer;
+begin
+  if A > 99 then
+    Exit;
+  Result := 2;
+end;
+
+function P2(A: Integer): Integer;
+begin
+  if A > 99 then
+    raise Exception.Create('x')
+  else if A > 0 then
+    Result := 1;
+end;
+
+function P3(A: Integer): Integer;
+begin
+  if A > 99 then
+  begin
+    raise Exception.Create('x');
+  end;
+  if A > 0 then
+    Result := 1;
+end;
+
+procedure P4(A: Integer; out B: Integer);
+begin
+  if A > 99 then
+    Exit;
+  B := A;
+end;
+
+end.

@@ -1,0 +1,10 @@
+unit uFormProv;
+interface
+uses System.Classes, Vcl.Forms;
+type
+  TfrmProv = class(TForm)
+  end;
+var
+  gFormGlobal: Boolean;
+implementation
+end.

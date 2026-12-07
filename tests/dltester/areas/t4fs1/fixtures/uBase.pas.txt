@@ -1,0 +1,8 @@
+unit uBase;
+interface
+uses
+  System.SysUtils;
+type
+  EMicroniteError = class(Exception);
+implementation
+end.

@@ -1,0 +1,14 @@
+unit uDataB;
+interface
+uses System.Classes;
+type
+  TFixQueryB = class(TDataSet)
+  end;
+  TdmData = class(TDataModule)
+    qryThing: TFixQueryB;
+  end;
+var
+  dmData    : TdmData;
+  gOnlyData : Boolean;
+implementation
+end.

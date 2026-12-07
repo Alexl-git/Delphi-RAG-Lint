@@ -1,0 +1,23 @@
+unit UExc;
+
+interface
+
+uses
+  System.SysUtils;
+
+type
+  EFooError = class(Exception);
+  EBarError = class(EFooError);
+  EAbortLike = class(EAbort);
+  EQual = class(System.SysUtils.Exception);
+  BadExc = class(Exception);
+  Widget = class(TObject);
+  EWidget = class(TObject);
+  EX = class(Engine);
+  EDIParser = class(TObject);
+  TEdiReader = class(EDIParser);
+  EdiWriter = class(EDIParser);
+
+implementation
+
+end.

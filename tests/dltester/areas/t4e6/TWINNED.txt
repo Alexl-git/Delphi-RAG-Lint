@@ -1,0 +1,20 @@
+# runner	twin unit	tests (DTEST4E sub-slice t4e6: FIXDCC/ENGDCC runners; compiles gated through DLT.T4e.Dcc in scratch; engine on the process route)
+run_check_init_events.ps1	DLT.T4e6.CheckInitEvents	48
+run_coherence.ps1	DLT.T4e6.Coherence	13
+run_comment_facts_parity.ps1	DLT.T4e6.CommentFactsParity	5
+run_completion_text_guard.ps1	DLT.T4e6.CompletionTextGuard	16
+run_config_build.ps1	DLT.T4e6.ConfigBuild	3
+run_config_save_guard.ps1	DLT.T4e6.ConfigSaveGuard	73
+run_convert_apply_inherited_retype.ps1	DLT.T4e6.ConvertApplyInheritedRetype	55
+run_convert_apply_uses_reconcile.ps1	DLT.T4e6.ConvertApplyUsesReconcile	114
+run_cyclefix_b4_dcc.ps1	DLT.T4e6.CyclefixB4Dcc	44
+run_cyclefix_cyc4_dcc.ps1	DLT.T4e6.CyclefixCyc4Dcc	51
+run_cyclefix_cycq_dcc.ps1	DLT.T4e6.CyclefixCycqDcc	41
+run_cyclefix_f2047_baseline.ps1	DLT.T4e6.CyclefixF2047Baseline	16
+run_cyclefix_f5_field_dcc.ps1	DLT.T4e6.CyclefixF5FieldDcc	16
+run_cyclefix_final_order_proof_dcc.ps1	DLT.T4e6.CyclefixFinalOrderProofDcc	45
+run_cyclefix_guarded_uses_dcc.ps1	DLT.T4e6.CyclefixGuardedUsesDcc	18
+run_cyclefix_include_aware.ps1	DLT.T4e6.CyclefixIncludeAware	20
+run_cyclefix_initorder_proof_dcc.ps1	DLT.T4e6.CyclefixInitorderProofDcc	35
+run_cyclefix_progress.ps1	DLT.T4e6.CyclefixProgress	6
+run_cyclefix_r1_dcc_win32.ps1	DLT.T4e6.CyclefixR1DccWin32	10

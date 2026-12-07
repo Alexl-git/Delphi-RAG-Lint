@@ -1,0 +1,19 @@
+unit uSecondLink;
+interface
+uses uGlobalsB;
+procedure DoWork;
+implementation
+procedure DoWork;
+var
+  T: TBThing;
+begin
+  if gOnlyLink then
+    Exit;
+  T:= TBThing.Create;
+  try
+    T.Poke;
+  finally
+    T.Free;
+  end;
+end;
+end.

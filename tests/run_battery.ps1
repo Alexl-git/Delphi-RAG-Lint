@@ -232,7 +232,13 @@ param(
   [switch]$SkipPrepare,
 
   # Previous-release engine for old-vs-new runners (see Resolve-OldEngine). Default: newest frozen C:\TEMP\rel-*.
-  [string]$OldExe = ''
+  [string]$OldExe = '',
+
+  # 1.67 TWINVERIFY: opt-in. A file of runner paths (one per line, absolute or repo-relative, '#' comments) whose
+  # Delphi twin was proven GREEN beside a GREEN runner on the same engine (VERIFIED.txt). Those runners are left
+  # out and the count is printed; the DLTester run covers them. Default '' = unchanged. A missing file = exit 2.
+  # Guard: tests\autotest\run_battery_skipverified_guard.ps1.
+  [string]$SkipVerified = ''
 )
 # 1.67 INT: the engine's last Graphviz step is %ProgramFiles%\Graphviz\bin\dot.exe (no developer path in the exe, TAILS167 R11).
 # The dev machines keep dot.exe under C:\Projects\GraphWiz: hand it to the engine (and every child it spawns) through
@@ -371,6 +377,29 @@ $kept        = @($allRunners | Where-Object { -not (MatchesAny (RelPath $_.FullN
 if ($Include.Count -gt 0) {
   $kept = @($kept | Where-Object { MatchesAny (RelPath $_.FullName) $Include })
 }
+$skipVerifiedLines = @()
+if ($SkipVerified) {
+  if (-not (Test-Path -LiteralPath $SkipVerified -PathType Leaf)) {
+    Write-Host ("  ERROR: -SkipVerified file not found: {0}" -f $SkipVerified) -ForegroundColor Red
+    exit 2
+  }
+  $verified = @{}
+  foreach ($l in [IO.File]::ReadAllLines((Resolve-Path -LiteralPath $SkipVerified).Path)) {
+    $t = $l.Trim().Replace('\', '/')
+    if ($t -eq '' -or $t.StartsWith('#')) { continue }
+    $i = $t.ToLowerInvariant().IndexOf('tests/')
+    if ($i -gt 0 -and $t[$i - 1] -ne '/') { $i = $t.ToLowerInvariant().IndexOf('/tests/') + 1 }
+    if ($i -ge 0) { $verified[$t.Substring($i).ToLowerInvariant()] = $false }
+  }
+  $before = $kept.Count
+  $kept = @($kept | Where-Object {
+    $k = (RelPath $_.FullName).ToLowerInvariant()
+    if ($verified.ContainsKey($k)) { $verified[$k] = $true; $false } else { $true } })
+  $notFound = @($verified.Keys | Where-Object { -not $verified[$_] }).Count
+  $skipVerifiedLines = @(
+    ("  -SkipVerified {0} : skipped {1} runner(s) proven by their Delphi twin" -f $SkipVerified, ($before - $kept.Count)),
+    ("  -SkipVerified listed runners not found in this selection : {0}" -f $notFound))
+}
 
 # --- WHICH TREE is this? (register K41) ------------------------------------
 # The denominator below is a property of THIS tree. Print the tree beside it so a
@@ -477,6 +506,7 @@ if ($Include.Count -gt 0) {
   Write-Host ("  -Include filter                                  : {0}" -f ($Include -join ', ')) -ForegroundColor Yellow
   Write-Host ('  SUBSET RUN -- this is NOT the full battery.') -ForegroundColor Yellow
 }
+foreach ($l in $skipVerifiedLines) { Write-Host $l -ForegroundColor Yellow }
 Write-Host ("  runners to execute                               : {0}" -f $kept.Count) -ForegroundColor Cyan
 Write-Host ("  per-runner timeout                               : {0}s" -f $TimeoutSec)
 

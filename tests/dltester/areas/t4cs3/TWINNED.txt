@@ -1,0 +1,21 @@
+DTEST4C slice 3 (1.69) -- DLTester twins, area t4cs3, 267 tests (19 twins, 1 PARTIAL; run result in s3 STATE)
+run_dataflow_facts.ps1 -> DLT.T4cs3.DataflowFacts   (PARTIAL (50 tests of the runner 52; the 2 restamp checks (extractor version read + a DB stamped 1.25.0 re-parses) need a sqlite writer, redesign: a FireDAC SQLite connection on the scratch DB or an engine verb that restamps the fingerprint))   AGREE
+run_hardcoded_path_sink.ps1 -> DLT.T4cs3.HardcodedPathSink   (twin (30 tests, 1:1))   AGREE
+run_hardcoded_path_stage2.ps1 -> DLT.T4cs3.HardcodedPathStage2   (twin (9 tests, 1:1))   AGREE
+run_index_resolve_only_scope_error_guard.ps1 -> DLT.T4cs3.IndexResolveOnlyScopeErrorGuard   (twin (5 tests, 1:1))   AGREE
+run_index_resolve_only.ps1 -> DLT.T4cs3.IndexResolveOnly   (twin (8 tests, 1:1))   AGREE
+run_index_scope_listing_cap.ps1 -> DLT.T4cs3.IndexScopeListingCap   (twin (9 tests, 1:1))   AGREE
+run_index_stage_markers.ps1 -> DLT.T4cs3.IndexStageMarkers   (twin (28 tests, 1:1; stdout and stderr merged through cmd > log 2>&1 because their ORDER is the subject; the index --all arm uses a scratch-only --config))   AGREE
+run_index_target_compiler_bad_token.ps1 -> DLT.T4cs3.IndexTargetCompilerBadToken   (twin (3 tests, 1:1))   AGREE
+run_index_utc_stamps.ps1 -> DLT.T4cs3.IndexUtcStamps   (twin (8 tests, 1:1))   AGREE
+run_index_walk_progress.ps1 -> DLT.T4cs3.IndexWalkProgress   (twin (13 tests, 1:1))   AGREE
+run_lone_cr_line_accounting.ps1 -> DLT.T4cs3.LoneCrLineAccounting   (twin (13 tests, 1:1))   AGREE
+run_marker_malformed_advises_every_form.ps1 -> DLT.T4cs3.MarkerMalformedAdvisesEveryForm   (twin (16 tests, 1:1))   AGREE
+run_marker_metric_scope.ps1 -> DLT.T4cs3.MarkerMetricScope   (twin (26 tests, 1:1))   AGREE
+run_marker_rules_dir.ps1 -> DLT.T4cs3.MarkerRulesDir   (twin (4 tests, 1:1))   AGREE
+run_marker_unused_optin_gated_rules.ps1 -> DLT.T4cs3.MarkerUnusedOptinGatedRules   (twin (7 tests; the runner 6+n checks fold the n ON-rule checks into one test))   AGREE
+run_marker_unused_project_scope.ps1 -> DLT.T4cs3.MarkerUnusedProjectScope   (twin (21 tests, 1:1))   AGREE
+run_no_manifest_warning.ps1 -> DLT.T4cs3.NoManifestWarning   (twin (5 tests, 1:1))   AGREE
+run_overwrite_before_read_interface_release.ps1 -> DLT.T4cs3.OverwriteBeforeReadInterfaceRelease   (twin (5 tests, 1:1))   AGREE
+run_overwrite_before_read_pretry.ps1 -> DLT.T4cs3.OverwriteBeforeReadPretry   (twin (7 tests, 1:1))   AGREE
+UNTWINNED / skipped runners: see skipped.lst (4 mcp serve runners handed to 4F, each with a one-line redesign note)

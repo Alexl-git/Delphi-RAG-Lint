@@ -1,0 +1,21 @@
+DTEST4C slice 6 (1.69) -- DLTester twins, area t4cs6, 194 tests (18 twins; run result in s6 STATE)
+run_v1511_DOCLINT_missingdoc.ps1 -> DLT.T4cs6.DoclintMissingdoc   (twin (11 tests, 1:1))   AGREE
+run_v1511_PROJ_uses_movable_name_collision.ps1 -> DLT.T4cs6.ProjUsesMovableNameCollision   (twin (4 tests, 1:1))   AGREE
+run_v1511_RENAME_b01_cast.ps1 -> DLT.T4cs6.RenameB01Cast   (twin (5 tests, 1:1))   AGREE
+run_v1511_V151F_t03_t04.ps1 -> DLT.T4cs6.V151fT03T04   (twin (9 tests, 1:1))   AGREE
+run_v1511_V151F_y7_cast.ps1 -> DLT.T4cs6.V151fY7Cast   (twin (7 tests, 1:1))   AGREE
+run_v152_APP2.ps1 -> DLT.T4cs6.App2   (twin (8 tests, 1:1))   AGREE
+run_v152_ATLB.ps1 -> DLT.T4cs6.Atlb   (twin (17 tests, 1:1))   AGREE
+run_v152_DEFAULTS.ps1 -> DLT.T4cs6.Defaults152   (twin (11 tests, 1:1; the runner's non-failing datamodule-form-global note line is not a Check and has no test))   AGREE
+run_v152_GH14.ps1 -> DLT.T4cs6.Gh14   (twin (8 tests, 1:1))   AGREE
+run_v152_GH15.ps1 -> DLT.T4cs6.Gh15   (twin (6 tests, 1:1))   AGREE
+run_v152_GH16.ps1 -> DLT.T4cs6.Gh16   (twin (6 tests, 1:1))   AGREE
+run_v152_GH17.ps1 -> DLT.T4cs6.Gh17   (twin (6 tests, 1:1))   AGREE
+run_v152_GH19.ps1 -> DLT.T4cs6.Gh19   (twin (5 tests, 1:1))   AGREE
+run_v152_Q15REN.ps1 -> DLT.T4cs6.Q15ren   (twin (10 tests, 1:1))   AGREE
+run_v152_USESAUD_parity.ps1 -> DLT.T4cs6.UsesaudParity   (twin (6 tests, 1:1; the optional -YadfDb real-DB arm is not in the default run and is not twinned: redesign = a scratch DB built by index from a lane fixture instead of a real project DB copy))   AGREE
+run_v166_ORMT2_B.ps1 -> DLT.T4cs6.V166Ormt2B   (twin (17 tests, 1:1))   AGREE
+run_v166_RCE1.ps1 -> DLT.T4cs6.V166Rce1   (twin (27 tests, 1:1))   AGREE
+run_v166_RCE2.ps1 -> DLT.T4cs6.V166Rce2   (twin (31 tests, 1:1))   AGREE
+run_v1511_ENC_bom_invalid_byte.ps1 -> RUNNER-RED (no twin): check "no FATAL / EEncodingError" fails on the 1.66.0-alpha lane engine because it prints the diagnostic "v151 lane RCF2: CheckRawBytes skipped for BomBad.pas (EEncodingError: ...)" on stderr and the runner merges stderr; stale runner vs engine note text (the lint itself ends exit 1 with the control-char finding, no crash). Redesign once the runner is fixed: assert on "FATAL" / an unhandled exception only, not on the note text; the twin would be 2 tests (log runner-run_v1511_ENC_bom_invalid_byte.log)
+run_v163_lookup_layer_sdk.ps1 -> skipped (handed to 4E, see skipped.lst)

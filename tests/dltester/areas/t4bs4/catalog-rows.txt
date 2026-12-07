@@ -1,0 +1,17 @@
+run_uses_movable_to_implementation.ps1	DLT.T4bs4.UsesMovableToImplementation	t4bs4	25 tests	twin
+run_uses_recover_write_guard.ps1	DLT.T4bs4.UsesRecoverWriteGuard	t4bs4	35 tests	twin
+run_uses_report_name_no_match.ps1	DLT.T4bs4.UsesReportNameNoMatch	t4bs4	12 tests	twin
+run_v151_RMU_unknown_rule_id.ps1	DLT.T4bs4.RmuUnknownRuleId	t4bs4	9 tests	twin
+run_v151_RTL-COLL_random-without-randomize.ps1	DLT.T4bs4.RtlCollRandomWithoutRandomize	t4bs4	4 tests	twin
+run_v1511_CLI_b03_deadcode_used_unit.ps1	DLT.T4bs4.CliB03DeadcodeUsedUnit	t4bs4	6 tests	twin
+run_v1511_CLI_d01_d02_info_index.ps1	DLT.T4bs4.CliD01D02InfoIndex	t4bs4	6 tests	twin
+run_v1511_CLI_f3_resolve_only_no_library_warns.ps1	DLT.T4bs4.CliF3ResolveOnlyNoLibraryWarns	t4bs4	5 tests	twin
+run_v1511_CLI_r10_fix_hint.ps1	DLT.T4bs4.CliR10FixHint	t4bs4	5 tests	twin
+run_v1511_CLI_r9_rules_filter.ps1	DLT.T4bs4.CliR9RulesFilter	t4bs4	6 tests	twin
+run_v1511_INIT_order_and_heavy.ps1	DLT.T4bs4.InitOrderAndHeavy	t4bs4	5 tests	twin
+run_v1511_MARK_metric_algo_version.ps1	DLT.T4bs4.MarkMetricAlgoVersion	t4bs4	9 tests	twin
+run_v152_BK-ATTRRULES.ps1	DLT.T4bs4.AttrRules	t4bs4	22 tests	twin
+run_v152_BK-CLISMALL.ps1	DLT.T4bs4.ClismallPartial	t4bs4	8 tests	partial
+run_v152_BK-EXTRA.ps1	DLT.T4bs4.BkExtra	t4bs4	24 tests	twin
+run_v152_BK-RULEFP-S.ps1	DLT.T4bs4.BkRulefpS	t4bs4	7 tests	twin
+run_v152_BK-RULEFP.ps1	DLT.T4bs4.BkRulefp	t4bs4	19 tests	twin

@@ -1,0 +1,41 @@
+unit MarkerForms;
+
+interface
+
+procedure P;
+
+implementation
+
+uses
+  System.SysUtils;
+
+procedure P;
+var
+  I: Integer;
+  S: string;
+begin
+  S := '';
+  for I := 0 to 3 do
+  begin
+    S := S + IntToStr(I); // dl:ok concat-in-loop
+  end;
+  for I := 0 to 3 do
+  begin
+    S := S + Trim(S); // dl:ok concat-in-loop -- reviewed, the loop is bounded
+  end;
+  for I := 0 to 3 do
+  begin
+    S := S + UpperCase(S); // dl:ok concat-in-loop: reviewed, the loop is bounded
+  end;
+  for I := 0 to 3 do
+  begin
+    S := S + LowerCase(S); // dl:ok because reasons
+  end;
+  for I := 0 to 3 do
+  begin
+    S := S + IntToHex(I, 2);
+  end;
+  Writeln(S);
+end;
+
+end.

@@ -1,0 +1,17 @@
+unit uMain;
+
+interface
+
+uses
+  uLib, uGod;
+
+function Twice: Integer;
+
+implementation
+
+function Twice: Integer;
+begin
+  Result:= Used + Used;
+end;
+
+end.

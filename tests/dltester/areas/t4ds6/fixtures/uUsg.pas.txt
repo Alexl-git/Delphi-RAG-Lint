@@ -1,0 +1,19 @@
+unit uUsg;
+
+interface
+
+procedure Callee;
+procedure Caller;
+
+implementation
+
+procedure Callee;
+begin
+end;
+
+procedure Caller;
+begin
+  Callee;
+end;
+
+end.

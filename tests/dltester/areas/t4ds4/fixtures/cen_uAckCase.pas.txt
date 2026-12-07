@@ -1,0 +1,11 @@
+unit uAckCase;
+interface
+uses uProvider; // dl:census-ok UPROVIDER
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gProvOne then
+    gProvTwo:= cProvMax;
+end;
+end.

@@ -1,0 +1,12 @@
+unit uUse;
+interface
+uses uJob;
+function IsStreaming(AJob: TJob; AOther: TOther): Boolean;
+implementation
+function IsStreaming(AJob: TJob; AOther: TOther): Boolean;
+begin
+  if AJob.Streaming then              { R1 dotted read }
+    Exit(True);
+  Result := AOther.Streaming;         { R9 other class, same field name }
+end;
+end.

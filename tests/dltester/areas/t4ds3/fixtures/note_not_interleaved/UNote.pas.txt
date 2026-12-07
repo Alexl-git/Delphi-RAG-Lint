@@ -1,0 +1,15 @@
+unit UNote;
+
+interface
+
+function Calc(A: Integer): Integer;
+
+implementation
+
+function Calc(A: Integer): Integer;
+begin
+  Result := A * 37; Result := Result + 4211;
+  if A > 999 then Result := 12345; A := 0;
+end;
+
+end.

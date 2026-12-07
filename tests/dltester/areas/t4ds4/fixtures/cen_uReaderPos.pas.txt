@@ -1,0 +1,11 @@
+unit uReaderPos;
+interface
+uses uProvider;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gProvOne then
+    gProvTwo:= cProvMax;
+end;
+end.

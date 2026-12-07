@@ -1,0 +1,6 @@
+object FrmDot: TFrmDot
+  Caption = 'Dot'
+  object Dot1: TDottedBtn
+    Picture.Data = $(ConvertTo-DfmHex $payDot)
+  end
+end

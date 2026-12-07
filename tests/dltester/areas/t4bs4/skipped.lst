@@ -1,0 +1,3 @@
+run_v1511_CAST_shutdown	blocked: needs a private copy of a real project DB + a real .dproj (exits 77 SKIP without them); engine shutdown signalling -- handed to 4E/4F (runner not run)
+run_v1511_CLI_b16_rule_list_narrows	blocked: real DB copy (YADF.sqlite, a real project index) and wall-clock timing ratios -- handed to 4E/4F (runner not run)
+run_v152_BK-PERF	blocked: timed async lint-all with a shutdown signal mid-run (exit 4 stand-down vs --no-stand-down); needs a non-blocking TDLProcess -- handed to 4E/4F (runner not run)

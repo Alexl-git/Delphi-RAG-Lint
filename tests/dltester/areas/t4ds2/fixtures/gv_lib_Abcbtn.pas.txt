@@ -1,0 +1,41 @@
+unit Abcbtn;
+
+interface
+
+uses
+  Classes, Graphics;
+
+type
+  TabcNumGlyphs = 1..5;
+
+  TabcCustomPicSpeedBtn = class(TGraphicControl)
+  private
+    FPicture: TPicture;
+    FNumGlyphs: TabcNumGlyphs;
+  published
+    property Picture: TPicture read FPicture write FPicture;
+    property NumGlyphs: TabcNumGlyphs read FNumGlyphs write FNumGlyphs default 1;
+  end;
+
+  TabcToggleBtn = class(TabcCustomPicSpeedBtn)
+  end;
+
+  TDottedOpts = class(TPersistent)
+  private
+    FNumGlyphs: Integer;
+  published
+    property NumGlyphs: Integer read FNumGlyphs write FNumGlyphs default 3;
+  end;
+
+  TDottedBtn = class(TGraphicControl)
+  private
+    FPicture: TPicture;
+    FOptions: TDottedOpts;
+  published
+    property Picture: TPicture read FPicture write FPicture;
+    property Options: TDottedOpts read FOptions write FOptions;
+  end;
+
+implementation
+
+end.

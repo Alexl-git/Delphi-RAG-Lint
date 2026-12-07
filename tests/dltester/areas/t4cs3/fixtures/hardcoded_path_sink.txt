@@ -1,0 +1,209 @@
+unit HardcodedPathSink;
+
+interface
+
+implementation
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils, System.IniFiles;
+
+function FolderInUse(const ALabel, APath: string): Boolean; forward;
+function ReadCfg(const AKey: string): string; forward;
+
+function FolderInUse(const ALabel, APath: string): Boolean;
+begin
+  Result := (ALabel <> '') and (APath <> '');
+end;
+
+function ReadCfg(const AKey: string): string;
+begin
+  Result := AKey;
+end;
+
+// ---- MUST FIRE -------------------------------------------------------------
+
+procedure Case1_LocalThenSink;
+var
+  LPath: string;
+begin
+  LPath := 'C:\out\report.csv';
+  TFile.WriteAllText(LPath, 'x');
+end;
+
+procedure Case2_RelativePath;
+var
+  F: TextFile;
+begin
+  AssignFile(F, 'subdir\data.csv');
+end;
+
+procedure Case3_UncPath;
+var
+  S: TFileStream;
+begin
+  S := TFileStream.Create('\\server\share\x.dat', fmOpenRead);
+  S.Free;
+end;
+
+procedure Case4_ConcatPortion(const AName: string);
+var
+  SL: TStringList;
+begin
+  SL := TStringList.Create;
+  SL.LoadFromFile('C:\cfg\' + AName);
+  SL.Free;
+end;
+
+// ---- MUST STAY SILENT ------------------------------------------------------
+
+procedure Case5_NonSinkCall;
+begin
+  FolderInUse('Copy from folder', 'C:\FROM');
+end;
+
+procedure Case6_SearchNeedle(const AMess: string);
+var
+  N: Integer;
+begin
+  N := Pos('C:\FROM', AMess);
+  if N > 0 then Exit;
+end;
+
+procedure Case7_IniDefault(const AIni: TIniFile);
+var
+  S: string;
+begin
+  S := AIni.ReadString('General', 'EdtFrom', 'C:\');
+  if S = '' then Exit;
+end;
+
+procedure Case8_EnvironmentLeaf(const AText: string);
+begin
+  TFile.WriteAllText(AText, 'x');
+end;
+
+procedure Case9_ComputedOneStepBack;
+var
+  LPath: string;
+begin
+  LPath := ReadCfg('EdtFrom');
+  TFile.WriteAllText(LPath, 'x');
+end;
+
+procedure Case10_BareFilename;
+begin
+  TFile.WriteAllText('report.csv', 'x');
+end;
+
+procedure Case11_AssignedTwice;
+var
+  LPath: string;
+begin
+  LPath := 'C:\dead\store.csv';
+  LPath := ReadCfg('EdtFrom');
+  TFile.WriteAllText(LPath, 'x');
+end;
+
+// ---- MUST FIRE: a live hardcoded DEFAULT (owner ruling 2026-09-01) ---------
+
+procedure Case12_EnvThenHardcodedFallback;
+var
+  BdsDir, LibRelease: string;
+begin
+  BdsDir := ReadCfg('BDS');
+  if BdsDir = '' then BdsDir := 'C:\Program Files (x86)\Embarcadero\Studio\37.0';
+  LibRelease := TPath.Combine(BdsDir, 'lib\release');
+  if TDirectory.Exists(LibRelease) then Exit;
+end;
+
+procedure Case13_HardcodedDefaultThenConditional(const AFlag: Boolean);
+var
+  LPath: string;
+begin
+  LPath := 'C:\fallback\out.txt';
+  if AFlag then LPath := ReadCfg('EdtFrom');
+  TFile.WriteAllText(LPath, 'x');
+end;
+
+procedure Case14_DirectoryExistsSink;
+begin
+  if DirectoryExists('C:\ProgramData\IsThisTheTestBox') then Exit;
+end;
+
+// ---- MUST STAY SILENT: a leading slash PAIR is not automatically a UNC -----
+
+procedure Case15_CommentMarkerIsNotAPath;
+var
+  S: string;
+begin
+  S := '//';
+  Writeln(S);
+end;
+
+procedure Case16_RegexFragmentIsNotAPath;
+var
+  S: string;
+begin
+  S := '//\s*(TODO|FIXME|HACK)\b';
+  Writeln(S);
+end;
+
+procedure Case17_DocMarkerIsNotAPath;
+var
+  S: string;
+begin
+  S := '// ---';
+  Writeln(S);
+end;
+
+procedure Case18_DocPrefixDigitIsNotAPath;
+var
+  S: string;
+begin
+  S := '//1';
+  Writeln(S);
+end;
+
+procedure Case20_TimeFormatIsNotAPath;
+var
+  S: string;
+begin
+  S := 'h:nn';
+  Writeln(S);
+end;
+
+procedure Case21_LongTimeFormatIsNotAPath;
+var
+  S: string;
+begin
+  S := 'hh:mm:ss';
+  Writeln(S);
+end;
+
+procedure Case22_NamedPipeIsNotAPath;
+var
+  S: string;
+begin
+  S := '\\.\pipe\Micronite\Greeting';
+  Writeln(S);
+end;
+
+// ---- MUST FIRE: an IP-addressed UNC share is still a path -----------------
+
+procedure Case19_IpAddressedUncShare;
+var
+  S: string;
+begin
+  S := '\\192.168.1.10\share\data.csv';
+  Writeln(S);
+end;
+
+procedure Case23_ExtendedLengthPrefixIsAPath;
+var
+  S: string;
+begin
+  S := '\\?\C:\very\long\path\report.csv';
+  Writeln(S);
+end;
+
+end.

@@ -1,0 +1,22 @@
+unit ProjApp;
+
+interface
+
+type
+  TProjThing = class(TObject)
+  public
+    procedure Run;
+  end;
+
+implementation
+
+uses
+  LibHelper
+  , System.SysUtils
+  ;
+
+procedure TProjThing.Run;
+begin
+end;
+
+end.

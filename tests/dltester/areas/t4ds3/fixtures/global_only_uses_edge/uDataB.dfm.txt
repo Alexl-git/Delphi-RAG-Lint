@@ -1,0 +1,6 @@
+object dmData: TdmData
+  Height = 200
+  Width = 300
+  object qryThing: TFixQueryB
+  end
+end

@@ -1,0 +1,6 @@
+object dmFix: TdmFix
+  Height = 200
+  Width = 300
+  object styThing: TFixStyle
+  end
+end

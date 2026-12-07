@@ -1,0 +1,11 @@
+unit uDmReader;
+interface
+uses uDmProv;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gDmGlobal then
+    Exit;
+end;
+end.

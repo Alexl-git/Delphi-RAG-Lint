@@ -1,0 +1,20 @@
+DTEST4F slice s1 (1.68/1.69, helper h1): twins of the lsp / serve / realdb / python / node blocked runners. Area t4fs1, 381 tests, area run 381/381 after one -Rebuild.
+run_autocreate_project_db.ps1 -> DLT.T4fs1.AutocreateProjectDb   (23 tests; the F lock arm holds the lock from a pwsh child, as the runner)
+run_completion_detail_type_guard.ps1 -> DLT.T4fs1.CompletionDetailTypeGuard   (11 tests)
+run_completion_member_guard.ps1 -> DLT.T4fs1.CompletionMemberGuard   (38 tests)
+run_concat_in_loop_type_aware.ps1 -> DLT.T4fs1.ConcatInLoopTypeAwareLsp   (20 tests: the `lsp --db` arm only; the other arms stay in DLT.T2c1.ConcatInLoopTypeAware, so this runner is now fully twinned)
+run_cond_doc.ps1 -> DLT.T4fs1.CondDoc   (21 tests; N4 is SKIP-ONLY without DRAGLINT_COND_OLD_EXE, as the runner)
+run_cond_read.ps1 -> DLT.T4fs1.CondRead   (30 tests; the three A1 checks are SKIP-ONLY without DRAGLINT_COND_OLD_EXE)
+run_const_and_type_detail_guard.ps1 -> DLT.T4fs1.ConstAndTypeDetailGuard   (32 tests; the 7 LSP probes run in one scripted session)
+run_dbselect_all_library_sections.ps1 -> DLT.T4fs1.DbselectAllLibrarySections   (11 tests)
+run_exception_unit_writer.ps1 -> DLT.T4fs1.ExceptionUnitWriter   (51 tests)
+run_explicit_db_strict.ps1 -> DLT.T4fs1.ExplicitDbStrict   (24 tests; stale v12 DB via raw sqlite3.dll, DLT.T4fs1.Sqlite)
+run_extractor_version_guard.ps1 -> DLT.T4fs1.ExtractorVersionGuard   PARTIAL in one respect (14 tests): the runner sorts with culture-aware Sort-Object; the digest is computed under 5 candidate orders and the baseline verdict accepts any of them (a code change still changes all of them; a pure re-ordering bug is not seen)
+run_find_callers_kind_blind.ps1 -> DLT.T4fs1.FindCallersKindBlind   (7 tests)
+run_flow_typeref_not_a_read.ps1 -> DLT.T4fs1.FlowTyperefNotARead   (8 tests)
+run_forward_stub_is_not_a_class.ps1 -> DLT.T4fs1.ForwardStubIsNotAClass   (47 tests)
+run_hover_bundle_guard.ps1 -> DLT.T4fs1.HoverBundleGuard   (38 tests; the hover + 5 hoverBundle probes run in one scripted session)
+run_hover_callsite.ps1 -> DLT.T4fs1.HoverCallsite   (6 tests; python frame generator replaced by TT4fRpc.Frame; runner NOT run for AGREE (python), twin proven by RED)
+SKIPPED: run_docs_sync_guard (needs DocsSurfaceHarvest.ps1 + CliFlagVerbMap.ps1 ported), run_flag_verb_map (needs CliFlagVerbMap.ps1 ported) -- see skipped.lst
+RUNNER-RED (no twin; the runner fails on this tree, so a green twin would disagree): run_help_env_table.ps1 (E3: DRAGLINT_SHADOW_NOTED and DRAGLINT_STORE_TEST_LOSE_TX_FILE are quoted under src\ but are not rows of the --help Environment variables section -- a docs-drift / engine-doc defect); run_hermetic_engine_guard.ps1 (H1: 14+ guards take -Exe, mention "no manifest" and do not call Get-HermeticEngine, e.g. run_cond_select.ps1, run_cond_select_guard.ps1, run_v152_FIXLIB.ps1, run_v167_ORM167_O2_lint.ps1, run_v167_RG_D.ps1 -- the reviewed list is stale). Both twins were written, ran RED exactly like their runners (AGREE), and were removed from the area (copies in s1\runner-red\).
+EXTERNAL INPUTS: DLTESTER_ENGINE_EXE (private engine, no drag-lint.json); sqlite3.dll beside DLTester1.exe (staged by build_dltester.ps1); pwsh on PATH (autocreate lock holder). No real DB is opened: every --db passes TT4fDb.Guard; cond_* only STAT C:\Projects\.drag-lint\library-*.sqlite.

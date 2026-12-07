@@ -1,0 +1,11 @@
+unit uBare;
+interface
+function Tag: string;
+implementation
+uses
+  System.SysUtils;
+function Tag: string;
+begin
+  Result := IntToStr(GetTickCount - 1);   { 1.52.1 SLZ-RULE1: a Format argument no longer fires; a binary operand (timing shape) does }
+end;
+end.

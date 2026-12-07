@@ -1,0 +1,21 @@
+unit uIdxLib;
+
+interface
+
+uses System.Character;
+
+function TrimLeftCount(const S: string): Integer;
+
+implementation
+
+function TrimLeftCount(const S: string): Integer;
+var
+  First: Integer;
+begin
+  First:= 1;
+  while (First <= Length(S)) and S[First].IsWhiteSpace do
+    Inc(First);
+  Result:= First - 1;
+end;
+
+end.

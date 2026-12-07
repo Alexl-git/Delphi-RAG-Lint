@@ -1,0 +1,18 @@
+unit uStyleB;
+interface
+uses System.Classes;
+type
+  TFixStyle = class(TComponent)
+  end;
+  TdmFix = class(TDataModule)
+    styThing: TFixStyle;
+    procedure DoThing(Sender: TObject);
+  end;
+var
+  dmFix       : TdmFix;
+  gSkipRefresh: Boolean;
+implementation
+procedure TdmFix.DoThing(Sender: TObject);
+begin
+end;
+end.

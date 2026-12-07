@@ -1,0 +1,22 @@
+unit uFieldReader;
+interface
+uses uGlobalsB;
+type
+  TLocalCounter = class
+  private
+    FCount: Integer;
+  public
+    procedure Bump;
+  end;
+procedure DoWork;
+implementation
+procedure TLocalCounter.Bump;
+begin
+  FCount:= FCount + 1;
+end;
+procedure DoWork;
+begin
+  if gOnlyLink then
+    Exit;
+end;
+end.

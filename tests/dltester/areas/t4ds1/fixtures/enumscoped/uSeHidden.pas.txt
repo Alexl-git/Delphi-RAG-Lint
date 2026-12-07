@@ -1,0 +1,7 @@
+unit uSeHidden;
+interface
+{$SCOPEDENUMS ON}
+type
+  TSeHidden = (shOnly, shTwo);
+implementation
+end.

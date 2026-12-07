@@ -1,0 +1,25 @@
+unit uCons;
+
+interface
+
+uses uProv;
+
+type
+  TConsumer = class
+  private
+    FProv: TProvider;
+  public
+    procedure Go;
+  end;
+
+implementation
+
+procedure TConsumer.Go;
+begin
+  FProv.Work;
+  FProv.Value := 3; { C2 }
+  with FProv do
+    Flag := True; { C4 }
+end;
+
+end.

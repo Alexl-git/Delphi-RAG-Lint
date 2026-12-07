@@ -1,0 +1,19 @@
+object Form1: TForm1
+  object dsA: TDataSource
+    DataSet = tblA
+  end
+  object tblA: TFDTable
+  end
+  object edtF1: TDBEdit
+    DataSource = dsA
+    DataField = 'WrkOrdrNmbr'
+  end
+  object edtF2: TcxDBTextEdit
+    DataBinding.DataSource = dsA
+    DataBinding.DataField = 'WrkOrdrNmbr'
+  end
+  object edtF3: TDBEdit
+    DataSource = dsA
+    DataField = 'WrkOrdrNmbr'
+  end
+end

@@ -1,0 +1,27 @@
+unit uMemberMethodReader;
+interface
+uses uGlobalsB;
+type
+  TLocalPoker = class
+  public
+    procedure Poke;
+  end;
+procedure DoWork;
+implementation
+procedure TLocalPoker.Poke;
+begin
+end;
+procedure DoWork;
+var
+  L: TLocalPoker;
+begin
+  if gOnlyLink then
+    Exit;
+  L:= TLocalPoker.Create;
+  try
+    L.Poke;
+  finally
+    L.Free;
+  end;
+end;
+end.

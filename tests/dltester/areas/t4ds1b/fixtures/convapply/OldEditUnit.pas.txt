@@ -1,0 +1,38 @@
+unit OldEditUnit;
+
+interface
+
+uses
+  Classes;
+
+type
+  TNotifyEvent = procedure(Sender: TObject) of object;
+
+  TFont2 = class(TPersistent)
+  private
+    FSize: Integer;
+  published
+    property Size: Integer read FSize write FSize;
+  end;
+
+  TOldEdit = class(TComponent)
+  private
+    FCaption: string;
+    FFont: TFont2;
+    FOnClick: TNotifyEvent;
+    FEnabled: Boolean;
+    FHint: string;
+  published
+    property Caption: string read FCaption write FCaption;
+    property Font: TFont2 read FFont write FFont;
+    property OnClick: TNotifyEvent read FOnClick write FOnClick;
+    { Phase 8: absent from MyForm.dfm because it sits at its declared default,
+      so its value is READABLE and must be carried across explicitly. }
+    property Enabled: Boolean read FEnabled write FEnabled default True;
+    { Phase 8 control: absent with NO default clause, so genuinely unknown. }
+    property Hint: string read FHint write FHint;
+  end;
+
+implementation
+
+end.

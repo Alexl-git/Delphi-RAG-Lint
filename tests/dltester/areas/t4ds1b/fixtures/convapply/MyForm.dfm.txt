@@ -1,0 +1,9 @@
+object MyForm: TMyForm
+  object Edit1: TOldEdit
+    Caption = 'Hi'
+    OnClick = MyForm1Click
+    object Font: TFont2
+      Size = 12
+    end
+  end
+end

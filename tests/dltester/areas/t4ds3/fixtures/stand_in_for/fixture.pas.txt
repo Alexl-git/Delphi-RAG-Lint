@@ -1,0 +1,40 @@
+unit uStandIn;
+
+interface
+
+type
+  TCfgRec = record
+    Count: Integer;
+    procedure Init;
+  end;
+
+procedure UseIt;
+
+implementation
+
+procedure TCfgRec.Init;
+begin
+  Count:= 0;
+end;
+
+procedure UseIt;
+var
+  R: TCfgRec;
+begin
+  R.Init;
+  if R.Count > 0 then Exit;
+end;
+
+{ Deliberate, store-INDEPENDENT finding. Without at least one finding that
+  survives on the store-backed real path, the equality assertion below compares
+  two EMPTY sets and passes for a build where the flag does not exist at all.
+  That is not a hypothetical: it is what this guard did on its first run. }
+procedure Swallow;
+begin
+  try
+    UseIt;
+  except
+  end;
+end;
+
+end.

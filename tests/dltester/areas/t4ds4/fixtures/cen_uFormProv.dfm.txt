@@ -1,0 +1,5 @@
+object frmProv: TfrmProv
+  Caption = ''Prov''
+  object edtOne: TEdit
+  end
+end

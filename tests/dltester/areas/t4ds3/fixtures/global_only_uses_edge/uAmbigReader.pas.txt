@@ -1,0 +1,10 @@
+unit uAmbigReader;
+interface
+uses uGlobalsB;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  gAmbig:= gAmbig + 1;
+end;
+end.

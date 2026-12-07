@@ -1,0 +1,6 @@
+unit uAmbigThird;
+interface
+var
+  gAmb: Integer;
+implementation
+end.

@@ -1,0 +1,67 @@
+unit uAttr;
+
+interface
+
+uses System.SysUtils;
+
+type
+  EImport = class(Exception);
+
+  [ComponentPlatforms($FFFF)]
+  TFoo = class
+  private
+    [Weak] FOwner: TObject;
+    [Weak] F1, F2: TObject;
+    function GetV: Integer;
+  public
+    [Deprecated('x')]
+    procedure Bar(const [Ref] A: Integer); virtual;
+    [A1, A2('q', 2)]
+    procedure Baz;
+    [S1]
+    [S2(1)]
+    property V: Integer read GetV;
+    class procedure Die; static; noreturn;
+  end;
+
+procedure Fail(const AText: string); noreturn;
+procedure Fail2; noreturn;
+[Hidden]
+procedure Plain;
+
+implementation
+
+function TFoo.GetV: Integer;
+begin
+  Result:= 0;
+end;
+
+procedure Fail(const AText: string);
+begin
+  if AText <> '' then
+    raise EImport.Create(AText);
+end;
+
+procedure Fail2;
+begin
+  Halt(1);
+end;
+
+procedure Plain;
+begin
+end;
+
+procedure TFoo.Bar(const [Ref] A: Integer);
+begin
+end;
+
+procedure TFoo.Baz;
+begin
+end;
+
+class procedure TFoo.Die;
+begin
+  Fail('x');
+end;
+
+end.

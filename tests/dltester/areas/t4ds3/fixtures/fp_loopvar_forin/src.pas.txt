@@ -1,0 +1,56 @@
+unit fploopvar;
+
+interface
+
+type
+  TRow = record
+    Items: TArray<Integer>;
+  end;
+
+function Rebound(const pRows: TArray<TRow>; const pIdx: TArray<Integer>): Integer;
+function Stale(const pRows: TArray<TRow>): Integer;
+function AfterForIn(const pRows: TArray<TRow>; const pIdx: TArray<Integer>): Integer;
+
+implementation
+
+function Rebound(const pRows: TArray<TRow>; const pIdx: TArray<Integer>): Integer;
+var
+  lI, lS: Integer;
+begin
+  Result := 0;
+  for lI := 0 to High(pRows) do
+    Result := Result + Length(pRows[lI].Items);
+  try
+    for lI in pIdx do
+      for lS in pRows[lI].Items do
+        Result := Result + lS;
+    for lI in pIdx do
+      Result := Result + pRows[lI].Items[0];
+  finally
+    Result := Result + 1;
+  end;
+end;
+
+function Stale(const pRows: TArray<TRow>): Integer;
+var
+  lI: Integer;
+begin
+  Result := 0;
+  for lI := 0 to High(pRows) do
+    Result := Result + Length(pRows[lI].Items);
+  Result := Result + lI;
+end;
+
+function AfterForIn(const pRows: TArray<TRow>; const pIdx: TArray<Integer>): Integer;
+var
+  lI: Integer;
+begin
+  Result := 0;
+  for lI := 0 to High(pRows) do
+    Result := Result + Length(pRows[lI].Items);
+  for lI in pIdx do
+    Result := Result + lI;
+  Result := Result + lI;
+end;
+
+end.

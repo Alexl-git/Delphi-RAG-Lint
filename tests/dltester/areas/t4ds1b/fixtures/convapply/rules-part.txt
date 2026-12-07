@@ -1,0 +1,9 @@
+#convert TOldEdit -> TNewEdit, NewEditUnit
+#link Text <- Caption
+#convert TOldCol -> TNewCol, PartUnit
+#link Width <- Width
+#link Flag2 <- Flag
+#default Width = 99
+#mapping ColMap from PartUnit.TColEnum to PartUnit.TNewCol
+#mapping ColMap #when Width = '999' -> Width = '1'
+#apply ColMap

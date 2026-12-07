@@ -1,0 +1,18 @@
+unit uLFP;
+interface
+procedure P;
+implementation
+procedure P;
+var
+  FHandle: Integer;
+  FLastError: string;
+  F: Integer;
+  F1: Integer;
+begin
+  FHandle := 1;
+  FLastError := 'x';
+  F := 2;
+  F1 := 3;
+  Writeln(FHandle, FLastError, F, F1);
+end;
+end.

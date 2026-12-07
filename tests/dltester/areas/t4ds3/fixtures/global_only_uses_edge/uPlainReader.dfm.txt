@@ -1,0 +1,3 @@
+object frmPlainReader: TfrmPlainReader
+  Caption = 'Plain'
+end

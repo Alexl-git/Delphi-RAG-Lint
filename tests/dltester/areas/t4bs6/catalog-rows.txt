@@ -1,0 +1,9 @@
+run_v166_ORMN.ps1	DLT.T4bs6.Ormn	t4bs6	9 tests	twin
+run_v167_COPYBIND.ps1	DLT.T4bs6.Copybind	t4bs6	29 tests	twin
+run_v167_EXT_PARAMCHAIN.ps1	DLT.T4bs6.ExtParamchain	t4bs6	16 tests	twin
+run_v167_EXTCATCH_TYU1.ps1	DLT.T4bs6.ExtcatchTyu1	t4bs6	14 tests	twin
+run_v167_RCG1_rules.ps1	DLT.T4bs6.Rcg1Rules	t4bs6	88 tests	twin
+run_v167_RCG2_rules.ps1	DLT.T4bs6.Rcg2Rules	t4bs6	77 tests	twin
+run_v167_RCG3_rules.ps1	DLT.T4bs6.Rcg3Rules	t4bs6	49 tests	twin
+run_v167_RCG5.ps1	DLT.T4bs6.Rcg5	t4bs6	66 tests	twin
+run_v167_RG_D.ps1	DLT.T4bs6.RgD	t4bs6	39 tests	twin

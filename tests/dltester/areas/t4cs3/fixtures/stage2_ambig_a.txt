@@ -1,0 +1,14 @@
+unit uAmbigA;
+
+interface
+
+function AmbiguousPath: string;
+
+implementation
+
+function AmbiguousPath: string;
+begin
+  Result := 'C:\ambig\a.txt';
+end;
+
+end.
