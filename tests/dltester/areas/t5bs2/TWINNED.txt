@@ -8,3 +8,6 @@ run_purity_rules -> PurityRules
 run_query_oracle -> QueryOracle  PARTIAL (ref_types-dropped / type_ancestors-emptied arms + control-DB check: need writable sqlite)
 run_read_never_assigned -> ReadNeverAssigned
 run_rtti_unavailable -> RttiUnavailable
+run_unused_enum_value -> UnusedEnumValue
+run_unused_global -> UnusedGlobal
+run_unused_private -> UnusedPrivate

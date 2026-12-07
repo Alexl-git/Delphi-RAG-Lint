@@ -42,6 +42,7 @@ uses
 const
   cRule = 'read-never-assigned';
   cDir = 'tests\lint-project\read-never-assigned';
+  cFile = 'uRnaDecl.pas';
   cTriggerCount = 5;
   cRun3Count = 10;
   cTriggers: array[0..4] of string = ('TRIGGER-FIELD', 'TRIGGER-OBJ', 'TRIGGER-GLOBAL', 'TRIGGER-BARENAME', 'TRIGGER-QUALIFIED');
@@ -55,22 +56,6 @@ const
   cEditNew: array[0..4] of string = ('RnaShow(TRnaHolder(pObj).FCast);', 'with H do RnaShow(FWith);', 'RnaShow(FVarArg);', 'read FSize;', 'RnaShow(GInitSec);');
   cEditMarker: array[0..4] of string = ('CONTROL-HARDCAST', 'CONTROL-WITH', 'CONTROL-VARARG', 'CONTROL-PROPSETTER', 'CONTROL-INIT');
 
-function OfRule(const pAll: TArray<TTwinFind>): TArray<TTwinFind>;
-begin
-  Result:= nil;
-  for var F: TTwinFind in pAll do
-    if (F.Rule = cRule) and SameText(F.FileName, 'uRnaDecl.pas') then
-      Result:= Result + [F];
-end;
-
-function CountAt(const pAll: TArray<TTwinFind>; pLine: Integer): Integer;
-begin
-  Result:= 0;
-  for var F: TTwinFind in pAll do
-    if F.Line = pLine then
-      Inc(Result);
-end;
-
 procedure TDLT5bs2ReadNeverAssignedTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -81,12 +66,12 @@ begin
     var Ix: TDLProcResult:= TT3.Go(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
     FRec.Add('index exits 0', Ix.ExitCode = 0, 'exit=' + IntToStr(Ix.ExitCode));
 
-    var A: TArray<TTwinFind>:= OfRule(TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--rule', cRule]));
+    var A: TArray<TTwinFind>:= TT5.OfRule(TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--rule', cRule]), cRule, cFile);
     FRec.Add('run 1: exactly 5 findings', Length(A) = cTriggerCount, 'count=' + IntToStr(Length(A)));
     for var T: string in cTriggers do
     begin
       var L: Integer:= TT5.LineOf(Decl, T);
-      FRec.Add(T + ' fires', CountAt(A, L) = 1, 'line=' + IntToStr(L));
+      FRec.Add(T + ' fires', TT5.CountAt(A, L) = 1, 'line=' + IntToStr(L));
     end;
     var NMsg: Integer:= 0;
     var MsgOk: Boolean:= False;
@@ -100,15 +85,15 @@ begin
     for var C: string in cControls do
     begin
       var L: Integer:= TT5.LineOf(Decl, C);
-      FRec.Add(C + ' stays silent', CountAt(A, L) = 0, 'line=' + IntToStr(L));
+      FRec.Add(C + ' stays silent', TT5.CountAt(A, L) = 0, 'line=' + IntToStr(L));
     end;
 
-    var Def: TArray<TTwinFind>:= OfRule(TT5.Json(Fx, ['lint-all', '--db', Fx.Db]));
+    var Def: TArray<TTwinFind>:= TT5.OfRule(TT5.Json(Fx, ['lint-all', '--db', Fx.Db]), cRule, cFile);
     FRec.Add('run 1b ON by default: plain lint-all gives the same 5', Length(Def) = cTriggerCount, 'count=' + IntToStr(Length(Def)));
 
     var R2: TArray<TTwinFind>:= TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--disable', cRule]);
     FRec.Add('run 2 is not vacuous (lint-all returned findings)', Length(R2) > 0, 'total=' + IntToStr(Length(R2)));
-    FRec.Add('run 2 --disable: no finding of the rule', Length(OfRule(R2)) = 0);
+    FRec.Add('run 2 --disable: no finding of the rule', Length(TT5.OfRule(R2, cRule, cFile)) = 0);
 
     var Sd: string:= Fx.P('src\uRnaDecl.pas');
     var Su: string:= Fx.P('src\uRnaUse.pas');
@@ -125,12 +110,12 @@ begin
     TFile.WriteAllText(Sd, Td, TEncoding.ASCII);
     TFile.WriteAllText(Su, Tu, TEncoding.ASCII);
     TT3.Go(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
-    var C3: TArray<TTwinFind>:= OfRule(TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--rule', cRule]));
+    var C3: TArray<TTwinFind>:= TT5.OfRule(TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--rule', cRule]), cRule, cFile);
     FRec.Add('run 3: 5 triggers + 5 positive controls', Length(C3) = cRun3Count, 'count=' + IntToStr(Length(C3)));
     for var M: string in cEditMarker do
     begin
       var L: Integer:= TT5.LineOf(Decl, M);
-      FRec.Add('run 3 ' + M + ' fires once its write is gone', CountAt(C3, L) = 1, 'line=' + IntToStr(L));
+      FRec.Add('run 3 ' + M + ' fires once its write is gone', TT5.CountAt(C3, L) = 1, 'line=' + IntToStr(L));
     end;
   finally
     Fx.Free;

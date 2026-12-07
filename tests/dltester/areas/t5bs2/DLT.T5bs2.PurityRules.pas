@@ -53,30 +53,6 @@ begin
       Exit(I + 1);
 end;
 
-function OfRule(const pAll: TArray<TTwinFind>; const pRule: string): TArray<TTwinFind>;
-begin
-  Result:= nil;
-  for var F: TTwinFind in pAll do
-    if F.Rule = pRule then
-      Result:= Result + [F];
-end;
-
-function CountLike(const pAll: TArray<TTwinFind>; const pMask: string): Integer;
-begin
-  Result:= 0;
-  for var F: TTwinFind in pAll do
-    if MatchesMask(F.Msg, pMask) then
-      Inc(Result);
-end;
-
-function CountAt(const pAll: TArray<TTwinFind>; pLine: Integer): Integer;
-begin
-  Result:= 0;
-  for var F: TTwinFind in pAll do
-    if F.Line = pLine then
-      Inc(Result);
-end;
-
 function MsgOf(const pAll: TArray<TTwinFind>; const pNeedle: string): string;
 begin
   Result:= '';
@@ -112,13 +88,13 @@ begin
     var WrapLine: Integer:= FirstLine(Fixture, '^\s*Twice\(6\);');
 
     var F0: TArray<TTwinFind>:= TT5.Json(Fx, ['lint-all', '--db', Fx.Db]);
-    var D0: TArray<TTwinFind>:= OfRule(F0, cDiscard);
-    var Off1: Integer:= Length(OfRule(F0, cQuery));
+    var D0: TArray<TTwinFind>:= TT5.OfRule(F0, cDiscard);
+    var Off1: Integer:= Length(TT5.OfRule(F0, cQuery));
     var F3: TArray<TTwinFind>:= TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--disable', cDiscard]);
-    var Off3: Integer:= Length(OfRule(F3, cDiscard));
+    var Off3: Integer:= Length(TT5.OfRule(F3, cDiscard));
     var F: TArray<TTwinFind>:= TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--enable', cDiscard + ',' + cQuery]);
-    var D: TArray<TTwinFind>:= OfRule(F, cDiscard);
-    var Q: TArray<TTwinFind>:= OfRule(F, cQuery);
+    var D: TArray<TTwinFind>:= TT5.OfRule(F, cDiscard);
+    var Q: TArray<TTwinFind>:= TT5.OfRule(F, cQuery);
     var DOne: Boolean:= Length(D) = 1;
 
     FRec.Add('onDiscard', (Length(D0) = 1) and (D0[0].Line = StmtLine), 'd0=' + IntToStr(Length(D0)) + ' stmtLine=' + IntToStr(StmtLine));
@@ -127,24 +103,24 @@ begin
     FRec.Add('offDisable', (Off3 = 0) and (Length(F3) > 0), IntToStr(Off3) + ' of ' + IntToStr(Length(F3)));
     FRec.Add('a1', DOne and MatchesMask(D[0].Msg, '*Twice*'), IntToStr(Length(D)));
     FRec.Add('a1b', DOne and (D[0].Line = StmtLine), IntToStr(Length(D)));
-    FRec.Add('a2', CountAt(D, ExprLine) = 0, 'exprLine=' + IntToStr(ExprLine));
-    FRec.Add('a3', CountLike(D, '*FillOut*') = 0);
-    FRec.Add('a7(wrap)', CountAt(D, WrapLine) = 0, 'wrapLine=' + IntToStr(WrapLine));
+    FRec.Add('a2', TT5.CountAt(D, ExprLine) = 0, 'exprLine=' + IntToStr(ExprLine));
+    FRec.Add('a3', TT5.CountLike(D, '*FillOut*') = 0);
+    FRec.Add('a7(wrap)', TT5.CountAt(D, WrapLine) = 0, 'wrapLine=' + IntToStr(WrapLine));
     FRec.Add('a8(evidence)', DOne and MatchesMask(D[0].Msg, '*effect_free=1*'));
-    FRec.Add('a4', (Length(Q) = cWantQuery) and (CountLike(Q, '*GetAndBump*') = 1), IntToStr(Length(Q)));
-    FRec.Add('a5', CountLike(Q, '*IsReady*') = 0);
-    FRec.Add('a6', CountLike(Q, '*GetCount*') = 0);
+    FRec.Add('a4', (Length(Q) = cWantQuery) and (TT5.CountLike(Q, '*GetAndBump*') = 1), IntToStr(Length(Q)));
+    FRec.Add('a5', TT5.CountLike(Q, '*IsReady*') = 0);
+    FRec.Add('a6', TT5.CountLike(Q, '*GetCount*') = 0);
     var MPath: string:= StoredFact(Fx, 'GetPath');
     FRec.Add('a9(one-sided)', MatchesMask(MPath, '*touches file system') and not MPath.Contains('|'), MPath);
     var MLog: string:= MsgOf(Q, 'GetLog');
     FRec.Add('a10(joined)', MatchesMask(MLog, '*touches file system; transactions: starts, commits*') and not MLog.Contains('|'), MLog);
     var SFrom: string:= StoredFact(Fx, 'GetFrom');
-    FRec.Add('a11(procedure)', SameText(SFrom, 's ~ writes field FCount') and (CountLike(Q, '*GetFrom*') = 0), SFrom);
+    FRec.Add('a11(procedure)', SameText(SFrom, 's ~ writes field FCount') and (TT5.CountLike(Q, '*GetFrom*') = 0), SFrom);
     var SFind: string:= StoredFact(Fx, 'FindRow');
-    FRec.Add('a12(sql read)', MatchesMask(SFind, 'g,* ~ reads SQL T') and (CountLike(Q, '*FindRow*') = 0), SFind);
-    FRec.Add('a13(touch)', MatchesMask(MPath, 'g,* ~ touches file system') and (CountLike(Q, '*GetPath*') = 0), MPath);
+    FRec.Add('a12(sql read)', MatchesMask(SFind, 'g,* ~ reads SQL T') and (TT5.CountLike(Q, '*FindRow*') = 0), SFind);
+    FRec.Add('a13(touch)', MatchesMask(MPath, 'g,* ~ touches file system') and (TT5.CountLike(Q, '*GetPath*') = 0), MPath);
     var SGap: string:= StoredFact(Fx, 'HasGap');
-    FRec.Add('a14(gap witness)', MatchesMask(SGap, 'g,* ~ *(unbound)') and (CountLike(Q, '*HasGap*') = 0), SGap);
+    FRec.Add('a14(gap witness)', MatchesMask(SGap, 'g,* ~ *(unbound)') and (TT5.CountLike(Q, '*HasGap*') = 0), SGap);
   finally
     Fx.Free;
   end;

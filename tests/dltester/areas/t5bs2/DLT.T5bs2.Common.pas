@@ -36,6 +36,23 @@ type
     /// <param name="pMarker">Marker text.</param>
     /// <returns>The sorted lines.</returns>
     class function MarkerLines(const pFile, pMarker: string): TArray<Integer>;
+    /// <summary>The findings of one rule, optionally only those of one file (name compared case-insensitively).</summary>
+    /// <param name="pAll">The findings.</param>
+    /// <param name="pRule">Rule id.</param>
+    /// <param name="pFileName">File name without folder; empty for every file.</param>
+    /// <returns>The matching findings in input order.</returns>
+    class function OfRule(const pAll: TArray<TTwinFind>; const pRule: string; const pFileName: string = ''): TArray<TTwinFind>;
+    /// <summary>How many findings start on a line, optionally only in one file.</summary>
+    /// <param name="pAll">The findings.</param>
+    /// <param name="pLine">1-based line.</param>
+    /// <param name="pFileName">File name without folder; empty for every file.</param>
+    /// <returns>The count.</returns>
+    class function CountAt(const pAll: TArray<TTwinFind>; pLine: Integer; const pFileName: string = ''): Integer;
+    /// <summary>How many findings carry a message matching a wildcard mask (PowerShell -like, case-insensitive).</summary>
+    /// <param name="pAll">The findings.</param>
+    /// <param name="pMask">The mask (* and ?).</param>
+    /// <returns>The count.</returns>
+    class function CountLike(const pAll: TArray<TTwinFind>; const pMask: string): Integer;
     /// <summary>1-based lines of a file that match a regular expression, case-insensitive (PowerShell -match / Select-String).</summary>
     /// <param name="pFile">File path.</param>
     /// <param name="pPattern">The pattern.</param>
@@ -109,6 +126,30 @@ begin
   for var I: Integer:= 0 to High(Ls) do
     if Ls[I].Contains(pMarker) then
       Result:= Result + [I + 1];
+end;
+
+class function TT5.OfRule(const pAll: TArray<TTwinFind>; const pRule, pFileName: string): TArray<TTwinFind>;
+begin
+  Result:= nil;
+  for var F: TTwinFind in pAll do
+    if (F.Rule = pRule) and ((pFileName = '') or SameText(F.FileName, pFileName)) then
+      Result:= Result + [F];
+end;
+
+class function TT5.CountAt(const pAll: TArray<TTwinFind>; pLine: Integer; const pFileName: string): Integer;
+begin
+  Result:= 0;
+  for var F: TTwinFind in pAll do
+    if (F.Line = pLine) and ((pFileName = '') or SameText(F.FileName, pFileName)) then
+      Inc(Result);
+end;
+
+class function TT5.CountLike(const pAll: TArray<TTwinFind>; const pMask: string): Integer;
+begin
+  Result:= 0;
+  for var F: TTwinFind in pAll do
+    if MatchesMask(F.Msg, pMask) then
+      Inc(Result);
 end;
 
 class function TT5.RegexLines(const pFile, pPattern: string): TArray<Integer>;
