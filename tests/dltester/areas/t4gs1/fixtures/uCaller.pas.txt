@@ -1,0 +1,20 @@
+unit uCaller;
+
+interface
+
+uses
+  uLib;
+
+procedure Go;
+
+implementation
+
+procedure Go;
+var
+  X: TLibThing;
+begin
+  X := TLibThing.Create;
+  X.Ping;
+end;
+
+end.

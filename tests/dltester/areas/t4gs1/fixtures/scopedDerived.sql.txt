@@ -1,0 +1,15 @@
+SELECT 'RT|' || f.path || '|' || r.start_line || '|' || r.start_col || '|' || r.name_text || '|' ||
+       COALESCE(ts.qualified_name,'<null>') || '|' || t.type_qname || '|' || t.via
+FROM ref_types t JOIN refs r ON r.id = t.ref_id JOIN files f ON f.id = r.file_id
+LEFT JOIN symbols ts ON ts.id = t.type_symbol_id
+UNION ALL
+SELECT 'ET|' || f.path || '|' || r.start_line || '|' || r.start_col || '|' || r.name_text || '|' ||
+       COALESCE(ts.qualified_name,'<null>') || '|' || t.type_qname
+FROM ref_element_types t JOIN refs r ON r.id = t.ref_id JOIN files f ON f.id = r.file_id
+LEFT JOIN symbols ts ON ts.id = t.type_symbol_id
+UNION ALL
+SELECT 'RR|' || f.path || '|' || r.start_line || '|' || r.start_col || '|' || r.name_text || '|' ||
+       q.start_line || '|' || q.start_col || '|' || q.name_text
+FROM ref_receivers x JOIN refs r ON r.id = x.ref_id JOIN refs q ON q.id = x.receiver_ref_id
+JOIN files f ON f.id = r.file_id
+ORDER BY 1

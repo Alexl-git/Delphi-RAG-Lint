@@ -1,0 +1,17 @@
+unit uLib;
+
+interface
+
+type
+  TLibThing = class
+  public
+    procedure Ping;
+  end;
+
+implementation
+
+procedure TLibThing.Ping;
+begin
+end;
+
+end.

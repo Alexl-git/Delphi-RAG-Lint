@@ -1,0 +1,12 @@
+run_raise_handle_types.ps1 -> DLT.T4gs1.RaiseHandleTypes   (8 tests, 1:1; PARTIAL: arm D needs -BaselineExe, an older engine -- not twinned, stays in the runner)
+run_reconcile_applied_outcome.ps1 -> DLT.T4gs1.ReconcileAppliedOutcome   (14 tests, 1:1; fixture tests\fixtures\reconcile copied per phase)
+run_reconcile_only_selection.ps1 -> DLT.T4gs1.ReconcileOnlySelection   (18 tests, 1:1; fixture tests\fixtures\reconcile copied per phase)
+run_routine_local_decls.ps1 -> DLT.T4gs1.RoutineLocalDecls   (20 tests, 1:1; --library-db none like the runner)
+run_scoped_calls_with_library_guard.ps1 -> DLT.T4gs1.ScopedCallsWithLibraryGuard   (15 tests, 1:1; scratch library DB via --library-db, env DRAGLINT_NO_SCOPED_RESOLVE around whole-DB runs)
+run_sql_dollar_identifier.ps1 -> DLT.T4gs1.SqlDollarIdentifier   (18 tests, 1:1; case-insensitive compare like the runner's -eq)
+run_sql_quoted_identifier.ps1 -> DLT.T4gs1.SqlQuotedIdentifier   (22 tests, 1:1; case-sensitive like -ceq; NOT the plural run_sql_quoted_identifiers.ps1 = DLT.T4bs3.SqlQuotedIdentifiers, which tests the SQL-script extractor / sql_column symbols)
+SKIPPED: none
+SKIP-ONLY (Assert.Pass SKIP): none
+UNTWINNED: none
+Total t4gs1 tests: 115
+NOTE: the two reconcile runners dot-source _manifest_common.ps1 without -Exe, so they always run the tree's own src\cli\Win64\Debug exe; the agreement runs used an unmodified copy of the runners with the lane engine placed at that path.
