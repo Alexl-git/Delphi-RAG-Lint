@@ -719,7 +719,7 @@ var
   Lines: TDictionary<string, TArray<string>>;
   Seeds: TList<TApp2Seed>;
   P, Text, ProjBase, Name: string;
-  Item: TApp2File;
+  Item, Prev: TApp2File;
   F: TLintFinding;
   Mine: Boolean;
 begin
@@ -749,7 +749,11 @@ begin
         Item.Src := TAppSrc.Create(Text);
         Mine:= (ProjBase = '') or (UnitOf(P) = ProjBase);
         if not SameText(ExtractFileExt(P), '.dpr') then
-          Units.AddOrSetValue(UnitOf(P), Item)
+        begin
+          // L4-PRODSMALL-167 T3-03: a second file of the same unit name replaces the first; free the replaced source
+          if Units.TryGetValue(UnitOf(P), Prev) then Prev.Src.Free;
+          Units.AddOrSetValue(UnitOf(P), Item);
+        end
         // 1.54.1 INT: the writeln-in-gui-app decision (directives, not raw text; DCC_ConsoleTarget via the probe)
         else if Mine and (ProgramSrcHasConsole(Item.Src, '', '', '') or
           (Assigned(AProgramHasConsole) and AProgramHasConsole())) then

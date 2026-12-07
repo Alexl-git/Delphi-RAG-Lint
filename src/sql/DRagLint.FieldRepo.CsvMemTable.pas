@@ -55,7 +55,7 @@ function GenMemTableFromCsvFile(const pCsvFile: string; const pName: string = 'F
 implementation
 
 uses
-  System.Classes, System.TypInfo, Data.DB;
+  System.Classes, System.TypInfo, System.IOUtils, Winapi.Windows, Data.DB;
 
 const
   CMinCols = 4;
@@ -147,17 +147,26 @@ begin
   end;
 end;
 
-function GenMemTableFromCsvFile(const pCsvFile: string; const pName: string): string;
+/// <summary>Decodes the bytes of a user CSV: a BOM wins, else UTF-8 when the bytes are valid UTF-8, else the ANSI code page.</summary>
+function DecodeCsvBytes(const pBytes: TBytes): string;
 var
-  List: TStringList;
+  VEnc: TEncoding;
+  VSkip: Integer;
 begin
-  List := TStringList.Create;
-  try
-    List.LoadFromFile(pCsvFile);
-    Result := GenMemTableFromCsv(List.Text, pName);
-  finally
-    List.Free;
+  VEnc := nil;
+  VSkip := TEncoding.GetBufferEncoding(pBytes, VEnc, nil);
+  if VEnc = nil then
+  begin
+    VEnc := if (Length(pBytes) = 0) or
+       (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, PAnsiChar(@pBytes[0]), Length(pBytes), nil, 0) > 0)
+      then TEncoding.UTF8 else TEncoding.ANSI;
   end;
+  Result := VEnc.GetString(pBytes, VSkip, Length(pBytes) - VSkip);
+end;
+
+function GenMemTableFromCsvFile(const pCsvFile: string; const pName: string): string;
+begin
+  Result := GenMemTableFromCsv(DecodeCsvBytes(TFile.ReadAllBytes(pCsvFile)), pName);
 end;
 
 end.
