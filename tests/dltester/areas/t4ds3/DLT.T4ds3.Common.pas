@@ -66,6 +66,19 @@ type
     /// <param name="pMerge">True for 2>&amp;1 on the same handle, False for 2>nul.</param>
     /// <returns>The captured text.</returns>
     class function ViaCmd(pFx: TC4Fx; const pArgs: array of string; pMerge: Boolean): string;
+    /// <summary>Opens a scratch folder, writes one fixture into it, lints it with the given extra arguments and frees the folder.</summary>
+    /// <param name="pName">Scratch folder name.</param>
+    /// <param name="pFixture">Fixture path below fixtures.</param>
+    /// <param name="pUnit">File name the fixture is written as.</param>
+    /// <param name="pExtra">Extra lint arguments.</param>
+    /// <returns>The lint stdout.</returns>
+    class function LintOnce(const pName, pFixture, pUnit: string; const pExtra: array of string): string;
+    /// <summary>Indexes a folder into a scratch DB and records the "fixture indexed with no errors" sanity check.</summary>
+    /// <param name="pFx">The scratch folder.</param>
+    /// <param name="pDir">The folder to index.</param>
+    /// <param name="pDb">The scratch DB path.</param>
+    /// <param name="pRec">The recorder that receives the check.</param>
+    class procedure IndexSane(pFx: TC4Fx; const pDir, pDb: string; pRec: TC4Rec);
   end;
 
 implementation
@@ -166,6 +179,22 @@ begin
   pFx.Put(ExtractFileName(Bat), '@echo off' + #13#10 + Line + ' > "' + Log + '" ' + (if pMerge then '2>&1' else '2>nul') + #13#10);
   TDLProcess.Run('cmd.exe', ['/c', Bat], pFx.Work);
   Result:= (if TFile.Exists(Log) then TFile.ReadAllText(Log) else '');
+end;
+
+class function TT43.LintOnce(const pName, pFixture, pUnit: string; const pExtra: array of string): string;
+begin
+  var Fx: TC4Fx:= TC4Fx.Create(pName);
+  try
+    Result:= LintStdout(Fx, pFixture, pUnit, pExtra);
+  finally
+    Fx.Free;
+  end;
+end;
+
+class procedure TT43.IndexSane(pFx: TC4Fx; const pDir, pDb: string; pRec: TC4Rec);
+begin
+  var R: TDLProcResult:= TT3.Go(pFx, ['index', pDir, '--db', pDb]);
+  pRec.Add('SANITY: fixture indexed with no errors', (R.ExitCode = 0) and not Rx(R.Both, '\b[1-9]\d* errors\b'), R.Both);
 end;
 
 end.

@@ -67,8 +67,7 @@ begin
     Fx.Put('proj\uStandIn.pas', TT43.Fix('stand_in_for\fixture.pas.txt'));
     var Real: string:= Fx.P('proj\uStandIn.pas');
     var Db: string:= Fx.P('standin.sqlite');
-    var Idx:= TT3.Go(Fx, ['index', Fx.P('proj'), '--db', Db]);
-    FRec.Add('SANITY: fixture indexed with no errors', (Idx.ExitCode = 0) and not TT43.Rx(Idx.Both, '\b[1-9]\d* errors\b'), Idx.Both);
+    TT43.IndexSane(Fx, Fx.P('proj'), Db, FRec);
     var Snap: string:= Fx.P('snap\drag-lint-live-1787955386000.pas');
     Fx.Put('snap\drag-lint-live-1787955386000.pas', Fx.Text('proj\uStandIn.pas'));
     var RealOut: string:= TT3.Go(Fx, ['lint', Real, '--db', Db, '--rules-dir', Rules]).Both;

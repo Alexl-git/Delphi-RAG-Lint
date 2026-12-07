@@ -36,16 +36,11 @@ uses
 procedure TDLT4ds3FpRnsPropertyWriteTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  var Fx: TC4Fx:= TC4Fx.Create('t4ds3fprnspropertywrite');
-  try
-    var O: string:= TT43.LintStdout(Fx, 'fp_rns_property_write\src.pas.txt', 'fprnsprop.pas', ['--rule', 'referenced-never-set']);
-    FRec.Add('FMenus behind `write FMenus` is not reported', not TT43.Hit(O, 'fprnsprop.pas', 8), O);
-    FRec.Add('FSet behind `write SetSet` (setter assigns) is not reported', not TT43.Hit(O, 'fprnsprop.pas', 11), O);
-    FRec.Add('FRoOnly behind a read-only property is still reported', TT43.Hit(O, 'fprnsprop.pas', 9), O);
-    FRec.Add('FLazy behind `write SetLazy` (setter never assigns) is still reported', TT43.Hit(O, 'fprnsprop.pas', 10), O);
-  finally
-    Fx.Free;
-  end;
+  var O: string:= TT43.LintOnce('t4ds3fprnspropertywrite', 'fp_rns_property_write\src.pas.txt', 'fprnsprop.pas', ['--rule', 'referenced-never-set']);
+  FRec.Add('FMenus behind `write FMenus` is not reported', not TT43.Hit(O, 'fprnsprop.pas', 8), O);
+  FRec.Add('FSet behind `write SetSet` (setter assigns) is not reported', not TT43.Hit(O, 'fprnsprop.pas', 11), O);
+  FRec.Add('FRoOnly behind a read-only property is still reported', TT43.Hit(O, 'fprnsprop.pas', 9), O);
+  FRec.Add('FLazy behind `write SetLazy` (setter never assigns) is still reported', TT43.Hit(O, 'fprnsprop.pas', 10), O);
 end;
 
 procedure TDLT4ds3FpRnsPropertyWriteTest.TearDownFixture;

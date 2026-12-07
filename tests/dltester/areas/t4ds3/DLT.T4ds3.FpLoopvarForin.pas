@@ -36,15 +36,10 @@ uses
 procedure TDLT4ds3FpLoopvarForinTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  var Fx: TC4Fx:= TC4Fx.Create('t4ds3fploopvarforin');
-  try
-    var O: string:= TT43.LintStdout(Fx, 'fp_loopvar_forin\src.pas.txt', 'fploopvar.pas', ['--rule', 'loop-var-after-loop']);
-    FRec.Add('a for-in that re-binds the counter: no finding in its body or nested header', TT43.HitCount(O, 'fploopvar.pas', '2[4-9]|30') = 0, O);
-    FRec.Add('the counter read after the counted loop with no re-binding is still reported', TT43.Hit(O, 'fploopvar.pas', 41), O);  // dl:ok large-magic-number@9c10 -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
-    FRec.Add('the counter read after the re-binding for-in has ENDED is still reported', TT43.Hit(O, 'fploopvar.pas', 53), O);  // dl:ok large-magic-number@4ae2 -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
-  finally
-    Fx.Free;
-  end;
+  var O: string:= TT43.LintOnce('t4ds3fploopvarforin', 'fp_loopvar_forin\src.pas.txt', 'fploopvar.pas', ['--rule', 'loop-var-after-loop']);
+  FRec.Add('a for-in that re-binds the counter: no finding in its body or nested header', TT43.HitCount(O, 'fploopvar.pas', '2[4-9]|30') = 0, O);
+  FRec.Add('the counter read after the counted loop with no re-binding is still reported', TT43.Hit(O, 'fploopvar.pas', 41), O);  // dl:ok large-magic-number@9c10 -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
+  FRec.Add('the counter read after the re-binding for-in has ENDED is still reported', TT43.Hit(O, 'fploopvar.pas', 53), O);  // dl:ok large-magic-number@4ae2 -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
 end;
 
 procedure TDLT4ds3FpLoopvarForinTest.TearDownFixture;

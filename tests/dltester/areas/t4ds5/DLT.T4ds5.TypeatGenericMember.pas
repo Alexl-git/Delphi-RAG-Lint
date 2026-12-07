@@ -49,6 +49,15 @@ const
     'inherited member resolves to the ancestor method');
   USE_LINE = '  N := ATokens.Count;';
 
+/// <summary>Writes the first fixture file of this twin into the scratch folder.</summary>
+procedure WriteGenericFixture(pFx: TC4Fx);
+begin
+  TT5.Put(pFx, 'lib\MyColl.pas', TT5.Src([
+      'unit MyColl;', '', 'interface', '', 'type', '  TMyEnumerable<T> = class', '  public',
+      '    function ToArray: TArray<T>;', '  end;', '', '  TMyList<T> = class(TMyEnumerable<T>)', '  public',
+      '    property Count: NativeInt read GetCount;', '  end;', '', 'implementation', '', 'end.']));
+end;
+
 procedure TDLT4ds5TypeatGenericMemberTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -56,10 +65,7 @@ begin
   try
     var DbLib: string:= Fx.P('lib.sqlite');
     var DbPrj: string:= Fx.P('prj.sqlite');
-    TT5.Put(Fx, 'lib\MyColl.pas', TT5.Src([
-      'unit MyColl;', '', 'interface', '', 'type', '  TMyEnumerable<T> = class', '  public',
-      '    function ToArray: TArray<T>;', '  end;', '', '  TMyList<T> = class(TMyEnumerable<T>)', '  public',
-      '    property Count: NativeInt read GetCount;', '  end;', '', 'implementation', '', 'end.']));
+    WriteGenericFixture(Fx);
     FRec.Add(IDS[0], TT5.Code(Fx, ['index', Fx.P('lib'), '--db', DbLib]) = 0);
     var Consumer: string:= Fx.P('prj\Consumer.pas');
     TT5.Put(Fx, 'prj\Consumer.pas', TT5.Src([

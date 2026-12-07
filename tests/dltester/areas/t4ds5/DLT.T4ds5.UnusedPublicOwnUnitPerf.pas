@@ -51,15 +51,21 @@ begin
         Inc(Result);
 end;
 
+/// <summary>Writes the first fixture file of this twin into the scratch folder.</summary>
+procedure WriteOwnFixture(pFx: TC4Fx);
+begin
+  TT5.Put(pFx, 'fx\uOwnA.pas', TT5.Src(['unit uOwnA;', '', 'interface', '', 'procedure OwnOnlyProc;', 'procedure SharedProc;',
+      'procedure HomoProc;', 'procedure NeverProc;', 'procedure Driver;', '', 'implementation', '', 'procedure OwnOnlyProc;',
+      'begin', 'end;', '', 'procedure SharedProc;', 'begin', 'end;', '', 'procedure HomoProc;', 'begin', 'end;', '',
+      'procedure NeverProc;', 'begin', 'end;', '', 'procedure Driver;', 'begin', '  OwnOnlyProc;', '  HomoProc;', 'end;', '', 'end.']));
+end;
+
 procedure TDLT4ds5UnusedPublicOwnUnitPerfTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4ds5unusedpublic');
   try
-    TT5.Put(Fx, 'fx\uOwnA.pas', TT5.Src(['unit uOwnA;', '', 'interface', '', 'procedure OwnOnlyProc;', 'procedure SharedProc;',
-      'procedure HomoProc;', 'procedure NeverProc;', 'procedure Driver;', '', 'implementation', '', 'procedure OwnOnlyProc;',
-      'begin', 'end;', '', 'procedure SharedProc;', 'begin', 'end;', '', 'procedure HomoProc;', 'begin', 'end;', '',
-      'procedure NeverProc;', 'begin', 'end;', '', 'procedure Driver;', 'begin', '  OwnOnlyProc;', '  HomoProc;', 'end;', '', 'end.']));
+    WriteOwnFixture(Fx);
     TT5.Put(Fx, 'fx\uOwnB.pas', TT5.Src(['unit uOwnB;', '', 'interface', '', 'procedure UseIt;', '', 'implementation', '', 'uses',
       '  uOwnA;', '', 'procedure UseIt;', 'begin', '  SharedProc;', '  HOMOPROC;', 'end;', '', 'end.']));
     var Db: string:= Fx.P('own.sqlite');

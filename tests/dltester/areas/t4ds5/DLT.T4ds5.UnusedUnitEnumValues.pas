@@ -66,9 +66,7 @@ begin
     var P2: string:= TT5.Out(Fx, ['sql', '--db', Db, '--query', 'select count(*) as n from symbols where kind = ''enum_value'' and name in (''ueTop'',''ubNone'')']);
     FRec.Add(IDS[1], TT5.RxM(P2, '^\s*2\s*$'), P2);
     var Out1: string:= TT5.Out(Fx, ['lint-project', '--db', Db, '--rule', 'unused-unit-in-uses']);
-    FRec.Add(IDS[2], not TT5.Rx(Out1, 'Unit ''uUeEnums'''), Out1);
-    FRec.Add(IDS[3], not TT5.Rx(Out1, 'Unit ''uUeTypes'''), Out1);
-    FRec.Add(IDS[4], TT5.Rx(Out1, 'Unit ''uUeDead'''), Out1);
+    TT5.AddNamed(FRec, [IDS[2], IDS[3], IDS[4]], Out1, ['uUeEnums', 'uUeTypes', 'uUeDead'], [False, False, True]);
     var Out2: string:= TT5.Out(Fx, ['lint', Fx.P('src\uUeConsumer.pas'), '--db', Db]);
     FRec.Add(IDS[5], not TT5.Rx(Out2, 'Unit ''uUeEnums''') and TT5.Rx(Out2, 'Unit ''uUeDead'''), Out2);
   finally

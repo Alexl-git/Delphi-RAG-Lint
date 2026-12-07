@@ -36,7 +36,7 @@ uses
   System.JSON,
   System.Math,
   System.RegularExpressions,
-  DLT.T4ds1b.ConvertApplyKit;
+  DLT.T4ds1b.ConvertApplyKit;  // dl:unit DLT.T4ds1b.ConvertApplyKit accepted
 
 procedure TDLT4ds1bConvertApplyRemaindersTest.Chk(const pId: string; pOk: Boolean; const pDetail: string);
 begin

@@ -38,7 +38,7 @@ uses
   System.Math,
   System.StrUtils,
   System.RegularExpressions,
-  DLT.T4ds1b.ConvertApplyKit;
+  DLT.T4ds1b.ConvertApplyKit;  // dl:unit DLT.T4ds1b.ConvertApplyKit accepted
 
 procedure TDLT4ds1bConvertApplyDryTest.Chk(const pId: string; pOk: Boolean; const pDetail: string);
 begin

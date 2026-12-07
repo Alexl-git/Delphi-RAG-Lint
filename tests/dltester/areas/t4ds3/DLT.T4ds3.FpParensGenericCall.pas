@@ -36,15 +36,10 @@ uses
 procedure TDLT4ds3FpParensGenericCallTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  var Fx: TC4Fx:= TC4Fx.Create('t4ds3fpparensgenericcall');
-  try
-    var O: string:= TT43.LintStdout(Fx, 'fp_parens_generic_call\src.pas.txt', 'fpparen.pas', ['--rule', 'redundant-parentheses']);
-    FRec.Add('the argument list of a generic call inside an expression is not reported', TT43.HitCount(O, 'fpparen.pas', '1[1-6]') = 0, O);
-    FRec.Add('(pL) = '''''''' is still reported', TT43.Hit(O, 'fpparen.pas', 17), O);  // dl:ok large-magic-number@e0e7 -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
-    FRec.Add('lA > (lB), a real comparison, is still reported', TT43.Hit(O, 'fpparen.pas', 18), O);  // dl:ok large-magic-number@0deb -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
-  finally
-    Fx.Free;
-  end;
+  var O: string:= TT43.LintOnce('t4ds3fpparensgenericcall', 'fp_parens_generic_call\src.pas.txt', 'fpparen.pas', ['--rule', 'redundant-parentheses']);
+  FRec.Add('the argument list of a generic call inside an expression is not reported', TT43.HitCount(O, 'fpparen.pas', '1[1-6]') = 0, O);
+  FRec.Add('(pL) = '''''''' is still reported', TT43.Hit(O, 'fpparen.pas', 17), O);  // dl:ok large-magic-number@e0e7 -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
+  FRec.Add('lA > (lB), a real comparison, is still reported', TT43.Hit(O, 'fpparen.pas', 18), O);  // dl:ok large-magic-number@0deb -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
 end;
 
 procedure TDLT4ds3FpParensGenericCallTest.TearDownFixture;

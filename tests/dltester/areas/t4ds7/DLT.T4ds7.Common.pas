@@ -7,6 +7,7 @@ interface
 
 uses
   System.SysUtils,
+  System.Generics.Collections,
   DLT.TwinKit;
 
 type
@@ -42,6 +43,12 @@ type
     /// <param name="pSep">Separator.</param>
     /// <returns>The joined text.</returns>
     class function ColOf(const pRows: TTwinRows; const pSub: TArray<Integer>; const pCol, pSep: string): string;
+    /// <summary>Scans fixture files line by line for a marker comment and records the 1-based line of each marker.</summary>
+    /// <param name="pDir">Folder holding the files.</param>
+    /// <param name="pFiles">File names inside pDir.</param>
+    /// <param name="pRx">Regex whose group 1 is the marker name.</param>
+    /// <param name="pLines">Receives marker name to line number (a repeated marker keeps the last line).</param>
+    class procedure ScanMarkers(const pDir: string; const pFiles: array of string; const pRx: string; pLines: TDictionary<string, Integer>);
   end;
 
 implementation
@@ -49,6 +56,7 @@ implementation
 uses
   Winapi.Windows,
   System.IOUtils,
+  System.RegularExpressions,
   DLT.Paths;
 
 type
@@ -118,6 +126,20 @@ begin
   Result:= '';
   for var R: Integer in pSub do
     Result:= Result + (if Result = '' then '' else pSep) + pRows.Cell(R, pCol);
+end;
+
+class procedure TT47.ScanMarkers(const pDir: string; const pFiles: array of string; const pRx: string; pLines: TDictionary<string, Integer>);
+begin
+  for var U: string in pFiles do
+  begin
+    var Src: TArray<string>:= TFile.ReadAllLines(pDir + '\' + U);
+    for var I: Integer:= 0 to High(Src) do
+    begin
+      var M: TMatch:= TRegEx.Match(Src[I], pRx);
+      if M.Success then
+        pLines.AddOrSetValue(M.Groups[1].Value, I + 1);
+    end;
+  end;
 end;
 
 end.

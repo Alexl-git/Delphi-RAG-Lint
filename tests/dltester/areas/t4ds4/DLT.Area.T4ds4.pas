@@ -1,4 +1,4 @@
-unit DLT.Area.T4ds4;  // dl:ok unit-used-by-no-unit@2458 -- REVIEWED 2026-12-06 DTEST4D: area manifest by design: DLTester1.dpr links it so its uses initialization sections register the DUnitX fixtures
+unit DLT.Area.T4ds4;  // dl:ok unit-used-by-no-unit@54d3 -- REVIEWED 2026-12-06 DTEST4D: area manifest, reached via DLTester1.dpr uses only (DUnitX registration)
 
 /// <summary>Area manifest "t4ds4": DLTester twins of PowerShell runners (DTEST4D slice 4, 1.69). Twinned list: TWINNED.txt in this folder.</summary>
 /// <remarks>The old runners stay until each twin has been GREEN in a full battery (PLAN-DTEST 4.2 rule 5). Every engine call of these twins is a spawned engine (DLT.T3s1.Common TT3.Go); no twin runs dcc or msbuild.</remarks>

@@ -36,16 +36,11 @@ uses
 procedure TDLT4ds3FpRnsOtherInstanceTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  var Fx: TC4Fx:= TC4Fx.Create('t4ds3fprnsotherinstance');
-  try
-    var O: string:= TT43.LintStdout(Fx, 'fp_rns_other_instance\src.pas.txt', 'fprnsother.pas', ['--rule', 'referenced-never-set']);
-    FRec.Add('TNode.FParent written via a parameter of the same class is not reported', not TT43.Hit(O, 'fprnsother.pas', 8), O);
-    FRec.Add('TNode.FSibling written via a local of the same class is not reported', not TT43.Hit(O, 'fprnsother.pas', 9), O);
-    FRec.Add('TNode.FNever, read and never written, is still reported', TT43.Hit(O, 'fprnsother.pas', 10), O);
-    FRec.Add('TOther.FParent, written only through a TNode receiver, is still reported', TT43.Hit(O, 'fprnsother.pas', 19), O);  // dl:ok large-magic-number@1cee -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
-  finally
-    Fx.Free;
-  end;
+  var O: string:= TT43.LintOnce('t4ds3fprnsotherinstance', 'fp_rns_other_instance\src.pas.txt', 'fprnsother.pas', ['--rule', 'referenced-never-set']);
+  FRec.Add('TNode.FParent written via a parameter of the same class is not reported', not TT43.Hit(O, 'fprnsother.pas', 8), O);
+  FRec.Add('TNode.FSibling written via a local of the same class is not reported', not TT43.Hit(O, 'fprnsother.pas', 9), O);
+  FRec.Add('TNode.FNever, read and never written, is still reported', TT43.Hit(O, 'fprnsother.pas', 10), O);
+  FRec.Add('TOther.FParent, written only through a TNode receiver, is still reported', TT43.Hit(O, 'fprnsother.pas', 19), O);  // dl:ok large-magic-number@1cee -- REVIEWED 2026-12-06 DTEST4D: expected fixture line number or literal copied from the runner check
 end;
 
 procedure TDLT4ds3FpRnsOtherInstanceTest.TearDownFixture;

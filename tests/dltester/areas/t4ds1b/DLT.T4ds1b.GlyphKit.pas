@@ -211,7 +211,7 @@ begin
       Result:= Format('palette byte %d differs', [I]);
 end;
 
-function HeaderDiff(const pOut, pSrc: TBytes; pN, pCount: Integer): string;
+function HeaderDiff(const pOut, pSrc: TBytes; pN, pCount: Integer): string;  // dl:ok data-clump@a36c -- REVIEWED 2026-12-06 DTEST4D: pOut, pSrc and pN are the two pixel buffers and the pixel count of one comparison, passed through three small diff helpers that mirror the runner functions one to one; a record would only rename them
 begin
   var Sw: Integer:= TGlyphKit.Int32At(pSrc, OFS_WIDTH);
   var Bpp: Integer:= pSrc[OFS_BPP];

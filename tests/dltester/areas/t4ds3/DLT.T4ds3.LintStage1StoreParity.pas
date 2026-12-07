@@ -56,8 +56,7 @@ begin
     Fx.Put('uStage1Parity.pas', TT43.Fix('stage1_store_parity\fixture.pas.txt'));
     var File1: string:= Fx.P('uStage1Parity.pas');
     var Db: string:= Fx.P('stage1.sqlite');
-    var R:= TT3.Go(Fx, ['index', Fx.Work, '--db', Db]);
-    FRec.Add('SANITY: fixture indexed with no errors', (R.ExitCode = 0) and not TT43.Rx(R.Both, '\b[1-9]\d* errors\b'), R.Both);
+    TT43.IndexSane(Fx, Fx.Work, Db, FRec);
     var Dbg: string:= TT43.GoEnv(Fx, 'DRAGLINT_DEBUG', '1', ['lint', File1, '--db', Db, '--rules-dir', Rules]).Both;
     FRec.Add('SANITY: the per-file verb actually resolved the store for this file', TT43.Rx(Dbg, 'store=True') and not TT43.Rx(Dbg, 'fid=0\b'), Dbg);
     var PerFile: string:= TT3.Go(Fx, ['lint', File1, '--db', Db, '--rules-dir', Rules]).Both;

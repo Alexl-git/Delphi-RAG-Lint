@@ -51,6 +51,17 @@ const
   RESOLVED = 'Resolved:\s+ScopeFixture\.Shadow\.N\s*(\r|\n|$)';
 
 
+/// <summary>Writes the first fixture file of this twin into the scratch folder.</summary>
+procedure WriteScopeFixture(pFx: TC4Fx);
+begin
+  TT5.Put(pFx, 'src\ScopeFixture.pas', TT5.Src([
+      'unit ScopeFixture;', '', 'interface', '', 'type', '  TFoo = class', '  public', '    N: TDateTime;',
+      '    procedure Touch;', '  end;', '', 'function Shadow(const N, DIGITS: integer): string;', '', 'implementation', '',
+      'uses', '  System.SysUtils;', '', 'procedure TFoo.Touch;', 'begin', '  N := Now;', 'end;', '',
+      SIG_TEXT, 'var', '  S1: string;', 'begin', BODY_TEXT, '  Result := Copy(S1, Length(S1) - DIGITS + 1, DIGITS);',
+      'end;', '', 'end.']));
+end;
+
 procedure TDLT4ds5TypeatScopeTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -58,12 +69,7 @@ begin
   try
     var Pas: string:= Fx.P('src\ScopeFixture.pas');
     var Db: string:= Fx.P('scope.sqlite');
-    TT5.Put(Fx, 'src\ScopeFixture.pas', TT5.Src([
-      'unit ScopeFixture;', '', 'interface', '', 'type', '  TFoo = class', '  public', '    N: TDateTime;',
-      '    procedure Touch;', '  end;', '', 'function Shadow(const N, DIGITS: integer): string;', '', 'implementation', '',
-      'uses', '  System.SysUtils;', '', 'procedure TFoo.Touch;', 'begin', '  N := Now;', 'end;', '',
-      SIG_TEXT, 'var', '  S1: string;', 'begin', BODY_TEXT, '  Result := Copy(S1, Length(S1) - DIGITS + 1, DIGITS);',
-      'end;', '', 'end.']));
+    WriteScopeFixture(Fx);
     FRec.Add(IDS[0], TT5.Code(Fx, ['index', Fx.P('src'), '--db', Db]) = 0);
     FRec.Add(IDS[1], TFile.Exists(Db));
     var SigLine: Integer:= TT5.LineNo(Pas, SIG_TEXT);

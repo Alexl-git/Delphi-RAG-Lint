@@ -58,7 +58,7 @@ begin
     var Db: string:= Fx.P('idxtp.sqlite');
     TT46.Ix(Fx, Fx.Work, Db);
     var Src: string:= Fx.P('XuUse.pas');
-    var Found: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint', Src, '--db', Db, '--rule', CRule]);
+    var Found: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint', Src, '--db', Db, '--rule', CRule]);  // dl:ok duplicate-code@5b0f -- REVIEWED 2026-12-06 DTEST4D: same lint-and-collect-findings step as the t2i1 twin of the sibling runner; separate areas stay independent
     var Lines: TArray<string>:= TFile.ReadAllLines(Src);
     var Owner: TArray<string>:= nil;
     SetLength(Owner, Length(Lines) + 1);

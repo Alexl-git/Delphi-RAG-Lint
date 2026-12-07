@@ -38,6 +38,7 @@ uses
   DLT.Process,
   DLT.TwinKit,
   DLT.T3s1.Common,
+  DLT.T4ds7.Common,
   System.Generics.Collections,
   System.RegularExpressions,
   Winapi.Windows;
@@ -167,16 +168,7 @@ begin
   var Saved: string:= GetEnvironmentVariable('DRAGLINT_TEST_BDS_REGISTRY');
   SetEnvironmentVariable('DRAGLINT_TEST_BDS_REGISTRY', PChar(RegFix));
   try
-    for var U: string in ['PMain.pas', 'Spring.pas'] do
-    begin
-      var Src: TArray<string>:= TFile.ReadAllLines(Work + '\' + U);
-      for var I: Integer:= 0 to High(Src) do
-      begin
-        var M: TMatch:= TRegEx.Match(Src[I], '// ([PDS]\d)\b');
-        if M.Success then
-          FLines.AddOrSetValue(M.Groups[1].Value, I + 1);
-      end;
-    end;
+    TT47.ScanMarkers(Work, ['PMain.pas', 'Spring.pas'], '// ([PDS]\d)\b', FLines);
     // I: library index, markers, both project runs
     var LibDb: string:= pFx.P('library.sqlite');
     var RL: TDLProcResult:= Run(['index', Lib, '--db', LibDb]);

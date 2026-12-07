@@ -69,10 +69,7 @@ begin
     var HelperRows: string:= TT5.Out(Fx, ['sql', '--db', Db, '--query', 'select count(*) as n from type_helpers']);
     FRec.Add(IDS[0], TT5.Rx(HelperRows, '\b1\b'), HelperRows);
     var Out1: string:= TT5.Out(Fx, ['lint-project', '--db', Db, '--rule', 'unused-unit-in-uses']);
-    FRec.Add(IDS[1], not TT5.Rx(Out1, 'Unit ''uUuHelpProvider'''), 'looked for a finding naming uUuHelpProvider: ' + Out1);
-    FRec.Add(IDS[2], not TT5.Rx(Out1, 'Unit ''System\.SysUtils'''), Out1);
-    FRec.Add(IDS[3], TT5.Rx(Out1, 'Unit ''uUuNoInit'''), Out1);
-    FRec.Add(IDS[4], TT5.Rx(Out1, 'Unit ''uUuWithInit'''), Out1);
+    TT5.AddNamed(FRec, [IDS[1], IDS[2], IDS[3], IDS[4]], Out1, ['uUuHelpProvider', 'System\.SysUtils', 'uUuNoInit', 'uUuWithInit'], [False, False, True, True]);
     var Lines: TArray<string>:= Out1.Split([#10]);
     var WarnLine: string:= FirstWith(Lines, 'uUuNoInit');
     var InfoLine: string:= FirstWith(Lines, 'uUuWithInit');

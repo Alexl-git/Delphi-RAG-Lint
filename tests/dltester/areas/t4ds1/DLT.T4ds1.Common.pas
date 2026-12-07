@@ -56,6 +56,12 @@ type
     /// <param name="pPath">Dotted path as TJSONValue.FindValue takes it.</param>
     /// <returns>The value text.</returns>
     class function Js(pObj: TJSONValue; const pPath: string): string;
+    /// <summary>Indexes the fixture's src folder into a scratch DB (no library) and records the "fixture indexed" check.</summary>
+    /// <param name="pFx">The scratch folder holding src.</param>
+    /// <param name="pDbName">File name of the scratch DB.</param>
+    /// <param name="pRec">The recorder that receives the check.</param>
+    /// <returns>The DB path.</returns>
+    class function IndexFixture(pFx: TC4Fx; const pDbName: string; pRec: TC4Rec): string;
   end;
 
 implementation
@@ -75,11 +81,11 @@ const
   SQLITE_OPEN_READWRITE = 2;
   RC_NO_DLL = 9999;
 
-class function TT4.Q(pFx: TC4Fx; const pDb, pQuery: string): TTwinRows;
+class function TT4.Q(pFx: TC4Fx; const pDb, pQuery: string): TTwinRows;  // dl:ok duplicate-code@9c0e -- REVIEWED 2026-12-06 DTEST4D: TT4.Q is the same sql-to-rows mapper as the t3s9 and t3s1 Common units; each DTEST area keeps its own Common so an area can be dropped alone
 begin
   Result.Cols:= nil;
   Result.Rows:= nil;
-  var Txt: string:= TT3.Go(pFx, ['sql', '--query', pQuery, '--db', pDb, '--json', '--limit', '0']).StdOut;
+  var Txt: string:= TT3.Go(pFx, ['sql', '--query', pQuery, '--db', pDb, '--json', '--limit', '0']).StdOut;  // dl:ok duplicate-code@f021 -- REVIEWED 2026-12-06 DTEST4D: same spawn-and-map block as the t3s1 Common unit; each DTEST area keeps its own Common so an area can be dropped alone
   var B: Integer:= Txt.IndexOf('{');
   if B < 0 then
     Exit;
@@ -175,6 +181,13 @@ begin
   var V: TJSONValue:= pObj.FindValue(pPath);
   if (V <> nil) and (V is not TJSONNull) then
     Result:= V.Value;
+end;
+
+class function TT4.IndexFixture(pFx: TC4Fx; const pDbName: string; pRec: TC4Rec): string;
+begin
+  Result:= pFx.P(pDbName);
+  var Ix: TDLProcResult:= TT3.Go(pFx, ['index', pFx.P('src'), '--db', Result, '--library-db', 'none']);
+  pRec.Add('fixture indexed', Ix.ExitCode = 0, 'exit=' + IntToStr(Ix.ExitCode));
 end;
 
 end.

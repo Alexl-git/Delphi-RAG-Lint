@@ -82,9 +82,7 @@ begin
     Fx.Put('src\FB.pas', 'unit FB;'#10'interface'#10'uses FA;'#10'type'#10'  TB = class'#10'    FPeer: TA;'#10'  end;'#10'implementation'#10'end.'#10);
     Fx.Put('src\IC.pas', 'unit IC;'#10'interface'#10'uses ID;'#10'type'#10'  TC = class'#10'    FPeer: TD;'#10'  end;'#10'implementation'#10'end.'#10);
     Fx.Put('src\ID.pas', 'unit ID;'#10'interface'#10'type'#10'  TD = class'#10'  end;'#10'implementation'#10'uses IC;'#10'end.'#10);
-    var Db: string:= Fx.P('f.sqlite');
-    var Ix: TDLProcResult:= TT3.Go(Fx, ['index', Fx.P('src'), '--db', Db, '--library-db', 'none']);
-    FRec.Add('fixture indexed', Ix.ExitCode = 0, 'exit=' + IntToStr(Ix.ExitCode));
+    var Db: string:= TT4.IndexFixture(Fx, 'f.sqlite', FRec);
 
     var All: TDLProcResult:= TT3.Go(Fx, ['cycles', '--db', Db, '--library-db', 'none', '--format', 'json']);
     var AllG: TArray<TJSONValue>:= Groups(All.StdOut, RootA);

@@ -77,6 +77,13 @@ type
     /// <param name="pPattern">Regex, case-insensitive.</param>
     /// <returns>The match count.</returns>
     class function Cnt(const pText, pPattern: string): Integer;
+    /// <summary>Records one check per unit name: whether the lint output names `Unit '&lt;name&gt;'` must equal the wanted flag.</summary>
+    /// <param name="pRec">The recorder.</param>
+    /// <param name="pIds">Check ids, one per unit.</param>
+    /// <param name="pOut">The lint output.</param>
+    /// <param name="pUnits">Unit names (regex fragments), parallel to pIds.</param>
+    /// <param name="pWanted">True when the unit must be named, False when it must not, parallel to pIds.</param>
+    class procedure AddNamed(pRec: TC4Rec; const pIds: array of string; const pOut: string; const pUnits: array of string; const pWanted: array of Boolean);
   end;
 
 implementation
@@ -84,6 +91,7 @@ implementation
 uses
   System.IOUtils,
   System.RegularExpressions,
+  System.Math,
   DLT.T3s1.Common;
 
 class function TT5.Rx(const pText, pPattern: string): Boolean;
@@ -173,6 +181,12 @@ end;
 class function TT5.Cnt(const pText, pPattern: string): Integer;
 begin
   Result:= TRegEx.Matches(pText, pPattern, [roIgnoreCase]).Count;
+end;
+
+class procedure TT5.AddNamed(pRec: TC4Rec; const pIds: array of string; const pOut: string; const pUnits: array of string; const pWanted: array of Boolean);
+begin
+  for var I: Integer:= 0 to Min(High(pIds), Min(High(pUnits), High(pWanted))) do
+    pRec.Add(pIds[I], Rx(pOut, 'Unit ''' + pUnits[I] + '''') = pWanted[I], pOut);
 end;
 
 end.

@@ -78,9 +78,7 @@ begin
     Fx.Put('src\C.pas', 'unit C;'#10'interface'#10'procedure PC;'#10'implementation'#10'uses D;'#10'procedure PC;'#10'begin'#10'  PD;'#10'end;'#10'end.'#10);
     Fx.Put('src\D.pas', 'unit D;'#10'interface'#10'procedure PD;'#10'implementation'#10'uses C, A;'#10'procedure PD;'#10'begin'#10'  PC;'#10'  PA;'#10'end;'#10'end.'#10);
 
-    var Db: string:= Fx.P('hub.sqlite');
-    var Ix: TDLProcResult:= TT3.Go(Fx, ['index', Fx.P('src'), '--db', Db, '--library-db', 'none']);
-    FRec.Add('fixture indexed', Ix.ExitCode = 0, 'exit=' + IntToStr(Ix.ExitCode));
+    var Db: string:= TT4.IndexFixture(Fx, 'hub.sqlite', FRec);
 
     var All: TDLProcResult:= TT3.Go(Fx, ['cycles', '--db', Db, '--library-db', 'none', '--format', 'json']);
     var AllJ: TJSONValue:= TT4.Parse(All.StdOut);

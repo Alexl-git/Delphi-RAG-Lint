@@ -48,12 +48,10 @@ const
     'a unit whose CLASS DESTRUCTOR is known only to the index (source gone) is NOT reported');
 
 
-procedure TDLT4ds5UnusedUnitInUsesTest.SetupFixture;
+/// <summary>Writes the first fixture file of this twin into the scratch folder.</summary>
+procedure WriteUuiuFixture(pFx: TC4Fx);
 begin
-  FRec:= TC4Rec.Create;
-  var Fx: TC4Fx:= TC4Fx.Create('t4ds5unusedunitin');
-  try
-    TT5.Put(Fx, 'lib\Far.Lib.pas', TT5.Src(['unit Far.Lib;', '', 'interface', '', 'type',
+  TT5.Put(pFx, 'lib\Far.Lib.pas', TT5.Src(['unit Far.Lib;', '', 'interface', '', 'type',
       '  { A GENERIC export. It is STORED under its declared name, TBox<T>, while a use',
       '    site says TBox<Integer> -- so a literal match fires on neither side and the',
       '    unit reads as unused. Measured on drag-lint''s own source: 15 of 91 findings',
@@ -61,6 +59,14 @@ begin
       '    TComparer<T>.Construct. }', '  TBox<T> = record', '    Value: T;', '  end;', '', 'procedure ExportedThing;', '',
       'implementation', '', 'procedure HiddenHelper;', 'begin', 'end;', '', 'procedure ExportedThing;', 'begin', '  HiddenHelper;',
       'end;', '', 'end.']));
+end;
+
+procedure TDLT4ds5UnusedUnitInUsesTest.SetupFixture;
+begin
+  FRec:= TC4Rec.Create;
+  var Fx: TC4Fx:= TC4Fx.Create('t4ds5unusedunitin');
+  try
+    WriteUuiuFixture(Fx);
     TT5.Put(Fx, 'lib\dxSkinFake.pas', TT5.Src(['unit dxSkinFake;', '', 'interface', '', 'implementation', '', 'end.']));
     TT5.Put(Fx, 'prj\uGood.pas', TT5.Src(['unit uGood;', '', 'interface', '', 'uses', '  Far.Lib;', '', 'procedure Run;', '',
       'implementation', '', 'procedure Run;', 'begin', '  ExportedThing;', 'end;', '', 'end.']));

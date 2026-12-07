@@ -140,16 +140,7 @@ begin
   FProjDb:= pFx.P('projT.sqlite');
   pFx.Cwd:= pFx.Work;  // only the explicit --db / --library-db count
   TFile.WriteAllText(pFx.P('.drag-lint.json'), '{ "settings": { "conditionalCopies": "off" } }', TEncoding.ASCII);
-  for var U: string in ['TyuUse.pas', 'TyuUse2.pas'] do
-  begin
-    var Src: TArray<string>:= TFile.ReadAllLines(FFxDir + '\' + U);
-    for var I: Integer:= 0 to High(Src) do
-    begin
-      var M: TMatch:= TRegEx.Match(Src[I], '// ([UV]\d+)\b');
-      if M.Success then
-        FLines.AddOrSetValue(M.Groups[1].Value, I + 1);
-    end;
-  end;
+  TT47.ScanMarkers(FFxDir, ['TyuUse.pas', 'TyuUse2.pas'], '// ([UV]\d+)\b', FLines);
   var Lc: TArray<string>:= TFile.ReadAllLines(FFxDir + '\lib\LibCopy.pas');
   for var I: Integer:= 0 to High(Lc) do
   begin
