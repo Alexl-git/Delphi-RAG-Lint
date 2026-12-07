@@ -17,8 +17,8 @@
     21  nested routine param                 <- new
     29  method implementation       (already covered)
 
-  RED on 1.20.0-alpha: no TFoo ref on lines 15, 19, 21. Needs python on PATH
-  for the direct DB read; SKIP without it.
+  RED on 1.20.0-alpha: no TFoo ref on lines 15, 19, 21. Reads the refs table
+  straight from the DB through the engine's sqlite3.dll (tests\DlSqlite.ps1).
 #>
 [CmdletBinding()]
 param(
@@ -40,11 +40,8 @@ function Check($n, $ok, $d = '') {
 
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path $Exe).Path
-$Python = (Get-Command python -ErrorAction SilentlyContinue | Select-Object -First 1).Source
-if (-not $Python) {
-  Write-Host 'SKIP: python is not on PATH; this runner reads the refs table straight from the DB'
-  exit 77
-}
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 
@@ -97,17 +94,8 @@ try {
 } finally { Pop-Location }
 Check 'index exits 0' ($indexExit -eq 0) "exit=$indexExit; $($indexOut | Select-Object -Last 1)"
 
-$chk = Join-Path $WorkDir 'check.py'
-Set-Content -Path $chk -Encoding ascii -Value @'
-import sqlite3, sys
-c = sqlite3.connect("file:" + sys.argv[1] + "?mode=ro", uri=True)
-for line, n in c.execute(
-    "SELECT start_line, COUNT(*) FROM refs WHERE name_text = 'TFoo' AND kind = 'type_use' "
-    "GROUP BY start_line ORDER BY start_line"):
-    print("%d %d" % (line, n))
-c.close()
-'@
-$rows = & $Python -I $chk $db
+$rows = @([DlSqlite]::Query($db, "SELECT start_line, COUNT(*) FROM refs WHERE name_text = 'TFoo' AND kind = 'type_use' GROUP BY start_line ORDER BY start_line") |
+  ForEach-Object { "$($_[0]) $($_[1])" })
 Write-Host ("  TFoo type_use refs by line: " + ($rows -join ' | ')) -ForegroundColor DarkGray
 $byLine = @{}
 foreach ($r in $rows) { if ($r -match '^(\d+) (\d+)$') { $byLine[[int]$Matches[1]] = [int]$Matches[2] } }

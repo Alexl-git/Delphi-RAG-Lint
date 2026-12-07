@@ -79,18 +79,15 @@ Write-Unit (Join-Path $WorkDir 'Live.pas')             'Live'    'SharedRoutine'
 Write-Unit (Join-Path $WorkDir '.private\Live.pas')    'Live'    'SharedRoutine'
 Write-Unit (Join-Path $WorkDir 'Old.bak.pas')          'OldBak'  'ArchivedOnly'
 
-$py = Join-Path $WorkDir 'q.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-print(json.dumps({
-  "paths":  [r[0] for r in c.execute("SELECT path FROM files ORDER BY path")],
-  "shared": c.execute("SELECT COUNT(*) FROM symbols WHERE name='SharedRoutine'").fetchone()[0],
-  "archived": c.execute("SELECT COUNT(*) FROM symbols WHERE name='ArchivedOnly'").fetchone()[0],
-}))
-c.close()
-'@ | Set-Content $py -Encoding ascii
-function Q([string]$Db) { (& python $py $Db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ } }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function Q([string]$Db) {
+  [pscustomobject]@{
+    paths    = @([DlSqlite]::Query($Db, 'SELECT path FROM files ORDER BY path') | ForEach-Object { $_[0] })
+    shared   = [DlSqlite]::Scalar($Db, "SELECT COUNT(*) FROM symbols WHERE name='SharedRoutine'")
+    archived = [DlSqlite]::Scalar($Db, "SELECT COUNT(*) FROM symbols WHERE name='ArchivedOnly'")
+  }
+}
 
 Write-Host 'Default: .gitignore is honoured' -ForegroundColor Cyan
 $db1 = Join-Path $WorkDir 'default.sqlite'

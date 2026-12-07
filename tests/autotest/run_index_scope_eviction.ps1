@@ -29,7 +29,7 @@
   against string_fts ITSELF, not through `query --text`: the CLI joins the match
   back to string_literals, so it cannot see a stranded entry.
 
-  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. Needs `python` on PATH.
+  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7.
 #>
 [CmdletBinding()]
 param([string]$Exe = '')
@@ -44,6 +44,8 @@ function Check($n,$ok,$d=''){ Write-Host ("[{0}] {1} {2}" -f (@('FAIL','PASS')[[
 
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $exePath = (Resolve-Path $Exe).Path
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
 
 $scratch = Join-Path C:\TEMP "draglint_scopeevict_$PID"
 if (Test-Path $scratch) { Remove-Item $scratch -Recurse -Force }
@@ -280,106 +282,54 @@ end.
 
 # --- probes -----------------------------------------------------------------
 # Content snapshot: one line per indexed file, lowercased path + symbol count.
-$snapPy = Join-Path $scratch 'snap.py'
-@'
-import sqlite3, sys, os
-db = sys.argv[1]
-if not os.path.exists(db):
-    print('MISSING-DB')
-    sys.exit(0)
-c = sqlite3.connect(db)
-try:
-    rows = c.execute(
-        "SELECT LOWER(f.path), COUNT(s.id) FROM files f "
-        "LEFT JOIN symbols s ON s.file_id = f.id "
-        "GROUP BY f.id ORDER BY LOWER(f.path)").fetchall()
-    print(';'.join('%s=%d' % (r[0], r[1]) for r in rows))
-except sqlite3.Error as e:
-    print('ERROR:' + str(e))
-c.close()
-'@ | Set-Content $snapPy -Encoding ascii
+function Snap([string]$Db) {
+  if (-not (Test-Path -LiteralPath $Db)) { return 'MISSING-DB' }
+  try {
+    $rows = [DlSqlite]::Query($Db, 'SELECT LOWER(f.path), COUNT(s.id) FROM files f LEFT JOIN symbols s ON s.file_id = f.id GROUP BY f.id ORDER BY LOWER(f.path)')
+    return (($rows | ForEach-Object { '{0}={1}' -f $_[0], $_[1] }) -join ';')
+  } catch { return 'ERROR:' + $_.Exception.Message }
+}
 
-# rows.py <db> files|symbols|orphans [pattern]
+# Rows <db> files|symbols|orphans [pattern]
 #   files   -- COUNT(*) of files rows whose path matches %pattern%
 #   symbols -- COUNT(*) of symbols reachable from such a file
 #   orphans -- symbols whose file_id names no files row (a cascade that failed)
-$rowsPy = Join-Path $scratch 'rows.py'
-@'
-import sqlite3, sys, os
-db, what = sys.argv[1], sys.argv[2]
-pat = ('%' + sys.argv[3].lower() + '%') if len(sys.argv) > 3 else '%'
-if not os.path.exists(db):
-    print('MISSING-DB')
-    sys.exit(0)
-c = sqlite3.connect(db)
-try:
-    if what == 'files':
-        n = c.execute("SELECT COUNT(*) FROM files WHERE LOWER(path) LIKE ?", (pat,)).fetchone()[0]
-    elif what == 'symbols':
-        n = c.execute("SELECT COUNT(*) FROM symbols s JOIN files f ON f.id = s.file_id "
-                      "WHERE LOWER(f.path) LIKE ?", (pat,)).fetchone()[0]
-    else:
-        n = c.execute("SELECT COUNT(*) FROM symbols WHERE file_id NOT IN "
-                      "(SELECT id FROM files)").fetchone()[0]
-    print(n)
-except sqlite3.Error as e:
-    print('ERROR:' + str(e))
-c.close()
-'@ | Set-Content $rowsPy -Encoding ascii
+function Rows([string]$Db, [string]$What, [string]$Pat = '') {
+  if (-not (Test-Path -LiteralPath $Db)) { return 'MISSING-DB' }
+  $like = if ($Pat -ne '') { "'%" + $Pat.ToLowerInvariant().Replace("'", "''") + "%'" } else { "'%'" }
+  $sql = switch ($What) {
+    'files'   { "SELECT COUNT(*) FROM files WHERE LOWER(path) LIKE $like" }
+    'symbols' { "SELECT COUNT(*) FROM symbols s JOIN files f ON f.id = s.file_id WHERE LOWER(f.path) LIKE $like" }
+    default   { 'SELECT COUNT(*) FROM symbols WHERE file_id NOT IN (SELECT id FROM files)' }
+  }
+  try { return [string][DlSqlite]::Scalar($Db, $sql) } catch { return 'ERROR:' + $_.Exception.Message }
+}
 
 # FTS5 shadow-table probe. MATCH reads the fts index itself, so it still sees
 # entries whose string_literals row has been deleted -- exactly the stranded
 # state a cascade-only delete leaves behind.
-$ftsPy = Join-Path $scratch 'fts.py'
-@'
-import sqlite3, sys, os
-db, term = sys.argv[1], sys.argv[2]
-if not os.path.exists(db):
-    print('MISSING-DB')
-    sys.exit(0)
-c = sqlite3.connect(db)
-try:
-    n = c.execute("SELECT COUNT(*) FROM string_fts WHERE string_fts MATCH ?", (term,)).fetchone()[0]
-    print(n)
-except sqlite3.Error as e:
-    print('NOFTS:' + str(e))
-c.close()
-'@ | Set-Content $ftsPy -Encoding ascii
+function FtsHits([string]$Db, [string]$Term) {
+  if (-not (Test-Path -LiteralPath $Db)) { return 'MISSING-DB' }
+  try { return [string][DlSqlite]::Scalar($Db, "SELECT COUNT(*) FROM string_fts WHERE string_fts MATCH '" + $Term.Replace("'", "''") + "'") }
+  catch { return 'NOFTS:' + $_.Exception.Message }
+}
 
 # schema_meta sentinel. A section build that DELETED and recreated its .sqlite
 # would take this row with it, so it is the proof that `index --all` keeps the
 # database (and the open file handle the IDE plugin holds) rather than dropping
 # it -- and the proof that group 5's eviction assertion is not passing merely
 # because the whole DB was thrown away.
-$metaPy = Join-Path $scratch 'meta.py'
-@'
-import sqlite3, sys, os
-db, mode = sys.argv[1], sys.argv[2]
-if not os.path.exists(db):
-    print('MISSING-DB')
-    sys.exit(0)
-c = sqlite3.connect(db)
-try:
-    if mode == 'set':
-        c.execute("INSERT OR REPLACE INTO schema_meta(key, value) VALUES "
-                  "('evict_sentinel', 'survives-a-recompile')")
-        c.commit()
-        print('SET')
-    else:
-        r = c.execute("SELECT value FROM schema_meta WHERE key = 'evict_sentinel'").fetchone()
-        print(r[0] if r else 'GONE')
-except sqlite3.Error as e:
-    print('ERROR:' + str(e))
-c.close()
-'@ | Set-Content $metaPy -Encoding ascii
-
-function Snap([string]$Db) { return ((& python $snapPy $Db) -join '') }
-function Sentinel([string]$Db, [string]$Mode) { return ((& python $metaPy $Db $Mode) -join '') }
-function Rows([string]$Db, [string]$What, [string]$Pat = '') {
-  if ($Pat -eq '') { return ((& python $rowsPy $Db $What) -join '') }
-  return ((& python $rowsPy $Db $What $Pat) -join '')
+function Sentinel([string]$Db, [string]$Mode) {
+  if (-not (Test-Path -LiteralPath $Db)) { return 'MISSING-DB' }
+  try {
+    if ($Mode -eq 'set') {
+      [void][DlSqlite]::Exec($Db, "INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('evict_sentinel', 'survives-a-recompile')")
+      return 'SET'
+    }
+    $r = [DlSqlite]::Scalar($Db, "SELECT value FROM schema_meta WHERE key = 'evict_sentinel'")
+    return $(if ($null -ne $r) { [string]$r } else { 'GONE' })
+  } catch { return 'ERROR:' + $_.Exception.Message }
 }
-function FtsHits([string]$Db, [string]$Term) { return ((& python $ftsPy $Db $Term) -join '') }
 function HasContent([string]$Snap) {
   return ($Snap -ne '') -and ($Snap -notlike 'MISSING-DB*') -and ($Snap -notlike 'ERROR:*')
 }
@@ -433,7 +383,7 @@ try {
   Check '1e. the .dpr survived (it is the closure root)' ((Snap $dbA) -like '*app.dpr*') (Leaves (Snap $dbA))
 
   if ($ftsBefore -like 'NOFTS*') {
-    Write-Host "  (skip 1f: this python sqlite3 has no FTS5 -- $ftsBefore)" -ForegroundColor Yellow
+    Write-Host "  (skip 1f: this sqlite3 has no FTS5 -- $ftsBefore)" -ForegroundColor Yellow
   } else {
     Check '1f. the marker WAS in the fts index before eviction' ([int]$ftsBefore -gt 0) `
       "hits=$ftsBefore -- a zero here would make the next assertion vacuous"
@@ -502,7 +452,7 @@ try {
   Check '3c. no orphaned symbols' ((Rows $dbL 'orphans') -eq '0') "orphans=$(Rows $dbL 'orphans')"
 
   if ($ftsLBefore -like 'NOFTS*') {
-    Write-Host "  (skip 3d: this python sqlite3 has no FTS5 -- $ftsLBefore)" -ForegroundColor Yellow
+    Write-Host "  (skip 3d: this sqlite3 has no FTS5 -- $ftsLBefore)" -ForegroundColor Yellow
   } else {
     Check '3d. the library marker WAS in the fts index' ([int]$ftsLBefore -gt 0) "hits=$ftsLBefore"
     Check '3d. library eviction left NO stranded fts5 entries' ((FtsHits $dbL 'zzqqlibtwomarker') -eq '0') `

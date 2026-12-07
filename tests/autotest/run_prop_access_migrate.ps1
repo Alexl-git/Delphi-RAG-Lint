@@ -30,6 +30,8 @@ function Check([string]$Name, [bool]$Ok, [string]$Detail='') {
     if (-not $Ok) { $script:Failed = $true }
 }
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path (Resolve-Path $Exe).Path -Parent) 'sqlite3.dll')
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 $db = "$WorkDir\pre.sqlite"
@@ -49,11 +51,8 @@ $db = "$WorkDir\pre.sqlite"
 #     A version safely below the target keeps IsSchemaCurrent False for both
 #     the old and new exe, so Migrate always runs first, as it would for a
 #     genuinely old real-world DB. ---
-$py = "$WorkDir\make_pre.py"
-@'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.executescript("""
+[IO.File]::WriteAllBytes($db, [byte[]]@())   # an empty file is a valid empty SQLite DB; DlSqlite opens read-write without create
+$rcPre = [DlSqlite]::Exec($db, @'
 CREATE TABLE schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 INSERT INTO schema_meta(key, value) VALUES ('schema_version', '10');
 CREATE TABLE files (id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE,
@@ -74,34 +73,28 @@ INSERT INTO symbols(id, file_id, parent_id, kind, name, qualified_name,
   end_line, end_col, impl_start_line, impl_end_line, is_helper)
   VALUES (1, 1, NULL, 'property', 'Caption', 'TFoo.Caption',
   NULL, NULL, 'published', NULL, NULL, 10, 3, 10, 30, NULL, NULL, NULL);
-""")
-c.commit()
-c.close()
-'@ | Set-Content $py -Encoding ascii
-python $py $db
-Check 'pre-prop_access fixture DB created' (($LASTEXITCODE -eq 0) -and (Test-Path $db))
+'@)
+Check 'pre-prop_access fixture DB created' (($rcPre -eq 0) -and (Test-Path $db))
 
 # --- 1. index onto the old DB must migrate + succeed (self-heal path) ---
 $idxOut = & { $ErrorActionPreference = 'Continue'; & $Exe index $FixtureDir --db $db 2>&1 | ForEach-Object { "$_" } }
 Check 'index onto pre-prop_access db exits 0' ($LASTEXITCODE -eq 0) (($idxOut | Select-Object -Last 1))
 
 # --- 2. column must now exist (exactly once); pre-existing row reads NULL ---
-$chk = "$WorkDir\check.py"
-@'
-import sqlite3, sys
-c = sqlite3.connect("file:" + sys.argv[1] + "?mode=ro", uri=True)
-cols = [r[1] for r in c.execute("PRAGMA table_info(symbols)")]
-has_col = "prop_access" in cols
-n_cols = cols.count("prop_access")
-if has_col:
-    row = c.execute("SELECT prop_access FROM symbols WHERE id=1").fetchone()
-    existing_null = (row is not None) and (row[0] is None)
-else:
-    existing_null = False
-ver = c.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()[0]
-print(has_col, n_cols, existing_null, ver)
-'@ | Set-Content $chk -Encoding ascii
-$state = (python $chk $db) -split '\s+'
+# Returns @(has_col, n_cols, existing_null, ver); the booleans are the strings 'True' / 'False'.
+function Get-PropState([string]$Db) {
+  $cols = @([DlSqlite]::Query($Db, 'PRAGMA table_info(symbols)') | ForEach-Object { $_[1] })
+  $hasCol = $cols -contains 'prop_access'
+  $nCols = @($cols | Where-Object { $_ -eq 'prop_access' }).Count
+  $existingNull = $false
+  if ($hasCol) {
+    $row = @([DlSqlite]::Query($Db, 'SELECT prop_access FROM symbols WHERE id=1'))
+    $existingNull = ($row.Count -gt 0) -and ($null -eq $row[0][0])
+  }
+  $ver = [DlSqlite]::Scalar($Db, "SELECT value FROM schema_meta WHERE key='schema_version'")
+  return @((@('False','True')[[int]$hasCol]), "$nCols", (@('False','True')[[int]$existingNull]), "$ver")
+}
+$state = Get-PropState $db
 Check 'symbols.prop_access column added'         ($state[0] -eq 'True')
 Check 'prop_access column appears exactly once'  ($state[1] -eq '1')
 Check 'existing row prop_access IS NULL'         ($state[2] -eq 'True')
@@ -110,7 +103,7 @@ Check 'schema_version bumped past 16'             ([int]$state[3] -gt 16) "(got 
 # --- 3. re-open (already-migrated DB) must be idempotent: no error, no dup column ---
 $idxOut2 = & { $ErrorActionPreference = 'Continue'; & $Exe index $FixtureDir --db $db 2>&1 | ForEach-Object { "$_" } }
 Check 'second index (idempotent re-migrate) exits 0' ($LASTEXITCODE -eq 0) (($idxOut2 | Select-Object -Last 1))
-$state2 = (python $chk $db) -split '\s+'
+$state2 = Get-PropState $db
 Check 'prop_access still appears exactly once after re-migrate' ($state2[1] -eq '1')
 
 Write-Host ''

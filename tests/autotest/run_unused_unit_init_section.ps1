@@ -163,17 +163,18 @@ Check 'SLZ-RULE1 POSITIVE CONTROL: an ordinary unused unit with an initializatio
 
 # GATE: a library DB stamped by a resolver older than the section-ref backfill (1.20.0-alpha) has no
 # section refs, so its empty-looking sections must read as UNKNOWN. The stamp is lowered in a COPY
-# of the scratch library DB (python's sqlite3, -I isolated mode).
-$py = Get-Command python -ErrorAction SilentlyContinue
-if ($py) {
-  $oldLib = Join-Path $WorkDir 'oldlib.sqlite'
-  Copy-Item $libDb $oldLib
-  $stamp = & $py.Source -I -c "import sqlite3,sys;c=sqlite3.connect(sys.argv[1]);r=c.execute('select value from schema_meta where key=?',('resolver_fingerprint',)).fetchone();import re;v=re.sub(r'r=[0-9.]+-alpha','r=1.19.0-alpha',r[0]);c.execute('update schema_meta set value=? where key=?',(v,'resolver_fingerprint'));c.commit();print(v)" $oldLib
-  Check 'setup: copy stamped with the older resolver' ($stamp -match 'r=1\.19\.0-alpha') "$stamp"
-  $old = @(Run-Lint $Exe $oldLib $prjDb 'oldlib')
-  $oi = Line $old 'uIdleInit'
-  Check 'GATE: library DB from an older resolver -> unknown -> plain INFO, never WARNING' (($oi -match 'VERIFY BEFORE REMOVING') -and ($oi -notmatch 'warning') -and ($oi -notmatch 'references:'))
-} else { Write-Host '  [SKIP] old-resolver gate (no python)' -ForegroundColor Yellow }
+# of the scratch library DB (the engine's sqlite3.dll through tests\DlSqlite.ps1).
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+$oldLib = Join-Path $WorkDir 'oldlib.sqlite'
+Copy-Item $libDb $oldLib
+$stamp = [string][DlSqlite]::Scalar($oldLib, "select value from schema_meta where key='resolver_fingerprint'")
+$stamp = [regex]::Replace($stamp, 'r=[0-9.]+-alpha', 'r=1.19.0-alpha')
+[void][DlSqlite]::Exec($oldLib, "update schema_meta set value='" + $stamp.Replace("'", "''") + "' where key='resolver_fingerprint'")
+Check 'setup: copy stamped with the older resolver' ($stamp -match 'r=1\.19\.0-alpha') "$stamp"
+$old = @(Run-Lint $Exe $oldLib $prjDb 'oldlib')
+$oi = Line $old 'uIdleInit'
+Check 'GATE: library DB from an older resolver -> unknown -> plain INFO, never WARNING' (($oi -match 'VERIFY BEFORE REMOVING') -and ($oi -notmatch 'warning') -and ($oi -notmatch 'references:'))
 $none = @(Run-Lint $Exe '' $prjDb 'nolib')
 Check 'no library DB: no section finding, no crash' ((Line $none 'uIdleInit') -eq '')
 

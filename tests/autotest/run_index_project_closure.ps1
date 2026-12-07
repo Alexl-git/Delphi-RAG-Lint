@@ -40,7 +40,7 @@
   project-local closure by construction, and is a perfectly legitimate index of
   one file. Group 5 pins that; groups 2 and 5 are a pair and must both hold.
 
-  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. Needs `python` on PATH.
+  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7.
 #>
 [CmdletBinding()]
 param([string]$Exe = '')
@@ -273,21 +273,14 @@ Write-Ascii (Join-Path $solo 'Solo.dproj') @'
 </Project>
 '@
 
-$py = Join-Path $scratch 'files.py'
-@'
-import sqlite3, sys, json, os
-db = sys.argv[1]
-if not os.path.exists(db):
-    print(json.dumps([]))
-    sys.exit(0)
-c = sqlite3.connect(db)
-try:
-    rows = [r[0] for r in c.execute("SELECT path FROM files ORDER BY path")]
-except sqlite3.Error:
-    rows = []
-c.close()
-print(json.dumps(rows))
-'@ | Set-Content $py -Encoding ascii
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
+# Paths of the files table, sorted; a missing DB or a missing table gives an empty list.
+function Get-DbFiles([string]$Db) {
+  if (-not (Test-Path -LiteralPath $Db)) { return @() }
+  try { return @([DlSqlite]::Query($Db, 'SELECT path FROM files ORDER BY path') | ForEach-Object { $_[0] }) }
+  catch { return @() }
+}
 
 Push-Location C:\TEMP
 try {
@@ -301,7 +294,7 @@ try {
   $rc  = $LASTEXITCODE
   Check 'index --project exits 0' ($rc -eq 0) "exit=$rc; $(($out | Select-Object -Last 2) -join ' | ')"
 
-  $indexed = @(((& python $py $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+  $indexed = @(Get-DbFiles $db)
   Write-Host ("  indexed {0} file(s): {1}" -f $indexed.Count,
     (($indexed | ForEach-Object { Split-Path $_ -Leaf }) -join ', '))
 
@@ -335,7 +328,7 @@ try {
     (@($gout | Where-Object { $t = $_.ToString(); ($t -like '*ERROR*') -and ($t -like '*Empty.dproj*') }).Count -ge 1) `
     "output: $(($gout | Select-Object -Last 3) -join ' | ')"
 
-  $gfiles = @(((& python $py $edb) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+  $gfiles = @(Get-DbFiles $edb)
   Check 'the guarded run wrote ZERO files rows' ($gfiles.Count -eq 0) `
     ("count=" + $gfiles.Count + "; e.g. " + (($gfiles | Select-Object -First 3) -join ' | '))
 
@@ -365,7 +358,7 @@ try {
   Check 'index --all (smClosure section) exits 0' ($mrc -eq 0) `
     "exit=$mrc; $(($mout | Select-Object -Last 2) -join ' | ')"
 
-  $mfiles = @(((& python $py (Join-Path $scratch "out\$mdb")) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+  $mfiles = @(Get-DbFiles (Join-Path $scratch "out\$mdb"))
   Write-Host ("  section indexed {0} file(s): {1}" -f $mfiles.Count,
     (($mfiles | ForEach-Object { Split-Path $_ -Leaf }) -join ', '))
   function HasM([string]$Leaf) { return @($mfiles | Where-Object { $_ -like "*\$Leaf" }).Count -ge 1 }
@@ -427,12 +420,12 @@ try {
     (($missing | Select-Object -First 1) -join '')
 
   # (a) THE ONE THAT MATTERS: the healthy section still built, after the dead one
-  $hfiles = @(((& python $py (Join-Path $scratch 'out2\healthy.sqlite')) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+  $hfiles = @(Get-DbFiles (Join-Path $scratch 'out2\healthy.sqlite'))
   Write-Host ("  healthy section indexed {0} file(s)" -f $hfiles.Count)
   Check 'the HEALTHY section still indexed its files' ($hfiles.Count -eq $mfiles.Count) `
     "healthy=$($hfiles.Count) vs expected=$($mfiles.Count) -- one bad section must not starve the others"
 
-  $dfiles = @(((& python $py (Join-Path $scratch 'out2\dead.sqlite')) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+  $dfiles = @(Get-DbFiles (Join-Path $scratch 'out2\dead.sqlite'))
   Check 'the dead section wrote no source rows' ($dfiles.Count -eq 0) `
     ("count=" + $dfiles.Count + "; e.g. " + (($dfiles | Select-Object -First 3) -join ' | '))
 
@@ -455,7 +448,7 @@ try {
   Check 'a single-file program (library uses only) exits 0' ($src -eq 0) `
     "exit=$src; $(($sout | Select-Object -Last 2) -join ' | ')"
 
-  $sfiles = @(((& python $py $sdb) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+  $sfiles = @(Get-DbFiles $sdb)
   Write-Host ("  solo indexed {0} file(s): {1}" -f $sfiles.Count,
     (($sfiles | ForEach-Object { Split-Path $_ -Leaf }) -join ', '))
   Check 'Solo.dpr IS in the index' `
@@ -471,7 +464,7 @@ try {
   Check 'the .dproj shape of a single-file program exits 0' ($s2rc -eq 0) `
     "exit=$s2rc; $(($s2out | Select-Object -Last 2) -join ' | ')"
 
-  $s2files = @(((& python $py $sdb2) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+  $s2files = @(Get-DbFiles $sdb2)
   Check 'Solo.dpr IS in the index when reached via Solo.dproj' `
     (@($s2files | Where-Object { $_ -like '*\Solo.dpr' }).Count -ge 1) `
     ("count=" + $s2files.Count)
@@ -496,7 +489,7 @@ try {
   Check 'a manifest section over a single-file program exits 0' ($3rc -eq 0) `
     "exit=$3rc; $(($3out | Select-Object -Last 2) -join ' | ')"
 
-  $3files = @(((& python $py (Join-Path $scratch 'out3\solo.sqlite')) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+  $3files = @(Get-DbFiles (Join-Path $scratch 'out3\solo.sqlite'))
   Check 'section: Solo.dpr IS in the index' `
     (@($3files | Where-Object { $_ -like '*\Solo.dpr' }).Count -ge 1) `
     ("count=" + $3files.Count)
