@@ -79,7 +79,7 @@ foreach ($Rule in $Rules) { Check "$Rule fires in a plain lint-all (ON by defaul
 
 Write-Host 'THE CATALOG' -ForegroundColor Cyan
 $cat = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null } | Out-String) | ConvertFrom-Json | ForEach-Object { $_ }
-$Cats = @{ 'loop-index-exceeds-static-array' = 'bug-patterns'; 'setfocus-in-formcreate' = 'ui'; 'shift-count-out-of-range' = 'bug-patterns'; 'sizeof-managed-type' = 'bug-patterns' }
+$Cats = [ordered]@{ 'loop-index-exceeds-static-array' = 'bug-patterns'; 'setfocus-in-formcreate' = 'ui'; 'shift-count-out-of-range' = 'bug-patterns'; 'sizeof-managed-type' = 'bug-patterns' }
 foreach ($r in $Cats.Keys) {
   $row = @($cat.rules | Where-Object { $_.id -eq $r })
   Check "rules lists $r as a $($Cats[$r]) warning, default_enabled=true" (($row.Count -eq 1) -and ($row[0].category -eq $Cats[$r]) -and ($row[0].default_severity -eq 'warning') -and ([bool]$row[0].default_enabled -eq $true)) "($($row | ConvertTo-Json -Compress))"

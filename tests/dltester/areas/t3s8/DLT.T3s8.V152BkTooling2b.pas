@@ -25,7 +25,7 @@ type
     /// <param name="pId">Check id.</param>
     [Test]
     [TestCaseProvider('DLTC4Checks')]
-    procedure T1BkToolingCheck(const pId: string);
+    procedure T1V152BkTooling2bCheck(const pId: string);
   end;
 
 implementation
@@ -191,13 +191,13 @@ begin
   FRec.Free;
 end;
 
-procedure TDLT3s8V152BkTooling2bTest.T1BkToolingCheck(const pId: string);
+procedure TDLT3s8V152BkTooling2bTest.T1V152BkTooling2bCheck(const pId: string);
 begin
   FRec.AssertCheck(pId);
 end;
 
 initialization
-  TC4Registry.Add('T1BkToolingCheck', [ID_M0, ID_M1, ID_M2, ID_M3, ID_M4, ID_M5, ID_M6, ID_M7, ID_M8]);
+  TC4Registry.Add('T1V152BkTooling2bCheck', [ID_M0, ID_M1, ID_M2, ID_M3, ID_M4, ID_M5, ID_M6, ID_M7, ID_M8]);
   TDUnitX.RegisterTestFixture(TDLT3s8V152BkTooling2bTest);
 
 end.

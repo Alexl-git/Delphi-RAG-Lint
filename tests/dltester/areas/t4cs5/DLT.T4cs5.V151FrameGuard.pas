@@ -25,7 +25,7 @@ type
     /// <param name="pId">Check id.</param>
     [Test]
     [TestCaseProvider('DLTC4Checks')]
-    procedure T1FrameGuardCheck(const pId: string);
+    procedure T1V151FrameGuardCheck(const pId: string);
   end;
 
 implementation
@@ -150,13 +150,13 @@ begin
   FRec.Free;
 end;
 
-procedure TDLT4cs5V151FrameGuardTest.T1FrameGuardCheck(const pId: string);
+procedure TDLT4cs5V151FrameGuardTest.T1V151FrameGuardCheck(const pId: string);
 begin
   FRec.AssertCheck(pId);
 end;
 
 initialization
-  TC4Registry.Add('T1FrameGuardCheck', IDS);
+  TC4Registry.Add('T1V151FrameGuardCheck', IDS);
   TDUnitX.RegisterTestFixture(TDLT4cs5V151FrameGuardTest);
 
 end.

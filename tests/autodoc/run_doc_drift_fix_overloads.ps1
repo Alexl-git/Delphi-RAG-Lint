@@ -147,7 +147,7 @@ try {
 
   # ---- Part C: the invariant -------------------------------------------------
   # 1.52 BK-GATE B23 (owner ruling 2026-11-18): lint/lint-all --fix --apply --db on a unit no project builds is REFUSED (no-project); this fixture is a loose dir index, so it opts out with --no-compile-gate.
-  & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $Db --fix --apply --no-compile-gate --no-backup 2>$null } | Out-Null
+  & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $Db --rule doc-drift,doc-engine-refresh --fix --apply --no-compile-gate --no-backup 2>$null } | Out-Null
   $codeAfter = CodeLines
   $same = ($codeBefore.Count -eq $codeAfter.Count) -and (@(Compare-Object $codeBefore $codeAfter -SyncWindow 0).Count -eq 0)
   Check 'C: --fix left every non-/// line intact and in order' $same `

@@ -87,7 +87,9 @@ if (Test-Path $installed) {
   Check 'the installed major version is 9 or later (CloseAction lives in /node from 9)' `
     ([int]($iv -split '\.')[0] -ge 9) "installed=$iv"
 } else {
-  Write-Host '  [NOTE] node_modules absent -- version assertion skipped (run npm install to cover it)' -ForegroundColor DarkGray
+  # node_modules absent (a clean checkout / worktree): do not skip -- assert the declared range's lowest major instead (v167 L2D T-08 item 6).
+  Check 'node_modules absent: the declared range lower bound major is 9 or later (installed version not checked; npm install covers it)' `
+    (([int][regex]::Match([string]$dep, '\d+').Value) -ge 9) "declared=$dep"
 }
 
 Write-Host ""
