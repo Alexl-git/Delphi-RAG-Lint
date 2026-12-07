@@ -49,9 +49,14 @@ bytes (`files.sha256`).
 { "settings": { "conditionalCopies": "auto" } }
 ```
 
-`auto` (the default) or `off`. With `auto`, `index --project` (and each project
-section of `index --all`) compares the library units the project REACHES through
-its uses with the library build:
+`auto` (the default), `on` or `off`. `auto` holds copies only for a project that
+resolves against a library -- its manifest section says `"libraryResolve": true`, or
+the run names `--library-db`; any other project prints `copies=off (settings.conditionalCopies
+= auto and the project does not resolve against a library ...)` and holds none, because
+only a library-resolved project binds through a copy. `on` holds copies whether or not
+the project resolves against a library; `off` never. When copies are held, `index --project`
+(and each project section of `index --all`) compares the library units the project REACHES
+through its uses with the library build:
 
 1. The define delta: the project's defines, valued numerics and `$x` switches
    against the platform built-ins. Environment symbols (compiler / RTL version,
@@ -157,6 +162,7 @@ own project tag.
 |---|---|
 | Does my project hold conditional copies? | `drag-lint index --project X.dproj` (the `copies=` field), or `drag-lint sql --query "select * from project_copies" --db <projectDb>` |
 | Turn copies off | `"settings": { "conditionalCopies": "off" }` in `drag-lint.json`, then `index --project` evicts them |
+| Copies for a project without libraryResolve | `"settings": { "conditionalCopies": "on" }` (`auto` copies only for a `libraryResolve` section or a `--library-db` run) |
 | Which library file does the engine use? | `drag-lint resolve-dbs --platform win64` |
 | Rename the library to the compiler-labelled name | `drag-lint migrate-dbs --apply` |
 | Do two projects compile this unit differently? | `drag-lint hover --qname Unit.TFoo.Bar --format md --db <A.sqlite> --db <B.sqlite>` |

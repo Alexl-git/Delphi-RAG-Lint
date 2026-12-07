@@ -32,16 +32,20 @@ const
   /// <summary>settings.conditionalCopies when the manifest names none. 'auto'
   /// since the reader shadow rule (COND-READ) and the resolve-pass rule
   /// (COND-ORACLE) are both green -- without them a copy answers twice (the
-  /// spec 6 gate; COND-READ GO 2026-12-04). 'off' in a manifest still turns
-  /// copies off.</summary>
+  /// spec 6 gate; COND-READ GO 2026-12-04). 'auto' holds copies only for a
+  /// project that resolves against a library (manifest libraryResolve, or an
+  /// explicit --library-db; owner ruling OD-4, 2026-12-07); 'on' holds them
+  /// always, 'off' never.</summary>
   COND_COPIES_DEFAULT = 'auto';
   /// <summary>schema_meta key of the project index: the inputs of the last
   /// selection (section 2.5). Equal inputs reuse the stored selection.</summary>
   COND_SELECT_STAMP_KEY = 'cond_select_stamp';
 
 type
-  /// <summary>settings.conditionalCopies.</summary>
-  TCondCopiesMode = (ccmOff, ccmAuto);
+  /// <summary>settings.conditionalCopies: off = never, auto = only when the
+  /// project resolves against a library (TCondSelectInputs.LibraryResolve), on =
+  /// always.</summary>
+  TCondCopiesMode = (ccmOff, ccmAuto, ccmOn);
 
   /// <summary>What one run of the stage did.</summary>
   /// <remarks>Field is the summary token ('copies=1', 'copies=0', 'copies=off',
@@ -67,9 +71,12 @@ type
   /// across sections; a missing file is skipped; none = n/a); Build = the project's
   /// active build; SearchPaths = the closure's search path (a copy's includes);
   /// Scope = the project's in-scope files (never empty: it bounds the eviction);
-  /// DryEvict = --no-prune (report the evictions, delete nothing).</remarks>
+  /// DryEvict = --no-prune (report the evictions, delete nothing); LibraryResolve
+  /// = the run resolves against a library (the section's libraryResolve key, or an
+  /// explicit --library-db) -- 'auto' copies only when it is True (OD-4).</remarks>
   TCondSelectInputs = record
     Setting    : string        ;
+    LibraryResolve: Boolean    ;
     LibraryDbs : TArray<string>;
     Build      : TActiveBuild  ;
     SearchPaths: TArray<string>;
@@ -200,6 +207,7 @@ begin
   if S = '' then S:= COND_COPIES_DEFAULT;
   Result:= True;
   if S = 'auto' then AMode:= ccmAuto
+  else if S = 'on' then AMode:= ccmOn
   else
   begin
     AMode:= ccmOff;
@@ -862,7 +870,7 @@ begin
     Exit;
   end;
   if not ParseCondCopiesMode(AInputs.Setting, Mode) then
-    Say(Format('NOTE: cond-select: settings.conditionalCopies = "%s" is neither "auto" nor "off"; taken as "off".', [AInputs.Setting]));
+    Say(Format('NOTE: cond-select: settings.conditionalCopies = "%s" is neither "auto", "on" nor "off"; taken as "off".', [AInputs.Setting]));
   Prev   := AStore.GetProjectCopies;
   Sel    := Default(TSelection);
   Reason := '';
@@ -874,6 +882,11 @@ begin
   try
     if Mode = ccmOff then
       Reason:= 'settings.conditionalCopies = off'
+    else if (Mode = ccmAuto) and not AInputs.LibraryResolve then
+    begin
+      Mode  := ccmOff; { OD-4: auto holds copies only where the resolve pass binds against a library }
+      Reason:= 'settings.conditionalCopies = auto and the project does not resolve against a library (no libraryResolve, no --library-db)';
+    end
     else
     begin
       OpenLibraries;

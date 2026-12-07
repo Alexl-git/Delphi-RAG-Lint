@@ -1021,9 +1021,11 @@ type
       /// <param name="AScopeWhere">The scoped pass's `refs` predicate, '' on a whole-DB pass.</param>
       /// <param name="AStaleWhere">The stale-file exclusion, '' when no file is stale.</param>
       /// <remarks>
-      /// Runs after every project read stream, inside the pass's transaction. First
-      /// clears what an earlier pass wrote on the reads in scope, so a library that is no longer
-      /// attached leaves no stale target. The counts are the resolver's LibReadStats. A library
+      /// Runs after every project read stream, inside the pass's transaction. A pass with no
+      /// library store open returns at once and KEEPS the targets of the last library run (1.52
+      /// EXTR H1: there is nothing to put back). A pass with a library store first clears what an
+      /// earlier pass wrote on the reads in scope, then re-resolves them, so a read the library no
+      /// longer answers loses its target. The counts are the resolver's LibReadStats. A library
       /// target never gets a call_edges row: the name on the ref is the edge.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
@@ -2177,7 +2179,9 @@ type
       /// read-safe init runs (connect + PrepareStatements), so query verbs and
       /// the LSP server never issue DDL-on-read (which on a win32 sqlite3.dll
       /// silently DROPs the string_literals sync triggers). Default False = the
-      /// write behaviour, byte-identical to before this parameter existed.</param>
+      /// write behaviour, byte-identical to before this parameter existed.
+      /// A file with the ReadOnly attribute is opened read-only (immutable, see
+      /// IsImmutableIndexFile) whatever AReadOnly says (1.68 LIBSHARE).</param>
       /// <remarks>
       /// Read-only callers should first check the schema READ gate (IsSchemaCurrent's
       /// AFound through IsSchemaReadable, or use OpenReadable) and emit the actionable
@@ -7182,7 +7186,10 @@ function IsLocalScopedKind(const AKindText: string): Boolean; forward; { 1.53.0 
 constructor TSQLiteSymbolStore.Create(const ADbPath: string; AReadOnly: Boolean = False);
 begin
   inherited Create;
-  FReadOnly      := AReadOnly;
+  { 1.68 LIBSHARE: a file with the ReadOnly attribute (a shared library copy) is
+    read, never written, even when a writer was asked for: Connect then opens it
+    immutable (no -wal / -shm beside it) and every FReadOnly guard skips its write. }
+  FReadOnly      := AReadOnly or IsImmutableIndexFile(ADbPath);
   FHasMemberAccesses:= -1; { probed lazily -- see HasMemberAccesses }
   FHasEffectCols    := -1; { probed lazily -- see HasEffectCols }
   FHasUseOriginCols := -1; { N-06: probed lazily -- see HasUseOriginCols }
@@ -7234,7 +7241,7 @@ begin
   FScopeWrites     := 0;
   FScopeNewWrites  := 0;
   FScopeWholeByShare:= False;
-  Connect(ADbPath, AReadOnly);
+  Connect(ADbPath, FReadOnly);
   { v0.86 Task 4: a read-only open still needs its SELECT queries built. In the
     write path PrepareStatements is Migrate's last step; read verbs never call
     Migrate, so build the statements here. PrepareStatements executes no SQL

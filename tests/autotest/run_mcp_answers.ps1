@@ -234,6 +234,17 @@ Check 'M7 ... and the index DB is byte-identical (read-only store)' ((Get-FileHa
 $r5 = Invoke-Serve @((Call 1 'find_symbol' @{ name = 'Helper' })) 'm5'
 Check 'M5 the answer stays the first item' ((Text $r5['1'] 0) -match 'Helper') (Text $r5['1'] 0)
 Check 'M5 the freshness note is a second item' ((Text $r5['1'] 1) -match 'uUse\.pas|changed|stale|refresh') ($r5['1'] | ConvertTo-Json -Depth 6 -Compress)
+# 1.67 M-02: the MCP note names the repair that is right for the DB -- a PROJECT index is refreshed
+# through its project file; `index <dir> --db <projectDb>` is the widening command index refuses.
+$n5 = Text $r5['1'] 1
+Check 'M5b the PROJECT db note advises index --project' ($n5 -match 'index --project') $n5
+Check 'M5b ... and never the folder form' ($n5 -notmatch 'index <dir>') $n5
+$libDb5 = Join-Path $WorkDir 'lib5.sqlite'
+$null = & { $ErrorActionPreference = 'Continue'; & $exePath index $src --db $libDb5 2>&1 | Out-Null }
+(Get-Item (Join-Path $src 'uLib.pas')).LastWriteTime = (Get-Date).AddMinutes(7)
+$r5l = Invoke-Serve @((Call 1 'find_symbol' @{ name = 'Helper' })) 'm5l' $libDb5
+$n5l = Text $r5l['1'] 1
+Check 'M5c control: a LIBRARY (folder) db note keeps the folder form' ($n5l -match 'index <dir> --db') $n5l
 }
 finally {
   $env:DRAGLINT_RULE_CACHE = $null

@@ -2322,12 +2322,13 @@ begin
         var Row:= W;
         if (Row.ExprOrdinal >= 0) and not (OrdMap.TryGetValue(Row.ExprOrdinal, NewOrd) and (NewOrd >= 0)) then
         begin
-          { the expression came from an earlier parse: find its merged ordinal by position }
+          { the expression came from an earlier parse: find its merged ordinal by position. A miss
+            keeps -1: TryGetValue writes Default(Integer) = 0, a real ordinal, into its out var. }
           NewOrd:= -1;
           for var S: TStringExprPartRow in AParses[K].StringExprs do
             if S.Ordinal = Row.ExprOrdinal then
             begin
-              SeSeen.TryGetValue(string.Join('|', [IntToStr(S.Line), IntToStr(S.Col), S.Shape]), NewOrd);
+              if not SeSeen.TryGetValue(string.Join('|', [IntToStr(S.Line), IntToStr(S.Col), S.Shape]), NewOrd) then NewOrd:= -1;
               Break;
             end;
         end;
