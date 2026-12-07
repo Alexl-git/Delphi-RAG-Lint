@@ -36,8 +36,7 @@ uses
   System.JSON,
   System.RegularExpressions,
   DLT.Paths,
-  DLT.T3s1.Common,
-  DLT.T5bs1.Common;
+  DLT.T3s1.Common;
 
 const
   IDS: array[0..16] of string = ('sarif parses', 'sarif version 2.1.0', 'sarif has used-before-assignment',

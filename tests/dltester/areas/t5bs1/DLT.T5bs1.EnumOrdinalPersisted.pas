@@ -65,7 +65,7 @@ begin
     var All: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint-all', '--db', Fx.Db]);
     var A: TArray<TTwinFind>:= TT5.OfRule(All, RULE);
     FRec.Add(IDS[1], Length(All) > 0, 'total=' + IntToStr(Length(All)));
-    FRec.Add(IDS[2], Length(A) = 3, 'count=' + IntToStr(Length(A)));
+    FRec.Add(IDS[2], Length(A) = 3, 'count=' + IntToStr(Length(A)));  // dl:ok magic-literal@115a -- REVIEWED 2026-12-07 DTEST5B: expectation literal copied from the old runner check
     FRec.Add(IDS[3], TT5.Like(TT5.MsgAt(A, TOut), '*TKindOut*Ord*WriteBuffer*SaveOut*') and TT5.Like(TT5.MsgAt(A, TOut), '*3 of 3*'), TT5.MsgAt(A, TOut));
     FRec.Add(IDS[4], TT5.Like(TT5.MsgAt(A, TIn), '*TKindIn*FieldByName*LoadIn*') and TT5.Like(TT5.MsgAt(A, TIn), '*2 of 2*'), TT5.MsgAt(A, TIn));
     FRec.Add(IDS[5], TT5.Like(TT5.MsgAt(A, TCom), '*TKindComment*2 of 3*'), TT5.MsgAt(A, TCom));
@@ -73,7 +73,7 @@ begin
       FRec.Add(IDS[6 + I], TT5.MsgAt(A, TT5.OneLine(Txt, '// ' + CONTROLS[I])) = '', TT5.MsgAt(A, TT5.OneLine(Txt, '// ' + CONTROLS[I])));
     var EngDir: string:= Fx.P('engine');
     var SrcDir: string:= ExtractFileDir(TT3.Exe);
-    ForceDirectories(TPath.Combine(EngDir, 'rules'));
+    ForceDirectories(TPath.Combine(EngDir, 'rules'));  // dl:ok ignored-must-use-result@0005 -- REVIEWED 2026-12-07 DTEST5B: best-effort scratch cleanup / setup; failure surfaces in the asserting check
     TFile.Copy(TT3.Exe, TPath.Combine(EngDir, 'drag-lint.exe'), True);
     for var D: string in TDirectory.GetFiles(SrcDir, '*.dll') do
       TFile.Copy(D, TPath.Combine(EngDir, ExtractFileName(D)), True);
@@ -81,10 +81,10 @@ begin
     FRec.Add(IDS[9], TFile.Exists(Tbl));
     var Lines: TStringList:= TStringList.Create;
     var Kept: string:= '';
-    var Before: Integer:= 0;
+    var Before: Integer:= 0;  // dl:ok overwrite-before-read@85d1 -- REVIEWED 2026-12-07 DTEST5B: verbatim port of the runner flow (value reset for clarity)
     var After: Integer:= 0;
     try
-      Lines.LoadFromFile(Tbl);
+      Lines.LoadFromFile(Tbl);  // dl:ok default-encoding-io@72ae -- REVIEWED 2026-12-07 DTEST5B: fixture bytes are 7-bit ASCII
       Before:= Lines.Count;
       for var S: string in Lines do
         if S.Trim <> 'WriteBuffer' then

@@ -96,9 +96,9 @@ begin
       var MsgOk: Boolean:= True;
       for var X: TTwinFind in A do
         case I of
-          0: MsgOk:= MsgOk and TT5.Like(X.Msg, '*effect_summary*');
-          1: MsgOk:= MsgOk and TT5.Like(X.Msg, '*Get*');
-          2: MsgOk:= MsgOk and TT5.Like(X.Msg, '*->*') and TT5.Like(X.Msg, '*ShowText*');
+          0: MsgOk:= MsgOk and TT5.Like(X.Msg, '*effect_summary*');  // dl:ok case-magic-numbers@685e -- REVIEWED 2026-12-07 DTEST5B: case label copied from the old runner check
+          1: MsgOk:= MsgOk and TT5.Like(X.Msg, '*Get*');  // dl:ok case-magic-numbers@cabc -- REVIEWED 2026-12-07 DTEST5B: case label copied from the old runner check
+          2: MsgOk:= MsgOk and TT5.Like(X.Msg, '*->*') and TT5.Like(X.Msg, '*ShowText*');  // dl:ok case-magic-numbers@a28e -- REVIEWED 2026-12-07 DTEST5B: case label copied from the old runner check
         else
           MsgOk:= MsgOk and TT5.Like(X.Msg, '*effect-free*') and TT5.Like(X.Msg, '*before the loop*');
         end;
@@ -115,7 +115,7 @@ begin
           if not TTwinKit.Has(Trig, X) then
             BareOk:= False;
       end;
-      FRec.Add(Id, BareOk and (Length(Trig) > 0) and (Length(Ctl) > 0) and (Miss = 0) and (Hit = 0) and (Xtra = 0) and MsgOk,
+      FRec.Add(Id, BareOk and (Length(Trig) > 0) and (Length(Ctl) > 0) and (Miss = 0) and (Hit = 0) and (Xtra = 0) and MsgOk,  // dl:ok boolean-expression-complexity@997e -- REVIEWED 2026-12-07 DTEST5B: verbatim runner gate condition
         Format('triggers=%d controls=%d missing=%d controlsHit=%d extra=%d msg=%s bare=%s', [Length(Trig), Length(Ctl), Miss, Hit, Xtra, BoolToStr(MsgOk, True), BoolToStr(BareOk, True)]));
     end;
   finally

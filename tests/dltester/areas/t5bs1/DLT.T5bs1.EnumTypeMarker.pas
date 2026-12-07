@@ -80,7 +80,7 @@ begin
     FRec.Add(IDS[6], CountAt(C3, 'uEnumUse.pas', MCast) + CountAt(C3, 'uEnumUse.pas', MOrd) = 0);
     FRec.Add(IDS[7], CountAt(TT5.OfRule(R3, 'review-marker-unused'), 'uEnumDecl.pas', TypeLine) = 0);
     FRec.Add(IDS[8], Decl.Contains(MARK));
-    Fx.Put('src\uEnumDecl.pas', Decl.Replace(MARK, '// marker removed'));
+    Fx.Put('src\uEnumDecl.pas', Decl.Replace(MARK, '// marker removed'));  // dl:ok duplicate-code@aab9 -- REVIEWED 2026-12-07 DTEST5B: parallel check blocks mirror the runner step for step
     var C4: TArray<TTwinFind>:= TT5.OfRule(TT3.Finds(Fx, ['lint', Fx.P('src\uEnumUse.pas'), '--db', Fx.Db]), RULE);
     FRec.Add(IDS[9], CountAt(C4, 'uEnumUse.pas', MCast) = 1, 'count=' + IntToStr(Length(C4)));
     FRec.Add(IDS[10], CountAt(C4, 'uEnumUse.pas', MOrd) = 1);

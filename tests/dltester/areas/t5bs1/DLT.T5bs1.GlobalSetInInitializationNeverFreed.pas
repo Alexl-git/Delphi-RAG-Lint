@@ -70,7 +70,7 @@ begin
       if F.Msg.Contains('GLeaked') then
         Inc(Still);
     FRec.Add(IDS[3], Still = 0, IntToStr(Length(After)) + ' total');
-    FRec.Add(IDS[4], Length(After) = 3, IntToStr(Length(After)) + ' total');
+    FRec.Add(IDS[4], Length(After) = 3, IntToStr(Length(After)) + ' total');  // dl:ok magic-literal@c477 -- REVIEWED 2026-12-07 DTEST5B: expectation literal copied from the old runner check
   finally
     Fx.Free;
   end;

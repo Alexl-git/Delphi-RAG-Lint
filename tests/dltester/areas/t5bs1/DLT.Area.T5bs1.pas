@@ -1,4 +1,4 @@
-unit DLT.Area.T5bs1;  // dl:ok unit-used-by-no-unit@7b13 -- REVIEWED 2026-12-06 DTEST5B: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
+unit DLT.Area.T5bs1;
 
 /// <summary>Area manifest "t5bs1": DLTester twins of PowerShell runners (DTEST5B slice 1, 1.68: tests\callresolve, ergonomics, heritage, lint-project). Twinned list: TWINNED.txt in this folder.</summary>
 /// <remarks>The old runners stay until each twin has been GREEN in a full battery (PLAN-DTEST 4.2 rule 5). Every engine call is a spawned engine (DLT.T3s1.Common).</remarks>
@@ -8,7 +8,6 @@ interface
 implementation
 
 uses
-  DLT.T5bs1.Common,
   DLT.T5bs1.ThresholdTest,
   DLT.T5bs1.AssertSideEffect,
   DLT.T5bs1.AstF1Operands,

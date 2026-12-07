@@ -19,13 +19,13 @@ type
     /// <param name="pRepoRel">Repo-relative source folder.</param>
     /// <param name="pSub">Subfolder of the scratch folder.</param>
     /// <param name="pMask">File mask (default *.pas).</param>
-    class procedure Stage(pFx: TC4Fx; const pRepoRel, pSub: string; const pMask: string = '*.pas');
+    class procedure Stage(pFx: TC4Fx; const pRepoRel, pSub: string; const pMask: string = '*.pas');  // dl:ok default-parameter@f7a2 -- REVIEWED 2026-12-07 DTEST5B: test helper; callers are all in this area
     /// <summary>Sorted start lines of the findings of one rule whose file name contains a text.</summary>
     /// <param name="pAll">The findings.</param>
     /// <param name="pRule">Rule id.</param>
     /// <param name="pFile">Part of the file name; '' for every file.</param>
     /// <returns>The lines, ascending.</returns>
-    class function LinesOf(const pAll: TArray<TTwinFind>; const pRule: string; const pFile: string = ''): TArray<Integer>;
+    class function LinesOf(const pAll: TArray<TTwinFind>; const pRule: string; const pFile: string = ''): TArray<Integer>;  // dl:ok default-parameter@7cf4 -- REVIEWED 2026-12-07 DTEST5B: test helper; callers are all in this area
     /// <summary>The findings of one rule.</summary>
     /// <param name="pAll">The findings.</param>
     /// <param name="pRule">Rule id.</param>
@@ -105,7 +105,7 @@ class procedure TT5.Stage(pFx: TC4Fx; const pRepoRel, pSub, pMask: string);
 begin
   var Src: string:= TDLPaths.Repo(pRepoRel);
   var Dst: string:= pFx.P(pSub);
-  ForceDirectories(Dst);
+  ForceDirectories(Dst);  // dl:ok ignored-must-use-result@78b3 -- REVIEWED 2026-12-07 DTEST5B: best-effort scratch cleanup / setup; failure surfaces in the asserting check
   for var F: string in TDirectory.GetFiles(Src, pMask) do
     TFile.Copy(F, TPath.Combine(Dst, ExtractFileName(F)), True);
 end;

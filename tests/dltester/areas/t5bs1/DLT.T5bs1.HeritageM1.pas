@@ -34,10 +34,8 @@ uses
   System.SysUtils,
   System.Classes,
   System.JSON,
-  DLT.Paths,
   DLT.TwinKit,
-  DLT.T3s1.Common,
-  DLT.T5bs1.Common;
+  DLT.T3s1.Common;
 
 const
   HER: array[0..4] of string = ('heritage: TFoo heritage = "TBar, IBaz"', 'heritage: IFoo heritage = "IBar"', 'heritage: TLone heritage empty', 'heritage: TQual heritage verbatim', 'heritage: TGen heritage verbatim');
@@ -213,15 +211,15 @@ begin
     var Tc: TArray<string>:= CheckAst(Fx, Fx.P('her\typeaware\tc_store.pas'), Tdb);
     var Se: TArray<string>:= CheckAst(Fx, Fx.P('her\typeaware\se_store.pas'), Tdb);
     FRec.Add(TA[0], HasKey(Tc, 'float-equality-comparison', 30));
-    FRec.Add(TA[1], HasKey(Tc, 'freeandnil-on-interface', 31));
+    FRec.Add(TA[1], HasKey(Tc, 'freeandnil-on-interface', 31));  // dl:ok large-magic-number@700d -- REVIEWED 2026-12-07 DTEST5B: expectation literal copied from the old runner check
     FRec.Add(TA[2], not HasKey(Tc, 'freeandnil-on-interface', 32));
-    FRec.Add(TA[3], not HasKey(Se, 'string-equality-comparison', 18));
-    FRec.Add(TA[4], HasKey(Se, 'string-equality-comparison', 19));
+    FRec.Add(TA[3], not HasKey(Se, 'string-equality-comparison', 18));  // dl:ok large-magic-number@6a49 -- REVIEWED 2026-12-07 DTEST5B: expectation literal copied from the old runner check
+    FRec.Add(TA[4], HasKey(Se, 'string-equality-comparison', 19));  // dl:ok large-magic-number@1c87 -- REVIEWED 2026-12-07 DTEST5B: expectation literal copied from the old runner check
     // virtctor
     var Vdb: string:= Fx.P('virtctor.sqlite');
     TT3.Go(Fx, ['index', Fx.P('her\virtctor'), '--db', Vdb]);
     var VcKeys: TArray<string>:= CheckAst(Fx, Fx.P('her\virtctor\vchild.pas'), Vdb);
-    FRec.Add(VC[0], HasKey(VcKeys, 'virtual-method-in-constructor', 23));
+    FRec.Add(VC[0], HasKey(VcKeys, 'virtual-method-in-constructor', 23));  // dl:ok large-magic-number@0db1 -- REVIEWED 2026-12-07 DTEST5B: expectation literal copied from the old runner check
     FRec.Add(VC[1], not HasKey(VcKeys, 'virtual-method-in-constructor', 24));
   finally
     Fx.Free;

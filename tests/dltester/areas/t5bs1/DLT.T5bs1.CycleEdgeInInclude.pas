@@ -34,7 +34,6 @@ uses
   System.SysUtils,
   System.RegularExpressions,
   DLT.Process,
-  DLT.Paths,
   DLT.TwinKit,
   DLT.T3s1.Common,
   DLT.T5bs1.Common;
@@ -85,9 +84,9 @@ begin
     FRec.Add(IDS[0], Scenario(Fx, 'fire') = 0);
     var Db: string:= Fx.P('fire.sqlite');
     var Circ: TArray<TTwinFind>:= LintAll(Fx, Db, ['--rule', 'circular-uses']);
-    FRec.Add(IDS[1], Length(Circ) = 3, IntToStr(Length(Circ)));
+    FRec.Add(IDS[1], Length(Circ) = 3, IntToStr(Length(Circ)));  // dl:ok magic-literal@15f1 -- REVIEWED 2026-12-07 DTEST5B: expectation literal copied from the old runner check
     var Hits: TArray<TTwinFind>:= TT5.OfRule(LintAll(Fx, Db, ['--rule', RULE]), RULE);
-    FRec.Add(IDS[2], Length(Hits) = 4, IntToStr(Length(Hits)));
+    FRec.Add(IDS[2], Length(Hits) = 4, IntToStr(Length(Hits)));  // dl:ok magic-literal@28af -- REVIEWED 2026-12-07 DTEST5B: expectation literal copied from the old runner check
     var NotHint: Integer:= 0;
     for var H: TTwinFind in Hits do
       if H.Severity <> 'hint' then
@@ -113,7 +112,7 @@ begin
     FRec.Add(IDS[5], UOk and (U[0].Line = LineOf(Fx.Text('fire\IncUA.pas'), '{$I IncUUses.inc}')), (if UOk then IntToStr(U[0].Line) else 'no finding'));
     FRec.Add(IDS[6], UOk and U[0].Msg.Contains('`IncUA`') and U[0].Msg.Contains('`IncUB`') and U[0].Msg.Contains('IncUUses.inc') and U[0].Msg.Contains('(IncUA -> IncUB)'));
     FRec.Add(IDS[7], UOk and U[0].Msg.Contains('never edits an include') and U[0].Msg.Contains('cycles --plan'));
-    FRec.Add(IDS[8], Length(D) = 1, IntToStr(Length(D)));
+    FRec.Add(IDS[8], Length(D) = 1, IntToStr(Length(D)));  // dl:ok duplicate-code@aff5 -- REVIEWED 2026-12-07 DTEST5B: parallel check blocks mirror the runner step for step
     var DOk: Boolean:= Length(D) = 1;
     FRec.Add(IDS[9], DOk and (D[0].Line = LineOf(Fx.Text('fire\IncDA.pas'), '{$I IncDTypes.inc}')), (if DOk then IntToStr(D[0].Line) else 'no finding'));
     FRec.Add(IDS[10], DOk and D[0].Msg.Contains('`TIncDARec` (record)') and D[0].Msg.Contains('IncDTypes.inc` (line 2)') and D[0].Msg.Contains('`IncDB`'));
@@ -124,18 +123,18 @@ begin
         Inc(Also);
     FRec.Add(IDS[12], (Length(S) = 2) and (S[0].FileName <> S[1].FileName), IntToStr(Length(S)));
     FRec.Add(IDS[13], Also = 2);
-    FRec.Add(IDS[14], Length(TT5.OfRule(LintAll(Fx, Db, []), RULE)) = 4);
+    FRec.Add(IDS[14], Length(TT5.OfRule(LintAll(Fx, Db, []), RULE)) = 4);  // dl:ok magic-literal@275e -- REVIEWED 2026-12-07 DTEST5B: expectation literal copied from the old runner check
     FRec.Add(IDS[15], Length(TT5.OfRule(LintAll(Fx, Db, ['--disable', RULE]), RULE)) = 0);
     var One: TArray<TTwinFind>:= TT5.OfRule(TT3.Finds(Fx, ['lint', Fx.P('fire\IncUA.pas'), '--db', Db, '--library-db', 'none', '--rule', RULE], True), RULE);
     FRec.Add(IDS[16], Length(One) = 1, IntToStr(Length(One)));
-    var Base: Integer:= 17;
+    var Base: Integer:= 17;  // dl:ok large-magic-number@8870, magic-literal@8870, index-possibly-out-of-range@8870 -- REVIEWED 2026-12-07 DTEST5B: expectation literal copied from the old runner check; REVIEWED 2026-12-07 DTEST5B: index is a runner scenario base, bounded by the fixed scenario table
     for var Sc: string in ['inline', 'outside'] do
     begin
       FRec.Add(IDS[Base], Scenario(Fx, Sc) = 0);
       var Dbs: string:= Fx.P(Sc + '.sqlite');
       FRec.Add(IDS[Base + 1], Length(LintAll(Fx, Dbs, ['--rule', 'circular-uses'])) >= 1);
       FRec.Add(IDS[Base + 2], Length(TT5.OfRule(LintAll(Fx, Dbs, ['--rule', RULE]), RULE)) = 0);
-      Inc(Base, 3);
+      Inc(Base, 3);  // dl:ok magic-literal@9b69 -- REVIEWED 2026-12-07 DTEST5B: expectation literal copied from the old runner check
     end;
     FRec.Add(IDS[23], Scenario(Fx, 'marked') = 0);
     var Mk: string:= Fx.P('marked.sqlite');

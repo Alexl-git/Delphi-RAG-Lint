@@ -51,7 +51,7 @@ const
 
 /// <summary>The runner's 12 sites.</summary>
 function Sites: TArray<TSite>;
-  function S(const pId, pName, pRcv, pT: string; const pTb: string; pHasTb: Boolean; const pX: string; pHasX: Boolean): TSite;
+  function S(const pId, pName, pRcv, pT: string; const pTb: string; pHasTb: Boolean; const pX: string; pHasX: Boolean): TSite;  // dl:ok too-many-parameters@c8b9 -- REVIEWED 2026-12-07 DTEST5B: test helper mirroring the runner function signature
   begin
     Result.Id:= pId;
     Result.Name:= pName;
@@ -114,7 +114,7 @@ function TypeDiffers(const pRows: TTwinRows; const pIdx: TArray<Integer>; const 
 begin
   Result:= 0;
   for var I: Integer in pIdx do
-    if not (pRows.Cell(I, 'receiver_type_text') = pText) then
+    if not (pRows.Cell(I, 'receiver_type_text') = pText) then  // dl:ok nonminimal-bool@408c -- REVIEWED 2026-12-07 DTEST5B: verbatim runner condition
       Inc(Result);
 end;
 
@@ -130,7 +130,7 @@ begin
     var DbA: string:= Fx.P('a.sqlite');
     var DbB: string:= Fx.P('b.sqlite');
     var Ids: TArray<string>:= AllIds;
-    var N: Integer:= 0;
+    var N: Integer:= 0;  // dl:ok overwrite-before-read@e6f6 -- REVIEWED 2026-12-07 DTEST5B: verbatim port of the runner flow (value reset for clarity)
     var Ix: Integer;
     FRec.Add(Ids[0], TT3.Go(Fx, ['index', Fx.P('lib'), '--db', LibDb]).ExitCode = 0);
     var RunA: TDLProcResult:= TT3.Go(Fx, ['index', Fx.P('app'), '--db', DbA]);
@@ -151,7 +151,7 @@ begin
     FRec.Add(Ids[Ix + 1], RunA.Both.Contains('no-store'));
     var RunB: TDLProcResult:= TT3.Go(Fx, ['index', Fx.P('app'), '--db', DbB, '--library-db', LibDb]);
     FRec.Add(Ids[Ix + 2], RunB.ExitCode = 0);
-    Ix:= Ix + 3;
+    Ix:= Ix + 3;  // dl:ok magic-literal@a450 -- REVIEWED 2026-12-07 DTEST5B: expectation literal copied from the old runner check
     var B: TTwinRows:= TT5.SqlN(Fx, DbB, SQL_REFS, '5000');
     for var S: TSite in Sites do
     begin
@@ -190,9 +190,9 @@ begin
     FRec.Add(Ids[Ix + 2], (D1.Length > 0) and (D1 = D2));
     var Meta: TTwinRows:= TT5.SqlN(Fx, DbB, 'select value from schema_meta where key = ''external_stores''', '5000');
     FRec.Add(Ids[Ix + 3], (Meta.Count > 0) and TT5.Like(Meta.Cell(0, 'value'), '*lib.sqlite*'));
-    N:= Ix + 3;
+    N:= Ix + 3;  // dl:ok magic-literal@2ba9 -- REVIEWED 2026-12-07 DTEST5B: expectation literal copied from the old runner check
     if N <> High(Ids) then
-      raise Exception.Create('check count drift: ' + IntToStr(N) + ' vs ' + IntToStr(High(Ids)));
+      raise Exception.Create('check count drift: ' + IntToStr(N) + ' vs ' + IntToStr(High(Ids)));  // dl:ok raise-bare-exception@c766 -- REVIEWED 2026-12-07 DTEST5B: test helper raises on a missing fixture; DUnitX reports it as the test failure
   finally
     Fx.Free;
   end;
