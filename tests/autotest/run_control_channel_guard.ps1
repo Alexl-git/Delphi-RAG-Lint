@@ -1,3 +1,4 @@
+#requires -Version 7
 <#
   run_control_channel_guard.ps1 -- the maintenance control channel
   (docs\PLAN-maintenance-shutdown-channel.md, session 93 W3).

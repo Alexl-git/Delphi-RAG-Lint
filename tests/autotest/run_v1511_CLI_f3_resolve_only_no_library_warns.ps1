@@ -1,14 +1,14 @@
 <#
   run_v1511_CLI_f3_resolve_only_no_library_warns.ps1 -- lane v1511 CLI, item F3 (controller).
   `index --project <p> --db <db outside the manifest> --resolve-only` attaches no library
-  store, so the calls pass silently clears every refs.external_target the DB had (32908 -> 0
-  on a CLIENT copy). Now the run says so on stderr when the DB was resolved against a library
-  before (external_stores meta) and this run attaches none: "no library store attached:
-  external targets will be cleared; pass --library-db".
+  store. 1.51.1 silently cleared every refs.external_target the DB had (32908 -> 0 on a CLIENT
+  copy); since 1.52 EXTR the stored targets are KEPT, and the run says so on stderr when the DB
+  was resolved against a library before (external_stores meta) and this run attaches none:
+  "no library store attached: library bindings are kept from the last library run, not refreshed;
+  pass --library-db".
   Hermetic: a folder library LIB (uLibA.LibAdd), a program P calling it.
     control: --resolve-only WITH --library-db keeps external targets, no warning;
-    case:    --resolve-only WITHOUT it warns (and the targets are cleared -- the behaviour
-             itself is unchanged, only announced).
+    case:    --resolve-only WITHOUT it keeps the targets and warns (kept, not refreshed).
   Usage: pwsh -File tests\autotest\run_v1511_CLI_f3_resolve_only_no_library_warns.ps1 [-Exe <exe>]
 #>
 param([string]$Exe = '')
