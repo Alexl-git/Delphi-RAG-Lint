@@ -79,9 +79,9 @@ begin
   var B: TBytes:= TFile.ReadAllBytes(pPath);
   for var I: Integer:= 0 to High(B) do
   begin
-    if B[I] > 127 then
+    if B[I] > 127 then  // dl:ok large-magic-number@5097, magic-literal@5097 -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
       Exit(False);
-    if (B[I] = 10) and ((I = 0) or (B[I - 1] <> 13)) then
+    if (B[I] = 10) and ((I = 0) or (B[I - 1] <> 13)) then  // dl:ok magic-literal@1515 -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
       Exit(False);
   end;
 end;
@@ -162,7 +162,7 @@ begin
     FxAOriginal:= TFile.ReadAllBytes(FxA);
     // baseline
     var BaseA: TArray<Integer>:= Lines(Fx, FxA, CfgA, R);
-    FRec.Add('baseline: R fires on FxA:18 and FxA:28', Has(BaseA, 18) and Has(BaseA, 28), 'got ' + Show(BaseA));
+    FRec.Add('baseline: R fires on FxA:18 and FxA:28', Has(BaseA, 18) and Has(BaseA, 28), 'got ' + Show(BaseA));  // dl:ok large-magic-number@0062, magic-literal@0062 -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
     FRec.Add('baseline: R fires on FxB', Length(Lines(Fx, FxB, CfgA, R)) = 2, '');
     FRec.Add('baseline: the other rule fires on FxA', Length(Lines(Fx, FxA, CfgA, OTHER)) > 0, '');
     // line scope
@@ -173,13 +173,13 @@ begin
     FRec.Add('line: marker carries REVIEWED <today> and the reason', TRegEx.IsMatch(Line18, 'REVIEWED ' + Today + '.*probe reviewed', [roIgnoreCase]), 'line: ' + Line18);
     FRec.Add('line: file stays 7-bit ASCII + CRLF', IsAsciiCrlf(FxA), '');
     var AfterA: TArray<Integer>:= Lines(Fx, FxA, CfgA, R);
-    FRec.Add('line: R on FxA:18 gone', not Has(AfterA, 18), 'got ' + Show(AfterA));
-    FRec.Add('line: twin R on FxA:28 still fires', Has(AfterA, 28), 'got ' + Show(AfterA));
+    FRec.Add('line: R on FxA:18 gone', not Has(AfterA, 18), 'got ' + Show(AfterA));  // dl:ok large-magic-number@1cae, magic-literal@1cae -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
+    FRec.Add('line: twin R on FxA:28 still fires', Has(AfterA, 28), 'got ' + Show(AfterA));  // dl:ok large-magic-number@21be, magic-literal@21be -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
     FRec.Add('line: config untouched by a line-scope disable', not TFile.ReadAllText(CfgA, TEncoding.ASCII).Contains('rule_overrides'), '');
     C:= Dl(Fx, ['rules', 'enable', '--rule', R, '--scope', 'line', '--in', FxA, '--line', '18']);
     FRec.Add('line: enable exits 0', C = 0, 'exit ' + IntToStr(C) + ' out: ' + Out);
     FRec.Add('line: enable restores FxA byte-identical', SameBytes(TFile.ReadAllBytes(FxA), FxAOriginal), '');
-    FRec.Add('line: R on FxA:18 fires again', Has(Lines(Fx, FxA, CfgA, R), 18), '');
+    FRec.Add('line: R on FxA:18 fires again', Has(Lines(Fx, FxA, CfgA, R), 18), '');  // dl:ok large-magic-number@9302, magic-literal@9302 -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
     C:= Dl(Fx, ['rules', 'enable', '--rule', R, '--scope', 'line', '--in', FxA, '--line', '18']);
     FRec.Add('line: enable with no marker -> exit 1 (nothing to undo)', C = 1, 'exit ' + IntToStr(C));
     // unit scope

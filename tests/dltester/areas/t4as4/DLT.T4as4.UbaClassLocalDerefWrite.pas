@@ -56,7 +56,7 @@ begin
     var Lo: Integer:= TT44.LineEq(Src, 'FObj.K := 6;');
     var Lu: Integer:= TT44.LineEq(Src, 'U.K := 7;');
     var Lm: Integer:= TT44.LineEq(Src, 'ObjM.K := 8;');
-    FRec.Add('all fixture statements located', (Lw > 0) and (Lr > 0) and (Lrec > 0) and (La > 0) and (Lf > 0) and (Ls > 0) and (Lo > 0) and (Lu > 0) and (Lm > 0), '');
+    FRec.Add('all fixture statements located', (Lw > 0) and (Lr > 0) and (Lrec > 0) and (La > 0) and (Lf > 0) and (Ls > 0) and (Lo > 0) and (Lu > 0) and (Lm > 0), '');  // dl:ok boolean-expression-complexity@4bed -- REVIEWED 2026-12-07 DTEST4A: one expectation transcribed from the runner check; splitting it would hide which clause failed
     var Idx: TDLProcResult:= TT4.Go(Fx, ['index', Fx.P('proj'), '--db', Fx.Db]);
     FRec.Add('index built', TFile.Exists(Fx.Db), Idx.Both);
     var Sev: TDictionary<Integer, string>:= TDictionary<Integer, string>.Create;

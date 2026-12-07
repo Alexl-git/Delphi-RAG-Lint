@@ -176,7 +176,7 @@ begin
     FRec.Add('every v152 lane is a BuildLanes row of V151.Dispatch with its five hooks', NotWired = '', NotWired);
     var Callers: TArray<string>:= nil;
     for var F: string in TDirectory.GetFiles(TDLPaths.Repo('src'), '*.pas', TSearchOption.soAllDirectories) do
-      if (ExtractFileName(F) <> 'DRagLint.Lint.RuleCatalog.pas') and TFile.ReadAllText(F).Contains('RegisterProviderRules(') then
+      if (ExtractFileName(F) <> 'DRagLint.Lint.RuleCatalog.pas') and TFile.ReadAllText(F).Contains('RegisterProviderRules(') then  // dl:ok filename-compare-case@16c1 -- REVIEWED 2026-12-07 DTEST4A: reviewed fixture/twin code
         Callers:= Callers + [ExtractFileName(F)];
     FRec.Add('RegisterProviderRules is called from ONE unit, V151.Dispatch', (Length(Callers) = 1) and (Callers[0] = 'DRagLint.V151.Dispatch.pas'), string.Join(', ', Callers));
     // CLI verbs

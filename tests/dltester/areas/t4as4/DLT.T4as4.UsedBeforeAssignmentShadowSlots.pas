@@ -45,11 +45,11 @@ begin
     Fx.Put('uUbaShadow.pas', TT44Fix.UsedBeforeAssignmentShadowSlots1);
     var Out: string:= TT4.Go(Fx, ['lint', Fx.P('uUbaShadow.pas'), '--rules-dir', TT43.Rules]).Both;
     var L11: TArray<string>:= TT44.RuleAt(Out, 'used-before-assignment:', 11);
-    var L23: TArray<string>:= TT44.RuleAt(Out, 'used-before-assignment:', 23);
-    var L35: TArray<string>:= TT44.RuleAt(Out, 'used-before-assignment:', 35);
-    var L44: TArray<string>:= TT44.RuleAt(Out, 'used-before-assignment:', 44);
-    var L49: TArray<string>:= TT44.RuleAt(Out, 'used-before-assignment:', 49);
-    var L58: TArray<string>:= TT44.RuleAt(Out, 'used-before-assignment:', 58);
+    var L23: TArray<string>:= TT44.RuleAt(Out, 'used-before-assignment:', 23);  // dl:ok large-magic-number@3e9c -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
+    var L35: TArray<string>:= TT44.RuleAt(Out, 'used-before-assignment:', 35);  // dl:ok large-magic-number@8e2b -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
+    var L44: TArray<string>:= TT44.RuleAt(Out, 'used-before-assignment:', 44);  // dl:ok large-magic-number@ab01 -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
+    var L49: TArray<string>:= TT44.RuleAt(Out, 'used-before-assignment:', 49);  // dl:ok large-magic-number@4b9d -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
+    var L58: TArray<string>:= TT44.RuleAt(Out, 'used-before-assignment:', 58);  // dl:ok large-magic-number@ff5e -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
     FRec.Add('M1 control: plain managed local silent', Length(L11) = 0, TT44.Bar(L11));
     FRec.Add('M2: outer string after inner inferred var not reported', Length(L23) = 0, TT44.Bar(L23));
     FRec.Add('M3: outer never-assigned Integer is reported', Length(L35) = 1, TT44.Bar(L35));

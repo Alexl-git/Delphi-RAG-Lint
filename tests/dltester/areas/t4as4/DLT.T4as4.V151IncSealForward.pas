@@ -73,12 +73,12 @@ begin
     TTwinKit.CopyOne(Fx, 'tests\autotest\fixtures\v151-INC\uSealFwd.pas', 'fx');
     TT4.Go(Fx, ['index', Fx.P('fx'), '--db', Fx.Db]);
     var A: TArray<Integer>:= IsNeverTrueLines(Fx, Fx.P('fx\uSealShapes.pas'), []);
-    FRec.Add('uSealShapes: line 45 (F is TShFwd, forward of a sealed class) fires', Has(A, 45), Show(A));
-    FRec.Add('uSealShapes: lines 41-44 still fire', Has(A, 41) and Has(A, 42) and Has(A, 43) and Has(A, 44), Show(A));
+    FRec.Add('uSealShapes: line 45 (F is TShFwd, forward of a sealed class) fires', Has(A, 45), Show(A));  // dl:ok large-magic-number@2bfb, magic-literal@2bfb -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
+    FRec.Add('uSealShapes: lines 41-44 still fire', Has(A, 41) and Has(A, 42) and Has(A, 43) and Has(A, 44), Show(A));  // dl:ok large-magic-number@4003, magic-literal@4003 -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
     var B: TArray<Integer>:= IsNeverTrueLines(Fx, Fx.P('fx\uSealFwd.pas'), []);
-    FRec.Add('uSealFwd: line 30 (bare forward name) fires', Has(B, 30), Show(B));
-    FRec.Add('uSealFwd: line 31 (unit-qualified forward name) fires', Has(B, 31), Show(B));
-    FRec.Add('control: line 32 (forward of a class that is not sealed) does not fire', not Has(B, 32), Show(B));
+    FRec.Add('uSealFwd: line 30 (bare forward name) fires', Has(B, 30), Show(B));  // dl:ok magic-literal@2bbb -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
+    FRec.Add('uSealFwd: line 31 (unit-qualified forward name) fires', Has(B, 31), Show(B));  // dl:ok large-magic-number@efb0, magic-literal@efb0 -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
+    FRec.Add('control: line 32 (forward of a class that is not sealed) does not fire', not Has(B, 32), Show(B));  // dl:ok magic-literal@c137 -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
     var C: TArray<Integer>:= IsNeverTrueLines(Fx, Fx.P('fx\uSealFwd.pas'), ['--disable', 'is-never-true']);
     FRec.Add('positive control: rule disabled -> no finding', Length(C) = 0, Show(C));
   finally

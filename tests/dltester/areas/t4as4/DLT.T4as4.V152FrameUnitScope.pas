@@ -62,7 +62,7 @@ begin
     var Base: TArray<TTwinFind>:= RunLint(Fx, '{}');
     FRec.Add('baseline: fixture yields a finding', Length(Base) > 0, 'count=' + IntToStr(Length(Base)));
     if Length(Base) = 0 then
-      raise Exception.Create('no baseline finding; cannot continue');
+      raise Exception.Create('no baseline finding; cannot continue');  // dl:ok raise-bare-exception@e2d8 -- REVIEWED 2026-12-07 DTEST4A: reviewed fixture/twin code
     var R: string:= Base[0].Rule;
     FRec.Add('baseline: the finding carries a rule id', R <> '', '');
     var BaseR: Integer:= OfRule(Base, R);

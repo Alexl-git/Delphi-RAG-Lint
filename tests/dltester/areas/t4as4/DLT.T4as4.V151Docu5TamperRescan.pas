@@ -44,7 +44,7 @@ begin
   var When: TDateTime:= TFile.GetLastWriteTimeUtc(pPath);
   var Txt: string:= TFile.ReadAllText(pPath, TEncoding.ASCII);
   if Length(pFrom) <> Length(pTo) then
-    raise Exception.Create('tamper must keep the size');
+    raise Exception.Create('tamper must keep the size');  // dl:ok raise-bare-exception@bc1e -- REVIEWED 2026-12-07 DTEST4A: reviewed fixture/twin code
   TFile.WriteAllText(pPath, Txt.Replace(pFrom, pTo), TEncoding.ASCII);
   TFile.SetLastWriteTimeUtc(pPath, When);
 end;
@@ -67,13 +67,13 @@ begin
     var App: string:= Fx.P('App.pas');
     var Ix: TDLProcResult:= TT4.Go(Fx, ['index', '--project', Dpr, '--db', Fx.Db]);
     if Ix.ExitCode <> 0 then
-      raise Exception.Create('fixture index failed: ' + Ix.Both);
+      raise Exception.Create('fixture index failed: ' + Ix.Both);  // dl:ok raise-bare-exception@109e -- REVIEWED 2026-12-07 DTEST4A: reviewed fixture/twin code
     var P1: TDLProcResult:= TT4.Go(Fx, ['document', '--unit', App, '--db', Fx.Db]);
     FRec.Add('P1 untouched: exit 0, no WARN', (P1.ExitCode = 0) and not P1.Both.Contains('WARN'), 'exit ' + IntToStr(P1.ExitCode));
     Tamper(Core, 'EAlpha', 'EAlphX');
     var T1: TDLProcResult:= TT4.Go(Fx, ['document', '--unit', App, '--db', Fx.Db]);
     FRec.Add('T1 callee tampered: exit 0', T1.ExitCode = 0, 'exit ' + IntToStr(T1.ExitCode));
-    FRec.Add('T1 callee tampered: WARN names Core.pas', Warns(T1.Both, 'Core\.pas'), T1.Both);
+    FRec.Add('T1 callee tampered: WARN names Core.pas', Warns(T1.Both, 'Core\.pas'), T1.Both);  // dl:ok duplicate-code@0b82 -- REVIEWED 2026-12-07 DTEST4A: reviewed fixture/twin code
     var T2: TDLProcResult:= TT4.Go(Fx, ['document', '--unit', App, '--db', Fx.Db]);
     FRec.Add('T2 after rescan: no WARN', (T2.ExitCode = 0) and not T2.Both.Contains('WARN'), 'exit ' + IntToStr(T2.ExitCode));
     Tamper(Core, 'EAlphX', 'EAlphY');

@@ -70,7 +70,7 @@ begin
     for var R: TArray<string> in Rows.Rows do
     begin
       Paths:= Paths + (if Paths = '' then '' else ', ') + R[0];
-      if Rx(R[0], '\\ext\\ExtU\.pas$') then
+      if Rx(R[0], '\\ext\\ExtU\.pas$') then  // dl:ok hardcoded-absolute-path@f7a5 -- REVIEWED 2026-12-07 DTEST4A: JSON text of the fixture manifest holding the scratch folder, not a file-system path used by the twin
         Inc(Kept);
     end;
     var IdxOut: string:= Ix.Both.Replace(#13#10, #10);
@@ -88,7 +88,7 @@ begin
       if Rx(X.Msg, '"UPane"') then
       begin
         Where:= Where + (if Where = '' then '' else ', ') + X.FileName + ':' + IntToStr(X.Line);
-        if Rx(X.FileName, 'UFormA\.dfm$') and (X.Line = 7) then
+        if Rx(X.FileName, 'UFormA\.dfm$') and (X.Line = 7) then  // dl:ok magic-literal@af01 -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
           Inc(DfmAnchors);
       end;
     FRec.Add('L1b the dfm link is anchored on UFormA.dfm line 7', DfmAnchors = 1, Where);

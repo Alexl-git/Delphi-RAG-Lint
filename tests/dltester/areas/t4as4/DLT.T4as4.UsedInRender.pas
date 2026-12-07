@@ -70,7 +70,7 @@ procedure Index(pFx: TC4Fx; const pDir, pDb: string);
 begin
   var R: TDLProcResult:= TT4.Go(pFx, ['index', pDir, '--db', pDb]);
   if R.ExitCode <> 0 then
-    raise Exception.Create('index exit ' + IntToStr(R.ExitCode));
+    raise Exception.Create('index exit ' + IntToStr(R.ExitCode));  // dl:ok raise-bare-exception@dd1e -- REVIEWED 2026-12-07 DTEST4A: reviewed fixture/twin code
 end;
 
 function SameFile(const pA, pB: TBytes): Boolean;
