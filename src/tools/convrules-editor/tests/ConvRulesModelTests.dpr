@@ -624,14 +624,17 @@ end; // procedure
   The DB sets below are copied from ConvRulesEditor.dpr (FromDbs / ToDbs / the
   project DB the From-Unit picker uses). Skipped (not failed) when the exe or the
   required DBs are absent, so the suite still passes on a lean machine. }
+const
+  LiveLibDir = 'C:\Projects\.drag-lint\';
+
 function LibWin32: string;
 begin
-  Result:= LibDbsFor(cpWin32, 'C:\Projects\.drag-lint\')[0];
+  Result:= LibDbsFor(cpWin32, LiveLibDir)[0];
 end;
 
 function LibWin64: string;
 begin
-  Result:= LibDbsFor(cpWin64, 'C:\Projects\.drag-lint\')[0];
+  Result:= LibDbsFor(cpWin64, LiveLibDir)[0];
 end;
 
 const
@@ -927,7 +930,7 @@ var
   d32  : TArray<string>;
   d64  : TArray<string>;
   dboth: TArray<string>;
-  tmpDir: string;
+  TmpDir: string;
 begin
   // ParsePlatform: case-insensitive, default fallback.
   Check('platform.parse.win32'           , ParsePlatform('Win32', cpBoth ) = cpWin32);
@@ -953,30 +956,30 @@ begin
 
   // COND-LIBVER: the -D13 name wins when it exists, the legacy name is the fallback.
   // Temp dir only -- never the real C:\Projects\.drag-lint.
-  tmpDir:= TPath.Combine(TPath.GetTempPath, 'convlib-' + TGUID.NewGuid.ToString);
-  TDirectory.CreateDirectory(tmpDir);
+  TmpDir:= TPath.Combine(TPath.GetTempPath, 'convlib-' + TGUID.NewGuid.ToString);
+  TDirectory.CreateDirectory(TmpDir);
   try
     // legacy only -> legacy names
-    TFile.WriteAllText(TPath.Combine(tmpDir, 'library-Win32.sqlite'), 'x');
-    TFile.WriteAllText(TPath.Combine(tmpDir, 'library-Win64.sqlite'), 'x');
-    dboth:= LibDbsFor(cpBoth, tmpDir);
+    TFile.WriteAllText(TPath.Combine(TmpDir, 'library-Win32.sqlite'), 'x');
+    TFile.WriteAllText(TPath.Combine(TmpDir, 'library-Win64.sqlite'), 'x');
+    dboth:= LibDbsFor(cpBoth, TmpDir);
     Check('platform.libdbs.legacy.fallback',
-      (dboth[0] = TPath.Combine(tmpDir, 'library-Win32.sqlite'))
-      and (dboth[1] = TPath.Combine(tmpDir, 'library-Win64.sqlite')));
+      (dboth[0] = TPath.Combine(TmpDir, 'library-Win32.sqlite'))
+      and (dboth[1] = TPath.Combine(TmpDir, 'library-Win64.sqlite')));
     // Win64 gains a -D13 file -> Win64 switches, Win32 stays legacy
-    TFile.WriteAllText(TPath.Combine(tmpDir, 'library-Win64-D13.sqlite'), 'x');
-    dboth:= LibDbsFor(cpBoth, tmpDir);
+    TFile.WriteAllText(TPath.Combine(TmpDir, 'library-Win64-D13.sqlite'), 'x');
+    dboth:= LibDbsFor(cpBoth, TmpDir);
     Check('platform.libdbs.d13.preferred',
-      dboth[1] = TPath.Combine(tmpDir, 'library-Win64-D13.sqlite'));
+      dboth[1] = TPath.Combine(TmpDir, 'library-Win64-D13.sqlite'));
     Check('platform.libdbs.d13.other.stays.legacy',
-      dboth[0] = TPath.Combine(tmpDir, 'library-Win32.sqlite'));
+      dboth[0] = TPath.Combine(TmpDir, 'library-Win32.sqlite'));
     // both -D13 present -> both switch (positive control for the preference)
-    TFile.WriteAllText(TPath.Combine(tmpDir, 'library-Win32-D13.sqlite'), 'x');
-    d32:= LibDbsFor(cpWin32, tmpDir);
+    TFile.WriteAllText(TPath.Combine(TmpDir, 'library-Win32-D13.sqlite'), 'x');
+    d32:= LibDbsFor(cpWin32, TmpDir);
     Check('platform.libdbs.d13.win32',
-      (Length(d32) = 1) and (d32[0] = TPath.Combine(tmpDir, 'library-Win32-D13.sqlite')));
+      (Length(d32) = 1) and (d32[0] = TPath.Combine(TmpDir, 'library-Win32-D13.sqlite')));
   finally
-    TDirectory.Delete(tmpDir, True);
+    TDirectory.Delete(TmpDir, True);
   end; // try
 end; // procedure
 
