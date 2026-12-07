@@ -1,0 +1,7 @@
+# NOISEFIX-167: a local typed as a dataset field (TField / TFieldDef / TStringField) wearing
+# F is the deliberate F-for-Field naming set (DL Storage.SQLite: FText, FSL: TField), not a
+# field-prefix carry (lines 7-9). Positive control: an F-prefixed Integer (line 10) fires.
+!local-field-prefix 7
+!local-field-prefix 8
+!local-field-prefix 9
+local-field-prefix 10

@@ -109,8 +109,10 @@ const
   BUILTIN_RULES_OFF_BY_DEFAULT_CORE: TArray<string> = [
     'function-result-ignored', 'unsafe-typecast-without-is', 'exhaustive-enum-case',
     'interface-object-mixing', 'multiple-statements-per-line', 'magic-literal', 'string-equality-comparison',
-    'nil-comparison', 'public-writable-field', 'split-variable',
+    'nil-comparison', 'split-variable', { public-writable-field: ON since 1.67 (owner, NOISEFIX-167) }
     'separate-query-from-modifier', 'ifdef-undefined-symbol', 'review-marker-reason-unreviewed',
+    { NOISEFIX-167: housekeeping, summarised in one stderr line by FinalizeAndOutput }
+    'review-marker-remeasured',
     { clippy-parity wave (L0): OFF-by-default new built-ins }
     'else-after-exit',
     'too-many-bool-fields',
@@ -759,7 +761,7 @@ begin
     B('magic-literal', 'refactoring', 'hint', 'Unexplained numeric literal -- extract a named constant', False); { OFF by default -- medium-FP, opt in via "enabled" }
     B('boolean-flag-parameter', 'refactoring', 'hint', 'Boolean flag parameter selects behavior -- consider splitting the routine', True); { OFF by default -- see FP-sanity note in DeadCodeChecks.pas }
     B('message-chain', 'refactoring', 'hint', 'Message chain too long -- consider Hide Delegate', True, [MkParam('threshold','int','4')]); { ON by default -- see FP-sanity note in DeadCodeChecks.pas }
-    B('public-writable-field', 'refactoring', 'info', 'Public class field -- expose via a property instead', False); { OFF by default -- 44 findings/6 files on src/, mostly intentional field-bag DTOs; opt in via "enabled" }
+    B('public-writable-field', 'refactoring', 'info', 'Public class field -- expose via a property instead', True); { ON since 1.67 (owner 2026-12-07; noise audit 15/15 true on ORM3); was OFF -- 44 findings/6 files on src/ }
     B('loop-control-flag', 'refactoring', 'hint', 'Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)', True); { OFF by default -- riskiest heuristic of the batch; opt in via "enabled" }
     B('mutable-global-variable', 'refactoring', 'info', 'Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-section, program-file, threadvar, class-body var and private class var blocks are not reported', True); { OFF by default -- see FP-sanity note in AstChecks.pas; opt in via "enabled" }
     B('repeated-type-switch', 'refactoring', 'info', 'Same case-selector repeated across 3+ methods -- Replace Conditional with Polymorphism (project-wide)', False); { OFF by default -- medium-FP (message-map dispatches, name-based grouping); opt in via "enabled" }
@@ -790,7 +792,7 @@ begin
       clean over it). ON, because it cannot flood: it needs a known rule id AND a
       hash no hash function produces, and in block comments only the all-zero
       form counts, so prose quoting the grammar stays silent. }
-    B('review-marker-remeasured', 'review-markers', 'hint', 'dl:ok marker still valid but stamped under the 1.51.0 hash or an older measure algorithm -- re-measured under the v2 hash; re-stamp with `allow`');
+    B('review-marker-remeasured', 'review-markers', 'hint', 'dl:ok marker still valid but stamped under the 1.51.0 hash or an older measure algorithm -- re-measured under the v2 hash; re-stamp with `allow` (OFF: a default run prints one stderr summary line instead)', False);
     B('review-marker-placeholder-hash', 'review-markers', 'hint', 'dl:ok carries a placeholder or malformed @hash (e.g. @0000) -- it suppresses nothing; re-record it with `allow`');
     { OWNER RULING OWN-7 (2026-09-23). The @hash covers CODE only, so a reason
       can go false without the marker ever going stale (INBOX B2). The optional

@@ -1,0 +1,8 @@
+# NOISEFIX-167: comparing against the literal 0 / 0.0 is the zero-means-unset sentinel
+# idiom; 0 is exact in IEEE 754, so the comparison is exact (ORM3 FP class 14/15).
+# Line 11 (D = 0, E <> 0.0) and line 16 (0 = D) stay silent. Positive controls: a
+# non-zero literal (12) and var-to-var (14) still fire.
+!float-equality-comparison 11
+!float-equality-comparison 16
+float-equality-comparison 12
+float-equality-comparison 14

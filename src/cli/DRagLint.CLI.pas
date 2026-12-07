@@ -13934,7 +13934,25 @@ var
   DId      : string              ;
   JArr     : TJSONArray          ;
   JObj     : TJSONObject         ;
+  RemeasuredSeen: Integer        ; { NOISEFIX-167: review-marker-remeasured hints before the config filter }
+
+  { NOISEFIX-167: True when the rule a review-marker-unused hint is about (its message names
+    it as `dl:ok marker for "<id>"`) is kept by this run's config. A hint whose rule cannot be
+    read from the message is kept, as before. }
+  function MarkerRuleKeptByRun(const AMsg: string): Boolean;
+  begin
+    Result:= True;
+    var P1: Integer:= Pos('"', AMsg);
+    if P1 = 0 then Exit;
+    var P2: Integer:= PosEx('"', AMsg, P1 + 1);
+    if P2 <= P1 + 1 then Exit;
+    var MRule: string:= Copy(AMsg, P1 + 1, P2 - P1 - 1);
+    var MDefDis: Boolean:= MatchText(MRule, ADefaultDisabled) and not GRunTargetGate.ForcesOn(MRule);
+    Result:= Cfg.ShouldKeep(MRule, MDefDis);
+  end;
+
 begin
+  RemeasuredSeen:= 0;
   { 0-: SCOPE THE WALK. A directory walk reaches files no project compiles --
     measured on ORM3 CLIENT as 84 of 284, 30%, including `Blueprint4 - Copy.pas`
     and three `*_DELETE_SOON.pas`. The owner ruled those are not project members
@@ -14085,6 +14103,12 @@ begin
          and not (StartsText('review-marker-', F.RuleId) and ContainsText(F.Message, '"' + AArgs.Rule + '"')) then Continue;
       { 1.38: a modernize finding the target compiler cannot take is not advice }
       if GRunTargetGate.Drops(F.RuleId) then Continue;
+      { NOISEFIX-167: a dl:ok for a rule this run does not keep (OFF by default and not
+        enabled, or --disable'd / config-disabled) cannot be judged unused -- the rule's
+        findings never reached the marker check. Noise audit: 19 of 20 sampled ORM3 / DL
+        review-marker-unused findings were such markers (undecidable). }
+      if SameText(F.RuleId, 'review-marker-unused') and not MarkerRuleKeptByRun(F.Message) then Continue;
+      if SameText(F.RuleId, RULE_MARKER_REMEASURED) then Inc(RemeasuredSeen);
       IsDefDis:= False;
       for DId in ADefaultDisabled do
         if SameText(DId, F.RuleId) then
@@ -14094,6 +14118,9 @@ begin
         end;
       { 1.38: a compat rule is OFF by default and ON when the target predates its construct }
       if IsDefDis and GRunTargetGate.ForcesOn(F.RuleId) then IsDefDis:= False;
+      { NOISEFIX-167: under --rule X a review-marker-remeasured hint ABOUT X (it survived the
+        narrowing above) is part of X's answer, as for every review-marker-* (D4) -- listed. }
+      if IsDefDis and (AArgs.Rule <> '') and SameText(F.RuleId, RULE_MARKER_REMEASURED) then IsDefDis:= False;
       if Cfg.ShouldKeep(F.RuleId, IsDefDis) then
       begin
         MF:= F;
@@ -14102,6 +14129,18 @@ begin
       end;
     end;
     Survivors:= SurvivorList.ToArray;
+    { NOISEFIX-167: review-marker-remeasured is housekeeping (the marker is still valid; only
+      its stamp is old), so it ships OFF and is summarised here in ONE stderr line instead of
+      one finding per marker -- noise audit: 10 of 10 sampled DL findings were no-ops. }
+    if RemeasuredSeen > 0 then
+    begin
+      var Listed: Integer:= 0;
+      for MF in Survivors do
+        if SameText(MF.RuleId, RULE_MARKER_REMEASURED) then Inc(Listed);
+      if Listed = 0 then
+        Writeln(ErrOutput, Format('drag-lint: note: %d dl:ok marker(s) are still valid but stamped under an older hash -- ' +
+          're-stamp them with `allow`, or list them with --enable %s.', [RemeasuredSeen, RULE_MARKER_REMEASURED]));
+    end;
   finally
     SurvivorList.Free;
   end;

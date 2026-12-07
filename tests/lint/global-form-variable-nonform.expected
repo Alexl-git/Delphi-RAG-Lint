@@ -1,0 +1,8 @@
+# NOISEFIX-167: only the form class the sibling .dfm declares (its root `object Name:
+# TClass`) is a form; TTimerExit (a helper class in the same unit, ORM3 uStyles.pas:334)
+# is not. The IDE-generated variable named in that same root line (FormBar: TFormBar,
+# line 13) is the designer's own auto-create idiom, not a leak (ORM3 FP class 14/15).
+# Positive control: a SECOND global of the form type (line 14) still fires.
+!global-form-variable 13
+global-form-variable 14
+!global-form-variable 15

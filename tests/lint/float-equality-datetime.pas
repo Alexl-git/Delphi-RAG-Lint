@@ -6,7 +6,7 @@ implementation
 
 procedure P(D: TDateTime);
 begin
-  if D = 0 then
+  if D = 1 then
     WriteLn('a');
 end;
 

@@ -24,7 +24,7 @@ begin
   if length(SS) = 0 then SS:= '0';
   if (SS = '-') or (SS = '+') or (SS = '-.') or (SS = '+.') then SS:= '0';
   i:= StrToFloat(SS, TFormatSettings.Invariant);
-  if i = 0.0 then i:= 1.0;
+  if i = 0.5 then i:= 1.0;
   Result:= i;
 end;
 

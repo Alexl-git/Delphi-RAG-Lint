@@ -83,7 +83,8 @@ uses
   System.StrUtils, { MatchText -- feature-envy's own-use ref kinds (FP-F2) }
   DRagLint.Diagnostics.ParseCache,
   System.Math,
-  DRagLint.Core.ForwardStub { PairForwardStubs -- BuildInventory }
+  DRagLint.Core.ForwardStub, { PairForwardStubs -- BuildInventory }
+  DRagLint.Lint.AncestorNotInProject { IsDesignerFormClass -- high-response (NOISEFIX-167) }
   ;
 
 type
@@ -1152,6 +1153,23 @@ var
     end;
   end;
 
+  { NOISEFIX-167 (high-response): a class whose response set the FRAMEWORK sizes -- a
+    DUnitX [TestFixture] (one method per test case, each calling the code under test) or a
+    designer-owned form (the root class of the .dfm beside its unit). DL noise audit:
+    5 of 7 FPs were fixtures; ORM3: designer forms. }
+  function IsFrameworkShapedClass(const ACI: TClassInfo): Boolean;
+  begin
+    Result:= IsDesignerFormClass(ACI.Path, ACI.Name);
+    if Result or not AStore.HasAttributes then Exit;
+    for var Atr: TAttributeRow in AStore.GetAttributes(ACI.FileId) do
+      if Atr.SymbolId = ACI.Id then
+      begin
+        var AName: string:= Copy(Atr.Name, LastDelimiter('.', Atr.Name) + 1, MaxInt);
+        if SameText(AName, 'TestFixture') or SameText(AName, 'TestFixtureAttribute') then
+          Exit(True);
+      end;
+  end;
+
   { The classes the emit loop visits, in report order. }
   function ClassesToEmit: TArray<TClassInfo>;
   begin
@@ -1271,7 +1289,7 @@ begin
         var TR: Int64:= TStopwatch.GetTimeStamp;
         var Rfc: Integer:= ComputeRFC(CI);
         Inc(GBRfc, TStopwatch.GetTimeStamp - TR);
-        if Rfc > TRFC then
+        if (Rfc > TRFC) and not IsFrameworkShapedClass(CI) then
           Emit('high-response',
             Format('High RFC: %s has a response set of %d (>%d) -- many methods and calls to test/understand', [CI.Name, Rfc, TRFC]),
             CI);

@@ -3346,6 +3346,22 @@ var
     Result:= (Txt <> '') and ((Txt[1] = '''') or (Txt[1] = '#'));
   end;
 
+  { NOISEFIX-167: a numeric literal whose value is zero (0, 0.0, 00.00). Zero is exact
+    in IEEE 754, so `X = 0` is the zero-means-unset sentinel idiom, not a rounding bug
+    (ORM3 noise audit: 14 of 15 float-equality findings). Non-zero literals still count. }
+  function OperandIsZeroLiteral(const N: TTSNode): Boolean;
+  var
+    Txt: string;
+  begin
+    Result:= False;
+    if N.IsNull or (N.NodeType <> 'literalNumber') then Exit;
+    Txt:= Trim(NodeStr(N));
+    if Txt = '' then Exit;
+    for var C in Txt do
+      if not CharInSet(C, ['0', '.']) then Exit;
+    Result:= True;
+  end;
+
   { v12 (M1): operand resolves to a string -- a string-typed identifier (via the
     store) or a quoted literal with alphabetic content. Backs the precise
     store-path string-equality built-in. (A non-alpha literal like '+' is not a
@@ -3473,7 +3489,8 @@ var
         L:= N.ChildByField('lhs');
         R:= N.ChildByField('rhs');
         if (OperandIsFloat(L) or OperandIsFloat(R))
-           and not (OperandIsStringLiteral(L) or OperandIsStringLiteral(R)) then
+           and not (OperandIsStringLiteral(L) or OperandIsStringLiteral(R))
+           and not (OperandIsZeroLiteral(L) or OperandIsZeroLiteral(R)) then
         begin
           P:= N.StartPoint;
           F:= Default(TLintFinding);
@@ -5243,6 +5260,8 @@ var
   PF      : TParsedFile        ;
   Findings      : TList<TLintFinding>;
   FormClassNames: TDictionary<string, Boolean>;
+  RootName      : string; // NOISEFIX-167: name of the .dfm root object ('' when unknown)
+  RootClass     : string; // NOISEFIX-167: lower-cased class of the .dfm root ('' when unknown)
 
   function NodeStr(const ANode: TTSNode): string;
   var B: TBytes;
@@ -5251,6 +5270,42 @@ var
     SetLength(B, Integer(ANode.EndByte) - Integer(ANode.StartByte));
     Move(Src[ANode.StartByte], B[0], Length(B));
     Result:= TEncoding.UTF8.GetString(B);
+  end;
+
+  { NOISEFIX-167: the root line of a TEXT .dfm (`object|inherited|inline Name: TClass`).
+    A binary or unreadable form leaves RootName / RootClass empty, and the rule then
+    behaves as before (every unit class counts, no variable is exempt). }
+  procedure ReadDfmRoot(const ADfm: string);
+  var
+    Lines: TArray<string>;
+    Line : string;
+    P    : Integer;
+  begin
+    RootName:= '';
+    RootClass:= '';
+    try
+      Lines:= TFile.ReadAllLines(ADfm, TEncoding.ANSI);
+    except  // dl:ok try-except-swallowed@b9b9 -- REVIEWED 2026-12-07 NOISEFIX-167: FAIL OPEN -- an unreadable .dfm leaves the root unknown and the rule behaves as before
+      on E: EInOutError do Exit;
+      on E: EFOpenError do Exit;
+    end;
+    for Line in Lines do
+    begin
+      var S: string:= Trim(Line);
+      if S = '' then Continue;
+      if not (StartsText('object ', S) or StartsText('inherited ', S) or StartsText('inline ', S)) then Exit;
+      P:= Pos(':', S);
+      if P = 0 then Exit;
+      RootName:= Trim(Copy(S, Pos(' ', S) + 1, P - Pos(' ', S) - 1));
+      S:= Trim(Copy(S, P + 1, MaxInt));
+      P:= Pos(' ', S);
+      if P > 0 then S:= Copy(S, 1, P - 1);
+      P:= Pos('[', S);
+      if P > 0 then S:= Copy(S, 1, P - 1);
+      RootClass:= LowerCase(Trim(S));
+      if RootClass = '' then RootName:= '';
+      Exit;
+    end;
   end;
 
   { Pass 1: collect unit-level class type names.
@@ -5312,6 +5367,9 @@ var
         if DVType.IsNull then Continue;
         VarTypeName:= LowerCase(NodeStr(DVType));
         if not FormClassNames.ContainsKey(VarTypeName) then Continue;
+        { NOISEFIX-167: only the .dfm's own root class is a form (a helper class such
+          as ORM3 uStyles TTimerExit is not). }
+        if (RootClass <> '') and (VarTypeName <> RootClass) then Continue;
         TypeStart:= Integer(DVType.StartByte);
         for K:= 0 to DV.NamedChildCount - 1 do
         begin
@@ -5320,6 +5378,11 @@ var
           if Integer(NameId.StartByte) >= TypeStart then Continue;
           VarName:= NodeStr(NameId);
           if VarName = '' then Continue;
+          { NOISEFIX-167: the variable the IDE generated for the form -- the name and
+            class of the .dfm root line -- is the designer's auto-create idiom, not a
+            leak (ORM3 noise audit: 14 of 15 findings). A second global of the form
+            type still fires. }
+          if (RootClass <> '') and SameText(VarName, RootName) then Continue;
           P:= NameId.StartPoint;
           F:= Default(TLintFinding);
           F.RuleId  := 'global-form-variable';
@@ -5346,6 +5409,7 @@ begin
   Result:= nil;
   { Only analyse form units -- a sibling .dfm is the authoritative signal. }
   if not TFile.Exists(ChangeFileExt(AFile, '.dfm')) then Exit;
+  ReadDfmRoot(ChangeFileExt(AFile, '.dfm'));
   PF:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
   Src:= PF.Src;
