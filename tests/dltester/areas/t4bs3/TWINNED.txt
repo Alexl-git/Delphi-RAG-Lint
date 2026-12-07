@@ -5,4 +5,4 @@ run_sql_json_cap_reported.ps1 -> DLT.T4bs3.SqlJsonCapReported   (18 tests, 1:1)
 run_sql_quoted_identifiers.ps1 -> DLT.T4bs3.SqlQuotedIdentifiers   (25 tests, 1:1; an absent column also fails its signature check)
 run_sql_column_position.ps1 -> DLT.T4bs3.SqlColumnPosition   (12 tests, 1:1)
 run_required_text_prefilter.ps1 -> DLT.T4bs3.RequiredTextPrefilter   (5 tests, 1:1)
-UNTWINNED (not reached, no blocker found): raise_handle_types, reconcile_applied_outcome, reconcile_only_selection, routine_local_decls, scoped_calls_with_library_guard, sql_dollar_identifier, sql_quoted_identifier, sql_reads_multiline_add, type_prefix_exception_ancestor, type_prefix_exception_no_db, use_edges_bare_write, uses_deps_tab_contract, uses_fix_include_skip
+SKIPPED (reassigned to DTEST4G, see skipped.lst): raise_handle_types, reconcile_applied_outcome, reconcile_only_selection, routine_local_decls, scoped_calls_with_library_guard, sql_dollar_identifier, sql_quoted_identifier, sql_reads_multiline_add, type_prefix_exception_ancestor, type_prefix_exception_no_db, use_edges_bare_write, uses_deps_tab_contract, uses_fix_include_skip
