@@ -46,6 +46,7 @@ function Run([string[]]$DragArgs) {
 if (-not (Test-Path $Exe)) { Write-Host "exe not found: $Exe" -ForegroundColor Red; exit 2 }
 
 $db = Join-Path $env:TEMP ("wiring_smoke_" + [guid]::NewGuid().ToString('N') + ".sqlite")
+try {
 
 Write-Host "== drag-lint wiring smoke ==" -ForegroundColor Cyan
 Write-Host "  exe: $Exe"
@@ -82,3 +83,6 @@ Write-Host ""
 if ($script:Failed) { Write-Host "WIRING SMOKE: FAIL" -ForegroundColor Red; exit 1 }
 Write-Host "WIRING SMOKE: PASS" -ForegroundColor Green
 exit 0
+} finally {
+  foreach ($f in @($db, "$db-wal", "$db-shm")) { if (Test-Path -LiteralPath $f) { try { [IO.File]::Delete($f) } catch { $null = $_ } } }
+}
