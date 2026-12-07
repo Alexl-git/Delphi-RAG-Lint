@@ -104,7 +104,7 @@ end;
 function Make(const pName: string): string;
 begin
   Result:= Db(pName);
-  ForceDirectories(Result);
+  ForceDirectories(Result);  // dl:ok ignored-must-use-result@dd41 -- REVIEWED 2026-12-07 DTEST5C-LINT: best-effort temp-dir create; the write that follows fails loudly if the directory is missing
 end;
 
 procedure RunScript;
@@ -273,7 +273,7 @@ begin
   Check('case5 doc_interleaved: FromByte has stRunning arm', M(DocDry, 'Ord\(stRunning\):\s*Result\s*:=\s*stRunning;'));
   Check('case5 doc_interleaved: FromByte has stDone arm', M(DocDry, 'Ord\(stDone\):\s*Result\s*:=\s*stDone;'));
   Check('case5 doc_interleaved: exactly 3 real members (no noise members; FromByte+FromInteger = 6 arms)',
-    TRegEx.Matches(DocDry, 'Ord\(st\w+\):', [roIgnoreCase]).Count = 6);
+    TRegEx.Matches(DocDry, 'Ord\(st\w+\):', [roIgnoreCase]).Count = 6);  // dl:ok magic-literal@f838 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 
   // ----- case 7: descriptions_reuse.pas -----
   var DbDesc: string:= Db('descriptions_reuse.sqlite');

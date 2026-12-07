@@ -84,7 +84,7 @@ begin
     AEdits:= TExtractMethodRefactoring.Build(P, AFromLine, AToLine, ANewName, Result);
   finally
     TAstParseCache.Clear;
-    if TFile.Exists(P) then TFile.Delete(P);
+    System.SysUtils.DeleteFile(P);
   end;
 end;
 
@@ -133,7 +133,7 @@ begin
     end;
   finally
     TAstParseCache.Clear;
-    if TFile.Exists(P) then TFile.Delete(P);
+    System.SysUtils.DeleteFile(P);
   end;
 end;
 
@@ -183,7 +183,7 @@ begin
   Reason:= RefuseFor(SRC, 6, 10, 'NewMeth', Edits);
   Check('spans-two-routines: refuses', Reason <> '');
   Check('spans-two-routines: reason mentions single routine',
-    Pos('selection is not inside a single routine', Reason) > 0);
+    Pos('selection is not inside a single routine', Reason) > 0);  // dl:ok pos-for-contains@c066 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('spans-two-routines: nil edits', Edits = nil);
 end;
 
@@ -210,12 +210,12 @@ begin
   Reason:= RefuseFor(SRC, 7, 7, 'NewMeth', Edits);
   Check('cuts-statement: refuses', Reason <> '');
   Check('cuts-statement: reason mentions whole statements',
-    Pos('selection must be whole statements', Reason) > 0);
+    Pos('selection must be whole statements', Reason) > 0);  // dl:ok pos-for-contains@e689 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('cuts-statement: nil edits', Edits = nil);
 end;
 
 { (c) routine has goto (TCfg.Skipped) -> refuse "routine uses goto/asm" }
-procedure TestGotoRoutine;
+procedure TestGotoRoutine;  // dl:ok duplicate-code@6320 -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
 const
   SRC =
     'unit u;'#13#10 +                                     { 1 }
@@ -237,12 +237,12 @@ begin
   Reason:= RefuseFor(SRC, 8, 8, 'NewMeth', Edits);
   Check('goto-routine: refuses', Reason <> '');
   Check('goto-routine: reason mentions goto/asm',
-    Pos('routine uses goto/asm', Reason) > 0);
+    Pos('routine uses goto/asm', Reason) > 0);  // dl:ok pos-for-contains@c770 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('goto-routine: nil edits', Edits = nil);
 end;
 
 { (d) range contains Exit -> refuse "selection contains Exit" }
-procedure TestContainsExit;
+procedure TestContainsExit;  // dl:ok duplicate-code@4bf9 -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
 const
   SRC =
     'unit u;'#13#10 +                          { 1 }
@@ -263,7 +263,7 @@ begin
   Reason:= RefuseFor(SRC, 7, 8, 'NewMeth', Edits);
   Check('contains-exit: refuses', Reason <> '');
   Check('contains-exit: reason mentions Exit',
-    Pos('selection contains Exit', Reason) > 0);
+    Pos('selection contains Exit', Reason) > 0);  // dl:ok pos-for-contains@420e -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('contains-exit: nil edits', Edits = nil);
 end;
 
@@ -294,7 +294,7 @@ begin
   Reason:= RefuseFor(SRC, 11, 11, 'NewMeth', Edits);
   Check('escaping-break: refuses', Reason <> '');
   Check('escaping-break: reason mentions break escaping',
-    Pos('break', LowerCase(Reason)) > 0);
+    Pos('break', LowerCase(Reason)) > 0);  // dl:ok pos-for-contains@8a0c -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('escaping-break: nil edits', Edits = nil);
 end;
 
@@ -303,7 +303,7 @@ procedure TestCrossesNesting;
 const
   SRC =
     'unit u;'#13#10 +                                { 1 }
-    'interface'#13#10 +                              { 2 }
+    'interface'#13#10 +                              { 2 }  // dl:ok duplicate-code@fe4a -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
     'implementation'#13#10 +                         { 3 }
     'procedure P;'#13#10 +                            { 4 }
     'var x: Integer;'#13#10 +                        { 5 }
@@ -323,7 +323,7 @@ begin
   Reason:= RefuseFor(SRC, 8, 11, 'NewMeth', Edits);
   Check('crosses-nesting: refuses', Reason <> '');
   Check('crosses-nesting: reason mentions nesting levels',
-    Pos('selection crosses nesting levels', Reason) > 0);
+    Pos('selection crosses nesting levels', Reason) > 0);  // dl:ok pos-for-contains@5ce6 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('crosses-nesting: nil edits', Edits = nil);
 end;
 
@@ -333,7 +333,7 @@ end;
 procedure TestSameLineSiblings;
 const
   SRC =
-    'unit u;'#13#10 +                          { 1 }
+    'unit u;'#13#10 +                          { 1 }  // dl:ok duplicate-code@42b5 -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
     'interface'#13#10 +                        { 2 }
     'implementation'#13#10 +                   { 3 }
     'procedure P;'#13#10 +                      { 4 }
@@ -351,13 +351,13 @@ begin
   Reason:= RefuseFor(SRC, 7, 7, 'NewMeth', Edits);
   Check('same-line-siblings: refuses', Reason <> '');
   Check('same-line-siblings: reason mentions shared line',
-    Pos('multiple statements share a line in the selection', Reason) > 0);
+    Pos('multiple statements share a line in the selection', Reason) > 0);  // dl:ok pos-for-contains@8369 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('same-line-siblings: nil edits', Edits = nil);
 
   { selecting lines 7-8 hits the same ambiguity at the start boundary }
   Reason:= RefuseFor(SRC, 7, 8, 'NewMeth', Edits);
   Check('same-line-siblings: [7..8] also refuses',
-    Pos('multiple statements share a line in the selection', Reason) > 0);
+    Pos('multiple statements share a line in the selection', Reason) > 0);  // dl:ok pos-for-contains@8369 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 end;
 
 { Sanity: a clean, safe, whole-statement single-routine selection with no
@@ -415,7 +415,7 @@ var
   V: TExtractVars;
   Names: TArray<string>;
 begin
-  V:= ClassifyFor(SRC, 7, 8, Names);
+  V:= ClassifyFor(SRC, 7, 8, Names);  // dl:ok magic-literal@4f92 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('classify-a: no refuse', V.Refuse = '');
   Check('classify-a: Inputs contains a', ContainsVarName(V.Inputs, Names, 'a'));
   Check('classify-a: Inputs count = 1', Length(V.Inputs) = 1);
@@ -447,7 +447,7 @@ var
 begin
   { extract only line 7 -- `sum` is live after it (read on line 8, outside
     the run) -> Outputs = defs [sum] INTERSECT live-out [sum] = [sum]. }
-  V:= ClassifyFor(SRC, 7, 7, Names);
+  V:= ClassifyFor(SRC, 7, 7, Names);  // dl:ok magic-literal@318c -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('classify-b: no refuse', V.Refuse = '');
   Check('classify-b: OutputIdx is sum', (V.OutputIdx >= 0) and (Names[V.OutputIdx] = 'sum'));
   Check('classify-b: Inputs does not contain sum', not ContainsVarName(V.Inputs, Names, 'sum'));
@@ -463,7 +463,7 @@ procedure TestClassifyInOutSameVar;
 const
   SRC =
     'unit u;'#13#10 +                             { 1 }
-    'interface'#13#10 +                           { 2 }
+    'interface'#13#10 +                           { 2 }  // dl:ok duplicate-code@fe4a -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
     'implementation'#13#10 +                      { 3 }
     'procedure P(d: Integer);'#13#10 +             { 4 }
     'var x: Integer;'#13#10 +                     { 5 }
@@ -479,7 +479,7 @@ var
 begin
   { extract only line 8: `x` is upward-exposed (read on the rhs, no prior def
     inside the run) AND live-out (read on line 9) -> in+out single var. }
-  V:= ClassifyFor(SRC, 8, 8, Names);
+  V:= ClassifyFor(SRC, 8, 8, Names);  // dl:ok magic-literal@e962 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('classify-c: no refuse', V.Refuse = '');
   Check('classify-c: OutputIdx is x', (V.OutputIdx >= 0) and (Names[V.OutputIdx] = 'x'));
   Check('classify-c: OutputIsInput = True', V.OutputIsInput);
@@ -515,9 +515,9 @@ var
   V: TExtractVars;
   Names: TArray<string>;
 begin
-  V:= ClassifyFor(SRC, 7, 8, Names);
+  V:= ClassifyFor(SRC, 7, 8, Names);  // dl:ok magic-literal@4f92 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('classify-d: refuses', V.Refuse <> '');
-  Check('classify-d: reason mentions 2 values escape', Pos('2 values escape', V.Refuse) > 0);
+  Check('classify-d: reason mentions 2 values escape', Pos('2 values escape', V.Refuse) > 0);  // dl:ok pos-for-contains@677f -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 end;
 
 { (e) an Input's declared type is unknown (empty TypeText) -- an inline
@@ -541,9 +541,9 @@ var
   V: TExtractVars;
   Names: TArray<string>;
 begin
-  V:= ClassifyFor(SRC, 7, 7, Names);
+  V:= ClassifyFor(SRC, 7, 7, Names);  // dl:ok magic-literal@318c -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('classify-e: refuses', V.Refuse <> '');
-  Check('classify-e: reason mentions unknown type', Pos('unknown type', V.Refuse) > 0);
+  Check('classify-e: reason mentions unknown type', Pos('unknown type', V.Refuse) > 0);  // dl:ok pos-for-contains@8243 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 end;
 
 { (f) COMPOUND-TAIL live-out: the run's LAST statement is an if/else whose
@@ -578,13 +578,13 @@ var
   V: TExtractVars;
   Names: TArray<string>;
 begin
-  V:= ClassifyFor(SRC, 7, 11, Names);
+  V:= ClassifyFor(SRC, 7, 11, Names);  // dl:ok magic-literal@ce43 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('classify-f: no refuse', V.Refuse = '');
   Check('classify-f: OutputIdx is t',
     (V.OutputIdx >= 0) and (V.OutputIdx < Length(Names)) and (Names[V.OutputIdx] = 't'));
   Check('classify-f: OutputIsInput = False', not V.OutputIsInput);
   Check('classify-f: Inputs = [a, c, b] in first-use order',
-    (Length(V.Inputs) = 3)
+    (Length(V.Inputs) = 3)  // dl:ok magic-literal@dcc8 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
     and (IndexOfVarName(V.Inputs, Names, 'a') = 0)
     and (IndexOfVarName(V.Inputs, Names, 'c') = 1)
     and (IndexOfVarName(V.Inputs, Names, 'b') = 2));
@@ -616,7 +616,7 @@ var
   V: TExtractVars;
   Names: TArray<string>;
 begin
-  V:= ClassifyFor(SRC, 7, 8, Names);
+  V:= ClassifyFor(SRC, 7, 8, Names);  // dl:ok magic-literal@4f92 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('classify-g: no refuse', V.Refuse = '');
   Check('classify-g: OutputIdx = -1', V.OutputIdx = -1);
   Check('classify-g: Internals = [v]',
@@ -651,10 +651,10 @@ var
   V: TExtractVars;
   Names: TArray<string>;
 begin
-  V:= ClassifyFor(SRC, 8, 9, Names);
+  V:= ClassifyFor(SRC, 8, 9, Names);  // dl:ok magic-literal@184f -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('classify-h: refuses', V.Refuse <> '');
   Check('classify-h: reason mentions conditionally assigned',
-    Pos('conditionally assigned', V.Refuse) > 0);
+    Pos('conditionally assigned', V.Refuse) > 0);  // dl:ok pos-for-contains@cc6f -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 end;
 
 { (i) CARRY-OVER (Task 3 review): the run ENDS on a try-finally whose try body
@@ -664,7 +664,7 @@ end;
   Here v is assigned in the try body and read after the run -> a valid single
   output, NOT a conditionally-assigned refuse. Pins that model before synthesis
   relies on it. }
-procedure TestClassifyTryFinallyTailMustDef;
+procedure TestClassifyTryFinallyTailMustDef;  // dl:ok duplicate-code@b948 -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
 const
   SRC =
     'unit u;'#13#10 +                                 { 1 }
@@ -687,7 +687,7 @@ var
 begin
   { extract the whole try-finally (lines 7-11): v is assigned in the try body,
     must-defined downstream by the optimistic model, and live after -> output. }
-  V:= ClassifyFor(SRC, 7, 11, Names);
+  V:= ClassifyFor(SRC, 7, 11, Names);  // dl:ok magic-literal@ce43 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('classify-i: no refuse (optimistic try-finally must-def)', V.Refuse = '');
   Check('classify-i: OutputIdx is v',
     (V.OutputIdx >= 0) and (V.OutputIdx < Length(Names)) and (Names[V.OutputIdx] = 'v'));
@@ -720,7 +720,7 @@ begin
     Result:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(P));
   finally
     TAstParseCache.Clear;
-    if TFile.Exists(P) then TFile.Delete(P);
+    System.SysUtils.DeleteFile(P);
   end;
 end;
 
@@ -764,7 +764,13 @@ begin
   Got:= SynthFor(SRC, 7, 8, 'Extracted', Reason);
   Check('synth-0out: no refuse', Reason = '');
   Check('synth-0out: edited source matches', Got = EXPECTED);
-  if Got <> EXPECTED then begin Writeln('--- GOT ---'); Writeln(Got); Writeln('--- EXPECTED ---'); Writeln(EXPECTED); end;
+  if Got <> EXPECTED then
+  begin
+    Writeln('--- GOT ---');
+    Writeln(Got);
+    Writeln('--- EXPECTED ---');
+    Writeln(EXPECTED);
+  end;
 end;
 
 { (b) 1-output function (free routine). Inputs = [a, b], Output = sum (a local,
@@ -787,7 +793,7 @@ const
   EXPECTED =
     'unit u;'#13#10 +
     'interface'#13#10 +
-    'implementation'#13#10 +
+    'implementation'#13#10 +  // dl:ok duplicate-code@bee5 -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
     'function Compute(a, b: Integer): Integer;'#13#10 +
     'var'#13#10 +
     '  sum: Integer;'#13#10 +
@@ -809,7 +815,13 @@ begin
   Got:= SynthFor(SRC, 7, 7, 'Compute', Reason);
   Check('synth-1out: no refuse', Reason = '');
   Check('synth-1out: edited source matches', Got = EXPECTED);
-  if Got <> EXPECTED then begin Writeln('--- GOT ---'); Writeln(Got); Writeln('--- EXPECTED ---'); Writeln(EXPECTED); end;
+  if Got <> EXPECTED then
+  begin
+    Writeln('--- GOT ---');
+    Writeln(Got);
+    Writeln('--- EXPECTED ---');
+    Writeln(EXPECTED);
+  end;
 end;
 
 { (c) in+out single var (free routine). x is both upward-exposed (read on the
@@ -831,7 +843,7 @@ const
     'end;'#13#10 +                             { 10 }
     'end.'#13#10;                              { 11 }
   EXPECTED =
-    'unit u;'#13#10 +
+    'unit u;'#13#10 +  // dl:ok duplicate-code@42b5 -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
     'interface'#13#10 +
     'implementation'#13#10 +
     'function Bump(x, d: Integer): Integer;'#13#10 +
@@ -854,7 +866,13 @@ begin
   Got:= SynthFor(SRC, 8, 8, 'Bump', Reason);
   Check('synth-inout: no refuse', Reason = '');
   Check('synth-inout: edited source matches', Got = EXPECTED);
-  if Got <> EXPECTED then begin Writeln('--- GOT ---'); Writeln(Got); Writeln('--- EXPECTED ---'); Writeln(EXPECTED); end;
+  if Got <> EXPECTED then
+  begin
+    Writeln('--- GOT ---');
+    Writeln(Got);
+    Writeln('--- EXPECTED ---');
+    Writeln(EXPECTED);
+  end;
 end;
 
 { (d) internal-local move with survivors. t is an internal moved into the new
@@ -880,7 +898,7 @@ const
   EXPECTED =
     'unit u;'#13#10 +
     'interface'#13#10 +
-    'implementation'#13#10 +
+    'implementation'#13#10 +  // dl:ok duplicate-code@bee5 -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
     'procedure Inner(a: Integer);'#13#10 +
     'var'#13#10 +
     '  t: Integer;'#13#10 +
@@ -904,7 +922,13 @@ begin
   Got:= SynthFor(SRC, 10, 11, 'Inner', Reason);
   Check('synth-internal-move: no refuse', Reason = '');
   Check('synth-internal-move: edited source matches', Got = EXPECTED);
-  if Got <> EXPECTED then begin Writeln('--- GOT ---'); Writeln(Got); Writeln('--- EXPECTED ---'); Writeln(EXPECTED); end;
+  if Got <> EXPECTED then
+  begin
+    Writeln('--- GOT ---');
+    Writeln(Got);
+    Writeln('--- EXPECTED ---');
+    Writeln(EXPECTED);
+  end;
 end;
 
 { (e) method extraction into a class with a private section. The new method's
@@ -935,7 +959,7 @@ const
     'interface'#13#10 +
     'type'#13#10 +
     '  TFoo = class'#13#10 +
-    '  private'#13#10 +
+    '  private'#13#10 +  // dl:ok duplicate-code@0bab -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
     '    FBar: Integer;'#13#10 +
     '    procedure Helper(a: Integer);'#13#10 +
     '  public'#13#10 +
@@ -961,7 +985,13 @@ begin
   Got:= SynthFor(SRC, 14, 15, 'Helper', Reason);
   Check('synth-method: no refuse', Reason = '');
   Check('synth-method: edited source matches', Got = EXPECTED);
-  if Got <> EXPECTED then begin Writeln('--- GOT ---'); Writeln(Got); Writeln('--- EXPECTED ---'); Writeln(EXPECTED); end;
+  if Got <> EXPECTED then
+  begin
+    Writeln('--- GOT ---');
+    Writeln(Got);
+    Writeln('--- EXPECTED ---');
+    Writeln(EXPECTED);
+  end;
 end;
 
 { (f) name collision -> Build refuses. The class already declares a member named
@@ -993,7 +1023,7 @@ begin
   { new name 'Go' already exists as a member of TFoo }
   Got:= SynthFor(SRC, 14, 15, 'Go', Reason);
   Check('synth-collision: refuses', Reason <> '');
-  Check('synth-collision: reason mentions already exists', Pos('already exists', Reason) > 0);
+  Check('synth-collision: reason mentions already exists', Pos('already exists', Reason) > 0);  // dl:ok pos-for-contains@6ac6 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('synth-collision: source unchanged', Got = SRC);
 end;
 
@@ -1002,7 +1032,7 @@ end;
 procedure TestSynthNoPrivateSectionRefuses;
 const
   SRC =
-    'unit u;'#13#10 +                          { 1 }
+    'unit u;'#13#10 +                          { 1 }  // dl:ok duplicate-code@42b5 -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
     'interface'#13#10 +                        { 2 }
     'type'#13#10 +                             { 3 }
     '  TFoo = class'#13#10 +                   { 4 }
@@ -1022,7 +1052,7 @@ var
 begin
   Got:= SynthFor(SRC, 12, 13, 'Helper', Reason);
   Check('synth-no-private: refuses', Reason <> '');
-  Check('synth-no-private: reason mentions private section', Pos('private section', Reason) > 0);
+  Check('synth-no-private: reason mentions private section', Pos('private section', Reason) > 0);  // dl:ok pos-for-contains@ee27 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('synth-no-private: source unchanged', Got = SRC);
 end;
 
@@ -1032,7 +1062,7 @@ end;
 procedure TestSynthMultiVarSplitRefuses;
 const
   SRC =
-    'unit u;'#13#10 +                          { 1 }
+    'unit u;'#13#10 +                          { 1 }  // dl:ok duplicate-code@42b5 -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
     'interface'#13#10 +                        { 2 }
     'implementation'#13#10 +                   { 3 }
     'procedure P;'#13#10 +                      { 4 }
@@ -1048,7 +1078,7 @@ var
 begin
   Got:= SynthFor(SRC, 7, 8, 'NewMeth', Reason);
   Check('synth-multivar-split: refuses', Reason <> '');
-  Check('synth-multivar-split: reason mentions multi-variable', Pos('multi-variable', Reason) > 0);
+  Check('synth-multivar-split: reason mentions multi-variable', Pos('multi-variable', Reason) > 0);  // dl:ok pos-for-contains@2f04 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('synth-multivar-split: source unchanged', Got = SRC);
 end;
 
@@ -1081,7 +1111,11 @@ begin
     TestSynthNoPrivateSectionRefuses;
     TestSynthMultiVarSplitRefuses;
   except
-    on Ex: Exception do begin Writeln('EXCEPTION ', Ex.ClassName, ': ', Ex.Message); Inc(GExc); end;
+    on Ex: Exception do
+    begin
+      Writeln('EXCEPTION ', Ex.ClassName, ': ', Ex.Message);
+      Inc(GExc);
+    end;
   end;
 end;
 

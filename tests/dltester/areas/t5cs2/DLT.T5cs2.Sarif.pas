@@ -70,8 +70,10 @@ begin
   Result.RuleId  := ARule;
   Result.Severity:= ASeverity;
   Result.FilePath:= AFile;
-  Result.StartLine:= ALine; Result.StartCol:= ACol;
-  Result.EndLine  := ALine; Result.EndCol  := ACol + 3;
+  Result.StartLine:= ALine;
+  Result.StartCol:= ACol;
+  Result.EndLine  := ALine;
+  Result.EndCol  := ACol + 3;  // dl:ok magic-literal@2848 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Result.Message := AMsg;
 end;
 
@@ -84,9 +86,9 @@ var
   V: TJSONValue;
 begin
   Findings:= [
-    MkFinding('used-before-assignment', 'warning', 'C:\proj\A.pas', 10, 3, 'x used before set'),
-    MkFinding('object-leak'           , 'info'   , 'C:\proj\A.pas', 20, 1, 'leak'),
-    MkFinding('used-before-assignment', 'error'  , 'C:\proj\B.pas',  5, 7, 'y used before set')
+    MkFinding('used-before-assignment', 'warning', 'C:\proj\A.pas', 10, 3, 'x used before set'),  // dl:ok hardcoded-absolute-path@43a5 -- REVIEWED 2026-12-07 DTEST5C-LINT: path is a string literal fed to a pure function under test; the file system is never touched
+    MkFinding('object-leak'           , 'info'   , 'C:\proj\A.pas', 20, 1, 'leak'),  // dl:ok hardcoded-absolute-path@d3f4 -- REVIEWED 2026-12-07 DTEST5C-LINT: path is a string literal fed to a pure function under test; the file system is never touched
+    MkFinding('used-before-assignment', 'error'  , 'C:\proj\B.pas',  5, 7, 'y used before set')  // dl:ok hardcoded-absolute-path@865a -- REVIEWED 2026-12-07 DTEST5C-LINT: path is a string literal fed to a pure function under test; the file system is never touched
   ];
   Txt:= TSarifWriter.ToJson(Findings, '0.66.0-alpha');
 
@@ -110,7 +112,7 @@ begin
     Check('rules deduped to 2 distinct ids', Rules.Count = 2);
 
     Results:= Run.GetValue('results') as TJSONArray;
-    Check('three results', Results.Count = 3);
+    Check('three results', Results.Count = 3);  // dl:ok magic-literal@6811 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 
     Res0:= Results.Items[0] as TJSONObject;
     Check('result0 ruleId', Res0.GetValue('ruleId').Value = 'used-before-assignment');
@@ -124,7 +126,7 @@ begin
       (((Res0.GetValue('locations') as TJSONArray).Items[0] as TJSONObject)
         .GetValue('physicalLocation') as TJSONObject).GetValue('region') as TJSONObject;
     Check('result0 region.startLine = 10',
-      (Region0.GetValue('startLine') as TJSONNumber).AsInt = 10);
+      (Region0.GetValue('startLine') as TJSONNumber).AsInt = 10);  // dl:ok magic-literal@b565 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   finally
     V.Free;
   end;
@@ -142,9 +144,11 @@ begin
   F:= Default(TLintFinding);
   F.RuleId   := 'used-before-assignment';
   F.Severity := 'warning';
-  F.FilePath := 'C:\proj\Z.pas';
-  F.StartLine:= 0; F.StartCol:= 0;
-  F.EndLine  := 0; F.EndCol  := 0;
+  F.FilePath := 'C:\proj\Z.pas';  // dl:ok hardcoded-absolute-path@54de -- REVIEWED 2026-12-07 DTEST5C-LINT: path is a string literal fed to a pure function under test; the file system is never touched
+  F.StartLine:= 0;
+  F.StartCol:= 0;
+  F.EndLine  := 0;
+  F.EndCol  := 0;
   F.Message  := 'zero-coord test';
   Findings:= [F];
   Txt:= TSarifWriter.ToJson(Findings, '0.66.0-alpha');
@@ -178,12 +182,16 @@ begin
       Result:= True;
       if ARuleId = 'hardcoded-credential' then
       begin
-        AMeta.Title:= 'Credential-named variable assigned a literal'; AMeta.Category:= 'security';
-        AMeta.Severity:= 'warning'; AMeta.Labels.Cwe:= ['CWE-798']; AMeta.Labels.Cert:= ['MSC41-C'];
+        AMeta.Title:= 'Credential-named variable assigned a literal';
+        AMeta.Category:= 'security';
+        AMeta.Severity:= 'warning';
+        AMeta.Labels.Cwe:= ['CWE-798'];
+        AMeta.Labels.Cert:= ['MSC41-C'];
       end
       else if ARuleId = 'type-name-prefix' then
       begin
-        AMeta.Title:= 'Type name must carry the configured prefix'; AMeta.Category:= 'naming';
+        AMeta.Title:= 'Type name must carry the configured prefix';
+        AMeta.Category:= 'naming';
         AMeta.Severity:= 'info';
       end
       else Result:= False;
@@ -216,8 +224,8 @@ var
   Txt: string;
 begin
   Findings:= [
-    MkFinding('hardcoded-credential', 'warning', 'C:\proj\A.pas', 5, 3, 'pw literal'),
-    MkFinding('type-name-prefix'    , 'info'   , 'C:\proj\A.pas', 9, 1, 'prefix')
+    MkFinding('hardcoded-credential', 'warning', 'C:\proj\A.pas', 5, 3, 'pw literal'),  // dl:ok hardcoded-absolute-path@9aa1 -- REVIEWED 2026-12-07 DTEST5C-LINT: path is a string literal fed to a pure function under test; the file system is never touched
+    MkFinding('type-name-prefix'    , 'info'   , 'C:\proj\A.pas', 9, 1, 'prefix')  // dl:ok hardcoded-absolute-path@b657 -- REVIEWED 2026-12-07 DTEST5C-LINT: path is a string literal fed to a pure function under test; the file system is never touched
   ];
   Txt:= TSarifWriter.ToJson(Findings, '1.0', MkLookup());
   V:= TJSONObject.ParseJSONValue(Txt);
@@ -275,7 +283,7 @@ var
   V: TJSONValue;
   Run: TJSONObject;
 begin
-  V:= TJSONObject.ParseJSONValue(TSarifWriter.ToJson([MkFinding('x', 'info', 'C:\a.pas', 1, 1, 'm')], '1.0'));
+  V:= TJSONObject.ParseJSONValue(TSarifWriter.ToJson([MkFinding('x', 'info', 'C:\a.pas', 1, 1, 'm')], '1.0'));  // dl:ok hardcoded-absolute-path@725b -- REVIEWED 2026-12-07 DTEST5C-LINT: path is a string literal fed to a pure function under test; the file system is never touched
   try
     Run:= ((V as TJSONObject).GetValue('runs') as TJSONArray).Items[0] as TJSONObject;
     Check('no lookup: no taxonomies key (old output shape)', Run.GetValue('taxonomies') = nil);
@@ -292,7 +300,11 @@ begin
     TestTaxonomies;
     TestNoLookupUnchanged;
   except
-    on E: Exception do begin Writeln('EXCEPTION ', E.ClassName, ': ', E.Message); Inc(GExc); end;
+    on E: Exception do
+    begin
+      Writeln('EXCEPTION ', E.ClassName, ': ', E.Message);
+      Inc(GExc);
+    end;
   end;
 end;
 

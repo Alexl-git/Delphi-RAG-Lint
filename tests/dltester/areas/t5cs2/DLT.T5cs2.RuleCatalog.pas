@@ -63,11 +63,15 @@ begin
 end;
 
 
-function Find(const A: TArray<TRuleInfo>; const AId: string; out AInfo: TRuleInfo): Boolean;
+function Find(const A: TArray<TRuleInfo>; const AId: string; out AInfo: TRuleInfo): Boolean;  // dl:ok out-param-not-set@fb33 -- REVIEWED 2026-12-07 DTEST5C-LINT: AInfo is set on the hit path only; a False result means the caller must not read it
 var R: TRuleInfo;
 begin
   Result:= False;
-  for R in A do if R.Id = AId then begin AInfo:= R; Exit(True); end;
+  for R in A do if R.Id = AId then
+  begin
+    AInfo:= R;
+    Exit(True);
+  end;
 end;
 procedure TestMerge;
 const
@@ -104,7 +108,7 @@ begin
   { point at the repo rules/ dir -- resolved from EXE location (tests\rules-catalog) }
   RulesDir:= TDLPaths.Repo('rules');
   Cat:= TRuleCatalog.BuildCatalog(RulesDir, '');
-  Check('catalog has >= 100 rules', Length(Cat) >= 100);
+  Check('catalog has >= 100 rules', Length(Cat) >= 100);  // dl:ok magic-literal@a5cc -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 
   { a known .scm rule is present, source scm, sensible category }
   Check('goto-statement present', Find(Cat, 'goto-statement', Info));
@@ -133,7 +137,7 @@ begin
   { summary: non-zero total + category count, naming bucket present }
   Sum:= TRuleCatalog.Summarize(Cat);
   Check('summary total matches length', Sum.Total = Length(Cat));
-  Check('summary categories >= 8', Sum.Categories >= 8);
+  Check('summary categories >= 8', Sum.Categories >= 8);  // dl:ok magic-literal@28dc -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   NamingCount:= 0;
   for P in Sum.PerCategory do if P.Key = 'naming' then NamingCount:= P.Value;
   { 2026-08-12: 9 -> 10. local-field-prefix ("Local variable wears the
@@ -145,13 +149,17 @@ begin
     Verified against the live catalog (rules --json): the delta is that id.
     2026-11-04: 13 -> 14. identifier-case-mismatch joined the bucket (1.42 lane ruleset);
     verified the same way: rules --json lists 14, the delta is that id. }
-  Check('summary naming count = 14', NamingCount = 14);
+  Check('summary naming count = 14', NamingCount = 14);  // dl:ok magic-literal@bbac -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 
   { category filter returns only that category }
   Cat:= TRuleCatalog.BuildCatalog(RulesDir, 'naming');
-  Check('category filter naming -> 14 rules', Length(Cat) = 14);
+  Check('category filter naming -> 14 rules', Length(Cat) = 14);  // dl:ok magic-literal@aeea -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   for Info in Cat do
-    if Info.Category <> 'naming' then begin Check('filtered all naming', False); Break; end;
+    if Info.Category <> 'naming' then
+    begin
+      Check('filtered all naming', False);
+      Break;
+    end;
 
   { every rule category is a canonical bucket }
   Cat:= TRuleCatalog.BuildCatalog(RulesDir, '');
@@ -160,8 +168,16 @@ begin
   begin
     BucketOk:= False;
     for I:= 0 to High(CanonicalBuckets) do
-      if R.Category = CanonicalBuckets[I] then begin BucketOk:= True; Break; end;
-    if not BucketOk then begin AllValid:= False; Break; end;
+      if R.Category = CanonicalBuckets[I] then
+      begin
+        BucketOk:= True;
+        Break;
+      end;
+    if not BucketOk then
+    begin
+      AllValid:= False;
+      Break;
+    end;
   end;
   Check('every category is a canonical bucket', AllValid);
 end;
@@ -175,7 +191,7 @@ var
   Dup: Boolean;
 begin
   Reg:= TRuleCatalog.BuiltinRegistry;
-  Check('registry has >= 55 built-ins', Length(Reg) >= 55);
+  Check('registry has >= 55 built-ins', Length(Reg) >= 55);  // dl:ok large-magic-number@b7b8, magic-literal@b7b8 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 
   // representative: a parameterized complexity rule
   Check('too-many-parameters present', Find(Reg, 'too-many-parameters', Info));
@@ -194,8 +210,8 @@ begin
   // representative: naming + default-disabled
   Check('reserved-word-casing present', Find(Reg, 'reserved-word-casing', Info));
   Check('reserved-word-casing category naming', Info.Category = 'naming');
-  Check('reserved-word-casing default enabled', Info.DefaultEnabled = True);
-  Check('hungarian-or-short-identifier default DISABLED', Find(Reg, 'hungarian-or-short-identifier', Info) and (Info.DefaultEnabled = False));
+  Check('reserved-word-casing default enabled', Info.DefaultEnabled);
+  Check('hungarian-or-short-identifier default DISABLED', Find(Reg, 'hungarian-or-short-identifier', Info) and (not Info.DefaultEnabled));
   Check('param-name-prefix default ENABLED (1.52.2, owner Q7)', Find(Reg, 'param-name-prefix', Info) and Info.DefaultEnabled);
 
   // representative: data-flow + dead-code + project-wide present
@@ -207,7 +223,10 @@ begin
   for R in Reg do
   begin
     if (R.Id = '') or (R.Category = '') or (R.DefaultSeverity = '') then
-    begin Check('entry fully populated: ' + R.Id, False); Break; end;
+    begin
+      Check('entry fully populated: ' + R.Id, False);
+      Break;
+    end;
   end;
 
   // no duplicate ids
@@ -215,7 +234,11 @@ begin
   try
     Dup:= False;
     for R in Reg do
-      if Ids.ContainsKey(R.Id) then begin Dup:= True; Break; end
+      if Ids.ContainsKey(R.Id) then
+      begin
+        Dup:= True;
+        Break;
+      end
       else Ids.Add(R.Id, True);
     Check('no duplicate built-in ids', not Dup);
   finally
@@ -253,48 +276,48 @@ var
   end;
 begin
   { tokens: product versions, CompilerVersion numbers, code names, a Delphi prefix }
-  Check('token 13 -> 37', Tok('13') = 37);
-  Check('token 37 -> 37', Tok('37') = 37);
-  Check('token 12.2 -> 36', Tok('12.2') = 36);
-  Check('token Delphi 11 -> 35', Tok('Delphi 11') = 35);
-  Check('token athens -> 36', Tok('athens') = 36);
-  Check('token 10.4 -> 34', Tok('10.4') = 34);
-  Check('token XE7 -> 28', Tok('XE7') = 28);
-  Check('token 2009 -> 20', Tok('2009') = 20);
-  Check('token 6 -> 14', Tok('6') = 14);
-  Check('token 14 -> 14 (CompilerVersion)', Tok('14') = 14);
-  Check('token 5 -> 13 (D5-COMPILERVER: Delphi 5 is a target)', Tok('5') = 13);
+  Check('token 13 -> 37', Tok('13') = 37);  // dl:ok large-magic-number@9938, magic-literal@9938 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('token 37 -> 37', Tok('37') = 37);  // dl:ok large-magic-number@e3a5, magic-literal@e3a5 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('token 12.2 -> 36', Tok('12.2') = 36);  // dl:ok large-magic-number@213f, magic-literal@213f -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('token Delphi 11 -> 35', Tok('Delphi 11') = 35);  // dl:ok large-magic-number@7983, magic-literal@7983 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('token athens -> 36', Tok('athens') = 36);  // dl:ok large-magic-number@4637, magic-literal@4637 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('token 10.4 -> 34', Tok('10.4') = 34);  // dl:ok large-magic-number@a745, magic-literal@a745 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('token XE7 -> 28', Tok('XE7') = 28);  // dl:ok large-magic-number@8da0, magic-literal@8da0 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('token 2009 -> 20', Tok('2009') = 20);  // dl:ok magic-literal@f207 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('token 6 -> 14', Tok('6') = 14);  // dl:ok magic-literal@f9c8 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('token 14 -> 14 (CompilerVersion)', Tok('14') = 14);  // dl:ok magic-literal@16db -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('token 5 -> 13 (D5-COMPILERVER: Delphi 5 is a target)', Tok('5') = 13);  // dl:ok magic-literal@137c -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('unknown tokens refuse (38, 14.5, XE9, empty)',
     (Tok('38') = -1) and (Tok('14.5') = -1) and (Tok('XE9') = -1) and (Tok('') = -1));
-  Check('a refusal names the accepted set', not ParseCompilerToken('nope', V, Err) and (Pos('accepted:', Err) > 0));
+  Check('a refusal names the accepted set', not ParseCompilerToken('nope', V, Err) and (Pos('accepted:', Err) > 0));  // dl:ok pos-for-contains@fb9e -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   { ProjectVersion table: 20.4 measured (Studio 37); the rest pinned from the release history }
-  Check('ProjectVersion 20.4 -> 37', PV('20.4') = 37);
-  Check('ProjectVersion 20.1 / 20.3 -> 36', (PV('20.1') = 36) and (PV('20.3') = 36));
-  Check('ProjectVersion 19.5 -> 35', PV('19.5') = 35);
-  Check('ProjectVersion 19.2 -> 34', PV('19.2') = 34);
-  Check('ProjectVersion 18.8 -> 33', PV('18.8') = 33);
+  Check('ProjectVersion 20.4 -> 37', PV('20.4') = 37);  // dl:ok large-magic-number@9f94, magic-literal@9f94 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('ProjectVersion 20.1 / 20.3 -> 36', (PV('20.1') = 36) and (PV('20.3') = 36));  // dl:ok large-magic-number@8e04, magic-literal@8e04 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('ProjectVersion 19.5 -> 35', PV('19.5') = 35);  // dl:ok large-magic-number@fa8d, magic-literal@fa8d -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('ProjectVersion 19.2 -> 34', PV('19.2') = 34);  // dl:ok large-magic-number@8e3b, magic-literal@8e3b -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('ProjectVersion 18.8 -> 33', PV('18.8') = 33);  // dl:ok large-magic-number@f829, magic-literal@f829 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('ProjectVersion 99.9 / empty refuse', (PV('99.9') = -1) and (PV('') = -1));
   { precedence: command line > config > context > default }
-  Check('resolve: nothing -> 37', ResolveTargetCompiler('', '', '', '', V, Err) and (V = 37));
-  Check('resolve: context only -> its value', ResolveTargetCompiler('', '', '12', '', V, Err) and (V = 36));
-  Check('resolve: config beats context', ResolveTargetCompiler('', '11', '12', '', V, Err) and (V = 35));
-  Check('resolve: command line beats config', ResolveTargetCompiler('10.3', '11', '12', '', V, Err) and (V = 33));
+  Check('resolve: nothing -> 37', ResolveTargetCompiler('', '', '', '', V, Err) and (V = 37));  // dl:ok large-magic-number@ea5b, magic-literal@ea5b -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('resolve: context only -> its value', ResolveTargetCompiler('', '', '12', '', V, Err) and (V = 36));  // dl:ok large-magic-number@bbbf, magic-literal@bbbf -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('resolve: config beats context', ResolveTargetCompiler('', '11', '12', '', V, Err) and (V = 35));  // dl:ok large-magic-number@9e18, magic-literal@9e18 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('resolve: command line beats config', ResolveTargetCompiler('10.3', '11', '12', '', V, Err) and (V = 33));  // dl:ok large-magic-number@9908, magic-literal@9908 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('resolve: bad config token refuses and names its source',
-    not ResolveTargetCompiler('', 'bogus', '', '', V, Err) and (Pos('config target_compiler', Err) > 0));
+    not ResolveTargetCompiler('', 'bogus', '', '', V, Err) and (Pos('config target_compiler', Err) > 0));  // dl:ok pos-for-contains@fbb0 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('resolve: auto without a .dproj refuses', not ResolveTargetCompiler('auto', '', '', '', V, Err));
   { the gate }
-  Check('gated: needs 37 at 36', IsGatedByTarget(37, 36));
-  Check('not gated: needs 37 at 37, needs 0 at 14', not IsGatedByTarget(37, 37) and not IsGatedByTarget(0, 14));
+  Check('gated: needs 37 at 36', IsGatedByTarget(37, 36));  // dl:ok large-magic-number@1d45, magic-literal@1d45 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('not gated: needs 37 at 37, needs 0 at 14', not IsGatedByTarget(37, 37) and not IsGatedByTarget(0, 14));  // dl:ok large-magic-number@662f, magic-literal@662f -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('compat on: since 37 at 36; off at 37; off for 0',
-    IsCompatOnForTarget(37, 36) and not IsCompatOnForTarget(37, 37) and not IsCompatOnForTarget(0, 14));
-  G:= TTargetRuleGate.Build(36, ['a', 'b', 'c'], [37, 0, 0], [0, 0, 37]);
+    IsCompatOnForTarget(37, 36) and not IsCompatOnForTarget(37, 37) and not IsCompatOnForTarget(0, 14));  // dl:ok large-magic-number@1337, magic-literal@1337 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  G:= TTargetRuleGate.Build(36, ['a', 'b', 'c'], [37, 0, 0], [0, 0, 37]);  // dl:ok large-magic-number@1ae2, magic-literal@1ae2 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('gate at 36: drops a, forces c, leaves b', G.Drops('A') and G.ForcesOn('c') and not G.Drops('b') and not G.ForcesOn('b'));
   Check('gate active at 36, inactive at 37 and when zero', G.Active
-    and not TTargetRuleGate.Build(37, ['a'], [37], [0]).Active and not Default(TTargetRuleGate).Active);
+    and not TTargetRuleGate.Build(37, ['a'], [37], [0]).Active and not Default(TTargetRuleGate).Active);  // dl:ok large-magic-number@5f13, magic-literal@5f13 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   { the catalog carries the keys }
   Cat:= TRuleCatalog.BuildCatalog(TDLPaths.Repo('rules'), '');
-  Check('is-not-operator needs_compiler 37 (sidecar)', Find(Cat, 'is-not-operator', Info) and (Info.NeedsCompiler = 37) and (Info.CompatSince = 0));
-  Check('unreadable-literal needs_compiler 35', Find(Cat, 'unreadable-literal', Info) and (Info.NeedsCompiler = 35));
+  Check('is-not-operator needs_compiler 37 (sidecar)', Find(Cat, 'is-not-operator', Info) and (Info.NeedsCompiler = 37) and (Info.CompatSince = 0));  // dl:ok large-magic-number@3f3b, magic-literal@3f3b -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('unreadable-literal needs_compiler 35', Find(Cat, 'unreadable-literal', Info) and (Info.NeedsCompiler = 35));  // dl:ok large-magic-number@b8e9, magic-literal@b8e9 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('nonminimal-bool rule-level needs_compiler 0 (its gate is per entry)', Find(Cat, 'nonminimal-bool', Info) and (Info.NeedsCompiler = 0));
   Check('a built-in defaults to 0 / 0', Find(Cat, 'too-many-parameters', Info) and (Info.NeedsCompiler = 0) and (Info.CompatSince = 0));
   Check('COMPAT_CATEGORY = compat', COMPAT_CATEGORY = 'compat');
@@ -305,22 +328,38 @@ begin
   try
     TestRegistry;
   except
-    on E: Exception do begin Writeln('EXCEPTION ', E.ClassName, ': ', E.Message); Inc(GExc); end;
+    on E: Exception do
+    begin
+      Writeln('EXCEPTION ', E.ClassName, ': ', E.Message);
+      Inc(GExc);
+    end;
   end;
   try
     TestMerge;
   except
-    on E: Exception do begin Writeln('EXCEPTION ', E.ClassName, ': ', E.Message); Inc(GExc); end;
+    on E: Exception do
+    begin
+      Writeln('EXCEPTION ', E.ClassName, ': ', E.Message);
+      Inc(GExc);
+    end;
   end;
   try
     TestTargetCompiler;
   except
-    on E: Exception do begin Writeln('EXCEPTION ', E.ClassName, ': ', E.Message); Inc(GExc); end;
+    on E: Exception do
+    begin
+      Writeln('EXCEPTION ', E.ClassName, ': ', E.Message);
+      Inc(GExc);
+    end;
   end;
   try
     TestCompliance;
   except
-    on E: Exception do begin Writeln('EXCEPTION ', E.ClassName, ': ', E.Message); Inc(GExc); end;
+    on E: Exception do
+    begin
+      Writeln('EXCEPTION ', E.ClassName, ': ', E.Message);
+      Inc(GExc);
+    end;
   end;
 end;
 

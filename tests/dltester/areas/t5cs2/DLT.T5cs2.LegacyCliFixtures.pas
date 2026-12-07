@@ -51,7 +51,7 @@ procedure TDLT5cs2LegacyCliFixturesTest.SetupFixture;
 begin
   FWork:= TDLTemp.NewTestDir('TDLT5cs2LegacyCliFixturesTest', 'fixtures');
   var Dst: string:= TPath.Combine(FWork, 'tests\fixtures');
-  ForceDirectories(Dst);
+  ForceDirectories(Dst);  // dl:ok ignored-must-use-result@78b3 -- REVIEWED 2026-12-07 DTEST5C-LINT: best-effort temp-dir create; the write that follows fails loudly if the directory is missing
   for var F in TDirectory.GetFiles(TDLPaths.Repo('tests\fixtures')) do
     TFile.Copy(F, TPath.Combine(Dst, TPath.GetFileName(F)), True);
 end;

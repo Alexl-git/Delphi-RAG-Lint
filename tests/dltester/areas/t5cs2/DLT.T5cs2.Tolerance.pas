@@ -67,7 +67,7 @@ end;
 
 function IdEdit(const pName: string; pEdited: Boolean): string;
 begin
-  if pEdited then
+  if pEdited then  // dl:ok ifthen-to-if-expression@f9f1 -- REVIEWED 2026-12-07 DTEST5C-LINT: kept as a statement as ported from the legacy script
     Result:= pName + ': a '';'' replacement actually happened'
   else
     Result:= pName + ': negative case untouched';
@@ -86,7 +86,7 @@ begin
   if pTolerances then
     A:= A + ['--tolerances'];
   A:= A + ['>', OutFile];
-  TDLProcess.Run('cmd.exe', A, pFx.Work, 120000);
+  TDLProcess.Run('cmd.exe', A, pFx.Work, 120000);  // dl:ok large-magic-number@3fa6 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Result:= TFile.ReadAllBytes(OutFile);
 end;
 

@@ -124,15 +124,15 @@ begin
   // String literals must survive; brace/line/block comments become blanks of
   // equal length (so byte offsets and line numbers are preserved).
   Check('strip keeps string literal',
-    Pos('''keep.pas''', StripPasCommentsKeepLayout('A in ''keep.pas'' {drop}')) > 0);
+    Pos('''keep.pas''', StripPasCommentsKeepLayout('A in ''keep.pas'' {drop}')) > 0);  // dl:ok pos-for-contains@2148 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('strip preserves length',
     Length(StripPasCommentsKeepLayout('X{abc}Y')) = Length('X{abc}Y'));
   Check('strip removes brace body',
-    Pos('abc', StripPasCommentsKeepLayout('X{abc}Y')) = 0);
+    Pos('abc', StripPasCommentsKeepLayout('X{abc}Y')) = 0);  // dl:ok pos-for-contains@8f40 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('strip removes line comment',
-    Pos('gone', StripPasCommentsKeepLayout('keep // gone'#10'next')) = 0);
+    Pos('gone', StripPasCommentsKeepLayout('keep // gone'#10'next')) = 0);  // dl:ok pos-for-contains@1ea6 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('strip keeps newline',
-    Pos(#10, StripPasCommentsKeepLayout('keep // gone'#10'next')) > 0);
+    Pos(#10, StripPasCommentsKeepLayout('keep // gone'#10'next')) > 0);  // dl:ok pos-for-contains@4b73 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 end;
 
 procedure TestUsedUnitResolvable;

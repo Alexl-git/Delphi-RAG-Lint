@@ -84,7 +84,7 @@ begin
   TAstParseCache.Clear;
   Result:= TRenameRefactoring.BuildLocal(P, ALine, ACol, ANew);
   TAstParseCache.Clear;
-  if TFile.Exists(P) then TFile.Delete(P);
+  System.SysUtils.DeleteFile(P);
 end;
 const
   { Param 'Value' at line 5 col 14 (1-based). Body uses it twice (lines 11,12).
@@ -130,29 +130,37 @@ begin
   try
     { Rename the outer param 'Value' (decl at line 5, col 14 = 'V' after 'procedure Go('). }
     E:= RunOn(SRC_PARAM, 5, 14, 'pValue');
-    Check('renames the impl decl (line 5)', HasEdit(E, 5, 14));
-    Check('renames outer body use (line 11)', CountFor(E, 'Value') >= 3);
+    Check('renames the impl decl (line 5)', HasEdit(E, 5, 14));  // dl:ok magic-literal@d857 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+    Check('renames outer body use (line 11)', CountFor(E, 'Value') >= 3);  // dl:ok magic-literal@4803 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
     Check('does NOT rename the type Integer', CountFor(E, 'Integer') = 0);
     { interface forward header param (line 3) also synced }
-    Check('syncs interface forward decl (line 3)', HasEdit(E, 3, 14));
+    Check('syncs interface forward decl (line 3)', HasEdit(E, 3, 14));  // dl:ok magic-literal@ee41 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
     { nested Inner''s own param (line 6) + its use (line 8) are shadowed -> not touched.
       Total edits should be: decl(5) + 2 body uses(11,12) + iface(3) = 4, NOT 6/7. }
-    Check('shadowed nested occurrences excluded (<= 4 edits)', Length(E) <= 4);
+    Check('shadowed nested occurrences excluded (<= 4 edits)', Length(E) <= 4);  // dl:ok magic-literal@327a -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
     Check('every edit OldName = Value', CountFor(E, 'Value') = Length(E));
     Check('every edit NewName = pValue',
       (Length(E) > 0) and (E[0].NewName = 'pValue'));
   except
-    on Ex: Exception do begin Writeln('EXCEPTION ', Ex.ClassName, ': ', Ex.Message); Inc(GExc); end;
+    on Ex: Exception do
+    begin
+      Writeln('EXCEPTION ', Ex.ClassName, ': ', Ex.Message);
+      Inc(GExc);
+    end;
   end;
 
   { genericDot member guard regression: 'var Value' at line 5 col 5. }
   try
     EG:= RunOn(SRC_GENDOT, 5, 5, 'pValue');
-    Check('genericDot: decl (line 5) renamed', HasEdit(EG, 5, 5));
-    Check('genericDot: LHS use (line 7 col 3) renamed', HasEdit(EG, 7, 3));
+    Check('genericDot: decl (line 5) renamed', HasEdit(EG, 5, 5));  // dl:ok magic-literal@d728 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+    Check('genericDot: LHS use (line 7 col 3) renamed', HasEdit(EG, 7, 3));  // dl:ok magic-literal@ccd4 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
     Check('genericDot member not renamed (exactly 2 edits)', Length(EG) = 2);
   except
-    on Ex: Exception do begin Writeln('EXCEPTION ', Ex.ClassName, ': ', Ex.Message); Inc(GExc); end;
+    on Ex: Exception do
+    begin
+      Writeln('EXCEPTION ', Ex.ClassName, ': ', Ex.Message);
+      Inc(GExc);
+    end;
   end;
 
   { Reserved-word guard. }

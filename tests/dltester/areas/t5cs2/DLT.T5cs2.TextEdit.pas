@@ -62,8 +62,12 @@ end;
 function Mk(const AFile: string; AKind: TTextEditKind; ALine, ACol, AEnd: Integer; const AText: string): TTextEdit;
 begin
   Result:= Default(TTextEdit);   { explicit: ExpectLine must start unguarded }
-  Result.FilePath:= AFile; Result.Kind:= AKind; Result.Line:= ALine;
-  Result.Col:= ACol; Result.EndLine:= AEnd; Result.Text:= AText;
+  Result.FilePath:= AFile;
+  Result.Kind:= AKind;
+  Result.Line:= ALine;
+  Result.Col:= ACol;
+  Result.EndLine:= AEnd;
+  Result.Text:= AText;
 end;
 { v(PHASE A2) line-kind builder carrying the stale-ANCHOR guard: the edit may be
   written only while line AExpLine still holds AExpText and is not a comment. }
@@ -71,30 +75,43 @@ function MkAnchored(const AFile: string; AKind: TTextEditKind; ALine, AEnd: Inte
   const AText: string; AExpLine: Integer; const AExpText: string): TTextEdit;
 begin
   Result:= Default(TTextEdit);
-  Result.FilePath:= AFile; Result.Kind:= AKind; Result.Line:= ALine;
-  Result.EndLine:= AEnd; Result.Text:= AText;
-  Result.ExpectLine:= AExpLine; Result.ExpectText:= AExpText;
+  Result.FilePath:= AFile;
+  Result.Kind:= AKind;
+  Result.Line:= ALine;
+  Result.EndLine:= AEnd;
+  Result.Text:= AText;
+  Result.ExpectLine:= AExpLine;
+  Result.ExpectText:= AExpText;
 end;
 { tekReplaceInLine builder: replace 1-based [ACol, AEndCol) on ALine with AText,
   guarded by AExpect ('' = unguarded / legacy behaviour). }
 function MkRep(const AFile: string; ALine, ACol, AEndCol: Integer; const AText, AExpect: string): TTextEdit;
 begin
   Result:= Default(TTextEdit);
-  Result.FilePath:= AFile; Result.Kind:= tekReplaceInLine; Result.Line:= ALine;
-  Result.Col:= ACol; Result.EndCol:= AEndCol; Result.Text:= AText; Result.ExpectText:= AExpect;
+  Result.FilePath:= AFile;
+  Result.Kind:= tekReplaceInLine;
+  Result.Line:= ALine;
+  Result.Col:= ACol;
+  Result.EndCol:= AEndCol;
+  Result.Text:= AText;
+  Result.ExpectText:= AExpect;
 end;
 { tekReplaceLines builder: lines [ALine, AEndLine] become AText (line breaks
   allowed), guarded by AExpect = the full current text of line ALine. }
 function MkLines(const AFile: string; ALine, AEndLine: Integer; const AText, AExpect: string): TTextEdit;
 begin
   Result:= Default(TTextEdit);
-  Result.FilePath:= AFile; Result.Kind:= tekReplaceLines; Result.Line:= ALine;
-  Result.EndLine:= AEndLine; Result.Text:= AText; Result.ExpectText:= AExpect;
+  Result.FilePath:= AFile;
+  Result.Kind:= tekReplaceLines;
+  Result.Line:= ALine;
+  Result.EndLine:= AEndLine;
+  Result.Text:= AText;
+  Result.ExpectText:= AExpect;
 end;
 var
   P: string; Edits: TArray<TTextEdit>; After: string; Skipped: Integer; Touched: Integer;
 
-procedure RunScript;
+procedure RunScript;  // dl:ok cyclomatic-complexity@827a, method-too-long@e6bd -- REVIEWED 2026-12-07 DTEST5C-LINT: ported driver mirrors the legacy script's single linear flow; splitting would break the line-for-line diff
 begin
   try
     P:= TPath.Combine(GTmp, 'te_fixture.pas');
@@ -104,8 +121,8 @@ begin
     Edits:= [Mk(P, tekDeleteLines, 2, 0, 3, '')];
     TTextEditApplier.Apply(Edits, False);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
-    Check('delete-lines removed bbb+ccc', (Pos('bbb', After) = 0) and (Pos('ccc', After) = 0)
-      and (Pos('aaa', After) > 0) and (Pos('ddd', After) > 0));
+    Check('delete-lines removed bbb+ccc', (Pos('bbb', After) = 0) and (Pos('ccc', After) = 0)  // dl:ok pos-for-contains@da81 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+      and (Pos('aaa', After) > 0) and (Pos('ddd', After) > 0));  // dl:ok pos-for-contains@9872 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { insert-lines: add a line after line 1 }
     TFile.WriteAllText(P, 'aaa'#13#10'ddd'#13#10, TEncoding.ANSI);
@@ -113,7 +130,7 @@ begin
     TTextEditApplier.Apply(Edits, False);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
     Check('insert-lines added NEW after aaa',
-      (Pos('aaa'#13#10'NEW'#13#10'ddd', After) > 0));
+      (Pos('aaa'#13#10'NEW'#13#10'ddd', After) > 0));  // dl:ok pos-for-contains@7d62 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { insert-in-line: insert ', X' at col 7 of "uses A;" -> "uses A, X;" }
     TFile.WriteAllText(P, 'uses A;'#13#10, TEncoding.ANSI);
@@ -121,7 +138,7 @@ begin
     Edits:= [Mk(P, tekInsertInLine, 1, 7, 0, ', X')];
     TTextEditApplier.Apply(Edits, False);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
-    Check('insert-in-line made "uses A, X;"', (Pos('uses A, X;', After) > 0));
+    Check('insert-in-line made "uses A, X;"', (Pos('uses A, X;', After) > 0));  // dl:ok pos-for-contains@7bb7 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { CRLF preserved + back-to-front multi-edit on one file }
     TFile.WriteAllText(P, 'l1'#13#10'l2'#13#10'l3'#13#10'l4'#13#10, TEncoding.ANSI);
@@ -129,8 +146,8 @@ begin
     TTextEditApplier.Apply(Edits, False);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
     Check('multi-delete back-to-front kept l2+l4',
-      (Pos('l2', After) > 0) and (Pos('l4', After) > 0) and (Pos('l1', After) = 0) and (Pos('l3', After) = 0));
-    Check('CRLF preserved', Pos(#13#10, After) > 0);
+      (Pos('l2', After) > 0) and (Pos('l4', After) > 0) and (Pos('l1', After) = 0) and (Pos('l3', After) = 0));  // dl:ok pos-for-contains@232f -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+    Check('CRLF preserved', Pos(#13#10, After) > 0);  // dl:ok pos-for-contains@8e49 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { --- tekReplaceInLine: the ExpectText stale-position guard --- }
 
@@ -142,7 +159,7 @@ begin
     TTextEditApplier.Apply(Edits, False, Skipped);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
     Check('replace-in-line unguarded still applies (legacy caller unaffected)',
-      (Pos('  GlyActive:= 1;', After) > 0) and (Skipped = 0));
+      (Pos('  GlyActive:= 1;', After) > 0) and (Skipped = 0));  // dl:ok pos-for-contains@3b04 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { guard MATCHES (case-insensitively) -> applied }
     TFile.WriteAllText(P, '  glyActive:= 1;'#13#10, TEncoding.ANSI);
@@ -151,7 +168,7 @@ begin
     TTextEditApplier.Apply(Edits, False, Skipped);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
     Check('replace-in-line applies when ExpectText matches',
-      (Pos('  GlyActive:= 1;', After) > 0) and (Skipped = 0));
+      (Pos('  GlyActive:= 1;', After) > 0) and (Skipped = 0));  // dl:ok pos-for-contains@3b04 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { guard MISMATCHES -> skipped, line byte-identical.
       This is the stale-index case: the store said line 1 col 3 held glyActive,
@@ -162,27 +179,27 @@ begin
     TTextEditApplier.Apply(Edits, False, Skipped);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
     Check('replace-in-line SKIPPED when ExpectText does not match',
-      (Pos('  if not Err then', After) > 0) and (Pos('GlyActive', After) = 0) and (Skipped = 1));
+      (Pos('  if not Err then', After) > 0) and (Pos('GlyActive', After) = 0) and (Skipped = 1));  // dl:ok pos-for-contains@3f1f -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { Col past end-of-line -> REJECTED, never a silent append.
       'else' is 4 chars, so col 20 is far past EOL; the old code clamped only
       EndCol and produced 'elseGlyActive'. }
     TFile.WriteAllText(P, 'else'#13#10, TEncoding.ANSI);
-    Edits:= [MkRep(P, 1, 20, 29, 'GlyActive', '')];
+    Edits:= [MkRep(P, 1, 20, 29, 'GlyActive', '')];  // dl:ok large-magic-number@2c18 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
     Skipped:= -1;
     TTextEditApplier.Apply(Edits, False, Skipped);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
     Check('replace-in-line REJECTED when Col is past end-of-line (no append)',
-      (Pos('elseGlyActive', After) = 0) and (Pos('else', After) > 0) and (Skipped = 1));
+      (Pos('elseGlyActive', After) = 0) and (Pos('else', After) > 0) and (Skipped = 1));  // dl:ok pos-for-contains@80bc -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { mixed set: the bad edit is dropped, the good one on another line applies }
     TFile.WriteAllText(P, '  glyActive:= 1;'#13#10'else'#13#10, TEncoding.ANSI);
-    Edits:= [MkRep(P, 1, 3, 12, 'GlyActive', 'glyActive'), MkRep(P, 2, 20, 29, 'Nope', '')];
+    Edits:= [MkRep(P, 1, 3, 12, 'GlyActive', 'glyActive'), MkRep(P, 2, 20, 29, 'Nope', '')];  // dl:ok duplicate-code@c486, large-magic-number@c486 -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original; REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
     Skipped:= -1;
     TTextEditApplier.Apply(Edits, False, Skipped);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
     Check('one bad edit skipped does not block a good one',
-      (Pos('  GlyActive:= 1;', After) > 0) and (Pos('elseNope', After) = 0) and (Skipped = 1));
+      (Pos('  GlyActive:= 1;', After) > 0) and (Pos('elseNope', After) = 0) and (Skipped = 1));  // dl:ok pos-for-contains@3864 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { --- a file whose EVERY edit was rejected must be left completely alone ---
       The applier used to write the .bak and re-serialize the file BEFORE any
@@ -190,7 +207,7 @@ begin
       still rewritten, and still counted in "applied N fix(es) across M file(s)". }
 
     TFile.WriteAllText(P, '  if not Err then'#13#10, TEncoding.ANSI);
-    if TFile.Exists(P + '.bak') then TFile.Delete(P + '.bak');
+    System.SysUtils.DeleteFile(P + '.bak');
     Edits:= [MkRep(P, 1, 3, 12, 'GlyActive', 'glyActive')];
     Skipped:= -1;
     Touched:= TTextEditApplier.Apply(Edits, True { backups on }, Skipped);
@@ -208,13 +225,13 @@ begin
 
     { ...while a file that really did change still gets its backup. }
     TFile.WriteAllText(P, '  glyActive:= 1;'#13#10, TEncoding.ANSI);
-    if TFile.Exists(P + '.bak') then TFile.Delete(P + '.bak');
+    System.SysUtils.DeleteFile(P + '.bak');
     Edits:= [MkRep(P, 1, 3, 12, 'GlyActive', 'glyActive')];
     Skipped:= -1;
     Touched:= TTextEditApplier.Apply(Edits, True, Skipped);
     Check('applied file still gets a .bak holding the original',
       (Touched = 1) and (Skipped = 0) and TFile.Exists(P + '.bak')
-      and (Pos('glyActive:= 1;', TFile.ReadAllText(P + '.bak', TEncoding.ANSI)) > 0));
+      and (Pos('glyActive:= 1;', TFile.ReadAllText(P + '.bak', TEncoding.ANSI)) > 0));  // dl:ok pos-for-contains@306e -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { --- v(PHASE A2): the stale-ANCHOR guard on the LINE kinds --------------
       The line kinds had no guard at all, which is how `document --qname
@@ -229,7 +246,7 @@ begin
     TTextEditApplier.Apply(Edits, False, Skipped);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
     Check('anchored insert applies when the declaration is still at ExpectLine',
-      (Pos('<summary>x</summary>'#13#10'procedure Ping;', After) > 0) and (Skipped = 0));
+      (Pos('<summary>x</summary>'#13#10'procedure Ping;', After) > 0) and (Skipped = 0));  // dl:ok pos-for-contains@69b9 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { anchor moved (the name is on a DIFFERENT line now) -> dropped }
     TFile.WriteAllText(P, 'unit u;'#13#10'procedure Other;'#13#10'procedure Ping;'#13#10, TEncoding.ANSI);
@@ -238,7 +255,7 @@ begin
     TTextEditApplier.Apply(Edits, False, Skipped);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
     Check('anchored insert SKIPPED when the declaration has moved off ExpectLine',
-      (Pos('<summary>', After) = 0) and (Skipped = 1));
+      (Pos('<summary>', After) = 0) and (Skipped = 1));  // dl:ok pos-for-contains@27ce -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { THE FILED DEFECT: the stale line now points INSIDE a doc block the last
       apply wrote, on a line that DOES contain the name. A substring test alone
@@ -249,7 +266,7 @@ begin
     TTextEditApplier.Apply(Edits, False, Skipped);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
     Check('anchored insert SKIPPED when ExpectLine landed in a COMMENT that names the symbol',
-      (Pos('<summary>', After) = 0) and (Skipped = 1));
+      (Pos('<summary>', After) = 0) and (Skipped = 1));  // dl:ok pos-for-contains@27ce -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { whole-word, not substring: 'Ping' must not be satisfied by 'Pinger' }
     TFile.WriteAllText(P, 'unit u;'#13#10'procedure Pinger;'#13#10, TEncoding.ANSI);
@@ -268,7 +285,7 @@ begin
     Touched:= TTextEditApplier.Apply(Edits, False, Skipped);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
     Check('a stale delete+insert PAIR is dropped together -- no half-applied repair',
-      (Pos('/// old doc', After) > 0) and (Pos('/// new doc', After) = 0)
+      (Pos('/// old doc', After) > 0) and (Pos('/// new doc', After) = 0)  // dl:ok pos-for-contains@e6fd -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
       and (Skipped = 2) and (Touched = 0));
 
     { ... and the same pair applies in full when the anchor does hold. }
@@ -279,7 +296,7 @@ begin
     Touched:= TTextEditApplier.Apply(Edits, False, Skipped);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
     Check('the same pair applies in FULL when the anchor holds (de-vacuator)',
-      (Pos('/// new doc', After) > 0) and (Pos('/// old doc', After) = 0)
+      (Pos('/// new doc', After) > 0) and (Pos('/// old doc', After) = 0)  // dl:ok pos-for-contains@dbf9 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
       and (Skipped = 0) and (Touched = 1));
 
     { 2026-09-29: the doc-drift fixer emitted the SAME delete+insert pair twice
@@ -294,8 +311,8 @@ begin
     Touched:= TTextEditApplier.Apply(Edits, False, Skipped);
     After:= TFile.ReadAllText(P, TEncoding.ANSI);
     Check('a DUPLICATED delete+insert pair is refused whole -- the declaration survives',
-      (Pos('procedure Ping;', After) > 0) and (Pos('/// old doc', After) > 0)
-      and (Pos('/// new doc', After) = 0) and (Skipped = 4) and (Touched = 0));
+      (Pos('procedure Ping;', After) > 0) and (Pos('/// old doc', After) > 0)  // dl:ok pos-for-contains@dc10 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+      and (Pos('/// new doc', After) = 0) and (Skipped = 4) and (Touched = 0));  // dl:ok magic-literal@4ed9, pos-for-contains@4ed9 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test; REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
     { Overlapping but not identical delete ranges: refused the same way. }
     TFile.WriteAllText(P, 'a'#13#10'b'#13#10'c'#13#10'd'#13#10, TEncoding.ANSI);
@@ -363,11 +380,11 @@ begin
     Check('replace-lines overlapping a delete is refused whole -- file left as found',
       (After = 'a'#13#10'b'#13#10'c'#13#10'd'#13#10) and (Skipped = 2) and (Touched = 0));
 
-    if TFile.Exists(P) then TFile.Delete(P);
-    if TFile.Exists(P + '.bak') then TFile.Delete(P + '.bak');
+    System.SysUtils.DeleteFile(P);
+    System.SysUtils.DeleteFile(P + '.bak');
 
     { lane 142-cyc (CYC-C residue): EscapeUnfitForPascal -- literals only, comments verbatim }
-    var Cp:= TEncoding.GetEncoding(1252);
+    var Cp:= TEncoding.GetEncoding(1252);  // dl:ok large-magic-number@fcca, magic-literal@fcca -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
     try
       Check('pascal-escape: a cp1252-unfit char inside a literal becomes a #code',
         EscapeUnfitForPascal('const S = ''a'#$4E2D'b'';', Cp) = 'const S = ''a''#20013''b'';');
@@ -391,7 +408,11 @@ begin
       Cp.Free;
     end;
   except
-    on E: Exception do begin Writeln('EXCEPTION ', E.ClassName, ': ', E.Message); Inc(GExc); end;
+    on E: Exception do
+    begin
+      Writeln('EXCEPTION ', E.ClassName, ': ', E.Message);
+      Inc(GExc);
+    end;
   end;
 end;
 

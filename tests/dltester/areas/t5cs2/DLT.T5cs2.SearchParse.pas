@@ -80,7 +80,7 @@ begin
   Check('name: row0 category', (Length(R) > 0) and (R[0].Category = 'Symbol'));
   Check('name: row0 ColA', (Length(R) > 0) and (R[0].ColA = 'SearchText'));
   Check('name: row0 ColB kind', (Length(R) > 0) and (R[0].ColB = 'method'));
-  Check('name: row0 line', (Length(R) > 0) and (R[0].Line = 144));
+  Check('name: row0 line', (Length(R) > 0) and (R[0].Line = 144));  // dl:ok large-magic-number@acd4, magic-literal@acd4 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('name: row0 file', (Length(R) > 0) and R[0].FilePath.EndsWith('Interfaces.pas'));
 
   R := ParseTextJson(TEXT_JSON);
@@ -88,12 +88,12 @@ begin
   Check('text: category', (Length(R) > 0) and (R[0].Category = 'Text'));
   Check('text: ColA text', (Length(R) > 0) and (R[0].ColA = 'Find Usages'));
   Check('text: ColB source', (Length(R) > 0) and (R[0].ColB = 'pas'));
-  Check('text: line', (Length(R) > 0) and (R[0].Line = 209));
+  Check('text: line', (Length(R) > 0) and (R[0].Line = 209));  // dl:ok large-magic-number@aa58, magic-literal@aa58 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 
   R := ParseUsagesJson(USAGES_JSON);
   Check('usages: 2 rows (1 decl + 1 call)', Length(R) = 2);
   Check('usages: has Decl', (Length(R) > 0) and (R[0].Category = 'Decl'));
-  Check('usages: has Call line 2023', (Length(R) > 1) and (R[1].Category = 'Call') and (R[1].Line = 2023));
+  Check('usages: has Call line 2023', (Length(R) > 1) and (R[1].Category = 'Call') and (R[1].Line = 2023));  // dl:ok large-magic-number@53b4, magic-literal@53b4 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 
   Check('kind: function is Method', KindMatchesFilter('function', 'Method'));
   Check('kind: class is NOT Method', not KindMatchesFilter('class', 'Method'));
@@ -105,16 +105,16 @@ begin
   Check('scope: index 0 = symbol', SearchScopeWord(0) = 'symbol');
   Check('scope: index 1 = project', SearchScopeWord(1) = 'project');
   Check('scope: index 2 = group', SearchScopeWord(2) = 'group');
-  Check('scope: index 3 = everywhere', SearchScopeWord(3) = 'everywhere');
+  Check('scope: index 3 = everywhere', SearchScopeWord(3) = 'everywhere');  // dl:ok magic-literal@8d01 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('scope: -1 falls back to project', SearchScopeWord(-1) = 'project');
-  Check('scope: 9 falls back to project', SearchScopeWord(9) = 'project');
-  Check('scope args: project', SearchUsagesScopeArgs(1, 'C:\g.groupproj') = ' --scope project');
+  Check('scope: 9 falls back to project', SearchScopeWord(9) = 'project');  // dl:ok magic-literal@94c3 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('scope args: project', SearchUsagesScopeArgs(1, 'C:\g.groupproj') = ' --scope project');  // dl:ok hardcoded-absolute-path@d885 -- REVIEWED 2026-12-07 DTEST5C-LINT: path is a string literal fed to a pure function under test; the file system is never touched
   Check('scope args: symbol', SearchUsagesScopeArgs(0, '') = ' --scope symbol');
   Check('scope args: everywhere', SearchUsagesScopeArgs(3, '') = ' --scope everywhere');
-  Check('scope args: group names the group file', SearchUsagesScopeArgs(2, 'C:\g.groupproj') = ' --scope group --group "C:\g.groupproj"');
+  Check('scope args: group names the group file', SearchUsagesScopeArgs(2, 'C:\g.groupproj') = ' --scope group --group "C:\g.groupproj"');  // dl:ok hardcoded-absolute-path@2ce7 -- REVIEWED 2026-12-07 DTEST5C-LINT: path is a string literal fed to a pure function under test; the file system is never touched
   Check('scope args: group without a file has no --group', SearchUsagesScopeArgs(2, '') = ' --scope group');
-  Check('location: full path and line', SearchLocationText('C:\p\CLI.pas', 2023) = 'C:\p\CLI.pas:2023');
-  Check('location: not navigable is empty', SearchLocationText('C:\p\CLI.pas', 0) = '');
+  Check('location: full path and line', SearchLocationText('C:\p\CLI.pas', 2023) = 'C:\p\CLI.pas:2023');  // dl:ok hardcoded-absolute-path@f5f6, large-magic-number@f5f6 -- REVIEWED 2026-12-07 DTEST5C-LINT: path is a string literal fed to a pure function under test; the file system is never touched; REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('location: not navigable is empty', SearchLocationText('C:\p\CLI.pas', 0) = '');  // dl:ok hardcoded-absolute-path@62f4 -- REVIEWED 2026-12-07 DTEST5C-LINT: path is a string literal fed to a pure function under test; the file system is never touched
   Check('scope note: read from the answer', ParseUsagesScopeNote('{"scope":"project","scope_note":"no position binds a symbol"}') = 'no position binds a symbol');
   Check('scope note: absent is empty', ParseUsagesScopeNote(USAGES_JSON) = '');
   Check('scope note: not JSON is empty', ParseUsagesScopeNote('ERROR x') = '');

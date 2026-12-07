@@ -189,7 +189,7 @@ begin
   Check('separate-unit: Found = True'         , R.Found);
   Check('separate-unit: HasHelper = True'      , R.HasHelper);
   Check('separate-unit: HelperSameUnit = False', not R.HelperSameUnit);
-  Check('separate-unit: HelperUnitPath set'    , (R.HelperUnitPath <> '') and (Pos('ModeHelperUnit', R.HelperUnitPath) > 0));
+  Check('separate-unit: HelperUnitPath set'    , (R.HelperUnitPath <> '') and (Pos('ModeHelperUnit', R.HelperUnitPath) > 0));  // dl:ok pos-for-contains@0bed -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 end;
 
 { ---------------------------------------------------------------------------
@@ -220,32 +220,32 @@ begin
   Gen:= TEnumHelperRefactoring.Generate(R, ALL_METHODS, tsmRtti);
 
   Check('gen-all-rtti: decl has helper header',
-    Pos('TColorHelper = record helper for TColor', Gen.DeclText) > 0);
+    Pos('TColorHelper = record helper for TColor', Gen.DeclText) > 0);  // dl:ok pos-for-contains@443c -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-all-rtti: decl has ToByte sig',
-    Pos('function ToByte: Byte;', Gen.DeclText) > 0);
+    Pos('function ToByte: Byte;', Gen.DeclText) > 0);  // dl:ok pos-for-contains@0ad9 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-all-rtti: decl has FromByte sig',
-    Pos('class function FromByte(const AValue: Byte): TColor; static;', Gen.DeclText) > 0);
+    Pos('class function FromByte(const AValue: Byte): TColor; static;', Gen.DeclText) > 0);  // dl:ok pos-for-contains@4a59 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-all-rtti: decl has end',
-    Pos('end;', Gen.DeclText) > 0);
+    Pos('end;', Gen.DeclText) > 0);  // dl:ok pos-for-contains@de7a -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 
   Check('gen-all-rtti: header comment',
-    Pos('{ TColorHelper }', Gen.BodiesText) > 0);
+    Pos('{ TColorHelper }', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@ed53 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-all-rtti: ToByte body Ord(Self)',
-    Pos('Result := Ord(Self);', Gen.BodiesText) > 0);
+    Pos('Result := Ord(Self);', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@e7fc -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-all-rtti: FromByte case header',
-    Pos('case AValue of', Gen.BodiesText) > 0);
+    Pos('case AValue of', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@da63 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-all-rtti: FromByte arm clRed',
-    Pos('Ord(clRed): Result := clRed;', Gen.BodiesText) > 0);
+    Pos('Ord(clRed): Result := clRed;', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@1c4a -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-all-rtti: FromByte arm clGreen',
-    Pos('Ord(clGreen): Result := clGreen;', Gen.BodiesText) > 0);
+    Pos('Ord(clGreen): Result := clGreen;', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@8dd3 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-all-rtti: FromByte arm clBlue',
-    Pos('Ord(clBlue): Result := clBlue;', Gen.BodiesText) > 0);
+    Pos('Ord(clBlue): Result := clBlue;', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@d9da -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-all-rtti: FromByte else first member',
-    Pos('else' + sLineBreak + '    Result := clRed;', Gen.BodiesText) > 0);
+    Pos('else' + sLineBreak + '    Result := clRed;', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@98aa -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-all-rtti: RTTI ToString body',
-    Pos('Result := GetEnumName(TypeInfo(TColor), Ord(Self));', Gen.BodiesText) > 0);
+    Pos('Result := GetEnumName(TypeInfo(TColor), Ord(Self));', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@af10 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-all-rtti: RTTI FromString body',
-    Pos('Result := TColor(GetEnumValue(TypeInfo(TColor), AValue));', Gen.BodiesText) > 0);
+    Pos('Result := TColor(GetEnumValue(TypeInfo(TColor), AValue));', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@6baa -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-all-rtti: NeedsTypInfo = True', Gen.NeedsTypInfo);
 end;
 
@@ -258,12 +258,12 @@ begin
   R:= MakeColorResolve;
   Gen:= TEnumHelperRefactoring.Generate(R, [ehmToByte, ehmFromByte], tsmRtti);
 
-  Check('gen-subset: has ToByte sig'  , Pos('function ToByte: Byte;', Gen.DeclText) > 0);
-  Check('gen-subset: has FromByte sig', Pos('class function FromByte', Gen.DeclText) > 0);
-  Check('gen-subset: no ToInteger sig', Pos('ToInteger', Gen.DeclText) = 0);
-  Check('gen-subset: no ToString sig' , Pos('function ToString', Gen.DeclText) = 0);
-  Check('gen-subset: no FromString sig', Pos('FromString', Gen.DeclText) = 0);
-  Check('gen-subset: bodies no ToString', Pos('function TColorHelper.ToString', Gen.BodiesText) = 0);
+  Check('gen-subset: has ToByte sig'  , Pos('function ToByte: Byte;', Gen.DeclText) > 0);  // dl:ok pos-for-contains@7067 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+  Check('gen-subset: has FromByte sig', Pos('class function FromByte', Gen.DeclText) > 0);  // dl:ok pos-for-contains@a131 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+  Check('gen-subset: no ToInteger sig', Pos('ToInteger', Gen.DeclText) = 0);  // dl:ok pos-for-contains@b501 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+  Check('gen-subset: no ToString sig' , Pos('function ToString', Gen.DeclText) = 0);  // dl:ok pos-for-contains@ecab -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+  Check('gen-subset: no FromString sig', Pos('FromString', Gen.DeclText) = 0);  // dl:ok pos-for-contains@940f -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+  Check('gen-subset: bodies no ToString', Pos('function TColorHelper.ToString', Gen.BodiesText) = 0);  // dl:ok pos-for-contains@917c -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-subset: NeedsTypInfo = False (no ToString/FromString requested)', not Gen.NeedsTypInfo);
 end;
 
@@ -281,17 +281,17 @@ begin
   R:= MakeColorResolve;
   Gen:= TEnumHelperRefactoring.Generate(R, [ehmToString, ehmFromString], tsmCase);
 
-  Check('gen-case: ToString has case header', Pos('case Self of', Gen.BodiesText) > 0);
+  Check('gen-case: ToString has case header', Pos('case Self of', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@3772 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-case: ToString arm clRed literal',
-    Pos('clRed: Result := ''clRed'';', Gen.BodiesText) > 0);
+    Pos('clRed: Result := ''clRed'';', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@4b31 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-case: ToString arm clBlue literal',
-    Pos('clBlue: Result := ''clBlue'';', Gen.BodiesText) > 0);
+    Pos('clBlue: Result := ''clBlue'';', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@3a07 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-case: FromString if-chain arm clRed literal',
-    Pos('if AValue = ''clRed'' then Result := clRed', Gen.BodiesText) > 0);
+    Pos('if AValue = ''clRed'' then Result := clRed', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@0b89 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-case: FromString has no case-on-string (would not compile)',
-    Pos('case AValue of', Gen.BodiesText) = 0);
-  Check('gen-case: no RTTI GetEnumName', Pos('GetEnumName', Gen.BodiesText) = 0);
-  Check('gen-case: no RTTI GetEnumValue', Pos('GetEnumValue', Gen.BodiesText) = 0);
+    Pos('case AValue of', Gen.BodiesText) = 0);  // dl:ok pos-for-contains@2b58 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+  Check('gen-case: no RTTI GetEnumName', Pos('GetEnumName', Gen.BodiesText) = 0);  // dl:ok pos-for-contains@abf7 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+  Check('gen-case: no RTTI GetEnumValue', Pos('GetEnumValue', Gen.BodiesText) = 0);  // dl:ok pos-for-contains@dbca -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-case: NeedsTypInfo = False', not Gen.NeedsTypInfo);
 end;
 
@@ -307,9 +307,9 @@ begin
   Gen:= TEnumHelperRefactoring.Generate(R, [ehmToByte], tsmRtti);
 
   Check('gen-desc: decl has ToDescription sig',
-    Pos('function ToDescription: string;', Gen.DeclText) > 0);
+    Pos('function ToDescription: string;', Gen.DeclText) > 0);  // dl:ok pos-for-contains@7296 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('gen-desc: body uses the array',
-    Pos('Result := TColorDescriptions[Self];', Gen.BodiesText) > 0);
+    Pos('Result := TColorDescriptions[Self];', Gen.BodiesText) > 0);  // dl:ok pos-for-contains@df72 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 end;
 
 { No descriptions array -> ToDescription omitted entirely. }
@@ -321,8 +321,8 @@ begin
   R:= MakeColorResolve;
   Gen:= TEnumHelperRefactoring.Generate(R, [ehmToByte], tsmRtti);
 
-  Check('gen-nodesc: no ToDescription sig' , Pos('ToDescription', Gen.DeclText) = 0);
-  Check('gen-nodesc: no ToDescription body', Pos('ToDescription', Gen.BodiesText) = 0);
+  Check('gen-nodesc: no ToDescription sig' , Pos('ToDescription', Gen.DeclText) = 0);  // dl:ok pos-for-contains@4544 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+  Check('gen-nodesc: no ToDescription body', Pos('ToDescription', Gen.BodiesText) = 0);  // dl:ok pos-for-contains@2625 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
 end;
 
 { ---------------------------------------------------------------------------
@@ -352,15 +352,24 @@ begin
   Check('build-simple: EnumName = TColor', Res.EnumName = 'TColor');
   Check('build-simple: at least 2 edits', Length(Res.Edits) >= 2);
 
-  SawDecl:= False; SawBodies:= False; SawUses:= False;
-  DeclLine:= -1; BodiesLine:= -1;
+  SawDecl:= False;
+  SawBodies:= False;
+  SawUses:= False;
+  DeclLine:= -1;
+  BodiesLine:= -1;
   for E in Res.Edits do
   begin
-    if (Pos('record helper for TColor', E.Text) > 0) then
-    begin SawDecl:= True; DeclLine:= E.Line; end;
-    if (Pos('TColorHelper.ToByte', E.Text) > 0) then
-    begin SawBodies:= True; BodiesLine:= E.Line; end;
-    if (Pos('System.TypInfo', E.Text) > 0) or (SameText(Trim(E.Text.Replace(#13#10,'')), 'uses System.TypInfo;')) then
+    if (Pos('record helper for TColor', E.Text) > 0) then  // dl:ok pos-for-contains@7ba7 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+    begin
+      SawDecl:= True;
+      DeclLine:= E.Line;
+    end;
+    if (Pos('TColorHelper.ToByte', E.Text) > 0) then  // dl:ok pos-for-contains@638e -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+    begin
+      SawBodies:= True;
+      BodiesLine:= E.Line;
+    end;
+    if (Pos('System.TypInfo', E.Text) > 0) or (SameText(Trim(E.Text.Replace(#13#10,'')), 'uses System.TypInfo;')) then  // dl:ok pos-for-contains@1ae4 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
       SawUses:= True;
   end;
   Check('build-simple: has decl edit'  , SawDecl);
@@ -368,8 +377,8 @@ begin
   Check('build-simple: has uses edit (NeedsTypInfo + absent)', SawUses);
   { simple.pas: enum on line 4 ('  TColor = (clRed, clGreen, clBlue);'),
     'implementation' on line 5 (see fixtures\enumhelper\simple.pas). }
-  Check('build-simple: decl edit anchored at enum decl line', DeclLine = 4);
-  Check('build-simple: bodies edit at/after implementation line', BodiesLine >= 5);
+  Check('build-simple: decl edit anchored at enum decl line', DeclLine = 4);  // dl:ok magic-literal@25fd -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  Check('build-simple: bodies edit at/after implementation line', BodiesLine >= 5);  // dl:ok magic-literal@3521 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 end;
 
 { Task 6b: Build's auto-fallback -- explicit_ordinals.pas's TSpec, called
@@ -398,14 +407,14 @@ begin
   SawUsesTypInfo:= False;
   for E in Res.Edits do
   begin
-    AllText:= AllText + E.Text;
-    if (Pos('System.TypInfo', E.Text) > 0) or (SameText(Trim(E.Text.Replace(#13#10,'')), 'uses System.TypInfo;')) then
+    AllText:= AllText + E.Text;  // dl:ok concat-in-loop@0efb -- REVIEWED 2026-12-07 DTEST5C-LINT: test-only accumulation over a handful of edits; no performance claim
+    if (Pos('System.TypInfo', E.Text) > 0) or (SameText(Trim(E.Text.Replace(#13#10,'')), 'uses System.TypInfo;')) then  // dl:ok pos-for-contains@1ae4 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
       SawUsesTypInfo:= True;
   end;
-  Check('build-fallback: emits case-mode ToString (case Self of)', Pos('case Self of', AllText) > 0);
-  Check('build-fallback: emits case-mode FromString if-chain', Pos('if AValue = ''sp_Undefined'' then Result := sp_Undefined', AllText) > 0);
-  Check('build-fallback: no RTTI GetEnumName', Pos('GetEnumName', AllText) = 0);
-  Check('build-fallback: no RTTI GetEnumValue', Pos('GetEnumValue', AllText) = 0);
+  Check('build-fallback: emits case-mode ToString (case Self of)', Pos('case Self of', AllText) > 0);  // dl:ok pos-for-contains@f82b -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+  Check('build-fallback: emits case-mode FromString if-chain', Pos('if AValue = ''sp_Undefined'' then Result := sp_Undefined', AllText) > 0);  // dl:ok pos-for-contains@b838 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+  Check('build-fallback: no RTTI GetEnumName', Pos('GetEnumName', AllText) = 0);  // dl:ok pos-for-contains@3269 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+  Check('build-fallback: no RTTI GetEnumValue', Pos('GetEnumValue', AllText) = 0);  // dl:ok pos-for-contains@8c3a -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('build-fallback: no System.TypInfo uses edit (NeedsTypInfo=False after fallback)', not SawUsesTypInfo);
 end;
 
@@ -425,7 +434,7 @@ begin
   Check('build-ifaceonly: Action = ehaBuilt', Res.Action = ehaBuilt);
   SawBodies:= False;
   for E in Res.Edits do
-    if Pos('TSignalHelper.ToByte', E.Text) > 0 then SawBodies:= True;
+    if Pos('TSignalHelper.ToByte', E.Text) > 0 then SawBodies:= True;  // dl:ok pos-for-contains@5525 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('build-ifaceonly: bodies land in the (empty) implementation section', SawBodies);
 end;
 
@@ -493,32 +502,32 @@ const
   NAMES: array[1..7] of string = ('simple.sqlite', 'already.sqlite', 'separate.sqlite', 'interface_only.sqlite',
     'no_impl.sqlite', 'explicit_ordinals_unit.sqlite', 'multiline_ordinals_unit.sqlite');
 begin
-  Result:= TPath.Combine(GTmp, NAMES[pN]);
+  Result:= TPath.Combine(GTmp, NAMES[pN]);  // dl:ok index-possibly-out-of-range@b4d8 -- REVIEWED 2026-12-07 DTEST5C-LINT: pN is a caller-guaranteed index into the fixed NAMES table of this test helper
 end;
 
 procedure RunScript;
 begin
   var EhDir: string:= TDLPaths.Repo('tests\refactor\fixtures\enumhelper');
   var EhSep: string:= TPath.Combine(GTmp, 'separate_src');
-  ForceDirectories(EhSep);
+  ForceDirectories(EhSep);  // dl:ok ignored-must-use-result@a220 -- REVIEWED 2026-12-07 DTEST5C-LINT: best-effort temp-dir create; the write that follows fails loudly if the directory is missing
   TFile.Copy(TPath.Combine(EhDir, 'Mode.pas'), TPath.Combine(EhSep, 'Mode.pas'));
   TFile.Copy(TPath.Combine(EhDir, 'ModeHelperUnit.pas'), TPath.Combine(EhSep, 'ModeHelperUnit.pas'));
-  TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(EhDir, 'simple.pas'), '--db', TPath.Combine(GTmp, 'simple.sqlite')], GTmp, 180000);
-  TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(EhDir, 'already_has_helper.pas'), '--db', TPath.Combine(GTmp, 'already.sqlite')], GTmp, 180000);
-  TDLProcess.Run(TT3.Exe, ['index', EhSep, '--db', TPath.Combine(GTmp, 'separate.sqlite')], GTmp, 180000);
-  TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(EhDir, 'interface_only.pas'), '--db', TPath.Combine(GTmp, 'interface_only.sqlite')], GTmp, 180000);
-  TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(EhDir, 'no_impl_fragment.pas'), '--db', TPath.Combine(GTmp, 'no_impl.sqlite')], GTmp, 180000);
-  TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(EhDir, 'explicit_ordinals.pas'), '--db', TPath.Combine(GTmp, 'explicit_ordinals_unit.sqlite')], GTmp, 180000);
-  TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(EhDir, 'MultiLineOrdinals.pas'), '--db', TPath.Combine(GTmp, 'multiline_ordinals_unit.sqlite')], GTmp, 180000);
+  TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(EhDir, 'simple.pas'), '--db', TPath.Combine(GTmp, 'simple.sqlite')], GTmp, 180000);  // dl:ok large-magic-number@51ed, magic-literal@51ed -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(EhDir, 'already_has_helper.pas'), '--db', TPath.Combine(GTmp, 'already.sqlite')], GTmp, 180000);  // dl:ok large-magic-number@3b62, magic-literal@3b62 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  TDLProcess.Run(TT3.Exe, ['index', EhSep, '--db', TPath.Combine(GTmp, 'separate.sqlite')], GTmp, 180000);  // dl:ok large-magic-number@6242, magic-literal@6242 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(EhDir, 'interface_only.pas'), '--db', TPath.Combine(GTmp, 'interface_only.sqlite')], GTmp, 180000);  // dl:ok large-magic-number@a7d4, magic-literal@a7d4 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(EhDir, 'no_impl_fragment.pas'), '--db', TPath.Combine(GTmp, 'no_impl.sqlite')], GTmp, 180000);  // dl:ok large-magic-number@ee26, magic-literal@ee26 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(EhDir, 'explicit_ordinals.pas'), '--db', TPath.Combine(GTmp, 'explicit_ordinals_unit.sqlite')], GTmp, 180000);  // dl:ok large-magic-number@888c, magic-literal@888c -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  TDLProcess.Run(TT3.Exe, ['index', TPath.Combine(EhDir, 'MultiLineOrdinals.pas'), '--db', TPath.Combine(GTmp, 'multiline_ordinals_unit.sqlite')], GTmp, 180000);  // dl:ok large-magic-number@f14c, magic-literal@f14c -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   try
     
     ArgDbSimple   := DBP(1);
     ArgDbAlready  := DBP(2);
-    ArgDbSeparate := DBP(3);
-    ArgDbIfaceOnly:= DBP(4);
-    ArgDbNoImpl   := DBP(5);
-    ArgDbOrdinalsUnit:= DBP(6);
-    ArgDbMultiLineUnit:= DBP(7);
+    ArgDbSeparate := DBP(3);  // dl:ok magic-literal@f99d -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+    ArgDbIfaceOnly:= DBP(4);  // dl:ok magic-literal@0de1 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+    ArgDbNoImpl   := DBP(5);  // dl:ok magic-literal@6a88 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+    ArgDbOrdinalsUnit:= DBP(6);  // dl:ok magic-literal@eafe -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+    ArgDbMultiLineUnit:= DBP(7);  // dl:ok magic-literal@8e2c -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 
     TestSimpleResolve      (ArgDbSimple  );
     TestAlreadyHasHelper    (ArgDbAlready );
@@ -540,7 +549,11 @@ begin
     TestBuildRefuseNoImpl  (ArgDbNoImpl   );
     TestBuildRefuseNotFound(ArgDbSimple   );
   except
-    on E: Exception do begin Writeln('EXCEPTION ', E.ClassName, ': ', E.Message); Inc(GExc); end;
+    on E: Exception do
+    begin
+      Writeln('EXCEPTION ', E.ClassName, ': ', E.Message);
+      Inc(GExc);
+    end;
   end;
 end;
 

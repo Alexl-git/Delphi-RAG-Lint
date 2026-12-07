@@ -124,21 +124,21 @@ begin
   R:= CountSyntaxFeatures([LFile], [Low(TSyntaxFeature)..High(TSyntaxFeature)], True);
   Check('scanned 1', R.FilesScanned = 1);
   Check('no parse errors', R.FilesWithParseErrors = 0);
-  Check('if-expr = 3 (nested counts, IfThen does not)', R.Totals[sfIfExpr] = 3);
+  Check('if-expr = 3 (nested counts, IfThen does not)', R.Totals[sfIfExpr] = 3);  // dl:ok magic-literal@24d8 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('is-not = 1 (not (X is T) does not)', R.Totals[sfIsNot] = 1);
   Check('not-in = 1 (not (a in S) does not)', R.Totals[sfNotIn] = 1);
-  Check('inline-var = 5 (var section does not)', R.Totals[sfInlineVar] = 5);
+  Check('inline-var = 5 (var section does not)', R.Totals[sfInlineVar] = 5);  // dl:ok magic-literal@717e -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('inline-const = 1', R.Totals[sfInlineConst] = 1);
   Check('anon-method = 1', R.Totals[sfAnonMethod] = 1);
   Check('multiline-string = 1 ('''''''' does not)', R.Totals[sfMultilineString] = 1);
   Check('one file row', (Length(R.Files) = 1) and SameText(R.Files[0].FilePath, LFile));
-  Check('hits = sum of totals', Length(R.Hits) = 13);
+  Check('hits = sum of totals', Length(R.Hits) = 13);  // dl:ok magic-literal@4fb0 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('is-not hit line 10', (function: Boolean
     var H: TSyntaxHit;
     begin
       Result:= False;
       for H in R.Hits do
-        if H.Feature = sfIsNot then Exit((H.Line = 10) and (H.Col > 1));
+        if H.Feature = sfIsNot then Exit((H.Line = 10) and (H.Col > 1));  // dl:ok magic-literal@c6b1 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
     end)());
 end;
 
@@ -164,10 +164,10 @@ begin
   J:= SyntaxCountToJson(R, True, True);
   try
     Check('json totals.if-expr = 3', (J.GetValue('totals') is TJSONObject) and
-      (TJSONObject(J.GetValue('totals')).GetValue<Integer>('if-expr') = 3));
+      (TJSONObject(J.GetValue('totals')).GetValue<Integer>('if-expr') = 3));  // dl:ok magic-literal@85cc -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
     Check('json totals has only selected', TJSONObject(J.GetValue('totals')).Count = 2);
     Check('json files_scanned = 1', J.GetValue<Integer>('files_scanned') = 1);
-    Check('json hits = 4', (J.GetValue('hits') is TJSONArray) and (TJSONArray(J.GetValue('hits')).Count = 4));
+    Check('json hits = 4', (J.GetValue('hits') is TJSONArray) and (TJSONArray(J.GetValue('hits')).Count = 4));  // dl:ok magic-literal@95d7 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
     Check('json files[0].counts.not-in = 1',
       TJSONObject(TJSONObject(TJSONArray(J.GetValue('files')).Items[0]).GetValue('counts')).GetValue<Integer>('not-in') = 1);
   finally
@@ -186,7 +186,11 @@ begin
       TestFilterAndMissing;
       TestJson;
     except
-      on Ex: Exception do begin Writeln('EXCEPTION ', Ex.ClassName, ': ', Ex.Message); Inc(GExc); end;
+      on Ex: Exception do
+      begin
+        Writeln('EXCEPTION ', Ex.ClassName, ': ', Ex.Message);
+        Inc(GExc);
+      end;
     end;
   finally
     TDirectory.Delete(GDir, True);

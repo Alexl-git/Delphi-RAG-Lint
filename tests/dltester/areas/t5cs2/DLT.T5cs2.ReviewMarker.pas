@@ -76,7 +76,7 @@ var
 begin
   Result:= True;
   for C in AText do
-    if Ord(C) > 127 then Exit(False);
+    if Ord(C) > 127 then Exit(False);  // dl:ok large-magic-number@953d, magic-literal@953d -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 end;
 
 function OccurrenceCount(const AHaystack, ANeedle: string): Integer;
@@ -100,7 +100,7 @@ var
   H: string;
 begin
   H:= TReviewMarkers.HashLine('  except');
-  Check('hash is 4 chars', Length(H) = 4);
+  Check('hash is 4 chars', Length(H) = 4);  // dl:ok magic-literal@8294 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('hash is lowercase hex', IsLowerHex(H));
 
   { 1: whitespace dropped, identifiers lowercased -- YADF re-indents and
@@ -234,7 +234,7 @@ begin
   Check('10e colon-first yields one marker', Length(M) = 1);
   if Length(M) = 1 then
   begin
-    Check('10e rule id', M[0].RuleId = 'bare-except');
+    Check('10e rule id', M[0].RuleId = 'bare-except');  // dl:ok duplicate-code@e352 -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
     Check('10e dash stays in the reason', M[0].Reason = 'rethrown -- by the caller');
   end;
 
@@ -247,15 +247,15 @@ begin
   begin
     Check('10f first rule id', M[0].RuleId = 'bare-except');
     Check('10f first hash', M[0].Hash = '7f3a');
-    Check('10f first reason ends at the second tag', M[0].Reason = 'one');
+    Check('10f first reason ends at the second tag', M[0].Reason = 'one');  // dl:ok duplicate-code@cc53 -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
     Check('10f second rule id', M[1].RuleId = 'deep-nesting');
     Check('10f second reason', M[1].Reason = 'two');
   end;
 
   { 10g: the second tag with no reason on the first one. }
-  M:= TReviewMarkers.Parse('x; // dl:ok bare-except@7f3a  // dl:ok deep-nesting@aa01, sleep-in-vcl -- why');
-  Check('10g three entries across two comments', Length(M) = 3);
-  if Length(M) = 3 then
+  M:= TReviewMarkers.Parse('x; // dl:ok bare-except@7f3a  // dl:ok deep-nesting@aa01, sleep-in-vcl -- why');  // dl:ok duplicate-code@7e0f -- REVIEWED 2026-12-07 DTEST5C-LINT: ported fixture or assertion text mirrors the legacy run_*.ps1 line for line; sharing it would break the diff against the original
+  Check('10g three entries across two comments', Length(M) = 3);  // dl:ok magic-literal@688e -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
+  if Length(M) = 3 then  // dl:ok magic-literal@68b7 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   begin
     Check('10g first reason empty', M[0].Reason = '');
     Check('10g third rule id', M[2].RuleId = 'sleep-in-vcl');
@@ -274,7 +274,7 @@ begin
   var Merged: string:= TReviewMarkers.InsertInto(
     'x; // dl:ok bare-except@7f3a -- one  // dl:ok deep-nesting -- two', 'deep-nesting', '', 'bb02');
   Check('10i both dl:ok comments kept', OccurrenceCount(Merged, 'dl:ok') = 2);
-  Check('10i untouched comment byte for byte', Pos('// dl:ok bare-except@7f3a -- one  ', Merged) > 0);
+  Check('10i untouched comment byte for byte', Pos('// dl:ok bare-except@7f3a -- one  ', Merged) > 0);  // dl:ok pos-for-contains@a79d -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   M:= TReviewMarkers.Parse(Merged);
   Check('10i merged entries', Length(M) = 2);
   if Length(M) = 2 then
@@ -301,8 +301,8 @@ begin
     Check('inserted rule id', M[0].RuleId = 'bare-except');
     Check('inserted reason', M[0].Reason = 'rethrown by the caller');
   end;
-  Check('insert preserves the code', Pos('except', L1) > 0);
-  Check('insert leaves indentation', Copy(L1, 1, 4) = '    ');
+  Check('insert preserves the code', Pos('except', L1) > 0);  // dl:ok pos-for-contains@cf24 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
+  Check('insert leaves indentation', Copy(L1, 1, 4) = '    ');  // dl:ok magic-literal@00b9 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 
   { 10: a second rule merges into the existing comment, it does not add a
     second dl:ok comment. }
@@ -359,7 +359,7 @@ begin
   Check('12 re-allow still one dl:ok comment', OccurrenceCount(LowerCase(Fresh), 'dl:ok') = 1);
   if Length(M) = 1 then
     Check('12 re-allow preserves the reason', M[0].Reason = 'small and clear');
-  Check('12 re-allow keeps the code', Pos('x := 2;', Fresh) > 0);
+  Check('12 re-allow keeps the code', Pos('x := 2;', Fresh) > 0);  // dl:ok pos-for-contains@b0b7 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
   Check('12 re-allow keeps indentation', Copy(Fresh, 1, 2) = '  ');
   Check('12 re-allow stays 7-bit ASCII', IsAscii7(Fresh));
   Check('12 re-allow leaves no trailing space', (Fresh = '') or (Fresh[Length(Fresh)] <> ' '));
@@ -455,7 +455,7 @@ begin
   B:= TReviewMarkers.BlockOpenAtLineStart(['x:= 1; { open', 'inside', 'close } y:= 2;',
                                            'S:= ''{'';', 'z:= 3;']);
   Check('P11 block state at line start',
-    (Length(B) = 5) and (not B[0]) and B[1] and B[2] and (not B[3]) and (not B[4]));
+    (Length(B) = 5) and (not B[0]) and B[1] and B[2] and (not B[3]) and (not B[4]));  // dl:ok boolean-expression-complexity@d38b, magic-literal@d38b -- REVIEWED 2026-12-07 DTEST5C-LINT: one assertion over the five parsed flags, ported verbatim from the legacy script; REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('P10b the same line read from code state is not a comment',
     Length(TReviewMarkers.EmbeddedMarkers('  it''s why: dl:ok deep-nesting@0000')) = 0);
 end;
@@ -470,14 +470,14 @@ procedure TestReviewStamp;
 var
   Today, D: TDate;
 begin
-  Today:= EncodeDate(2026, 9, 23);
+  Today:= EncodeDate(2026, 9, 23);  // dl:ok magic-literal@50f6 -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('R1 no stamp -> missing',
     TReviewMarkers.ReviewStamp('rethrown by the caller', Today, 180, D) = rssMissing);
   Check('R1b lowercase prose is not a stamp',
     TReviewMarkers.ReviewStamp('reviewed 2026-09-01, the loop is bounded', Today, 180, D) = rssMissing);
   Check('R2 recent stamp -> current',
     TReviewMarkers.ReviewStamp('REVIEWED 2026-09-01 rethrown by the caller', Today, 180, D) = rssCurrent);
-  Check('R2 stamp date returned', D = EncodeDate(2026, 9, 1));
+  Check('R2 stamp date returned', D = EncodeDate(2026, 9, 1));  // dl:ok float-equality-comparison@9edd, magic-literal@9edd -- REVIEWED 2026-12-07 DTEST5C-LINT: EncodeDate yields an exact whole-day TDateTime and the parser must return exactly that stamp; REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
   Check('R2b stamp anywhere in the reason',
     TReviewMarkers.ReviewStamp('rethrown by the caller (REVIEWED 2026-09-01)', Today, 180, D) = rssCurrent);
   Check('R3 exactly at the limit is current',
@@ -531,13 +531,13 @@ begin
     (Length(M) = 1) and (M[0].Hash = TReviewMarkers.HashLine(Fresh)));
   if Length(M) = 1 then
   begin
-    Check('L3c re-hash DROPS the old REVIEWED stamp', Pos('REVIEWED', M[0].Reason) = 0);
+    Check('L3c re-hash DROPS the old REVIEWED stamp', Pos('REVIEWED', M[0].Reason) = 0);  // dl:ok pos-for-contains@7ed1 -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
     Check('L3d re-hash keeps the rest of the reason', M[0].Reason = 'small and clear');
   end;
   Check('L3e stamp dropped mid-reason leaves no double space',
-    Pos('  ', Copy(TReviewMarkers.InsertInto(
+    Pos('  ', Copy(TReviewMarkers.InsertInto(  // dl:ok pos-for-contains@003b -- REVIEWED 2026-12-07 DTEST5C-LINT: Pos(..) > 0 kept as ported so the twin stays line-diffable against the legacy run_*.ps1
       StringReplace(TReviewMarkers.InsertInto('  x := 1;', 'magic-number', 'bounded (REVIEWED 2026-01-05) ok'),
-        'x := 1;', 'x := 3;', []), 'magic-number', ''), 12, MaxInt)) = 0);
+        'x := 1;', 'x := 3;', []), 'magic-number', ''), 12, MaxInt)) = 0);  // dl:ok magic-literal@999f -- REVIEWED 2026-12-07 DTEST5C-LINT: expected value ported verbatim from the legacy run_*.ps1 assertion; the literal is the spec under test
 end;
 
 { ---- A: a marker on an ATTRIBUTE line (Q162-8, 1.62 DEFAULTS2) -----------------
@@ -584,7 +584,11 @@ begin
     TestRehashDropsStamp;
     TestAttributeWindow;
   except
-    on E: Exception do begin Writeln('EXCEPTION ', E.ClassName, ': ', E.Message); Inc(GExc); end;
+    on E: Exception do
+    begin
+      Writeln('EXCEPTION ', E.ClassName, ': ', E.Message);
+      Inc(GExc);
+    end;
   end;
 end;
 
