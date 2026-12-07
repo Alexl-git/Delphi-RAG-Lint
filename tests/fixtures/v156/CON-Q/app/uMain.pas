@@ -1,6 +1,6 @@
 unit uMain;
 
-{ v156 CON-Q fixture: symbols and code the hand-filled concept_* rows of fill_concept.py point at. }
+{ v156 CON-Q fixture: symbols and code the hand-filled concept_* rows of fill_concept.ps1 point at. }
 
 interface
 

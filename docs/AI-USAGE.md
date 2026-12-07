@@ -683,7 +683,7 @@ define further codes.
 > routine the stale span happens to head and publishes *that* routine's return
 > values under this one's name. Measured on one shipping index, 85 of the 100
 > spans the anchor was eligible for headed some other routine
-> (`python tools/measure/returns_blast.py anchor <db>`). The **qualified** name
+> (the one-off `returns_blast.py` measurement script, retired in 1.68; see git history). The **qualified** name
 > and not the simple one, because `TAlpha.Same` and `TBeta.Same` share the
 > latter and such pairs -- overloads, same-named methods on sibling classes --
 > sit adjacent in the implementation section, which is exactly where a stale

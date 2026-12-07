@@ -19,7 +19,7 @@
     S4  positive controls: the comparer sees one changed row, the FTS5 integrity
         check sees one unindexed row
 
-  Scratch only; never a real project DB. Needs python on PATH.
+  Scratch only; never a real project DB. No python: searchfast_helper.ps1 reads the DBs through the engine's sqlite3.dll.
   Usage: pwsh -File tests\autotest\run_v154_SEARCHFAST.ps1 [-Exe <drag-lint.exe>] [-WorkDir <dir>]
 #>
 [CmdletBinding()]
@@ -40,7 +40,8 @@ function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
 }
 if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FATAL: engine not found at $Exe" -ForegroundColor Red; exit 1 }
 $Exe = (Resolve-Path $Exe).Path
-$Helper = Join-Path $PSScriptRoot 'searchfast_helper.py'
+. (Join-Path $PSScriptRoot 'searchfast_helper.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 
 function Start-Exe([string[]]$ArgList, [hashtable]$EnvVars) {
   $psi = New-Object System.Diagnostics.ProcessStartInfo
@@ -59,8 +60,7 @@ function Run-Exe([string[]]$ArgList) {
 }
 function Index([string]$Db, [string[]]$More = @()) { return Run-Exe (@('index', $Src, '--db', $Db) + $More) }
 function Py([string]$Verb, [string]$Db) {
-  $out = & { $ErrorActionPreference = 'Continue'; & python -I $Helper $Verb $Db 2>&1 | ForEach-Object { "$_" } }
-  return ($out -join "`n")
+  return (Invoke-SearchFastHelper -Verb $Verb -DbFile $Db)
 }
 function Write-Unit([int]$No, [int]$Count, [string]$ExtraName) {
   $sb = New-Object System.Text.StringBuilder

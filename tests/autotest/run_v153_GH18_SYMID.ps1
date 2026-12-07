@@ -8,7 +8,7 @@
       R  base + incremental, symbol-id REUSE            (the shipped path)
       N  base + incremental, DRAGLINT_NO_SYMBOL_ID_REUSE (1.52 delete + insert, same binary)
       F  a fresh full index
-  -- and tools\measure\index_db_diff.py must report R = N and R = F (0 differing rows, A4).
+  -- and tools\measure\index_db_diff.ps1 must report R = N and R = F (0 differing rows, A4).
 
   ID STABILITY (A1): Python compares the edited file's rows of base and R by identity key
   (kind, lower(qualified_name), signature unless a property, occurrence). On a position-only,
@@ -24,7 +24,7 @@
   could not see a stale binding and every "0 rows" above would prove nothing.
 
   RED (before 1.53.0): no reuse line in the log and 0 % of the ids kept.
-  Run from a neutral CWD (C:\TEMP), pwsh 7. Needs Python 3 (py or python).
+  Run from a neutral CWD (C:\TEMP), pwsh 7. No python: Gh18SqlHelpers.ps1 reads the scratch DBs through the engine's sqlite3.dll.
 #>
 [CmdletBinding()]
 param(
@@ -44,9 +44,9 @@ function Check($n, $ok, $d) {
 }
 
 $exePath = (Resolve-Path $Exe).Path
-$diffPy  = Join-Path $Repo 'tools\measure\index_db_diff.py'
-$pyExe = 'python'; $pyPre = @('-I')
-if (Get-Command py -ErrorAction SilentlyContinue) { $pyExe = 'py'; $pyPre = @('-I') }
+. (Join-Path $PSScriptRoot 'Gh18SqlHelpers.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
+$diffPs  = Join-Path $Repo 'tools\measure\index_db_diff.ps1'
 
 if (Test-Path $scratch) { [System.IO.Directory]::Delete($scratch, $true) }
 New-Item -ItemType Directory -Path $scratch | Out-Null
@@ -71,7 +71,7 @@ function Invoke-Engine([string[]]$ArgList, [hashtable]$EnvSet) {
 
 # index_db_diff: exit 0 = identical, 1 = differences, 2 (or anything else) = could not compare (RED).
 function Compare-Db($a, $b) {
-  $out = & { $ErrorActionPreference = 'Continue'; & $pyExe @pyPre $diffPy $a $b 2>&1 | ForEach-Object { "$_" } }
+  $out = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $diffPs $a $b 2>&1 | ForEach-Object { "$_" } }
   $code = $LASTEXITCODE
   if ($code -ne 0 -and $code -ne 1) { $out = @("index_db_diff exit $code -- NOT a comparison") + $out }
   $tell = @($out | Where-Object { $_ -match 'DIFF|only A|only B|^\s+[AB] |TABLE ONLY|FILE ONLY|index_db_diff|Traceback|Error' } | Select-Object -First 16)
@@ -81,27 +81,8 @@ function Compare-Db($a, $b) {
 }
 
 # Id stability of one file between two databases, by identity key.
-$idPy = Join-Path $scratch 'idkeep.py'
-[System.IO.File]::WriteAllText($idPy, @'
-import sqlite3, sys
-def keyed(db, suffix):
-    c = sqlite3.connect('file:' + db + '?mode=ro', uri=True)
-    rows = c.execute("select s.id, s.kind, lower(s.qualified_name), coalesce(s.signature,'') from symbols s "
-                     "join files f on f.id = s.file_id where lower(f.path) like ? order by s.id",
-                     ('%' + suffix.lower(),)).fetchall()
-    occ, out = {}, {}
-    for i, k, q, sg in rows:
-        t = (k, q, '' if k == 'property' else sg)
-        n = occ.get(t, 0); occ[t] = n + 1
-        out[t + (n,)] = i
-    return out
-a = keyed(sys.argv[1], sys.argv[3]); b = keyed(sys.argv[2], sys.argv[3])
-same = sum(1 for k, v in a.items() if b.get(k) == v)
-both = sum(1 for k in a if k in b)
-print('kept=%d both=%d base=%d after=%d' % (same, both, len(a), len(b)))
-'@, (New-Object System.Text.ASCIIEncoding))
 function Get-IdKeep($a, $b, $file) {
-  $o = & $pyExe @pyPre $idPy $a $b $file
+  $o = Get-GhIdKeepText $a $b $file
   if ("$o" -match 'kept=(\d+) both=(\d+) base=(\d+) after=(\d+)') {
     return @{ Kept = [int]$Matches[1]; Both = [int]$Matches[2]; Base = [int]$Matches[3]; After = [int]$Matches[4]; Text = "$o" }
   }
@@ -793,35 +774,19 @@ try {
   if ($Only.Count -eq 0 -or $Only -contains 'R5') {
     $dbK = Join-Path $scratch 'k.sqlite'; $dbF = Join-Path $scratch 'f.sqlite'
     Copy-Db $dbBase $dbK
-    $sqlPy = Join-Path $scratch 'r5.py'
-    [System.IO.File]::WriteAllText($sqlPy, @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-if sys.argv[2] == 'arm':
-    c.execute("create trigger symid_boom before insert on refs when new.name_text = 'Boom' begin select raise(abort, 'symid r5 boom'); end")
-    c.commit()
-elif sys.argv[2] == 'disarm':
-    c.execute('drop trigger symid_boom'); c.commit()
-else:
-    out = c.execute("select s.* from symbols s join files f on f.id = s.file_id where lower(f.path) like '%uchain.pas' order by s.id").fetchall()
-    out += c.execute("select r.* from refs r join files f on f.id = r.file_id where lower(f.path) like '%uchainuse.pas' order by r.id").fetchall()
-    out += c.execute("select e.* from call_edges e join refs r on r.id = e.ref_id join files f on f.id = r.file_id where lower(f.path) like '%uchainuse.pas' order by e.ref_id").fetchall()
-    import hashlib
-    print('rows=%d md5=%s fk=%d' % (len(out), hashlib.md5(repr(out).encode()).hexdigest(), len(c.execute('pragma foreign_key_check').fetchall())))
-'@, (New-Object System.Text.ASCIIEncoding))
     $fChain = Join-Path $src 'uChain.pas'; $fKid = Join-Path $src 'uKid.pas'
     $oChain = [System.IO.File]::ReadAllText($fChain); $oKid = [System.IO.File]::ReadAllText($fKid)
-    $before = "$(& $pyExe @pyPre $sqlPy $dbK 'show')"
-    & $pyExe @pyPre $sqlPy $dbK 'arm' | Out-Null
+    $before = Get-GhR5Show $dbK
+    Set-GhBoomTrigger $dbK $true
     $nChain = $oChain.Replace('AncPing', 'AncPang').Replace('TLocalKid = class(TLocalAnc)', 'TLocalKid = class(TLocalAnc2)').Replace('    Item: TDt;', '    Item: TOt;').Replace("procedure TSub.Dummy;`r`nbegin`r`n", "procedure TSub.Dummy;`r`nbegin`r`n  Boom;`r`n")
     Check 'R5: the edit applies' ($nChain.Contains('Boom;') -and $nChain.Contains('AncPang')) ''
     Write-Ascii $fChain $nChain
     Write-Ascii $fKid ($oKid.Replace('  TGone = class', "  TKid2 = class(TBase)`r`n  end;`r`n`r`n  TGone = class"))
     $outK = Invoke-Engine @('index', $src, '--db', $dbK) $null
     Check 'R5: the write of uChain failed and was reported (else nothing rolled back)' ($outK -match 'symid r5 boom') ($outK -split "`n" | Select-Object -Last 6 | Out-String)
-    $after = "$(& $pyExe @pyPre $sqlPy $dbK 'show')"
+    $after = Get-GhR5Show $dbK
     Check 'R5: the rolled-back file kept its symbols, ids, foreign refs and call edges byte for byte; no FK violation' (($before -eq $after) -and ($after -match ' fk=0$')) "$before / $after"
-    & $pyExe @pyPre $sqlPy $dbK 'disarm' | Out-Null
+    Set-GhBoomTrigger $dbK $false
     Invoke-Engine @('index', $src, '--db', $dbK) $null | Out-Null
     Remove-Db $dbF; Invoke-Engine @('index', $src, '--db', $dbF) $null | Out-Null
     $d = Compare-Db $dbK $dbF
@@ -834,32 +799,15 @@ else:
   if ($Only.Count -eq 0 -or $Only -contains 'R3') {
     $dbK = Join-Path $scratch 'k.sqlite'; $dbF = Join-Path $scratch 'f.sqlite'
     Copy-Db $dbBase $dbK
-    $idPy3 = Join-Path $scratch 'r3.py'
-    [System.IO.File]::WriteAllText($idPy3, @'
-import sqlite3, sys
-c = sqlite3.connect('file:' + sys.argv[1] + '?mode=ro', uri=True)
-if len(sys.argv) == 2:
-    print('%d %s' % c.execute('select id, qualified_name from symbols order by id desc limit 1').fetchone())
-else:
-    i = int(sys.argv[2])
-    q = c.execute('select qualified_name from symbols where id = ?', (i,)).fetchone()
-    n = 0
-    for t, col in (('refs', 'symbol_id'), ('call_edges', 'target_symbol_id')):
-        j = 'x.id' if t == 'refs' else 'x.ref_id'
-        n += c.execute("select count(*) from %s x join refs r on r.id = %s join files f on f.id = r.file_id where x.%s = ? and lower(f.path) like '%%uzcall.pas'" % (t, j, col), (i,)).fetchone()[0]
-    n += c.execute('select count(*) from orm_links where delphi_symbol_id = ? or sql_symbol_id = ?', (i, i)).fetchone()[0] if c.execute("select 1 from sqlite_master where name = 'orm_links'").fetchone() else 0
-    n += c.execute('select count(*) from type_ancestors where ancestor_symbol_id = ?', (i,)).fetchone()[0]
-    print('now=%s stale=%d' % (q[0] if q else '-', n))
-'@, (New-Object System.Text.ASCIIEncoding))
     $fLast = Join-Path $src 'uZLast.pas'; $fNew = Join-Path $src 'uZNew.pas'
     $oLast = [System.IO.File]::ReadAllText($fLast)
-    $top = "$(& $pyExe @pyPre $idPy3 $dbK)"
+    $top = Get-GhTopSymbol $dbK
     Check 'R3: the highest symbol id of the base is uZLast.ZLast' ($top -match '^\d+ uZLast\.ZLast$') $top
     Write-Ascii $fLast $oLast.Replace("function ZLast: Integer;`r`n`r`nimpl", 'impl').Replace("function ZLast: Integer;`r`nbegin`r`n  Result := 0;`r`nend;`r`n", '')
     Write-Ascii $fNew "unit uZNew;`r`n`r`ninterface`r`n`r`nfunction ZNew: Integer;`r`n`r`nimplementation`r`n`r`nfunction ZNew: Integer;`r`nbegin`r`n  Result := 1;`r`nend;`r`n`r`nend.`r`n"
     $outK = Invoke-Engine @('index', $src, '--db', $dbK) $null
     Check 'R3: the run took the SCOPED path' ($outK -match 'starting SCOPED pass') ''
-    $st = "$(& $pyExe @pyPre $idPy3 $dbK ($top -split ' ')[0])"
+    $st = Get-GhIdState $dbK ([long]($top -split ' ')[0])
     Write-Host "      $top -> $st" -ForegroundColor DarkGray
     Check 'R3: the id was handed out again in the same run (else this proves nothing)' ($st -match '^now=uZNew') $st
     Check 'R3: no row of the untouched caller, no ORM link and no ancestor edge names the re-issued id' ($st -match ' stale=0$') $st

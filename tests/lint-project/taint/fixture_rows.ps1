@@ -1,4 +1,5 @@
-# Hand-populated data_flows rows for the taint fixture (lane T2, 2026-10-27).
+# fixture_rows.ps1 -- hand-populated data_flows rows for the taint fixture (lane T2, 2026-10-27).
+# Replaces fixture_rows.py (no python; the engine's sqlite3.dll through tests\autotest\SqliteHelper.ps1).
 #
 # The rows T1's extractor is specified to emit for tests\lint-project\taint\*.pas
 # (plan docs\superpowers\plans\2026-10-27-taint-interprocedural-plan.md section 2),
@@ -6,18 +7,25 @@
 # tests\autotest\run_taint_rules.ps1 -Mode fixture until T1 is merged; a real T1
 # index of the same folder must give a SUPERSET of these rows (-Mode real).
 #
-# usage: python -I fixture_rows.py <db.sqlite> <fixture dir> [taint|minirtl|uselib]
-# (the last two are tests\lint-project\taint-lib\lib and \proj, for run_taint_library.ps1)
-# Positions: every site is named by an ANCHOR (a substring unique to one line of
-# the unit) plus the ref's name_text on that line; the column is the ref's own
-# start_col, so the rows join refs exactly as the contract requires.
-import os
-import sqlite3
-import sys
+# usage: pwsh -NoProfile -File fixture_rows.ps1 -DbFile <db.sqlite> -FixtureDir <dir> [-Which taint|minirtl|uselib] -SqliteDll <sqlite3.dll>
+# (minirtl / uselib are tests\lint-project\taint-lib\lib and \proj, for run_taint_library.ps1)
+# Prints the number of rows inserted; a missing anchor / routine / file throws (exit 1). Scratch DBs only.
+# Positions: every site is named by an ANCHOR (a substring unique to one line of the unit) plus the
+# ref's name_text on that line; the column is the ref's own start_col, so the rows join refs exactly
+# as the contract requires.
+param(
+  [Parameter(Mandatory)][string]$DbFile,
+  [Parameter(Mandatory)][string]$FixtureDir,
+  [ValidateSet('taint', 'minirtl', 'uselib')][string]$Which = 'taint',
+  [Parameter(Mandatory)][string]$SqliteDll
+)
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot '..\..\autotest\SqliteHelper.ps1')
+Initialize-DlSqlite -Dll $SqliteDll
 
 # unit | routine qname | dst_kind | dst anchor | dst_name | dst_index | dst_receiver |
 # src_kind | src_index | src anchor | src_name | via_local | cond
-ROWS = r"""
+$ROWS = @'
 uInput|uInput.ReadArg|result|Result := Trim|Result|-1||ref|-1|Result := Trim|Trim|0|0
 uInput|uInput.ReadArg|arg|Result := Trim|Trim|0||ref|-1|Result := Trim|ParamStr|0|0
 uInput|uInput.TfrmInput.btnRunClick|arg|RunQuery(S)|RunQuery|0||ref|-1|S := Edit1.Text|Text|1|0
@@ -68,83 +76,71 @@ uSelf|uSelf.RunSelf|arg|SpawnSelf(ParamStr(0)|SpawnSelf|0||ref|-1|SpawnSelf(Para
 uSelf|uSelf.RunArgOne|arg|SpawnSelf(ParamStr( 1|SpawnSelf|0||ref|-1|SpawnSelf(ParamStr( 1|ParamStr|0|0
 uSelf|uSelf.CacheKnown|arg|('LocalAppData')|DeleteFile|0||ref|-1|('LocalAppData')|GetEnvironmentVariable|0|0
 uSelf|uSelf.CacheCustom|arg|('MY_CACHE')|DeleteFile|0||ref|-1|('MY_CACHE')|GetEnvironmentVariable|0|0
-"""
+'@
 
 # tests\lint-project\taint-lib\lib -- the mini library (indexed into a temp LIBRARY db)
-MINIRTL_ROWS = r"""
+$MINIRTL_ROWS = @'
 uMiniRtl|uMiniRtl.MyTrim|result|Result := S;|Result|-1||param|0||S|0|0
 uMiniRtl|uMiniRtl.MyQuote|result|Result := ''''|Result|-1||param|0||S|0|0
 uMiniRtl|uMiniRtl.GetLine|outparam|S := ParamStr(1)|S|0||ref|-1|S := ParamStr(1)|ParamStr|0|0
-"""
+'@
 
 # tests\lint-project\taint-lib\proj -- the project that calls it
-USELIB_ROWS = r"""
+$USELIB_ROWS = @'
 uUseLib|uUseLib.ViaTrim|arg|MyTrim(ParamStr(1))|ExecSQL|0|GDb|ref|-1|MyTrim(ParamStr(1))|MyTrim|0|0
 uUseLib|uUseLib.ViaTrim|arg|MyTrim(ParamStr(1))|MyTrim|0||ref|-1|MyTrim(ParamStr(1))|ParamStr|0|0
 uUseLib|uUseLib.ViaQuote|arg|MyQuote(ParamStr(1))|ExecSQL|0|GDb|ref|-1|MyQuote(ParamStr(1))|MyQuote|0|0
 uUseLib|uUseLib.ViaQuote|arg|MyQuote(ParamStr(1))|MyQuote|0||ref|-1|MyQuote(ParamStr(1))|ParamStr|0|0
 uUseLib|uUseLib.ViaLine|arg|GDb.ExecSQL(S)|ExecSQL|0|GDb|argout|0|GetLine(S)|GetLine|1|0
-"""
+'@
 
-def anchor_line(lines, anchor, unit):
-    hits = [i + 1 for i, t in enumerate(lines) if anchor in t]
-    if len(hits) != 1:
-        raise SystemExit('anchor %r in %s matches %d lines' % (anchor, unit, len(hits)))
-    return hits[0]
+function Q([string]$s) { "'" + $s.Replace("'", "''") + "'" }
+function N($v) { if ($null -eq $v) { 'NULL' } else { [string]$v } }
+function Get-AnchorLine([string[]]$Lines, [string]$Anchor, [string]$Unit) {
+  $hits = @(for ($i = 0; $i -lt $Lines.Count; $i++) { if ($Lines[$i].Contains($Anchor)) { $i + 1 } })
+  if ($hits.Count -ne 1) { throw "anchor '$Anchor' in $Unit matches $($hits.Count) lines" }
+  $hits[0]
+}
+function Get-RefCol([long]$FileId, [int]$Line, [string]$Name, $Fallback) {
+  $r = @(Get-DlSqliteRows $DbFile ("SELECT MIN(start_col) AS c FROM refs WHERE file_id = $FileId AND start_line = $Line AND name_text = " + (Q $Name) + ' COLLATE NOCASE'))
+  if ($r.Count -eq 0 -or $null -eq $r[0]['c']) {
+    if ($null -eq $Fallback) { throw "no ref '$Name' at $Line" }
+    return $Fallback
+  }
+  $r[0]['c']
+}
 
-
-def ref_col(c, file_id, line, name, fallback):
-    row = c.execute('SELECT MIN(start_col) FROM refs WHERE file_id = ? AND start_line = ? '
-                    'AND name_text = ? COLLATE NOCASE', (file_id, line, name)).fetchone()
-    if row is None or row[0] is None:
-        if fallback is None:
-            raise SystemExit('no ref %r at %d' % (name, line))
-        return fallback
-    return row[0]
-
-
-def main():
-    db, fx = sys.argv[1], sys.argv[2]
-    which = sys.argv[3] if len(sys.argv) > 3 else 'taint'
-    rows = {'taint': ROWS, 'minirtl': MINIRTL_ROWS, 'uselib': USELIB_ROWS}[which]
-    c = sqlite3.connect(db)
-    n = 0
-    for raw in rows.strip().splitlines():
-        (unit, routine, dk, danchor, dname, didx, drcv,
-         sk, sidx, sanchor, sname, via, cond) = raw.split('|')
-        path = os.path.join(fx, unit + '.pas')
-        with open(path, 'r', encoding='ascii') as fh:
-            lines = fh.read().splitlines()
-        frow = c.execute('SELECT id FROM files WHERE path = ? COLLATE NOCASE', (path,)).fetchone()
-        if frow is None:
-            raise SystemExit('file not indexed: ' + path)
-        fid = frow[0]
-        srow = c.execute('SELECT id, parent_id FROM symbols WHERE qualified_name = ? '
-                         'AND impl_start_line > 0', (routine,)).fetchone()
-        if srow is None:
-            raise SystemExit('routine not indexed: ' + routine)
-        sid, parent = srow[0], srow[1]
-        owner = parent if '.' in routine[len(unit) + 1:] else 0
-        dline = anchor_line(lines, danchor, unit)
-        # an 'arg' site is a call ref; a write after a call (`Q.ParamByName('N').AsString`)
-        # and result/field/global/outparam sites may have no ref of that name
-        dcol = ref_col(c, fid, dline, dname, None if dk == 'arg' else 3)
-        sline, scol = 0, 0
-        if sk in ('ref', 'argout'):
-            sline = anchor_line(lines, sanchor, unit)
-            scol = ref_col(c, fid, sline, sname, None)
-        if dk == 'result':
-            dname = ''
-        c.execute('INSERT INTO data_flows(file_id, symbol_id, owner_id, dst_kind, dst_line, dst_col, '
-                  'dst_index, dst_name, dst_receiver, src_kind, src_index, src_line, src_col, src_name, '
-                  'via_local, cond) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                  (fid, sid, owner, dk, dline, dcol, int(didx), dname, drcv, sk, int(sidx),
-                   sline, scol, sname, int(via), int(cond)))
-        n += 1
-    c.commit()
-    c.close()
-    print(n)
-
-
-if __name__ == '__main__':
-    main()
+$rowsText = switch ($Which) { 'taint' { $ROWS } 'minirtl' { $MINIRTL_ROWS } 'uselib' { $USELIB_ROWS } }
+$sql = New-Object System.Collections.Generic.List[string]
+$sql.Add('BEGIN')
+$n = 0
+foreach ($raw in ($rowsText.Trim() -split "`n")) {
+  $raw = $raw.TrimEnd("`r")
+  $f = $raw.Split('|')
+  if ($f.Count -ne 13) { throw "bad row: $raw" }
+  $unit, $routine, $dk, $danchor, $dname, $didx, $drcv, $sk, $sidx, $sanchor, $sname, $via, $cond = $f
+  $path = Join-Path $FixtureDir "$unit.pas"
+  $lines = [IO.File]::ReadAllLines($path)
+  $frow = @(Get-DlSqliteRows $DbFile ('SELECT id FROM files WHERE path = ' + (Q $path) + ' COLLATE NOCASE'))
+  if ($frow.Count -eq 0) { throw "file not indexed: $path" }
+  $fid = $frow[0]['id']
+  $srow = @(Get-DlSqliteRows $DbFile ('SELECT id, parent_id FROM symbols WHERE qualified_name = ' + (Q $routine) + ' AND impl_start_line > 0'))
+  if ($srow.Count -eq 0) { throw "routine not indexed: $routine" }
+  $sid = $srow[0]['id']; $parent = $srow[0]['parent_id']
+  $owner = if ($routine.Substring($unit.Length + 1).Contains('.')) { $parent } else { 0 }
+  $dline = Get-AnchorLine $lines $danchor $unit
+  # an 'arg' site is a call ref; a write after a call (`Q.ParamByName('N').AsString`)
+  # and result/field/global/outparam sites may have no ref of that name
+  $dcol = Get-RefCol $fid $dline $dname $(if ($dk -eq 'arg') { $null } else { 3 })
+  $sline = 0; $scol = 0
+  if ($sk -in 'ref', 'argout') {
+    $sline = Get-AnchorLine $lines $sanchor $unit
+    $scol = Get-RefCol $fid $sline $sname $null
+  }
+  if ($dk -eq 'result') { $dname = '' }
+  $sql.Add("INSERT INTO data_flows(file_id, symbol_id, owner_id, dst_kind, dst_line, dst_col, dst_index, dst_name, dst_receiver, src_kind, src_index, src_line, src_col, src_name, via_local, cond) VALUES ($fid, $sid, $(N $owner), $(Q $dk), $dline, $dcol, $([int]$didx), $(Q $dname), $(Q $drcv), $(Q $sk), $([int]$sidx), $sline, $scol, $(Q $sname), $([int]$via), $([int]$cond))")
+  $n++
+}
+$sql.Add('COMMIT')
+if ((Invoke-DlSqlite $DbFile (($sql -join ";`n") + ';')) -lt 0) { throw 'insert failed' }
+Write-Output $n

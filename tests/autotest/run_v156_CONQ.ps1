@@ -3,7 +3,7 @@
   (src\query\DRagLint.Query.ConceptRepo.pas; design
   docs\superpowers\specs\2026-11-27-three-place-search-caption-concepts-design.md 1.3-1.6, 2.6-2.8).
 
-  The fixture tests\fixtures\v156\CON-Q\app is indexed into a scratch DB; fill_concept.py then
+  The fixture tests\fixtures\v156\CON-Q\app is indexed into a scratch DB; fill_concept.ps1 then
   HAND-FILLS repo_copy / concept_fields / concept_texts / concept_links (the copy step of lane
   CON-I is not needed), in the variants app, norepo, manyid, missing.
 
@@ -24,7 +24,7 @@
 
   Positive control of the whole script: run with -Exe <an engine whose ConceptRepo is the FRAME-1
   stub> -- every check on place / tier / repository hits FAILS.
-  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. Needs python (sqlite3 with FTS5) on PATH.
+  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. No python: fill_concept.ps1 writes through the engine's sqlite3.dll.
 #>
 [CmdletBinding()]
 param([string]$Exe = '', [switch]$KeepScratch)
@@ -81,7 +81,7 @@ $dbs = @{}
 foreach ($v in 'app', 'norepo', 'manyid', 'missing') {
   $dbs[$v] = Join-Path $work "$v.sqlite"
   Copy-Item -Force $base $dbs[$v]
-  $fill = & { $ErrorActionPreference = 'Continue'; & python -I (Join-Path $fxSrc 'fill_concept.py') $dbs[$v] $repoFile $v 2>&1 | ForEach-Object { "$_" } }
+  $fill = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $fxSrc 'fill_concept.ps1') -DbFile $dbs[$v] -RepoFile $repoFile -Variant $v -SqliteDll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll') 2>&1 | ForEach-Object { "$_" } }
   Check "setup: variant $v filled" ($LASTEXITCODE -eq 0) "($fill)"
 }
 $libDir = Join-Path $work 'lib'

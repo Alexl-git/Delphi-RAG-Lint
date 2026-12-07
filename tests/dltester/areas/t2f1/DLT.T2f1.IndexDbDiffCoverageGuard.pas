@@ -1,7 +1,7 @@
 unit DLT.T2f1.IndexDbDiffCoverageGuard;
 
 /// <summary>Every table the index schema creates (CREATE TABLE literals in src\storage\*.pas) has a comparison entry (a quoted word)
-/// in tools\measure\index_db_diff.py; two in-memory positive controls prove the check can fail: a removed entry and a synthetic
+/// in tools\measure\index_db_diff.ps1; two in-memory positive controls prove the check can fail: a removed entry and a synthetic
 /// new schema table are both reported.</summary>
 /// <remarks>Twin of tests\autotest\run_index_db_diff_coverage_guard.ps1 (5 checks -> 5 tests, same expectations; the two
 /// GUARD BROKEN exits are the first two tests). A static read: no engine, no database. Category t2f1.</remarks>
@@ -45,7 +45,7 @@ const
 
 function DiffText: string;
 begin
-  Result:= TFile.ReadAllText(TDLPaths.Repo('tools\measure\index_db_diff.py'));
+  Result:= TFile.ReadAllText(TDLPaths.Repo('tools\measure\index_db_diff.ps1'));
 end;
 
 function SchemaText: string;
@@ -100,7 +100,7 @@ end;
 
 procedure TDLT2f1IndexDbDiffCoverageGuardTest.GuardInputsAreIntact;
 begin
-  Assert.IsTrue(TFile.Exists(TDLPaths.Repo('tools\measure\index_db_diff.py')), 'GUARD BROKEN: missing tools\measure\index_db_diff.py');
+  Assert.IsTrue(TFile.Exists(TDLPaths.Repo('tools\measure\index_db_diff.ps1')), 'GUARD BROKEN: missing tools\measure\index_db_diff.ps1');
   Assert.IsTrue(TDirectory.Exists(TDLPaths.Repo('src\storage')), 'GUARD BROKEN: missing src\storage');
   var N: Integer:= Length(SchemaTables(SchemaText));
   Assert.IsTrue(N >= MIN_SCHEMA_TABLES, Format('GUARD BROKEN: the schema pattern found only %d table(s); the DDL shape changed', [N]));
@@ -109,7 +109,7 @@ end;
 procedure TDLT2f1IndexDbDiffCoverageGuardTest.ControlTableIsStillPresent;
 begin
   Assert.IsTrue(IndexOfStr(SchemaTables(SchemaText), VICTIM) >= 0, 'GUARD BROKEN: control table ' + VICTIM + ' is no longer in the schema');
-  Assert.IsTrue(TRegEx.IsMatch(DiffText, '[''"]' + VICTIM + '[''"]'), 'GUARD BROKEN: ' + VICTIM + ' was not quoted in index_db_diff.py, nothing to remove');
+  Assert.IsTrue(TRegEx.IsMatch(DiffText, '[''"]' + VICTIM + '[''"]'), 'GUARD BROKEN: ' + VICTIM + ' was not quoted in index_db_diff.ps1, nothing to remove');
 end;
 
 procedure TDLT2f1IndexDbDiffCoverageGuardTest.RemovedEntryIsReported;
@@ -128,8 +128,8 @@ end;
 procedure TDLT2f1IndexDbDiffCoverageGuardTest.EverySchemaTableIsCovered;
 begin
   var U: TArray<string>:= Uncovered(SchemaText, DiffText);
-  Assert.AreEqual<Integer>(0, Length(U), 'schema tables without a comparison entry in index_db_diff.py: ' + Join(U) +
-    ' (add each to TABLES, GENERIC or FILE_GENERIC, or SKIP with a reason)');
+  Assert.AreEqual<Integer>(0, Length(U), 'schema tables without a comparison entry in index_db_diff.ps1: ' + Join(U) +
+    ' (add each to $Tables, $Generic or $FileGeneric, or $Skip with a reason)');
 end;
 
 initialization

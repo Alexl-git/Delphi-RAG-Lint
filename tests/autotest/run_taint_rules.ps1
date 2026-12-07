@@ -4,8 +4,8 @@
 # section 9).
 #
 # -Mode fixture (default until T1 is merged): index the fixture with any engine >= T0, then
-#   INSERT the data_flows rows T1 is specified to emit (tests\lint-project\taint\fixture_rows.py,
-#   python sqlite3 -- the run_purity_emit check-27 technique).
+#   INSERT the data_flows rows T1 is specified to emit (tests\lint-project\taint\fixture_rows.ps1,
+#   the engine's sqlite3.dll through SqliteHelper.ps1 -- no python).
 # -Mode real: the engine's own extractor (T1) fills data_flows; the same assertions must hold.
 #
 # Asserts: every positive by rule + file + line (+ severity for the weak drop), every negative
@@ -23,7 +23,17 @@ if ($Exe -eq '') { $Exe = Join-Path $repo 'third_party\dll-win64\drag-lint.exe' 
 $exePath = (Resolve-Path $Exe).Path
 $fx      = Join-Path $repo 'tests\lint-project\taint'
 $libFx   = Join-Path $repo 'tests\lint-project\taint-lib\lib'
-$rowsPy  = Join-Path $fx 'fixture_rows.py'
+$rowsPs  = Join-Path $fx 'fixture_rows.ps1'
+$sqliteDll = Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll'
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll $sqliteDll
+function Clear-DataFlows([string]$DbFile) { # DELETE FROM data_flows; returns the remaining row count as text
+  [void](Invoke-DlSqlite $DbFile 'DELETE FROM data_flows')
+  [string]@(Get-DlSqliteRows $DbFile 'SELECT COUNT(*) AS n FROM data_flows')[0]['n']
+}
+function Add-FixtureRows([string]$DbFile, [string]$FixtureDir, [string]$Which) {
+  (& { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $rowsPs -DbFile $DbFile -FixtureDir $FixtureDir -Which $Which -SqliteDll $sqliteDll 2>&1 | ForEach-Object { "$_" } }) -join ' '
+}
 $tmp     = Join-Path $env:TEMP "taint_rules_$PID"
 [void][IO.Directory]::CreateDirectory($tmp)
 $db      = Join-Path $tmp 'fx.sqlite'
@@ -59,14 +69,13 @@ try {
 
   # Stale index: since T1 the extractor FILLS data_flows, so a fresh index is no longer stale.
   # A real stale case is what every pre-1.26 DB looks like after Migrate -- the table exists
-  # and is EMPTY -- so empty a COPY of the fresh index (python sqlite3). Positive control: the
+  # and is EMPTY -- so empty a COPY of the fresh index (sqlite3.dll). Positive control: the
   # fresh index itself must NOT print the note (else the note check could never fail).
   $staleNoteRx = 'taint: no data_flows rows for the routines in scope'
   $stale = Join-Path $tmp 'stale.sqlite'
   [IO.File]::Copy($db, $stale, $true)
-  $emptyFlows = 'import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute("DELETE FROM data_flows"); c.commit(); print(c.execute("SELECT COUNT(*) FROM data_flows").fetchone()[0])'
-  $n = (& { $ErrorActionPreference = 'Continue'; & python -I -c $(if ($PSVersionTable.PSVersion.Major -lt 7) { $emptyFlows.Replace('"', '\"') } else { $emptyFlows }) $stale 2>&1 | ForEach-Object { "$_" } }) -join ' '
-  Check 'stale copy: data_flows emptied' ($n -eq '0') "python said: $n"
+  $n = Clear-DataFlows $stale
+  Check 'stale copy: data_flows emptied' ($n -eq '0') "sqlite said: $n"
   $err = Join-Path $tmp 'stale.err'
   $raw = & { $ErrorActionPreference = 'Continue'; $dlErrFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($err); [IO.File]::WriteAllText($dlErrFile, ''); & $exePath lint-all --db $stale --db $lib --json --quiet --config $empty 2>&1 | ForEach-Object { if ($_ -is [Management.Automation.ErrorRecord]) { [IO.File]::AppendAllText($dlErrFile, "$_" + [Environment]::NewLine) } else { $_ } } }
   $staleNote = (Get-Content $err -Raw) -match $staleNoteRx
@@ -95,12 +104,12 @@ try {
 
   if ($Mode -eq 'fixture') {
     # fixture mode measures the HAND rows only: drop what the extractor wrote first
-    $n = (& { $ErrorActionPreference = 'Continue'; & python -I -c $(if ($PSVersionTable.PSVersion.Major -lt 7) { $emptyFlows.Replace('"', '\"') } else { $emptyFlows }) $db 2>&1 | ForEach-Object { "$_" } }) -join ' '
-    Check 'fixture: extractor rows cleared' ($n -eq '0') "python said: $n"
-    $n = (& { $ErrorActionPreference = 'Continue'; & python -I $rowsPy $db $fx taint 2>&1 | ForEach-Object { "$_" } }) -join ' '
-    Check 'fixture rows inserted (python sqlite3)' ($n -eq '50') "fixture_rows.py said: $n"
-    $n = (& { $ErrorActionPreference = 'Continue'; & python -I $rowsPy $lib $libFx minirtl 2>&1 | ForEach-Object { "$_" } }) -join ' '
-    Check 'mini-library rows inserted' ($n -eq '3') "fixture_rows.py said: $n"
+    $n = Clear-DataFlows $db
+    Check 'fixture: extractor rows cleared' ($n -eq '0') "sqlite said: $n"
+    $n = Add-FixtureRows $db $fx 'taint'
+    Check 'fixture rows inserted (sqlite3.dll)' ($n -eq '50') "fixture_rows.ps1 said: $n"
+    $n = Add-FixtureRows $lib $libFx 'minirtl'
+    Check 'mini-library rows inserted' ($n -eq '3') "fixture_rows.ps1 said: $n"
   }
 
   $f = TaintFindings (@('lint-all') + $common + @('--config', $empty))
