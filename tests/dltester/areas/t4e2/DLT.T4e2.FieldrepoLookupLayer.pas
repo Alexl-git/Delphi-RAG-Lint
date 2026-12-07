@@ -58,10 +58,7 @@ begin
   TT4e2.CopyEngineDlls(Exe);
   var Orm3: string:= 'C:\Projects\DB\ORM3\CLIENT\DLLookupLayerIntf.pas'; // dl:ok hardcoded-absolute-path@7804 -- REVIEWED 2026-12-06 DTEST4E: the runner's read-only parity target, used only when present
   var R: TDLProcResult;
-  if TFile.Exists(Orm3) then
-    R:= TT4e2.RunExe(Exe, [Orm3], pWork)
-  else
-    R:= TT4e2.RunExe(Exe, [], pWork);
+  R:= if TFile.Exists(Orm3) then TT4e2.RunExe(Exe, [Orm3], pWork) else TT4e2.RunExe(Exe, [], pWork);
   TT4e2.Verdict(pSeq, R, skNone, '', False, '^SUMMARY ');
   if pSeq.Stopped then
     Exit;

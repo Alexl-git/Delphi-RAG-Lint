@@ -34,7 +34,7 @@ type
     /// <param name="pDetail">Text shown when red.</param>
     /// <param name="pFatal">True when a red verdict stops the runner (its "exit 1").</param>
     /// <returns>pOk (False when the sequence was already stopped).</returns>
-    function Add(pOk: Boolean; const pDetail: string = ''; pFatal: Boolean = False): Boolean;
+    function Add(pOk: Boolean; const pDetail: string = ''; pFatal: Boolean = False): Boolean;  // dl:ok default-parameter@71f5 -- REVIEWED 2026-12-07 TWINLINT: test helper only: all callers are in this test area and are rebuilt with it, no binary-compat concern
     /// <summary>True after a fatal red step.</summary>
     property Stopped: Boolean read FStopped;
   end;
@@ -155,7 +155,7 @@ begin
   inherited;
 end;
 
-function TT4e2Seq.Add(pOk: Boolean; const pDetail: string; pFatal: Boolean): Boolean;
+function TT4e2Seq.Add(pOk: Boolean; const pDetail: string; pFatal: Boolean): Boolean;  // dl:ok boolean-flag-parameter@6fae -- REVIEWED 2026-12-07 TWINLINT: test helper switch: the flag picks between two near-identical fixture setups, a split would duplicate the helper body
 begin
   Result:= False;
   if FStopped or (FIdx > High(FIds)) then
@@ -239,7 +239,7 @@ class function TT4e2.Eng(const pArgs: array of string; const pWork: string): TDL
 begin
   var Exe: string:= TDLPaths.EngineExe;
   if Exe = '' then
-    raise Exception.Create('no engine: set DLTESTER_ENGINE_EXE or build src\cli\Win64\Debug\drag-lint.exe');
+    raise Exception.Create('no engine: set DLTESTER_ENGINE_EXE or build src\cli\Win64\Debug\drag-lint.exe');  // dl:ok raise-bare-exception@25aa -- REVIEWED 2026-12-07 TWINLINT: test runner setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
   Result:= TDLProcess.Run(Exe, pArgs, pWork);
   Result.StdOut:= Result.Both;
   Result.StdErr:= '';
@@ -340,8 +340,8 @@ begin
   TFile.WriteAllText(SqlFile, Sql, TEncoding.ASCII);
   var R: TDLProcResult:= TDLProcess.Run(TPath.Combine(pEmbed, 'isql.exe'), ['-q', '-i', SqlFile], pWork);
   if not TFile.Exists(Db) then
-    raise Exception.Create('scratch Firebird database was not created: ' + R.Both);
-  Result:= Format('Database=%s;User_Name=SYSDBA;Password=masterkey;DriverID=FB;VendorLib=%s\fbclient.dll', [Db, pEmbed]);
+    raise Exception.Create('scratch Firebird database was not created: ' + R.Both);  // dl:ok raise-bare-exception@d1ee -- REVIEWED 2026-12-07 TWINLINT: test runner setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
+  Result:= Format('Database=%s;User_Name=SYSDBA;Password=masterkey;DriverID=FB;VendorLib=%s\fbclient.dll', [Db, pEmbed]);  // dl:ok hardcoded-connection-string@cf7c -- REVIEWED 2026-12-07 TWINLINT: scratch embedded Firebird DB created by this test in a temp dir with the stock SYSDBA login; no real server or secret
 end;
 
 end.

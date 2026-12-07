@@ -81,7 +81,7 @@ end;
 function EditOf(const pTag, pText: string): string;
 begin
   Result:= pText;
-  if pTag = 'memberread' then
+  if pTag = 'memberread' then  // dl:ok string-if-chain@4efe -- REVIEWED 2026-12-07 TWINLINT: three fixed fixture names in a test helper, a lookup table would be longer than the chain
   begin
     Result:= Replace1(Result, DECL_ORDERCOUNT, DECL_ORDERCOUNT + '    function FirstId: Integer;'#10);
     Result:= TRegEx.Replace(Result, 'end\.\s*$', 'function TCustomer.FirstId: Integer;'#10'begin'#10'  Result := FOrders[0].Id;'#10'end;'#10#10'end.'#10);

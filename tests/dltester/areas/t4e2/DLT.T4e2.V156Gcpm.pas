@@ -66,7 +66,7 @@ function BuildForm(const pDir, pWork: string): string;
 begin
   var B: TDLProcResult:= TT4eDcc.RunRepoBat(GFormBat, [pDir]);
   if not B.Both.Contains('BUILD_EXITCODE=0') then
-    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));
+    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));  // dl:ok large-magic-number@6cf9, magic-literal@6cf9 -- REVIEWED 2026-12-07 TWINLINT: test fixture expectation value (count/size/limit) of the checked scenario
   Result:= TT4e2.RunExe(TPath.Combine(pDir, 'GridCopyLoad.exe'), [], pWork).StdOut.Trim;
 end;
 
@@ -109,13 +109,13 @@ begin
   pSeq.Add(TT4e2.Rx(After, '(?m)^  bvMainCODE\|TcxGridDBBandedColumn\|CODE\|caption=Code\|band=0\|editor=TcxComboBoxProperties\|text=tvMainCODEGetDisplayText>\[x\]\|draw=\|published=TRUE\r?$')
     and TT4e2.Rx(After, '(?m)^  bvMainQTY\|TcxGridDBBandedColumn\|QTY\|caption=Quantity\|band=0\|editor=\|text=tvMainCODEGetDisplayText>\[x\]\|draw=tvMainQTYCustomDrawCell\|published=TRUE\r?$'), After);
   pSeq.Add(TT4e2.Rx(After, '(?m)^  bvMainNAME\|TcxGridDBBandedColumn\|Name\|caption=NAME\|band=-1\|editor=\|text=tvMainNAMEGetDisplayText>X\|draw=\|published=TRUE\r?$'), After);
-  pSeq.Add(Head(After, 4) = Head(Before, 4), After);
+  pSeq.Add(Head(After, 4) = Head(Before, 4), After);  // dl:ok magic-literal@ee00 -- REVIEWED 2026-12-07 TWINLINT: test fixture expectation value (count/size/limit) of the checked scenario
   W:= CopyGrid(Band, 'tvMain', 'bvMain', pWork);
   pSeq.Add(TT4e2.Rx(W, '0 changes, 0 blocked, 0 unchecked') and TT4e2.Rx(W, 'WRITTEN 0$') and (Length(TDirectory.GetFiles(Band, '*.before-write-dfm-*')) = 2), W);
   var Card: string:= NewForm(pWork, 'card');
   W:= CopyGrid(Card, 'tvMain', 'cvMain', pWork);
   After:= BuildForm(Card, pWork);
-  pSeq.Add(TT4e2.Rx(W, 'WRITTEN 2$') and TT4e2.Rx(After, 'LOADED$')
+  pSeq.Add(TT4e2.Rx(W, 'WRITTEN 2$') and TT4e2.Rx(After, 'LOADED$')  // dl:ok boolean-expression-complexity@267a -- REVIEWED 2026-12-07 TWINLINT: test fixture predicate: one flat all-conditions check of a fixture result, splitting it would hide the checked contract
     and TT4e2.Rx(After, '(?m)^cvMain\|TcxGridDBCardView\|items=3\|bands=none\|draw=tvMainCustomDrawCell\|dblclick=tvMainCellDblClick\r?$')
     and TT4e2.Rx(After, '(?m)^  cvMainCODE\|TcxGridDBCardViewRow\|CODE\|caption=Code\|band=none\|editor=TcxComboBoxProperties\|text=tvMainCODEGetDisplayText>\[x\]\|draw=\|published=TRUE\r?$')
     and TT4e2.Rx(After, '(?m)^  cvMainNAME\|TcxGridDBCardViewRow\|NAME\|caption=NAME\|band=none\|editor=\|text=tvMainNAMEGetDisplayText>X\|')

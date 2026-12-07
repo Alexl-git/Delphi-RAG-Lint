@@ -56,7 +56,6 @@ const
   'D3 <MainSource> App.dpr wins over sibling Q.dpr',
   'D4 control: program .dproj with only a sibling .dpr reports uDep (used by uMain, unlisted) missing');
 
-const
   DC_REF = '<DelphiCompile Include="$(MainSource)"><MainSource>MainSource</MainSource></DelphiCompile>';
 
 function Missing(pJ: TJSONValue): string;

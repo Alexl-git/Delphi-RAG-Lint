@@ -123,7 +123,7 @@ begin
       '  "indexes": {'#13#10'    "outDir": "' + OutDir.Replace('\', '\\') + '",'#13#10'    "sections": ['#13#10 +
       '      { "name": "StageProbe", "db": "stageprobe.sqlite", "include": ["' + Src.Replace('\', '\\') + '"] }'#13#10'    ]'#13#10'  }'#13#10'}'#13#10, TEncoding.ASCII);
     var CodeB: Integer;
-    var OutB: string:= TT4cs3.EngMerged(Fx, ['index', '--all', '--config', Cfg, '--jobs', '1'], CodeB);
+    var OutB: string:= TT4cs3.EngMerged(Fx, ['index', '--all', '--config', Cfg, '--jobs', '1'], CodeB);  // dl:ok duplicate-code@6a06 -- REVIEWED 2026-12-07 TWINLINT: the stage run repeats the previous stage engine call on purpose: each stage asserts its own output lines
     FRec.Add(ID_B_EXIT, CodeB = 0, 'exit=' + IntToStr(CodeB));
     FRec.Add(ID_B_C1, TT4cs3.Rx(OutB, '===\s*StageProbe[^=]*files=\d+\s+symbols=\d+'), 'the === Name -> db : files=N symbols=M === line is what other runners key on');
     for var S: Integer:= 0 to High(STAGES) do

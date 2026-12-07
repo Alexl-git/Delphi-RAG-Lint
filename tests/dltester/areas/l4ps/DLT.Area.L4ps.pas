@@ -1,4 +1,4 @@
-unit DLT.Area.L4ps;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-07 L4-PRODSMALL-167: area manifest by design: linked by the tester dpr so the uses' initialization registers the DUnitX fixtures
+unit DLT.Area.L4ps;  // dl:ok unit-used-by-no-unit@9c15 -- REVIEWED 2026-12-07 L4-PRODSMALL-167: area manifest by design: linked by the tester dpr so the uses' initialization registers the DUnitX fixtures
 
 /// <summary>Area manifest "l4ps": tests of lane L4-PRODSMALL-167 (small product fixes).</summary>
 
