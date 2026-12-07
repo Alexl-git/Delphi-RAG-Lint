@@ -200,10 +200,10 @@ begin
   FRec.Add('c04', TD1.M(Text, '<!-- drag-lint:auto BEGIN -->'), Text);
   FRec.Add('c05', Md5First <> Md5Orig);
   for var I: Integer:= 0 to High(HAND) do
-    FRec.Add(Format('c%.2d', [6 + I]), HasLine(Lines, HAND[I]), HAND[I]);
+    FRec.Add(Format('c%.2d', [6 + I]), HasLine(Lines, HAND[I]), HAND[I]);  // dl:ok magic-literal@78c6 -- REVIEWED 2026-12-07 DTEST5A fixture literal mirrored from runner
   FRec.Add('c16', OrderedExact(Lines, HAND));
   for var I: Integer:= 0 to High(BASICSF) do
-    FRec.Add(Format('c%.2d', [17 + I]), HasLine(Lines, BASICSF[I]), BASICSF[I]);
+    FRec.Add(Format('c%.2d', [17 + I]), HasLine(Lines, BASICSF[I]), BASICSF[I]);  // dl:ok large-magic-number@0349, magic-literal@0349 -- REVIEWED 2026-12-07 DTEST5A fixture literal mirrored from runner
   FRec.Add('c26', TD1.M(Text, '<exception cref="Exception"><!-- drag-lint:auto -->') and not TD1.M(Text, '<exception cref="E">'), Text);
   FRec.Add('c27', not TD1.MC(Text, '<param name="COunt">\(integer\)'), Text);
   FRec.Add('c28', not TD1.M(Text, '<param name="Count"><!--'), Text);

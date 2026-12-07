@@ -128,7 +128,7 @@ begin
   Result:= (pRes.RowCount = 1) and (pRes.Cell(0, 'tq') = '') and SameText(pRes.Cell(0, 'rtt'), pRtt);
 end;
 
-procedure TDLT5as4InlineVarCtorBindTest.SetupFixture;
+procedure TDLT5as4InlineVarCtorBindTest.SetupFixture;  // dl:ok method-too-long@c8d8 -- REVIEWED 2026-12-07 DTEST5A 1:1 mirror of one runner scenario
 begin
   FRec:= TC4Rec.Create;
   var Work: string:= TDLWorkDir.New('t5inlinevar');
@@ -439,7 +439,7 @@ begin
   var N1: TDLSqlResult:= CallAt(Db, Work, Use, 'N1', 'Bar');
   FRec.Add('c20', (N1.RowCount = 1) and SameText(N1.Cell(0, 'tq'), 'uAmb2.TAmb.Bar'), 'N1');
   for var I: Integer:= 0 to High(TRAPS) do
-    FRec.Add(Format('c%.2d', [21 + I]), UnboundWith(CallAt(Db, Work, Use, TRAPS[I].Marker, TRAPS[I].Name), ''), TRAPS[I].Marker);
+    FRec.Add(Format('c%.2d', [21 + I]), UnboundWith(CallAt(Db, Work, Use, TRAPS[I].Marker, TRAPS[I].Name), ''), TRAPS[I].Marker);  // dl:ok large-magic-number@7c62, magic-literal@7c62 -- REVIEWED 2026-12-07 DTEST5A runner expected value
 end;
 
 procedure TDLT5as4InlineVarCtorBindTest.TearDownFixture;

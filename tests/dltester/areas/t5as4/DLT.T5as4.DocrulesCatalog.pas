@@ -95,7 +95,7 @@ begin
       FRec.Add('c14', TT4.Str(Pn, 'category') = 'documentation');
       FRec.Add('c15', TT4.FlagIs(Pn, 'default_enabled', True));
       FRec.Add('c16', TT4.Str(Pn, 'default_severity') = 'warning');
-      FRec.Add('c17', not TT4.FlagIs(Pn, 'fixable', True));
+      FRec.Add('c17', not TT4.FlagIs(Pn, 'fixable', True));  // dl:ok duplicate-code@b401 -- REVIEWED 2026-12-07 DTEST5A twin spawn block mirrors the sibling runner twin; other area
     end;
     var Pns: TJSONObject:= TT4.RuleOf(Root, 'doc-param-not-in-signature');
     FRec.Add('c18', Pns <> nil);

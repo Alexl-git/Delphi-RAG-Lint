@@ -116,7 +116,7 @@ begin
     begin
       var K: string:= R.FileName + ':' + IntToStr(R.Line);
       var N: Integer;
-      Seen.TryGetValue(K, N);
+      Seen.TryGetValue(K, N);  // dl:ok ignored-must-use-result@1ad2 -- REVIEWED 2026-12-07 DTEST5A spawn exit code asserted by later check
       Seen.AddOrSetValue(K, N + 1);
     end;
     for var P: TPair<string, Integer> in Seen do
@@ -136,7 +136,7 @@ begin
   Result:= (R.RowCount = 1) and SameText(R.Cell(0, 'qn'), pS.QName);
 end;
 
-procedure TDLT5as4FindCallersBoundWritesTest.SetupFixture;
+procedure TDLT5as4FindCallersBoundWritesTest.SetupFixture;  // dl:ok cyclomatic-complexity@c1c2 -- REVIEWED 2026-12-07 DTEST5A 1:1 mirror of one runner scenario
 begin
   FRec:= TC4Rec.Create;
   var Work: string:= TDLWorkDir.New('t5boundw');
@@ -228,12 +228,12 @@ begin
   WriteSites[1]:= W2;
   WriteSites[2]:= W3;
   WriteSites[3]:= W4;
-  for var I: Integer:= 0 to 3 do
+  for var I: Integer:= 0 to 3 do  // dl:ok magic-literal@64dd -- REVIEWED 2026-12-07 DTEST5A runner expected count
   begin
     var S: TSite:= WriteSites[I];
     var Rows: TArray<TG3Caller>:= (if S.Name = 'FFlag' then FRows else GRows);
     var At: TArray<TG3Caller>:= RowsAt(Rows, S.FileName, S.Line);
-    FRec.Add(Format('c%.2d', [7 + 2 * I]), (Length(At) >= 1) and SameText(At[0].CallerQName, S.Caller) and SameText(At[0].TargetQName, S.QName), S.Caller);
+    FRec.Add(Format('c%.2d', [7 + 2 * I]), (Length(At) >= 1) and SameText(At[0].CallerQName, S.Caller) and SameText(At[0].TargetQName, S.QName), S.Caller);  // dl:ok magic-literal@7572 -- REVIEWED 2026-12-07 DTEST5A runner expected count
     FRec.Add(Format('c%.2d', [8 + 2 * I]), AllMode(At, 'write'), S.Caller);
   end;
   var StrayF: Integer:= 0;

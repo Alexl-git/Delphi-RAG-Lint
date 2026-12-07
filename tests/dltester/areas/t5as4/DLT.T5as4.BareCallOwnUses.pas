@@ -202,7 +202,7 @@ begin
   FRec.Add('c02', TFile.Exists(AppDb), AppDb);
   var Rows: TDLSqlResult:= TT4.Sql(AppDb, Work, 'SELECT f.path AS path, r.name_text AS name_text, coalesce(r.external_target,'''') AS ext ' +
     'FROM refs r JOIN files f ON f.id = r.file_id WHERE r.kind = ''call'' AND coalesce(r.receiver_text,'''') = ''''');
-  FRec.Add('c03', Rows.RowCount >= 6, 'rows ' + IntToStr(Rows.RowCount));
+  FRec.Add('c03', Rows.RowCount >= 6, 'rows ' + IntToStr(Rows.RowCount));  // dl:ok magic-literal@6672 -- REVIEWED 2026-12-07 DTEST5A runner row-count threshold mirrored 1:1
   var Typed: TDLSqlResult:= TT4.Sql(AppDb, Work, 'SELECT coalesce(r.external_target,'''') AS ext FROM refs r JOIN files f ON f.id = r.file_id ' +
     'WHERE r.kind = ''call'' AND r.receiver_text = ''B'' AND r.name_text = ''Go''');
   var ExtT: string:= '';
@@ -214,7 +214,7 @@ begin
   for var I: Integer:= 0 to High(OwnNames) do
   begin
     Ext:= Site(Rows, 'uOwn', OwnNames[I], Found);
-    FRec.Add(Format('c%.2d', [4 + I]), Found and (Ext = 'System.SysUtils.' + OwnNames[I]), 'got ''' + Ext + '''');
+    FRec.Add(Format('c%.2d', [4 + I]), Found and (Ext = 'System.SysUtils.' + OwnNames[I]), 'got ''' + Ext + '''');  // dl:ok magic-literal@1593 -- REVIEWED 2026-12-07 DTEST5A test-id offset and count
   end;
   Ext:= Site(Rows, 'uBoth', 'IntToStr', Found);
   FRec.Add('c07', Found and (Ext = ''), 'got ''' + Ext + '''');

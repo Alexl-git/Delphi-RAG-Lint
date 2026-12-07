@@ -94,7 +94,7 @@ begin
   var After: string:= TFile.ReadAllText(Target, TEncoding.ANSI);
   FRec.Add('c04', LowerCase(After) = LowerCase(Before), 'file differs beyond letter case');
   for var I: Integer:= 0 to High(KEYWORDS) do
-    FRec.Add(Format('c%.2d', [5 + I]), not TRegEx.IsMatch(After, '\b' + KEYWORDS[I] + '[A-Za-z_]', [roIgnoreCase, roMultiLine]), After);
+    FRec.Add(Format('c%.2d', [5 + I]), not TRegEx.IsMatch(After, '\b' + KEYWORDS[I] + '[A-Za-z_]', [roIgnoreCase, roMultiLine]), After);  // dl:ok magic-literal@56cb -- REVIEWED 2026-12-07 DTEST5A runner expected count
   FRec.Add('c10', TRegEx.IsMatch(After, '^\s*if not Err then\s*$', [roIgnoreCase, roMultiLine]), After);
   FRec.Add('c11', TRegEx.IsMatch(After, '^\s*else\s*$', [roIgnoreCase, roMultiLine]), After);
   FRec.Add('c12', TRegEx.IsMatch(After, '^end\.\s*$', [roIgnoreCase, roMultiLine]), After);
