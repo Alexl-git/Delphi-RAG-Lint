@@ -78,9 +78,9 @@ function Check($n, $ok, $d) {
 }
 
 $exePath = (Resolve-Path $Exe).Path
+. (Join-Path $PSScriptRoot 'Gh18SqlHelpers.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
 $diffPs  = Join-Path $Repo 'tools\measure\index_db_diff.ps1'
-$pyExe = 'python'; $pyPre = @()
-if (Get-Command py -ErrorAction SilentlyContinue) { $pyExe = 'py'; $pyPre = @('-I') }
 
 if (Test-Path $scratch) { Remove-Item $scratch -Recurse -Force }
 New-Item -ItemType Directory -Path $scratch | Out-Null
@@ -1076,34 +1076,13 @@ if (-not $Dl) {
       Check 'DL: full index of the tree copy' ($script:LastEngineExit -eq 0 -and $outFull -match '(?m)^Done\.') (($outFull -split "`n") | Select-Object -Last 4 | Out-String)
     }
 
-    $stalePy = Join-Path $scratch 'stale.py'
-    Write-Ascii $stalePy @'
-import sqlite3, sys
-db, names = sys.argv[1], sys.argv[2:]
-c = sqlite3.connect(db)
-c.execute('PRAGMA journal_mode=WAL')
-hit = 0
-cols = [r[1] for r in c.execute('PRAGMA table_info(files)')]
-for n in names:
-    key = ('%' + chr(92) + n.lower(),)
-    hit += c.execute("UPDATE files SET sha256='forced' WHERE lower(path) LIKE ?", key).rowcount
-    if 'size' in cols:
-        c.execute("UPDATE files SET size = NULL WHERE lower(path) LIKE ?", key)
-c.execute("INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('perf_warmup', '1')")
-c.commit()
-c.execute("DELETE FROM schema_meta WHERE key = 'perf_warmup'")
-c.commit()
-c.execute('PRAGMA wal_checkpoint(TRUNCATE)')
-c.close()
-print(hit)
-'@
 
     # ---- timing gate: one file forced stale, median of 3 ----
     $walls = @()
     foreach ($i in 1..3) {
       $dbT = Join-Path $work 't.sqlite'
       Copy-Db $base $dbT
-      $hit = & $pyExe @pyPre $stalePy $dbT 'DRagLint.CLI.Hover.pas'
+      $hit = Set-GhFilesStale $dbT @('DRagLint.CLI.Hover.pas')
       $load = (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average
       $sw = [Diagnostics.Stopwatch]::StartNew()
       $outT = Invoke-Engine @('index', '--project', $proj, '--platform', 'win32', '--db', $dbT) @{ DRAGLINT_PROFILE = '1' }
