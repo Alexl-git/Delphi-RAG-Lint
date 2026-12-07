@@ -1,0 +1,20 @@
+# AGREE s5 (runner pass/fail on engine 1.66.0-alpha private copy; twin = tests of area t4ds5)
+run_thirdparty_head_guard.ps1  runner=7/0 exit=0 twin=ok AGREE
+run_typeat_generic_member.ps1  runner=11/0 exit=0 twin=ok AGREE
+run_typeat_scope.ps1  runner=9/0 exit=0 twin=ok AGREE
+run_unit_missing_from_uses.ps1  runner=13/0 exit=0 twin=ok AGREE
+run_unit_missing_long_receiver.ps1  runner=8/0 exit=0 twin=ok AGREE
+run_unit_usage_degrades.ps1  runner=19/0 exit=0 twin=ok AGREE
+run_unit_usage_project_wide.ps1  runner=16/0 exit=0 twin=ok AGREE
+run_unit_usage_reads_only_matches.ps1  runner=3/0 exit=0 twin=ok AGREE
+run_unit_uses_origin_columns.ps1  runner=5/0 exit=0 twin=ok AGREE
+run_unused_param_addr_taken.ps1  runner=9/0 exit=0 twin=ok AGREE
+run_unused_public_own_unit_perf.ps1  runner=4/0 exit=0 twin=ok AGREE
+run_unused_public_shared_siblings.ps1  runner=8/0 exit=0 twin=ok AGREE
+run_unused_public_symbol_own_unit_tier.ps1  runner=6/0 exit=0 twin=ok AGREE
+run_unused_unit_dfm_instantiation.ps1  runner=4/0 exit=0 twin=ok AGREE
+run_unused_unit_enum_values.ps1  runner=6/0 exit=0 twin=ok AGREE
+run_unused_unit_follows_buffer.ps1  runner=5/0 exit=0 twin=ok AGREE
+run_unused_unit_helpers.ps1  runner=12/0 exit=0 twin=ok AGREE
+run_unused_unit_in_uses.ps1  runner=9/0 exit=0 twin=ok AGREE
+run_unused_unit_inline_methods.ps1  runner=4/0 exit=0 twin=ok AGREE

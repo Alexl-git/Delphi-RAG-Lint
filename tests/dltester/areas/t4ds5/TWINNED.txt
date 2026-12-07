@@ -1,0 +1,23 @@
+DTEST4D slice 5 (1.69) -- DLTester twins, area t4ds5, 150 tests (19 runners: 16 twinned, 2 PARTIAL, 0 skipped, 0 RUNNER-RED, 1 untwinned)
+run_thirdparty_head_guard.ps1 -> DLT.T4ds5.ThirdpartyHeadGuard   (7 tests; twin; scratch git repo under the TC4Fx work folder (the runner used a TEMP repo); no engine, spawns pwsh + git; the non-work-tree root is a plain scratch folder)   AGREE
+run_typeat_generic_member.ps1 -> DLT.T4ds5.TypeatGenericMember   (11 tests; twin; two synthetic DBs)   AGREE
+run_typeat_scope.ps1 -> DLT.T4ds5.TypeatScope   (9 tests; twin)   AGREE
+run_unit_missing_from_uses.ps1 -> DLT.T4ds5.UnitMissingFromUses   (13 tests; twin; two-section manifest + index --all --only per section)   AGREE
+run_unit_missing_long_receiver.ps1 -> DLT.T4ds5.UnitMissingLongReceiver   (8 tests; twin; 12-link >512-char receiver chain built in Delphi)   AGREE
+run_unit_usage_degrades.ps1 -> DLT.T4ds5.UnitUsageDegrades   (19 tests; twin; fixture tests\autotest\fixtures\unitusage copied; stdout-only Ask as the runner)   AGREE
+run_unit_usage_project_wide.ps1 -> DLT.T4ds5.UnitUsageProjectWide   (16 tests; twin; A.Lib/B.Lib tail-name collision fixture)   AGREE
+run_unit_usage_reads_only_matches.ps1 -> DLT.T4ds5.UnitUsageReadsOnlyMatches   (3 tests; twin; DRAGLINT_PROFILE read from stderr)   AGREE
+run_unit_uses_origin_columns.ps1 -> DLT.T4ds5.UnitUsesOriginColumns   (5 tests; PARTIAL: the optional -OldExe arm (6 checks, needs an old engine build) is not twinned; NULL read as an empty sql cell)   AGREE on the default 5 checks
+run_unused_param_addr_taken.ps1 -> DLT.T4ds5.UnusedParamAddrTaken   (9 tests; twin; nine implementation anchors as the runner)   AGREE
+run_unused_public_own_unit_perf.ps1 -> DLT.T4ds5.UnusedPublicOwnUnitPerf   (4 tests; PARTIAL: the -BigDb/-BigFile timing arm (real big index, 1-2 checks) is not twinned)   AGREE on the default 4 checks
+run_unused_public_symbol_own_unit_tier.ps1 -> DLT.T4ds5.UnusedPublicSymbolOwnUnitTier   (6 tests; twin; fixture tests\lint-project\own-unit-tier copied)   AGREE
+run_unused_unit_dfm_instantiation.ps1 -> DLT.T4ds5.UnusedUnitDfmInstantiation   (4 tests; twin)   AGREE
+run_unused_unit_enum_values.ps1 -> DLT.T4ds5.UnusedUnitEnumValues   (6 tests; twin)   AGREE
+run_unused_unit_follows_buffer.ps1 -> DLT.T4ds5.UnusedUnitFollowsBuffer   (5 tests; twin)   AGREE
+run_unused_unit_helpers.ps1 -> DLT.T4ds5.UnusedUnitHelpers   (12 tests; twin; fixture tests\autotest\fixtures\unusedunit copied; the library-helper check is as weak as the runner (no platform library in the private engine))   AGREE
+run_unused_unit_in_uses.ps1 -> DLT.T4ds5.UnusedUnitInUses   (9 tests; twin; 11 fixture units)   AGREE
+run_unused_unit_inline_methods.ps1 -> DLT.T4ds5.UnusedUnitInlineMethods   (4 tests; twin)   AGREE
+
+UNTWINNED: run_unused_public_shared_siblings.ps1 (8 checks) -- runner passes 8/8, but the identical fixtures + the same lint-all call in the twin (and in a dozen scratch variants) never report DeadRoutine; only the runner own flow does (its -replace OUTDIR also eats the outDir key, so the manifest it writes has no outDir). Not twinned until the sibling-lookup behaviour is understood; redesign: pin which manifest/DB state makes the shared-unit finding appear.
+PARTIAL: UnitUsesOriginColumns (-OldExe arm), UnusedPublicOwnUnitPerf (-BigDb timing arm).
+RUNNER DEFECTS (for COLLECTOR): run_unused_public_shared_siblings.ps1 builds its manifest with -replace 'OUTDIR' (case-insensitive) which also rewrites the "outDir" KEY, so the manifest the engine reads has no outDir; six runners (unit_missing_from_uses, unit_missing_long_receiver, unused_param_addr_taken, unused_public_shared_siblings, unused_unit_dfm_instantiation, unused_unit_inline_methods) default -Exe to src\cli\Win64\Debug instead of RunnerDefaultExe.ps1; run_unit_usage_reads_only_matches.ps1 default WorkDir is a bare C:\TEMP path; run_thirdparty_head_guard.ps1 accepts no -Exe.
