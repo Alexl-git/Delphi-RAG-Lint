@@ -48,6 +48,13 @@ $Reported = @(
   'run_flag_verb_map.ps1'                      # names '--no-manifest' in its no-TArgs-field flag list; source scan + `--help` only (help text reads no config)
   'run_v166_GH31.ps1'                          # copies exe + dlls into WorkDir\engine (no drag-lint.json) and runs that bare copy
   'run_v166_TAILS_reconcile_stale_reason.ps1'  # copies exe + dlls + rules into $w\eng (no drag-lint.json); only its --config manifest adds globs
+  # 1.67 FIXWAVE review: six guards flagged by the phrase; each reviewed, none needs Get-HermeticEngine.
+  'run_cond_select_guard.ps1'      # builds its OWN planted engine folder WITHOUT the source manifest (check I1 asserts that)
+  'run_cond_select.ps1'            # ManifestGuard.ps1 refuses a manifest that names real DBs; the phrase is the refusal advice
+  'run_v152_FIXLIB.ps1'            # check (d) 'no --library-db' is about the flag; it reads the manifest platform library BY DESIGN
+  'run_v167_ORM167_O2_lint.ps1'    # '--no-manifest' passed to repo gen-orm / gen-dataservice (run manifest flag)
+  'run_v167_RG_D.ps1'              # 'no-such-manifest.json' is a nonexistent --config fixture name, not the exe-side manifest
+  'run_v167_TAILS167_LINT.ps1'     # 'no manifest section' = the DB copy has no section; every call passes an explicit --db copy
 )
 
 $phrase = '(?i)\b(no|without|absent)\b[^\r\n]{0,30}(drag-lint\.json|manifest)'
