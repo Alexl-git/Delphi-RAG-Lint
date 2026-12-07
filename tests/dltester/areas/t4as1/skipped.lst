@@ -1,0 +1,2 @@
+run_backlog_index_guard	powershell-only count guard over gitignored docs\INBOX-*.md: a clean checkout SKIPs (exit 0) before any check; its self-test re-runs the script itself -- skipped: pure PowerShell wrapper
+run_default_engine_fallback_guard	pure PowerShell meta-guard: parses the run_cyclefix_*.ps1 -Exe defaults with the PowerShell AST and probes them in stub trees via child pwsh; no engine call -- skipped: pure PowerShell

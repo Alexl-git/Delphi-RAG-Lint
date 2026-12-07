@@ -1,0 +1,23 @@
+run_duplicate_global_decl_library_tier.ps1 -> DLT.T4as1.DuplicateGlobalDeclLibraryTier   (19 tests; two --db as the runner)
+run_for_over_ordinal_type_executes.ps1 -> DLT.T4as1.ForOverOrdinalTypeExecutes   (4 tests; --rules-dir at the repo rules)
+run_framework_member_scope_guard.ps1 -> DLT.T4as1.FrameworkMemberScopeGuard   (5 tests)
+run_handler_var_symbol.ps1 -> DLT.T4as1.HandlerVarSymbol   (9 tests; the runner's SKIP half is not a Check)
+run_implementors_output_encoding.ps1 -> DLT.T4as1.ImplementorsOutputEncoding   (11 tests)
+run_info_db_unreadable.ps1 -> DLT.T4as1.InfoDbUnreadable   (5 tests)
+run_library_root_symbol.ps1 -> DLT.T4as1.LibraryRootSymbol   (7 tests)
+run_lintall_no_library_warning.ps1 -> DLT.T4as1.LintallNoLibWarnRedcast   (7 tests; hermetic engine, redcast fixture)
+run_lintall_nolibrary_warning.ps1 -> DLT.T4as1.LintallNolibWarnFix165   (6 tests; unit named differently: Delphi unit names are case-insensitive and collide with the sibling)
+run_library_drift_excluded_root.ps1 -> DLT.T4as1.LibraryDriftExcludedRoot   (8 tests; the runner itself ignores -Exe, see RUNNER DEFECTS in the report)
+run_lintall_cycles_section.ps1 -> DLT.T4as1.LintallCyclesSection   (8 tests)
+run_lintall_inc_context.ps1 -> DLT.T4as1.LintallIncContext   (6 tests)
+run_lintall_order_stable_across_reindex.ps1 -> DLT.T4as1.LintallOrderStableAcrossReindex   (3 tests)
+run_lintall_progress_phases.ps1 -> DLT.T4as1.LintallProgressPhases   (7 tests)
+run_implicit_self_inherited_cross_unit.ps1 -> DLT.T4as1.ImplicitSelfInheritedCrossUnit   (16 tests; index through a manifest as the runner)
+run_closed_pipe_keeps_exit3.ps1 -> DLT.T4as1.ClosedPipeKeepsExit3   (4 tests; raw CreateProcess reader that closes stdout early)
+run_dpr_messagebox_gate_guard.ps1 -> DLT.T4as1.DprMessageboxGateGuard   (3 tests; source scan, no engine)
+run_impact_all_projects.ps1 -> DLT.T4as1.ImpactAllProjects   (41 tests; private engine copy under scratch with its own drag-lint.json)
+
+RUNNER-RED: none (run_library_drift_excluded_root exits 1 on a tree without src\cli\Win64\Debug because it drops -Exe; with an engine there it passes 8/8 -- runner defect, twin agrees with the passing run).
+SKIP-ONLY: none.
+SKIPPED: run_backlog_index_guard (gitignored docs, SKIP on a clean tree), run_default_engine_fallback_guard (PowerShell AST meta-guard) -- skipped.lst / REDESIGN.txt in the lane folder.
+UNTWINNED: none.
