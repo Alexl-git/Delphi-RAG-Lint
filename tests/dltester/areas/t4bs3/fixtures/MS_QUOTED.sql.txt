@@ -1,0 +1,18 @@
+/* D19 fixture -- quoted identifiers, Firebird dialect 3 */
+CREATE TABLE IPCHART (
+    ID               INTEGER NOT NULL,
+    "ACTION"         D_INTEGER ,
+    "Mixed Case"     VARCHAR(10),
+    "Say""Hi"        INTEGER,
+    NAME             VARCHAR(20),
+    UNIQUE_FLAG      D_BOOLEAN,
+    CONSTRAINT_NAME  D_FBNAME NOT NULL,
+    CHECKED          INTEGER,
+    CONSTRAINT PK_IPCHART PRIMARY KEY (ID),
+    UNIQUE (NAME),
+    CHECK (ID > 0)
+);
+CREATE TABLE "Quoted_Tab" (
+    "TABLE"  D_STRTAG15 NOT NULL ,
+    RECORDS  INTEGER
+);

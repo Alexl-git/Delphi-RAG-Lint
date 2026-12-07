@@ -1,0 +1,1 @@
+run_v158_RC_fresh_hold	Move-LibraryAside (tools\reparse-fresh-move.ps1) writes the engine hold with 'drag-lint ide-release' (LOCALAPPDATA is redirected into scratch by the runner, but the brief forbids ide-release outright) and starts editor-stand-in holder processes -- skipped: ide-release (runner run once for AGREE only; not twinned)

@@ -1,0 +1,42 @@
+unit uFlow;
+
+interface
+
+type
+  TThing = class
+  public
+    procedure Go;
+  end;
+
+procedure Drive(AFlag: Boolean);
+
+implementation
+
+procedure TThing.Go;
+begin
+end;
+
+procedure Drive(AFlag: Boolean);
+var
+  T: TThing;
+  I: Integer;
+  S: string;
+begin
+  T := TThing.Create;
+  try
+    for I := 0 to 9 do
+      if AFlag then
+      begin
+        S := IntToStr(I);
+        if S <> '' then T.Go;
+      end
+      else
+        S := '';
+    if S = '' then Exit;
+    T.Go;
+  finally
+    T.Free;
+  end;
+end;
+
+end.
