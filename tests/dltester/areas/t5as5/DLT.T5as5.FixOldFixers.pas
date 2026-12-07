@@ -14,7 +14,7 @@ unit DLT.T5as5.FixOldFixers;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX / FireDAC are not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
   DLT.T2c4.Common;
 
 type
@@ -138,7 +138,7 @@ begin
     if E = 'lint-all' then
       ViaLintAll:= True;
   var FixArgs: TArray<string>;
-  if ViaLintAll then
+  if ViaLintAll then  // dl:ok ifthen-to-if-expression@5b56 -- REVIEWED 2026-12-07 DTEST5A: kept as if/else to mirror the runner branch structure line by line
     FixArgs:= ['lint-all', '--db', Db, '--enable', Rule, '--fix', '--fix-rule', Rule, '--apply', '--no-backup', '--rsvars', T5_RSVARS,
       '--project', Proj, '--compile-gate']
   else

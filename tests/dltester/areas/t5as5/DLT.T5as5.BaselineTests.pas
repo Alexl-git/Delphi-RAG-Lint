@@ -11,7 +11,7 @@ unit DLT.T5as5.BaselineTests;
 interface
 
 uses
-  DUnitX.TestFramework;
+  DUnitX.TestFramework;  // dl:ok used-unit-not-resolvable@104a -- REVIEWED 2026-12-07 DTEST5A: DUnitX / FireDAC are not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
 
 type
   /// <summary>run_baseline_tests.ps1 twin.</summary>

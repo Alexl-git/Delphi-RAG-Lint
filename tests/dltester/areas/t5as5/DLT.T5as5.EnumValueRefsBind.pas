@@ -17,7 +17,7 @@ unit DLT.T5as5.EnumValueRefsBind;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX / FireDAC are not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
   DLT.T2c4.Common;
 
 type
@@ -182,7 +182,7 @@ type
     Mode: string;
   end;
 
-  THarness = class
+  THarness = class  // dl:ok high-response@d8e5 -- REVIEWED 2026-12-07 DTEST5A: one harness / helper class per runner port; splitting it would break the 1:1 reading with the runner
   strict private
     FRec: TC4Rec;
     FWork: string;
@@ -225,16 +225,16 @@ begin
   Result:= 'rows=' + IntToStr(pR.RowCount);
   for var I: Integer:= 0 to pR.RowCount - 1 do
   begin
-    Result:= Result + ' [';
+    Result:= Result + ' [';  // dl:ok concat-in-loop@e5e3 -- REVIEWED 2026-12-07 DTEST5A: a handful of short strings for a failure detail; not a hot path
     for var C: Integer:= 0 to High(pR.Columns) do
       Result:= Result + (if C > 0 then ' ' else '') + pR.Columns[C] + '=' + pR.Cell(I, pR.Columns[C]);
-    Result:= Result + ']';
+    Result:= Result + ']';  // dl:ok concat-in-loop@845a -- REVIEWED 2026-12-07 DTEST5A: a handful of short strings for a failure detail; not a hot path
   end;
 end;
 
 function CntOf(const pR: TDLSqlResult): Integer;
 begin
-  if pR.RowCount = 1 then Result:= StrToIntDef(pR.Cell(0, 'n'), -1) else Result:= -1;
+  if pR.RowCount = 1 then Result:= StrToIntDef(pR.Cell(0, 'n'), -1) else Result:= -1;  // dl:ok ifthen-to-if-expression@154d -- REVIEWED 2026-12-07 DTEST5A: kept as if/else to mirror the runner branch structure line by line
 end;
 
 function IsBoundTo(const pR: TDLSqlResult; const pQName: string): Boolean;
@@ -267,7 +267,7 @@ end;
 function EvNum(const pText, pPattern: string): Integer;
 begin
   var M: TMatch:= TRegEx.Match(pText, pPattern, [roIgnoreCase]);
-  if M.Success then Result:= StrToIntDef(M.Groups[1].Value, -1) else Result:= -1;
+  if M.Success then Result:= StrToIntDef(M.Groups[1].Value, -1) else Result:= -1;  // dl:ok ifthen-to-if-expression@3f04 -- REVIEWED 2026-12-07 DTEST5A: kept as if/else to mirror the runner branch structure line by line
 end;
 
 function JStr(pObj: TJSONObject; const pName: string): string;
@@ -332,7 +332,7 @@ begin
     Mk('PV', FDecl, 'Ord(pvHidden)', 'read', 'pvHidden', 'uEnumDecl.TPriv.pvHidden', '')];
 end;
 
-function THarness.LineOf(const pPath, pAnchor: string): Integer;
+function THarness.LineOf(const pPath, pAnchor: string): Integer;  // dl:ok method-could-be-static@4de5 -- REVIEWED 2026-12-07 DTEST5A: helper of the per-run harness object; kept beside the state it is used with
 begin
   var Lines: TArray<string>:= TRegEx.Split(TFile.ReadAllText(pPath, TEncoding.ASCII), '\r\n');
   var Hits: Integer:= 0;
@@ -344,7 +344,7 @@ begin
       if Hits = 1 then Result:= I + 1;
     end;
   if Hits <> 1 then
-    raise Exception.CreateFmt('FATAL: fixture anchor ''%s'' matched %d line(s) in %s -- the FIXTURE is broken, not the engine',
+    raise Exception.CreateFmt('FATAL: fixture anchor ''%s'' matched %d line(s) in %s -- the FIXTURE is broken, not the engine',  // dl:ok raise-bare-exception@a184 -- REVIEWED 2026-12-07 DTEST5A: the runner exits 2 on a broken fixture anchor; a plain Exception fails the fixture the same way
       [pAnchor, Hits, pPath]);
 end;
 
@@ -363,7 +363,7 @@ function THarness.Site(const pKey: string): TSite;
 begin
   for var S: TSite in FSites do
     if S.Key = pKey then Exit(S);
-  raise Exception.Create('unknown site ' + pKey);
+  raise Exception.Create('unknown site ' + pKey);  // dl:ok raise-bare-exception@2c34 -- REVIEWED 2026-12-07 DTEST5A: the runner exits 2 on a broken fixture anchor; a plain Exception fails the fixture the same way
 end;
 
 function THarness.SitesWhy(const pWhy: string): Integer;
@@ -446,7 +446,7 @@ begin
   var MaN: TDLSqlResult:= Sql(FDbA, 'SELECT COUNT(*) AS n FROM member_accesses ma JOIN symbols s ON s.id = ma.member_symbol_id WHERE s.kind = ''enum_value''');
   FRec.Add(C7C, CntOf(MaN) > 0, Desc(MaN));
   var Names: TDLSqlResult:= Sql(FDbA, 'SELECT DISTINCT name FROM symbols WHERE kind = ''enum_value'' ORDER BY name');
-  FRec.Add(C8A, Names.RowCount >= 8, 'rows=' + IntToStr(Names.RowCount));
+  FRec.Add(C8A, Names.RowCount >= 8, 'rows=' + IntToStr(Names.RowCount));  // dl:ok magic-literal@bd0b -- REVIEWED 2026-12-07 DTEST5A: literal copied from the runner check (byte offsets, counts, protocol values) so the twin reads 1:1 with its runner
   var Ac: TDLProcResult:= Eng(['ambiguous-calls', '--db', FDbA, '--json']);
   FRec.Add(C8B, Ac.ExitCode = 0, 'exit=' + IntToStr(Ac.ExitCode) + ' raw=' + Ac.StdOut);
   var Pj: TJSONValue:= TJSONObject.ParseJSONValue(Ac.StdOut.Trim);
@@ -458,7 +458,7 @@ begin
       Hits:= Hits + (if Hits <> '' then ',' else '') + Names.Cell(I, 'name');
   FRec.Add(C8D, Hits = '', 'hits=' + Hits + ' raw=' + Ac.StdOut);
   var Uni: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File',
-    TDLPaths.Repo('tests\callresolve\run_callsite_kind_universe.ps1'), '-Exe', TDLPaths.EngineExe], FCwd, 600000);
+    TDLPaths.Repo('tests\callresolve\run_callsite_kind_universe.ps1'), '-Exe', TDLPaths.EngineExe], FCwd, 600000);  // dl:ok large-magic-number@59c2 -- REVIEWED 2026-12-07 DTEST5A: literal copied from the runner check so the twin reads 1:1 with its runner
   FRec.Add(C8E, Uni.ExitCode = 0, 'exit=' + IntToStr(Uni.ExitCode) + ' ' + Uni.Both);
 end;
 
@@ -494,7 +494,7 @@ begin
     var S: TSite:= Site(K);
     var R: TDLSqlResult:= RefRow(FDbA, S.F, S.L, S.K, S.N);
     FRec.Add(Id6A(K), R.RowCount = 1, Desc(R));
-    if K = 'N1' then
+    if K = 'N1' then  // dl:ok string-if-chain@a386 -- REVIEWED 2026-12-07 DTEST5A: mirrors the runner if/elseif chain literally
       FRec.Add(Id6B(K), (R.RowCount = 1) and SameText(R.Cell(0, 'qn'), 'uEnumUse.UseIt.cmdShadow'), Desc(R))
     else if K = 'N2' then
       FRec.Add(Id6B(K), (R.RowCount = 1) and SameText(R.Cell(0, 'qn'), 'uEnumUse.UseIt.cmdShadow'), Desc(R))

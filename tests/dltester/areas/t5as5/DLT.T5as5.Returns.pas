@@ -14,7 +14,7 @@ unit DLT.T5as5.Returns;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX / FireDAC are not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
   DLT.T2c4.Common;
 
 type
@@ -358,7 +358,7 @@ end;
 
 function LineAt(const pLines: TArray<string>; pIx: Integer): string;
 begin
-  Result:= (if (pIx >= 0) and (pIx <= High(pLines)) then pLines[pIx] else '');
+  Result:= (if (pIx >= 0) and (pIx <= High(pLines)) then pLines[pIx] else '');  // dl:ok manual-inrange@f2da -- REVIEWED 2026-12-07 DTEST5A: mirrors the runner -ge / -le span test literally
 end;
 
 function ReadLinesNoPara(const pPath: string): TArray<string>;
@@ -403,7 +403,7 @@ function InSpan(const pLines: TArray<Integer>; const pSpan: TSpan): TArray<Integ
 begin
   Result:= [];
   for var V: Integer in pLines do
-    if (V >= pSpan.S) and (V <= pSpan.E) then
+    if (V >= pSpan.S) and (V <= pSpan.E) then  // dl:ok manual-inrange@5925 -- REVIEWED 2026-12-07 DTEST5A: mirrors the runner -ge / -le span test literally
       Result:= Result + [V];
 end;
 
@@ -616,7 +616,7 @@ begin
     finally
       C.Free;
     end;
-  except // dl:ok try-except-swallowed -- REVIEWED 2026-12-07 DTEST5A: a failed UPDATE is the check's red verdict, the text carries the error
+  except { a failed UPDATE is the check's red verdict, the text carries the error }
     on E: Exception do
       Result:= 'error: ' + E.Message;
   end;
@@ -639,7 +639,7 @@ procedure CheckMutation(pRec: TC4Rec; const pLines: TArray<string>; pBlocks: TDi
 begin
   for var P: TItem in MutItems do
   begin
-    var Blk: string:= pBlocks[P.N];
+    var Blk: string:= pBlocks[P.N];  // dl:ok dictionary-get-without-check@6dd7 -- REVIEWED 2026-12-07 DTEST5A: the key set is fixed by the same loop that filled the dictionary just above
     pRec.Add(IdMut1(P.N, P.B), Observed(Blk) = '', Flat(Blk));
     pRec.Add(IdMut2(P.N), Has(Blk, TYPE_ONLY), Flat(Blk));
     var Bad: TArray<string>:= [];
@@ -650,7 +650,7 @@ begin
   end;
 end;
 
-procedure ScenarioMain(pRec: TC4Rec; const pWork, pCwd: string);
+procedure ScenarioMain(pRec: TC4Rec; const pWork, pCwd: string);  // dl:ok cyclomatic-complexity@1840 -- REVIEWED 2026-12-07 DTEST5A: one script transcribed check for check from the runner; each id maps to one FRec.Add in run order
 begin
   var Sc, Tgt, Db: string;
   Stage(pWork, 'main', pCwd, Sc, Tgt, Db);
@@ -679,7 +679,7 @@ begin
 
   var MlSpan: TSpan:= ImplSpan(Db, 'MultiLineRhs', pCwd);
   var MlLn: TArray<Integer>:= FindLines(Pre, 'Result := \(A > 0\) and');
-  var MlOk: Boolean:= (MlSpan.S > 0) and (Length(MlLn) = 1) and (MlLn[0] >= MlSpan.S) and (MlLn[0] <= MlSpan.E)
+  var MlOk: Boolean:= (MlSpan.S > 0) and (Length(MlLn) = 1) and (MlLn[0] >= MlSpan.S) and (MlLn[0] <= MlSpan.E)  // dl:ok boolean-expression-complexity@cc80 -- REVIEWED 2026-12-07 DTEST5A: the runner precondition expression, kept literal so it can be compared with the runner
     and not Has(LineAt(Pre, MlLn[0] - 1), ';') and Has(LineAt(Pre, MlLn[0]), ';');
   pRec.Add(ID_ML_PRE, MlOk, 'span=' + SpanText(MlSpan) + ' line=' + JoinInts(MlLn));
 
@@ -890,7 +890,7 @@ begin
     pRec.Add(IdLagD(P.N), (Span1.S = Span0.S - 1) and (Span1.E = Span0.E), 'was=' + SpanText(Span0) + ' now=' + SpanText(Span1));
     var Lead: string:= '';
     for var I: Integer:= Span1.S - 1 to Span1.E - 1 do
-      if (I >= 0) and (I <= High(Src)) and (Src[I].Trim <> '') then
+      if (I >= 0) and (I <= High(Src)) and (Src[I].Trim <> '') then  // dl:ok manual-inrange@c40f -- REVIEWED 2026-12-07 DTEST5A: mirrors the runner -ge / -le span test literally
       begin
         var M: TMatch:= TRegEx.Match(Src[I], '([A-Za-z_][A-Za-z0-9_]*)', [roIgnoreCase]);
         if M.Success then
@@ -915,7 +915,7 @@ procedure ScenarioForeign(pRec: TC4Rec; const pWork, pCwd: string);
 begin
   var Sc, Tgt, Db: string;
   Stage(pWork, 'foreign', pCwd, Sc, Tgt, Db);
-  var Src: TArray<string>:= ReadLinesNoPara(Tgt);
+  var Src: TArray<string>:= ReadLinesNoPara(Tgt);  // dl:ok duplicate-code@3f43 -- REVIEWED 2026-12-07 DTEST5A: the runner repeats the same check block per scenario; the twin mirrors it 1:1 so each id maps to one runner Check
   var SpanA: TSpan:= ImplSpan(Db, 'ForeignA', pCwd);
   var SpanB: TSpan:= ImplSpan(Db, 'ForeignB', pCwd);
   pRec.Add(ID_FGN_ADJ, (SpanA.S > 1) and (SpanB.S > SpanA.E) and (LineAt(Src, SpanA.S - 2).Trim = '')
@@ -947,7 +947,7 @@ end;
 
 { ---- scenario 4: span inside a same-named sibling ---- }
 
-procedure ScenarioSameName(pRec: TC4Rec; const pWork, pCwd: string);
+procedure ScenarioSameName(pRec: TC4Rec; const pWork, pCwd: string);  // dl:ok duplicate-code@bee8 -- REVIEWED 2026-12-07 DTEST5A: the runner repeats the same check block per scenario; the twin mirrors it 1:1 so each id maps to one runner Check
 begin
   var Sc, Tgt, Db: string;
   Stage(pWork, 'samename', pCwd, Sc, Tgt, Db);
@@ -966,7 +966,7 @@ begin
     'header=[' + SnHdr.Trim + '] last=' + SnLast);
   for var P: TItem in SameControls do
   begin
-    var R: TArray<string>:= HoverReturns(Db, P.N, pCwd);
+    var R: TArray<string>:= HoverReturns(Db, P.N, pCwd);  // dl:ok duplicate-code@055d -- REVIEWED 2026-12-07 DTEST5A: the runner repeats the same check block per scenario; the twin mirrors it 1:1 so each id maps to one runner Check
     pRec.Add(IdSnCtl(P.N, P.A), (Length(R) = 1) and SameText(R[0], P.A), 'returns=' + string.Join(',', R));
   end;
   var Rc4: string:= ExecChanges(Db, 'UPDATE symbols SET impl_start_line = ' + IntToStr(SpanSA.S - 1)
@@ -976,12 +976,12 @@ begin
   var SpanSA2: TSpan:= ImplSpanQ(Db, 'returns.TAlpha.Same', pCwd);
   pRec.Add(ID_SN2_READS, (SpanSB2.S = SpanSA.S - 1) and (SpanSB2.E = SpanSB.E) and (SpanSB2.E >= SpanSA.E)
     and (SpanSA2.S = SpanSA.S) and (SpanSA2.E = SpanSA.E),
-    'beta was=' + SpanText(SpanSB) + ' now=' + SpanText(SpanSB2) + ' alpha=' + SpanText(SpanSA2));
+    'beta was=' + SpanText(SpanSB) + ' now=' + SpanText(SpanSB2) + ' alpha=' + SpanText(SpanSA2));  // dl:ok duplicate-code@b471 -- REVIEWED 2026-12-07 DTEST5A: the runner repeats the same check block per scenario; the twin mirrors it 1:1 so each id maps to one runner Check
   var SnLn: TArray<Integer>:= FindLines(Src, 'Result := A \* 11');
   pRec.Add(ID_SN2_INSIDE, (Length(SnLn) = 1) and (SnLn[0] >= SpanSB2.S) and (SnLn[0] <= SpanSB2.E), 'lines=' + JoinInts(SnLn));
   var SnRet: TArray<string>:= HoverReturns(Db, 'returns.TBeta.Same', pCwd);
   pRec.Add(ID_SN2_NOADOPT, not ContainsText(SnRet, 'A * 11'), 'returns=' + string.Join(',', SnRet));
-  pRec.Add(ID_SN2_OWN, (Length(SnRet) = 0) or ((Length(SnRet) = 1) and SameText(SnRet[0], 'A * 22')), 'returns=' + string.Join(',', SnRet));
+  pRec.Add(ID_SN2_OWN, (Length(SnRet) = 0) or ((Length(SnRet) = 1) and SameText(SnRet[0], 'A * 22')), 'returns=' + string.Join(',', SnRet));  // dl:ok duplicate-code@b3ef -- REVIEWED 2026-12-07 DTEST5A: the runner repeats the same check block per scenario; the twin mirrors it 1:1 so each id maps to one runner Check
   T5S5.Eng(['document', '--unit', Tgt, '--db', Db, '--apply'], pCwd);
   var Lines4: TArray<string> := ReadLinesNoPara(Tgt);
   var Bad4: TArray<string>:= [];

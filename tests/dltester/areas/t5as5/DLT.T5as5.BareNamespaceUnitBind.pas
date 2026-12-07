@@ -10,7 +10,7 @@ unit DLT.T5as5.BareNamespaceUnitBind;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX / FireDAC are not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
   DLT.T2c4.Common;
 
 type
@@ -68,7 +68,7 @@ begin
   FUnit:= T5S5.FxText('bn-uF.pas.txt');
 end;
 
-procedure TBn.WriteDproj(const pDir, pNs: string);
+procedure TBn.WriteDproj(const pDir, pNs: string);  // dl:ok method-could-be-static@449c -- REVIEWED 2026-12-07 DTEST5A: helper of the per-run harness object; kept beside the state it is used with
 begin
   T5S5.Put(TPath.Combine(pDir, 'App.dproj'), T5S5.FxText('bn-App.dproj.txt').Replace('__NS__',
     (if pNs <> '' then '<DCC_Namespace>' + pNs + '</DCC_Namespace>' else '')));

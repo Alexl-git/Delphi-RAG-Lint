@@ -18,7 +18,7 @@ uses
 
 const
   /// <summary>The RAD Studio 37.0 environment script every compiling runner calls.</summary>
-  T5_RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat'; // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-07 DTEST5A: the RAD Studio 37.0 install path every runner probes
+  T5_RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@1d4c -- REVIEWED 2026-12-07 DTEST5A: machine paths the runners probe (RAD Studio rsvars, lane HOLD files)
   /// <summary>Most compiler processes the gate lets run on the machine at once (owner rule: max 3 builds).</summary>
   T5_MAX_BUILDS = 3;
   /// <summary>One gate wait step: 60 s.</summary>
@@ -33,7 +33,7 @@ type
   ET5Gate = class(Exception);
 
   /// <summary>Static helpers of the t5as5 twins.</summary>
-  T5S5 = class
+  T5S5 = class  // dl:ok high-response@216f -- REVIEWED 2026-12-07 DTEST5A: one harness / helper class per runner port; splitting it would break the 1:1 reading with the runner
   public
     /// <summary>Number of dcc32.exe / dcc64.exe / msbuild.exe processes running on this machine now.</summary>
     /// <returns>The count.</returns>
@@ -134,8 +134,8 @@ uses
   DLT.WorkDir;
 
 const
-  HOLD_WATCHDOG = 'C:\TEMP\claude\watchdog\HOLD'; // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-07 DTEST5A: the machine-wide lane HOLD files the gate obeys (S5 brief)
-  HOLD_LANES = 'C:\TEMP\claude\lanes\HOLD'; // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-07 DTEST5A: the machine-wide lane HOLD files the gate obeys (S5 brief)
+  HOLD_WATCHDOG = 'C:\TEMP\claude\watchdog\HOLD'; // dl-hyg:ok read-only existence probe of the lane HOLD files, nothing is written there  // dl:ok hardcoded-absolute-path@76a4 -- REVIEWED 2026-12-07 DTEST5A: machine paths the runners probe (RAD Studio rsvars, lane HOLD files)
+  HOLD_LANES = 'C:\TEMP\claude\lanes\HOLD'; // dl-hyg:ok read-only existence probe of the lane HOLD files, nothing is written there  // dl:ok hardcoded-absolute-path@60a6 -- REVIEWED 2026-12-07 DTEST5A: machine paths the runners probe (RAD Studio rsvars, lane HOLD files)
   FX_DIR = 'tests\dltester\areas\t5as5\fx';
   SQL_LIMIT = '1000';
 
@@ -229,7 +229,7 @@ begin
   Result:= TFile.ReadAllText(Fx(pName), TEncoding.ASCII).Replace(#13#10, #10).Replace(#10, #13#10);
 end;
 
-class procedure T5S5.Put(const pTarget, pText: string);
+class procedure T5S5.Put(const pTarget, pText: string);  // dl:ok method-order@c10e -- REVIEWED 2026-12-07 DTEST5A: bodies grouped by role (compile gate, engine, fixture IO); declaration order follows the doc grouping
 begin
   TDirectory.CreateDirectory(TPath.GetDirectoryName(pTarget));
   TFile.WriteAllText(pTarget, pText.Replace(#13#10, #10).Replace(#10, #13#10), TEncoding.ASCII);

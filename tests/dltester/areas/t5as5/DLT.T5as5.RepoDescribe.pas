@@ -13,7 +13,7 @@ unit DLT.T5as5.RepoDescribe;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX / FireDAC are not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
   DLT.T2c4.Common;
 
 type
@@ -64,11 +64,11 @@ function CaseArgs(const pRepo: string; pCase: Integer): TArray<string>;
 begin
   Result:= ['--repo', pRepo, '--table', 'FOLDERS'];
   case pCase of
-    1: Result:= Result + ['--form', 'FoldersForm', '--view', 'gridFolders'];
-    2: Result:= Result + ['--form', 'FoldersForm', '--view', 'gridOther'];
-    3: Result:= Result + ['--form', 'NoForm', '--view', 'noView'];
-    4: Result:= Result + ['--kinds', 'data,calc,lookup,unbound,aggregate'];
-    5: Result:= ['--repo', pRepo, '--table', 'KINDS'];
+    1: Result:= Result + ['--form', 'FoldersForm', '--view', 'gridFolders'];  // dl:ok case-magic-numbers@e8e0 -- REVIEWED 2026-12-07 DTEST5A: case index = the runner case order (plain, overlay, overlay-other, nooverlay, kinds-all, kinds-table)
+    2: Result:= Result + ['--form', 'FoldersForm', '--view', 'gridOther'];  // dl:ok case-magic-numbers@f3e5 -- REVIEWED 2026-12-07 DTEST5A: case index = the runner case order (plain, overlay, overlay-other, nooverlay, kinds-all, kinds-table)
+    3: Result:= Result + ['--form', 'NoForm', '--view', 'noView'];  // dl:ok case-magic-numbers@8709 -- REVIEWED 2026-12-07 DTEST5A: case index = the runner case order (plain, overlay, overlay-other, nooverlay, kinds-all, kinds-table)
+    4: Result:= Result + ['--kinds', 'data,calc,lookup,unbound,aggregate'];  // dl:ok case-magic-numbers@c3e9 -- REVIEWED 2026-12-07 DTEST5A: case index = the runner case order (plain, overlay, overlay-other, nooverlay, kinds-all, kinds-table)
+    5: Result:= ['--repo', pRepo, '--table', 'KINDS'];  // dl:ok case-magic-numbers@ae8d -- REVIEWED 2026-12-07 DTEST5A: case index = the runner case order (plain, overlay, overlay-other, nooverlay, kinds-all, kinds-table)
   end;
 end;
 
@@ -117,10 +117,10 @@ begin
             if Cli = S then
               Inc(Same)
             else
-              Diffs:= Diffs + Format(' s%s-case%d', [N, C]);
+              Diffs:= Diffs + Format(' s%s-case%d', [N, C]);  // dl:ok concat-in-loop@ee00 -- REVIEWED 2026-12-07 DTEST5A: a handful of short strings for a failure detail; not a hot path
           end;
         var Red: Boolean:= SdkOut['7-0'] <> SdkOut['7-1'];
-        FRec.Add(Plat + ' parity 18 equal and the RED control differs', (Same = 18) and Red,
+        FRec.Add(Plat + ' parity 18 equal and the RED control differs', (Same = 18) and Red,  // dl:ok large-magic-number@5b54, magic-literal@5b54 -- REVIEWED 2026-12-07 DTEST5A: literal copied from the runner check so the twin reads 1:1 with its runner; REVIEWED 2026-12-07 DTEST5A: literal copied from the runner check (byte offsets, counts, protocol values) so the twin reads 1:1 with its runner
           Format('%d equal of 18; differ:%s; RED control differs=%s', [Same, Diffs, BoolToStr(Red, True)]));
       finally
         SdkOut.Free;

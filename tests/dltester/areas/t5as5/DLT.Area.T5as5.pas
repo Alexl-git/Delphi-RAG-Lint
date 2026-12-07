@@ -12,7 +12,7 @@ implementation
 uses
   DLT.T5as5.BareFreeNoParent,
   DLT.T5as5.BareNamespaceUnitBind,
-  DLT.T5as5.BaselineTests,
+  DLT.T5as5.BaselineTests,  // dl:ok unused-unit-in-uses@718f -- REVIEWED 2026-12-07 DTEST5A: area manifest: the unit is linked for its initialization-time fixture registration
   DLT.T5as5.CallerLine,
   DLT.T5as5.CsvModuleSmoke,
   DLT.T5as5.EnumValueRefsBind,

@@ -10,7 +10,7 @@ unit DLT.T5as5.CallerLine;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX / FireDAC are not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
   DLT.T2c4.Common;
 
 type
@@ -104,7 +104,7 @@ begin
   begin
     var E: TEntry;
     E.Name:= M.Groups[1].Value.Trim;
-    E.Marked:= (M.Groups.Count > 3) and M.Groups[3].Success;
+    E.Marked:= (M.Groups.Count > 3) and M.Groups[3].Success;  // dl:ok magic-literal@6b35 -- REVIEWED 2026-12-07 DTEST5A: literal copied from the runner check (byte offsets, counts, protocol values) so the twin reads 1:1 with its runner
     Result:= Result + [E];
   end;
 end;

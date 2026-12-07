@@ -13,7 +13,7 @@ unit DLT.T5as5.CsvModuleSmoke;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX / FireDAC are not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
   DLT.T2c4.Common;
 
 type
@@ -92,7 +92,7 @@ function Frame(const pJson: string): TBytes;
 begin
   var P: TBytes:= TEncoding.UTF8.GetBytes(pJson);
   var L: Cardinal:= Length(P);
-  Result:= [$44, $4C, $4A, 0] + [Byte(L), Byte(L shr 8), Byte(L shr 16), Byte(L shr 24)] + P;
+  Result:= [$44, $4C, $4A, 0] + [Byte(L), Byte(L shr 8), Byte(L shr 16), Byte(L shr 24)] + P;  // dl:ok magic-literal@3468 -- REVIEWED 2026-12-07 DTEST5A: literal copied from the runner check (byte offsets, counts, protocol values) so the twin reads 1:1 with its runner
 end;
 
 function HashDir(const pDir: string): string;
@@ -188,7 +188,7 @@ begin
       Short:= Format('stdout ended at byte %d of %d (runner: uncaught throw)', [P, Length(O)]);
       Break;
     end;
-    if (O[P] <> $44) or (O[P + 1] <> $4C) then
+    if (O[P] <> $44) or (O[P + 1] <> $4C) then  // dl:ok magic-literal@2701 -- REVIEWED 2026-12-07 DTEST5A: literal copied from the runner check (byte offsets, counts, protocol values) so the twin reads 1:1 with its runner
     begin
       BadMagic:= True;
       Break;
