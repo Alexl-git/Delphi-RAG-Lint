@@ -1,0 +1,26 @@
+unit Normal;
+
+interface
+
+type
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// Used by: Other.Thing (Other.pas)
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
+  TFirst = record
+    Value: Integer;
+  end;
+
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// Used by: Other.Thing (Other.pas)
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
+  TSecond = record
+    Value: Integer;
+  end;
+
+implementation
+
+end.

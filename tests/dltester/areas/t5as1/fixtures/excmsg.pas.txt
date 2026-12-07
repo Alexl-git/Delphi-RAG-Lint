@@ -1,0 +1,89 @@
+unit excmsg;
+
+interface
+
+procedure SameLine;
+procedure Wrapped;
+procedure InComments;
+procedure NoRaise;
+procedure Concatenated;
+procedure Formatted;
+procedure TwiceOneClass;
+procedure ReRaiseOnly;
+procedure ReRaiseAfterOwn;
+
+implementation
+
+uses
+  System.SysUtils;
+
+procedure SameLine;
+begin
+  raise Exception.Create('pipe creation failed');
+end;
+
+procedure Wrapped;
+begin
+  raise Exception.CreateFmt('CreateProcessW failed: %d',
+                            [GetLastError]);
+end;
+
+procedure InComments;
+begin
+  { raise Exception.Create('from a brace comment'); }
+  // raise Exception.Create('from a line comment');
+  WriteLn('nothing is raised here');
+end;
+
+procedure NoRaise;
+begin
+  WriteLn('quiet');
+end;
+
+procedure Concatenated;
+var
+  Extra: string;
+begin
+  Extra := 'tail';
+  raise Exception.Create('head ' + Extra);
+end;
+
+procedure Formatted;
+begin
+  raise Exception.Create(Format('formatted %s', ['x']));
+end;
+
+procedure TwiceOneClass;
+begin
+  if Random(2) = 0 then
+    raise Exception.Create('first failure mode');
+  raise Exception.CreateFmt('second failure mode: %d', [42]);
+end;
+
+procedure ReRaiseOnly;
+begin
+  try
+    WriteLn('work');
+  except
+    on E: Exception do
+    begin
+      WriteLn('logged');
+      raise;
+    end;
+  end;
+end;
+
+procedure ReRaiseAfterOwn;
+begin
+  try
+    raise Exception.Create('its own failure');
+  except
+    on E: Exception do
+    begin
+      WriteLn('logged');
+      raise;
+    end;
+  end;
+end;
+
+end.

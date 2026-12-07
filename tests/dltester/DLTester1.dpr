@@ -126,7 +126,12 @@ uses
   DLT.Area.T4gs3 in 'areas\t4gs3\DLT.Area.T4gs3.pas',
   DLT.Area.L4ps in 'areas\l4ps\DLT.Area.L4ps.pas',
   DLT.Area.T4as4 in 'areas\t4as4\DLT.Area.T4as4.pas',
-  DLT.Area.T4as5 in 'areas\t4as5\DLT.Area.T4as5.pas';
+  DLT.Area.T4as5 in 'areas\t4as5\DLT.Area.T4as5.pas',
+  DLT.Area.T5as1 in 'areas\t5as1\DLT.Area.T5as1.pas',
+  DLT.Area.T5as2 in 'areas\t5as2\DLT.Area.T5as2.pas',
+  DLT.Area.T5as3 in 'areas\t5as3\DLT.Area.T5as3.pas',
+  DLT.Area.T5as4 in 'areas\t5as4\DLT.Area.T5as4.pas',
+  DLT.Area.T5as5 in 'areas\t5as5\DLT.Area.T5as5.pas';
 
 const
   EXIT_FAILED = 1;

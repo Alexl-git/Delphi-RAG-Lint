@@ -1,0 +1,27 @@
+unit uCatchForm;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls, Vcl.Controls, System.Classes, System.SysUtils;
+
+type
+  TCatchForm = class(TForm)
+    Button1: TButton;
+    procedure Button1Click(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TCatchForm.Button1Click(Sender: TObject);
+begin
+  try
+    Caption := 'clicked';
+  except
+    on E: Exception do ShowMessage(E.Message);
+  end;
+end;
+
+end.

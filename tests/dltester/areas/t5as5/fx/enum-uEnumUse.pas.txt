@@ -1,0 +1,36 @@
+unit uEnumUse;
+interface
+uses uEnumDecl;
+const
+  cmdClash = 5;
+procedure UseIt;
+procedure ShadowUnit;
+procedure WithUnit;
+implementation
+procedure WithUnit;
+begin
+  with TNotIndexed(nil) do
+    if uEnumDecl.cmdShadow = 0 then ; { N6 undecidable WITH target may own uEnumDecl: must NOT bind }
+end;
+procedure ShadowUnit;
+var
+  uEnumDecl: TNotIndexed;
+begin
+  if uEnumDecl.cmdShadow = 0 then ;   { N5 local spelled like the UNIT: must NOT bind }
+end;
+procedure UseIt;
+var
+  C: TCmd;
+  S: TScoped;
+  cmdShadow: Integer;
+begin
+  C := cmdLoad;                       { A1 bind }
+  if C = cmdDelta then DoWork;        { A2 bind + routine CONTROL }
+  case C of cmdLoad: ; end;           { A3 bind, case label (HANDLER shape) }
+  cmdShadow := 1;                     { N1 write: must NOT bind }
+  if cmdShadow > 0 then ;             { N2 read of a LOCAL: R3a }
+  if cmdClash > 0 then ;              { N3 read of a unit CONST: R3c }
+  S := TScoped.scOne;                 { B1 bind, Shape B type receiver }
+  C := uEnumDecl.cmdLoad;             { B2 bind, Shape B UNIT receiver }
+end;
+end.
