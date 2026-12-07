@@ -65,10 +65,10 @@ end;
 /// <summary>The generated FieldRepoMenuCheck.dpr main block, verbatim apart from the console output.</summary>
 procedure RunProgram;
 var
-  lTable, lMine: TArray<TCmd152Command>;
-  lRoot: TMenuItem;
-  lVisible, lFull: string;
-  lCmd: TCmd152Command;
+  lTable, lMine: TArray<TCmd152Command>;  // dl:ok local-var-casing@48a8 -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  lRoot: TMenuItem;  // dl:ok local-var-casing@923f -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  lVisible, lFull: string;  // dl:ok local-var-casing@a822 -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  lCmd: TCmd152Command;  // dl:ok local-var-casing@3413 -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 begin
   try
     lTable:= Cmd152Table;
@@ -85,14 +85,14 @@ begin
     finally
       lRoot.Free;
     end;
-    Check(Pos('Field Repository', lFull) > 0, 'submenu in the full tree');
-    for lCmd in lMine do Check(Pos(lCmd.Caption, lFull) > 0, lCmd.Caption + ' in the full tree');
-    Check(Pos('Open Field Repository Editor...', lVisible) > 0, 'Open editor visible');
-    Check(Pos('Refresh Schema from Database...', lVisible) > 0, 'Refresh visible');
-    Check(Pos('FDMemTable from CSV...', lVisible) > 0, 'FDMemTable visible');
-    Check(Pos('Generate / Update ORM Source...', lVisible) > 0, 'ORM visible');
-    Check(Pos('Generate DataService Units...', lVisible) > 0, 'DataService visible');
-    Check(Pos('Param Array Assistant...', lVisible) > 0, 'Param Array visible');
+    Check(Pos('Field Repository', lFull) > 0, 'submenu in the full tree');  // dl:ok pos-for-contains@46c1 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    for lCmd in lMine do Check(Pos(lCmd.Caption, lFull) > 0, lCmd.Caption + ' in the full tree');  // dl:ok pos-for-contains@d379 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check(Pos('Open Field Repository Editor...', lVisible) > 0, 'Open editor visible');  // dl:ok pos-for-contains@9cab -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check(Pos('Refresh Schema from Database...', lVisible) > 0, 'Refresh visible');  // dl:ok pos-for-contains@45eb -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check(Pos('FDMemTable from CSV...', lVisible) > 0, 'FDMemTable visible');  // dl:ok pos-for-contains@011c -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check(Pos('Generate / Update ORM Source...', lVisible) > 0, 'ORM visible');  // dl:ok pos-for-contains@65c9 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check(Pos('Generate DataService Units...', lVisible) > 0, 'DataService visible');  // dl:ok pos-for-contains@a0a4 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check(Pos('Param Array Assistant...', lVisible) > 0, 'Param Array visible');  // dl:ok pos-for-contains@d1b9 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     { positive control: every row off shows none }
     for var i:= 0 to High(lMine) do lMine[i].Visible:= False;
     lRoot:= Fixture;
@@ -102,15 +102,15 @@ begin
     finally
       lRoot.Free;
     end;
-    Check(Pos('Param Array Assistant...', lVisible) = 0, 'control: switched-off row hidden');
+    Check(Pos('Param Array Assistant...', lVisible) = 0, 'control: switched-off row hidden');  // dl:ok pos-for-contains@74b7 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     { 1b: generator arguments and the dry-run summary }
-    Check(FieldRepoGenArgs('C:\c d', '', '', '', False) = '--code-dir "C:\c d"', 'gen args code dir: ' + FieldRepoGenArgs('C:\c d', '', '', '', False));
+    Check(FieldRepoGenArgs('C:\c d', '', '', '', False) = '--code-dir "C:\c d"', 'gen args code dir: ' + FieldRepoGenArgs('C:\c d', '', '', '', False));  // dl:ok hardcoded-absolute-path@5225 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check(FieldRepoGenArgs('', 's', 'c', 'A,B', True) = '--server-dir "s" --client-dir "c" --table "A,B" --apply', 'gen args all: ' + FieldRepoGenArgs('', 's', 'c', 'A,B', True));
     Check(FieldRepoRunSummary('changed x.pas'#13#10'--- a'#13#10'+++ b'#13#10'@@ line 3 @@'#13#10'-old'#13#10'+new'#13#10'repo update-orm: 0 new, 1 changed', SUMMARY_CAP) =
       'changed x.pas'#13#10'repo update-orm: 0 new, 1 changed', 'summary drops diff lines');
-    Check(Pos('more lines', FieldRepoRunSummary('a'#13#10'b'#13#10'c', SUMMARY_SMALL_CAP)) > 0, 'summary caps the line count');
+    Check(Pos('more lines', FieldRepoRunSummary('a'#13#10'b'#13#10'c', SUMMARY_SMALL_CAP)) > 0, 'summary caps the line count');  // dl:ok pos-for-contains@1f2d -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     { command line }
-    var s: string:= FieldRepoCommandLine('C:\x y\drag-lint.exe', 'refresh-schema', 'C:\p q\a.dproj', '--dry-run');
+    var s: string:= FieldRepoCommandLine('C:\x y\drag-lint.exe', 'refresh-schema', 'C:\p q\a.dproj', '--dry-run');  // dl:ok hardcoded-absolute-path@8ac8 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check(s = '"C:\x y\drag-lint.exe" repo refresh-schema --project "C:\p q\a.dproj" --dry-run', 'command line: ' + s);
     Check(FieldRepoCommandLine('e.exe', 'info', 'a.dproj', '') = '"e.exe" repo info --project "a.dproj"', 'command line without extra');
     { masked input: the VCL InputQuery masks the edit when the prompt starts with #31 }
@@ -127,7 +127,7 @@ begin
   GS3Rec:= FRec;
   try
     RunProgram;
-    var Paths: TArray<string>:= S4EntrySurfaces(ENTRY, 'ide-menu', 'path');
+    var Paths: TArray<string>:= S4EntrySurfaces(ENTRY, 'ide-menu', 'path', '');
     for var C: string in SHOWN do
       Check(S4Has(Paths, 'drag-lint > Field Repository > ' + C), 'entry lacks ide-menu path ''drag-lint > Field Repository > ' + C + '''');
   finally

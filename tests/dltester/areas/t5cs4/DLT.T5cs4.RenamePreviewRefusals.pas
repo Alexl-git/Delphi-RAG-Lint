@@ -37,7 +37,7 @@ uses
 
 const
   CHECKS = 10;
-  CLEAN = 'C:\p\A.pas:12:3: R -> RR' + sLineBreak +
+  CLEAN = 'C:\p\A.pas:12:3: R -> RR' + sLineBreak +  // dl:ok hardcoded-absolute-path@d27a -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
           'Dry run: 7 edit(s) across 1 file(s). Pass --apply --project <X.dproj> to write.' + sLineBreak;
   REACH_NOTE = 'drag-lint: note: the index is older than 2 file(s) it covers -- reindex for an exact plan' + sLineBreak + CLEAN;
   REFUSED = 'drag-lint: note: C:\p\B.pas:40:7: refused [shadowed-at-site]: R here is TOther.R' + sLineBreak +

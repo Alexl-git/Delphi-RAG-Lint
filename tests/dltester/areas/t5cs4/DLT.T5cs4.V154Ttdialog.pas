@@ -136,9 +136,9 @@ begin
     Exit;
   CheckText('P2 caption', VAll[0].Caption, 'qryA (TFDQuery)');
   CheckText('P3 table', VAll[0].TableName, 'ORDERS');
-  Check('P4 persistent fields', (Length(VAll[0].Persistent) = 5) and (VAll[0].Persistent[1].Component = 'qryAAmount') and
+  Check('P4 persistent fields', (Length(VAll[0].Persistent) = 5) and (VAll[0].Persistent[1].Component = 'qryAAmount') and  // dl:ok magic-literal@7c9c -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     (VAll[0].Persistent[1].Column = 'QTY') and (VAll[0].Persistent[3].TableName = 'TOOLS'));
-  Check('P5 table fields and kinds', (Length(VAll[0].TableFields) = 9) and (VAll[0].TableFields[4].Kind = frkInternalCalc) and
+  Check('P5 table fields and kinds', (Length(VAll[0].TableFields) = 9) and (VAll[0].TableFields[4].Kind = frkInternalCalc) and  // dl:ok magic-literal@0f26 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     (VAll[0].TableFields[7].Kind = frkGraphical) and (VAll[0].TableFields[6].SourceKey = 'TOOLID'));
   Check('P6 no object: an error that shows the output', not ParseDatasets('repo read-dfm: no dataset X in the DFM', VAll, VError) and
     ContainsText(VError, 'no dataset X') and (Length(VAll) = 0), VError);
@@ -220,7 +220,7 @@ begin
   VSel := TFieldSelection.Create(VDataset);
   try
     Check('E4 a form field with an unknown dependency: the selection cannot be written', ContainsText(VSel.Refusal, 'NOPE'), VSel.Refusal);
-    Check('E5 and the dialog still opens', VSel.Count = 9, IntToStr(VSel.Count));
+    Check('E5 and the dialog still opens', VSel.Count = 9, IntToStr(VSel.Count));  // dl:ok magic-literal@5649 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   finally
     VSel.Free;
   end;
@@ -261,8 +261,8 @@ var
   VPlan, VOther: TFsPlan;
   VError: string;
 begin
-  Check('C1 plan', ParsePlan('x'#10 + PLAN_JSON, VPlan, VError) and (Length(VPlan.Changes) = 4) and (VError = ''), VError);
-  if Length(VPlan.Changes) <> 4 then
+  Check('C1 plan', ParsePlan('x'#10 + PLAN_JSON, VPlan, VError) and (Length(VPlan.Changes) = 4) and (VError = ''), VError);  // dl:ok magic-literal@b870 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  if Length(VPlan.Changes) <> 4 then  // dl:ok magic-literal@5bf3 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Exit;
   CheckText('C2 plan id', VPlan.PlanId, '3f0c9a51b7e2d684');
   Check('C3 the engine''s defaults', VPlan.Changes[0].Checked and VPlan.Changes[1].Checked and not VPlan.Changes[2].Checked and
@@ -270,7 +270,7 @@ begin
   Check('C4 warnings', (Length(VPlan.Warnings) = 1) and (VPlan.Warnings[0] = 'w '#$E4));
   CheckText('C5 select file', VPlan.SelectFileText, '# plan 3f0c9a51b7e2d684'#13#10'1'#13#10'2'#13#10);
   VPlan.SetAll(True);
-  Check('C6 check all leaves a blocked change out', (VPlan.CheckedCount = 3) and not VPlan.Changes[3].Checked, IntToStr(VPlan.CheckedCount));
+  Check('C6 check all leaves a blocked change out', (VPlan.CheckedCount = 3) and not VPlan.Changes[3].Checked, IntToStr(VPlan.CheckedCount));  // dl:ok magic-literal@5013 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   VPlan.KeepAllBut(['qryAAmount']);
   Check('C7 a field the user did not uncheck is kept', (VPlan.Changes[2].Blocked <> '') and not VPlan.Changes[2].Checked);
   CheckText('C8 the engine''s reason stays', VPlan.Changes[3].Blocked, 'used');
@@ -292,8 +292,8 @@ end;
 
 procedure TestText;
 begin
-  CheckText('A1 read all', ReadDfmArgs('C:\a b\u.dfm', '', '--json'), '--dfm "C:\a b\u.dfm" --direction dfm-to-repo --json');
-  CheckText('A2 read one', ReadDfmArgs('u.dfm', 'qryA', SelectArg('C:\t x\s.txt')),
+  CheckText('A1 read all', ReadDfmArgs('C:\a b\u.dfm', '', '--json'), '--dfm "C:\a b\u.dfm" --direction dfm-to-repo --json');  // dl:ok hardcoded-absolute-path@6632 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  CheckText('A2 read one', ReadDfmArgs('u.dfm', 'qryA', SelectArg('C:\t x\s.txt')),  // dl:ok hardcoded-absolute-path@7da3 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     '--dfm "u.dfm" --dataset qryA --direction dfm-to-repo --select "C:\t x\s.txt"');
   CheckText('A3 write', WriteDfmArgs('u.dfm', 'qryA', 'ID,QTY', '--json'),
     '--dfm "u.dfm" --dataset qryA --names "ID,QTY" --direction repo-to-dfm --json');
@@ -376,7 +376,7 @@ begin
     CheckText('QTY: lookup + code (bogus word ignored) -> icon 12', IntToStr(UsageIcon(VSel[RowOf(VSel, 'QTY')].Used)), '12');
     CheckText('PRICE: empty kinds -> icon 0', IntToStr(UsageIcon(VSel[RowOf(VSel, 'PRICE')].Used)), '0');
     CheckText('a field the engine did not name -> icon 0', IntToStr(UsageIcon(VSel[RowOf(VSel, 'TOTAL')].Used)), '0');
-    Check('no JSON -> False, icons kept', (not VSel.ApplyUsage('error: unknown verb')) and (UsageIcon(VSel[RowOf(VSel, 'ID')].Used) = 3));
+    Check('no JSON -> False, icons kept', (not VSel.ApplyUsage('error: unknown verb')) and (UsageIcon(VSel[RowOf(VSel, 'ID')].Used) = 3));  // dl:ok magic-literal@4902 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   finally
     VSel.Free;
   end;
@@ -405,7 +405,7 @@ begin
     CheckText('tier row text 0', LookupTierText(0), 'Lookup tier: not set (fieldrepo.lookup.tier in drag-lint-project.json)');
     CheckText('tier row text 1', LookupTierText(1), 'Lookup tier: 1 (a generated TFDTable)');
     CheckText('tier row text 2', LookupTierText(2), 'Lookup tier: 2 (a generated TFDQuery)');
-    CheckText('tier row text 3', LookupTierText(3), 'Lookup tier: 3 (the generated lookup layer)');
+    CheckText('tier row text 3', LookupTierText(3), 'Lookup tier: 3 (the generated lookup layer)');  // dl:ok magic-literal@ab72 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     CheckText('tier row text unknown', LookupTierText(-1), 'Lookup tier: unknown (no answer from repo lookup-source)');
   finally
     VSel.Free;
@@ -427,7 +427,7 @@ begin
   end;
 end;
 
-function ModelOnRead(const pFile: string; pNames: Boolean; const pClicks: array of string): string;
+function ModelOnRead(const pFile: string; pNames: Boolean; const pClicks: array of string): string;  // dl:ok boolean-flag-parameter@51ac -- REVIEWED 2026-12-07 DTEST5C: mode switch mirroring the program's command-line mode / the runner's branch; one routine keeps the twin diffable against it
 begin
   var VSel: TFieldSelection:= TFieldSelection.Create(FirstDataset(TFile.ReadAllText(pFile)));
   try
@@ -478,20 +478,20 @@ type
   /// <summary>The runner's Run result: exit code and stdout + stderr.</summary>
   TS4Out = record
     Code: Integer;
-    Out: string;
+    Text: string;
   end;
 
 function Run(pFx: TC4Fx; const pArgs: array of string): TS4Out;
 begin
   var R:= TT3.Go(pFx, pArgs);
   Result.Code:= R.ExitCode;
-  Result.Out:= R.Both.Replace(#13#10, #10).TrimRight([#10]);
+  Result.Text:= R.Both.Replace(#13#10, #10).TrimRight([#10]);
 end;
 
 function Save(pFx: TC4Fx; const pName: string; const pR: TS4Out): string;
 begin
   Result:= pFx.P(pName);
-  TFile.WriteAllText(Result, pR.Out);
+  TFile.WriteAllText(Result, pR.Text);
 end;
 
 /// <summary>The persistent / tableFields words of datasets[0] of a read-dfm --json answer ('' when it does not parse).</summary>
@@ -511,11 +511,11 @@ begin
     for var I: Integer:= 0 to Items.Count - 1 do
     begin
       var It: TJSONValue:= Items[I];
-      if pPersistent then
-        Words:= Words + [It.GetValue<string>('component', '') + ':' + It.GetValue<string>('kind', '') + ':' +
-          It.GetValue<string>('table', '') + '.' + It.GetValue<string>('column', '')]
+      Words:= Words + [if pPersistent then
+        It.GetValue<string>('component', '') + ':' + It.GetValue<string>('kind', '') + ':' + It.GetValue<string>('table', '') + '.' +
+          It.GetValue<string>('column', '')
       else
-        Words:= Words + [It.GetValue<string>('field', '') + ':' + It.GetValue<string>('kind', '')];
+        It.GetValue<string>('field', '') + ':' + It.GetValue<string>('kind', '')];
       if I = BODY_INDEX then
         pBody4:= It.GetValue<string>('body', '');
     end;
@@ -538,21 +538,21 @@ begin
   Run(pFx, ['repo', 'init', '--repo', X]);
   Run(pFx, ['repo', 'seed-fb', '--ddl', TPath.Combine(Fix, 'schema.sql'), '--repo', X, '--apply']);
   var Rs: TS4Out:= Run(pFx, ['repo', 'read-dfm', '--repo', X, '--dfm', Calc, '--direction', 'dfm-to-repo', '--json']);
-  Check('E1a without --dataset: the datasets, no field lists', (Rs.Code = 0) and Rs.Out.Contains('"dataset":"qryOrders"') and
-    not Rs.Out.Contains('"persistent"') and not Rs.Out.Contains('"tableFields"'), Rs.Out);
+  Check('E1a without --dataset: the datasets, no field lists', (Rs.Code = 0) and Rs.Text.Contains('"dataset":"qryOrders"') and
+    not Rs.Text.Contains('"persistent"') and not Rs.Text.Contains('"tableFields"'), Rs.Text);
   var F: string:= Save(pFx, 'plan-read.json', Rs);
   var Sel: string:= pFx.P('sel.txt');
   var M: string:= ModelOnPlan(F, Sel);
   Check('E4a the change set of a read: one change, checked, no plan id', M = 'plan:  1 changes, 1 checked', M);
   Check('E4b its --select file has no plan line', TFile.ReadAllText(Sel) = '1'#13#10, TFile.ReadAllText(Sel));
   var R: TS4Out:= Run(pFx, ['repo', 'read-dfm', '--repo', X, '--dfm', Calc, '--direction', 'dfm-to-repo', '--select', Sel]);
-  Check('E4c the engine takes it and writes exactly that change', (R.Code = 0) and R.Out.Contains('applied: 1 changes'), R.Out);
+  Check('E4c the engine takes it and writes exactly that change', (R.Code = 0) and R.Text.Contains('applied: 1 changes'), R.Text);
   R:= Run(pFx, ['repo', 'read-dfm', '--repo', X, '--dfm', Dfm, '--dataset', 'qryOrders', '--direction', 'dfm-to-repo', '--json']);
   var Body4: string;
-  var Pers: string:= DatasetWords(R.Out, 'persistent', True, Body4);
+  var Pers: string:= DatasetWords(R.Text, 'persistent', True, Body4);
   Check('E1b with --dataset: persistent fields with component, table, column', (R.Code = 0) and
     (Pers = 'qryOrdersID:data:ORDERS.ID qryOrdersQTY:data:ORDERS.QTY qryOrdersOLD:data:ORDERS.OLD'), Pers);
-  var Tf: string:= DatasetWords(R.Out, 'tableFields', False, Body4);
+  var Tf: string:= DatasetWords(R.Text, 'tableFields', False, Body4);
   Check('E1c with --dataset: the repository''s fields with kind and body', (Tf = 'ID:data NOTE:data PRICE:data QTY:data TOTAL:calc') and
     (Body4 = '{{TOTAL}}.Value := {{QTY}}.Value * {{PRICE}}.Value;'), Tf);
   F:= Save(pFx, 'read.json', R);
@@ -571,12 +571,12 @@ begin
   var S: TS4Out:= Run(pFx, ['repo', 'write-dfm', '--repo', X, '--dfm', Dfm, '--dataset', 'qryOrders', '--names', 'PRICE,QTY,TOTAL',
     '--direction', 'repo-to-dfm', '--select', Sel]);
   var After: string:= TFile.ReadAllText(Dfm);
-  Check('E5b the engine takes plan line and ids', (S.Code = 0) and S.Out.Contains('applied: 2 changes'), S.Out);
+  Check('E5b the engine takes plan line and ids', (S.Code = 0) and S.Text.Contains('applied: 2 changes'), S.Text);
   Check('E5c exactly the checked changes', After.Contains('object qryOrdersPRICE: TFloatField') and After.Contains('object qryOrdersTOTAL: TFloatField') and
     After.Contains('object qryOrdersID:') and After.Contains('object qryOrdersOLD:') and not SameText(Before, After));
   S:= Run(pFx, ['repo', 'write-dfm', '--repo', X, '--dfm', Dfm, '--dataset', 'qryOrders', '--names', 'PRICE,QTY,TOTAL',
     '--direction', 'repo-to-dfm', '--select', Sel]);
-  Check('E6 the same file again: refused, nothing written', (S.Code <> 0) and (TFile.ReadAllText(Dfm) = After), S.Out);
+  Check('E6 the same file again: refused, nothing written', (S.Code <> 0) and (TFile.ReadAllText(Dfm) = After), S.Text);
 end;
 
 /// <summary>The runner's R section: the registry entry and its wiki page.</summary>
@@ -587,7 +587,7 @@ const
     'Write to Grid or Layout...', 'Generate Calculated-Field Handlers...', 'Generate Grid Column Events...', 'Lookup Sources of This Form...');
   ENTRY = 'features\entries\field-repository-forms.json';
 begin
-  var Paths: TArray<string>:= S4EntrySurfaces(ENTRY, 'ide-menu', 'path');
+  var Paths: TArray<string>:= S4EntrySurfaces(ENTRY, 'ide-menu', 'path', '');
   var Want: TArray<string>:= [];
   for var I: string in ITEMS do
     Want:= Want + ['drag-lint > Field Repository > ' + I];
@@ -631,7 +631,7 @@ begin
   var TtEnd: Integer:= Cmd.IndexOf('1.61 FR2-MENU: repo gen-calc');
   if TtEnd < 0 then
     TtEnd:= Cmd.Length;
-  Check('S5 --apply is never used: only --select writes', (TtStart >= 0) and (Pos('--apply', Cmd.Substring(TtStart, TtEnd - TtStart)) = 0));
+  Check('S5 --apply is never used: only --select writes', (TtStart >= 0) and (Pos('--apply', Cmd.Substring(TtStart, TtEnd - TtStart)) = 0));  // dl:ok pos-for-contains@17e4 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 procedure TDLT5cs4V154TtdialogTest.SetupFixture;

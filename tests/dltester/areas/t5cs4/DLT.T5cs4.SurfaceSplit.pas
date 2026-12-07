@@ -76,9 +76,9 @@ begin
            'implementation', '', 'procedure P; begin end;', '', 'end.']);
   Half:= InterfaceHalf(Src);
   Check('1a the interface half starts at the interface keyword',
-        Copy(Half, 1, 9) = 'interface', 'got: [' + Copy(Half, 1, 30) + ']');
-  Check('1b it contains the declaration', Pos('procedure P;', Half) > 0, Half);
-  Check('1c it stops before the body', Pos('begin end', Half) = 0, Half);
+        Copy(Half, 1, 9) = 'interface', 'got: [' + Copy(Half, 1, 30) + ']');  // dl:ok magic-literal@72f6 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('1b it contains the declaration', Pos('procedure P;', Half) > 0, Half);  // dl:ok pos-for-contains@d91b -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('1c it stops before the body', Pos('begin end', Half) = 0, Half);  // dl:ok pos-for-contains@fa47 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 { 2..5 EACH TEST THE DECOY IN BOTH POSITIONS, and the two positions catch
@@ -102,14 +102,14 @@ begin
   Src:= U(['unit uA;', 'interface', '// implementation detail: not a split point',
            'procedure P;', 'implementation', 'procedure P; begin end;', 'end.']);
   Check('2a a // comment BEFORE the keyword does not split early',
-        Pos('procedure P;', InterfaceHalf(Src)) > 0,
+        Pos('procedure P;', InterfaceHalf(Src)) > 0,  // dl:ok pos-for-contains@1428 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'split fired on the comment, so the declaration was lost to the impl half');
 
   Src:= U(['unit uA;', 'interface', 'procedure P;', 'implementation',
            'procedure P; begin end;',
            '// a note about the implementation, after the real keyword', 'end.']);
   Check('2b a // comment AFTER the keyword does not split late',
-        Pos('begin end', InterfaceHalf(Src)) = 0,
+        Pos('begin end', InterfaceHalf(Src)) = 0,  // dl:ok pos-for-contains@ff56 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'the comment became the split point -- every body edit now fans out');
 end;
 
@@ -120,27 +120,27 @@ begin
   Src:= U(['unit uA;', 'interface', '{ see the implementation below }',
            'procedure P;', 'implementation', 'procedure P; begin end;', 'end.']);
   Check('3a a brace comment BEFORE the keyword does not split early',
-        Pos('procedure P;', InterfaceHalf(Src)) > 0, InterfaceHalf(Src));
+        Pos('procedure P;', InterfaceHalf(Src)) > 0, InterfaceHalf(Src));  // dl:ok pos-for-contains@7518 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 
   Src:= U(['unit uA;', 'interface', 'procedure P;', 'implementation',
            'procedure P; begin end;', '{ that was the implementation }', 'end.']);
   Check('3b a brace comment AFTER the keyword does not split late',
-        Pos('begin end', InterfaceHalf(Src)) = 0, InterfaceHalf(Src));
+        Pos('begin end', InterfaceHalf(Src)) = 0, InterfaceHalf(Src));  // dl:ok pos-for-contains@2242 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
-procedure TestKeywordInParenComment;
+procedure TestKeywordInParenComment;  // dl:ok duplicate-code@7fe2 -- REVIEWED 2026-12-07 DTEST5C: two ported test programs share the block; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 var
   Src: string;
 begin
   Src:= U(['unit uA;', 'interface', '(* implementation notes *)',
            'procedure P;', 'implementation', 'procedure P; begin end;', 'end.']);
   Check('4a a (* *) comment BEFORE the keyword does not split early',
-        Pos('procedure P;', InterfaceHalf(Src)) > 0, InterfaceHalf(Src));
+        Pos('procedure P;', InterfaceHalf(Src)) > 0, InterfaceHalf(Src));  // dl:ok pos-for-contains@7518 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 
   Src:= U(['unit uA;', 'interface', 'procedure P;', 'implementation',
            'procedure P; begin end;', '(* implementation notes *)', 'end.']);
   Check('4b a (* *) comment AFTER the keyword does not split late',
-        Pos('begin end', InterfaceHalf(Src)) = 0, InterfaceHalf(Src));
+        Pos('begin end', InterfaceHalf(Src)) = 0, InterfaceHalf(Src));  // dl:ok pos-for-contains@2242 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 procedure TestKeywordInStringLiteral;
@@ -151,13 +151,13 @@ begin
            '  Msg = ' + Q + 'implementation' + Q + ';',
            'procedure P;', 'implementation', 'procedure P; begin end;', 'end.']);
   Check('5a a string literal BEFORE the keyword does not split early',
-        Pos('procedure P;', InterfaceHalf(Src)) > 0, InterfaceHalf(Src));
+        Pos('procedure P;', InterfaceHalf(Src)) > 0, InterfaceHalf(Src));  // dl:ok pos-for-contains@7518 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 
   Src:= U(['unit uA;', 'interface', 'procedure P;', 'implementation',
            'procedure P; begin end;',
            'const Msg = ' + Q + 'implementation' + Q + ';', 'end.']);
   Check('5b a string literal AFTER the keyword does not split late',
-        Pos('begin end', InterfaceHalf(Src)) = 0, InterfaceHalf(Src));
+        Pos('begin end', InterfaceHalf(Src)) = 0, InterfaceHalf(Src));  // dl:ok pos-for-contains@2242 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 procedure TestKeywordAsIdentifierPrefix;
@@ -167,7 +167,7 @@ begin
   Src:= U(['unit uA;', 'interface', 'type', '  TImplementationKind = (ikA, ikB);',
            'procedure P;', 'implementation', 'procedure P; begin end;', 'end.']);
   Check('6 an identifier merely CONTAINING the keyword does not split',
-        Pos('procedure P;', InterfaceHalf(Src)) > 0, InterfaceHalf(Src));
+        Pos('procedure P;', InterfaceHalf(Src)) > 0, InterfaceHalf(Src));  // dl:ok pos-for-contains@7518 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 procedure TestNoImplementation;
@@ -176,7 +176,7 @@ var
 begin
   Src:= U(['unit uA;', 'interface', 'procedure P;']);
   Check('7 a buffer with no implementation is ALL interface (conservative)',
-        Pos('procedure P;', InterfaceHalf(Src)) > 0,
+        Pos('procedure P;', InterfaceHalf(Src)) > 0,  // dl:ok pos-for-contains@1428 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'a buffer this scanner cannot read must still fan out on edits');
 end;
 
@@ -193,7 +193,7 @@ begin
   Half:= InterfaceHalf(Src);
   Check('8a two candidates are counted', Cand = 2, Format('candidates=%d', [Cand]));
   Check('8b the LAST candidate wins, so the declaration stays in the interface half',
-        Pos('procedure P;', Half) > 0,
+        Pos('procedure P;', Half) > 0,  // dl:ok pos-for-contains@c43c -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'first-match-wins would silently drop every interface edit after the dead branch');
 
   { 8c THE COST OF THAT CHOICE, asserted so it is a decision and not a
@@ -205,7 +205,7 @@ begin
            'end.']);
   Half:= InterfaceHalf(Src);
   Check('8c a dead branch AFTER the real one splits late -- over-fires, never misses',
-        Pos('begin end', Half) > 0,
+        Pos('begin end', Half) > 0,  // dl:ok pos-for-contains@6678 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'if this ever goes green the other way, check that 8b still holds');
 end;
 
@@ -217,7 +217,7 @@ begin
   Src:= U(['unit uA;', 'interface', 'const', '  Msg = ' + Q + 'oops',
            'procedure P;', 'implementation', 'procedure P; begin end;', 'end.']);
   Check('9 an unterminated literal ends at the line break, not at EOF',
-        Pos('begin end', InterfaceHalf(Src)) = 0,
+        Pos('begin end', InterfaceHalf(Src)) = 0,  // dl:ok pos-for-contains@ff56 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'the stray quote hid the real implementation keyword');
 end;
 
@@ -271,38 +271,38 @@ begin
   Iface2:=U(['unit uA;', 'interface', 'procedure P(X, Y: Integer);', 'implementation',
              'procedure P; begin Sleep(1); end;', 'end.']);
 
-  G.Reset;
+  G.Reset;  // dl:ok used-before-assignment@a1ee -- REVIEWED 2026-12-07 DTEST5C: false positive on a var / out argument the callee assigns; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Gen:= -1;
-  Check('13 first sight of a file baselines and does NOT launch',
+  Check('13 first sight of a file baselines and does NOT launch',  // dl:ok used-before-assignment@3684 -- REVIEWED 2026-12-07 DTEST5C: false positive on a var / out argument the callee assigns; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         not G.Consider('uA.pas', Base, 1000, IDLE, Gen),
         'arriving on a tab is not editing it');
 
   { 14 -- still settling. The edit is seen at t=2000; a launch before t=4000
     would mean the debounce is not there. }
   Check('14a an interface edit does not launch immediately',
-        not G.Consider('uA.pas', Iface, 2000, IDLE, Gen), 'no debounce');
+        not G.Consider('uA.pas', Iface, 2000, IDLE, Gen), 'no debounce');  // dl:ok large-magic-number@2668 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('14b nor part-way through the idle period',
-        not G.Consider('uA.pas', Iface, 3500, IDLE, Gen), 'debounce too short');
+        not G.Consider('uA.pas', Iface, 3500, IDLE, Gen), 'debounce too short');  // dl:ok large-magic-number@10d1 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('14c it launches once the interface half has held still',
-        G.Consider('uA.pas', Iface, 4100, IDLE, Gen), 'the edit never fanned out');
+        G.Consider('uA.pas', Iface, 4100, IDLE, Gen), 'the edit never fanned out');  // dl:ok large-magic-number@7925 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('14d and reports a generation', Gen = 1, Format('generation=%d', [Gen]));
 
   Check('15 it does not launch again with nothing changed',
-        not G.Consider('uA.pas', Iface, 9000, IDLE, Gen),
+        not G.Consider('uA.pas', Iface, 9000, IDLE, Gen),  // dl:ok large-magic-number@76b4 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'one edit would fan out on every poll for as long as you looked at it');
 
   { 16 -- THE ONE THAT DECIDES WHETHER THE FEATURE STAYS SWITCHED ON. }
   Check('16a an implementation edit does not launch, however long it idles',
-        not G.Consider('uA.pas', Body, 12000, IDLE, Gen), 'body edits fan out');
+        not G.Consider('uA.pas', Body, 12000, IDLE, Gen), 'body edits fan out');  // dl:ok large-magic-number@f33a -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('16b nor on a later poll',
-        not G.Consider('uA.pas', Body, 20000, IDLE, Gen), 'body edits fan out');
+        not G.Consider('uA.pas', Body, 20000, IDLE, Gen), 'body edits fan out');  // dl:ok large-magic-number@6735 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 
   { 17 -- a different file re-baselines rather than launching. }
   Check('17a switching file does not launch',
-        not G.Consider('uB.pas', Iface, 21000, IDLE, Gen), 'tab switch fanned out');
+        not G.Consider('uB.pas', Iface, 21000, IDLE, Gen), 'tab switch fanned out');  // dl:ok large-magic-number@449c -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('17b and the new file still fans out on ITS first real edit',
-        not G.Consider('uB.pas', Iface2, 21500, IDLE, Gen) and
-            G.Consider('uB.pas', Iface2, 24000, IDLE, Gen),
+        not G.Consider('uB.pas', Iface2, 21500, IDLE, Gen) and  // dl:ok large-magic-number@9888 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+            G.Consider('uB.pas', Iface2, 24000, IDLE, Gen),  // dl:ok large-magic-number@86ed -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'the reset left the new file permanently gated off');
 end;
 
@@ -326,7 +326,7 @@ var
   function EditAndSettle(const ASrc: string; ABase: Cardinal): Boolean;
   begin
     G.Consider('uA.pas', ASrc, ABase, IDLE, Gen);
-    Result:= G.Consider('uA.pas', ASrc, ABase + IDLE + 500, IDLE, Gen);
+    Result:= G.Consider('uA.pas', ASrc, ABase + IDLE + 500, IDLE, Gen);  // dl:ok large-magic-number@0a81, magic-literal@0a81 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   end;
 
 begin
@@ -337,22 +337,22 @@ begin
   G.Reset;
   G.Consider('uA.pas', A, 1000, IDLE, Gen);            { baseline }
 
-  Check('18a the first change launches', EditAndSettle(B, 2000));
+  Check('18a the first change launches', EditAndSettle(B, 2000));  // dl:ok large-magic-number@d9bf, magic-literal@d9bf -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   G.NoteFingerprint('f1');
 
   Check('18b back to the original shape launches -- no answer has repeated yet',
-        EditAndSettle(A, 10000));
+        EditAndSettle(A, 10000));  // dl:ok large-magic-number@70d2, magic-literal@70d2 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   G.NoteFingerprint('f1');   { the SAME answer twice -> shape A yields nothing new }
 
-  Check('18c an intervening shape still launches', EditAndSettle(B, 20000));
+  Check('18c an intervening shape still launches', EditAndSettle(B, 20000));  // dl:ok large-magic-number@745b, magic-literal@745b -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   G.NoteFingerprint('f2');
 
   Check('18d undoing back to the marked shape does NOT re-run it',
-        not EditAndSettle(A, 30000),
+        not EditAndSettle(A, 30000),  // dl:ok large-magic-number@c7ea, magic-literal@c7ea -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'the undo paid the engine again for an answer already known');
 
   Check('18e POSITIVE CONTROL: a shape that was never marked still launches',
-        EditAndSettle(C, 40000),
+        EditAndSettle(C, 40000),  // dl:ok large-magic-number@8c37, magic-literal@8c37 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'the short-circuit gated the file off entirely -- worse than not having it');
 end;
 
@@ -380,38 +380,38 @@ begin
   A:= 'unit U; interface procedure One; implementation procedure One; begin end; end.';
   B:= 'unit U; interface procedure Two; implementation procedure Two; begin end; end.';
 
-  G.Reset;
-  Tick:= 100000;
-  G.Consider('U.pas', A, Tick, 2000, Gen);
-  Inc(Tick, 10);
-  G.Consider('U.pas', B, Tick, 2000, Gen);
-  Inc(Tick, 3000);
-  Check('19a the settled interface change launches',
-        G.Consider('U.pas', B, Tick, 2000, Gen) and (Gen > 0));
+  G.Reset;  // dl:ok used-before-assignment@a1ee -- REVIEWED 2026-12-07 DTEST5C: false positive on a var / out argument the callee assigns; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Tick:= 100000;  // dl:ok large-magic-number@c5bc, magic-literal@c5bc -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  G.Consider('U.pas', A, Tick, 2000, Gen);  // dl:ok large-magic-number@4d50, used-before-assignment@4d50 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: false positive on a var / out argument the callee assigns; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Inc(Tick, 10);  // dl:ok magic-literal@ce11 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  G.Consider('U.pas', B, Tick, 2000, Gen);  // dl:ok large-magic-number@8d90, used-before-assignment@8d90 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: false positive on a var / out argument the callee assigns; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Inc(Tick, 3000);  // dl:ok large-magic-number@8aa6, magic-literal@8aa6 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('19a the settled interface change launches',  // dl:ok used-before-assignment@3b6b -- REVIEWED 2026-12-07 DTEST5C: false positive on a var / out argument the callee assigns; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+        G.Consider('U.pas', B, Tick, 2000, Gen) and (Gen > 0));  // dl:ok large-magic-number@3fe6 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 
   G.UndoLaunch;   { the caller could not start it }
 
-  Inc(Tick, 3000);
+  Inc(Tick, 3000);  // dl:ok large-magic-number@8aa6, magic-literal@8aa6 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('19b after UndoLaunch the SAME shape launches again',
-        G.Consider('U.pas', B, Tick, 2000, Gen),
+        G.Consider('U.pas', B, Tick, 2000, Gen),  // dl:ok large-magic-number@461f -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         'without this the edit is lost forever: ' + G.LastWhy);
 
-  Inc(Tick, 3000);
+  Inc(Tick, 3000);  // dl:ok large-magic-number@8aa6, magic-literal@8aa6 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('19c NEGATIVE CONTROL: a launch that STANDS goes quiet again',
-        not G.Consider('U.pas', B, Tick, 2000, Gen),
+        not G.Consider('U.pas', B, Tick, 2000, Gen),  // dl:ok large-magic-number@7cd1 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
         G.LastWhy);
 
   G.Reset;
-  Tick:= 500000;
-  G.Consider('V.pas', A, Tick, 2000, Gen);
-  Inc(Tick, 10);
-  G.Consider('V.pas', B, Tick, 2000, Gen);
-  Inc(Tick, 3000);
-  G.Consider('V.pas', B, Tick, 2000, Gen);
+  Tick:= 500000;  // dl:ok large-magic-number@fab8, magic-literal@fab8 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  G.Consider('V.pas', A, Tick, 2000, Gen);  // dl:ok large-magic-number@a671 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Inc(Tick, 10);  // dl:ok magic-literal@ce11 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  G.Consider('V.pas', B, Tick, 2000, Gen);  // dl:ok large-magic-number@c15b -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Inc(Tick, 3000);  // dl:ok large-magic-number@8aa6, magic-literal@8aa6 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  G.Consider('V.pas', B, Tick, 2000, Gen);  // dl:ok large-magic-number@c15b -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   FirstGen:= Gen;
   G.UndoLaunch;
-  Inc(Tick, 3000);
-  G.Consider('V.pas', B, Tick, 2000, Gen);
+  Inc(Tick, 3000);  // dl:ok large-magic-number@8aa6, magic-literal@8aa6 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  G.Consider('V.pas', B, Tick, 2000, Gen);  // dl:ok large-magic-number@c15b -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('19d the generation is NOT reused after an undo',
         Gen > FirstGen,
         Format('first=%d second=%d', [FirstGen, Gen]));

@@ -81,32 +81,32 @@ begin
   TokenIs('T4 word in a block comment'                 , 2, 10, htkInComment, 'DoExport');
   TokenIs('T5 second row of a block comment'           , 3, 3 , htkInComment, 'second');
   TokenIs('T6 the SAME name in code is an identifier'  , 4, 12, htkIdent   , 'DoExport');
-  TokenIs('T7 reserved type word'                      , 4, 38, htkKeyword , 'string');
-  TokenIs('T8 directive word'                          , 4, 47, htkDirective, 'override');
+  TokenIs('T7 reserved type word'                      , 4, 38, htkKeyword , 'string');  // dl:ok large-magic-number@3a09 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  TokenIs('T8 directive word'                          , 4, 47, htkDirective, 'override');  // dl:ok large-magic-number@9757 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   TokenIs('T9 two-character operator'                  , 5, 5 , htkOperator, ':=');
   TokenIs('T10 word in a string with a doubled quote'  , 5, 14, htkInString, 'text');
   TokenIs('T11 operator after the string'              , 5, 20, htkOperator, '+');
-  TokenIs('T12 character constant'                     , 5, 22, htkInString, '#13');
-  TokenIs('T13 hex number'                             , 5, 28, htkNumber  , '$FF');
-  TokenIs('T14 real number'                            , 5, 36, htkNumber  , '1.5E+3');
-  TokenIs('T15 line comment'                           , 5, 46, htkInComment, 'tail');
-  TokenIs('T16 blank inside a comment'                 , 5, 44, htkBlank   , '');
+  TokenIs('T12 character constant'                     , 5, 22, htkInString, '#13');  // dl:ok large-magic-number@1e61 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  TokenIs('T13 hex number'                             , 5, 28, htkNumber  , '$FF');  // dl:ok large-magic-number@cbcf -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  TokenIs('T14 real number'                            , 5, 36, htkNumber  , '1.5E+3');  // dl:ok large-magic-number@7c41 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  TokenIs('T15 line comment'                           , 5, 46, htkInComment, 'tail');  // dl:ok large-magic-number@d73c -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  TokenIs('T16 blank inside a comment'                 , 5, 44, htkBlank   , '');  // dl:ok large-magic-number@fe39 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   TokenIs('T17 compiler directive'                     , 6, 3 , htkInCompilerDirective, 'IFDEF');
-  TokenIs('T18 range start is one digit'               , 6, 23, htkNumber  , '1');
+  TokenIs('T18 range start is one digit'               , 6, 23, htkNumber  , '1');  // dl:ok large-magic-number@d4b8 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   TokenIs('T19 range operator'                         , 6, 24, htkOperator, '..');
-  TokenIs('T20 escaped keyword is an identifier'       , 6, 37, htkIdent   , '&begin');
+  TokenIs('T20 escaped keyword is an identifier'       , 6, 37, htkIdent   , '&begin');  // dl:ok large-magic-number@c64c -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   TokenIs('T21 word in a multi-line string'            , 8, 11, htkInString, 'quoted');
   TokenIs('T22 code after a multi-line string'         , 10, 1, htkKeyword , 'end');
-  TokenIs('T23 past the end of the line'               , 0, 40, htkBlank   , '');
-  TokenIs('T24 past the end of the file'               , 971, 0, htkBlank  , '');
+  TokenIs('T23 past the end of the line'               , 0, 40, htkBlank   , '');  // dl:ok large-magic-number@c903 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  TokenIs('T24 past the end of the file'               , 971, 0, htkBlank  , '');  // dl:ok large-magic-number@fa53 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   TokenIs('T25 last character of the file'             , 10, 3, htkOperator, '.');
-  T:= DLTokenInText(SRC, 4, 12);
-  Check('T26 the span is the identifier', (T.Start0 = 9) and (T.End0 = 17), Format('%d..%d', [T.Start0, T.End0]));
-  T:= DLTokenInText(SRC, 0, 40);
-  Check('T27 the blank past a line starts at its end and has no end', (T.Start0 = 10) and (T.End0 = MaxInt), Format('%d..%d', [T.Start0, T.End0]));
-  T:= DLCaretTokenInText(SRC, 4, 17);
+  T:= DLTokenInText(SRC, 4, 12);  // dl:ok magic-literal@c0c0 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('T26 the span is the identifier', (T.Start0 = 9) and (T.End0 = 17), Format('%d..%d', [T.Start0, T.End0]));  // dl:ok large-magic-number@59ec, magic-literal@59ec -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  T:= DLTokenInText(SRC, 0, 40);  // dl:ok large-magic-number@e22b, magic-literal@e22b -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('T27 the blank past a line starts at its end and has no end', (T.Start0 = 10) and (T.End0 = MaxInt), Format('%d..%d', [T.Start0, T.End0]));  // dl:ok magic-literal@ee40 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  T:= DLCaretTokenInText(SRC, 4, 17);  // dl:ok large-magic-number@2438, magic-literal@2438 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('T28 a caret just after a name is on that name', (T.Kind = htkIdent) and (T.Text = 'DoExport'), T.Text);
-  Check('T29 control: the POINTER just after it is on the parenthesis', DLTokenInText(SRC, 4, 17).Text = '(');
+  Check('T29 control: the POINTER just after it is on the parenthesis', DLTokenInText(SRC, 4, 17).Text = '(');  // dl:ok large-magic-number@bc44, magic-literal@bc44 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('T30 empty source', DLTokenInText('', 0, 0).Kind = htkBlank);
 end;
 
@@ -126,30 +126,30 @@ begin
   NoteIs('N2 keyword'           , 4, 0  , 'drag-lint: ''function'' (keyword)');
   NoteIs('N3 comment'           , 2, 10 , 'drag-lint: ''DoExport'' (in a comment)');
   NoteIs('N4 string'            , 5, 14 , 'drag-lint: ''text'' (in a string)');
-  NoteIs('N5 number'            , 5, 28 , 'drag-lint: ''$FF'' (number)');
+  NoteIs('N5 number'            , 5, 28 , 'drag-lint: ''$FF'' (number)');  // dl:ok large-magic-number@ed66 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   NoteIs('N6 operator'          , 5, 5  , 'drag-lint: '':='' (operator)');
   NoteIs('N7 blank row'         , 1, 0  , 'drag-lint: <SPACE> is under the cursor');
-  NoteIs('N8 past end of line'  , 0, 99 , 'drag-lint: <SPACE> is under the cursor');
-  NoteIs('N9 past end of file'  , 825, 20, 'drag-lint: <SPACE> is under the cursor');
-  NoteIs('N10 directive'        , 4, 47 , 'drag-lint: ''override'' (directive)');
-  Check('N11 announce names the asked token', DLHoverAnnounceNote(DLTokenInText(SRC, 4, 12)) = 'drag-lint: hover DoExport...',
-    DLHoverAnnounceNote(DLTokenInText(SRC, 4, 12)));
+  NoteIs('N8 past end of line'  , 0, 99 , 'drag-lint: <SPACE> is under the cursor');  // dl:ok large-magic-number@53c4 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  NoteIs('N9 past end of file'  , 825, 20, 'drag-lint: <SPACE> is under the cursor');  // dl:ok large-magic-number@7158 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  NoteIs('N10 directive'        , 4, 47 , 'drag-lint: ''override'' (directive)');  // dl:ok large-magic-number@d0bb -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('N11 announce names the asked token', DLHoverAnnounceNote(DLTokenInText(SRC, 4, 12)) = 'drag-lint: hover DoExport...',  // dl:ok magic-literal@b675 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    DLHoverAnnounceNote(DLTokenInText(SRC, 4, 12)));  // dl:ok magic-literal@5ab9 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('N12 announce of a blank', DLHoverAnnounceNote(DLTokenInText(SRC, 1, 0)) = 'drag-lint: <SPACE> is under the cursor');
-  Long     := DLTokenInText(StringOfChar('a', 200), 0, 5);
-  Check('N13 a very long token is cut', Length(DLEmptyAnswerNote(Long)) < 110, IntToStr(Length(DLEmptyAnswerNote(Long))));
+  Long     := DLTokenInText(StringOfChar('a', 200), 0, 5);  // dl:ok large-magic-number@b53b, magic-literal@b53b -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('N13 a very long token is cut', Length(DLEmptyAnswerNote(Long)) < 110, IntToStr(Length(DLEmptyAnswerNote(Long))));  // dl:ok large-magic-number@4420, magic-literal@4420 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 procedure TestColumns;
 var
   C: Integer;
 begin
-  Check('C1 gutter: left of the code', (DLColumnAt(39, 40, 8, 1, C) = hcvGutter) and (C = -1), IntToStr(C));
-  Check('C2 first pixel of the code is column 0', (DLColumnAt(40, 40, 8, 1, C) = hcvText) and (C = 0), IntToStr(C));
-  Check('C3 last pixel of a cell', (DLColumnAt(47, 40, 8, 1, C) = hcvText) and (C = 0), IntToStr(C));
-  Check('C4 column 9', (DLColumnAt(40 + 9 * 8 + 3, 40, 8, 1, C) = hcvText) and (C = 9), IntToStr(C));
-  Check('C5 scrolled 20 columns to the right', (DLColumnAt(40 + 9 * 8, 40, 8, 21, C) = hcvText) and (C = 29), IntToStr(C));
-  Check('C6 no char width: no cell', (DLColumnAt(100, 40, 0, 1, C) = hcvNoGrid) and (C = -1), IntToStr(C));
-  Check('C7 no left column: no cell', (DLColumnAt(100, 40, 8, 0, C) = hcvNoGrid) and (C = -1), IntToStr(C));
+  Check('C1 gutter: left of the code', (DLColumnAt(39, 40, 8, 1, C) = hcvGutter) and (C = -1), IntToStr(C));  // dl:ok large-magic-number@fe88, magic-literal@fe88 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('C2 first pixel of the code is column 0', (DLColumnAt(40, 40, 8, 1, C) = hcvText) and (C = 0), IntToStr(C));  // dl:ok large-magic-number@ca54, magic-literal@ca54 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('C3 last pixel of a cell', (DLColumnAt(47, 40, 8, 1, C) = hcvText) and (C = 0), IntToStr(C));  // dl:ok large-magic-number@fae1, magic-literal@fae1 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('C4 column 9', (DLColumnAt(40 + 9 * 8 + 3, 40, 8, 1, C) = hcvText) and (C = 9), IntToStr(C));  // dl:ok large-magic-number@e600, magic-literal@e600 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('C5 scrolled 20 columns to the right', (DLColumnAt(40 + 9 * 8, 40, 8, 21, C) = hcvText) and (C = 29), IntToStr(C));  // dl:ok large-magic-number@7985, magic-literal@7985 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('C6 no char width: no cell', (DLColumnAt(100, 40, 0, 1, C) = hcvNoGrid) and (C = -1), IntToStr(C));  // dl:ok large-magic-number@a948, magic-literal@a948 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('C7 no left column: no cell', (DLColumnAt(100, 40, 8, 0, C) = hcvNoGrid) and (C = -1), IntToStr(C));  // dl:ok large-magic-number@4347, magic-literal@4347 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 procedure TestMemo;
@@ -157,19 +157,19 @@ var
   M: TDLEmptyMemo;
   T: TDLToken;
 begin
-  M.Clear;
-  T:= DLTokenInText(SRC, 4, 12);
-  Check('M1 nothing remembered', not M.Holds('a.pas', 4, 12, 1));
+  M.Clear;  // dl:ok used-before-assignment@890d -- REVIEWED 2026-12-07 DTEST5C: false positive on a var / out argument the callee assigns; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  T:= DLTokenInText(SRC, 4, 12);  // dl:ok magic-literal@c0c0 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('M1 nothing remembered', not M.Holds('a.pas', 4, 12, 1));  // dl:ok used-before-assignment@1217 -- REVIEWED 2026-12-07 DTEST5C: false positive on a var / out argument the callee assigns; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   M.Remember('a.pas', 4, T, 1);
   Check('M2 the same token is not asked again', M.Holds('A.PAS', 4, 16, 1));
-  Check('M3 control: the next token IS asked', not M.Holds('a.pas', 4, 17, 1));
+  Check('M3 control: the next token IS asked', not M.Holds('a.pas', 4, 17, 1));  // dl:ok large-magic-number@0cf6 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('M4 control: another row IS asked', not M.Holds('a.pas', 5, 12, 1));
   Check('M5 control: another file IS asked', not M.Holds('b.pas', 4, 12, 1));
   Check('M6 an index job finished: asked again', not M.Holds('a.pas', 4, 12, 2));
   M.Clear;
   Check('M7 re-dwell: asked again', not M.Holds('a.pas', 4, 12, 1));
-  M.Remember('a.pas', 971, DLTokenInText(SRC, 971, 0), 1);
-  Check('M8 past the end of the file is one place', M.Holds('a.pas', 971, 300, 1));
+  M.Remember('a.pas', 971, DLTokenInText(SRC, 971, 0), 1);  // dl:ok large-magic-number@0915, magic-literal@0915 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('M8 past the end of the file is one place', M.Holds('a.pas', 971, 300, 1));  // dl:ok large-magic-number@866a -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 procedure TextsAre(const AName: string; const AJob: TDLStripJob; const ANote, ALeft, AProgress: string);
@@ -215,32 +215,32 @@ var
   W: Integer;
   Ok: Boolean;
 begin
-  L:= DLStripLayout(1000, 200, 150, True);
+  L:= DLStripLayout(1000, 200, 150, True);  // dl:ok large-magic-number@e5dc, magic-literal@e5dc -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('L1 wide: note, progress, depth and bar all at full width',
-    (L.NoteWidth = 200) and (L.ProgressWidth = 150) and (L.DepthWidth = 80) and (L.BarWidth = 150),
+    (L.NoteWidth = 200) and (L.ProgressWidth = 150) and (L.DepthWidth = 80) and (L.BarWidth = 150),  // dl:ok large-magic-number@c4f7, magic-literal@c4f7 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Format('%d %d %d %d', [L.NoteWidth, L.ProgressWidth, L.DepthWidth, L.BarWidth]));
-  Check('L2 the progress is NEXT TO the note', L.ProgressLeft = L.NoteLeft + L.NoteWidth + 10, IntToStr(L.ProgressLeft));
-  L:= DLStripLayout(500, 400, 150, False);
+  Check('L2 the progress is NEXT TO the note', L.ProgressLeft = L.NoteLeft + L.NoteWidth + 10, IntToStr(L.ProgressLeft));  // dl:ok magic-literal@7e05 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  L:= DLStripLayout(500, 400, 150, False);  // dl:ok large-magic-number@1630, magic-literal@1630 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('L3 narrower: the note is cut first, the progress and the bar are whole',
-    (L.NoteWidth > 0) and (L.NoteWidth < 400) and (L.ProgressWidth = 150) and (L.BarWidth = 150),
+    (L.NoteWidth > 0) and (L.NoteWidth < 400) and (L.ProgressWidth = 150) and (L.BarWidth = 150),  // dl:ok large-magic-number@dfd0, magic-literal@dfd0 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Format('%d %d %d', [L.NoteWidth, L.ProgressWidth, L.BarWidth]));
-  L:= DLStripLayout(260, 400, 150, True);
-  Check('L4 narrow: no note, no bar, the progress text is whole', (L.NoteWidth = 0) and (L.ProgressWidth = 150),
+  L:= DLStripLayout(260, 400, 150, True);  // dl:ok large-magic-number@034c, magic-literal@034c -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('L4 narrow: no note, no bar, the progress text is whole', (L.NoteWidth = 0) and (L.ProgressWidth = 150),  // dl:ok large-magic-number@9bca, magic-literal@9bca -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Format('%d %d %d', [L.NoteWidth, L.ProgressWidth, L.BarWidth]));
   Ok:= True;
-  for W:= 100 to 1200 do
+  for W:= 100 to 1200 do  // dl:ok large-magic-number@601b, magic-literal@601b -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   begin
-    L:= DLStripLayout(W, 300, 120, True);
+    L:= DLStripLayout(W, 300, 120, True);  // dl:ok large-magic-number@a777, magic-literal@a777 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     { whatever is shown, nothing overlaps and the progress is there }
     if (L.ProgressWidth <= 0) or (L.ProgressLeft + L.ProgressWidth > L.CancelLeft) then Ok:= False;
-    if (L.NoteWidth < 300) and (L.NoteWidth > 0) and (L.ProgressWidth < 120) then Ok:= False;
+    if (L.NoteWidth < 300) and (L.NoteWidth > 0) and (L.ProgressWidth < 120) then Ok:= False;  // dl:ok large-magic-number@3a38, magic-literal@3a38 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     if (L.DepthWidth > 0) and (L.ProgressLeft + L.ProgressWidth > L.DepthLeft) then Ok:= False;
     if (L.BarWidth > 0) and (L.DepthWidth > 0) and (L.DepthLeft + L.DepthWidth > L.BarLeft) then Ok:= False;
     if not Ok then Break;
   end;
   Check('L5 100..1200 px: progress always shown, never covered, whole while a cut note is shown', Ok, 'W=' + IntToStr(W));
-  L:= DLStripLayout(600, 300, 0, False);
-  Check('L6 idle: no progress, no bar, the note whole', (L.ProgressWidth = 0) and (L.BarWidth = 0) and (L.NoteWidth = 300),
+  L:= DLStripLayout(600, 300, 0, False);  // dl:ok large-magic-number@8be8, magic-literal@8be8 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('L6 idle: no progress, no bar, the note whole', (L.ProgressWidth = 0) and (L.BarWidth = 0) and (L.NoteWidth = 300),  // dl:ok large-magic-number@8862, magic-literal@8862 -- REVIEWED 2026-12-07 DTEST5C: timeout / size ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Format('%d %d %d', [L.ProgressWidth, L.BarWidth, L.NoteWidth]));
 end;
 

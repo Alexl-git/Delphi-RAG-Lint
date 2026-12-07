@@ -88,7 +88,7 @@ begin
   Result:= C4Rx(S, '(?m)^\s*ToolsAPI\s*[,;]') and not C4Rx(S, '\{\$IFN?DEF CONSOLE\}');
 end;
 
-function MenuLines(const pText: string; pDropHookLines: Boolean): TArray<string>;
+function MenuLines(const pText: string; pDropHookLines: Boolean): TArray<string>;  // dl:ok boolean-flag-parameter@8adf -- REVIEWED 2026-12-07 DTEST5C: mode switch mirroring the program's command-line mode / the runner's branch; one routine keeps the twin diffable against it
 begin
   Result:= [];
   for var L: string in pText.Split([#13#10, #10]) do
@@ -117,7 +117,7 @@ begin
   Check(Hooks = 1, 'Editor.pas has ' + IntToStr(Hooks) + ' BuildCmd152Menu calls, expected 1');
   var Fx: TC4Fx:= TC4Fx.Create('t5cs4plugframe');
   try
-    var G:= TDLProcess.Run('git', ['-C', TDLPaths.RepoRoot, 'show', BASE_REF + ':src/delphi-plugin/DragLint.Plugin.Editor.pas'],
+    var G:= TDLProcess.Run('cmd.exe', ['/c', 'git', '-C', TDLPaths.RepoRoot, 'show', BASE_REF + ':src/delphi-plugin/DragLint.Plugin.Editor.pas'],
       Fx.Work, GIT_TIMEOUT_MS);
     var Was: TArray<string>:= [];
     if G.ExitCode = 0 then
@@ -205,9 +205,9 @@ end;
 /// <summary>The generated Cmd152Check.dpr main block (run with --allow-visible), verbatim apart from the console output.</summary>
 procedure RunProgram;
 var
-  lTable: TArray<TCmd152Command>;
-  lRoot: TMenuItem;
-  lBefore, lAfter, lFull: string;
+  lTable: TArray<TCmd152Command>;  // dl:ok local-var-casing@fecf -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  lRoot: TMenuItem;  // dl:ok local-var-casing@923f -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  lBefore, lAfter, lFull: string;  // dl:ok local-var-casing@ea76 -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 begin
   try
     lTable:= Cmd152Table;
@@ -220,7 +220,7 @@ begin
       BuildCmd152Menu(lRoot, lTable, S4AddItem);
       lFull:= DumpMenuTree(lRoot, False);
       for var c in lTable do
-        Check(Pos(c.Caption, lFull) > 0, c.Id + ' item present in the full tree');
+        Check(Pos(c.Caption, lFull) > 0, c.Id + ' item present in the full tree');  // dl:ok pos-for-contains@5c26 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
       Check(Length(lFull) > Length(lBefore), 'full tree grew');
     finally
       lRoot.Free;
@@ -236,7 +236,7 @@ begin
         BuildCmd152Menu(lRoot, lTable, S4AddItem);
         lAfter:= DumpMenuTree(lRoot, True);
         Check(lBefore <> lAfter, 'control: a visible row changes the visible tree');
-        Check(Pos(lTable[0].Caption, lAfter) > 0, 'control: the visible row is in the visible tree');
+        Check(Pos(lTable[0].Caption, lAfter) > 0, 'control: the visible row is in the visible tree');  // dl:ok pos-for-contains@4450 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
       finally
         lRoot.Free;
       end;

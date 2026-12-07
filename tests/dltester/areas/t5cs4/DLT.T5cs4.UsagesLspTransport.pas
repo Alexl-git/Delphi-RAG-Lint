@@ -4,7 +4,7 @@ unit DLT.T5cs4.UsagesLspTransport;
 /// `lsp` session answers draglint/usages on a fixture index, every bucket of that reply has the row count `usages --json` gives,
 /// the pure reader (UsagesQueryTests.dpr, linked in-process over src\delphi-plugin\DragLint.Plugin.UsagesQuery.pas) reads the
 /// real envelope, and the form / editor source anchors hold.</summary>
-/// <remarks>34 tests: the runner's 5 LSP / parity checks, the 19 checks of UsagesQueryTests.dpr run with --reply (they replace
+/// <remarks>37 tests: the runner's 5 LSP / parity checks, the 22 checks of UsagesQueryTests.dpr run with --reply (they replace
 /// the runner's "compiles" and "the pure reader passes" checks: the DLTester build is the compile gate) and the runner's 10 source
 /// anchors. The LSP session is a SPAWNED engine fed its framed requests on a redirected stdin file (cmd.exe /c ... &lt; file, as
 /// t3s11 Wiring does for serve); the reply is read from its stdout after stdin EOF ends the session, where the runner reads the
@@ -50,7 +50,7 @@ uses
   DragLint.Plugin.UsagesQuery;
 
 const
-  CHECKS = 34;
+  CHECKS = 37;
   SYMBOL = 'FValue';
   LSP_TIMEOUT_MS = 120000;
   BUCKETS: array[0..9] of string = ('declarations', 'reads', 'writes', 'calls', 'types', 'attributes', 'events', 'raises',
@@ -88,7 +88,7 @@ end;
 function PsCount(pObj: TJSONValue; const pKey: string): Integer;
 begin
   Result:= 1;
-  if not (pObj is TJSONObject) then
+  if pObj is not TJSONObject then
     Exit;
   var V: TJSONValue:= TJSONObject(pObj).GetValue(pKey);
   if V is TJSONArray then
@@ -101,7 +101,7 @@ begin
   Result:= '';
   for var K: string in BUCKETS do
     if PsCount(pA, K) <> PsCount(pB, K) then
-      Result:= Result + Format(' %s=%d/%d', [K, PsCount(pA, K), PsCount(pB, K)]);
+      Result:= Result + Format(' %s=%d/%d', [K, PsCount(pA, K), PsCount(pB, K)]);  // dl:ok concat-in-loop@8d0f -- REVIEWED 2026-12-07 DTEST5C: a few short words (bucket names / file:line of a defect); never more than a handful
   Result:= Result.Trim;
 end;
 
@@ -145,21 +145,21 @@ begin
     Check('3e a result that is not an object', not Reads('{"id":1,"result":null}', Json));
     Check('3f nil', not UsagesFromReply(nil, Json));
 
-    Check('4a subset', ServerCoversDbs(['C:\a.sqlite'], ['C:\b.sqlite', 'C:\A.SQLITE']));
-    Check('4b equal set, blanks skipped', ServerCoversDbs(['', 'C:\a.sqlite', 'C:\b.sqlite'], ['C:\a.sqlite', '', 'C:\b.sqlite']));
-    Check('4c a foreign DB', not ServerCoversDbs(['C:\a.sqlite', 'C:\c.sqlite'], ['C:\a.sqlite', 'C:\b.sqlite']));
-    Check('4d an empty query', not ServerCoversDbs([], ['C:\a.sqlite']));
-    Check('4e only blanks', not ServerCoversDbs([''], ['C:\a.sqlite']));
-    Check('4f a server with no DB', not ServerCoversDbs(['C:\a.sqlite'], []));
+    Check('4a subset', ServerCoversDbs(['C:\a.sqlite'], ['C:\b.sqlite', 'C:\A.SQLITE']));  // dl:ok hardcoded-absolute-path@e8e9 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check('4b equal set, blanks skipped', ServerCoversDbs(['', 'C:\a.sqlite', 'C:\b.sqlite'], ['C:\a.sqlite', '', 'C:\b.sqlite']));  // dl:ok hardcoded-absolute-path@7397 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check('4c a foreign DB', not ServerCoversDbs(['C:\a.sqlite', 'C:\c.sqlite'], ['C:\a.sqlite', 'C:\b.sqlite']));  // dl:ok hardcoded-absolute-path@31cb -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check('4d an empty query', not ServerCoversDbs([], ['C:\a.sqlite']));  // dl:ok hardcoded-absolute-path@4935 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check('4e only blanks', not ServerCoversDbs([''], ['C:\a.sqlite']));  // dl:ok hardcoded-absolute-path@08cd -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check('4f a server with no DB', not ServerCoversDbs(['C:\a.sqlite'], []));  // dl:ok hardcoded-absolute-path@2263 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 
-    Check('6a the asked client, alive: still waiting', not UsagesRequestOrphaned(7, GObjA, GObjA, True));
-    Check('6b another client now: orphaned', UsagesRequestOrphaned(7, GObjA, GObjB, True));
-    Check('6c no client now: orphaned', UsagesRequestOrphaned(7, GObjA, nil, False));
-    Check('6d the asked client, dead: orphaned', UsagesRequestOrphaned(7, GObjA, GObjA, False));
+    Check('6a the asked client, alive: still waiting', not UsagesRequestOrphaned(7, GObjA, GObjA, True));  // dl:ok magic-literal@cdd3 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check('6b another client now: orphaned', UsagesRequestOrphaned(7, GObjA, GObjB, True));  // dl:ok magic-literal@84da -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check('6c no client now: orphaned', UsagesRequestOrphaned(7, GObjA, nil, False));  // dl:ok magic-literal@b386 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    Check('6d the asked client, dead: orphaned', UsagesRequestOrphaned(7, GObjA, GObjA, False));  // dl:ok magic-literal@00ed -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check('6e nothing in flight: never orphaned', not UsagesRequestOrphaned(0, GObjA, GObjB, True));
 
     Check('5a a real envelope is read', Reads(TFile.ReadAllText(pReplyFile, TEncoding.UTF8), Json));
-    Check('5b it names the symbol', Pos('"name":"' + pName + '"', Json) > 0, Copy(Json, 1, PREVIEW_LEN));
+    Check('5b it names the symbol', Pos('"name":"' + pName + '"', Json) > 0, Copy(Json, 1, PREVIEW_LEN));  // dl:ok pos-for-contains@94c6 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   finally
     GObjB.Free;
     GObjA.Free;

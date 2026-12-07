@@ -105,11 +105,11 @@ end;
 /// (string constants here, files in the runner).</summary>
 procedure RunProgram;
 var
-  lMine: TArray<TCmd152Command>;
-  lRoot: TMenuItem;
-  lVisible: string;
-  lCmd: TCmd152Command;
-  lGot, lWant: string;
+  lMine: TArray<TCmd152Command>;  // dl:ok local-var-casing@6f98 -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  lRoot: TMenuItem;  // dl:ok local-var-casing@923f -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  lVisible: string;  // dl:ok local-var-casing@a749 -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  lCmd: TCmd152Command;  // dl:ok local-var-casing@3413 -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  lGot, lWant: string;  // dl:ok local-var-casing@be8b -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 begin
   try
     SetLength(lMine, 0);
@@ -148,7 +148,7 @@ begin
     end;
 
     { command line for a caret position }
-    lGot:= CheckInitCommandLine('C:\x y\drag-lint.exe', 'C:\p q\UnitB.pas', 'C:\d b\App.sqlite', CARET_LINE, CARET_COL);
+    lGot:= CheckInitCommandLine('C:\x y\drag-lint.exe', 'C:\p q\UnitB.pas', 'C:\d b\App.sqlite', CARET_LINE, CARET_COL);  // dl:ok hardcoded-absolute-path@6913 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Expect(lGot, '"C:\x y\drag-lint.exe" check-init --at "C:\p q\UnitB.pas:14:12" --db "C:\d b\App.sqlite" --json', 'command line');
 
     { MAY-BE-UNSET: use, witness hops, writers, limits }
@@ -169,7 +169,7 @@ begin
       'T||0|0|check-init UnitA.GReady: SET' + sLineBreak +
       'M|C:\src\UnitB.pas|15|7|use in UnitB.Go: SET' + sLineBreak;
     Expect(lGot, lWant, 'SET lines');
-    Check(Pos('checkInit', lGot) = 0, 'SET carries no callee hint');
+    Check(Pos('checkInit', lGot) = 0, 'SET carries no callee hint');  // dl:ok pos-for-contains@4b58 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 
     { UNKNOWN-CALLEE (HBTAIL): the hint is there -- positive control of the check above }
     lGot:= Render(CheckInitMessages(UNK_JSON, EXIT_ONE));
@@ -178,7 +178,7 @@ begin
       'M||0|0|UNKNOWN-CALLEE: a call the index cannot resolve may set it; answer the callee in <project>\_D-RAG\drag-lint-project.json "checkInit": {"callees": {"<Name>": "sets" or "reads"}}' + sLineBreak +
       'M|C:\src\UnitB.pas|16|3|use in UnitB.Go: MAY-BE-UNSET [unknown-callee]' + sLineBreak;
     Expect(lGot, lWant, 'UNKNOWN-CALLEE lines');
-    Check(Pos('checkInit', lGot) > 0, 'UNKNOWN-CALLEE carries the callee hint');
+    Check(Pos('checkInit', lGot) > 0, 'UNKNOWN-CALLEE carries the callee hint');  // dl:ok pos-for-contains@4b63 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 
     { engine error: one title with the first output line }
     lGot:= Render(CheckInitMessages(ERR_TXT, EXIT_TWO));
@@ -229,7 +229,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t5cs4hbide');
   try
     RunProgram;
-    var Menu: TArray<string>:= S4EntrySurfaces(ENTRY, 'ide-menu', 'path');
+    var Menu: TArray<string>:= S4EntrySurfaces(ENTRY, 'ide-menu', 'path', '');
     var Ctx: TArray<string>:= S4EntrySurfaces(ENTRY, 'ide-context', 'caption', 'Editor');
     Check(S4Has(Menu, 'drag-lint > Analyze > ' + CAPTION), 'entry lacks ide-menu path ''drag-lint > Analyze > ' + CAPTION + ''' (has: ' + string.Join('; ', Menu) + ')');
     Check(S4Has(Ctx, 'drag-lint > ' + CAPTION), 'entry lacks ide-context caption ''drag-lint > ' + CAPTION + ''' (has: ' + string.Join('; ', Ctx) + ')');

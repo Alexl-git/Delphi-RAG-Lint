@@ -1,4 +1,4 @@
-unit DLT.T5cs4.V162ThreadJoinChild;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-07 DTEST5C: child-mode unit; the area manifest links it so its initialization answers --t5cs4-threadjoin
+unit DLT.T5cs4.V162ThreadJoinChild;
 
 /// <summary>tests\teardown\ThreadJoinTests.dpr as a DLTester1.exe child mode (twin of run_v162_shutdown_av.ps1 section A): the JoinOrPin contract, the owned main-thread queue and the owned anonymous threads of DRagLint.Core.ThreadJoin.</summary>
 /// <remarks>Child mode of DLTester1.exe: when the first argument is --t5cs4-threadjoin, this unit's initialization runs the ported
@@ -62,7 +62,7 @@ begin
   ForceQueueOwned(procedure begin Ran[SLOT_WORKER]:= True; end);
 end;
 
-procedure Check(const AName: string; AOk: Boolean; const ADetail: string = '');
+procedure Check(const AName: string; AOk: Boolean; const ADetail: string = '');  // dl:ok boolean-flag-parameter@406d -- REVIEWED 2026-12-07 DTEST5C: mode switch mirroring the program's command-line mode / the runner's branch; one routine keeps the twin diffable against it
 begin
   if AOk then
   begin
@@ -146,7 +146,7 @@ begin
     QT:= TQueueThread.Create(False);
     { not QT.WaitFor: on the main thread it pumps CheckSynchronize itself }
     WaitForSingleObject(QT.Handle, INFINITE);
-    QT.Free;
+    QT.Free;  // dl:ok unprotected-object-free@0607 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check('worker closure pending too', OwnedQueuePending = 2, IntToStr(OwnedQueuePending));
     Check('StopOwnedQueue withdraws both', StopOwnedQueue = 2);
     CheckSynchronize(0);
@@ -188,7 +188,7 @@ initialization
   if (ParamCount >= 1) and (ParamStr(1) = '--t5cs4-threadjoin') then
   begin
     RunChild;
-    Halt(ExitCode);
+    Halt(ExitCode);  // dl:ok halt-in-library@559a -- REVIEWED 2026-12-07 DTEST5C: child-process switch: DLTester1.exe re-launched as the ported program's own child ends here before DUnitX starts; never reached in a test run
   end;
 
 end.

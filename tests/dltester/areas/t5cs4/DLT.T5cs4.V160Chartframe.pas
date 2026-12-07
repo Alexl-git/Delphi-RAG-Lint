@@ -16,7 +16,7 @@ uses
 
 type
   /// <summary>tests\chartframe\ChartHostTests.Cases: the IDE-free half of the Chart panel (DragLint.Plugin.ChartHost).</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@52dd -- REVIEWED 2026-12-07 DTEST5C: ported DUnitX fixture (tests\chartframe\ChartHostTests.Cases): one class per the original, kept identical
   [Category('t5cs4')]
   TDLT5cs4ChartHostPureTests = class
   public
@@ -355,7 +355,7 @@ begin
   Assert.AreEqual(Ord(vheUsage), Ord(ClassifyViewHostExit(2)));
   Assert.AreEqual(Ord(vheNoWebView2), Ord(ClassifyViewHostExit(3)));  // dl:ok magic-literal@dfe7 -- the literal IS the expectation (the wire value / exit code under test)
   Assert.AreEqual(Ord(vheEmbedTimeout), Ord(ClassifyViewHostExit(VIEW_HOST_EXIT_EMBED_TIMEOUT)));
-  Assert.AreEqual(Ord(vheOther), Ord(ClassifyViewHostExit($C0000005)));  // dl:ok magic-literal@c789 -- the literal IS the expectation (the wire value / exit code under test)
+  Assert.AreEqual(Ord(vheOther), Ord(ClassifyViewHostExit($C0000005)));
   Assert.IsFalse(ViewHostExitFallsBack(vheClosed), 'a closed host is not a failure');
   for var K: TViewHostExit:= vheNotImplemented to High(TViewHostExit) do
     Assert.IsTrue(ViewHostExitFallsBack(K), 'every failure falls back to the browser');
@@ -364,7 +364,7 @@ end;
 procedure TDLT5cs4ChartHostPureTests.NoWebView2MessageNamesTheRuntime;
 begin
   Assert.Contains(ViewHostExitMessage(VIEW_HOST_EXIT_NO_WEBVIEW2), 'WebView2 Runtime');
-  Assert.Contains(ViewHostExitMessage($C0000005), 'C0000005', 'an unknown code is shown in hex');  // dl:ok magic-literal@5d4f -- the literal IS the expectation (the wire value / exit code under test)
+  Assert.Contains(ViewHostExitMessage($C0000005), 'C0000005', 'an unknown code is shown in hex');
   Assert.AreNotEqual('', ViewHostExitMessage(VIEW_HOST_EXIT_NOT_IMPLEMENTED));
 end;
 

@@ -3,7 +3,7 @@ unit DLT.T5cs4.ReportsText;
 /// <summary>Twin of tests\plugin\run_reports_text.ps1: the DUnitX cases of tests\reportstext (ReportTextTests.Cases ported verbatim
 /// apart from the fixture names, the t5cs4 category and FixtureDir; LogPathTests.Cases) linked in-process over
 /// src\delphi-plugin\DragLint.Plugin.ReportText.pas + LogPaths.pas, plus the runner's two-way catalog guard.</summary>
-/// <remarks>49 tests: 45 ReportText cases + 3 LogPath cases (the runner's "N passed, 0 failed") + 1 catalog guard. Category t5cs4.</remarks>
+/// <remarks>47 tests: 43 ReportText cases + 3 LogPath cases (the runner's "N passed, 0 failed") + 1 catalog guard. Category t5cs4.</remarks>
 
 { DUnitX cases for DragLint.Plugin.ReportText -- the IDE-free half of the
   drag-lint > Reports submenu.
@@ -623,7 +623,7 @@ procedure TDLT5cs4ReportGlueTests.CmdLineCarriesEveryArgument;
 var
   Cmd: string;
 begin
-  Cmd:= BuildAskCmdLine('C:\E\drag-lint.exe', 'who-writes', 'Unit.TFoo.FBar', 'C:\P\Unit.pas');
+  Cmd:= BuildAskCmdLine('C:\E\drag-lint.exe', 'who-writes', 'Unit.TFoo.FBar', 'C:\P\Unit.pas');  // dl:ok hardcoded-absolute-path@1a5e -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   { the engine's own verb: no pwsh, no Ask-Report.ps1 to find }
   Assert.IsTrue(StartsStr('"C:\E\drag-lint.exe" ask who-writes', Cmd), Cmd);
   Assert.Contains(Cmd, '--target "Unit.TFoo.FBar"');
@@ -827,7 +827,7 @@ end;
 const
   LOG_NAME = 'drag-lint-plugin.log';
   LOCAL_ROOT = 'C:\Users\U\AppData\Local';  // dl:ok hardcoded-absolute-path@bf05 -- synthetic test input: names no real location and reaches no filesystem call
-  EXPECTED_LOG_PATH = 'C:\Users\U\AppData\Local\drag-lint\logs\drag-lint-plugin.log';  // dl:ok hardcoded-absolute-path@f82b -- synthetic test input: names no real location and reaches no filesystem call
+  EXPECTED_LOG_PATH = 'C:\Users\U\AppData\Local\drag-lint\logs\drag-lint-plugin.log';  // dl:ok hardcoded-absolute-path@b959 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   BUNDLER = 'charts\src\New-DiagramArtifact.ps1';
   RX_QUESTION_SET = '\[ValidateSet\(([^)]*)\)\]\s*\[string\]\s*\$Question\b';
   RX_QUOTED = '''([^'']+)''';

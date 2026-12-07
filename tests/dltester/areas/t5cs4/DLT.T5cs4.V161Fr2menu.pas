@@ -57,13 +57,13 @@ end;
 /// <summary>The generated Fr2MenuCheck.dpr main block, verbatim apart from the console output.</summary>
 procedure RunProgram;
 var
-  lText: string;
-  lCmd: TCmd152Command;
-  lCount: Integer;
-  lHasCalc, lHasEvents: Boolean;
+  lText: string;  // dl:ok local-var-casing@1f7d -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  lCmd: TCmd152Command;  // dl:ok local-var-casing@3413 -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  lCount: Integer;  // dl:ok local-var-casing@db70 -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  lHasCalc, lHasEvents: Boolean;  // dl:ok local-var-casing@5628 -- REVIEWED 2026-12-07 DTEST5C: names of the test program kept so the twin diffs against it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 begin
   try
-    lCount:= 0; lHasCalc:= False; lHasEvents:= False;
+    lCount:= 0; lHasCalc:= False; lHasEvents:= False;  // dl:ok multiple-statements-per-line@c947 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     for lCmd in Cmd152Table do
       if lCmd.OwnerLane = 'TTIDE' then
       begin
@@ -74,11 +74,11 @@ begin
     Check(lCount = TTIDE_ROWS, 'sixteen TTIDE rows, got ' + IntToStr(lCount));
     Check(lHasCalc, 'gen-calc row visible under Field Repository');
     Check(lHasEvents, 'gen-events row visible under Field Repository');
-    Check(FieldRepoCalcGenArgs('C:\a b\f.dfm', 'qry1', False) = '--dfm "C:\a b\f.dfm" --unit "C:\a b\f.pas" --dataset "qry1"', 'calc dry: ' + FieldRepoCalcGenArgs('C:\a b\f.dfm', 'qry1', False));
+    Check(FieldRepoCalcGenArgs('C:\a b\f.dfm', 'qry1', False) = '--dfm "C:\a b\f.dfm" --unit "C:\a b\f.pas" --dataset "qry1"', 'calc dry: ' + FieldRepoCalcGenArgs('C:\a b\f.dfm', 'qry1', False));  // dl:ok hardcoded-absolute-path@1c20 -- REVIEWED 2026-12-07 DTEST5C: fixture path, never opened on disk, ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check(FieldRepoCalcGenArgs('f.dfm', '', True) = '--dfm "f.dfm" --unit "f.pas" --apply', 'calc apply no dataset: ' + FieldRepoCalcGenArgs('f.dfm', '', True));
     Check(FieldRepoEventGenArgs('f.dfm', 'vw1', False) = '--dfm "f.dfm" --unit "f.pas" --to "vw1"', 'events dry: ' + FieldRepoEventGenArgs('f.dfm', 'vw1', False));
     Check(FieldRepoEventGenArgs('f.dfm', 'vw1', True) = '--dfm "f.dfm" --unit "f.pas" --to "vw1" --apply', 'events apply: ' + FieldRepoEventGenArgs('f.dfm', 'vw1', True));
-    Check(InProcessApplyVerdict(faoApplied, 'T', '', lText) and (Pos('applied to the open form (not saved; File > Revert undoes it)', lText) > 0) and (Pos('T', lText) = 1), 'applied: stop + notice: ' + lText);
+    Check(InProcessApplyVerdict(faoApplied, 'T', '', lText) and (Pos('applied to the open form (not saved; File > Revert undoes it)', lText) > 0) and (Pos('T', lText) = 1), 'applied: stop + notice: ' + lText);  // dl:ok pos-for-contains@2f2c -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     Check(InProcessApplyVerdict(faoFailed, 'T', 'boom', lText) and (lText = 'T: boom'), 'failed: stop + message: ' + lText);
     Check(not InProcessApplyVerdict(faoFallback, 'T', 'not open', lText) and (lText = 'in-process apply: not open'), 'fallback: run disk path, log text: ' + lText);
   except

@@ -25,13 +25,13 @@ function S4AddItem(pParent: TMenuItem; const pCaption: string; pClick: TCmd152Cl
 /// <param name="pField">Field to read, e.g. path or caption.</param>
 /// <param name="pHost">When not empty, only surfaces whose host equals it.</param>
 /// <returns>The values in entry order.</returns>
-function S4EntrySurfaces(const pEntry, pType, pField: string; const pHost: string = ''): TArray<string>;
+function S4EntrySurfaces(const pEntry, pType, pField: string; const pHost: string): TArray<string>;
 
 /// <summary>PowerShell's -contains: True when pList holds pValue (case-insensitive, as -contains).</summary>
 /// <param name="pList">Values.</param>
 /// <param name="pValue">Value looked for.</param>
 /// <returns>True when found.</returns>
-function S4Has(const pList: TArray<string>; const pValue: string): Boolean;
+function S4Has(const pList: array of string; const pValue: string): Boolean;
 
 implementation
 
@@ -41,7 +41,7 @@ uses
   System.JSON,
   DLT.Paths;
 
-function S4AddItem(pParent: TMenuItem; const pCaption: string; pClick: TCmd152Click): TMenuItem;
+function S4AddItem(pParent: TMenuItem; const pCaption: string; pClick: TCmd152Click): TMenuItem;  // dl:ok unused-parameter@9b69 -- REVIEWED 2026-12-07 DTEST5C: signature fixed by TCmd152AddItem; the programs ignore the click too
 begin
   Result:= TMenuItem.Create(pParent);
   Result.Caption:= pCaption;
@@ -68,7 +68,7 @@ begin
   end;
 end;
 
-function S4Has(const pList: TArray<string>; const pValue: string): Boolean;
+function S4Has(const pList: array of string; const pValue: string): Boolean;
 begin
   Result:= False;
   for var S: string in pList do

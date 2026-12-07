@@ -15,7 +15,7 @@ implementation
 
 uses
   DLT.T5cs4.RenamePreviewRefusals,
-  DLT.T5cs4.ReportsText,
+  DLT.T5cs4.ReportsText,  // dl:ok unused-unit-in-uses@e5d4 -- REVIEWED 2026-12-07 DTEST5C: area manifest by design: listed so the unit initialization registers its DUnitX fixtures
   DLT.T5cs4.SurfaceSplit,
   DLT.T5cs4.UnsavedPolicy,
   DLT.T5cs4.UpdateCheck,
@@ -25,7 +25,7 @@ uses
   DLT.T5cs4.V152TtideMenu,
   DLT.T5cs4.V154Ttdialog,
   DLT.T5cs4.V1541Hovernote,
-  DLT.T5cs4.V160Chartframe,
+  DLT.T5cs4.V160Chartframe,  // dl:ok unused-unit-in-uses@5536 -- REVIEWED 2026-12-07 DTEST5C: area manifest by design: listed so the unit initialization registers its DUnitX fixtures
   DLT.T5cs4.V161Fr2menu,
   DLT.T5cs4.V161Ttota,
   DLT.T5cs4.V162ShutdownAv,

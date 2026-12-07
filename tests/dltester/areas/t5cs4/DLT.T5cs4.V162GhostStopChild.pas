@@ -1,4 +1,4 @@
-unit DLT.T5cs4.V162GhostStopChild;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-07 DTEST5C: child-mode unit; the area manifest links it so its initialization answers --t5cs4-ghoststop
+unit DLT.T5cs4.V162GhostStopChild;
 
 /// <summary>tests\teardown\GhostTextStopTests.dpr as a DLTester1.exe child mode (twin of run_v162_shutdown_av.ps1 section C): TGhostTextServer.Stop joins its accept thread within 1.5 s while an inheriting child lives, and an abandoned accept thread outlives Free.</summary>
 /// <remarks>Child mode of DLTester1.exe: when the first argument is --t5cs4-ghoststop, this unit's initialization runs the ported
@@ -35,7 +35,7 @@ var
   Passed: Integer = 0;
   Failed: Integer = 0;
 
-procedure Check(const AName: string; AOk: Boolean; const ADetail: string = '');
+procedure Check(const AName: string; AOk: Boolean; const ADetail: string = '');  // dl:ok boolean-flag-parameter@406d -- REVIEWED 2026-12-07 DTEST5C: mode switch mirroring the program's command-line mode / the runner's branch; one routine keeps the twin diffable against it
 begin
   if AOk then
   begin
@@ -78,7 +78,7 @@ var
 function BlockingCompletion(const APrompt, ASuffix: string): string;
 begin
   GEntered.SetEvent;
-  GGate.WaitFor(ABANDON_GATE_MS);
+  GGate.WaitFor(ABANDON_GATE_MS);  // dl:ok waitfor-result-ignored@84dd -- REVIEWED 2026-12-07 DTEST5C: the following check reports the outcome; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Result:= '';
 end;
 
@@ -110,10 +110,10 @@ var
 begin
   for I:= 1 to SCRIBBLE_BLOCKS do
   begin
-    GetMem(P, ASizeA);
-    FillChar(P^, ASizeA, $FF);
+    GetMem(P, ASizeA);  // dl:ok raw-memory-leak@dbb5 -- REVIEWED 2026-12-07 DTEST5C: deliberate leak that scribbles freed blocks (the child process ends next); ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    FillChar(P^, ASizeA, $FF);  // dl:ok magic-literal@3c8a -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
     GetMem(P, ASizeB);
-    FillChar(P^, ASizeB, $FF);
+    FillChar(P^, ASizeB, $FF);  // dl:ok magic-literal@2d73 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   end;
 end;
 
@@ -138,7 +138,7 @@ var
   Before: Integer;
   T0    : UInt64;
 begin
-  WSAStartup($0202, Wsa);
+  WSAStartup($0202, Wsa);  // dl:ok magic-literal@5131 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   GLinesCS.Enter;
   try ALines.Clear; finally GLinesCS.Leave; end;   { scenario 1's thread said 'exit' already }
   Port:= PORT_BASE + PORT_SPREAD + Random(PORT_SPREAD);
@@ -225,7 +225,7 @@ initialization
   if (ParamCount >= 1) and (ParamStr(1) = '--t5cs4-ghoststop') then
   begin
     RunChild;
-    Halt(ExitCode);
+    Halt(ExitCode);  // dl:ok halt-in-library@559a -- REVIEWED 2026-12-07 DTEST5C: child-process switch: DLTester1.exe re-launched as the ported program's own child ends here before DUnitX starts; never reached in a test run
   end;
 
 end.

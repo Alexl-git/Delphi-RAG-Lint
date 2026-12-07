@@ -77,7 +77,7 @@ begin
     var Lines: TArray<string>:= TFile.ReadAllLines(F);
     for var I: Integer:= 0 to High(Lines) do
       if C4Rx(Lines[I], 'TThread\.CreateAnonymousThread') then
-        Plain:= Plain + Format(' %s:%d', [TPath.GetFileName(F), I + 1]);
+        Plain:= Plain + Format(' %s:%d', [TPath.GetFileName(F), I + 1]);  // dl:ok concat-in-loop@4054 -- REVIEWED 2026-12-07 DTEST5C: a few short words (bucket names / file:line of a defect); never more than a handful
   end;
   Check('H: every plugin anonymous thread is owned (CreateOwnedAnonymousThread)', Plain = '', Plain);
   Check('C: GhostTextStopTests all pass', ChildPasses(pFx, '--t5cs4-ghoststop', GHOSTSTOP_CHECKS, D), D);
