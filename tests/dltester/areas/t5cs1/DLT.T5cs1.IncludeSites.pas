@@ -64,7 +64,9 @@ end;
 /// <summary>The seven TAB fields of a site line; seven empty fields when there is no line.</summary>
 function FieldsOf(const pSites: TArray<string>): TArray<string>;
 begin
-  Result:= (if Length(pSites) >= 1 then pSites[0].Split([#9]) else []);
+  Result:= nil;
+  if Length(pSites) >= 1 then
+    Result:= pSites[0].Split([#9]);
   while Length(Result) < FIELD_COUNT do
     Result:= Result + [''];
 end;
