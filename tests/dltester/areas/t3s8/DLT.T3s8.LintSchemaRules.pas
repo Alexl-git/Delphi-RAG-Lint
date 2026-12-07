@@ -25,7 +25,7 @@ type
     /// <param name="pId">Check id.</param>
     [Test]
     [TestCaseProvider('DLTC4Checks')]
-    procedure T1SchemaCheck(const pId: string);
+    procedure T1LintSchemaRulesCheck(const pId: string);
   end;
 
 implementation
@@ -338,13 +338,13 @@ begin
   FRec.Free;
 end;
 
-procedure TDLT3s8LintSchemaRulesTest.T1SchemaCheck(const pId: string);
+procedure TDLT3s8LintSchemaRulesTest.T1LintSchemaRulesCheck(const pId: string);
 begin
   FRec.AssertCheck(pId);
 end;
 
 initialization
-  TC4Registry.Add('T1SchemaCheck', [
+  TC4Registry.Add('T1LintSchemaRulesCheck', [
     'K0 fixture variants differ from the backup', 'K1 repository restored', 'K2 link-orm linked the ORM fields',
     'T1a DIMABBR_MAXLEN 35 vs domain 10 fires', 'T1b DIMNAME_MAXLEN 35 = 35 silent', 'T1c NOPE_MAXLEN silent', 'T1d lower-case orders_note_maxlen fires',
     'T1e CFG_ITEM_CODE_MAXLEN -> CFG$ITEM fires', 'T1f non-MAXLEN constant silent', 'T2a 21-char literal into NOTE fires', 'T2b 20-char literal silent',
