@@ -44,7 +44,7 @@
     * same-unit implementation-section calls still resolve (`ExportedHelper ->
       HiddenHelper`) -- rung 1 must NOT inherit rung 2's interface-only filter
 
-  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. Needs python on PATH for the sqlite
+  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. Reads the sqlite
   read-back (same as run_nested_call_resolution.ps1).
 #>
 [CmdletBinding()]
@@ -191,27 +191,25 @@ end.
 
 $db = Join-Path $scratch 'ulcall.sqlite'
 
-$py = Join-Path $scratch 'edges.py'
-@'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-rows = c.execute(
-  "SELECT src.qualified_name, tgt.qualified_name, ce.confidence, "
-  "       COALESCE(tgt.signature,'') "
-  "FROM call_edges ce "
-  "JOIN refs r      ON r.id   = ce.ref_id "
-  "JOIN symbols src ON src.id = r.enclosing_symbol_id "
-  "JOIN symbols tgt ON tgt.id = ce.target_symbol_id").fetchall()
-for a, b, conf, sig in sorted(rows):
-    print("%s|%s|%s|%s" % (a, b, conf, sig.replace("|", "/")))
-'@ | Set-Content $py -Encoding ascii
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path (Resolve-Path $Exe).Path -Parent) 'sqlite3.dll')
+function Get-CallEdgeLines([string]$Database) {
+  $rows = [System.Collections.Generic.List[object[]]]::new()
+  foreach ($r in [DlSqlite]::Query($Database, "SELECT src.qualified_name, tgt.qualified_name, ce.confidence, COALESCE(tgt.signature,'') FROM call_edges ce JOIN refs r ON r.id = ce.ref_id JOIN symbols src ON src.id = r.enclosing_symbol_id JOIN symbols tgt ON tgt.id = ce.target_symbol_id")) {
+    $rows.Add([object[]]@("$($r[0])", "$($r[1])", "$($r[2])", "$($r[3])"))
+  }
+  $rows.Sort([Comparison[object[]]]{ param($x, $y)
+    for ($i = 0; $i -lt 4; $i++) { $c = [string]::CompareOrdinal($x[$i], $y[$i]); if ($c -ne 0) { return $c } }
+    return 0 })
+  return @($rows | ForEach-Object { '{0}|{1}|{2}|{3}' -f $_[0], $_[1], $_[2], $_[3].Replace('|', '/') })
+}
 
 Push-Location C:\TEMP
 try {
   & { $ErrorActionPreference = 'Continue'; & $exePath index $scratch --db $db --quiet 2>$null } | Out-Null
   Check 'index exits 0' ($LASTEXITCODE -eq 0)
 
-  $edges = @(python $py $db)
+  $edges = @(Get-CallEdgeLines $db)
   Write-Host ("  edges:") -ForegroundColor DarkGray
   $edges | ForEach-Object { Write-Host ("    " + $_) -ForegroundColor DarkGray }
 

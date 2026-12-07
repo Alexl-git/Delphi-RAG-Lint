@@ -31,7 +31,7 @@
     R5  index --all        -> the manifest path (BuildPlanItem) refuses too;
                               it is the path every real project DB is built by
 
-  The stamp is planted with python's sqlite3 and CHECKPOINTED, so the planted
+  The stamp is planted through tests\DlSqlite.ps1 and CHECKPOINTED, so the planted
   value sits in the main file and the md5 before the engine runs is of a file
   that holds it. Without the checkpoint the engine's own connection close would
   fold the -wal in and the md5 would change with NO engine write at all.
@@ -67,26 +67,16 @@ $Exe = (Resolve-Path $Exe).Path
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 
-# ---- python helpers: read / plant a schema_meta value, checkpointed ---------
-$pyGet = Join-Path $WorkDir 'meta_get.py'
-WriteAscii $pyGet @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-r = c.execute("SELECT value FROM schema_meta WHERE key = ?", (sys.argv[2],)).fetchone()
-print('' if r is None else r[0])
-c.close()
-'@
-$pySet = Join-Path $WorkDir 'meta_set.py'
-WriteAscii $pySet @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.execute("INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)", (sys.argv[2], sys.argv[3]))
-c.commit()
-c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-c.close()
-'@
-function MetaGet([string]$Db, [string]$Key) { (& python $pyGet $Db $Key).Trim() }
-function MetaSet([string]$Db, [string]$Key, [string]$Value) { & python $pySet $Db $Key $Value | Out-Null }
+# ---- SQLite helpers: read / plant a schema_meta value, checkpointed ---------
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function MetaGet([string]$Db, [string]$Key) {
+  $v = [DlSqlite]::Scalar($Db, "SELECT value FROM schema_meta WHERE key = '$($Key.Replace("'", "''"))'")
+  if ($null -eq $v) { return '' } else { return "$v".Trim() }
+}
+function MetaSet([string]$Db, [string]$Key, [string]$Value) {
+  [void][DlSqlite]::Exec($Db, "INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('$($Key.Replace("'", "''"))', '$($Value.Replace("'", "''"))'); PRAGMA wal_checkpoint(TRUNCATE);")
+}
 function StampVersion([string]$Fp) { if ($Fp -match '^v=([^;]+);') { return $Matches[1] } else { return '' } }
 function PlantExtractor([string]$Db, [string]$Version) {
   $fp = MetaGet $Db 'indexer_fingerprint'
@@ -142,7 +132,7 @@ $fp0 = MetaGet $pristine 'indexer_fingerprint'
 Check 'V3 fixture stamp carries the engine extractor version' ((StampVersion $fp0) -eq $engineVer) "stamp=$fp0"
 $schema0 = MetaGet $pristine 'schema_version'
 Check 'V4 fixture carries a numeric schema_version' ($schema0 -match '^\d+$') "schema_version=$schema0"
-$files0 = (& python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute('SELECT COUNT(*) FROM files').fetchone()[0])" $pristine).Trim()
+$files0 = "$([DlSqlite]::Scalar($pristine, 'SELECT COUNT(*) FROM files'))".Trim()
 Check 'V5 fixture is POPULATED (files rows > 0), not merely present' ([int]$files0 -gt 0) "files=$files0"
 
 $db = Join-Path $WorkDir 'under-test.sqlite'

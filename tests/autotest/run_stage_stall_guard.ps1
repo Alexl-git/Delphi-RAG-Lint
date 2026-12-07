@@ -12,7 +12,7 @@
     S5 NO FALSE KILL: moving counter, armed, RAM critical: LOW MEMORY line, exit 0
     S6 the flag itself: --stall-exit-min 1 is accepted and a short hold is not stopped
 
-  Scratch only (-WorkDir); never a real project DB. Needs python on PATH. pwsh 7.
+  Scratch only (-WorkDir); never a real project DB. pwsh 7.
 #>
 [CmdletBinding()]
 param(
@@ -43,8 +43,10 @@ function Run-Exe([string[]]$ArgList, [hashtable]$EnvVars = @{}) {
   return @{ Code = $p.ExitCode; Text = $o.Result + $e.Result; Ms = $sw.ElapsedMilliseconds }
 }
 function Mix([hashtable]$A, [hashtable]$B) { $m = $A.Clone(); foreach ($k in $B.Keys) { $m[$k] = $B[$k] }; return $m }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
 function Counts([string]$Db) {
-  return [string](& python -I -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute('SELECT count(*) FROM refs WHERE symbol_id IS NOT NULL').fetchone()[0], c.execute('SELECT count(*) FROM call_edges').fetchone()[0], c.execute('PRAGMA integrity_check').fetchone()[0])" $Db)
+  Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+  return "$([DlSqlite]::Scalar($Db, 'SELECT count(*) FROM refs WHERE symbol_id IS NOT NULL')) $([DlSqlite]::Scalar($Db, 'SELECT count(*) FROM call_edges')) $([DlSqlite]::Scalar($Db, 'PRAGMA integrity_check'))"
 }
 
 try {

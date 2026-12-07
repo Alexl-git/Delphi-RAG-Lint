@@ -112,16 +112,14 @@ Check 'ASSERT: ... and not VER370 (FlorenceOnly absent)' (-not $tc.Has.FlorenceO
 Check 'ASSERT: CompilerVersion 33 >= 30 -> ModernApi' ($tc.Has.ModernApi -and -not $tc.Has.AncientApi) ''
 Write-Host ''
 Write-Host 'fingerprint' -ForegroundColor Cyan
-$py = Join-Path $WorkDir 'fp.py'
-Write-Ascii $py @'
-import sqlite3, sys
-print(sqlite3.connect(sys.argv[1]).execute("select value from schema_meta where key='indexer_fingerprint'").fetchone()[0])
-'@
-$fpRio = ((python $py $rio.Db) -join '').Trim()
-$fpFlo = ((python $py $flo.Db) -join '').Trim()
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function Get-Fingerprint([string]$Database) { return "$([DlSqlite]::Scalar($Database, "select value from schema_meta where key='indexer_fingerprint'"))".Trim() }
+$fpRio = Get-Fingerprint $rio.Db
+$fpFlo = Get-Fingerprint $flo.Db
 Check 'ASSERT: a 10.3 index is stamped cv=33' ($fpRio -match ';cv=33$') $fpRio
 Check 'CONTROL: a Delphi 13 index keeps the stamp it always had (no cv= limb)' ($fpFlo -notmatch 'cv=') $fpFlo
-$fpTc = ((python $py $tc.Db) -join '').Trim()
+$fpTc = Get-Fingerprint $tc.Db
 Check 'ASSERT: a --target-compiler 10.3 index is stamped cv=33' ($fpTc -match ';cv=33$') $fpTc
 
 Write-Host ''

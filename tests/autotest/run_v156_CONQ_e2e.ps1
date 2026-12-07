@@ -19,7 +19,7 @@
 
   Positive control of the whole script: -Exe <an engine whose index has no copy pass> (lane CON-Q
   before the merge of CON-I): every check on a repository hit, a link or a caption tier FAILS.
-  Run from a NEUTRAL CWD, pwsh 7. Needs python (sqlite3) on PATH for E-B3 and E-D6.
+  Run from a NEUTRAL CWD, pwsh 7. Seeds and edits scratch DBs through tests\DlSqlite.ps1.
 #>
 [CmdletBinding()]
 param([string]$Exe = '', [string]$Work = '', [switch]$KeepScratch)
@@ -82,12 +82,8 @@ function Edit-File([string]$File, [string]$Old, [string]$New) {
   if (-not $t.Contains($Old)) { throw "fixture text not found in ${File}: $Old" }
   [IO.File]::WriteAllText($File, $t.Replace($Old, $New), [Text.Encoding]::ASCII)
 }
-function Run-Py([string]$Code, [string[]]$Argv) {
-  $py = Join-Path $work 'step.py'
-  [IO.File]::WriteAllText($py, $Code, [Text.Encoding]::ASCII)
-  $o = & { $ErrorActionPreference = 'Continue'; & python.exe -I $py @Argv 2>&1 | ForEach-Object { "$_" } }
-  return @{ rc = $LASTEXITCODE; out = (@($o) -join ' ') }
-}
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 
 Write-Host '== v156 CON-I + CON-Q end to end: index --project, then query --concept ==' -ForegroundColor Cyan
 
@@ -212,24 +208,20 @@ Check 'E-D2 the DisplayLabel still finds the field as a dfm-caption hit: place p
 # E-B3 code links. They are derived from call_literal_args, which only an engine with the 1.56
 # literal-argument emitter (lane EXT-A1) fills. Without it the three rows are seeded here, as
 # run_v156_CONI.ps1 I12 does, and the DERIVATION + the query are what is proven.
-$seed = @'
-import sqlite3, sys
-con = sqlite3.connect(sys.argv[1])
-have = con.execute("SELECT COUNT(*) FROM call_literal_args WHERE callee_name IN ('FieldByName', 'FindField')").fetchone()[0]
-if have == 0:
-    def fid(name):
-        return con.execute("SELECT id FROM files WHERE lower(path) LIKE ?", ('%' + name,)).fetchone()[0]
-    def sym(name):
-        return con.execute("SELECT id FROM symbols WHERE name = ? AND kind IN ('method', 'procedure', 'function') ORDER BY id", (name,)).fetchone()[0]
-    rows = [(fid('umain.pas'), 0, sym('CustomerNameChanged'), 40, 24, 'FieldByName', 'qryCustomers', 0, 1, 40, 36, 'string', 'NAME'),
-            (fid('umain.pas'), 1, sym('CustomerNameChanged'), 42, 26, 'FindField', 'tblSuppliers', 0, 1, 42, 36, 'string', 'NAME'),
-            (fid('utools.pas'), 0, sym('CopyName'), 13, 7, 'FieldByName', 'pDs', 0, 1, 13, 19, 'string', 'NAME')]
-    con.executemany("INSERT INTO call_literal_args (file_id, ordinal, symbol_id, call_line, call_col, callee_name, receiver_text, arg_index, arg_count, lit_line, lit_col, lit_kind, value) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
-    con.commit()
-print('seeded' if have == 0 else 'emitted')
-con.close()
-'@
-$sd = Run-Py $seed @($A)
+$seedRc = 0
+$have = [long][DlSqlite]::Scalar($A, "SELECT COUNT(*) FROM call_literal_args WHERE callee_name IN ('FieldByName', 'FindField')")
+if ($have -eq 0) {
+  function Get-FileId([string]$Name) { return [long][DlSqlite]::Scalar($A, "SELECT id FROM files WHERE lower(path) LIKE '%$Name'") }
+  function Get-SymId([string]$Name) { return [long][DlSqlite]::Scalar($A, "SELECT id FROM symbols WHERE name = '$Name' AND kind IN ('method', 'procedure', 'function') ORDER BY id") }
+  $cols = 'file_id, ordinal, symbol_id, call_line, call_col, callee_name, receiver_text, arg_index, arg_count, lit_line, lit_col, lit_kind, value'
+  $seedRows = @(
+    "$(Get-FileId 'umain.pas'), 0, $(Get-SymId 'CustomerNameChanged'), 40, 24, 'FieldByName', 'qryCustomers', 0, 1, 40, 36, 'string', 'NAME'",
+    "$(Get-FileId 'umain.pas'), 1, $(Get-SymId 'CustomerNameChanged'), 42, 26, 'FindField', 'tblSuppliers', 0, 1, 42, 36, 'string', 'NAME'",
+    "$(Get-FileId 'utools.pas'), 0, $(Get-SymId 'CopyName'), 13, 7, 'FieldByName', 'pDs', 0, 1, 13, 19, 'string', 'NAME'")
+  $sql = ($seedRows | ForEach-Object { "INSERT INTO call_literal_args ($cols) VALUES ($_);" }) -join ' '
+  $seedRc = [DlSqlite]::Exec($A, $sql)
+}
+$sd = @{ rc = $seedRc; out = $(if ($have -eq 0) { 'seeded' } else { 'emitted' }) }
 $how = $sd.out.Trim()
 Check "E-B3 setup: call_literal_args has the FieldByName rows ($how)" (($sd.rc -eq 0) -and ($how -in 'seeded', 'emitted')) "($($sd.out))"
 Edit-File (Join-Path $app 'uJoin.dfm') "Caption = 'Join'" "Caption = 'Join 2'"
@@ -277,7 +269,8 @@ Check 'E-D6 directory-scan index: note "repository: not copied (this index was m
 Check 'E-D6 it neither says "made before 1.56" nor tells the user to run index --project INTO the directory-scan DB' (($r.err -notmatch 'made before 1\.56') -and (-not $r.err.Contains("--db $D")) -and ($rp.note -notmatch '--db')) "(err: $($r.err.Trim()))"
 $O = Join-Path $work 'pre156.sqlite'
 [IO.File]::Copy($N, $O, $true)
-$del = Run-Py "import sqlite3, sys`ncon = sqlite3.connect(sys.argv[1])`ncon.execute('DELETE FROM repo_copy')`ncon.commit()`nprint(con.execute('SELECT COUNT(*) FROM repo_copy').fetchone()[0])`ncon.close()`n" @($O)
+$delRc = [DlSqlite]::Exec($O, 'DELETE FROM repo_copy')
+$del = @{ rc = $delRc; out = "$([DlSqlite]::Scalar($O, 'SELECT COUNT(*) FROM repo_copy'))" }
 $r = Run-Concept $O 'customer name' @('--project', $dproj)
 Check 'E-D7 control: a PROJECT index with no repo_copy row keeps the 1.56 note and its index --project --db advice' (($del.rc -eq 0) -and ($del.out.Trim() -eq '0') -and ($r.err.Contains("repository: not copied yet (index made before 1.56); run: drag-lint index --project $dproj --db $O"))) "(py $($del.out); err: $($r.err.Trim()))"
 
