@@ -8,6 +8,8 @@ interface
 implementation
 
 uses
+  DLT.T5bs2.ConvertSelectionEditorWiring,
+  DLT.T5bs2.DocDriftExceptionFps,
   DLT.T5bs2.IdentifierCaseMismatch,
   DLT.T5bs2.InitOrderHazard,
   DLT.T5bs2.LhTypes,
