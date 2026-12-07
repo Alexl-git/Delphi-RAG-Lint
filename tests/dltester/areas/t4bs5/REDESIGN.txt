@@ -1,0 +1,5 @@
+run_v152_BK-TOOLING.ps1	B27 arm: run_hermetic_engine_guard.ps1 is RED on the lane tip (flags run_cond_select_guard, run_cond_select, run_v152_FIXLIB, run_v167_ORM167_O2_lint, run_v167_RG_D, run_v167_TAILS167_LINT as lacking Get-HermeticEngine)	add Get-HermeticEngine to those six runners (or review them into the guard's allow list), then twin the B27 check as a pwsh-child exit-0 test
+run_v152_BK-TTFINISH.ps1	IDE arm runs tests\plugin\run_v152_TTIDE_menu.ps1 (IDE plugin runner)	move the six-rows-visible assertion to a plugin-unit test that needs no IDE
+run_v152_BK-TTFINISH.ps1	golden arm needs DL_TEST_ORM_REPO (an ORM repo file, SKIP in the runner)	check a small golden .dlrepo into tests\fixtures so the arm always runs
+run_v152_TTFINISH_prepare_queries.ps1	--apply / rollback arms run the compile gate (dcc, Win64 build of the fixture) -- handed to 4E/4F	a DLTester compile helper (TDLCompile) shared by the 4E/4F lanes, then twin the 7 apply / rollback checks
+run_v158_RC_fresh_hold.ps1	ide-release hold written by Move-LibraryAside	give Move-LibraryAside an injectable hold command (a stub exe or a -HoldCommand script block) so the twin never calls ide-release

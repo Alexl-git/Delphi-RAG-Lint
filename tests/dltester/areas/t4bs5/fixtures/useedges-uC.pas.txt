@@ -1,0 +1,63 @@
+unit uC;
+
+interface
+
+uses uP;
+
+type
+  TUser = class
+  private
+    FA: TAlpha;
+    FU: TNoSuchType;
+  public
+    procedure ReadIt;
+    procedure IncIt;
+    procedure VarIt;
+    procedure OutIt;
+    procedure ConstIt;
+    procedure Props;
+  end;
+
+implementation
+
+procedure TUser.ReadIt;
+var
+  L: Integer;
+begin
+  L := FA.Cnt; { R1 }
+end;
+
+procedure TUser.IncIt;
+begin
+  Inc(FA.Cnt); { I1 }
+end;
+
+procedure TUser.VarIt;
+begin
+  Bump(FA.Cnt); { V1 }
+end;
+
+procedure TUser.OutIt;
+begin
+  Take(FA.Cnt); { O1 }
+end;
+
+procedure TUser.ConstIt;
+begin
+  Show(FA.Cnt); { K1 }
+end;
+
+procedure TUser.Props;
+var
+  L: Integer;
+  B: Boolean;
+begin
+  FA.Items[0] := 1; { P1 }
+  L := FA.Items[1]; { P2 }
+  FA.RO := 2; { P3 }
+  L := FA.WO; { P4 }
+  B := FA.Flag; { P5 }
+  B := FU.Flag; { P6 }
+end;
+
+end.
