@@ -47,9 +47,8 @@
   note also expected reparse-owed at dsWarn; it ships at dsBad, which is
   stronger, and that is asserted as-shipped.
 
-  Needs: python (sqlite3) -- the same dependency run_resolver_stamp_absent_is_stale
-  already has, and for the same reason: ageing a fingerprint is a write the
-  engine deliberately offers no verb for.
+  Ageing a fingerprint is a write the engine deliberately offers no verb for, so
+  the runner does it with tests\DlSqlite.ps1.
 
   Run from a NEUTRAL CWD, pwsh 7.
 #>
@@ -81,10 +80,8 @@ if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -Foreground
 $Exe = (Resolve-Path $Exe).Path
 $diagPath = Join-Path $Dir 'DragLint.Plugin.Diagnose.pas'
 if (-not (Test-Path $diagPath)) { Write-Host "FATAL: not found: $diagPath" -ForegroundColor Red; exit 2 }
-if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-  Write-Host 'SKIP: python not on PATH -- ageing a fingerprint needs sqlite3' -ForegroundColor Yellow
-  exit 0
-}
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 
 # =============================== HALF A ====================================
 Write-Host '== A. the ENGINE decides freshness, and must tell the three states apart ==' -ForegroundColor Cyan
@@ -110,11 +107,9 @@ end.
 '@
 $db = Join-Path $WorkDir '_D-RAG\App.sqlite'
 
-$py = Join-Path $WorkDir 'exec.py'
-[System.IO.File]::WriteAllText($py,
-  "import sqlite3,sys`nc=sqlite3.connect(sys.argv[1])`nc.execute(sys.argv[2])`nc.commit();c.close()`n",
-  [System.Text.Encoding]::ASCII)
-
+function Invoke-DbExec([string]$Db, [string]$Sql) {
+  $rc = [DlSqlite]::Exec($Db, $Sql); if ($rc -ne 0) { throw "sqlite rc=$rc : $Sql" }
+}
 function Reindex { & { $ErrorActionPreference = 'Continue'; & $Exe index --project (Join-Path $WorkDir 'App.dpr') --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null }
 function IndexRow {
   $j = (& { $ErrorActionPreference = 'Continue'; & $Exe info --json --db $db 2>$null }) -join "`n"
@@ -130,7 +125,7 @@ Check 'CONTROL: an untouched index reports verdict=current' `
   "got '$($rowOk.verdict)' -- if the control is not current, the aged cases below prove nothing"
 
 # --- resolve-owed: the CHEAP owed state -------------------------------------
-& python $py $db "DELETE FROM schema_meta WHERE key='resolver_fingerprint'" | Out-Null
+Invoke-DbExec $db "DELETE FROM schema_meta WHERE key='resolver_fingerprint'"
 $rowRes = IndexRow
 Check 'a MISSING resolver stamp is resolve-owed, not current' `
   (($null -ne $rowRes) -and ($rowRes.verdict -eq 'resolve-owed')) `
@@ -141,7 +136,7 @@ Check 'and it is flagged on the RESOLVER, not the indexer' `
 
 # --- reparse-owed: the EXPENSIVE owed state ---------------------------------
 Reindex
-& python $py $db "UPDATE schema_meta SET value='v=0.0.1-ancient;schema=21;pp=1;plat=win64' WHERE key='indexer_fingerprint'" | Out-Null
+Invoke-DbExec $db "UPDATE schema_meta SET value='v=0.0.1-ancient;schema=21;pp=1;plat=win64' WHERE key='indexer_fingerprint'"
 $rowRep = IndexRow
 Check 'an index a whole extractor version behind is reparse-owed' `
   (($null -ne $rowRep) -and ($rowRep.verdict -eq 'reparse-owed')) `
@@ -155,7 +150,7 @@ Check 'and it is flagged on the INDEXER' `
 # refused (a writer never downgrades), so neither owed remedy is available.
 # Deliberately NOT re-indexed first: the indexer stamp is still aged, and
 # index-newer must OUTRANK reparse-owed (the engine may not write it at all).
-& python $py $db "UPDATE schema_meta SET value='r=99.0.0-future;schema=1' WHERE key='resolver_fingerprint'" | Out-Null
+Invoke-DbExec $db "UPDATE schema_meta SET value='r=99.0.0-future;schema=1' WHERE key='resolver_fingerprint'"
 $rowNew = IndexRow
 Check 'an index resolved by a NEWER engine is index-newer' `
   (($null -ne $rowNew) -and ($rowNew.verdict -eq 'index-newer')) `

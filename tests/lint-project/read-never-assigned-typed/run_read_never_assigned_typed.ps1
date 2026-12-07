@@ -62,10 +62,10 @@ Check 'run 2 --disable: no finding of the rule' ((@(RuleLines $r2all)).Count -eq
 
 $old = Join-Path $scratch 'old.sqlite'
 Copy-Item $db $old
-$py = Join-Path $scratch 'strip.py'
 $stmt = 'DR' + 'OP TABLE ref_receivers'
-[IO.File]::WriteAllText($py, "import sqlite3, sys`nc = sqlite3.connect(sys.argv[1])`nc.execute('$stmt')`nc.commit()`nc.close()`n")
-& python -I $py $old
+. (Join-Path $PSScriptRoot '..\..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
+$null = [DlSqlite]::Exec($old, $stmt)
 $gone = @(& { $ErrorActionPreference = 'Continue'; & $exePath sql --db $old --query "SELECT name FROM sqlite_master WHERE name = 'ref_receivers'" 2>&1 | ForEach-Object { "$_" } }) -join ' '
 Check 'the control DB really has no ref_receivers' ($gone -match '\b0 row') $gone
 $r3 = @(RuleLines (Parse-Findings (& { $ErrorActionPreference = 'Continue'; & $exePath lint-all --db $old --format json --rule $Rule 2>$null })))
