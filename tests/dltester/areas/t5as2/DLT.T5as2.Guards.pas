@@ -231,9 +231,9 @@ begin
   FRec.Check('SinceSummaryUntouched', SinceAfter.Contains('<summary>Two since tags; the parser models only one.</summary>'), SinceAfter);
 
   FRec.Check('ReindexExitsZero', TFX.Index(Src, Db, FWork).ExitCode = 0);
-  var Names: array[0..5] of string:= ('Unterminated', 'Stray', 'Decayed', 'Unfenced', 'Blast', 'Since');
-  var Qnames: array[0..5] of string:= ('guards.UnterminatedFenceHandProse', 'guards.StrayFenceEndHandProse', 'guards.ValueBesideDecayedFence',
-    'guards.UnfencedRemarksTail', 'guards.AbortBlastRadius', 'guards.TwoSinceTags');
+  var Names: TArray<string>:= ['Unterminated', 'Stray', 'Decayed', 'Unfenced', 'Blast', 'Since'];
+  var Qnames: TArray<string>:= ['guards.UnterminatedFenceHandProse', 'guards.StrayFenceEndHandProse', 'guards.ValueBesideDecayedFence',
+    'guards.UnfencedRemarksTail', 'guards.AbortBlastRadius', 'guards.TwoSinceTags'];
   for var I: Integer:= 0 to 5 do
   begin
     var J: TDLProcResult:= TFX.Document(['document', '--qname', Qnames[I], '--db', Db, '--json'], FWork);

@@ -156,7 +156,7 @@ begin
   var Md5One: string:= TD2.Md5(Tgt);
   TFX.Index(Src, Db, FWork);
   var Lines: TArray<string>:= TFile.ReadAllLines(Tgt);
-  var Names: array[0..4] of string:= ('BlockBoundary', 'ForeignNote', 'LocalMention', 'PlainProse', 'OwnershipHandover');
+  var Names: TArray<string>:= ['BlockBoundary', 'ForeignNote', 'LocalMention', 'PlainProse', 'OwnershipHandover'];
   var Blk: array[0..4] of string;
   for var I: Integer:= 0 to 4 do
   begin
