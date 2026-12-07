@@ -110,8 +110,18 @@ if (-not $SkipLint) {
   # 1.67 L2 T-12 (decided per finding): component-palette-icon is a DEPLOYMENT asset (.dcr added by the IDE package that registers the
   # component), never generator output; this runner compiles the units in a bare temp tree, so the rule cannot be satisfied here.
   $reasonedOff = @{ 'component-palette-icon' = 'icon resource belongs to the registering package, not the generated unit' }
-  $bad = @($r.Gen | Where-Object { -not $openRules.ContainsKey($_.rule) -and -not $reasonedOff.ContainsKey($_.rule) })
+  # 1.67 L2C T-12: rtti-unavailable at severity info is the rule's own note on a record property the class streams by hand
+  # (regions 16 / 17: DefineBinaryProperty) -- the warning (value lost from the stream) still counts
+  function Test-Reasoned($f) { $reasonedOff.ContainsKey($f.rule) -or (($f.rule -eq 'rtti-unavailable') -and ($f.severity -eq 'info') -and ($f.message -match 'covered by hand')) }
+  $bad = @($r.Gen | Where-Object { -not $openRules.ContainsKey($_.rule) -and -not (Test-Reasoned $_) })
   Check "lint new: every rule = 0 outside the open slices ($($bad.Count))" ($bad.Count -eq 0) (@($bad | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
+  # 1.67 L2E positive control: the accepted rtti-unavailable is ONLY the info-level 'covered by hand' note. A warning-level finding
+  # (value lost from the stream) must still count -- Test-Reasoned must refuse it, and the note itself must be accepted.
+  $wCtl = [pscustomobject]@{ rule = 'rtti-unavailable'; severity = 'warning'; message = 'covered by hand' }
+  $iCtl = [pscustomobject]@{ rule = 'rtti-unavailable'; severity = 'info'; message = 'record property covered by hand' }
+  $w2Ctl = [pscustomobject]@{ rule = 'rtti-unavailable'; severity = 'warning'; message = 'value is lost from the stream' }
+  Check 'control: rtti-unavailable at warning level still counts (never accepted as reasoned)' ((-not (Test-Reasoned $wCtl)) -and (-not (Test-Reasoned $w2Ctl)))
+  Check 'control: only the info-level covered-by-hand note of rtti-unavailable is accepted' (Test-Reasoned $iCtl)
   foreach ($o in $openRules.Keys) { Check "lint new: open slice $o still fires ($($openRules[$o])) -- else drop it from the list" (@($r.Gen | Where-Object rule -eq $o).Count -gt 0) }
   # v159 ORMGEN2 S6 (owner Q158-ORM-4): the generator verbs computing the uses clauses with the index
   # (--db = the fixture's project DB just built, --library-db) write units that are just as lint-clean;
@@ -139,7 +149,30 @@ if (-not $SkipLint) {
   Get-ChildItem -LiteralPath (Join-Path $fx 'new') -Filter 'uMic*.PAS' -File | Where-Object { $_.Name -match '^uMic(\w+DataService|StreamFields)\.PAS$' } | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
   Get-ChildItem -LiteralPath $ix -Filter *.pas -File | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
   $ri = Get-LintFindings $li
-  Check "S6: the index-computed units lint clean too ($($ri.Gen.Count))" (($ri.Total -gt 0) -and ($ri.Gen.Count -eq 0)) (@($ri.Gen | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
+  # 1.67 L2C T-12: the same per-rule reasons as lint new (component-palette-icon: the registering package's asset)
+  $riBad = @($ri.Gen | Where-Object { -not (Test-Reasoned $_) })
+  Check "S6: the index-computed units lint clean too ($($riBad.Count))" (($ri.Total -gt 0) -and ($riBad.Count -eq 0)) (@($riBad | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
+  # 1.67 L2E (T-12 tail): an OLD-format unit (no stream regions 16 - 19) that update-orm upgrades gets 17 / 19 where gen-orm
+  # writes them (behind AssignTo), so method-order stays 0. RED before the fix: they landed behind Initialize.
+  $up = Join-Path $Work 'lint-upgrade'
+  [IO.Directory]::CreateDirectory($up) | Out-Null
+  Get-ChildItem -LiteralPath $li -File | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $up $_.Name), $true) }
+  $oldFmt = 0
+  foreach ($un in 'uORMFIX.PAS', 'uPLAINFIX.PAS', 'uEMPTYFIX.PAS') {
+    $upf = Join-Path $up $un
+    if (-not (Test-Path -LiteralPath $upf)) { continue }
+    $tx = [IO.File]::ReadAllText($upf)
+    $st = [regex]::Replace($tx, '(?s)[ \t]*\{\$REGION ''(DB-RAD|DLFR) (16|17|18|19)(?: [^'']*)?''\}.*?\{\$ENDREGION ''\1 \2''\}[ \t]*\r?\n', '')
+    if ($st -ne $tx) { $oldFmt++ }
+    [IO.File]::WriteAllText($upf, $st, [Text.Encoding]::ASCII)
+  }
+  Check 'upgrade-order: the fixture units were turned into the old format (regions 16 - 19 removed)' ($oldFmt -gt 0)
+  $o3 = @(& { $ErrorActionPreference = 'Continue'; & $Exe repo update-orm --repo $repoFile --code-dir $up @idx --apply 2>&1 | ForEach-Object { "$_" } })
+  $ut = [IO.File]::ReadAllText((Join-Path $up 'uORMFIX.PAS'))
+  Check 'upgrade-order: update-orm gave the old unit its regions 17 / 19 again' (($ut -match "REGION '(DB-RAD|DLFR) 17'") -and ($ut -match "REGION '(DB-RAD|DLFR) 19'")) (($o3 | Select-Object -Last 4) -join ' | ')
+  $ru = Get-LintFindings $up
+  $moBad = @($ru.Gen | Where-Object { $_.rule -eq 'method-order' })
+  Check "upgrade-order: the upgraded old units lint method-order = 0 ($($moBad.Count))" ($moBad.Count -eq 0) (@($moBad | Select-Object -First 4 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line)" }) -join ' | ')
   # the index and the generator's table agree on every unit whose text does not vary per run (the i units carry
   # fresh GUIDs); a unit the index placed elsewhere (FMX.Types for the base-class member Log) fails here
   function Get-UsesLines([string]$p) { @([IO.File]::ReadAllLines($p) | Where-Object { $_ -match '^\s+[\w.]+[,;]\s*$' }) -join ' ' }
