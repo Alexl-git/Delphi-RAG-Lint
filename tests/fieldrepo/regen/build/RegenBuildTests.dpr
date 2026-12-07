@@ -375,6 +375,8 @@ var
   VSinkRef: IRegenRowSink;
   VSourceRows, VWritten: Int64;
   VJournal: string;
+  VNegZero: Double;
+  VLossy: string;
 begin
   VParts := SplitPlanSql('-- drag-lint repo regen-plan: 20-tables'#13#10'CREATE TABLE A (X VARCHAR(5) DEFAULT '';'','#13#10 +
     '  "Y;Z" INTEGER);'#13#10'COMMENT ON TABLE A IS ''a;b -- not a comment'';'#13#10);
@@ -469,8 +471,12 @@ begin
   { 1.67 PIPEMOD-FB (finding of PIPEMOD-CORE): the dropped-column CSV is the only copy of the data -- a double must read
     back to the same bits (15 significant digits did not: 0.1 + 0.2 came back as 0.3) }
   VJournal := '';
+  { 1.67 L2 T-3-15: the brief's values too -- 0.1, 1/3, 1e-300, -0.0 (made at run time: a literal may fold to +0), +/-MaxDouble }
+  VNegZero := 0;
+  VNegZero := -VNegZero;
+  VLossy := '';
   for var VDouble in TArray<Double>.Create(Double(0.1) + Double(0.2), 1 / 3, 1E300 / 7, 123456789.12345678,
-    -1.7976931348623157E308, 0.5) do
+    -1.7976931348623157E308, 0.5, 0.1, 1E-300, VNegZero, 1.7976931348623157E308) do
   begin
     var VField := CsvField(VDouble);
     var VCsv := Default(TPipeModCsvField);
@@ -486,9 +492,15 @@ begin
     end;
     if not CompareMem(@VBack, @VDouble, SizeOf(Double)) then
       VJournal := VJournal + VField + ' ';
+    { positive control: the RTL's FloatToStr text (15 digits) must NOT read back to these bits for at least one of the values }
+    var VLossyBack: Double := 0;
+    if not TryStrToFloat(FloatToStr(VDouble, TFormatSettings.Invariant), VLossyBack, TFormatSettings.Invariant) or
+      not CompareMem(@VLossyBack, @VDouble, SizeOf(Double)) then
+      VLossy := VLossy + FloatToStr(VDouble, TFormatSettings.Invariant) + ' ';
   end;
   Check('P21 CsvField writes a double so that it reads back to the same value (shortest round-trip form)', VJournal = '',
     'not round-tripped: ' + VJournal);
+  Check('P21b CONTROL: FloatToStr text loses bits for some of the same values (so P21 would fail on a FloatToStr writer)', VLossy <> '', 'FloatToStr round-tripped them all');
   Check('P22 ... and still in the short form where 15 digits are exact (0.5 -> "0.5", 0.1 -> "0.1")',
     (CsvField(Double(0.5)) = '"0.5"') and (CsvField(Double(0.1)) = '"0.1"'), CsvField(Double(0.1)));
 end;
