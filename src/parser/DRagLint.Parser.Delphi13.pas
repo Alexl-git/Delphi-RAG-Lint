@@ -134,7 +134,8 @@ function ScanScopedEnumSwitches(const ASource: TBytes): TArray<TScopedEnumSwitch
 implementation
 
 uses
-  DRagLint.Core.Encoding; { 1.52 EXTGAPS2: Utf8ByteColToCharCol -- index columns are character columns }
+  DRagLint.Core.Encoding  { 1.52 EXTGAPS2: Utf8ByteColToCharCol -- index columns are character columns }
+  , DRagLint.Doc.SymbolFacts; { 1.67 L6-SQLJOIN: HarvestJoinedSqlTexts -- shares the D18 SQL.Add run rule }
 
 { 1.52 EXTGAPS2: the 1-based CHARACTER column of ANode's start / end. tree-sitter reports byte columns, so
   every non-ASCII character earlier on the line moved each column the index stored. }
@@ -6602,6 +6603,9 @@ begin
     Result.UsesEntries:= State.UsesEntries.ToArray;
     Result.DiBindings := State.DiBindings .ToArray;
     Result.Literals   := HarvestStringLiterals(Root, Source);
+    { 1.67 L6-SQLJOIN: plus the JOINED text of each multi-statement / concatenated SQL build (kind 'sql-joined'),
+      so query --text finds a phrase spanning several SQL.Add lines; single literals keep their own rows. }
+    Result.Literals   := Result.Literals + HarvestJoinedSqlTexts(Root, Source);
     Result.Attributes := HarvestAttributes(Root, Source, Result.Symbols); { 1.52 BK-EXTRA (B09) }
     Result.ImplementationLine:= State.ImplementationLine; { N-06 }
   finally
