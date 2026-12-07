@@ -5179,7 +5179,7 @@ end;
 
 { 1.67 L2E: where the stream regions 17 / 19 go in a unit that has none: behind the AssignTo body (after region 6), as
   gen-orm writes them; behind Initialize (the 1.65 place) when that shape is not there; 0 when neither anchor is found }
-function ImplAnchor(const pText: string; pHas6: Boolean; const pRegion6: TDlfrRegion; pHas3: Boolean;
+function ImplAnchor(const pText: string; pHas6: Boolean; const pRegion6: TDlfrRegion; pHas3: Boolean;  // dl:ok boolean-flag-parameter@bc01 -- REVIEWED 2026-12-07 INT-MERGE2: pHas6 / pHas3 say whether the region record beside them is valid (optional-record pair), not a behaviour switch; splitting would duplicate the anchor fallback
   const pRegion3: TDlfrRegion): Integer;
 begin
   Result:= if pHas6 then AssignToEndAnchor(pText, pRegion6) else 0;
@@ -5208,6 +5208,7 @@ begin
   Has3:= False;
   Has6:= False;
   Region6:= Default(TDlfrRegion);
+  Region3:= Default(TDlfrRegion);
   for Region in Regions do
     if Region.Id = '2' then
       Kind:= Trim(Region.Start.RegionName).Split([' '])[0]
