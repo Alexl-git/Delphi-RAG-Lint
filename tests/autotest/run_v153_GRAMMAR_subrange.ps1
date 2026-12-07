@@ -107,15 +107,11 @@ $db  = Join-Path $WorkDir 'subr153.sqlite'
 $out = & { $ErrorActionPreference = 'Continue'; & $Exe index $WorkDir --db $db 2>&1 | ForEach-Object { "$_" } }
 $done = ($out | Where-Object { $_ -match '^Done\.' } | Select-Object -Last 1)
 
-$py = Join-Path $WorkDir 'dump.py'
-@"
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-print(json.dumps({
-  'refs': [{'l': r[0], 'c': r[1], 'k': r[2], 'n': r[3]} for r in c.execute('SELECT start_line, start_col, kind, name_text FROM refs')],
-  'syms': [{'l': r[0], 'k': r[1], 'n': r[2], 's': r[3], 'q': r[4]} for r in c.execute('SELECT start_line, kind, name, signature, qualified_name FROM symbols')]}))
-"@ | Set-Content $py -Encoding ascii
-$d = (& python -I $py $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $Exe) 'sqlite3.dll')
+$d = [pscustomobject]@{
+  refs = @([DlSqlite]::Query($db, 'SELECT start_line, start_col, kind, name_text FROM refs') | ForEach-Object { [pscustomobject]@{ l = $_[0]; c = $_[1]; k = $_[2]; n = $_[3] } })
+  syms = @([DlSqlite]::Query($db, 'SELECT start_line, kind, name, signature, qualified_name FROM symbols') | ForEach-Object { [pscustomobject]@{ l = $_[0]; k = $_[1]; n = $_[2]; s = $_[3]; q = $_[4] } })
+}
 
 Write-Host 'P -- the grammar parses every bound' -ForegroundColor Cyan
 Check 'P0 control: the fixture is indexed' (@($d.syms | Where-Object { $_.n -eq 'MAXCOLUMNCOUNT' }).Count -eq 1) "symbols=$(@($d.syms).Count)"

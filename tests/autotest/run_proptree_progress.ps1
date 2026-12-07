@@ -34,7 +34,7 @@
        apply_unit_rules are [bool] true
     f  kill-safety (-LibDb; copied into the work dir, never written in place):
        proptree --progress-interval 1 --depth 5 WITH write-back, killed after
-       the first progress line; PRAGMA integrity_check = ok (python sqlite3);
+       the first progress line; PRAGMA integrity_check = ok (tests\DlSqlite.ps1);
        proptree --no-write-back on the copy still answers
 
   RED 2026-09-30, the pre-T2e build (2d7cf4f3 copy), with -LibDb: 16 PASS /
@@ -306,13 +306,9 @@ if (($LibDb -eq '') -or -not (Test-Path $LibDb)) {
   $wasRunning = -not $kp.HasExited
   if ($wasRunning) { $kp.Kill(); $kp.WaitForExit() }
   Check 'f1 a progress line arrived while the default (write-back) run was live, and it was killed' ($sawLine -and $wasRunning) "saw=$sawLine running=$wasRunning"
-  $py = Get-Command python -ErrorAction SilentlyContinue
-  if ($null -eq $py) {
-    Check 'f2 python is available for PRAGMA integrity_check' $false 'python not found'
-  } else {
-    $ic = (& { $ErrorActionPreference = 'Continue'; & $py.Source -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute('PRAGMA integrity_check').fetchone()[0])" $copy 2>&1 | ForEach-Object { "$_" } }) -join ' '
-    Check 'f2 PRAGMA integrity_check on the killed copy = ok' ($ic.Trim() -eq 'ok') $ic
-  }
+  . (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $Exe) 'sqlite3.dll')
+  $ic = try { [string][DlSqlite]::Scalar($copy, 'PRAGMA integrity_check') } catch { $_.Exception.Message }
+  Check 'f2 PRAGMA integrity_check on the killed copy = ok' ($ic.Trim() -eq 'ok') $ic
   # stdout alone: this library copy prints a stale-resolver note on stderr, and
   # merged (2>&1) it can land INSIDE the JSON body.
   $r = RunSplit 'f3' @('proptree', '--qname', $Q, '--depth', '1', '--refs-as-leaves', '--no-write-back', '--json', '--db', $copy)

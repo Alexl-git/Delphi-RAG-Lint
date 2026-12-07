@@ -33,11 +33,8 @@ New-Item -ItemType Directory $WorkDir | Out-Null
 $db = "$WorkDir\v12.sqlite"
 
 # --- build a minimal v12-shaped DB: refs WITHOUT enclosing_symbol_id ---
-$py = "$WorkDir\make_v12.py"
-@'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.executescript("""
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $Exe) 'sqlite3.dll')
+$v12Sql = @'
 CREATE TABLE schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 INSERT INTO schema_meta(key, value) VALUES ('schema_version', '12');
 CREATE TABLE files (id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE,
@@ -57,28 +54,23 @@ CREATE TABLE refs (id INTEGER PRIMARY KEY,
   kind TEXT NOT NULL, name_text TEXT NOT NULL,
   start_line INTEGER NOT NULL, start_col INTEGER NOT NULL,
   end_line INTEGER NOT NULL, end_col INTEGER NOT NULL);
-""")
-c.commit()
-c.close()
-'@ | Set-Content $py -Encoding ascii
-python $py $db
-Check 'v12 fixture DB created' (($LASTEXITCODE -eq 0) -and (Test-Path $db))
+'@
+function New-V12Db([string]$Path) {
+  [IO.File]::WriteAllBytes($Path, [byte[]]@())   # a zero-byte file is a valid empty SQLite DB (DlSqlite opens read-write, no CREATE)
+  return [DlSqlite]::Exec($Path, $v12Sql)
+}
+$mkRc = New-V12Db $db
+Check 'v12 fixture DB created' (($mkRc -eq 0) -and (Test-Path $db))
 
 # --- 1. index into the old DB must migrate + succeed (self-heal path) ---
 $idxOut = & { $ErrorActionPreference = 'Continue'; & $Exe index $FixtureDir --db $db 2>&1 | ForEach-Object { "$_" } }
 Check 'index onto v12 db exits 0' ($LASTEXITCODE -eq 0) (($idxOut | Select-Object -Last 1))
 
 # --- 2. column must now exist, schema stamped v13+ ---
-$chk = "$WorkDir\check.py"
-@'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-cols = [r[1] for r in c.execute("PRAGMA table_info(refs)")]
-ver = c.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()[0]
-idx = c.execute("SELECT name FROM sqlite_master WHERE name='idx_refs_enclosing'").fetchone()
-print(("enclosing_symbol_id" in cols), int(ver) >= 13, idx is not None)
-'@ | Set-Content $chk -Encoding ascii
-$state = (python $chk $db) -split '\s+'
+$cols = @([DlSqlite]::Query($db, 'PRAGMA table_info(refs)') | ForEach-Object { $_[1] })
+$ver  = [DlSqlite]::Scalar($db, "SELECT value FROM schema_meta WHERE key='schema_version'")
+$idx  = [DlSqlite]::Scalar($db, "SELECT name FROM sqlite_master WHERE name='idx_refs_enclosing'")
+$state = @([string]($cols -contains 'enclosing_symbol_id'), [string]([int]$ver -ge 13), [string]($null -ne $idx))
 Check 'refs.enclosing_symbol_id added'  ($state[0] -eq 'True')
 Check 'schema_version stamped >= 13'    ($state[1] -eq 'True')
 Check 'idx_refs_enclosing created'      ($state[2] -eq 'True')
@@ -97,7 +89,7 @@ Check 'csv exists' (Test-Path $out)
 # non-zero with the "re-index it" reason -- and never the original "no such column" death.
 # FAILS on the 1.49.0-alpha base (it migrates and exits 0).
 $db2 = "$WorkDir\v12b.sqlite"
-python $py $db2
+[void](New-V12Db $db2)
 $fc2 = (& { $ErrorActionPreference = 'Continue'; & $Exe forms-csv --project "$FixtureDir\Demo.dproj" --db $db2 --out "$WorkDir\forms2.csv" 2>&1 | ForEach-Object { "$_" } } | Out-String)
 $fc2Exit = $LASTEXITCODE
 Check 'forms-csv directly on v12 db is refused (exit <> 0)' ($fc2Exit -ne 0) "exit=$fc2Exit"

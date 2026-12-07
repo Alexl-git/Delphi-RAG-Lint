@@ -21,8 +21,7 @@
       --resolve-only` exits 0 and clears the owed verdict
     * the remedy names the real database path, not a `<db>` placeholder
 
-  Needs python (sqlite3) to plant an old resolver stamp -- the same dependency
-  run_info_index_newer_than_engine.ps1 has. Run from any CWD, pwsh 7.
+  The old resolver stamp is planted through tests\DlSqlite.ps1 (the engine's sqlite3.dll). Run from any CWD, pwsh 7.
 #>
 [CmdletBinding()]
 param(
@@ -42,10 +41,7 @@ function Check($n,$ok,$d){
 function W($p,$t){ [IO.File]::WriteAllText($p, (($t -replace "`r`n","`n") -replace "`n","`r`n"), [Text.Encoding]::ASCII) }
 
 $exePath = (Resolve-Path $Exe).Path
-if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-  Write-Host 'SKIP: python not on PATH -- planting a fingerprint needs sqlite3'
-  exit 0
-}
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }
 $proj = Join-Path $WorkDir 'proj'
 $lib  = Join-Path $WorkDir 'lib'
@@ -72,10 +68,6 @@ end.
 $dpr   = Join-Path $proj 'App.dpr'
 $dbP   = Join-Path $proj '_D-RAG\App.sqlite'
 $dbL   = Join-Path $WorkDir 'Lib.sqlite'
-$py    = Join-Path $WorkDir 'exec.py'
-[IO.File]::WriteAllText($py,
-  "import sqlite3,sys`nc=sqlite3.connect(sys.argv[1])`nc.execute(sys.argv[2])`nc.commit();c.close()`n",
-  [Text.Encoding]::ASCII)
 
 & { $ErrorActionPreference = 'Continue'; & $exePath index --project $dpr --db $dbP 2>&1 | ForEach-Object { "$_" } } | Out-Null
 & { $ErrorActionPreference = 'Continue'; & $exePath index $lib --db $dbL 2>&1 | ForEach-Object { "$_" } } | Out-Null
@@ -92,7 +84,7 @@ function PlantOldResolver([string]$Db) {
   $rfp = [string]$row.resolver_fingerprint
   if ($rfp -notmatch '^r=[^;]+;') { throw "FIXTURE: unexpected resolver stamp '$rfp' on $Db" }
   $old = $rfp -replace '^r=[^;]+;', 'r=0.0.1-alpha;'
-  & python $py $Db "UPDATE schema_meta SET value='$old' WHERE key='resolver_fingerprint'" | Out-Null
+  [void][DlSqlite]::Exec($Db, "UPDATE schema_meta SET value='$old' WHERE key='resolver_fingerprint'")
 }
 function StderrNote([string]$Db) {
   # A read verb prints the freshness notes once, on stderr.
