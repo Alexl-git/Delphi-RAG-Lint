@@ -1,0 +1,43 @@
+unit uRaises;
+interface
+procedure RunAll(const M: string);
+implementation
+uses System.SysUtils;
+procedure ChannelSetup;
+begin
+  raise Exception.Create('Data Channel %d is not set up properly');
+end;
+procedure OrderThisItem;
+begin
+  raise Exception.Create('Order line quantity must exceed zero for this item');
+end;
+procedure OrderThatCustomer;
+begin
+  raise Exception.Create('Order line quantity must exceed zero for that customer');
+end;
+procedure HostileMessage;
+begin
+  raise Exception.Create('Set }brace{ and ''quoted'' text');
+end;
+procedure PaddedMessage;
+begin
+  raise Exception.Create('  Padded message needs trimming   ');
+end;
+procedure LookupByName;
+begin
+  raise Exception.Create('LookupAccountName failed for %s');
+end;
+procedure LookupById;
+begin
+  raise Exception.Create('LookupAccountName failed for %d');
+end;
+procedure NoLiteral(const M: string);
+begin
+  raise Exception.Create(M);
+end;
+procedure RunAll(const M: string);
+begin
+  ChannelSetup; OrderThisItem; OrderThatCustomer; HostileMessage; PaddedMessage;
+  LookupByName; LookupById; NoLiteral(M);
+end;
+end.

@@ -1,0 +1,10 @@
+unit uExceptionDefinitions;
+{ Exception classes for this project. The block below is maintained by
+  drag-lint `exceptions-sync`; everything outside it is yours. }
+interface
+uses
+  System.SysUtils;
+{ drag-lint:auto BEGIN exceptions }
+{ drag-lint:auto END exceptions }
+implementation
+end.
