@@ -515,7 +515,7 @@ begin
   Writeln('         and comment prose, not declaring lines -- this reads the declaring line instead.');
   Writeln('  Where is this message/caption/SQL?    drag-lint query --text "<phrase>" --db <db>');
   Writeln('       ^ STRING LITERALS, DFM, SQL *and COMMENT PROSE* -- // { } (* *) and ///.');
-  Writeln('         Filter with --kind: literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception.');
+  Writeln('         Filter with --kind: literal|const|resourcestring|format|comment|doc|dfm-prop|sql-exception|sql-joined.');
   Writeln('         --kind literal is what this returned before comments were indexed.');
   Writeln('  Find by meaning / doc prose (name unknown)?  drag-lint query --concept "<words>" --db <db>');
   Writeln('       ^ BM25-ranked over identifier words (ApplyDelta = "apply delta") + doc summary/remarks.');

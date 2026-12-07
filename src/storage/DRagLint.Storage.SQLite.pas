@@ -17183,7 +17183,9 @@ begin
       'JOIN files f ON f.id = sl.file_id ' +
       'LEFT JOIN symbols s ON s.id = sl.symbol_id ' +
       'WHERE ' + FtsTable + ' MATCH :q ';
-    if ASource <> '' then Sql:= Sql + 'AND sl.source = :src ';
+    { 1.67 L6-SQLJOIN: --source sql also answers with the JOINED SQL text the extractor stores for a Pascal
+      SQL build (kind 'sql-joined', source 'pas'): that text IS SQL, wherever it was written. }
+    if ASource <> '' then Sql:= Sql + 'AND (sl.source = :src OR (:src = ''sql'' AND sl.kind = ''sql-joined'')) ';
     { M1b: `kind` now separates comment prose from string literals -- 'comment'
       for line, brace and paren-star comments, 'doc' for a triple-slash one,
       against the pre-existing

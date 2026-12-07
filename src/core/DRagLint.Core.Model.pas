@@ -1945,7 +1945,8 @@ type
     SymbolId : Int64  ;
     /// <summary>Source language: 'pas' | 'dfm' | 'sql'.</summary>
     Source   : string ;
-    /// <summary>Literal kind: 'literal'|'const'|'resourcestring'|'format'|'dfm-prop'|'sql-exception'.</summary>
+    /// <summary>Literal kind: 'literal'|'const'|'resourcestring'|'format'|'dfm-prop'|'sql-exception'|'comment'|'doc'|'sql-joined'
+    /// (1.67: the joined text of a multi-statement / concatenated SQL build, see HarvestJoinedSqlTexts).</summary>
     Kind     : string ;
     /// <summary>Const name / DFM property / exception name; '' if n/a.</summary>
     OwnerName: string ;
