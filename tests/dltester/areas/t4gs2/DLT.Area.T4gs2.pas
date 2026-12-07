@@ -7,4 +7,12 @@ interface
 
 implementation
 
+uses
+  DLT.T4gs2.SqlReadsMultilineAdd,
+  DLT.T4gs2.TypePrefixExceptionAncestor,
+  DLT.T4gs2.TypePrefixExceptionNoDb,
+  DLT.T4gs2.UseEdgesBareWrite,
+  DLT.T4gs2.UsesDepsTabContract,
+  DLT.T4gs2.UsesFixIncludeSkip;
+
 end.

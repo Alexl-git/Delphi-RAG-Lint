@@ -1,0 +1,209 @@
+unit uSqlAdd;
+
+interface
+
+type
+  TStrs = class
+  public
+    procedure Add(const S: string);
+    procedure Clear;
+  end;
+
+  TQry = class
+  public
+    SQL: TStrs;
+    CommandText: TStrs;
+    procedure Open;
+    procedure ExecSQL;
+  end;
+
+  TMemo = class
+  public
+    Lines: TStrs;
+  end;
+
+  TRunner = class
+  private
+    FTable: string;
+  public
+    procedure LoadMulti(Q: TQry);
+    procedure JoinMulti(C: TQry);
+    procedure WriterFirstLine(C: TQry);
+    procedure SingleLine(Q: TQry);
+    procedure Interleaved(A, B: TQry);
+    procedure InTry(Q: TQry);
+    procedure DynamicMiddle(Q: TQry);
+    procedure BrokenByExec(Q: TQry);
+    procedure MemoLines(M: TMemo);
+    procedure WithSql(Q: TQry);
+    procedure WithMemo(M: TMemo);
+    procedure TextCrLf(Q: TQry);
+    procedure TextLineBreak(Q: TQry);
+    procedure EmbeddedCrLf(Q: TQry);
+    procedure DynTail(Q: TQry; N: Integer);
+    procedure DynTailOne(Q: TQry; N: Integer);
+    procedure TextDynTail(Q: TQry; N: Integer);
+    procedure DynPartialName(Q: TQry);
+    procedure DynThenStatic(Q: TQry);
+  end;
+
+implementation
+
+procedure TStrs.Add(const S: string);
+begin
+end;
+
+procedure TStrs.Clear;
+begin
+end;
+
+procedure TQry.Open;
+begin
+end;
+
+procedure TQry.ExecSQL;
+begin
+end;
+
+procedure TRunner.LoadMulti(Q: TQry);
+begin
+  Q.SQL.Clear;
+  {$REGION 'DB-RAD 8A'}
+  Q.SQL.Add('SELECT '                          );
+  Q.SQL.Add('  ID AS ID,  REASON AS REASON'     );
+  Q.SQL.Add('FROM CAUSFAIL'                    );
+  Q.SQL.Add('  WHERE ( (ID = :ID)  )'          );
+  {$ENDREGION 'DB-RAD 8A'}
+  Q.Open;
+end;
+
+procedure TRunner.JoinMulti(C: TQry);
+begin
+  C.CommandText.Add('SELECT o.ID, l.QTY');
+  // a comment between two lines keeps the run open
+  C.CommandText.Add('FROM ORDERS o');
+  C.CommandText.Add('JOIN ORDLINES l ON l.ORD_ID = o.ID');
+end;
+
+procedure TRunner.WriterFirstLine(C: TQry);
+begin
+  C.CommandText.Add('UPDATE OR INSERT INTO CAUSLOG');
+  C.CommandText.Add('  (ID, MSG)');
+  C.CommandText.Add('  VALUES (:ID, :MSG)');
+end;
+
+procedure TRunner.SingleLine(Q: TQry);
+begin
+  Q.SQL.Add('SELECT * FROM SINGLETAB WHERE ID = 1');
+end;
+
+procedure TRunner.Interleaved(A, B: TQry);
+begin
+  A.SQL.Add('SELECT *');
+  B.SQL.Add('SELECT *');
+  A.SQL.Add('FROM LEFTTAB');
+  B.SQL.Add('FROM RIGHTTAB');
+end;
+
+procedure TRunner.InTry(Q: TQry);
+begin
+  try
+    Q.SQL.Add('SELECT X');
+    Q.SQL.Add('FROM TRYTAB');
+    Q.Open;
+  finally
+  end;
+end;
+
+procedure TRunner.DynamicMiddle(Q: TQry);
+begin
+  Q.SQL.Add('SELECT *');
+  Q.SQL.Add('FROM ' + FTable);
+  Q.SQL.Add('WHERE ID = 1');
+end;
+
+procedure TRunner.BrokenByExec(Q: TQry);
+begin
+  Q.SQL.Add('DELETE FROM TMPROWS');
+  Q.ExecSQL;
+  Q.SQL.Clear;
+  Q.SQL.Add('SELECT *');
+  Q.SQL.Add('FROM REALREAD');
+  Q.Open;
+end;
+
+procedure TRunner.MemoLines(M: TMemo);
+begin
+  M.Lines.Add('Select a report');
+  M.Lines.Add('from MEMOTAB listing');
+end;
+
+procedure TRunner.WithSql(Q: TQry);
+begin
+  with Q.SQL do
+  begin
+    Clear;
+    Add('SELECT *');
+    Add('FROM WITHSQLTAB');
+  end;
+end;
+
+procedure TRunner.WithMemo(M: TMemo);
+begin
+  with M.Lines do
+  begin
+    Add('SELECT *');
+    Add('FROM WITHMEMOTAB');
+  end;
+end;
+
+procedure TRunner.TextCrLf(Q: TQry);
+begin
+  Q.SQL.Text := 'SELECT *' + #13#10 +
+    'FROM CRLFTAB';
+end;
+
+procedure TRunner.TextLineBreak(Q: TQry);
+begin
+  Q.SQL.Text := 'SELECT *' + sLineBreak +
+    'FROM LBTAB';
+end;
+
+procedure TRunner.EmbeddedCrLf(Q: TQry);
+begin
+  Q.SQL.Text := 'SELECT *'#13#10'FROM EMBEDTAB';
+end;
+
+procedure TRunner.DynTail(Q: TQry; N: Integer);
+begin
+  Q.SQL.Add('SELECT *');
+  Q.SQL.Add('FROM DYNTAILTAB');
+  Q.SQL.Add('WHERE ID = ' + IntToStr(N));
+  Q.Open;
+end;
+
+procedure TRunner.DynTailOne(Q: TQry; N: Integer);
+begin
+  Q.SQL.Add('SELECT * FROM ONETAB WHERE ID = ' + IntToStr(N));
+end;
+
+procedure TRunner.TextDynTail(Q: TQry; N: Integer);
+begin
+  Q.SQL.Text := 'SELECT * ' +
+    'FROM TEXTDYNTAB ' +
+    'WHERE ID = ' + IntToStr(N);
+end;
+
+procedure TRunner.DynPartialName(Q: TQry);
+begin
+  Q.SQL.Text := 'SELECT * FROM PFX_' + FTable;
+end;
+
+procedure TRunner.DynThenStatic(Q: TQry);
+begin
+  Q.SQL.Add('SELECT *');
+  Q.SQL.Add('FROM ' + FTable);
+  Q.SQL.Add('JOIN AFTERDYN ON 1 = 1');
+end;
+
+end.
