@@ -23,7 +23,7 @@ type
   public
     /// <summary>Creates an empty set.</summary>
     /// <param name="pIgnoreCase">True = case-insensitive membership (ordinal).</param>
-    constructor Create(pIgnoreCase: Boolean = False);
+    constructor Create(pIgnoreCase: Boolean = False);  // dl:ok default-parameter@ab34 -- REVIEWED 2026-12-06 DTEST4G: mirrors the optional parameter of the .ps1 function it ports
     /// <summary>Frees the set.</summary>
     destructor Destroy; override;
     /// <summary>Adds one item.</summary>
@@ -85,11 +85,11 @@ type
   TT4gFlagFields = class
   public
     /// <summary>Flag -> the TArgs fields its branch assigns.</summary>
-    Map: TT4gSetMap;
+    Map: TT4gSetMap;  // dl:ok public-field@7c53 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Flags whose branch assigns no TArgs field, sorted unique.</summary>
-    NoField: TArray<string>;
+    NoField: TArray<string>;  // dl:ok public-field@751b -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>'line N: text' of positional branches no flag claimed.</summary>
-    Orphan: TArray<string>;
+    Orphan: TArray<string>;  // dl:ok public-field@9cc7 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Creates the empty map.</summary>
     constructor Create;
     /// <summary>Frees the map.</summary>
@@ -100,9 +100,9 @@ type
   TT4gRoutine = class
   public
     /// <summary>Fields read (case-sensitive).</summary>
-    Reads: TT4gStrSet;
+    Reads: TT4gStrSet;  // dl:ok public-field@9966 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Routines called with the whole TArgs record (case-sensitive).</summary>
-    Calls: TT4gStrSet;
+    Calls: TT4gStrSet;  // dl:ok public-field@6a93 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Creates the two empty sets.</summary>
     constructor Create;
     /// <summary>Frees the sets.</summary>
@@ -120,27 +120,27 @@ type
   TT4gVerbFlagMap = class
   public
     /// <summary>Verb -> its flags (sets, case-sensitive).</summary>
-    VerbFlags: TT4gSetMap;
+    VerbFlags: TT4gSetMap;  // dl:ok public-field@1d13 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Flag -> TArgs fields.</summary>
-    FlagFields: TT4gSetMap;
+    FlagFields: TT4gSetMap;  // dl:ok public-field@e256 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>TArgs field -> flags.</summary>
-    FieldFlags: TT4gSetMap;
+    FieldFlags: TT4gSetMap;  // dl:ok public-field@fba9 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Routine map of the CLI unit plus its split units.</summary>
-    Routines: TT4gRoutines;
+    Routines: TT4gRoutines;  // dl:ok public-field@cd63 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Verb -> entry routines of its dispatch arm.</summary>
-    Dispatch: TT4gSetMap;
+    Dispatch: TT4gSetMap;  // dl:ok public-field@5fc1 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Cross-verb (pre-dispatch + ResolveConsumerDbs) fields, sorted.</summary>
-    GlobalFields: TArray<string>;
+    GlobalFields: TArray<string>;  // dl:ok public-field@f130 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Flags binding no TArgs field.</summary>
-    NoField: TArray<string>;
+    NoField: TArray<string>;  // dl:ok public-field@751b -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Fields no routine reads.</summary>
-    NoReader: TArray<string>;
+    NoReader: TArray<string>;  // dl:ok public-field@3e82 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Positional branches attributed to no flag.</summary>
-    Orphan: TArray<string>;
+    Orphan: TArray<string>;  // dl:ok public-field@9cc7 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Verbs whose dispatch target could not be resolved.</summary>
-    NoEntry: TArray<string>;
+    NoEntry: TArray<string>;  // dl:ok public-field@6b34 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Conditional directives that got no ruling.</summary>
-    Unevaluated: TArray<string>;
+    Unevaluated: TArray<string>;  // dl:ok public-field@6d12 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Creates the empty maps.</summary>
     constructor Create;
     /// <summary>Frees the maps.</summary>
@@ -151,11 +151,11 @@ type
   TT4gVerbSubMap = class
   public
     /// <summary>Verb -> its subcommands; verbs with none are absent.</summary>
-    VerbSubs: TT4gSetMap;
+    VerbSubs: TT4gSetMap;  // dl:ok public-field@fde3 -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Every subcommand literal found, sorted.</summary>
-    All: TArray<string>;
+    All: TArray<string>;  // dl:ok public-field@a7fe -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Literals in no verb's closure, sorted.</summary>
-    Unbound: TArray<string>;
+    Unbound: TArray<string>;  // dl:ok public-field@3f2b -- REVIEWED 2026-12-06 DTEST4G: result record of a pure port: plain data fields mirror the pscustomobject the .ps1 returned, read-only by convention
     /// <summary>Creates the empty map.</summary>
     constructor Create;
     /// <summary>Frees the map.</summary>
@@ -166,7 +166,7 @@ type
   ET4gFlagVerbMap = class(Exception);
 
   /// <summary>The functions of CliFlagVerbMap.ps1, one class function each.</summary>
-  TT4gFlagVerbMap = class
+  TT4gFlagVerbMap = class  // dl:ok high-response@0e90 -- REVIEWED 2026-12-06 DTEST4G: one class per ported .ps1 module: the response set is the module function count
   public
     /// <summary>ConvertTo-PascalProjections: lex Pascal text into two projections of the SAME length.</summary>
     /// <param name="pText">Pascal source.</param>
@@ -186,7 +186,7 @@ type
     /// <param name="pSpan">Lexed code.</param>
     /// <param name="pSelf">Routine to exclude (case-insensitive).</param>
     /// <returns>A new set; the caller frees it.</returns>
-    class function ArgsCallees(const pSpan: string; const pSelf: string = ''): TT4gStrSet; static;
+    class function ArgsCallees(const pSpan: string; const pSelf: string = ''): TT4gStrSet; static;  // dl:ok default-parameter@9fa4 -- REVIEWED 2026-12-06 DTEST4G: mirrors the optional parameter of the .ps1 function it ports
     /// <summary>Get-RoutineSpanRange: the implementation span of one top-level routine.</summary>
     /// <param name="pCode">Lexed code.</param>
     /// <param name="pName">Routine name (case-insensitive).</param>
@@ -253,6 +253,8 @@ const
   AARGS_READ_RX = '\bAArgs\.([A-Za-z_][A-Za-z0-9_]*)';
   ARM_RX = 'Args\.Command\s*=\s*''([a-z0-9-]+)''';
   FLAG_RX = '--[A-Za-z][A-Za-z0-9-]*';
+  DIR_OPEN_LEN = 2;   // '{$'
+  DIR_CLOSE_LEN = 1;  // '}'
   PASCAL_DEFINED: array[0..3] of string = ('WIN64', 'CPUX64', 'MSWINDOWS', 'WIN32API');
   PASCAL_UNDEFINED: array[0..6] of string = ('WIN32', 'CPUX86', 'LINUX', 'POSIX', 'MACOS', 'ANDROID', 'IOS');
   NOT_A_CALLEE: array[0..21] of string = ('if', 'and', 'or', 'not', 'while', 'until', 'case', 'then', 'do', 'to',
@@ -264,10 +266,7 @@ const
 constructor TT4gStrSet.Create(pIgnoreCase: Boolean);
 begin
   inherited Create;
-  if pIgnoreCase then
-    FItems:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal)
-  else
-    FItems:= TDictionary<string, Boolean>.Create;
+  FItems:= if pIgnoreCase then TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal) else TDictionary<string, Boolean>.Create;
 end;
 
 destructor TT4gStrSet.Destroy;
@@ -431,7 +430,7 @@ begin
   Result:= False;
 end;
 
-class function TT4gFlagVerbMap.SplitLines(const pText: string): TArray<string>;
+class function TT4gFlagVerbMap.SplitLines(const pText: string): TArray<string>;  // dl:ok method-order@648f -- REVIEWED 2026-12-06 DTEST4G: helpers kept beside their PowerShell counterparts in .ps1 order
 begin
   Result:= StringReplace(pText, CR + LF, LF, [rfReplaceAll]).Split([LF]);
 end;
@@ -548,7 +547,7 @@ begin
     var SpaceRx: TRegEx:= TRegEx.Create('\s+');
     for var M: TMatch in TRegEx.Matches(Scan, '\{\$[^}]*\}') do
     begin
-      var Body: string:= Copy(M.Value, 3, Length(M.Value) - 3).Trim;
+      var Body: string:= Copy(M.Value, DIR_OPEN_LEN + 1, Length(M.Value) - DIR_OPEN_LEN - DIR_CLOSE_LEN).Trim;
       var Parts: TArray<string>:= SpaceRx.Split(Body, 2);
       var W: string:= '';
       if Length(Parts) > 0 then W:= Parts[0].ToUpperInvariant;
@@ -598,14 +597,12 @@ begin
         begin
           F:= Stack.Last;
           // An undecided conditional keeps BOTH arms; a decided one flips.
-          if F.Decided then F.Active:= not F.Active else F.Active:= True;
+          F.Active:= (not F.Decided) or (not F.Active);
           Stack[Stack.Count - 1]:= F;
         end;
       end
-      else if (W = 'ENDIF') or (W = 'IFEND') then
-      begin
-        if Stack.Count > 0 then Stack.Delete(Stack.Count - 1);
-      end;
+      else if ((W = 'ENDIF') or (W = 'IFEND')) and (Stack.Count > 0) then
+        Stack.Delete(Stack.Count - 1);
 
       var Inactive: Boolean:= False;
       for var Fr: TCondFrame in Stack do
@@ -937,7 +934,10 @@ begin
       var NoEntry: TList<string>:= TList<string>.Create;
       try
         for var V: string in Result.Dispatch.SortedKeys do
-          if (Result.Dispatch[V].Count = 0) and (ArmReads[V].Count <= 1) then NoEntry.Add(V);
+        begin
+          var AR: TT4gStrSet;
+          if (Result.Dispatch[V].Count = 0) and ArmReads.TryGetValue(V, AR) and (AR.Count <= 1) then NoEntry.Add(V);
+        end;
         Result.NoEntry:= SortUniqueCI(NoEntry.ToArray);
       finally
         NoEntry.Free;
@@ -951,7 +951,7 @@ begin
         var PreSpan: string:= RemoveRefusalOnlyReads(Copy(Res.Code, D.RunBeg, PreEnd - D.RunBeg), 'Rule');
         for var M: TMatch in ArgsRx.Matches(PreSpan) do Glob.Add(M.Groups[1].Value);
         var PreCalls: TT4gStrSet:= ArgsCallees(PreSpan, D.Name);
-        try
+        try  // dl:ok nested-try-depth@6723 -- REVIEWED 2026-12-06 DTEST4G: try-finally per owned object, mirroring the runner scopes; splitting would pass half the run state around
           for var C: string in PreCalls.Sorted do
           begin
             var Cl: TT4gStrSet:= Closure(C, Result.Routines, nil, ckFields);
@@ -970,7 +970,7 @@ begin
         if not Result.Routines.ContainsKey('ResolveConsumerDbs') then
           raise ET4gFlagVerbMap.Create('cross-verb DB resolver ''ResolveConsumerDbs'' not found in the routine map -- renamed? update CliFlagVerbMap.ps1');
         var Rc: TT4gStrSet:= Closure('ResolveConsumerDbs', Result.Routines, nil, ckFields);
-        try
+        try  // dl:ok nested-try-depth@dccf -- REVIEWED 2026-12-06 DTEST4G: try-finally per owned object, mirroring the runner scopes; splitting would pass half the run state around
           Glob.AddAll(Rc);
         finally
           Rc.Free;
@@ -989,7 +989,7 @@ begin
           for var Entry: string in Result.Dispatch[Verb].Sorted do
           begin
             var Cl: TT4gStrSet:= Closure(Entry, Result.Routines, nil, ckFields);
-            try
+            try  // dl:ok nested-try-depth@c2e3 -- REVIEWED 2026-12-06 DTEST4G: try-finally per owned object, mirroring the runner scopes; splitting would pass half the run state around
               Fields.AddAll(Cl);
             finally
               Cl.Free;
@@ -1082,7 +1082,7 @@ begin
         for var Verb: string in Dispatch.SortedKeys do
         begin
           var Subs: TT4gStrSet:= TT4gStrSet.Create;
-          try
+          try  // dl:ok nested-try-depth@c3d5 -- REVIEWED 2026-12-06 DTEST4G: try-finally per owned object, mirroring the runner scopes; splitting would pass half the run state around
             var Own: TT4gStrSet;
             if PerRoutine.TryGetValue('Run:' + Verb, Own) then Subs.AddAll(Own);
             for var Entry: string in Dispatch[Verb].Sorted do
