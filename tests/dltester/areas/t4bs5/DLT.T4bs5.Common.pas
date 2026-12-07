@@ -53,6 +53,12 @@ type
     /// <param name="pOut">The runner output.</param>
     /// <param name="pIdPattern">Regex whose match of the line text (after the verdict) is the check id.</param>
     class procedure RecordChecks(pRec: TC4Rec; const pOut, pIdPattern: string);
+    /// <summary>Runs a runner script in a pwsh child (-Exe = the lane engine) with DRAGLINT_DOT pointing at the machine's Graphviz dot.exe, and records each PASS / FAIL line as a check (id = text before the first double space).</summary>
+    /// <param name="pRec">The recorder.</param>
+    /// <param name="pTag">Scratch folder tag.</param>
+    /// <param name="pScriptRel">Repo-relative runner script.</param>
+    /// <remarks>DRAGLINT_DOT is set for the child only and cleared again, also on exceptions.</remarks>
+    class procedure RunDotScript(pRec: TC4Rec; const pTag, pScriptRel: string);
   end;
 
 implementation
@@ -61,6 +67,7 @@ uses
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
+  Winapi.Windows,
   DLT.Paths,
   DLT.T3s1.Common;
 
@@ -131,6 +138,23 @@ begin
       var Id: TMatch:= TRegEx.Match(M.Groups[2].Value, pIdPattern);
       pRec.Add((if Id.Success then Id.Value else M.Groups[2].Value), M.Groups[1].Value = 'PASS', L);
     end;
+  end;
+end;
+
+class procedure TT5.RunDotScript(pRec: TC4Rec; const pTag, pScriptRel: string);
+begin
+  var Fx: TC4Fx:= TC4Fx.Create(pTag);
+  try
+    var DotExe: string:= 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';
+    SetEnvironmentVariable('DRAGLINT_DOT', PChar(DotExe));
+    try
+      var R: TDLProcResult:= Pwsh(Fx, pScriptRel, ['-Exe', TT3.Exe]);
+      RecordChecks(pRec, R.Both, '^.*?(?=\s{2,}|$)');
+    finally
+      SetEnvironmentVariable('DRAGLINT_DOT', nil);
+    end;
+  finally
+    Fx.Free;
   end;
 end;
 

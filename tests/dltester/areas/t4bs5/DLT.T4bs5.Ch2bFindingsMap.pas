@@ -31,28 +31,12 @@ type
 implementation
 
 uses
-  Winapi.Windows,
-  System.SysUtils,
-  DLT.Process,
-  DLT.T3s1.Common,
   DLT.T4bs5.Common;
 
 procedure TDLT4bs5Ch2bFindingsMapTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  var Fx: TC4Fx:= TC4Fx.Create('t4bs5ch2bfind');
-  try
-    var DotExe: string:= 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';  // dl:ok hardcoded-absolute-path@7498 -- REVIEWED 2026-12-06 DTEST4B: literal data of the runner check (fixture text or tool path the runner names), not opened as a path by the twin
-    SetEnvironmentVariable('DRAGLINT_DOT', PChar(DotExe));
-    try
-      var R: TDLProcResult:= TT5.Pwsh(Fx, 'tests\autotest\run_v166_CH2b_findings_map.ps1', ['-Exe', TT3.Exe]);
-      TT5.RecordChecks(FRec, R.Both, '^.*?(?=\s{2,}|$)');
-    finally
-    SetEnvironmentVariable('DRAGLINT_DOT', nil);
-    end;
-  finally
-    Fx.Free;
-  end;
+  TT5.RunDotScript(FRec, 't4bs5ch2bfind', 'tests\autotest\run_v166_CH2b_findings_map.ps1');
 end;
 
 procedure TDLT4bs5Ch2bFindingsMapTest.TearDownFixture;

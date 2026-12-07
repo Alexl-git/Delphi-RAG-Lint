@@ -37,7 +37,7 @@ uses
   DLT.T4bs2.Common;
 
 procedure TDLT4bs2PurityProcTypeCallTest.SetupFixture;
-begin  // dl:ok duplicate-code@e882 -- REVIEWED 2026-12-06 DTEST4B: the three purity twins share the SetupFixture shape by design; the shared part (index + query) already lives in TT4.PurityRows
+begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4bs2purityproc');
   try
