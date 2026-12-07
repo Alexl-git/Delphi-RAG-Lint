@@ -1,4 +1,5 @@
 # positive-control: consecutive-declaration-section
+# dl:serial: re-stages <exeDir>\rules (the catalogue every other runner reads); under -Jobs it raced readers (guard run_battery_jobs_guard)
 # positive-control: empty-declaration-section
 # positive-control: legacy-initialization-section
 # positive-control: uses-not-alphabetical

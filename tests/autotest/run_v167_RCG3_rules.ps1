@@ -1,4 +1,5 @@
 # positive-control: dunitx-expected-exception-without-fail
+# dl:serial: re-stages <exeDir>\rules (the catalogue every other runner reads); under -Jobs it raced readers (guard run_battery_jobs_guard)
 # positive-control: inline-declaration-captured-by-anonymous
 # positive-control: monitor-wait-not-in-loop
 # positive-control: raise-in-hash-or-tostring

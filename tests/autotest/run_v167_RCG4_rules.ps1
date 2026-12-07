@@ -1,4 +1,5 @@
 # positive-control: dfm-input-control-on-form-root
+# dl:serial: re-stages <exeDir>\rules (the catalogue every other runner reads); under -Jobs it raced readers (guard run_battery_jobs_guard)
 # positive-control: explicit-default-property-reference
 # positive-control: unused-guard-interface
 # positive-control: dfm-component-unused
