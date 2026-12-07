@@ -7,7 +7,7 @@ interface
 
 uses
   System.SysUtils,
-  DLT.Process,
+  DLT.Process,  // dl:ok uses-global-census@d915 -- REVIEWED 2026-12-07 DTEST4B: DLT_DEFAULT_TIMEOUT_MS is the shared child timeout default; the one constant is all this helper needs
   DLT.TwinKit,
   DLT.T2c4.Common;
 
@@ -99,7 +99,7 @@ begin
   pFx.Put(pTarget, Fix(pFixName).Replace(#13#10, #10).Replace(#10, #13#10));
 end;
 
-class function TT5.SqlAll(pFx: TC4Fx; const pDb, pQuery: string): TTwinRows;
+class function TT5.SqlAll(pFx: TC4Fx; const pDb, pQuery: string): TTwinRows;  // dl:ok duplicate-code@d060 -- REVIEWED 2026-12-07 DTEST4B: duplicate is in another area (t3s9 Common); areas stay independent
 begin
   Result.Cols:= nil;
   Result.Rows:= nil;
@@ -145,7 +145,7 @@ class procedure TT5.RunDotScript(pRec: TC4Rec; const pTag, pScriptRel: string);
 begin
   var Fx: TC4Fx:= TC4Fx.Create(pTag);
   try
-    var DotExe: string:= 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';
+    var DotExe: string:= 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';  // dl:ok hardcoded-absolute-path@7498 -- REVIEWED 2026-12-07 DTEST4B: the machine Graphviz install the dot runners need (not on PATH here); the twin only passes it to the child as DRAGLINT_DOT
     SetEnvironmentVariable('DRAGLINT_DOT', PChar(DotExe));
     try
       var R: TDLProcResult:= Pwsh(Fx, pScriptRel, ['-Exe', TT3.Exe]);
