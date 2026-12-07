@@ -1,7 +1,8 @@
 {
   "id": "public-field",
   "severity": "info",
-  "message": "Public field on a class breaks encapsulation -- expose it via a property.",
+  "message": "Public field on a class breaks encapsulation -- a read-only property already fronts it; keep the field private behind that property.",
+  "message_writable": "Public writable field on a class breaks encapsulation -- expose it via a property.",
   "warn_capture": "warn",
   "require_ancestor": ["interface"]
 }

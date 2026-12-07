@@ -124,6 +124,9 @@ type
       FId             : string         ;
       FSeverity       : string         ;
       FMessage        : string         ;
+      { v167 DECIDE: optional wording used instead of FMessage when the matched field has NO
+        read-only property facade in its class (JSON "message_writable"). '' = not used. }
+      FMessageWritable: string         ;
       FSourcePath     : string         ;
       FWarnCapture    : string         ;
       FEnabled        : Boolean        ;
@@ -264,6 +267,12 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function InExcludedAncestor(const ANode: TTSNode): Boolean;
+      /// <summary>True when the class enclosing ANode declares a read-only property
+      /// (a property ... read <field> with no write) over the field ANode names.</summary>
+      /// <param name="ANode">The field-name node the rule picked.</param>
+      /// <param name="ASource">UTF-8 bytes of the file the node belongs to.</param>
+      /// <returns>False when ANode has no enclosing declClass or no such property exists.</returns>
+      class function HasReadOnlyFacade(const ANode: TTSNode; const ASource: TBytes): Boolean; static;
       { True when FRequireAncestors is empty (no requirement) or the node has an
         ancestor of one of those kinds. }
       /// <summary><!-- drag-lint:auto sum -->True when FRequireAncestors is empty (no
@@ -899,6 +908,29 @@ begin
   end;
 end;
 
+class function TQueryRule.HasReadOnlyFacade(const ANode: TTSNode; const ASource: TBytes): Boolean;
+var
+  Cls    : TTSNode;
+  FldName: string ;
+  ClsText: string ;
+  M      : TMatch ;
+begin
+  Result:= False;
+  Cls:= ANode.Parent;
+  while (not Cls.IsNull) and (Cls.NodeType <> 'declClass') do Cls:= Cls.Parent;
+  if Cls.IsNull then Exit;
+  if (Integer(ANode.EndByte) > Length(ASource)) or (Integer(Cls.EndByte) > Length(ASource)) then Exit;
+  FldName:= Trim(TEncoding.UTF8.GetString(ASource, Integer(ANode.StartByte), Integer(ANode.EndByte - ANode.StartByte)));
+  if FldName = '' then Exit;
+  ClsText:= TEncoding.UTF8.GetString(ASource, Integer(Cls.StartByte), Integer(Cls.EndByte - Cls.StartByte));
+  M:= TRegEx.Match(ClsText, '\bproperty\b[^;]*?\bread\s+' + TRegEx.Escape(FldName) + '\b[^;]*;', [roIgnoreCase]);
+  while M.Success do
+  begin
+    if not TRegEx.IsMatch(M.Value, '\bwrite\b', [roIgnoreCase]) then Exit(True);
+    M:= M.NextMatch;
+  end;
+end;
+
 function TQueryRule.HasRequiredAncestor(const ANode: TTSNode): Boolean;
 var
   Cur: TTSNode;
@@ -1263,6 +1295,7 @@ begin
       if JSON.GetValue('severity'    ) <> nil then FSeverity   := JSON.GetValue('severity'    ).Value;
       if JSON.GetValue('message'     ) <> nil then FMessage    := JSON.GetValue('message'     ).Value;
       if JSON.GetValue('warn_capture') <> nil then FWarnCapture:= JSON.GetValue('warn_capture').Value;
+      if JSON.GetValue('message_writable') <> nil then FMessageWritable:= JSON.GetValue('message_writable').Value;
       if JSON.GetValue('enabled'     ) <> nil then
         FEnabled:= not SameText(JSON.GetValue('enabled').Value, 'false');
       { Optional structural exemption: node kinds whose subtree should NOT fire
@@ -2713,6 +2746,7 @@ begin
         Finding.Severity:= FSeverity;
         Finding.FilePath:= AFilePath;
         Finding.Message := FMessage;
+        if (FMessageWritable <> '') and not HasReadOnlyFacade(Picked, ASource) then Finding.Message:= FMessageWritable;
         Finding.StartLine:= Integer(Picked.StartPoint.row   ) + 1;
         Finding.StartCol := Utf8ByteColToCharCol(ColSrc, Picked.StartByte, Picked.StartPoint.column) + 1; { 1.52 BK-COLS2: character column }
         Finding.EndLine  := Integer(Picked.EndPoint  .row   ) + 1;

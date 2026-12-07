@@ -109,7 +109,9 @@ const
   BUILTIN_RULES_OFF_BY_DEFAULT_CORE: TArray<string> = [
     'function-result-ignored', 'unsafe-typecast-without-is', 'exhaustive-enum-case',
     'interface-object-mixing', 'multiple-statements-per-line', 'magic-literal', 'string-equality-comparison',
-    'nil-comparison', 'split-variable', { public-writable-field: ON since 1.67 (owner, NOISEFIX-167) }
+    'nil-comparison', 'split-variable',
+    { public-writable-field: OFF again 1.67 DECIDE (owner 2026-12-07): superseded by public-field, which now says "writable" itself }
+    'public-writable-field',
     'separate-query-from-modifier', 'ifdef-undefined-symbol', 'review-marker-reason-unreviewed',
     { NOISEFIX-167: housekeeping, summarised in one stderr line by FinalizeAndOutput }
     'review-marker-remeasured',
@@ -761,7 +763,7 @@ begin
     B('magic-literal', 'refactoring', 'hint', 'Unexplained numeric literal -- extract a named constant', False); { OFF by default -- medium-FP, opt in via "enabled" }
     B('boolean-flag-parameter', 'refactoring', 'hint', 'Boolean flag parameter selects behavior -- consider splitting the routine', True); { OFF by default -- see FP-sanity note in DeadCodeChecks.pas }
     B('message-chain', 'refactoring', 'hint', 'Message chain too long -- consider Hide Delegate', True, [MkParam('threshold','int','4')]); { ON by default -- see FP-sanity note in DeadCodeChecks.pas }
-    B('public-writable-field', 'refactoring', 'info', 'Public class field -- expose via a property instead', True); { ON since 1.67 (owner 2026-12-07; noise audit 15/15 true on ORM3); was OFF -- 44 findings/6 files on src/ }
+    B('public-writable-field', 'refactoring', 'info', 'SUPERSEDED by public-field -- public class field, expose via a property instead', False); { 1.67 DECIDE (owner 2026-12-07): duplicates public-field (+97 on DL); OFF by default, id kept, runnable with --rule }
     B('loop-control-flag', 'refactoring', 'hint', 'Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)', True); { OFF by default -- riskiest heuristic of the batch; opt in via "enabled" }
     B('mutable-global-variable', 'refactoring', 'info', 'Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-section, program-file, threadvar, class-body var and private class var blocks are not reported', True); { OFF by default -- see FP-sanity note in AstChecks.pas; opt in via "enabled" }
     B('repeated-type-switch', 'refactoring', 'info', 'Same case-selector repeated across 3+ methods -- Replace Conditional with Polymorphism (project-wide)', False); { OFF by default -- medium-FP (message-map dispatches, name-based grouping); opt in via "enabled" }

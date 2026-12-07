@@ -29254,7 +29254,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Public field on a class breaks encapsulation -- expose it via a property (structure, info, fixable)",
+        "summary": "Public field on a class breaks encapsulation -- a read-only property already fronts it; keep the field private behind that property (structure, info, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -29274,7 +29274,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Public class field -- expose via a property instead (refactoring, info)",
+        "summary": "SUPERSEDED by public-field -- public class field, expose via a property instead (refactoring, info)",
         "wikiPage": "rules",
         "surfaces": [
           {
