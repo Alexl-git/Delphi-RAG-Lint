@@ -63,7 +63,7 @@ begin
 end;
 
 /// <summary>Runs lint-all with the oracle environment set for this call only.</summary>
-function RunLint(pFx: TC4Fx; const pDb, pVerify: string; pProfile: Boolean; out pExit: Integer): string;
+function RunLint(pFx: TC4Fx; const pDb, pVerify: string; pProfile: Boolean; out pExit: Integer): string;  // dl:ok boolean-flag-parameter@c658 -- REVIEWED 2026-12-06 DTEST4D: helper mirrors the runner function signature; the flag selects one of two fixed arms of the same query
 begin
   SetEnvironmentVariable('DRAGLINT_VERIFY_ORACLE', nil);
   SetEnvironmentVariable('DRAGLINT_PROFILE', nil);

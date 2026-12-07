@@ -88,7 +88,7 @@ begin
 
     var All: TDLProcResult:= TT3.Go(Fx, ['cycles', '--db', Db, '--library-db', 'none', '--format', 'json']);
     var AllG: TArray<TJSONValue>:= Groups(All.StdOut, RootA);
-    FRec.Add('plain cycles reports both groups (FA/FB and IC/ID)', Length(AllG) = 2, 'groups=' + IntToStr(Length(AllG)));  // dl:ok magic-literal@c4a1 -- REVIEWED 2026-12-06 DTEST4D: expected group count copied from the runner check
+    FRec.Add('plain cycles reports both groups (FA/FB and IC/ID)', Length(AllG) = 2, 'groups=' + IntToStr(Length(AllG)));
     var Cau: TDLProcResult:= TT3.Go(Fx, ['cycles', '--db', Db, '--library-db', 'none', '--causes']);
     FRec.Add('--causes text still names the forcing symbol',
       Cau.StdOut.Contains('fa''s INTERFACE needs fb via:') and TRegEx.IsMatch(Cau.StdOut, 'line \d+: TB\s+\['));
@@ -130,7 +130,7 @@ begin
     var N: TDLProcResult:= TT3.Go(Fx, ['cycles', '--db', Db, '--library-db', 'none', '--f2047', '--unit', 'IC']);
     FRec.Add('--unit of an implementation-broken cycle: exit 0 + note', (N.ExitCode = 0) and N.StdOut.Contains('IC is in no interface-only cycle'), 'exit=' + IntToStr(N.ExitCode) + ' out=' + N.StdOut);
     var P: TDLProcResult:= TT3.Go(Fx, ['cycles', '--db', Db, '--library-db', 'none', '--f2047', '--plan']);
-    FRec.Add('--f2047 with --plan is refused (exit 2)', P.ExitCode = 2, 'exit=' + IntToStr(P.ExitCode));  // dl:ok magic-literal@77d3 -- REVIEWED 2026-12-06 DTEST4D: expected exit code copied from the runner check
+    FRec.Add('--f2047 with --plan is refused (exit 2)', P.ExitCode = 2, 'exit=' + IntToStr(P.ExitCode));
   finally
     RootA.Free;
     RootB.Free;

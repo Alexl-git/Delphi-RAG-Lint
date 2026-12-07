@@ -36,7 +36,6 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLT.Paths,
-  DLT.Process,
   DLT.T3s1.Common,
   DLT.T4ds1.Common;
 
@@ -64,11 +63,11 @@ begin
 end;
 
 /// <summary>Count of rows with the exact (case-sensitive) target and an optional via.</summary>
-function CountTarget(const pRows: TArray<TJSONValue>; const pQ, pVia: string; pExtOnly, pNotExt: Boolean): Integer;
+function CountTarget(const pRows: TArray<TJSONValue>; const pQ, pVia: string; pExtOnly, pNotExt: Boolean): Integer;  // dl:ok boolean-flag-parameter@50fc -- REVIEWED 2026-12-06 DTEST4D: helper mirrors the runner function signature; the flag selects one of two fixed arms of the same query
 begin
   Result:= 0;
   for var R: TJSONValue in pRows do
-    if (TT4.Js(R, 'target_qname') = pQ) and ((pVia = '') or (TT4.Js(R, 'via') = pVia)) and (not pExtOnly or IsExt(R)) and (not pNotExt or not IsExt(R)) then
+    if (TT4.Js(R, 'target_qname') = pQ) and ((pVia = '') or (TT4.Js(R, 'via') = pVia)) and (not pExtOnly or IsExt(R)) and (not pNotExt or not IsExt(R)) then  // dl:ok boolean-expression-complexity@b814 -- REVIEWED 2026-12-06 DTEST4D: predicate transcribed one to one from the runner check; splitting it would hide the correspondence
       Inc(Result);
 end;
 

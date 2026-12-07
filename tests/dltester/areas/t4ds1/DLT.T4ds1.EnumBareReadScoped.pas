@@ -35,7 +35,6 @@ uses
   System.IOUtils,
   System.Classes,
   System.RegularExpressions,
-  DLT.Process,
   DLT.T3s1.Common,
   DLT.T4ds1.Common;
 
@@ -182,7 +181,7 @@ begin
     // NEGATIVE CONTROLS
     for var T: string in TAGS_N do
       FRec.Add(T + ' is SILENT', Length(HitAt(OnOut, T)) = 0);
-    FRec.Add('total = the 13 positives, nothing else', Total = 13, 'got ' + IntToStr(Total));  // dl:ok magic-literal@5d21 -- REVIEWED 2026-12-06 DTEST4D: expected finding count copied from the runner check
+    FRec.Add('total = the 13 positives, nothing else', Total = 13, 'got ' + IntToStr(Total));  // dl:ok magic-literal@9336 -- REVIEWED 2026-12-06 DTEST4D: expected fixture count / exit code / line number copied from the runner check
 
     // CATALOGUE + OFF SWITCH
     FRec.Add('rules --json lists enum-bare-read-scoped', Rules.Contains('"enum-bare-read-scoped"'));

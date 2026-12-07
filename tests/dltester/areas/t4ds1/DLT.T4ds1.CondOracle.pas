@@ -93,7 +93,7 @@ function SnapText(pS: TSnap): string;
 begin
   Result:= '';
   for var I: Integer:= 1 to MARKERS do
-    Result:= Result + (if Result = '' then '' else '; ') + 'O' + IntToStr(I) + '=' + pS['O' + IntToStr(I)];
+    Result:= Result + (if Result = '' then '' else '; ') + 'O' + IntToStr(I) + '=' + pS['O' + IntToStr(I)];  // dl:ok dictionary-get-without-check@f7fb -- REVIEWED 2026-12-06 DTEST4D: the snapshot dictionary is filled for every key it is read with; a missing key must fail the test loudly
 end;
 
 procedure TDLT4ds1CondOracleTest.SetupFixture;
@@ -117,7 +117,7 @@ begin
     var CopyPath: string:= TPath.Combine(Fx.P('cond_index'), 'lib\LibUnit.pas').ToLower;
     var Src: TStringList:= TStringList.Create;
     try
-      Src.LoadFromFile(Main);
+      Src.LoadFromFile(Main, TEncoding.ASCII);
       for var I: Integer:= 0 to Src.Count - 1 do
       begin
         var M: TMatch:= TRegEx.Match(Src[I], '// (O\d+)\b');
@@ -162,7 +162,7 @@ begin
     FRec.Add('P1 --resolve-only without a row reproduces the first resolve (the row is the only variable)', (SnapText(C1) = SnapText(C2)) and (RR.ExitCode = 0),
       'first: ' + SnapText(C1) + ' second: ' + SnapText(C2));
     FRec.Add('P2 control: the oracle path is live -- D.Foo answers the LIBRARY name, D.Bar (LibDerived, not shadowed) too',
-      (C1['O1'] = 'ext:LibUnit.TLibThing.Foo (n=0)') and (C1['O8'] = 'ext:LibDerived.TLibDerived.Bar (n=0)'), SnapText(C1));
+      (C1['O1'] = 'ext:LibUnit.TLibThing.Foo (n=0)') and (C1['O8'] = 'ext:LibDerived.TLibDerived.Bar (n=0)'), SnapText(C1));  // dl:ok dictionary-get-without-check@9c2d -- REVIEWED 2026-12-06 DTEST4D: the snapshot dictionary is filled for every key it is read with; a missing key must fail the test loudly
     FRec.Add('P3 control: D.XOnly declines (the library build of LibUnit has no XOnly); T.Foo (typed in the project) is local',
       (C1['O2'] = 'none (n=0)') and (C1['O9'] = 'edge:LibUnit.TLibThing.Foo@copy (n=1)'), SnapText(C1));
     FRec.Add('P4 control: a bare Foo in TMine.Run answers the library name, a bare XOnly declines',
@@ -176,7 +176,7 @@ begin
     X:= Snap(Fx, ProjDb, Lines, CopyPath);
     FRec.Add('I6 --resolve-only with the row ran', RX.ExitCode = 0, RX.Both);
     FRec.Add('X1 D.Foo (library class, copied parent) binds to the PROJECT copy symbol: one call edge, no external name',
-      X['O1'] = 'edge:LibUnit.TLibThing.Foo@copy (n=1)', 'got ' + X['O1']);
+      X['O1'] = 'edge:LibUnit.TLibThing.Foo@copy (n=1)', 'got ' + X['O1']);  // dl:ok dictionary-get-without-check@c000 -- REVIEWED 2026-12-06 DTEST4D: the snapshot dictionary is filled for every key it is read with; a missing key must fail the test loudly
     FRec.Add('X2 D.XOnly -- declared only by the project build of LibUnit -- binds to the copy (was no-member)',
       X['O2'] = 'edge:LibUnit.TLibThing.XOnly@copy (n=1)', 'got ' + X['O2']);
     FRec.Add('X3 GThing.Foo (library global typed by the copied class) binds to the copy',
@@ -193,7 +193,7 @@ begin
     var ShadowExt: Integer:= TT4.Q(Fx, ProjDb, 'SELECT r.id FROM refs r WHERE r.external_target LIKE ''LibUnit.%''').Count;
     FRec.Add('X7 no ref of the project DB names the shadowed library file (external_target LibUnit.*)', ShadowExt = 0, IntToStr(ShadowExt) + ' ref(s)');
     var FooEdges: Integer:= TT4.Q(Fx, ProjDb, 'SELECT ce.ref_id FROM call_edges ce JOIN symbols s ON s.id = ce.target_symbol_id WHERE s.qualified_name = ''LibUnit.TLibThing.Foo'' AND s.kind = ''method''').Count;
-    FRec.Add('X8 LibUnit.TLibThing.Foo (the copy) has 6 call edges: O1, O3, O5, O6, O11 through the library + O9 local', FooEdges = 6, IntToStr(FooEdges) + ' edge(s); ' + SnapText(X));  // dl:ok magic-literal@5b0e -- REVIEWED 2026-12-06 DTEST4D: expected edge count copied from the runner check
+    FRec.Add('X8 LibUnit.TLibThing.Foo (the copy) has 6 call edges: O1, O3, O5, O6, O11 through the library + O9 local', FooEdges = 6, IntToStr(FooEdges) + ' edge(s); ' + SnapText(X));  // dl:ok magic-literal@688e -- REVIEWED 2026-12-06 DTEST4D: expected fixture count / exit code / line number copied from the runner check
 
     var RD: Integer:= TT4.Exec(ProjDb, COPIES_DDL + '; DELETE FROM project_copies');
     var RZ: TDLProcResult:= TT3.Go(Fx, ['index', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--resolve-only']);

@@ -73,7 +73,7 @@ type
 
 const
   SQLITE_OPEN_READWRITE = 2;
-  RC_NO_DLL = 9999;  // dl:ok large-magic-number@6a31 -- REVIEWED 2026-12-06 DTEST4D: private result code of Exec for "sqlite3.dll not loadable"
+  RC_NO_DLL = 9999;
 
 class function TT4.Q(pFx: TC4Fx; const pDb, pQuery: string): TTwinRows;
 begin
@@ -173,7 +173,7 @@ begin
   if pObj = nil then
     Exit;
   var V: TJSONValue:= pObj.FindValue(pPath);
-  if (V <> nil) and not (V is TJSONNull) then
+  if (V <> nil) and (V is not TJSONNull) then
     Result:= V.Value;
 end;
 

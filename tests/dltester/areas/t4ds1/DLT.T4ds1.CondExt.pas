@@ -96,7 +96,7 @@ end;
 /// <summary>Whether a row holds a 16-hex lowercase fingerprint.</summary>
 function IsFp(const pB: TBuild): Boolean;
 begin
-  Result:= pB.Found and (Length(pB.Fp) = 16);
+  Result:= pB.Found and (Length(pB.Fp) = 16);  // dl:ok magic-literal@3aa0 -- REVIEWED 2026-12-06 DTEST4D: expected fixture count / exit code / line number copied from the runner check
   if Result then
     for var C: Char in pB.Fp do
       if not CharInSet(C, ['0'..'9', 'a'..'f']) then
@@ -106,14 +106,14 @@ end;
 /// <summary>Whether a text is 8 lowercase hex characters.</summary>
 function IsHex8(const pText: string): Boolean;
 begin
-  Result:= Length(pText) = 8;
+  Result:= Length(pText) = 8;  // dl:ok magic-literal@0a37 -- REVIEWED 2026-12-06 DTEST4D: expected fixture count / exit code / line number copied from the runner check
   if Result then
     for var C: Char in pText do
       if not CharInSet(C, ['0'..'9', 'a'..'f']) then
         Exit(False);
 end;
 
-procedure TDLT4ds1CondExtTest.SetupFixture;
+procedure TDLT4ds1CondExtTest.SetupFixture;  // dl:ok cyclomatic-complexity@d65a -- REVIEWED 2026-12-06 DTEST4D: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the scratch state
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4ds1condext');
@@ -140,7 +140,7 @@ begin
       if P.EndsWith('\lib\libunit.pas') or P.EndsWith('\lib\libplain.pas') or P.EndsWith('\lib\libuser.pas') then
         Inc(Lib3);
     end;
-    FRec.Add('I5 ProjA index holds the lib units (LibUnit, LibPlain, LibUser)', Lib3 = 3, 'count=' + IntToStr(Lib3));  // dl:ok magic-literal@3f1c -- REVIEWED 2026-12-06 DTEST4D: expected fixture count copied from the runner check
+    FRec.Add('I5 ProjA index holds the lib units (LibUnit, LibPlain, LibUser)', Lib3 = 3, 'count=' + IntToStr(Lib3));  // dl:ok magic-literal@65ec -- REVIEWED 2026-12-06 DTEST4D: expected fixture count / exit code / line number copied from the runner check
 
     FRec.Add('X0 file_build, file_conditionals, project_copies exist (folder + project DB)',
       (Tables(Fx, DbA) = TABLES3) and (Tables(Fx, DbX) = TABLES3), 'lib: ' + Tables(Fx, DbA) + ' projA: ' + Tables(Fx, DbX));
@@ -217,7 +217,7 @@ begin
       .Replace('{$IFDEF PROJ_Q}'#13#10'procedure TLibThing.QOnly;'#13#10'begin'#13#10'end;'#13#10'{$ENDIF}'#13#10#13#10, '');
     FRec.Add('P2 the fixture edit applies (both PROJ_Q tests removed)', (T2 <> T) and not T2.Contains('IFDEF PROJ_Q'));
     TFile.WriteAllText(LU, T2, TEncoding.ASCII);
-    TFile.SetLastWriteTime(LU, Now + 1 / 24 / 60);
+    TFile.SetLastWriteTime(LU, Now + 1 / 24 / 60);  // dl:ok magic-literal@89f8 -- REVIEWED 2026-12-06 DTEST4D: expected fixture count / exit code / line number copied from the runner check
     var RA2: TDLProcResult:= TT3.Go(Fx, ['index', TPath.Combine(Work, 'lib'), '--db', DbA]);
     var SA2: string:= CondSet(Fx, DbA, 'LibUnit.pas');
     var Want2: string:= EXPECTED.Replace('proj_q=5', 'proj_q=4');

@@ -76,7 +76,7 @@ begin
     var LOther: Integer:= LineOf(Lines, '\{OTHERVAR\}');
     var LTrue: Integer:= LineOf(Lines, 'Y := X \+ 1;');
     FRec.Add('SANITY: the fixture produces used-before-assignment findings at all', Length(Ub) >= 1, Out);
-    FRec.Add('SANITY: all six anchor lines were located', (LSame > 0) and (LIsNil > 0) and (LRe > 0) and (LOpp > 0) and (LOther > 0) and (LTrue > 0),
+    FRec.Add('SANITY: all six anchor lines were located', (LSame > 0) and (LIsNil > 0) and (LRe > 0) and (LOpp > 0) and (LOther > 0) and (LTrue > 0),  // dl:ok boolean-expression-complexity@3f2f -- REVIEWED 2026-12-06 DTEST4D: predicate transcribed one to one from the runner check; splitting it would hide the correspondence
       Format('same=%d isnil=%d re=%d opp=%d other=%d true=%d', [LSame, LIsNil, LRe, LOpp, LOther, LTrue]));
     FRec.Add('SameNilGuard: read under the SAME `P <> nil` guard is SILENT', not FiredAt(Ub, LSame), Detail);
     FRec.Add('SameIsNilGuard: read under the SAME `P = nil` guard is SILENT', not FiredAt(Ub, LIsNil), Detail);

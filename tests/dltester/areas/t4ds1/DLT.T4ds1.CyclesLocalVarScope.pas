@@ -33,7 +33,6 @@ implementation
 uses
   System.SysUtils,
   System.RegularExpressions,
-  DLT.Process,
   DLT.T3s1.Common;
 
 procedure TDLT4ds1CyclesLocalVarScopeTest.SetupFixture;

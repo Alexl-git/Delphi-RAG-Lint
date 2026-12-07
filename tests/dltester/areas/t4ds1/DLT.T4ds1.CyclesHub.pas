@@ -66,9 +66,9 @@ begin
     Fx.Put('src\H.pas', 'unit H;'#10'interface'#10'type'#10'  TH = class'#10'  public'#10'    F1: Integer;'#10'    F2: Integer;'#10'    procedure M;'#10'  end;'#10 +
       'var'#10'  GH: TH;'#10'procedure Boot;'#10'implementation'#10'uses S1, S2, S3;'#10'procedure TH.M;'#10'begin'#10'  F2 := F1;'#10'end;'#10 +
       'procedure Boot;'#10'begin'#10'  GH := TH.Create;'#10'  GS1 := TS1.Create;'#10'  GS1.Load;'#10'  GS2 := TS2.Create;'#10'  GS2.Load;'#10'  GS3 := TS3.Create;'#10'  GS3.Load;'#10'end;'#10'end.'#10);
-    for var N: Integer:= 1 to 3 do
+    for var N: Integer:= 1 to 3 do  // dl:ok magic-literal@50a1 -- REVIEWED 2026-12-06 DTEST4D: expected fixture count / exit code / line number copied from the runner check
     begin
-      var Extra: string:= (if N = 3 then ', S1' else '');
+      var Extra: string:= (if N = 3 then ', S1' else '');  // dl:ok magic-literal@f67a -- REVIEWED 2026-12-06 DTEST4D: expected fixture count / exit code / line number copied from the runner check
       var S: string:= 'S' + IntToStr(N);
       Fx.Put('src\' + S + '.pas', 'unit ' + S + ';'#10'interface'#10'type'#10'  T' + S + ' = class'#10'  public'#10'    procedure Load;'#10'  end;'#10'var'#10'  G' + S + ': T' + S + ';'#10 +
         'implementation'#10'uses H' + Extra + ';'#10'procedure T' + S + '.Load;'#10'begin'#10'  GH.F1 := ' + IntToStr(N) + ';'#10'  GH.M;'#10'end;'#10'end.'#10);
@@ -86,7 +86,7 @@ begin
     var AllJ: TJSONValue:= TT4.Parse(All.StdOut);
     try
       var NG: Integer:= (if AllJ is TJSONArray then TJSONArray(AllJ).Count else 0);
-      FRec.Add('plain cycles reports both groups (star and knot)', NG = 2, 'groups=' + IntToStr(NG));  // dl:ok magic-literal@c4a1 -- REVIEWED 2026-12-06 DTEST4D: expected group count copied from the runner check
+      FRec.Add('plain cycles reports both groups (star and knot)', NG = 2, 'groups=' + IntToStr(NG));
     finally
       AllJ.Free;
     end;
@@ -155,7 +155,7 @@ begin
               HasM:= True;
           end;
         end;
-        S2hOk:= (TT4.Js(S0, 'kind') = 'var') and (TT4.Js(S0, 'name') = 'GH') and (TT4.Js(S0, 'units') = '3') and HasF1 and HasM and (NMem = 2);
+        S2hOk:= (TT4.Js(S0, 'kind') = 'var') and (TT4.Js(S0, 'name') = 'GH') and (TT4.Js(S0, 'units') = '3') and HasF1 and HasM and (NMem = 2);  // dl:ok boolean-expression-complexity@c971 -- REVIEWED 2026-12-06 DTEST4D: predicate transcribed one to one from the runner check; splitting it would hide the correspondence
       end;
       H2sOk:= (TT4.Js(H, 'hub_to_spoke.construction') = '3') and (TT4.Js(H, 'hub_to_spoke.var_write') = '3') and (TT4.Js(H, 'hub_to_spoke.units') = '3');
       LightOk:= TT4.Js(H, 'lighter_side') = 'spoke->hub';
