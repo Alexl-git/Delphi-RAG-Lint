@@ -1,0 +1,8 @@
+SELECT 'REF|' || f.path || '|' || r.start_line || '|' || r.start_col || '|' || r.name_text || '|' ||
+       COALESCE(r.external_target,'') || '|' || COALESCE(r.receiver_text,'') || '|' ||
+       COALESCE(ts.qualified_name,'') || '|' || COALESCE(e.confidence,'') || '|' || COALESCE(es.qualified_name,'')
+FROM refs r JOIN files f ON f.id = r.file_id
+LEFT JOIN symbols ts ON ts.id = r.symbol_id
+LEFT JOIN call_edges e ON e.ref_id = r.id
+LEFT JOIN symbols es ON es.id = e.target_symbol_id
+ORDER BY f.path, r.start_line, r.start_col, r.name_text, 1

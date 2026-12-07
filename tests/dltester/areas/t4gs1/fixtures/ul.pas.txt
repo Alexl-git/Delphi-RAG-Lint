@@ -1,0 +1,54 @@
+unit ul;
+
+interface
+
+type
+  TBaseThing = class
+  end;
+  TUnitKind = (ukA, ukB);
+
+procedure Run;
+procedure Other;
+
+implementation
+
+procedure Run;
+type
+  TLocalKind = (lkA, lkB, ukB);
+  TLocalRec = record
+    K: TLocalKind;
+  end;
+  TLocalAlias = TBaseThing;
+const
+  LOCAL_MAX = 3;
+  LOCAL_K: TLocalKind = lkB;
+var
+  R: TLocalRec;
+  N: Integer;
+  U: TUnitKind;
+
+  procedure Inner;
+  const
+    LOCAL_MAX = 9;
+  begin
+    N := LOCAL_MAX;
+  end;
+
+begin
+  R.K := lkA;
+  U := ukA;
+  N := LOCAL_MAX;
+  if R.K = LOCAL_K then N := 0;
+  Inner;
+  if LOCAL_K = ukB then N := 1;
+end;
+
+procedure Other;
+var
+  V: TUnitKind;
+begin
+  V := ukB;
+  V := ul.ukB;
+end;
+
+end.

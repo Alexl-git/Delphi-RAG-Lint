@@ -1,0 +1,23 @@
+unit uEdit;
+
+interface
+
+type
+  TEditThing = class
+  public
+    procedure Bump;
+  end;
+
+procedure Touch;
+
+implementation
+
+procedure TEditThing.Bump;
+begin
+end;
+
+procedure Touch;
+begin
+end;
+
+end.
