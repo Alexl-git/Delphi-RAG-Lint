@@ -106,7 +106,7 @@ echo.
 echo === Stop criteria: self-corpus doc coverage ===
 del /q "%HERE%draglint_self.sqlite" 2>NUL
 "%HERE%..\third_party\dll-win64\drag-lint.exe" index "%HERE%..\src" --db "%HERE%draglint_self.sqlite" >NUL
-python -c "import sqlite3,sys; print('symbol_docs with summary:', sqlite3.connect(sys.argv[1]).execute('SELECT COUNT(*) FROM symbol_docs WHERE summary IS NOT NULL').fetchone()[0])" "%HERE%draglint_self.sqlite"
+"%HERE%..\third_party\dll-win64\drag-lint.exe" sql --query "SELECT 'symbol_docs with summary: ' || COUNT(*) FROM symbol_docs WHERE summary IS NOT NULL" --db "%HERE%draglint_self.sqlite"
 
 popd
 
