@@ -16,7 +16,7 @@
 
   POSITIVE CONTROL: one parsed entry is dropped in memory; the same check must then name it.
 
-  Run from a neutral CWD (C:\TEMP), pwsh 7. Needs Python 3 (py or python).
+  Run from a neutral CWD (C:\TEMP), pwsh 7.
 #>
 [CmdletBinding()]
 param(
@@ -38,8 +38,8 @@ function Write-Ascii($p, $t) {
 }
 
 $exePath = (Resolve-Path $Exe).Path
-$pyExe = 'python'; $pyPre = @('-I')
-if (Get-Command py -ErrorAction SilentlyContinue) { $pyExe = 'py'; $pyPre = @('-I') }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
 
 if (Test-Path $scratch) { [System.IO.Directory]::Delete($scratch, $true) }
 $src = Join-Path $scratch 'src'
@@ -126,24 +126,15 @@ try {
 Check 'SANITY: the fixture indexed into a fresh database' (Test-Path $db) ($out -split "`n" | Select-Object -Last 4 | Out-String)
 
 # Every column that REFERENCES symbols(id), plus the holders sqlite_master cannot name.
-$py = Join-Path $scratch 'fkcols.py'
-[System.IO.File]::WriteAllText($py, @'
-import sqlite3, sys
-c = sqlite3.connect('file:' + sys.argv[1] + '?mode=ro', uri=True)
-cols = set()
-for (t,) in c.execute("select name from sqlite_master where type='table'"):
-    for row in c.execute("pragma foreign_key_list('%s')" % t.replace("'", "''")):
-        if row[2] == 'symbols':
-            cols.add('%s.%s' % (t, row[3]))
-names = set(r[0] for r in c.execute("select name from sqlite_master where type='table'"))
-for extra in ('orm_links.delphi_symbol_id', 'orm_links.sql_symbol_id', 'type_ancestors.ancestor_symbol_id'):
-    t, col = extra.split('.')
-    if t in names and any(r[1] == col for r in c.execute("pragma table_info('%s')" % t)):
-        cols.add(extra)
-for x in sorted(cols):
-    print(x)
-'@, (New-Object System.Text.ASCIIEncoding))
-$schemaCols = @(& $pyExe @pyPre $py $db | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+$fkSet = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($r in [DlSqlite]::Query($db, "SELECT m.name, p.""from"" FROM sqlite_master m, pragma_foreign_key_list(m.name) p WHERE m.type = 'table' AND p.""table"" = 'symbols'")) { [void]$fkSet.Add("$($r[0]).$($r[1])") }
+foreach ($extra in 'orm_links.delphi_symbol_id', 'orm_links.sql_symbol_id', 'type_ancestors.ancestor_symbol_id') {
+  $tn, $cn = $extra.Split('.')
+  if ([DlSqlite]::Scalar($db, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '$tn'") -gt 0 -and
+      [DlSqlite]::Scalar($db, "SELECT COUNT(*) FROM pragma_table_info('$tn') WHERE name = '$cn'") -gt 0) { [void]$fkSet.Add($extra) }
+}
+$fkSorted = [string[]]$fkSet; [Array]::Sort($fkSorted, [StringComparer]::Ordinal)
+$schemaCols = @($fkSorted)
 Check "SANITY: the schema holds symbol-id columns ($($schemaCols.Count))" ($schemaCols.Count -ge 30) ($schemaCols -join ', ')
 
 # The class list, parsed out of the source (no debug verb by design).
