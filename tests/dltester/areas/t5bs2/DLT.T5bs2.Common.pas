@@ -36,8 +36,12 @@ type
     /// <param name="pMarker">Marker text.</param>
     /// <returns>The sorted lines.</returns>
     class function MarkerLines(const pFile, pMarker: string): TArray<Integer>;
-    /// <summary>The single line of a "// marker" comment.</summary>
+    /// <summary>1-based lines of a file that match a regular expression, case-insensitive (PowerShell -match / Select-String).</summary>
     /// <param name="pFile">File path.</param>
+    /// <param name="pPattern">The pattern.</param>
+    /// <returns>The lines in file order.</returns>
+    class function RegexLines(const pFile, pPattern: string): TArray<Integer>;
+    /// <summary>The single line of a "// marker" comment.</summary>    /// <param name="pFile">File path.</param>
     /// <param name="pMarker">Marker text after the slashes.</param>
     /// <returns>The line.</returns>
     /// <exception cref="EArgumentException">The marker is not found exactly once (the runner's LineOf throws).</exception>
@@ -60,6 +64,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.Masks,
+  System.RegularExpressions,
   DLT.Paths,
   DLT.T3s1.Common;
 
@@ -103,6 +108,15 @@ begin
   var Ls: TArray<string>:= TFile.ReadAllLines(pFile, TEncoding.ASCII);
   for var I: Integer:= 0 to High(Ls) do
     if Ls[I].Contains(pMarker) then
+      Result:= Result + [I + 1];
+end;
+
+class function TT5.RegexLines(const pFile, pPattern: string): TArray<Integer>;
+begin
+  Result:= nil;
+  var Ls: TArray<string>:= TFile.ReadAllLines(pFile, TEncoding.ASCII);
+  for var I: Integer:= 0 to High(Ls) do
+    if TRegEx.IsMatch(Ls[I], pPattern, [roIgnoreCase]) then
       Result:= Result + [I + 1];
 end;
 

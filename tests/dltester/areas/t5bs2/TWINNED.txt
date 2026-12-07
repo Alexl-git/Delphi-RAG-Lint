@@ -5,3 +5,6 @@ run_objleak_interproc -> ObjleakInterproc
 run_lh_types -> LhTypes  PARTIAL (ref_types-dropped arm: needs writable sqlite)
 run_parameter_type_too_wide -> ParameterTypeTooWide
 run_purity_rules -> PurityRules
+run_query_oracle -> QueryOracle  PARTIAL (ref_types-dropped / type_ancestors-emptied arms + control-DB check: need writable sqlite)
+run_read_never_assigned -> ReadNeverAssigned
+run_rtti_unavailable -> RttiUnavailable

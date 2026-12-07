@@ -43,15 +43,6 @@ const
   cMinNarrow = 4;
   cMinOther = 12;
 
-function RegexLines(const pFile, pPattern: string): TArray<Integer>;
-begin
-  Result:= nil;
-  var Ls: TArray<string>:= TFile.ReadAllLines(pFile, TEncoding.ASCII);
-  for var I: Integer:= 0 to High(Ls) do
-    if TRegEx.IsMatch(Ls[I], pPattern, [roIgnoreCase]) then
-      Result:= Result + [I + 1];
-end;
-
 function RuleLines(pFx: TC4Fx; const pExtra: array of string): TArray<Integer>;
 begin
   var A: TArray<string>:= ['lint-all', '--db', pFx.Db, '--library-db', 'none'];
@@ -70,8 +61,8 @@ begin
     var Dproj: string:= Fx.P('fx\NarrowParam.dproj');
     TT3.Go(Fx, ['index', '--project', Dproj, '--db', Fx.Db, '--library-db', 'none']);
 
-    var Want: TArray<Integer>:= RegexLines(Use, '//\s*NARROW \w+\s*$');
-    var Other: TArray<Integer>:= RegexLines(Use, '//\s*(REFUSE [a-z-]+|NONE)\s*$');
+    var Want: TArray<Integer>:= TT5.RegexLines(Use, '//\s*NARROW \w+\s*$');
+    var Other: TArray<Integer>:= TT5.RegexLines(Use, '//\s*(REFUSE [a-z-]+|NONE)\s*$');
     FRec.Add('C0 control: the fixture holds NARROW and non-NARROW routines', (Length(Want) >= cMinNarrow) and (Length(Other) >= cMinOther), 'narrow=' + IntToStr(Length(Want)) + ' other=' + IntToStr(Length(Other)));
     var Got: TArray<Integer>:= RuleLines(Fx, ['--rule', cRule]);
     FRec.Add('RUN 1 exactly the NARROW lines fire', TT5.Show(Got) = TT5.Show(Want), 'got [' + TT5.Show(Got) + '] want [' + TT5.Show(Want) + ']');

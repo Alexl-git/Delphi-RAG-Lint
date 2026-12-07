@@ -14,6 +14,9 @@ uses
   DLT.T5bs2.ManagedClass,
   DLT.T5bs2.ObjleakInterproc,
   DLT.T5bs2.ParameterTypeTooWide,
-  DLT.T5bs2.PurityRules;
+  DLT.T5bs2.PurityRules,
+  DLT.T5bs2.QueryOracle,
+  DLT.T5bs2.ReadNeverAssigned,
+  DLT.T5bs2.RttiUnavailable;
 
 end.
