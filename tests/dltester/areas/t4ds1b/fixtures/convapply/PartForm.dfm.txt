@@ -1,0 +1,8 @@
+object PartForm: TPartForm
+  object Edit1: TOldEdit
+    Caption = 'Hi'
+    object Col1: TOldCol
+      Width = 5
+    end
+  end
+end

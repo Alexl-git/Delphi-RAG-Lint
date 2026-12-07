@@ -1,0 +1,5 @@
+#convert TOldEdit -> TNewEdit, NewEditUnit
+#link Text <- Caption
+#default Text = 'Zzz'
+#link Style.Active.Font.Size <- Font.Size
+#link OnClick2 <- OnClick

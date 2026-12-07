@@ -1,0 +1,1 @@
+run_convert_glyph_strip R1-R4	the four R checks run the 20 real TabcToggleBtn payloads of C:\Projects\DB\ORM3\CLIENT\VARINSP.DFM (a real project tree outside the repo; the runner skips them when -RealDfm is absent) -- skipped: handed to 4E/4F: realdb. Redesign: check a small real-payload .dfm in as a fixture

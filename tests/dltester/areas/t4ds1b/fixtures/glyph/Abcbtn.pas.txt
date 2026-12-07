@@ -1,0 +1,31 @@
+unit Abcbtn;
+
+interface
+
+uses
+  Classes, Graphics;
+
+type
+  TabcCustomPicSpeedBtn = class(TComponent)
+  private
+    FPicture: TPicture;
+    FNumGlyphs: Integer;
+    FCaption: string;
+  published
+    property Picture: TPicture read FPicture write FPicture;
+    property NumGlyphs: Integer read FNumGlyphs write FNumGlyphs default 1;
+    property Caption: string read FCaption write FCaption;
+  end;
+
+  TabcToggleBtn = class(TabcCustomPicSpeedBtn);
+
+  TNoReaderBtn = class(TComponent)
+  private
+    FPicture: TPicture;
+  published
+    property Picture: TPicture read FPicture write FPicture;
+  end;
+
+implementation
+
+end.
