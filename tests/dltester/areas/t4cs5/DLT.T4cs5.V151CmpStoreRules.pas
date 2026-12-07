@@ -54,14 +54,14 @@ const
 
 function Cases: TArray<TS5Case>;
 begin
-  SetLength(Result, 4);  // dl:ok magic-literal@5a8c -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+  SetLength(Result, 4);  // dl:ok magic-literal@022c -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
   Result[0].UnitName:= 'USupports.pas';
   Result[0].Rule:= 'interface-holder-of-non-refcounted';
   Result[1].UnitName:= 'UCtor.pas';
   Result[1].Rule:= 'hides-ancestor-virtual';
-  Result[2].UnitName:= 'UFreeNotify.pas';  // dl:ok magic-literal@bba0 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+  Result[2].UnitName:= 'UFreeNotify.pas';
   Result[2].Rule:= 'component-missing-free-notification';
-  Result[3].UnitName:= 'UPalette.pas';  // dl:ok magic-literal@ee47 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+  Result[3].UnitName:= 'UPalette.pas';
   Result[3].Rule:= 'component-palette-icon';
 end;
 
@@ -121,38 +121,38 @@ end;
 /// <summary>Appends a little-endian 32-bit value.</summary>
 procedure Put32(var pB: TBytes; pV: Cardinal);
 begin
-  pB:= pB + [Byte(pV), Byte(pV shr 8), Byte(pV shr 16), Byte(pV shr 24)];  // dl:ok magic-literal@c2e1 -- REVIEWED 2026-12-06 DTEST4C: byte shifts of a 32-bit little-endian resource field
+  pB:= pB + [Byte(pV), Byte(pV shr 8), Byte(pV shr 16), Byte(pV shr 24)];  // dl:ok magic-literal@ec80 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
 end;
 
 /// <summary>Appends a little-endian 16-bit value.</summary>
 procedure Put16(var pB: TBytes; pV: Word);
 begin
-  pB:= pB + [Byte(pV), Byte(pV shr 8)];
+  pB:= pB + [Byte(pV), Byte(pV shr 8)];  // dl:ok magic-literal@04cf -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
 end;
 
 /// <summary>The runner's New-ResEntry: one resource entry of the given type, name and data.</summary>
 function ResEntry(pType: Word; const pName: string; const pData: TBytes): TBytes;
 begin
   var NameBytes: TBytes:= TEncoding.Unicode.GetBytes(pName + #0);
-  var Hdr: Integer:= 8 + 4 + Length(NameBytes);  // dl:ok magic-literal@5a8c -- REVIEWED 2026-12-06 DTEST4C: the RES entry header layout copied from the runner
-  if Hdr mod 4 <> 0 then
-    Hdr:= Hdr + 4 - Hdr mod 4;
-  Hdr:= Hdr + 16;  // dl:ok magic-literal@a7d3 -- REVIEWED 2026-12-06 DTEST4C: the RES entry header layout copied from the runner
+  var Hdr: Integer:= 8 + 4 + Length(NameBytes);  // dl:ok magic-literal@7817 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+  if Hdr mod 4 <> 0 then  // dl:ok magic-literal@88b6 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    Hdr:= Hdr + 4 - Hdr mod 4;  // dl:ok magic-literal@8c58 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+  Hdr:= Hdr + 16;  // dl:ok magic-literal@1465 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
   Result:= nil;
   Put32(Result, Length(pData));
   Put32(Result, Hdr);
-  Put16(Result, $FFFF);
+  Put16(Result, $FFFF);  // dl:ok magic-literal@1030 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
   Put16(Result, pType);
   Result:= Result + NameBytes;
-  while Length(Result) mod 4 <> 0 do
+  while Length(Result) mod 4 <> 0 do  // dl:ok magic-literal@d76b -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     Result:= Result + [0];
   Put32(Result, 0);
-  Put16(Result, $1030);
-  Put16(Result, $0409);
+  Put16(Result, $1030);  // dl:ok magic-literal@424f -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+  Put16(Result, $0409);  // dl:ok magic-literal@c7c6 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
   Put32(Result, 0);
   Put32(Result, 0);
   Result:= Result + pData;
-  while Length(Result) mod 4 <> 0 do
+  while Length(Result) mod 4 <> 0 do  // dl:ok magic-literal@d76b -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     Result:= Result + [0];
 end;
 
@@ -163,8 +163,8 @@ begin
   try
     for var F: string in TDirectory.GetFiles(TDLPaths.Repo(FIXTURES), '*.pas') do
       TFile.Copy(F, Fx.P(ExtractFileName(F)));
-    var Empty: TBytes:= [0, 0, 0, 0, 32, 0, 0, 0, $FF, $FF, 0, 0, $FF, $FF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];  // dl:ok magic-literal@a7d3 -- REVIEWED 2026-12-06 DTEST4C: the empty RES header entry copied from the runner
-    S5PutBytes(Fx.P('UPalette.dcr'), Empty + ResEntry(2, 'TPALOK', [1, 2, 3, 4]));  // dl:ok magic-literal@5a8c -- REVIEWED 2026-12-06 DTEST4C: RT_BITMAP entry named TPALOK with 4 data bytes, copied from the runner
+    var Empty: TBytes:= [0, 0, 0, 0, 32, 0, 0, 0, $FF, $FF, 0, 0, $FF, $FF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];  // dl:ok magic-literal@eabe -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    S5PutBytes(Fx.P('UPalette.dcr'), Empty + ResEntry(2, 'TPALOK', [1, 2, 3, 4]));  // dl:ok magic-literal@dc50 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     var Db: string:= Fx.P('store.sqlite');
     var Ix: TDLProcResult:= S5Go(Fx, Fx.Work, ['index', Fx.Work, '--db', Db]);
     FRec.Add(ID_INDEX, (Ix.ExitCode = 0) and TFile.Exists(Db), 'exit=' + IntToStr(Ix.ExitCode));

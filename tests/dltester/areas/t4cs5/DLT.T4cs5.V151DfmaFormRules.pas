@@ -80,17 +80,17 @@ begin
     // 1. lint, no index
     var Child: string:= Fx.P('inherit\UChildForm.pas');
     var F: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint', Child]);
-    FRec.Add(IDS[0], Has(F, 'inherited-form-handler-without-inherited', 21, 'UChildForm.pas'), '');  // dl:ok magic-literal@a2f5 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(IDS[0], Has(F, 'inherited-form-handler-without-inherited', 21, 'UChildForm.pas'), '');  // dl:ok large-magic-number@50ad -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
     FRec.Add(IDS[1], CountOf(F, 'inherited-form-handler-without-inherited') = 1, 'got ' + IntToStr(CountOf(F, 'inherited-form-handler-without-inherited')));
     F:= TT3.Finds(Fx, ['lint', Child, '--disable', 'inherited-form-handler-without-inherited']);
-    FRec.Add(IDS[2], not Has(F, 'inherited-form-handler-without-inherited', 21, 'UChildForm.pas'), '');  // dl:ok magic-literal@a2f5 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(IDS[2], not Has(F, 'inherited-form-handler-without-inherited', 21, 'UChildForm.pas'), '');  // dl:ok large-magic-number@eba8 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
     var Main: string:= Fx.P('proj\UMain.pas');
     F:= TT3.Finds(Fx, ['lint', Main, '--enable', Foreign]);
-    FRec.Add(IDS[3], Has(F, 'form-access-before-create', 30, 'UMain.pas'), '');  // dl:ok magic-literal@bba0 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(IDS[3], Has(F, 'form-access-before-create', 30, 'UMain.pas'), '');
     FRec.Add(IDS[4], CountOf(F, 'form-access-before-create') = 1, 'got ' + IntToStr(CountOf(F, 'form-access-before-create')));
-    FRec.Add(IDS[5], Has(F, 'form-autocreate-and-manual', 37, 'UMain.pas'), '');  // dl:ok magic-literal@5a8c -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(IDS[5], Has(F, 'form-autocreate-and-manual', 37, 'UMain.pas'), '');  // dl:ok large-magic-number@2213 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
     FRec.Add(IDS[6], CountOf(F, 'form-autocreate-and-manual') = 1, 'got ' + IntToStr(CountOf(F, 'form-autocreate-and-manual')));
-    FRec.Add(IDS[7], Has(F, Foreign, 52, 'UMain.pas'), '');  // dl:ok magic-literal@ee47 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(IDS[7], Has(F, Foreign, 52, 'UMain.pas'), '');  // dl:ok large-magic-number@3a80 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
     FRec.Add(IDS[8], CountOf(F, Foreign) = 1, 'got ' + IntToStr(CountOf(F, Foreign)));
     var DfmHit: Boolean:= False;
     for var X: TTwinFind in F do
@@ -98,30 +98,30 @@ begin
         DfmHit:= True;
     FRec.Add(IDS[9], not DfmHit, '');
     F:= TT3.Finds(Fx, ['lint', Main, '--disable', 'form-access-before-create,form-autocreate-and-manual']);
-    FRec.Add(IDS[10], not Has(F, 'form-access-before-create', 30, 'UMain.pas'), '');  // dl:ok magic-literal@bba0 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
-    FRec.Add(IDS[11], not Has(F, 'form-autocreate-and-manual', 37, 'UMain.pas'), '');  // dl:ok magic-literal@5a8c -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(IDS[10], not Has(F, 'form-access-before-create', 30, 'UMain.pas'), '');
+    FRec.Add(IDS[11], not Has(F, 'form-autocreate-and-manual', 37, 'UMain.pas'), '');  // dl:ok large-magic-number@dff3 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
     // 1.52 DEFAULTS turned foreign-form-control-access ON by default: the run without --enable reports it too
     FRec.Add(IDS[12], CountOf(F, Foreign) = 1, 'got ' + IntToStr(CountOf(F, Foreign)));
     F:= TT3.Finds(Fx, ['lint', Main, '--disable', Foreign]);
     FRec.Add(IDS[13], CountOf(F, Foreign) = 0, 'got ' + IntToStr(CountOf(F, Foreign)));
     var Orphan: string:= Fx.P('proj\UOrphan.pas');
     F:= TT3.Finds(Fx, ['lint', Orphan]);
-    FRec.Add(IDS[14], Has(F, 'unit-missing-from-uses', 7, 'UOrphan.dfm'), '');  // dl:ok magic-literal@2b9d -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(IDS[14], Has(F, 'unit-missing-from-uses', 7, 'UOrphan.dfm'), '');
     F:= TT3.Finds(Fx, ['lint', Orphan, '--disable', 'unit-missing-from-uses']);
-    FRec.Add(IDS[15], not Has(F, 'unit-missing-from-uses', 7, 'UOrphan.dfm'), '');  // dl:ok magic-literal@2b9d -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(IDS[15], not Has(F, 'unit-missing-from-uses', 7, 'UOrphan.dfm'), '');
     // 2. lint-all over a private index
     var Ix: TDLProcResult:= S5Go(Fx, Fx.Work, ['index', Fx.P('inherit'), '--db', Fx.P('inherit.sqlite')]);
     FRec.Add(IDS[16], Ix.ExitCode = 0, 'exit=' + IntToStr(Ix.ExitCode));
     Ix:= S5Go(Fx, Fx.Work, ['index', Fx.P('proj'), '--db', Fx.P('proj.sqlite')]);
     FRec.Add(IDS[17], Ix.ExitCode = 0, 'exit=' + IntToStr(Ix.ExitCode));
     F:= TT3.Finds(Fx, ['lint-all', '--db', Fx.P('inherit.sqlite')]);
-    FRec.Add(IDS[18], Has(F, 'inherited-form-handler-without-inherited', 21, 'UChildForm.pas'), '');  // dl:ok magic-literal@a2f5 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(IDS[18], Has(F, 'inherited-form-handler-without-inherited', 21, 'UChildForm.pas'), '');  // dl:ok large-magic-number@e8f0 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
     FRec.Add(IDS[19], CountOf(F, 'inherited-form-handler-without-inherited') = 1, 'got ' + IntToStr(CountOf(F, 'inherited-form-handler-without-inherited')));
     F:= TT3.Finds(Fx, ['lint-all', '--db', Fx.P('proj.sqlite'), '--enable', Foreign]);
-    FRec.Add(IDS[20], Has(F, 'form-access-before-create', 30, 'UMain.pas'), '');  // dl:ok magic-literal@bba0 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
-    FRec.Add(IDS[21], Has(F, 'form-autocreate-and-manual', 37, 'UMain.pas'), '');  // dl:ok magic-literal@5a8c -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
-    FRec.Add(IDS[22], Has(F, Foreign, 52, 'UMain.pas'), '');  // dl:ok magic-literal@ee47 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
-    FRec.Add(IDS[23], Has(F, 'unit-missing-from-uses', 7, 'UOrphan.dfm'), '');  // dl:ok magic-literal@2b9d -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(IDS[20], Has(F, 'form-access-before-create', 30, 'UMain.pas'), '');
+    FRec.Add(IDS[21], Has(F, 'form-autocreate-and-manual', 37, 'UMain.pas'), '');  // dl:ok large-magic-number@e0e8 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
+    FRec.Add(IDS[22], Has(F, Foreign, 52, 'UMain.pas'), '');  // dl:ok large-magic-number@9837 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
+    FRec.Add(IDS[23], Has(F, 'unit-missing-from-uses', 7, 'UOrphan.dfm'), '');
     var N1: Integer:= CountOf(F, 'form-access-before-create');
     var N2: Integer:= CountOf(F, 'form-autocreate-and-manual');
     var N3: Integer:= CountOf(F, Foreign);

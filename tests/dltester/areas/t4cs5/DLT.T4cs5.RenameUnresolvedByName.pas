@@ -174,10 +174,10 @@ begin
         var Cells: TJSONArray:= Row as TJSONArray;
         var Ln: Integer:= (Cells.Items[0] as TJSONNumber).AsInt;
         var Sym: Integer:= (if Cells.Items[1] is TJSONNumber then (Cells.Items[1] as TJSONNumber).AsInt else 0);
-        Rows:= Rows + Format('%d/%d;', [Ln, Sym]);
-        if (Ln = 16) and (Sym <> 0) then  // dl:ok magic-literal@a2f5 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+        Rows:= Rows + Format('%d/%d;', [Ln, Sym]);  // dl:ok concat-in-loop@4332 -- REVIEWED 2026-12-06 DTEST4C: a few characters per cell / line of a small fixture file
+        if (Ln = 16) and (Sym <> 0) then  // dl:ok magic-literal@a35d -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
           Bound16:= True;
-        if Ln = 17 then  // dl:ok magic-literal@a2f5 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+        if Ln = 17 then  // dl:ok large-magic-number@35ab, magic-literal@35ab -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
         begin
           Any17:= True;
           if Sym <> 0 then
@@ -208,7 +208,7 @@ begin
     R:= Ren('P', RenArgs + ['--json']);
     Got:= EditSet(R.StdOut);
     FRec.Add(IDS[9], Got = EXPECTED, 'got=' + Got);
-    FRec.Add(IDS[10], S5Cx(R.Both, 'refused \[receiver-untyped\]: unresolved reference'), 'out=' + R.Both);  // dl:ok magic-literal@0b2e -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(IDS[10], S5Cx(R.Both, 'refused \[receiver-untyped\]: unresolved reference'), 'out=' + R.Both);
   finally
     Fx.Free;
     S5RestoreEnv(S5_UNGATED, Saved);

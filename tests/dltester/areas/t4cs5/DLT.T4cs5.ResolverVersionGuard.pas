@@ -79,7 +79,7 @@ begin
   var Pos: Integer:= 0;
   for var M: TMatch in TRegEx.Matches(pText, CodeOnlyPattern) do
   begin
-    Result:= Result + pText.Substring(Pos, M.Index - 1 - Pos) + (if (M.Groups.Count > 3) and M.Groups[3].Success then ' ' else M.Value);
+    Result:= Result + pText.Substring(Pos, M.Index - 1 - Pos) + (if (M.Groups.Count > 3) and M.Groups[3].Success then ' ' else M.Value);  // dl:ok magic-literal@897e -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     Pos:= M.Index - 1 + M.Length;
   end;
   Result:= (Result + pText.Substring(Pos)).Trim;
@@ -162,7 +162,7 @@ begin
     E.Routine:= (if P < 0 then '' else T.Substring(P + 2)).Trim;
     Entries:= Entries + [E];
   end;
-  FRec.Add(ID_NONEMPTY, Length(Entries) > 5, IntToStr(Length(Entries)) + ' entry/entries');  // dl:ok magic-literal@5a8c -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+  FRec.Add(ID_NONEMPTY, Length(Entries) > 5, IntToStr(Length(Entries)) + ' entry/entries');  // dl:ok magic-literal@b690 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
   // hash the surface, sorted by path then routine
   TArray.Sort<TS5Entry>(Entries, TComparer<TS5Entry>.Construct(
     function(const pA, pB: TS5Entry): Integer

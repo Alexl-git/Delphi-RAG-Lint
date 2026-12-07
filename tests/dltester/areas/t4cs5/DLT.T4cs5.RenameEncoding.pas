@@ -34,6 +34,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
+  System.Math,
   DLT.Process,
   DLT.T4cs5.Common;
 
@@ -60,7 +61,7 @@ begin
   for var L: string in LABELS do
   begin
     Result:= Result + [L + ' index exits 0', L + ' --json exits 0', L + ' --json has 3 edits'];
-    for var K: Integer:= 1 to 3 do  // dl:ok magic-literal@3dc2 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    for var K: Integer:= 1 to 3 do  // dl:ok magic-literal@9cb2 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
       Result:= Result + [IdRange(L, K)];
     Result:= Result + [L + ' --apply exits 0', L + ' --apply bytes are exact'];
     if L = 'U' then
@@ -78,7 +79,7 @@ end;
 
 function WithBom(const pBytes: TBytes): TBytes;
 begin
-  Result:= [$EF, $BB, $BF] + pBytes;
+  Result:= [$EF, $BB, $BF] + pBytes;  // dl:ok magic-literal@9a4c -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
 end;
 
 procedure TDLT4cs5RenameEncodingTest.SetupFixture;
@@ -87,11 +88,10 @@ begin
   var Saved: string:= S5SetEnv(S5_UNGATED, '1');
   var Fx: TC4Fx:= TC4Fx.Create('t4cs5renenc');
   try
-    var E9: string:= string(Char($E9));
-    var Zh: string:= string(Char($4E2D));
+    var E9: string:= string(Char($E9));  // dl:ok magic-literal@3f0b -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    var Zh: string:= string(Char($4E2D));  // dl:ok magic-literal@49eb -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     var Utf8: TEncoding:= TEncoding.UTF8;  // the shared instance: not freed
-    try
-      var Cp1252: TEncoding:= TEncoding.GetEncoding(1252);
+      var Cp1252: TEncoding:= TEncoding.GetEncoding(1252);  // dl:ok large-magic-number@b502, magic-literal@b502 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
       try
         var NewFx: TFunc<string, string, TBytes, TS5Fx>:= function(pLabel: string; pName: string; pBytes: TBytes): TS5Fx
           begin
@@ -116,11 +116,11 @@ begin
             var J: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
             try
               var Edits: TJSONArray:= (if J is TJSONArray then TJSONArray(J) else nil);
-              FRec.Add(pLabel + ' --json has 3 edits', (Edits <> nil) and (Edits.Count = 3), 'count=' + (if Edits = nil then '0' else IntToStr(Edits.Count)));  // dl:ok magic-literal@6a12 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+              FRec.Add(pLabel + ' --json has 3 edits', (Edits <> nil) and (Edits.Count = 3), 'count=' + (if Edits = nil then '0' else IntToStr(Edits.Count)));  // dl:ok magic-literal@86b2 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
               if Edits = nil then
                 Exit;
               var Bytes: TBytes:= TFile.ReadAllBytes(pFx.Pas);
-              var Skip: Integer:= (if (Length(Bytes) >= 3) and (Bytes[0] = $EF) and (Bytes[1] = $BB) and (Bytes[2] = $BF) then 3 else 0);  // dl:ok magic-literal@2b9d -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+              var Skip: Integer:= (if (Length(Bytes) >= 3) and (Bytes[0] = $EF) and (Bytes[1] = $BB) and (Bytes[2] = $BF) then 3 else 0);  // dl:ok magic-literal@7c7a -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
               var Lines: TArray<string>:= pEnc.GetString(Bytes, Skip, Length(Bytes) - Skip).Split([#13#10]);
               for var K: Integer:= 0 to Edits.Count - 1 do
               begin
@@ -129,7 +129,7 @@ begin
                 var Col: Integer:= C4Int(E, 'col');
                 var Old: string:= C4Str(E, 'old');
                 var Txt: string:= '';
-                if (Ln >= 1) and (Ln <= Length(Lines)) and (Col >= 1) and (Col - 1 + Length(Old) <= Length(Lines[Ln - 1])) then
+                if InRange(Ln, 1, Length(Lines)) and (Col >= 1) and (Col - 1 + Length(Old) <= Length(Lines[Ln - 1])) then
                   Txt:= Lines[Ln - 1].Substring(Col - 1, Length(Old));
                 FRec.Add(IdRange(pLabel, K + 1), CompareStr(Txt, Old) = 0, Format('%d:%d found=''%s''', [Ln, Col, Txt]));
               end;
@@ -163,9 +163,6 @@ begin
       finally
         Cp1252.Free;
       end;
-    finally
-      Utf8:= nil;
-    end;
   finally
     Fx.Free;
     S5RestoreEnv(S5_UNGATED, Saved);

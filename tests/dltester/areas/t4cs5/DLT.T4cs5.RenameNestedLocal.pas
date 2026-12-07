@@ -107,11 +107,9 @@ begin
     var OwnConst: TArray<Integer>:= [LineOf('    R = 7;'), LineOf('    if R > 0 then Exit;')];
     for var Form: string in FORMS do
     begin
-      var R: TDLProcResult;
-      if Form = 'param' then
-        R:= S5Go(Fx, Fx.Work, ['rename', '--kind', 'param', '--in', Path, '--line', IntToStr(DeclLine), '--col', '3', '--to', 'RCount', '--db', Db, '--plan', '--json'])
-      else
-        R:= S5Go(Fx, Fx.Work, ['rename', '--kind', 'symbol', '--name', 'NlA.Outer.R', '--to', 'RCount', '--db', Db, '--library-db', 'none', '--plan', '--json']);
+      var R: TDLProcResult:= (if Form = 'param'
+        then S5Go(Fx, Fx.Work, ['rename', '--kind', 'param', '--in', Path, '--line', IntToStr(DeclLine), '--col', '3', '--to', 'RCount', '--db', Db, '--plan', '--json'])
+        else S5Go(Fx, Fx.Work, ['rename', '--kind', 'symbol', '--name', 'NlA.Outer.R', '--to', 'RCount', '--db', Db, '--library-db', 'none', '--plan', '--json']));
       var J: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
       try
         var Got: TArray<Integer>:= nil;
@@ -133,7 +131,7 @@ begin
             Miss:= Miss + IntToStr(O) + ',';
         FRec.Add(IdFor(Form, 'n1'), BadV = '', 'edited lines ' + BadV);
         FRec.Add(IdFor(Form, 'n2'), BadC = '', 'edited lines ' + BadC);
-        FRec.Add(IdFor(Form, 'p1'), (Miss = '') and (Length(Got) = 5), 'missing ' + Miss + ' got ' + Length(Got).ToString);  // dl:ok magic-literal@4b73 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+        FRec.Add(IdFor(Form, 'p1'), (Miss = '') and (Length(Got) = 5), 'missing ' + Miss + ' got ' + Length(Got).ToString);  // dl:ok magic-literal@0af1 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
         FRec.Add(IdFor(Form, 'p2'), not Contains(Got, LineOf('    R:= 9;')), '');
       finally
         J.Free;

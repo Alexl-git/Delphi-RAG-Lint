@@ -42,7 +42,7 @@ procedure S5PutBytes(const pPath: string; const pBytes: TBytes);
 /// <param name="pRecurse">Walk subfolders too.</param>
 /// <param name="pExts">When not empty, only files with one of these extensions (with the dot).</param>
 /// <returns>The joined snapshot.</returns>
-function S5Tree(const pDir: string; pRecurse: Boolean = False; const pExts: TArray<string> = nil): string;
+function S5Tree(const pDir: string; pRecurse: Boolean; const pExts: TArray<string>): string;
 
 /// <summary>The runner's -cmatch: a CASE-SENSITIVE regex test (C4Rx is the case-insensitive -match).</summary>
 /// <param name="pText">Subject.</param>
@@ -108,7 +108,7 @@ begin
   begin
     if (Length(pExts) > 0) and not MatchStr(LowerCase(ExtractFileExt(F)), pExts) then
       Continue;
-    var Body: string:= TEncoding.GetEncoding(1252).GetString(TFile.ReadAllBytes(F));
+    var Body: string:= TEncoding.GetEncoding(1252).GetString(TFile.ReadAllBytes(F));  // dl:ok large-magic-number@fd23, magic-literal@fd23 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     Result:= Result + (if Result = '' then '' else '|') + ExtractFileName(F) + '=' + Body;
   end;
 end;

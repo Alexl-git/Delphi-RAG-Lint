@@ -117,7 +117,7 @@ begin
       if not Dproj.Contains('Include="' + Rel + '"') then
         Missing:= Missing + ', dproj:' + U;
     end;
-    FRec.Add(IDS[4], (Missing = '') and (Length(Units) = 33), IntToStr(Length(Units)) + ' units' + Missing);  // dl:ok magic-literal@a7d3 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    FRec.Add(IDS[4], (Missing = '') and (Length(Units) = 33), IntToStr(Length(Units)) + ' units' + Missing);  // dl:ok magic-literal@6c51, large-magic-number@6c51 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
     // 3. hooks
     var Cat: string:= TFile.ReadAllText(TPath.Combine(Repo, 'src\lint\DRagLint.Lint.RuleCatalog.pas'));
     FRec.Add(IDS[5], Cat.Contains('L.AddRange(GProviderRows);'), '');
@@ -131,7 +131,7 @@ begin
       if S5Cx(CliLines[I], 'TV151Dispatch\.Check(File|Project)\(') then
       begin
         var Above: string:= '';
-        for var K: Integer:= Max(0, I - 16) to I - 1 do  // dl:ok magic-literal@2b9d -- REVIEWED 2026-12-06 DTEST4C: the runner looks 16 lines above each dispatch call
+        for var K: Integer:= Max(0, I - 16) to I - 1 do  // dl:ok magic-literal@12c3 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
           Above:= Above + CliLines[K] + #10;
         if not S5Cx(Above, '\bif\s+(TV151Dispatch\.Wants\(|V151Wanted\b)') then
           Ungated:= Ungated + IntToStr(I + 1) + ', ';

@@ -77,7 +77,7 @@ begin
   Result:= Result + [ID_C8E, ID_C9A, ID_C9B];
 end;
 
-procedure TDLT4cs5RepoCliSchemaTest.SetupFixture;
+procedure TDLT4cs5RepoCliSchemaTest.SetupFixture;  // dl:ok cyclomatic-complexity@0528 -- REVIEWED 2026-12-06 DTEST4C: one runner script transcribed check for check; each check id maps to one Add in run order
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs5reposchema');
@@ -154,7 +154,7 @@ begin
       Jd.Free;
     end;
     var R1: TDLProcResult:= Run(['repo', 'refresh-schema', '--repo', X]);
-    var R2: TDLProcResult:= Run(['repo', 'refresh-schema', '--repo', X, '--ddl', Ddl, '--connection', 'Database=localhost:nofile.fdb;User_Name=SYSDBA;Password=x']);
+    var R2: TDLProcResult:= Run(['repo', 'refresh-schema', '--repo', X, '--ddl', Ddl, '--connection', 'Database=localhost:nofile.fdb;User_Name=SYSDBA;Password=x']);  // dl:ok hardcoded-connection-string@b165 -- REVIEWED 2026-12-06 DTEST4C: fixture argument text the runner passes to a refusal check (the engine must refuse it; no database exists at that path)
     FRec.Add(ID_C7, (R1.ExitCode = 1) and (R2.ExitCode = 1) and C4Rx(R1.Both, 'exactly one source'), IntToStr(R1.ExitCode) + '/' + IntToStr(R2.ExitCode));
     R:= Run(['repo', 'refresh-schema', '--repo', X, '--connection', 'Database=localhost:C:\no\such\dl-test.fdb;User_Name=SYSDBA;Password=' + PW + ';DriverID=FB']);
     FRec.Add(ID_C8, (R.ExitCode = 1) and not R.Both.Contains(PW), 'exit=' + IntToStr(R.ExitCode) + #10 + R.Both);
@@ -167,13 +167,13 @@ begin
     // a destructive FireDAC key is refused before anything is opened, the file survives, the password is never echoed
     var Victim: string:= Fx.P('victim.fdb');
     var Junk: TBytes:= nil;
-    SetLength(Junk, 64);  // dl:ok magic-literal@a7d3 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    SetLength(Junk, 64);  // dl:ok magic-literal@b5de -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     for var I: Integer:= 0 to High(Junk) do
       Junk[I]:= I + 1;
     TFile.WriteAllBytes(Victim, Junk);
     var Alive: TFunc<Boolean>:= function: Boolean
       begin
-        Result:= TFile.GetSize(Victim) = 64;  // dl:ok magic-literal@a7d3 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+        Result:= TFile.GetSize(Victim) = 64;  // dl:ok magic-literal@11a3 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
       end;
     for var K: string in KEYS do
       for var S: string in SUBS do

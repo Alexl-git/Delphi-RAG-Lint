@@ -45,14 +45,14 @@ type
 
 function Forms: TArray<TS5Form>;
 begin
-  SetLength(Result, 4);  // dl:ok magic-literal@5a8c -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+  SetLength(Result, 4);  // dl:ok magic-literal@022c -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
   Result[0].Name:= 'legacy --dry-run';
   Result[0].Args:= ['--qname', 'uHost.Helper', '--to', 'Helper2', '--dry-run'];
   Result[1].Name:= 'legacy --apply';
   Result[1].Args:= ['--qname', 'uHost.Helper', '--to', 'Helper2', '--apply'];
   Result[2].Name:= '--kind symbol plan';
   Result[2].Args:= ['--kind', 'symbol', '--name', 'uHost.Helper', '--to', 'Helper2'];
-  Result[3].Name:= '--kind symbol --apply';  // dl:ok magic-literal@ee47 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+  Result[3].Name:= '--kind symbol --apply';
   Result[3].Args:= ['--kind', 'symbol', '--name', 'uHost.Helper', '--to', 'Helper2', '--apply'];
 end;
 
@@ -122,7 +122,7 @@ begin
       end;
     // A: the include USES the name -> refuse
     NewFx('A', '  X:= Helper; { Helper }');
-    var Before: string:= S5Tree(Fx.P('A\src'));
+    var Before: string:= S5Tree(Fx.P('A\src'), False, nil);
     for var F: TS5Form in Forms do
     begin
       var R: TDLProcResult:= Ren('A', F.Args);
@@ -130,7 +130,7 @@ begin
       FRec.Add('A ' + F.Name + ' names body.inc', C4Rx(R.Both, 'body\.inc'), R.Both);
       FRec.Add('A ' + F.Name + ' says include', C4Rx(R.Both, 'include'), R.Both);
     end;
-    FRec.Add(ID_A_UNCHANGED, S5Tree(Fx.P('A\src')) = Before, '');
+    FRec.Add(ID_A_UNCHANGED, S5Tree(Fx.P('A\src'), False, nil) = Before, '');
     // B: name only in a comment and a string -> proceeds
     NewFx('B', '  // Helper'#13#10'  X:= Length(''Helper''); (* Helper *)');
     var R: TDLProcResult:= Ren('B', ['--qname', 'uHost.Helper', '--to', 'Helper2', '--apply']);

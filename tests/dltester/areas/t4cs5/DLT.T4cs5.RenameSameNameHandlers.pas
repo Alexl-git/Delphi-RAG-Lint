@@ -48,7 +48,7 @@ const
     'U Unit1.pas renamed', 'U Unit1.dfm binding rewritten', 'U Unit1.dfm still LF-only');
   NAMES: array[0..7] of string = ('Unit1.pas', 'Unit1.dfm', 'Unit2.pas', 'Unit2.dfm', 'Unit3.pas', 'Unit3.dfm', 'Unit4.pas', 'Unit4.dfm');
 
-function Sources(const pName: string): string;
+function Sources(const pName: string): string;  // dl:ok too-many-exit-points@c7c6 -- REVIEWED 2026-12-06 DTEST4C: a lookup of eight fixture file texts by name, one literal per branch transcribed 1:1 from the runner file table
 begin
   if pName = 'Unit1.pas' then
     Exit('''
@@ -276,16 +276,16 @@ begin
     NewFx('U', 'U');
     var Bom: TEncoding:= TUTF8Encoding.Create(True);
     try
-      var Pas: string:= Fx.Text('U\src\Unit1.pas').Replace('implementation'#13#10, 'implementation'#13#10'// caf' + Char($E9) + #13#10);
+      var Pas: string:= Fx.Text('U\src\Unit1.pas').Replace('implementation'#13#10, 'implementation'#13#10'// caf' + Char($E9) + #13#10);  // dl:ok magic-literal@8f0f -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
       TFile.WriteAllBytes(Fx.P('U\src\Unit1.pas'), Bom.GetPreamble + Bom.GetBytes(Pas));
       TFile.WriteAllText(Fx.P('U\src\Unit1.dfm'), Fx.Text('U\src\Unit1.dfm').Replace(#13#10, #10), TEncoding.ASCII);
       S5Go(Fx, Fx.P('U'), ['index', Fx.P('U\src'), '--db', Fx.P('U\idx.sqlite')]);
       R:= Ren('U', RenArgs + ['--apply', '--no-backup']);
       FRec.Add('U apply exits 0', R.ExitCode = 0, 'exit=' + IntToStr(R.ExitCode) + ' ' + R.Both);
       var Ub: TBytes:= TFile.ReadAllBytes(Fx.P('U\src\Unit1.pas'));
-      FRec.Add('U Unit1.pas keeps its UTF-8 BOM', (Length(Ub) >= 3) and (Ub[0] = $EF) and (Ub[1] = $BB) and (Ub[2] = $BF) and not ((Length(Ub) >= 6) and (Ub[3] = $EF)), '');  // dl:ok magic-literal@2b9d -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
-      var Ut: string:= TEncoding.UTF8.GetString(Ub, 3, Length(Ub) - 3);  // dl:ok magic-literal@2b9d -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
-      FRec.Add('U Unit1.pas non-ASCII comment intact', Ut.Contains('// caf' + Char($E9) + #13#10), Ut);
+      FRec.Add('U Unit1.pas keeps its UTF-8 BOM', (Length(Ub) >= 3) and (Ub[0] = $EF) and (Ub[1] = $BB) and (Ub[2] = $BF) and not ((Length(Ub) >= 6) and (Ub[3] = $EF)), '');  // dl:ok boolean-expression-complexity@c73f, magic-literal@c73f -- REVIEWED 2026-12-06 DTEST4C: the runner single Check condition ported 1:1; splitting it would hide which clause of the runner check failed; REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+      var Ut: string:= TEncoding.UTF8.GetString(Ub, 3, Length(Ub) - 3);  // dl:ok magic-literal@d2d8 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+      FRec.Add('U Unit1.pas non-ASCII comment intact', Ut.Contains('// caf' + Char($E9) + #13#10), Ut);  // dl:ok magic-literal@eb6b -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
       FRec.Add('U Unit1.pas renamed', S5Cx(Ut, 'procedure TForm1\.OkClick\(Sender: TObject\);'), '');
       var Ud: string:= TFile.ReadAllText(Fx.P('U\src\Unit1.dfm'), TEncoding.ASCII);
       FRec.Add('U Unit1.dfm binding rewritten', S5Cx(Ud, 'OnClick = OkClick'#10), '');

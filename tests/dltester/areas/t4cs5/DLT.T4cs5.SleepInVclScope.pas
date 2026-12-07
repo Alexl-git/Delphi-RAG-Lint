@@ -34,7 +34,6 @@ uses
   System.SysUtils,
   System.RegularExpressions,
   System.Generics.Collections,
-  DLT.Process,
   DLT.T4cs5.Common;
 
 const
@@ -114,34 +113,33 @@ begin
       end.
       ''');
     // 3. OUT of scope: headless test unit, no VCL anywhere (DataCopy's case)
-    Fx.Put('SleepHeadlessTest.pas', '''
-      unit SleepHeadlessTest;
-
-      interface
-
-      uses
-        DUnitX.TestFramework;
-
-      type
-        [TestFixture]
-        TWatcherTests = class
-        public
-          [Test] procedure Watcher_settles;
-        end;
-
-      implementation
-
-      uses
-        System.SysUtils, System.Classes;
-
-      procedure TWatcherTests.Watcher_settles;
-      begin
-        Sleep(100);
-        Sleep(200);
-      end;
-
-      end.
-      ''');
+    Fx.Put('SleepHeadlessTest.pas', string.Join(#13#10, [
+      'unit SleepHeadlessTest;',
+      '',
+      'interface',
+      '',
+      'uses',
+      '  DUnitX.TestFramework;',
+      '',
+      'type',
+      '  [TestFixture]',
+      '  TWatcherTests = class',
+      '  public',
+      '    [Test] procedure Watcher_settles;',
+      '  end;',
+      '',
+      'implementation',
+      '',
+      'uses',
+      '  System.SysUtils, System.Classes;',
+      '',
+      'procedure TWatcherTests.Watcher_settles;',
+      'begin',
+      '  Sleep(100);',
+      '  Sleep(200);',
+      'end;',
+      '',
+      'end.']));
     var Vcl: string:= SleepLines(S5Go(Fx, Fx.Work, ['lint', Fx.P('SleepVclForm.pas')]).StdOut);
     var Dfm: string:= SleepLines(S5Go(Fx, Fx.Work, ['lint', Fx.P('SleepLegacyForm.pas')]).StdOut);
     var Headless: string:= SleepLines(S5Go(Fx, Fx.Work, ['lint', Fx.P('SleepHeadlessTest.pas')]).StdOut);

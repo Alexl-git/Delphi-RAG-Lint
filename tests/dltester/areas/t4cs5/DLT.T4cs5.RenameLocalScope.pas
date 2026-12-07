@@ -11,7 +11,7 @@ uses
 
 type
   /// <summary>run_rename_local_scope.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@0433 -- REVIEWED 2026-12-06 DTEST4C: the fixture class holds the transcribed runner script (36 checks, one engine call each) in a single setup routine; splitting it would break the 1:1 map to the runner
   [Category('t4cs5')]
   TDLT4cs5RenameLocalScopeTest = class
   strict private
@@ -256,8 +256,8 @@ begin
   try
     var Src: string:= Fx.P('src');
     var Db: string:= Fx.P('fx.sqlite');
-    var Umlaut: string:= string(Char($FC));
-    var Ansi: TEncoding:= TEncoding.GetEncoding(1252);
+    var Umlaut: string:= string(Char($FC));  // dl:ok magic-literal@eda3 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+    var Ansi: TEncoding:= TEncoding.GetEncoding(1252);  // dl:ok large-magic-number@73df, magic-literal@73df -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins; REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
     var Utf8Bom: TEncoding:= TUTF8Encoding.Create(True);
     try
       var ResetFx: TProc:= procedure
@@ -312,7 +312,7 @@ begin
         end;
       var FourClean: TFunc<TJSONValue, Boolean>:= function(pJ: TJSONValue): Boolean
         begin
-          Result:= (pJ <> nil) and (C4Len(pJ, 'edits') = 4) and (C4Len(pJ, 'refusals') = 0);  // dl:ok magic-literal@bba0 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+          Result:= (pJ <> nil) and (C4Len(pJ, 'edits') = 4) and (C4Len(pJ, 'refusals') = 0);  // dl:ok magic-literal@c85f -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
         end;
       ResetFx();
       S5Go(Fx, Fx.Work, ['index', Src, '--db', Db, '--library-db', 'none']);
@@ -372,7 +372,7 @@ begin
         var PL: TArray<Integer>:= Lines(J);
         var Hdr: Integer:= LineOf('LsA.pas', 'procedure TA.Go(pX: Integer);');
         FRec.Add('l5 the implementation header is an edit', InList(PL, Hdr), 'hdr=' + IntToStr(Hdr));
-        FRec.Add('l5 declaration + header + 2 body sites, 0 undecided', (Length(PL) = 4) and (C4Len(J, 'refusals') = 0), '');  // dl:ok magic-literal@bba0 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+        FRec.Add('l5 declaration + header + 2 body sites, 0 undecided', (Length(PL) = 4) and (C4Len(J, 'refusals') = 0), '');  // dl:ok magic-literal@8fb4 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
         FRec.Add('l6 TB.Go''s header is not an edit', not InList(PL, LineOf('LsA.pas', 'procedure TB.Go(pX: Integer);')), '');
       finally
         J.Free;
@@ -390,7 +390,7 @@ begin
       var HdrStr: Integer:= LineOf('LsC.pas', 'procedure TA.Ov(pX: string);');
       var DeclTB: Integer:= LineOf('LsC.pas', '    procedure Ov(pX: Integer);');
       var HdrTB: Integer:= LineOf('LsC.pas', 'procedure TB.Ov(pX: Integer);');
-      J:= ParamPlan('LsC.pas', HdrInt, 17, 'pQ');  // dl:ok magic-literal@a2f5 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+      J:= ParamPlan('LsC.pas', HdrInt, 17, 'pQ');  // dl:ok large-magic-number@ff44 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
       try
         var QL: TArray<Integer>:= Lines(J);
         FRec.Add('s1 the method''s own declaration is an edit', InList(QL, DeclInt), '');
@@ -400,7 +400,7 @@ begin
       finally
         J.Free;
       end;
-      J:= ParamPlan('LsC.pas', LineOf('LsC.pas', 'procedure Free1(pX: Integer);'), 17, 'pQ');
+      J:= ParamPlan('LsC.pas', LineOf('LsC.pas', 'procedure Free1(pX: Integer);'), 17, 'pQ');  // dl:ok large-magic-number@d069 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
       try
         var QL: TArray<Integer>:= Lines(J);
         FRec.Add('s2 a free routine: its own forward header, not the overload''s',
@@ -408,7 +408,7 @@ begin
       finally
         J.Free;
       end;
-      J:= ParamPlan('LsC.pas', LineOf('LsC.pas', 'procedure TA.Def(pD: Integer);'), 18, 'pQ');  // dl:ok magic-literal@2f9c -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+      J:= ParamPlan('LsC.pas', LineOf('LsC.pas', 'procedure TA.Def(pD: Integer);'), 18, 'pQ');  // dl:ok large-magic-number@ce87 -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
       try
         FRec.Add('s3 a default value only in the declaration still matches', InList(Lines(J), LineOf('LsC.pas', '    procedure Def(pD: Integer = 0);')), '');
       finally
@@ -420,7 +420,7 @@ begin
       finally
         J.Free;
       end;
-      J:= ParamPlan('LsC.pas', LineOf('LsC.pas', 'procedure TA.Grp(pG: Integer; pH: Integer);'), 18, 'pQ');
+      J:= ParamPlan('LsC.pas', LineOf('LsC.pas', 'procedure TA.Grp(pG: Integer; pH: Integer);'), 18, 'pQ');  // dl:ok large-magic-number@3cea -- REVIEWED 2026-12-06 DTEST4C: expected fixture line number or literal copied from the runner check this test twins
       try
         FRec.Add('s5 grouped and ungrouped lists match', InList(Lines(J), LineOf('LsC.pas', '    procedure Grp(pG, pH: Integer);')), '');
       finally
@@ -436,31 +436,31 @@ begin
         for var I: Integer:= 0 to High(DLs) do
           if DLs[I].Contains('R: Integer;') then
             Decl:= I + 1;
-        J:= ParamPlan(UName, Decl, 7, 'ARect');  // dl:ok magic-literal@6b4f -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+        J:= ParamPlan(UName, Decl, 7, 'ARect');
         try
           FRec.Add(IdB(UName, 'b1') + 'plan by character column: 4 edits, 0 undecided', FourClean(J), '');
           var Cols: TArray<Integer>:= nil;
           for var E: TJSONObject in C4Objs(J, 'edits') do
             if C4Int(E, 'line') = Decl then
               Cols:= Cols + [C4Int(E, 'col')];
-          FRec.Add(IdB(UName, 'b1') + 'the column is the character''s', (Length(Cols) = 1) and (Cols[0] = 7), '');  // dl:ok magic-literal@6b4f -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+          FRec.Add(IdB(UName, 'b1') + 'the column is the character''s', (Length(Cols) = 1) and (Cols[0] = 7), '');  // dl:ok magic-literal@6dd8 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
         finally
           J.Free;
         end;
-        J:= ParamPlan(UName, Decl, 8, 'ARect');  // dl:ok magic-literal@c2e1 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+        J:= ParamPlan(UName, Decl, 8, 'ARect');
         try
-          FRec.Add(IdB(UName, 'b2') + 'the byte column finds it too (a lint finding''s)', (J <> nil) and (C4Len(J, 'edits') = 4), '');  // dl:ok magic-literal@bba0 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+          FRec.Add(IdB(UName, 'b2') + 'the byte column finds it too (a lint finding''s)', (J <> nil) and (C4Len(J, 'edits') = 4), '');  // dl:ok magic-literal@c8d9 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
         finally
           J.Free;
         end;
-        var Before: TBytes:= Copy(TFile.ReadAllBytes(F), 0, 3);  // dl:ok magic-literal@f6a1 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+        var Before: TBytes:= Copy(TFile.ReadAllBytes(F), 0, 3);  // dl:ok magic-literal@4a81 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
         R:= Eng(['rename', '--kind', 'param', '--in', F, '--line', IntToStr(Decl), '--col', '7', '--to', 'ARect', '--db', Db, '--apply']);
         var After: string:= Enc.GetString(TFile.ReadAllBytes(F));
         var Mark: string:= '{' + Umlaut + '}';
         FRec.Add(IdB(UName, 'b3') + 'applies, exit 0', R.ExitCode = 0, R.Both);
         FRec.Add(IdB(UName, 'b3') + 'every site rewritten',
           After.Contains(Mark + ' ARect: Integer;') and After.Contains(Mark + ' ARect:= 1; Inc(ARect);') and After.Contains(Mark + ' with N do ARect:= 2;'), After);
-        FRec.Add(IdB(UName, 'b3') + 'encoding kept', C4SameBytes(Copy(TFile.ReadAllBytes(F), 0, 3), Before), '');  // dl:ok magic-literal@f6a1 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+        FRec.Add(IdB(UName, 'b3') + 'encoding kept', C4SameBytes(Copy(TFile.ReadAllBytes(F), 0, 3), Before), '');  // dl:ok magic-literal@d6f7 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
       end;
     finally
       Utf8Bom.Free;

@@ -37,7 +37,6 @@ uses
   System.Math,
   System.Generics.Collections,
   System.Generics.Defaults,
-  DLT.Process,
   DLT.T4cs5.Common;
 
 const
@@ -220,7 +219,7 @@ begin
     // find-callers (name path): POSITIVE CONTROL exact + name-only in ONE answer
     J:= JsonOf(['query', 'find-callers', '--name', 'Solo', '--json', '--db', Db]);
     try
-      FRec.Add(IDS[5], NoneMissing(J) and (Length(Kinds(J)) >= 2), 'got=' + KindList(J));  // dl:ok magic-literal@bba0 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+      FRec.Add(IDS[5], NoneMissing(J) and (Length(Kinds(J)) >= 2), 'got=' + KindList(J));
       FRec.Add(IDS[6], HasKind(J, 'exact') and HasKind(J, 'name-only'), 'got=' + KindList(J));
     finally
       J.Free;
