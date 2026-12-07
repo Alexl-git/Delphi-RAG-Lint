@@ -12,7 +12,7 @@ uses
 
 type
   /// <summary>Static helpers shared by the t4bs1 twins.</summary>
-  TT4 = class
+  TT4 = class  // dl:ok duplicate-global-decl@3421 -- REVIEWED 2026-12-07 DTEST4B: area-local helper class name; every DLTester area keeps its own TTn helper in its own unit, no unit uses both
   public
     /// <summary>PowerShell -match: a case-INSENSITIVE regular expression search.</summary>
     /// <param name="pText">The text searched.</param>

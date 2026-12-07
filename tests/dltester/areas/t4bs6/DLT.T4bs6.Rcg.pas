@@ -47,6 +47,7 @@ type
     /// <param name="pRec">Recorder.</param>
     /// <param name="pFx">Scratch folder owner.</param>
     /// <param name="pCases">The runner's case table.</param>
+    /// <param name="pTitleCase">True = the check name spells the enabled flag True/False (as the runner prints it); False = true/false.</param>
     class procedure Catalog(pRec: TC4Rec; pFx: TC4Fx; const pCases: array of TRcgCase; pTitleCase: Boolean);
     /// <summary>Builds one case record.</summary>
     /// <param name="pId">Rule id.</param>
@@ -59,6 +60,7 @@ type
     /// <param name="pNear">Near rules.</param>
     /// <param name="pThr">Threshold JSON or empty.</param>
     /// <param name="pOvCfg">Overlap config JSON or empty.</param>
+    /// <returns>The filled case record.</returns>
     class function Mk(const pId, pFileRel, pCfgRel, pCat, pSev: string; pMin: Integer; pOnNow: Boolean; const pNear: array of string; const pThr, pOvCfg: string): TRcgCase;
     /// <summary>Lint findings of one fixture file (spawned engine), optional config path.</summary>
     /// <param name="pFx">Scratch folder owner.</param>
@@ -69,18 +71,22 @@ type
     /// <summary>Distinct sorted lines of one rule out of a Findings result.</summary>
     /// <param name="pAll">Result of Findings.</param>
     /// <param name="pRule">Rule id.</param>
+    /// <returns>Distinct line numbers of pRule, ascending.</returns>
     class function LinesOf(const pAll: TArray<string>; const pRule: string): TArray<Integer>;
     /// <summary>Comma-joined text of an integer list.</summary>
     /// <param name="pList">The list.</param>
+    /// <returns>The numbers joined by commas.</returns>
     class function Show(const pList: TArray<Integer>): string;
     /// <summary>True when pList holds pLine.</summary>
     /// <param name="pList">The list.</param>
     /// <param name="pLine">The line.</param>
+    /// <returns>True when pLine is in pList.</returns>
     class function Has(const pList: TArray<Integer>; pLine: Integer): Boolean;
     /// <summary>Writes a scratch config file and returns its path.</summary>
     /// <param name="pFx">Scratch folder owner.</param>
     /// <param name="pName">File name.</param>
     /// <param name="pJson">Text.</param>
+    /// <returns>Absolute path of the written file.</returns>
     class function Cfg(pFx: TC4Fx; const pName, pJson: string): string;
   end;
 
