@@ -1,7 +1,8 @@
 # positive-control: assign-override-unsafe-cast
 <#
-  run_v165_RCC.ps1 -- 1.65 lane RC-C: the coded rules assign-override-unsafe-cast and screen-cursor-not-restored (both ON by
-  default; PLAN-RULES-166 section 4, RC-C.1 and RC-C.5) on tests\fixtures\v165\rcc.
+  run_v165_RCC.ps1 -- 1.65 lane RC-C: the coded rule assign-override-unsafe-cast (ON by
+  default; PLAN-RULES-166 section 4, RC-C.1) on tests\fixtures\v165\rcc. screen-cursor-not-restored (RC-C.5) was never coded
+  (no rule in rules --json, no fixture, 1.67 L2D check); add it to $Rules together with its FIRE fixture lines when it is.
 
   RULES: a fixture line that must report carries "// FIRE <rule>" (a FIRE on a method header line is the (b) form); every
     other line must stay silent. Each rule must fire on every FIRE line (an engine without the rule fails here -- the
