@@ -2087,7 +2087,7 @@ begin
   inherited;
 end;
 
-function TOrmGenerator.NewGuid: TGUID;
+function TOrmGenerator.NewGuid: TGUID;  // dl:ok method-order@af45 -- REVIEWED 2026-12-07 INT-MERGE2: rule reports the FIRST out-of-order body per class; moving NewGuid only moves the finding to GetFieldName -- TOrmGenerator bodies follow the verbatim TableTools generator order, a whole-class reorder is a 1.68 item
 begin
   if Assigned(FGuidProvider) then
     Exit(FGuidProvider());
