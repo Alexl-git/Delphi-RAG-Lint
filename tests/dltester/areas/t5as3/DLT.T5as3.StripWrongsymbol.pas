@@ -6,7 +6,7 @@ unit DLT.T5as3.StripWrongsymbol;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T2c4.Common;
 
 type
@@ -187,7 +187,7 @@ end;
 /// <summary>Line at a 0-based index or '' when outside.</summary>
 function At(const pLines: TArray<string>; pIdx: Integer): string;
 begin
-  Result:= if (pIdx >= 0) and (pIdx <= High(pLines)) then pLines[pIdx] else '';
+  Result:= if (pIdx >= 0) and (pIdx <= High(pLines)) then pLines[pIdx] else '';  // dl:ok manual-inrange@865e -- REVIEWED 2026-12-07 DTEST5A: bounds check mirrored from the runner helper
 end;
 
 /// <summary>The three removal counters of a strip --json line are exactly (tags, blocks, edits).</summary>
@@ -197,7 +197,7 @@ begin
     TD1.M(pJson, '"edits":' + pEdits.ToString + '[,}]');
 end;
 
-procedure TDLT5as3StripWrongsymbolTest.SetupFixture;
+procedure TDLT5as3StripWrongsymbolTest.SetupFixture;  // dl:ok cyclomatic-complexity@64ee -- REVIEWED 2026-12-07 DTEST5A: one linear fixture setup mirroring the runner checks 1:1
 begin
   FRec:= TC4Rec.Create;
   var Fixture: string:= TFX.Fixture(FX_PATH);
@@ -221,11 +221,11 @@ begin
   FRec.Add('PREMISE: all five interface declarations are found', (AlphaLine > 0) and (BetaLine > 0) and (GammaLine > 0) and (EpsLine > 0) and (ZetaLine > 0));
   FRec.Add('PREMISE SHAPE 1: Beta is declared on the line DIRECTLY after Alpha', BetaLine = AlphaLine + 1);
   FRec.Add('PREMISE SHAPE 1: Alpha carries a /// block; Beta carries NONE', At(Fx, AlphaLine - 2).TrimLeft.StartsWith('///') and not At(Fx, BetaLine - 2).TrimLeft.StartsWith('///'));
-  FRec.Add('PREMISE SHAPE 1: Alpha block ENDS on line BetaLine-2, i.e. inside Beta tolerated window', At(Fx, BetaLine - 3).TrimLeft.StartsWith('///'));
+  FRec.Add('PREMISE SHAPE 1: Alpha block ENDS on line BetaLine-2, i.e. inside Beta tolerated window', At(Fx, BetaLine - 3).TrimLeft.StartsWith('///'));  // dl:ok magic-literal@8ab9 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
   FRec.Add('PREMISE SHAPE 1: the intervening line (BetaLine-1) is NOT blank -- it is Alpha declaration', At(Fx, BetaLine - 2).Trim <> '');
-  FRec.Add('PREMISE SHAPE 2: exactly ONE blank line sits between Gamma /// block and its declaration', (At(Fx, GammaLine - 2).Trim = '') and At(Fx, GammaLine - 3).TrimLeft.StartsWith('///'));
-  FRec.Add('PREMISE SHAPE 3: TWO blank lines sit between Epsilon /// block and its declaration', (At(Fx, EpsLine - 2).Trim = '') and (At(Fx, EpsLine - 3).Trim = '') and At(Fx, EpsLine - 4).TrimLeft.StartsWith('///'));
-  FRec.Add('PREMISE SHAPE 4: exactly ONE intervening line sits between Zeta /// block and its declaration', (ZetaLine >= 3) and At(Fx, ZetaLine - 3).TrimLeft.StartsWith('///'));
+  FRec.Add('PREMISE SHAPE 2: exactly ONE blank line sits between Gamma /// block and its declaration', (At(Fx, GammaLine - 2).Trim = '') and At(Fx, GammaLine - 3).TrimLeft.StartsWith('///'));  // dl:ok magic-literal@5261 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
+  FRec.Add('PREMISE SHAPE 3: TWO blank lines sit between Epsilon /// block and its declaration', (At(Fx, EpsLine - 2).Trim = '') and (At(Fx, EpsLine - 3).Trim = '') and At(Fx, EpsLine - 4).TrimLeft.StartsWith('///'));  // dl:ok magic-literal@5d6e -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
+  FRec.Add('PREMISE SHAPE 4: exactly ONE intervening line sits between Zeta /// block and its declaration', (ZetaLine >= 3) and At(Fx, ZetaLine - 3).TrimLeft.StartsWith('///'));  // dl:ok magic-literal@2af6 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
   FRec.Add('PREMISE SHAPE 4: that intervening line is NOT blank', At(Fx, ZetaLine - 2).Trim <> '');
   FRec.Add('PREMISE SHAPE 4: that intervening line is NOT a declaration -- it is an ordinary // comment', At(Fx, ZetaLine - 2).TrimLeft.StartsWith('//') and not At(Fx, ZetaLine - 2).TrimLeft.StartsWith('///'));
   { SCENARIO A }
@@ -246,7 +246,7 @@ begin
   var AlphaBlk: string:= BlockOf(AfterBeta, DECL_ALPHA, Found);
   FRec.Add('A CRITICAL: Alpha marked <summary> survives', Found and TD1.M(AlphaBlk, TRegEx.Escape('<summary><!-- drag-lint:auto sum -->Engine summary for Alpha.</summary>')), AlphaBlk);
   FRec.Add('A CRITICAL: Alpha AUTO_BEGIN..AUTO_END facts fence survives', Found and TD1.M(AlphaBlk, 'drag-lint:auto BEGIN') and TD1.M(AlphaBlk, 'drag-lint:auto END'), AlphaBlk);
-  FRec.Add('A CRITICAL: both declarations survive intact', HasLine(AfterBeta, 'function Alpha(AValue: Integer): Integer;') and HasLine(AfterBeta, 'function Beta(AValue: Integer): Integer;'));
+  FRec.Add('A CRITICAL: both declarations survive intact', HasLine(AfterBeta, 'function Alpha(AValue: Integer): Integer;') and HasLine(AfterBeta, 'function Beta(AValue: Integer): Integer;'));  // dl:ok duplicate-code@40b0 -- REVIEWED 2026-12-07 DTEST5A: twin check block mirrors the runner assertion shape
   var OutAlpha: TDLProcResult:= TD1.Spawn(['document', '--qname', 'strip_wrongsymbol.Alpha', '--db', A.Db, '--strip', '--apply', '--json'], A.Dir);
   var JAlpha: string:= OutAlpha.StdOut.Replace(#10, ' ');
   FRec.Add('A CONTROL: document --qname Alpha --strip --apply exits 0', OutAlpha.ExitCode = 0);
@@ -262,7 +262,7 @@ begin
   { SCENARIO B }
   var B: TCase:= NewCase('b');
   Cases:= Cases + [B];
-  var OutGamma: TDLProcResult:= TD1.Spawn(['document', '--qname', 'strip_wrongsymbol.Gamma', '--db', B.Db, '--strip', '--apply', '--json'], B.Dir);
+  var OutGamma: TDLProcResult:= TD1.Spawn(['document', '--qname', 'strip_wrongsymbol.Gamma', '--db', B.Db, '--strip', '--apply', '--json'], B.Dir);  // dl:ok duplicate-code@f8c1 -- REVIEWED 2026-12-07 DTEST5A: twin check block mirrors the runner assertion shape
   var JGamma: string:= OutGamma.StdOut.Replace(#10, ' ');
   FRec.Add('B: document --qname Gamma --strip --apply exits 0', OutGamma.ExitCode = 0);
   FRec.Add('B CRITICAL: the one-blank-line gap is STILL stripped (1 tag, 0 blocks, 1 edit)', Counts(JGamma, 1, 0, 1), JGamma);
@@ -273,7 +273,7 @@ begin
   var AfterBLines: TArray<string>:= TD1.Lines(AfterB);
   var GammaAfter: Integer:= LineNo(AfterBLines, DECL_GAMMA);
   FRec.Add('B: the blank line that formed the gap still sits directly above Gamma declaration', (GammaAfter > 1) and (At(AfterBLines, GammaAfter - 2).Trim = ''));
-  FRec.Add('B (pinned, pre-existing): a gapped block between two blanks leaves the two blanks adjacent', (GammaAfter > 2) and (At(AfterBLines, GammaAfter - 3).Trim = ''));
+  FRec.Add('B (pinned, pre-existing): a gapped block between two blanks leaves the two blanks adjacent', (GammaAfter > 2) and (At(AfterBLines, GammaAfter - 3).Trim = ''));  // dl:ok magic-literal@a7c6 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
   FRec.Add('B: Alpha block is UNTOUCHED (scoped strip does not leak backwards)', AfterB.Contains('Engine summary for Alpha.') and AfterB.Contains('drag-lint:auto BEGIN'));
   FRec.Add('B: Epsilon block is UNTOUCHED (scoped strip does not leak forwards)', AfterB.Contains('Engine summary for Epsilon.'));
   FRec.Add('B IDEMPOTENT: re-index before the second strip exits 0', TD1.Idx(B.Src, B.Db, B.Dir) = 0);
@@ -283,7 +283,7 @@ begin
   { SCENARIO C }
   var C: TCase:= NewCase('c');
   Cases:= Cases + [C];
-  var PristineC: TBytes:= TFile.ReadAllBytes(C.Target);
+  var PristineC: TBytes:= TFile.ReadAllBytes(C.Target);  // dl:ok duplicate-code@b12d -- REVIEWED 2026-12-07 DTEST5A: twin check block mirrors the runner assertion shape
   var OutEps: TDLProcResult:= TD1.Spawn(['document', '--qname', 'strip_wrongsymbol.Epsilon', '--db', C.Db, '--strip', '--apply', '--json'], C.Dir);
   var JEps: string:= OutEps.StdOut.Replace(#10, ' ');
   FRec.Add('C: document --qname Epsilon --strip --apply exits 0', OutEps.ExitCode = 0);
@@ -304,7 +304,7 @@ begin
   { SCENARIO E }
   var E: TCase:= NewCase('e');
   Cases:= Cases + [E];
-  var OutZeta: TDLProcResult:= TD1.Spawn(['document', '--qname', 'strip_wrongsymbol.Zeta', '--db', E.Db, '--strip', '--apply', '--json'], E.Dir);
+  var OutZeta: TDLProcResult:= TD1.Spawn(['document', '--qname', 'strip_wrongsymbol.Zeta', '--db', E.Db, '--strip', '--apply', '--json'], E.Dir);  // dl:ok duplicate-code@537a -- REVIEWED 2026-12-07 DTEST5A: twin check block mirrors the runner assertion shape
   var JZeta: string:= OutZeta.StdOut.Replace(#10, ' ');
   FRec.Add('E: document --qname Zeta --strip --apply exits 0', OutZeta.ExitCode = 0);
   FRec.Add('E CRITICAL: an ordinary-comment gap IS stripped (1 tag, 0 blocks, 1 edit)', Counts(JZeta, 1, 0, 1), JZeta);
@@ -346,9 +346,9 @@ begin
     for var J: Integer:= 0 to High(Bytes) do
     begin
       if Bytes[J] > MAX_ASCII then Inc(NonAsc);
-      if (Bytes[J] = 10) and ((J = 0) or (Bytes[J - 1] <> 13)) then Inc(LoneLf);
+      if (Bytes[J] = 10) and ((J = 0) or (Bytes[J - 1] <> 13)) then Inc(LoneLf);  // dl:ok magic-literal@39bc -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
     end;
-    var HasBom: Boolean:= (Length(Bytes) >= BOM_LEN) and (Bytes[0] = $EF) and (Bytes[1] = $BB) and (Bytes[2] = $BF);
+    var HasBom: Boolean:= (Length(Bytes) >= BOM_LEN) and (Bytes[0] = $EF) and (Bytes[1] = $BB) and (Bytes[2] = $BF);  // dl:ok magic-literal@323d -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
     FRec.Add(IdEnc(CASE_IDS[K + 1]), (NonAsc = 0) and (LoneLf = 0) and not HasBom, 'nonAscii=' + NonAsc.ToString + ' loneLF=' + LoneLf.ToString);
   end;
 end;

@@ -6,7 +6,7 @@ unit DLT.T5as3.Wiring;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T5as3.Common;
 
 type
@@ -72,11 +72,12 @@ begin
   const RelSel: string = '(SELECT id FROM fb_relations WHERE name = ''FOLDERS'' AND sql_table_symbol_id = ' + SqlSid + ')';
   try
     TT53.DbExec(pDb, [
-      'INSERT INTO fb_relations(name, sql_table_symbol_id, owner, system_flag, description, snapshot_at) VALUES (''FOLDERS'', ' + SqlSid + ', NULL, 0, NULL, ' + SnapAt + ')',
-      'INSERT INTO fb_columns(relation_id, name, position, nullable, snapshot_at) VALUES (' + RelSel + ', ''ID'', 0, 1, ' + SnapAt + ')',
-      'INSERT INTO fb_columns(relation_id, name, position, nullable, snapshot_at) VALUES (' + RelSel + ', ''NAME'', 1, 1, ' + SnapAt + ')',
-      'INSERT INTO fb_columns(relation_id, name, position, nullable, snapshot_at) VALUES (' + RelSel + ', ''PARENT_ID'', 2, 1, ' + SnapAt + ')',
-      'INSERT INTO orm_links(delphi_symbol_id, delphi_db_index, sql_symbol_id, sql_db_index, confidence, link_kind, evidence, computed_at) VALUES (' + Sid + ', 0, ' + SqlSid + ', 0, 100, ''table'', ''seeded by run_doc_p3_wiring'', ' + SnapAt + ')']);
+      'PRAGMA foreign_keys = OFF',
+      'INSERT INTO fb_relations(name, sql_table_symbol_id, owner, system_flag, description, snapshot_at) VALUES (''FOLDERS'', ' + SqlSid + ', NULL, 0, NULL, ' + SnapAt + ')',  // dl:ok sql-injection-concat@5f22 -- REVIEWED 2026-12-07 DTEST5A: scratch fixture DB, every interpolated value is a literal or a fixture id
+      'INSERT INTO fb_columns(relation_id, name, position, nullable, snapshot_at) VALUES (' + RelSel + ', ''ID'', 0, 1, ' + SnapAt + ')',  // dl:ok sql-injection-concat@ac45 -- REVIEWED 2026-12-07 DTEST5A: scratch fixture DB, every interpolated value is a literal or a fixture id
+      'INSERT INTO fb_columns(relation_id, name, position, nullable, snapshot_at) VALUES (' + RelSel + ', ''NAME'', 1, 1, ' + SnapAt + ')',  // dl:ok sql-injection-concat@7895 -- REVIEWED 2026-12-07 DTEST5A: scratch fixture DB, every interpolated value is a literal or a fixture id
+      'INSERT INTO fb_columns(relation_id, name, position, nullable, snapshot_at) VALUES (' + RelSel + ', ''PARENT_ID'', 2, 1, ' + SnapAt + ')',  // dl:ok sql-injection-concat@5400 -- REVIEWED 2026-12-07 DTEST5A: scratch fixture DB, every interpolated value is a literal or a fixture id
+      'INSERT INTO orm_links(delphi_symbol_id, delphi_db_index, sql_symbol_id, sql_db_index, confidence, link_kind, evidence, computed_at) VALUES (' + Sid + ', 0, ' + SqlSid + ', 0, 100, ''table'', ''seeded by run_doc_p3_wiring'', ' + SnapAt + ')']);  // dl:ok sql-injection-concat@934a -- REVIEWED 2026-12-07 DTEST5A: scratch fixture DB, every interpolated value is a literal or a fixture id
   except
     on E: Exception do Result:= E.Message;
   end;

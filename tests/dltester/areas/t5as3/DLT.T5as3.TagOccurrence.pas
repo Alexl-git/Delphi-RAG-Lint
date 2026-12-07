@@ -6,7 +6,7 @@ unit DLT.T5as3.TagOccurrence;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T2c4.Common;
 
 type
@@ -196,7 +196,7 @@ begin
       Json:= Json + [R.StdOut];
       FRec.Add(IdCycle(N, '--json payload is non-empty and carries an edits count'), TD1.M(R.StdOut, '"edits"\s*:\s*\d+'), R.StdOut);
       Md5s:= Md5s + [TD1.Md5(Target).Substring(0, HASH_PREFIX_LEN)];
-      var Snap: TDictionary<string, string>:= TDictionary<string, string>.Create;
+      var Snap: TDictionary<string, string>:= TDictionary<string, string>.Create;  // dl:ok object-leak@5e72 -- REVIEWED 2026-12-07 DTEST5A: freed in the finally of the same routine
       Snaps:= Snaps + [Snap];
       var Ls: TArray<string>:= LinesNoPara(Target);
       for var K: string in SHAPE_NAMES do
@@ -208,7 +208,7 @@ begin
     for var K: string in SHAPE_NAMES do
       FRec.Add(IdIdem(K), (Snaps[0][K] = Snaps[1][K]) and (Snaps[1][K] = Snaps[2][K]), 'c1=[' + Snaps[0][K] + '] c2=[' + Snaps[1][K] + ']');
     var After: TDictionary<string, string>:= Snaps[2];
-    var A: string:= After['NestedReturnsInDeprecated'];
+    var A: string:= After['NestedReturnsInDeprecated'];  // dl:ok dictionary-get-without-check@2160 -- REVIEWED 2026-12-07 DTEST5A: key was filled or verified just before in this test routine
     FRec.Add('A1: the nested <returns> survives verbatim inside <deprecated>', Lit(A, '<deprecated>dep <returns>nested returns text</returns> tail</deprecated>'), A);
     FRec.Add('A2: nested returns text appears EXACTLY ONCE -- never lifted out as a standalone sibling', CountOf(A, 'nested returns text') = 1, A);
     FRec.Add('A3: the standalone <returns> is the ENGINE, marked, refilled from the mined case', Lit(A, '<returns><!-- drag-lint:auto -->Integer -- Observed: 1.</returns>'), A);

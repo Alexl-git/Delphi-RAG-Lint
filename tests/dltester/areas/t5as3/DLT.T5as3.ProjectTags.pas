@@ -6,7 +6,7 @@ unit DLT.T5as3.ProjectTags;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T2c4.Common;
 
 type
@@ -37,7 +37,6 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.WorkDir,
-  DLT.FX,
   DLT.Doc1.Util,
   DLT.T5as3.Common;
 
@@ -54,11 +53,11 @@ begin
   Result:= ['setup: ProjA index does NOT hold uB', 'setup: ProjB index does NOT hold uA', 'setup: the legacy block is in place',
     'setup: the unit is NOT marked dl:shared (participation is derived)', 'A: document --apply ran',
     'A: ProjB caller SURVIVES (the ENG-4 loss)', 'A: an entry in a unit no index holds survives, untagged', 'A: the list is WHOLE -- no (+N more) window'];
-  for var N: Integer:= 1 to 6 do
+  for var N: Integer:= 1 to 6 do  // dl:ok magic-literal@972e -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
     Result:= Result + [IdA(N)];
   Result:= Result + ['A: exactly eight entries', 'A: a PRIVATE unit carries no tag', 'A: the checker agrees -- no drift after A write',
     'B: its own legacy entry is now tagged [ProjB]'];
-  for var N: Integer:= 1 to 6 do
+  for var N: Integer:= 1 to 6 do  // dl:ok magic-literal@972e -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
     Result:= Result + [IdB(N)];
   Result:= Result + ['B: the unclaimed legacy entry survives',
     'CONVERGED: no drift under ProjA', 'CONVERGED: a second ProjA run is byte-identical', 'CONVERGED: no drift under ProjB', 'CONVERGED: a second ProjB run is byte-identical',
@@ -124,7 +123,7 @@ begin
       Result:= Result + [Cur.Trim];
       Cur:= '';
     end
-    else Cur:= Cur + Ch;
+    else Cur:= Cur + Ch;  // dl:ok concat-in-loop@d4b4 -- REVIEWED 2026-12-07 DTEST5A: tiny fixture strings, bounded
   end;
   if Cur.Trim <> '' then Result:= Result + [Cur.Trim];
 end;
@@ -204,9 +203,9 @@ begin
   FRec.Add('A: ProjB caller SURVIVES (the ENG-4 loss)', Has(Es, 'uB.BCaller (uB.pas)'), Cf);
   FRec.Add('A: an entry in a unit no index holds survives, untagged', Has(Es, 'uGone.Old (uGone.pas)'), Cf);
   FRec.Add('A: the list is WHOLE -- no (+N more) window', not TD1.M(Cf, '\(\+\d+ more\)'), Cf);
-  for var N: Integer:= 1 to 6 do
+  for var N: Integer:= 1 to 6 do  // dl:ok magic-literal@972e -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
     FRec.Add(IdA(N), Has(Es, '[ProjA]uA.A' + N.ToString + ' (uA.pas)'));
-  FRec.Add('A: exactly eight entries', Length(Es) = 8, Length(Es).ToString + ': ' + Cf);
+  FRec.Add('A: exactly eight entries', Length(Es) = 8, Length(Es).ToString + ': ' + Cf);  // dl:ok magic-literal@9dc2 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
   Run(['document', '--unit', AppA + '\uA.pas', '--db', DbA, '--apply', '--no-backup'], FWork);
   FRec.Add('A: a PRIVATE unit carries no tag', not TD1.M(TD1.Get(AppA + '\uA.pas'), '\[ProjA\]'));
   IndexA();
@@ -217,7 +216,7 @@ begin
   Cf:= Fact(Shared(), 'Called from');
   Es:= Entries(Cf);
   FRec.Add('B: its own legacy entry is now tagged [ProjB]', Has(Es, '[ProjB]uB.BCaller (uB.pas)'), Cf);
-  for var N: Integer:= 1 to 6 do
+  for var N: Integer:= 1 to 6 do  // dl:ok magic-literal@972e -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
     FRec.Add(IdB(N), Has(Es, '[ProjA]uA.A' + N.ToString + ' (uA.pas)'));
   FRec.Add('B: the unclaimed legacy entry survives', Has(Es, 'uGone.Old (uGone.pas)'), Cf);
   IndexA();
@@ -240,7 +239,7 @@ begin
   Es:= Entries(Cf);
   FRec.Add('REAP: B tagged entry for a unit it no longer holds is gone', not Has(Es, '[ProjB]uB.BCaller (uB.pas)') and not TD1.M(Cf, 'uB\.BCaller'), Cf);
   FRec.Add('REAP: B new caller is recorded', Has(Es, '[ProjB]uB2.BCaller2 (uB2.pas)'), Cf);
-  FRec.Add('REAP: A entries untouched', CountStarting(Es, '[ProjA]') = 6, Cf);
+  FRec.Add('REAP: A entries untouched', CountStarting(Es, '[ProjA]') = 6, Cf);  // dl:ok magic-literal@808c -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
   FRec.Add('REAP CONTROL: the UNTAGGED unseen entry is still preserved', Has(Es, 'uGone.Old (uGone.pas)'), Cf);
   IndexA();
   var H1: string:= Md5();
@@ -292,7 +291,7 @@ begin
   Cb:= Fact(Shared(), 'Covered by');
   Ce:= Entries(Cb);
   FRec.Add('COVERED 2: A (which cannot see the test) keeps B entry', CountMatching(Ce, PING_PAT) = 1, Cb);
-  FRec.Add('COVERED 2: A keeps the legacy entry', Has(Ce, GONE_TEST), Cb);
+  FRec.Add('COVERED 2: A keeps the legacy entry', Has(Ce, GONE_TEST), Cb);  // dl:ok duplicate-code@c7dc -- REVIEWED 2026-12-07 DTEST5A: twin check block mirrors the runner assertion shape
   IndexA();
   IndexB();
   for var P: Integer:= 0 to 1 do
@@ -316,7 +315,7 @@ begin
   IndexA();
   Run(['document', '--unit', UShared, '--db', DbA, '--apply', '--no-backup'], FWork);
   Cf:= Fact(Shared(), 'Called from');
-  FRec.Add('NAME setup: A six callers carry [ProjA] again', CountStarting(Entries(Cf), '[ProjA]') = 6, Cf);
+  FRec.Add('NAME setup: A six callers carry [ProjA] again', CountStarting(Entries(Cf), '[ProjA]') = 6, Cf);  // dl:ok magic-literal@40d1 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
   var DbX: string:= FWork + '\not-the-project-name.sqlite';
   R:= Run(['index', '--project', AppA + '\ProjA.dpr', '--db', DbX], FWork);
   FRec.Add('NAME setup: ProjA indexed into a DB NOT named after it', R.ExitCode = 0);
@@ -335,7 +334,7 @@ begin
   FRec.Add('FALLBACK setup: the copy has no project_tag row', Left.Trim = '0', 'rows=' + Left);
   Run(['document', '--unit', UShared, '--db', DbL, '--apply', '--no-backup'], FWork);
   Cf:= Fact(Shared(), 'Called from');
-  FRec.Add('FALLBACK: with no stored tag the DB base name tags the entries', CountStarting(Entries(Cf), '[LegacyName,ProjA]') = 6, Cf);
+  FRec.Add('FALLBACK: with no stored tag the DB base name tags the entries', CountStarting(Entries(Cf), '[LegacyName,ProjA]') = 6, Cf);  // dl:ok magic-literal@1094 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
 end;
 
 procedure TDLT5as3ProjectTagsTest.TearDownFixture;

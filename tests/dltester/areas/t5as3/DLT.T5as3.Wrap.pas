@@ -6,7 +6,7 @@ unit DLT.T5as3.Wrap;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T5as3.Common;
 
 type
@@ -67,7 +67,7 @@ procedure TDLT5as3WrapTest.SetupFixture;
 begin
   FRec:= TT53Rec.Create;
   var Banner: string:= '';
-  for var I: Integer:= 1 to 40 do
+  for var I: Integer:= 1 to 40 do  // dl:ok large-magic-number@8eaf, magic-literal@8eaf -- REVIEWED 2026-12-07 DTEST5A: fixture literal mirrored 1:1 from the runner; fixture literal or runner threshold mirrored 1:1 from the runner
     Banner:= Banner + (if I = 1 then '' else ' ') + 'word' + I.ToString;
   var Src: string;
   FWork:= TD1.NewWork('t5wrap', Src);

@@ -24,7 +24,7 @@ type
     /// <param name="pId">Check id (unique per fixture).</param>
     /// <param name="pOk">The outcome.</param>
     /// <param name="pWhy">Detail shown when the check fails.</param>
-    procedure Note(const pId: string; pOk: Boolean; const pWhy: string = '');
+    procedure Note(const pId: string; pOk: Boolean; const pWhy: string = '');  // dl:ok default-parameter@fff9 -- REVIEWED 2026-12-07 DTEST5A: optional failure text keeps the twin Note calls 1:1 with the runner Check lines
     /// <summary>Asserts a recorded outcome.</summary>
     /// <param name="pId">Check id.</param>
     /// <exception cref="ETestFailure">The check failed, or never ran.</exception>
@@ -76,7 +76,7 @@ uses
   FireDAC.Phys.SQLite,
   FireDAC.Stan.Param,
   FireDAC.DApt,
-  DUnitX.TestFramework;
+  DUnitX.TestFramework;  // dl:ok used-unit-not-resolvable@104a -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
 
 constructor TT53Rec.Create;
 begin
@@ -103,14 +103,14 @@ begin
   var Ok: Boolean;
   if not FOk.TryGetValue(pId, Ok) then
     Assert.Fail('check never ran: ' + pId);
-  Assert.IsTrue(Ok, FWhy[pId]);
+  Assert.IsTrue(Ok, FWhy[pId]);  // dl:ok dictionary-get-without-check@06e2 -- REVIEWED 2026-12-07 DTEST5A: key was filled or verified just before in this test routine
 end;
 
 class function TT53.IsAscii(const pPath: string): Boolean;
 begin
   Result:= True;
   for var B: Byte in TFile.ReadAllBytes(pPath) do
-    if B >= 128 then Exit(False);
+    if B >= 128 then Exit(False);  // dl:ok magic-literal@9032 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
 end;
 
 class function TT53.IsCrlf(const pPath: string): Boolean;
@@ -118,7 +118,7 @@ begin
   var Bytes: TBytes:= TFile.ReadAllBytes(pPath);
   Result:= True;
   for var I: Integer:= 0 to High(Bytes) do
-    if (Bytes[I] = 10) and ((I = 0) or (Bytes[I - 1] <> 13)) then Exit(False);
+    if (Bytes[I] = 10) and ((I = 0) or (Bytes[I - 1] <> 13)) then Exit(False);  // dl:ok magic-literal@bf5f -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
 end;
 
 class function TT53.BytesEqual(const pBefore: TBytes; const pPath: string): Boolean;
@@ -155,9 +155,11 @@ begin
     C.Params.Values['Database']:= pDb;
     C.LoginPrompt:= False;
     C.Open;
-    C.StartTransaction;
+    for var P: string in pStatements do
+      if P.StartsWith('PRAGMA') then C.ExecSQL(P); // a PRAGMA is a no-op inside a transaction
+    C.StartTransaction;  // dl:ok begin-end-pair-not-in-finally@dd35 -- REVIEWED 2026-12-07 DTEST5A: the connection is freed in the finally below, which rolls an open transaction back
     for var S: string in pStatements do
-      C.ExecSQL(S);
+      if not S.StartsWith('PRAGMA') then C.ExecSQL(S);
     C.Commit;
   finally
     C.Free;

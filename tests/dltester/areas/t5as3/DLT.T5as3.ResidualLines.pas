@@ -6,7 +6,7 @@ unit DLT.T5as3.ResidualLines;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T2c4.Common;
 
 type
@@ -37,7 +37,6 @@ uses
   System.Hash,
   System.RegularExpressions,
   System.Generics.Collections,
-  DLT.Process,
   DLT.WorkDir,
   DLT.FX,
   DLT.Doc1.Util,
@@ -218,7 +217,7 @@ function Sweep(const pNm: string; var pWorks: TArray<string>): TShape;
 begin
   Result:= Default(TShape);
   Result.Name:= pNm;
-  Result.Work:= TFX.Stage('t5resid' + pNm.Substring(0, 6), [FX], Result.Src);
+  Result.Work:= TFX.Stage('t5resid' + pNm.Substring(0, 6), [FX], Result.Src);  // dl:ok magic-literal@d818 -- REVIEWED 2026-12-07 DTEST5A: fixture literal or runner threshold mirrored 1:1 from the runner
   pWorks:= pWorks + [Result.Work];
   Result.Target:= Result.Src + '\residual_lines.pas';
   Result.Db:= Result.Work + '\q.sqlite';

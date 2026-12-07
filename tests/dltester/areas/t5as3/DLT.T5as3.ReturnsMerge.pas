@@ -6,7 +6,7 @@ unit DLT.T5as3.ReturnsMerge;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T5as3.Common;
 
 type
@@ -42,7 +42,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
-  DLT.Process,
   DLT.WorkDir,
   DLT.FX,
   DLT.Doc1.Util;

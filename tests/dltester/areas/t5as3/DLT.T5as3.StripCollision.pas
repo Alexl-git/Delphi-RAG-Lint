@@ -6,7 +6,7 @@ unit DLT.T5as3.StripCollision;
 interface
 
 uses
-  DUnitX.TestFramework,
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
   DLT.T5as3.Common;
 
 type
@@ -106,9 +106,11 @@ begin
   if (Ia >= 0) and (Ib > Ia + 1) then
   begin
     var Keep: string:= '';
+    var Last: Integer:= High(Tmp);
+    if (Last >= 0) and (Tmp[Last] = '') then Dec(Last);
     for var I: Integer:= 0 to Ia do
       Keep:= Keep + Tmp[I] + #13#10;
-    for var I: Integer:= Ib to High(Tmp) do
+    for var I: Integer:= Ib to Last do
       Keep:= Keep + Tmp[I] + #13#10;
     TFile.WriteAllText(Target, Keep, TEncoding.ASCII);
     TD1.Idx(Src, Db, FWorkA);
