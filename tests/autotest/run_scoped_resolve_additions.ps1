@@ -164,10 +164,9 @@ $dbDefault    = Join-Path $scratch 'default.sqlite'
 $dbPermissive = Join-Path $scratch 'permissive.sqlite'
 $dbOff        = Join-Path $scratch 'off.sqlite'
 
-$py = @'
-import sqlite3, sys, os
-c = sqlite3.connect(sys.argv[1])
-for x in c.execute("""
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
+function Dump-Edges([string]$Db) {
+  $sql = @"
     SELECT f.path, r.start_line, r.start_col, r.name_text,
            COALESCE(s.qualified_name,'?'), COALESCE(e.confidence,''),
            COALESCE(rt.qualified_name,'<NULL>')
@@ -176,12 +175,14 @@ for x in c.execute("""
     JOIN files f ON f.id = r.file_id
     LEFT JOIN symbols s  ON s.id  = e.target_symbol_id
     LEFT JOIN symbols rt ON rt.id = e.receiver_type_symbol_id
-    ORDER BY f.path, r.start_line, r.start_col, r.name_text""").fetchall():
-    row = list(x); row[0] = os.path.basename(row[0])
-    print('EDGE|' + '|'.join(str(i) for i in row))
-'@
-$pyf = Join-Path $scratch 'dump.py'
-Write-Ascii $pyf $py
+    ORDER BY f.path, r.start_line, r.start_col, r.name_text
+"@
+  $lines = foreach ($x in [DlSqlite]::Query($Db, $sql)) {
+    $row = @($x | ForEach-Object { [string]$_ }); $row[0] = [IO.Path]::GetFileName($row[0])
+    'EDGE|' + ($row -join '|')
+  }
+  return (($lines -join "`n") + "`n")
+}
 
 # Runs one index over the fixture with exactly one hatch set, and returns its
 # console output. Both hatches are cleared first: a leftover from a previous run
@@ -245,10 +246,10 @@ end.
   Check 'OFF SWITCH: and it declines on the TYPE-NAME gate, not something else' `
         ($outOff -match 'changed the set of declared type names') $outOff
 
-  $dumpW = & { $ErrorActionPreference = 'Continue'; & python $pyf $dbWhole      2>&1 | ForEach-Object { "$_" } } | Out-String
-  $dumpX = & { $ErrorActionPreference = 'Continue'; & python $pyf $dbDefault    2>&1 | ForEach-Object { "$_" } } | Out-String
-  $dumpP = & { $ErrorActionPreference = 'Continue'; & python $pyf $dbPermissive 2>&1 | ForEach-Object { "$_" } } | Out-String
-  $dumpO = & { $ErrorActionPreference = 'Continue'; & python $pyf $dbOff        2>&1 | ForEach-Object { "$_" } } | Out-String
+  $dumpW = Dump-Edges $dbWhole
+  $dumpX = Dump-Edges $dbDefault
+  $dumpP = Dump-Edges $dbPermissive
+  $dumpO = Dump-Edges $dbOff
 
   # THE HAZARD MUST EXIST BEFORE IT CAN BE COMPARED. Without this, a fixture
   # that failed to build the inherited-call shape passes vacuously.

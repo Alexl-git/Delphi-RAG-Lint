@@ -96,21 +96,16 @@ if ($upperRoot -ceq $lowerRoot) {
 # Flat, parallel lists rather than a list of rows: PowerShell unrolls a nested
 # JSON array when it is piped, and a one-row result then yields the row's first
 # CHARACTER instead of its first FIELD.
-$pyDb = Join-Path $WorkDir 'db.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-rows = list(c.execute("SELECT path, id FROM files ORDER BY path"))
-print(json.dumps({
-  "paths":   [r[0] for r in rows],
-  "ids":     [r[1] for r in rows],
-  "symbols": c.execute("SELECT COUNT(*) FROM symbols WHERE name = 'Routine_Casing'").fetchone()[0],
-  "orphans": c.execute("SELECT COUNT(*) FROM symbols s LEFT JOIN files f ON f.id = s.file_id "
-                       "WHERE f.id IS NULL").fetchone()[0],
-}))
-c.close()
-'@ | Set-Content $pyDb -Encoding ascii
-function Get-Db([string]$Path) { (& python $pyDb $Path) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ } }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $Exe) 'sqlite3.dll')
+function Get-Db([string]$Path) {
+  $rows = @([DlSqlite]::Query($Path, 'SELECT path, id FROM files ORDER BY path'))
+  [pscustomobject]@{
+    paths   = @($rows | ForEach-Object { $_[0] })
+    ids     = @($rows | ForEach-Object { $_[1] })
+    symbols = [DlSqlite]::Scalar($Path, "SELECT COUNT(*) FROM symbols WHERE name = 'Routine_Casing'")
+    orphans = [DlSqlite]::Scalar($Path, 'SELECT COUNT(*) FROM symbols s LEFT JOIN files f ON f.id = s.file_id WHERE f.id IS NULL')
+  }
+}
 # The leading comma is load-bearing: PowerShell ENUMERATES a returned collection,
 # so a one-row result would come back as a bare string and `[0]` would index its
 # first CHARACTER rather than the first row.
@@ -121,24 +116,15 @@ function Ids($d)   { ,@($d.ids)   }
 # spelled with a lower-case drive, carrying a symbol of its own, and offset from
 # the current row's parsed_at by $AgeDelta seconds (negative = the injected row is
 # the STALE vintage, as YADF's id=161 was).
-$pyInject = Join-Path $WorkDir 'inject.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-delta = int(sys.argv[2])
-fid, path, parsed = c.execute("SELECT id, path, parsed_at FROM files LIMIT 1").fetchone()
-other = path[0].lower() + path[1:]
-c.execute("INSERT INTO files(path, mtime_unix, sha256, parsed_at, language) "
-          "VALUES (?, 1, 'injectedsha', ?, 'pascal')", (other, parsed + delta))
-sid = c.execute("SELECT id FROM files WHERE path = ?", (other,)).fetchone()[0]
-c.execute("INSERT INTO symbols(file_id, kind, name, qualified_name, "
-          "start_line, start_col, end_line, end_col) "
-          "VALUES (?, 'procedure', 'Routine_Casing', 'CasingUnit.Routine_Casing', 1, 1, 1, 1)",
-          (sid,))
-c.commit()
-print(json.dumps({"injected_file_id": sid, "injected_path": other}))
-c.close()
-'@ | Set-Content $pyInject -Encoding ascii
+function Inject-SplitRow([string]$Db, [int]$AgeDelta) {
+  $r = [DlSqlite]::Query($Db, 'SELECT id, path, parsed_at FROM files LIMIT 1')[0]
+  $other = ([string]$r[1]).Substring(0, 1).ToLower() + ([string]$r[1]).Substring(1)
+  $q = $other.Replace("'", "''")
+  [void][DlSqlite]::Exec($Db, "INSERT INTO files(path, mtime_unix, sha256, parsed_at, language) VALUES ('$q', 1, 'injectedsha', $([long]$r[2] + $AgeDelta), 'pascal')")
+  $sid = [DlSqlite]::Scalar($Db, "SELECT id FROM files WHERE path = '$q'")
+  [void][DlSqlite]::Exec($Db, "INSERT INTO symbols(file_id, kind, name, qualified_name, start_line, start_col, end_line, end_col) VALUES ($sid, 'procedure', 'Routine_Casing', 'CasingUnit.Routine_Casing', 1, 1, 1, 1)")
+  [pscustomobject]@{ injected_file_id = $sid; injected_path = $other }
+}
 
 # ---------------------------------------------------------------------------
 Write-Host 'Arm 1 -- prevention: two casings, one row' -ForegroundColor Cyan
@@ -174,7 +160,7 @@ Write-Host 'Arm 2 -- migration: an already-split DB is merged on next writable o
 
 $dbC = Join-Path $WorkDir 'split_stale.sqlite'
 & { $ErrorActionPreference = 'Continue'; & $Exe index $upperRoot --db $dbC --quiet 2>&1 | ForEach-Object { "$_" } } | Out-Null
-$inj = (& python $pyInject $dbC -3600) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+$inj = Inject-SplitRow $dbC -3600
 
 $split = Get-Db $dbC
 Check 'precondition: the DB is split across two rows' ((Paths $split).Count -eq 2) `
@@ -201,7 +187,7 @@ Check 'no orphaned symbol rows survive the merge' ($merged.orphans -eq 0) "orpha
 # file on disk and re-parses it, which legitimately rewrites every other column.
 $dbD = Join-Path $WorkDir 'split_newer.sqlite'
 & { $ErrorActionPreference = 'Continue'; & $Exe index $upperRoot --db $dbD --quiet 2>&1 | ForEach-Object { "$_" } } | Out-Null
-$injD = (& python $pyInject $dbD 3600) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+$injD = Inject-SplitRow $dbD 3600
 Check 'precondition: the newer-duplicate DB is split' ((Paths (Get-Db $dbD)).Count -eq 2) ''
 & { $ErrorActionPreference = 'Continue'; & $Exe index $upperRoot --db $dbD --quiet 2>&1 | ForEach-Object { "$_" } } | Out-Null
 $d = Get-Db $dbD

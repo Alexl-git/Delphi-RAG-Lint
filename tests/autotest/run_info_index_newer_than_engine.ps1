@@ -22,8 +22,8 @@
   Versions are compared with CompareDottedVersions, the comparison the refusal
   itself uses, so `99.0.0` is newer and `0.0.1` older whatever this engine is.
 
-  Needs python (sqlite3): planting a fingerprint is a write the engine offers
-  no verb for -- the same dependency run_about_freshness_states.ps1 has.
+  Planting a fingerprint is a write the engine offers no verb for: it goes through
+  tests\DlSqlite.ps1 (the engine's own sqlite3.dll).
 #>
 [CmdletBinding()]
 param(
@@ -47,10 +47,7 @@ function W($p, $s) {
 
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe"; exit 2 }
 $exePath = (Resolve-Path $Exe).Path
-if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-  Write-Host 'SKIP: python not on PATH -- planting a fingerprint needs sqlite3'
-  exit 0
-}
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 if (Test-Path $WorkDir) { [System.IO.Directory]::Delete($WorkDir, $true) }
 New-Item -ItemType Directory -Force -Path (Join-Path $WorkDir '_D-RAG') | Out-Null
 W (Join-Path $WorkDir 'uA.pas') @"
@@ -71,10 +68,6 @@ begin
 end.
 "@
 $db = Join-Path $WorkDir '_D-RAG\App.sqlite'
-$py = Join-Path $WorkDir 'exec.py'
-[IO.File]::WriteAllText($py,
-  "import sqlite3,sys`nc=sqlite3.connect(sys.argv[1])`nc.execute(sys.argv[2])`nc.commit();c.close()`n",
-  [Text.Encoding]::ASCII)
 
 function Reindex { & { $ErrorActionPreference = 'Continue'; & $exePath index --project (Join-Path $WorkDir 'App.dpr') --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null }
 function IndexRow {
@@ -84,7 +77,7 @@ function IndexRow {
   try { return ($j.Substring($i) | ConvertFrom-Json | ForEach-Object { $_ }).indexes[0] } catch { return $null }
 }
 function Plant([string]$Key, [string]$Value) {
-  & python $py $db "UPDATE schema_meta SET value='$Value' WHERE key='$Key'" | Out-Null
+  [void][DlSqlite]::Exec($db, "UPDATE schema_meta SET value='$Value' WHERE key='$Key'")
   $v = (& { $ErrorActionPreference = 'Continue'; & $exePath sql --query "SELECT value FROM schema_meta WHERE key='$Key'" --db $db --json 2>$null }) -join "`n"
   if ($v -notmatch [regex]::Escape($Value)) { throw "FIXTURE: planting $Key=$Value did not take" }
 }

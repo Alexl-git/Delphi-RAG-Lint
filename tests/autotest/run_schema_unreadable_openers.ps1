@@ -12,7 +12,7 @@
   SchemaUnreadableReason) or OpenReadable (nil + reason).
 
   Fixture (temp dir): AppU.Go calls LibU.TLibThing.Run, indexed by -Exe, then a copy stamped to
-  READ_MIN - 1 (python stdlib sqlite3; missing python = FATAL, never a skip).
+  READ_MIN - 1 (through tests\DlSqlite.ps1 and the engine's sqlite3.dll).
   Each O<n> check: the verb on the stamped copy prints 'older than this engine reads' and no
   access violation. Positive control: the 150 base build (no CreateReadable) fails O1..O4 with
   'EAccessViolation' or (O2..O4) a silent answer from the v22 index; O1 (charts) already refused on base
@@ -23,8 +23,8 @@ $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $Repo
 $exePath = (Resolve-Path $Exe).Path
-$py = (Get-Command python -ErrorAction SilentlyContinue).Source
-if (-not $py) { Write-Host 'FATAL: python not found (needed to stamp an old schema_version)'; exit 2 }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("schemaop-" + [Guid]::NewGuid().ToString('N'))
 $appDir = Join-Path $tmp 'app'
 [IO.Directory]::CreateDirectory($appDir) | Out-Null
@@ -93,18 +93,9 @@ end.
   if (-not $srcMin.Success) { Write-Host 'FATAL: SCHEMA_READ_MIN not found in DRagLint.Storage.Schema.pas'; exit 2 }
   $old = [int]$srcMin.Groups[1].Value - 1
 
-  $stamp = Join-Path $tmp 'stamp.py'
-  [IO.File]::WriteAllText($stamp, @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.execute("UPDATE schema_meta SET value = ? WHERE key = 'schema_version'", (sys.argv[2],))
-c.commit()
-c.close()
-'@)
   $projU = Join-Path $tmp 'proj-u.sqlite'
   [IO.File]::Copy($proj, $projU, $true)
-  & $py -I $stamp $projU "$old"
-  if ($LASTEXITCODE -ne 0) { throw "stamp $projU v$old failed" }
+  if ([DlSqlite]::Exec($projU, "UPDATE schema_meta SET value = '$old' WHERE key = 'schema_version'") -ne 0) { throw "stamp $projU v$old failed" }
 
   $verbs = @(
     @{ Id = 'O1'; Name = 'butterfly (Charts.Q.Butterfly)'; Args = @('butterfly', '--qname', 'AppU.Go', '--format', 'text') },
@@ -128,16 +119,7 @@ c.close()
   # U4: a CreateReadable verb (menu-tree) on the same index: no AV.
   $unst = Join-Path $tmp 'proj-unstamped.sqlite'
   [IO.File]::Copy($proj, $unst, $true)
-  $unstamp = Join-Path $tmp 'unstamp.py'
-  [IO.File]::WriteAllText($unstamp, @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.execute("DELETE FROM schema_meta WHERE key = 'schema_version'")
-c.commit()
-c.close()
-'@)
-  & $py -I $unstamp $unst
-  if ($LASTEXITCODE -ne 0) { throw "unstamp $unst failed" }
+  if ([DlSqlite]::Exec($unst, "DELETE FROM schema_meta WHERE key = 'schema_version'") -ne 0) { throw "unstamp $unst failed" }
   $appU = Join-Path $appDir 'AppU.pas'
   $u = Suo-Run @('lint-tree', '--unit', $appU, '--db', $unst)
   Suo-Check 'U1' (($u.Out -match 'has no schema stamp') -and -not ($u.Out -match 'older than this engine reads') -and ($u.Code -eq 2) -and -not (Suo-Av $u.Out)) "lint-tree (OpenReadable) on an UNSTAMPED index: refused as UNSTAMPED (not 'older'), no AV (exit $($u.Code))"
@@ -161,16 +143,8 @@ c.close()
   $e0 = Join-Path $tmp 'empty-0byte.sqlite'
   [IO.File]::WriteAllBytes($e0, [byte[]]@())
   $em = Join-Path $tmp 'empty-meta.sqlite'
-  $mkMeta = Join-Path $tmp 'mkmeta.py'
-  [IO.File]::WriteAllText($mkMeta, @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.execute("CREATE TABLE schema_meta(key TEXT PRIMARY KEY, value TEXT)")
-c.commit()
-c.close()
-'@)
-  & $py -I $mkMeta $em
-  if ($LASTEXITCODE -ne 0) { throw "schema_meta-only $em failed" }
+  [IO.File]::WriteAllBytes($em, [byte[]]@())   # Exec opens read-write without CREATE: start from a 0-byte file
+  if ([DlSqlite]::Exec($em, 'CREATE TABLE schema_meta(key TEXT PRIMARY KEY, value TEXT)') -ne 0) { throw "schema_meta-only $em failed" }
   $n = 1
   foreach ($edb in @($e0, $em)) {
     $lt = Suo-Run @('lint-tree', '--unit', $appU, '--db', $edb)

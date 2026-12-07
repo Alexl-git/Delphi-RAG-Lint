@@ -202,12 +202,11 @@ Check 'stress leaves the DB bytes unchanged' ((Md5 $db) -eq $md5Base) ''
 # `query` goes through the store's read path, which refuses a stale schema.
 # `sql` is the raw passthrough: it does not judge the schema (inspecting an
 # old DB is one of its uses), so for it the invariant is only "not migrated".
-$py = "$WorkDir\make_v12.py"
-@'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.execute("PRAGMA journal_mode=WAL")
-c.executescript("""
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+$v12 = "$WorkDir\v12.sqlite"
+[IO.File]::WriteAllBytes($v12, [byte[]]@())
+$v12Rc = [DlSqlite]::Exec($v12, "PRAGMA journal_mode=WAL;
 CREATE TABLE schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 INSERT INTO schema_meta(key, value) VALUES ('schema_version', '12');
 CREATE TABLE files (id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE,
@@ -216,14 +215,8 @@ CREATE TABLE files (id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE,
 CREATE TABLE symbols (id INTEGER PRIMARY KEY, file_id INTEGER NOT NULL,
   parent_id INTEGER, kind TEXT NOT NULL, name TEXT NOT NULL,
   qualified_name TEXT NOT NULL, start_line INTEGER NOT NULL,
-  start_col INTEGER NOT NULL, end_line INTEGER NOT NULL, end_col INTEGER NOT NULL);
-""")
-c.commit()
-c.close()
-'@ | Set-Content $py -Encoding ascii
-$v12 = "$WorkDir\v12.sqlite"
-python $py $v12
-Check 'v12 fixture DB created' (($LASTEXITCODE -eq 0) -and (Test-Path $v12))
+  start_col INTEGER NOT NULL, end_line INTEGER NOT NULL, end_col INTEGER NOT NULL);")
+Check 'v12 fixture DB created' (($v12Rc -eq 0) -and (Test-Path $v12))
 $v12Md5 = Md5 $v12
 $v12Out = (& { $ErrorActionPreference = 'Continue'; & $Exe query --name TFoo --db $v12 2>&1 | ForEach-Object { "$_" } }) -join "`n"
 $v12Ec  = $LASTEXITCODE

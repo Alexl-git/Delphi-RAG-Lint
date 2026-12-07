@@ -49,7 +49,7 @@
   exactly the path being fixed here. `Y := Self.client;` puts Self.client on
   the RHS, recursing into exprDot the same way.
 
-  ASSERTIONS (direct refs-table queries via python's sqlite3 module -- same
+  ASSERTIONS (direct refs-table queries via the engine's sqlite3.dll -- same
   pattern as run_bare_rhs_refs.ps1):
     (a) POSITIVE: refs has >=1 row kind='read', name_text='client' whose
         start_line is one of the two Self.client use sites (not the field's
@@ -142,26 +142,15 @@ $indexOut = & { $ErrorActionPreference = 'Continue'; & $Exe index $work --db $db
 $indexExit = $LASTEXITCODE
 Check 'index exits 0' ($indexExit -eq 0) "exit=$indexExit; $($indexOut -join ' | ')"
 
-# --- direct refs-table assertions via python's sqlite3 module ---
-$py = Join-Path $WorkDir 'refquery.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-name = sys.argv[2]
-kind = sys.argv[3]
-cur = c.execute(
-    "SELECT name_text, kind, start_line, start_col FROM refs WHERE name_text = ? AND kind = ? ORDER BY start_line",
-    (name, kind)
-)
-cols = [d[0] for d in cur.description]
-rows = [dict(zip(cols, r)) for r in cur.fetchall()]
-print(json.dumps(rows))
-c.close()
-'@ | Set-Content $py -Encoding ascii
+# --- direct refs-table assertions via the engine's sqlite3.dll ---
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 
 function Get-Refs([string]$Name, [string]$Kind) {
-  $raw = (python $py $db $Name $Kind) -join "`n"
-  return ($raw | ConvertFrom-Json | ForEach-Object { $_ })
+  $sql = "SELECT name_text, kind, start_line, start_col FROM refs WHERE name_text = '" + $Name.Replace("'", "''") + "' AND kind = '" + $Kind.Replace("'", "''") + "' ORDER BY start_line"
+  foreach ($r in [DlSqlite]::Query($db, $sql)) {
+    [pscustomobject]@{ name_text = [string]$r[0]; kind = [string]$r[1]; start_line = [int]$r[2]; start_col = [int]$r[3] }
+  }
 }
 
 Write-Host ''

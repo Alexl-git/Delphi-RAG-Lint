@@ -77,18 +77,11 @@ function Check($n, $ok, $d = '') {
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path $Exe).Path
 
-# Same convention as run_doc_p2_index.ps1: stdlib sqlite3 via the pinned
-# interpreter, and a SKIP rather than a failure when it is not installed. This
-# guard needs a WRITE (removing / ageing one schema_meta row), which the `sql`
+# Same convention as run_doc_p2_index.ps1: the engine's own sqlite3.dll through tests\DlSqlite.ps1.
+# This guard needs a WRITE (removing / ageing one schema_meta row), which the `sql`
 # verb deliberately refuses -- it is authorizer-guarded read-only.
-$py = 'C:\Python314\python.exe'
-# The historical default, else the first python on PATH (backlog #30: a fixed
-# C:\Python314 made this runner fail or skip on any other machine).
-if (-not (Test-Path $py)) { $pyCmd = Get-Command python -ErrorAction SilentlyContinue | Select-Object -First 1; if ($pyCmd) { $py = $pyCmd.Source } }
-if (-not (Test-Path $py)) {
-  Write-Host 'SKIP: run_resolver_stamp_absent_is_stale: no python found (C:\Python314, nor on PATH)' -ForegroundColor Yellow
-  exit 77
-}
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
@@ -126,31 +119,13 @@ end.
 
 $db = Join-Path $WorkDir 'stamp.sqlite'
 
-# --- tiny python helpers -----------------------------------------------------
-$pyDrop = Join-Path $WorkDir 'drop.py'
-[System.IO.File]::WriteAllText($pyDrop, @"
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.execute("DELETE FROM schema_meta WHERE key='resolver_fingerprint'")
-c.commit(); c.close()
-"@, [System.Text.Encoding]::ASCII)
-
-$pyAge = Join-Path $WorkDir 'age.py'
-[System.IO.File]::WriteAllText($pyAge, @"
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.execute("UPDATE schema_meta SET value='r=0.0.1-ancient;schema=21' WHERE key='resolver_fingerprint'")
-c.commit(); c.close()
-"@, [System.Text.Encoding]::ASCII)
-
-$pyRead = Join-Path $WorkDir 'read.py'
-[System.IO.File]::WriteAllText($pyRead, @"
-import sqlite3, sys
-c = sqlite3.connect('file:%s?mode=ro' % sys.argv[1], uri=True)
-r = c.execute("SELECT value FROM schema_meta WHERE key='resolver_fingerprint'").fetchall()
-print(r[0][0] if r else '(absent)')
-c.close()
-"@, [System.Text.Encoding]::ASCII)
+# --- tiny schema_meta helpers --------------------------------------------------
+function Remove-Stamp([string]$Db) { [void][DlSqlite]::Exec($Db, "DELETE FROM schema_meta WHERE key='resolver_fingerprint'") }
+function Age-Stamp([string]$Db) { [void][DlSqlite]::Exec($Db, "UPDATE schema_meta SET value='r=0.0.1-ancient;schema=21' WHERE key='resolver_fingerprint'") }
+function Read-Stamp([string]$Db) {
+  $r = @([DlSqlite]::Query($Db, "SELECT value FROM schema_meta WHERE key='resolver_fingerprint'"))
+  if ($r.Count -gt 0) { return [string]$r[0][0] } else { return '(absent)' }
+}
 
 Write-Host ''
 Write-Host 'run_resolver_stamp_absent_is_stale -- a missing stamp is not a fresh one' -ForegroundColor Cyan
@@ -161,7 +136,7 @@ try {
   Check 'the fixture indexed' (Test-Path $db) $db
   if (-not (Test-Path $db)) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }
 
-  $stamp0 = (& { $ErrorActionPreference = 'Continue'; & $py $pyRead $db 2>&1 | ForEach-Object { "$_" } } | Out-String).Trim()
+  $stamp0 = Read-Stamp $db
   Check 'a fresh index carries a resolver stamp' ($stamp0 -match '^r=') $stamp0
 
   # ---------------------------------------------------------------- CASE C ---
@@ -179,8 +154,8 @@ try {
   # ---------------------------------------------------------------- CASE B ---
   Write-Host ''
   Write-Host 'CASE B -- a MISMATCHED stamp is stale (the case that already worked)' -ForegroundColor Cyan
-  & { $ErrorActionPreference = 'Continue'; & $py $pyAge $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
-  $aged = (& { $ErrorActionPreference = 'Continue'; & $py $pyRead $db 2>&1 | ForEach-Object { "$_" } } | Out-String).Trim()
+  Age-Stamp $db
+  $aged = Read-Stamp $db
   Check 'the stamp was actually aged on disk' ($aged -match 'ancient') $aged
   $mismatch = & { $ErrorActionPreference = 'Continue'; & $Exe index $src --db $db 2>&1 | ForEach-Object { "$_" } } | Out-String
   Check 'it announces the resolver change' ($mismatch -match 'Resolver changed since this DB was resolved') ''
@@ -193,8 +168,8 @@ try {
   # only thing distinguishing this case is its ABSENCE.
   Write-Host ''
   Write-Host 'CASE A -- an ABSENT stamp is stale (the 2026-08-31 defect)' -ForegroundColor Cyan
-  & { $ErrorActionPreference = 'Continue'; & $py $pyDrop $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
-  $gone = (& { $ErrorActionPreference = 'Continue'; & $py $pyRead $db 2>&1 | ForEach-Object { "$_" } } | Out-String).Trim()
+  Remove-Stamp $db
+  $gone = Read-Stamp $db
   Check 'the stamp was actually removed on disk' ($gone -eq '(absent)') $gone
   Check 'and this is a genuinely UNCHANGED corpus, so nothing else can force the pass' `
     ($true) 'no file was written between the runs above and this one'
@@ -206,7 +181,7 @@ try {
     'RED is the exact incident -- 25 of 31 sections skipped and were stamped current anyway'
   Check 'as a WHOLE-DB pass' ($absent -match 'WHOLE-DB pass') ''
 
-  $stamp1 = (& { $ErrorActionPreference = 'Continue'; & $py $pyRead $db 2>&1 | ForEach-Object { "$_" } } | Out-String).Trim()
+  $stamp1 = Read-Stamp $db
   Check 'and the stamp is restored, so it now tells the truth' ($stamp1 -eq $stamp0) `
     "before=$stamp0 after=$stamp1"
 

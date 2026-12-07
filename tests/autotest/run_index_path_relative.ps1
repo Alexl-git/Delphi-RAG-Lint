@@ -67,6 +67,8 @@ function Check($n, $ok, $d = '') {
 
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path $Exe).Path
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 $WorkDir = (Resolve-Path $WorkDir).Path
@@ -110,46 +112,28 @@ end.
 # Flat parallel lists, for the reason run_index_path_casing.ps1 gives: PowerShell
 # unrolls a nested JSON array, so a one-row result would yield the row's first
 # CHARACTER instead of its first FIELD.
-$pyDb = Join-Path $WorkDir 'db.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-rows = list(c.execute("SELECT path, id FROM files ORDER BY path"))
-print(json.dumps({
-  "paths":   [r[0] for r in rows],
-  "ids":     [r[1] for r in rows],
-  "symbols": c.execute("SELECT COUNT(*) FROM symbols WHERE name = 'Routine_Relative'").fetchone()[0],
-  "orphans": c.execute("SELECT COUNT(*) FROM symbols s LEFT JOIN files f ON f.id = s.file_id "
-                       "WHERE f.id IS NULL").fetchone()[0],
-}))
-c.close()
-'@ | Set-Content $pyDb -Encoding ascii
-function Get-Db([string]$Path) { (& python $pyDb $Path) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ } }
+function Get-Db([string]$Path) {
+  $rows = @([DlSqlite]::Query($Path, 'SELECT path, id FROM files ORDER BY path'))
+  [pscustomobject]@{
+    paths   = @($rows | ForEach-Object { $_[0] })
+    ids     = @($rows | ForEach-Object { $_[1] })
+    symbols = [DlSqlite]::Scalar($Path, "SELECT COUNT(*) FROM symbols WHERE name = 'Routine_Relative'")
+    orphans = [DlSqlite]::Scalar($Path, 'SELECT COUNT(*) FROM symbols s LEFT JOIN files f ON f.id = s.file_id WHERE f.id IS NULL')
+  }
+}
 function Paths($d) { ,@($d.paths) }
 function Ids($d)   { ,@($d.ids)   }
 
 # Injects the duplicate a pre-fix relative run used to create: a second files row
 # spelled RELATIVE to $WorkDir, carrying a symbol of its own, offset from the
 # current row's parsed_at by $AgeDelta seconds (negative = injected row is stale).
-$pyInject = Join-Path $WorkDir 'inject.py'
-@'
-import sqlite3, sys, json, os
-c = sqlite3.connect(sys.argv[1])
-delta = int(sys.argv[2])
-base  = sys.argv[3]
-fid, path, parsed = c.execute("SELECT id, path, parsed_at FROM files LIMIT 1").fetchone()
-other = os.path.relpath(path, base)
-c.execute("INSERT INTO files(path, mtime_unix, sha256, parsed_at, language) "
-          "VALUES (?, 1, 'injectedsha', ?, 'pascal')", (other, parsed + delta))
-sid = c.execute("SELECT id FROM files WHERE path = ?", (other,)).fetchone()[0]
-c.execute("INSERT INTO symbols(file_id, kind, name, qualified_name, "
-          "start_line, start_col, end_line, end_col) "
-          "VALUES (?, 'procedure', 'Routine_Relative', 'RelUnit.Routine_Relative', 1, 1, 1, 1)",
-          (sid,))
-c.commit()
-print(json.dumps({"injected_file_id": sid, "injected_path": other}))
-c.close()
-'@ | Set-Content $pyInject -Encoding ascii
+function Add-RelativeDuplicate([string]$Db, [int]$Delta, [string]$Base) {
+  $cur = ([DlSqlite]::Query($Db, 'SELECT id, path, parsed_at FROM files LIMIT 1'))[0]
+  $other = [IO.Path]::GetRelativePath($Base, [string]$cur[1])
+  $q = $other.Replace("'", "''")
+  $null = [DlSqlite]::Exec($Db, "INSERT INTO files(path, mtime_unix, sha256, parsed_at, language) VALUES ('$q', 1, 'injectedsha', $([long]$cur[2] + $Delta), 'pascal'); INSERT INTO symbols(file_id, kind, name, qualified_name, start_line, start_col, end_line, end_col) VALUES ((SELECT id FROM files WHERE path = '$q'), 'procedure', 'Routine_Relative', 'RelUnit.Routine_Relative', 1, 1, 1, 1);")
+  [pscustomobject]@{ injected_file_id = [DlSqlite]::Scalar($Db, "SELECT id FROM files WHERE path = '$q'"); injected_path = $other }
+}
 
 # ---------------------------------------------------------------------------
 Write-Host 'Arm 1 -- prevention: absolute and relative roots, one row' -ForegroundColor Cyan
@@ -229,7 +213,7 @@ Write-Host 'Arm 2 -- migration: an already-split DB is merged on next writable o
 
 $dbC = Join-Path $WorkDir 'split_stale.sqlite'
 Invoke-Exe $WorkDir @('index', $srcDir, '--db', $dbC, '--quiet') | Out-Null
-$inj = (& python $pyInject $dbC -3600 $WorkDir) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+$inj = Add-RelativeDuplicate $dbC -3600 $WorkDir
 
 $split = Get-Db $dbC
 Check 'precondition: the DB is split across two rows' ((Paths $split).Count -eq 2) `
@@ -253,7 +237,7 @@ Check 'no orphaned symbol rows survive the merge' ($merged.orphans -eq 0) "orpha
 # fresher one, so IT must be kept (and then re-spelled absolute).
 $dbD = Join-Path $WorkDir 'split_newer.sqlite'
 Invoke-Exe $WorkDir @('index', $srcDir, '--db', $dbD, '--quiet') | Out-Null
-$injD = (& python $pyInject $dbD 3600 $WorkDir) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+$injD = Add-RelativeDuplicate $dbD 3600 $WorkDir
 Check 'precondition: the newer-duplicate DB is split' ((Paths (Get-Db $dbD)).Count -eq 2) ''
 Invoke-Exe $WorkDir @('index', $srcDir, '--db', $dbD, '--quiet') | Out-Null
 $d = Get-Db $dbD

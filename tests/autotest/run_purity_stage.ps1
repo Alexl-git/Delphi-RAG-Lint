@@ -20,8 +20,8 @@
   call to the ancestor's implementation, judged by that method's own summary,
   so no virtual witness exists on that path; it is replaced by two controls:
   an ancestor that writes a global (child = g) and one that is proven (child
-  proven). Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. Needs python (sqlite3)
-  for the gate control: `drag-lint sql` is read-only by design.
+  proven). Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. The gate control
+  edits the scratch DB through tests\DlSqlite.ps1 (`drag-lint sql` is read-only by design).
 #>
 [CmdletBinding()]
 param(
@@ -136,22 +136,18 @@ $v = Verdict 'uEffects.TThing.Nested.Inner';  Check '21/23. nested routine with 
 $v = Verdict 'uEffects.TThing.Nested';        Check '21b. the OUTER routine is not gated by the nested routine''s var block: judged through Inner -> g' (($v.ef -eq 0) -and ($v.es -eq 'g') -and ($v.ew -eq 'calls Inner (writes global state)')) "$($v.es) | $($v.ew)"
 # POSITIVE CONTROL for the gate: drop the nested routine's local_var rows behind
 # the engine's back, re-run purity only, and the verdict must become ? with the
-# incomplete-table witness. `drag-lint sql` is read-only, so python's sqlite3
-# does the DELETE (the run_purity_storage.ps1 pattern).
-$py = Get-Command python -ErrorAction SilentlyContinue
-if ($null -eq $py) {
-  Check '21. gate control: python (sqlite3) available to drop the local_var rows' $false 'python not on PATH'
-} else {
-  $del = "import sqlite3; c = sqlite3.connect(r'$db'); n = c.execute(""DELETE FROM symbols WHERE kind='local_var' AND parent_id=(SELECT id FROM symbols WHERE qualified_name='uEffects.TThing.Nested.Inner')"").rowcount; c.commit(); c.close(); print(n)"
-  $pyOut = (& { $ErrorActionPreference = 'Continue'; & python -c $(if ($PSVersionTable.PSVersion.Major -lt 7) { $del.Replace('"', '\"') } else { $del }) 2>&1 | ForEach-Object { "$_" } }) -join "`n"
-  Check '21. gate control precondition: exactly one local_var row was dropped' ($pyOut.Trim() -eq '1') $pyOut
-  $ro = @(Run-Index @('--resolve-only'))
-  Check '21. --resolve-only runs the stage' (($ro -join "`n") -match 'stage: purity -- done in') ''
-  $v = Verdict 'uEffects.TThing.Nested.Inner'
-  Check '21. gate: var block + no local_var row -> unknown, witness says the local table is incomplete' (($v.ef -eq 0) -and ($v.es -eq '?') -and ($v.ew -eq 'local table incomplete (var declarations without local_var rows)')) "$($v.es) | $($v.ew)"
-  $pl = PurityLine $ro
-  Check '21. the resolve: purity line counts the gated routine' ($pl -match '1 gated') $pl
-}
+# incomplete-table witness. `drag-lint sql` is read-only, so the engine's own
+# sqlite3.dll (tests\DlSqlite.ps1) does the DELETE.
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+$delN = [DlSqlite]::ExecChanges($db, "DELETE FROM symbols WHERE kind='local_var' AND parent_id=(SELECT id FROM symbols WHERE qualified_name='uEffects.TThing.Nested.Inner')")
+Check '21. gate control precondition: exactly one local_var row was dropped' ($delN -eq 1) "$delN"
+$ro = @(Run-Index @('--resolve-only'))
+Check '21. --resolve-only runs the stage' (($ro -join "`n") -match 'stage: purity -- done in') ''
+$v = Verdict 'uEffects.TThing.Nested.Inner'
+Check '21. gate: var block + no local_var row -> unknown, witness says the local table is incomplete' (($v.ef -eq 0) -and ($v.es -eq '?') -and ($v.ew -eq 'local table incomplete (var declarations without local_var rows)')) "$($v.es) | $($v.ew)"
+$pl = PurityLine $ro
+Check '21. the resolve: purity line counts the gated routine' ($pl -match '1 gated') $pl
 
 Write-Host 'PER-FILE REINDEX RESTORES THE COLUMNS (acceptance 28)' -ForegroundColor Cyan
 # change one file so the walk re-parses it (rows recreated with NULL columns), then assert nothing is NULL after the run.

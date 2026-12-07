@@ -238,28 +238,25 @@ $reindexExit = $LASTEXITCODE
 Check 'reindex after autofix exits 0' ($reindexExit -eq 0) "exit=$reindexExit; $($reindexOut -join ' | ')"
 
 # Direct symbols/refs table checks (case-sensitive) mirroring
-# run_self_field_refs.ps1's python-sqlite3 idiom. NOT `query --name`, which
+# run_self_field_refs.ps1's direct-DB idiom. NOT `query --name`, which
 # resolves case-INsensitively (confirmed live) and so cannot witness a
 # stale-vs-renamed distinction.
-$py = Join-Path $WorkDir 'q.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-table, col, name = sys.argv[2], sys.argv[3], sys.argv[4]
-cur = c.execute(f"SELECT {col} AS v FROM {table} WHERE {col} = ?", (name,))
-print(json.dumps([r[0] for r in cur.fetchall()]))
-c.close()
-'@ | Set-Content $py -Encoding ascii
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+# Case-sensitive (BINARY collation) values of <col> in <table> equal to <name>.
+function Get-ExactRows([string]$Db, [string]$Table, [string]$Col, [string]$Name) {
+  return @([DlSqlite]::Query($Db, "SELECT $Col FROM $Table WHERE $Col = '" + $Name.Replace("'", "''") + "'") | ForEach-Object { $_[0] })
+}
 
-$staleRefRows = @(((python $py $db 'refs' 'name_text' 'Widget') -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+$staleRefRows = @(Get-ExactRows $db 'refs' 'name_text' 'Widget')
 Check 'direct refs-table query: zero rows with name_text = "Widget" (case-sensitive)' `
   ($staleRefRows.Count -eq 0) "count=$($staleRefRows.Count)"
 
-$oldSym = @(((python $py $db 'symbols' 'name' 'Widget') -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+$oldSym = @(Get-ExactRows $db 'symbols' 'name' 'Widget')
 Check 'zero symbols still named (case-sensitive) "Widget"' `
   ($oldSym.Count -eq 0) "count=$($oldSym.Count)"
 
-$newSym = @(((python $py $db 'symbols' 'name' 'TWidget') -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+$newSym = @(Get-ExactRows $db 'symbols' 'name' 'TWidget')
 Check 'class now resolves under the new name "TWidget" (case-sensitive)' `
   ($newSym.Count -ge 1) "count=$($newSym.Count)"
 

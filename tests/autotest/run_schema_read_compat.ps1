@@ -35,7 +35,7 @@
     U5 schema --db <lib@MIN-1>: schema_readable = false (skipped on a pre-150 exe)
   POSITIVE CONTROL (recorded in lanes\150\SC\REPORT.md): the base 1.49 build with
   SCHEMA_VERSION set to 24 fails R1/R2 (library skipped -> 0 external binds) -- the guard can fail.
-  Needs python (stdlib sqlite3) to stamp; missing python = FATAL, never a skip.
+  The old schema_version is stamped through the engine's sqlite3.dll (tests\DlSqlite.ps1); no python.
 
   Usage: pwsh -File tests\autotest\run_schema_read_compat.ps1 [-Exe path\to\drag-lint.exe]
 #>
@@ -45,8 +45,8 @@ $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $Repo
 $exePath = (Resolve-Path $Exe).Path
-$py = (Get-Command python -ErrorAction SilentlyContinue).Source
-if (-not $py) { Write-Host 'FATAL: python not found (needed to stamp an old schema_version)'; exit 2 }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("schemarc-" + [Guid]::NewGuid().ToString('N'))
 $libDir = Join-Path $tmp 'lib'
 $appDir = Join-Path $tmp 'app'
@@ -151,20 +151,10 @@ end.
   Write-Host "engine schema v$engine, reads v$readMin..v$engine (keys present: $hasKeys)"
   if ($engine -eq $readMin) { Write-Host 'R: engine at READ_MIN -- arm R runs at the current schema (bites after the 24 flip)' }
 
-  $stamp = Join-Path $tmp 'stamp.py'
-  [IO.File]::WriteAllText($stamp, @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.execute("UPDATE schema_meta SET value = ? WHERE key = 'schema_version'", (sys.argv[2],))
-for t in ("file_includes", "dfm_objects", "pp_regions"):
-    c.execute("DROP TABLE IF EXISTS " + t)
-c.commit()
-c.close()
-'@)
   function Src-StampCopy([string]$Src, [string]$Dst, [int]$Ver) {
     [IO.File]::Copy($Src, $Dst, $true)
-    & $py -I $stamp $Dst "$Ver"
-    if ($LASTEXITCODE -ne 0) { throw "stamp $Dst v$Ver failed" }
+    $rcStamp = [DlSqlite]::Exec($Dst, "UPDATE schema_meta SET value = '$Ver' WHERE key = 'schema_version'; DROP TABLE IF EXISTS file_includes; DROP TABLE IF EXISTS dfm_objects; DROP TABLE IF EXISTS pp_regions;")
+    if ($rcStamp -ne 0) { throw "stamp $Dst v$Ver failed" }
   }
 
   # ---- arm R: READ_MIN ------------------------------------------------------------------

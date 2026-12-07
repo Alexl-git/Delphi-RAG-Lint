@@ -298,16 +298,9 @@ $idx = & { $ErrorActionPreference = 'Continue'; & $Exe index --project $dproj --
 $idxExit = $LASTEXITCODE
 Check 'index --project exits 0' ($idxExit -eq 0) "exit=$idxExit; $(($idx | Select-Object -Last 2) -join ' | ')"
 
-$py = Join-Path $WorkDir 'files.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-rows = [r[0] for r in c.execute("SELECT path FROM files ORDER BY path")]
-print(json.dumps(rows))
-c.close()
-'@ | Set-Content $py -Encoding ascii
-
-$indexed = @(((& python $py $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+. "$PSScriptRoot\..\DlSqlite.ps1"
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+$indexed = @([DlSqlite]::Query($db, 'SELECT path FROM files ORDER BY path') | ForEach-Object { [string]$_[0] })
 Write-Host ("  indexed {0} file(s)" -f $indexed.Count)
 
 $stray = @($indexed | Where-Object { $_ -notlike "$proj*" })

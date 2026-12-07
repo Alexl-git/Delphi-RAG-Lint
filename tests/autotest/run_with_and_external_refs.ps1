@@ -134,28 +134,19 @@ end.
 $db = Join-Path $WorkDir 'withext.sqlite'
 & { $ErrorActionPreference = 'Continue'; & $Exe index $WorkDir --db $db --quiet 2>&1 | ForEach-Object { "$_" } } | Out-Null
 
-$py = Join-Path $WorkDir 'refs.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-out = {}
-def n(name, kind=None):
-    q = "SELECT COUNT(*) FROM refs WHERE name_text LIKE ? COLLATE NOCASE"
-    a = [name]
-    if kind:
-        q += " AND kind = ?"
-        a.append(kind)
-    return c.execute(q, a).fetchone()[0]
-for nm in ('EntityOne','EntityTwo','SlotTwoOnly','HolderArr','MakeBox','PlainGlobal',
-           'ExtLibName','ExtProcName','DeadBranchGlobal','LiveBranchGlobal'):
-    out[nm] = n(nm)
-out['ExtLibName_call']  = n('ExtLibName', 'call')
-out['ExtProcName_call'] = n('ExtProcName', 'call')
-out['SlotTwoOnly_call'] = n('SlotTwoOnly', 'call')
-print(json.dumps(out))
-c.close()
-'@ | Set-Content $py -Encoding ascii
-$r = (& python $py $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function Count-Refs([string]$Name, [string]$Kind = '') {
+  $q = "SELECT COUNT(*) FROM refs WHERE name_text LIKE '$Name' COLLATE NOCASE"
+  if ($Kind) { $q += " AND kind = '$Kind'" }
+  return [int][DlSqlite]::Scalar($db, $q)
+}
+$out = [ordered]@{}
+foreach ($nm in @('EntityOne', 'EntityTwo', 'SlotTwoOnly', 'HolderArr', 'MakeBox', 'PlainGlobal', 'ExtLibName', 'ExtProcName', 'DeadBranchGlobal', 'LiveBranchGlobal')) { $out[$nm] = Count-Refs $nm }
+$out['ExtLibName_call']  = Count-Refs 'ExtLibName' 'call'
+$out['ExtProcName_call'] = Count-Refs 'ExtProcName' 'call'
+$out['SlotTwoOnly_call'] = Count-Refs 'SlotTwoOnly' 'call'
+$r = [pscustomobject]$out
 
 Write-Host 'A1 -- with entity slots' -ForegroundColor Cyan
 Check 'HAZARD: bare identifier in entity slot 2 is recorded' ($r.SlotTwoOnly -ge 1) "refs=$($r.SlotTwoOnly)  -- SlotTwoOnly appears ONLY in the entity-2 slot"

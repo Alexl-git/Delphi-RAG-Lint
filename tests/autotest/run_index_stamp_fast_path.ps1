@@ -60,24 +60,27 @@ end.
 }
 foreach ($n in 'uOne', 'uTwo', 'uThree') { Write-Unit $n }
 
-$py = @'
-import sqlite3, sys, os
-c = sqlite3.connect(sys.argv[2])
-if sys.argv[1] == 'sizes':
-    bad = 0
-    for path, size in c.execute('SELECT path, size FROM files'):
-        if size is None or size != os.path.getsize(path): bad += 1; print('BAD=' + os.path.basename(path) + ' ' + str(size))
-    print('BAD_COUNT=%d' % bad)
-elif sys.argv[1] == 'null':
-    c.execute("UPDATE files SET size = NULL WHERE path LIKE '%uTwo.pas'"); c.commit()
-elif sys.argv[1] == 'size2':
-    print('SIZE2=%s' % c.execute("SELECT size FROM files WHERE path LIKE '%uTwo.pas'").fetchone()[0])
-elif sys.argv[1] == 'sym':
-    print('SYM=%d' % c.execute("SELECT COUNT(*) FROM symbols WHERE name = 'Fresh'").fetchone()[0])
-'@
-$pyf = Join-Path $scratch 'q.py'
-Write-Ascii $pyf $py
-function Q([string]$What, [string]$Db) { return (& { $ErrorActionPreference = 'Continue'; & python $pyf $What $Db 2>&1 | ForEach-Object { "$_" } } | Out-String) }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
+function Q([string]$What, [string]$Db) {
+  $o = New-Object System.Text.StringBuilder
+  switch ($What) {
+    'sizes' {
+      $bad = 0
+      foreach ($r in [DlSqlite]::Query($Db, 'SELECT path, size FROM files')) {
+        $p = [string]$r[0]
+        if ($null -eq $r[1] -or -not (Test-Path -LiteralPath $p) -or [long]$r[1] -ne (Get-Item -LiteralPath $p).Length) {
+          $bad++; [void]$o.AppendLine('BAD=' + [IO.Path]::GetFileName($p) + ' ' + $(if ($null -eq $r[1]) { 'None' } else { "$($r[1])" }))
+        }
+      }
+      [void]$o.AppendLine("BAD_COUNT=$bad")
+    }
+    'null' { [void][DlSqlite]::Exec($Db, "UPDATE files SET size = NULL WHERE path LIKE '%uTwo.pas'") }
+    'size2' { [void]$o.AppendLine('SIZE2=' + [DlSqlite]::Scalar($Db, "SELECT size FROM files WHERE path LIKE '%uTwo.pas'")) }
+    'sym' { [void]$o.AppendLine('SYM=' + [DlSqlite]::Scalar($Db, "SELECT COUNT(*) FROM symbols WHERE name = 'Fresh'")) }
+  }
+  return $o.ToString()
+}
 # Files parsed this run = the per-file progress lines ("<path> -> N symbols, ..."); main's Done line has no parsed count.
 function Parsed([string]$Out) { return @($Out -split "`r?`n" | Where-Object { $_ -match ' -> \d+ symbols' }).Count }
 

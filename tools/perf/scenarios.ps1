@@ -34,6 +34,8 @@ param(
 $ErrorActionPreference = 'Stop'
 [cultureinfo]::CurrentCulture = [cultureinfo]::InvariantCulture
 $env:DRAGLINT_PROFILE = '1'
+. (Join-Path $PSScriptRoot '..\..\tests\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path (Resolve-Path $Exe).Path -Parent) 'sqlite3.dll')
 New-Item -ItemType Directory -Force $Out | Out-Null
 # pwsh -File hands 'none,one,ten' over as ONE string; split it here.
 $Scenarios = @($Scenarios | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
@@ -47,42 +49,24 @@ function Copy-Base([string]$To) {
   Copy-Item $script:BaseDb $To
   # Write to the fresh copy once before the clock starts. The FIRST checkpoint
   # into a freshly copied 500 MB file stalls ~20 s on this machine (measured
-  # with Python: 2 pages, 19.4 s; the second checkpoint is instant) -- an
+  # with an earlier client: 2 pages, 19.4 s; the second checkpoint is instant) -- an
   # OS/antivirus effect of the copy, not of the indexer, and it landed on
   # whichever run wrote first: 'none' read 30-47 s against 9 s.
-  $warm = @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.execute('PRAGMA journal_mode=WAL')
-c.execute("INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('perf_warmup', '1')")
-c.commit()
-c.execute("DELETE FROM schema_meta WHERE key = 'perf_warmup'")
-c.commit()
-c.execute('PRAGMA wal_checkpoint(TRUNCATE)')
-c.close()
-'@
-  $warm | py -I - $To
+  [void][DlSqlite]::Exec($To, "PRAGMA journal_mode=WAL; INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('perf_warmup', '1'); DELETE FROM schema_meta WHERE key = 'perf_warmup'; PRAGMA wal_checkpoint(TRUNCATE)")
 }
 
 function Set-Stale([string]$Db, [string[]]$Names) {
-  $py = @'
-import sqlite3, sys
-db, names = sys.argv[1], sys.argv[2:]
-c = sqlite3.connect(db)
-hit = 0
-cols = [r[1] for r in c.execute('PRAGMA table_info(files)')]
-for n in names:
-    key = ('%' + chr(92) + n.lower(),)
-    hit += c.execute("UPDATE files SET sha256='forced' WHERE lower(path) LIKE ?", key).rowcount
+  $hit = 0
+  $hasSize = @([DlSqlite]::Query($Db, 'PRAGMA table_info(files)') | Where-Object { $_[1] -eq 'size' }).Count -gt 0
+  foreach ($n in $Names) {
+    # LIKE '%\<name>' : the file name at the end of a Windows path
+    $like = "'%\" + $n.ToLowerInvariant().Replace("'", "''") + "'"
+    $hit += [DlSqlite]::ExecChanges($Db, "UPDATE files SET sha256='forced' WHERE lower(path) LIKE $like")
     # Since 2026-10-14 the walk takes a same-time, same-size file as current
     # without reading it; a NULL size sends it to the SHA test, which the
     # forced SHA then fails -- a real re-parse, as before.
-    if 'size' in cols:
-        c.execute("UPDATE files SET size = NULL WHERE lower(path) LIKE ?", key)
-c.commit()
-print(hit)
-'@
-  $hit = $py | py -I - $Db @Names
+    if ($hasSize) { [void][DlSqlite]::Exec($Db, "UPDATE files SET size = NULL WHERE lower(path) LIKE $like") }
+  }
   if ([int]$hit -ne $Names.Count) { throw "forced $hit file(s), expected $($Names.Count) -- a name is missing from the closure" }
 }
 
@@ -117,10 +101,8 @@ $script:BaseDb = $BaseDb
 # Files forced stale: the ones named, else the first 1 / 10 .pas files of the base
 # index in path order -- a fixed set for every exe measured against this base.
 if ($OneFile.Count -eq 0 -or $TenFiles.Count -eq 0) {
-  $pyPick = "import sqlite3, sys, os`nc = sqlite3.connect(sys.argv[1])`n" +
-           "rows = c.execute(""SELECT path FROM files WHERE lower(path) LIKE '%.pas' ORDER BY lower(path) LIMIT 10"").fetchall()`n" +
-           "print(' '.join(os.path.basename(r[0]) for r in rows))"
-  $picked = @(($pyPick | py -I - $script:BaseDb) -split ' ' | Where-Object { $_ })
+  $picked = @([DlSqlite]::Query($script:BaseDb, "SELECT path FROM files WHERE lower(path) LIKE '%.pas' ORDER BY lower(path) LIMIT 10") |
+    ForEach-Object { [IO.Path]::GetFileName([string]$_[0]) })
   if ($OneFile.Count -eq 0)  { $OneFile  = @($picked | Select-Object -First 1) }
   if ($TenFiles.Count -eq 0) { $TenFiles = @($picked | Select-Object -First 10) }
 }

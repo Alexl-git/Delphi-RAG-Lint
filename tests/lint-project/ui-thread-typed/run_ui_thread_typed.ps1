@@ -104,9 +104,8 @@ try {
 
   $old = Join-Path $scratch 'old.sqlite'
   Copy-Item $db $old
-  $py = Join-Path $scratch 'drop.py'
-  [IO.File]::WriteAllText($py, "import sqlite3, sys`nc = sqlite3.connect(sys.argv[1])`nc.execute('DROP TABLE ref_types')`nc.commit()`nc.close()`n")
-  python $py $old
+  . (Join-Path $repo 'tests\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
+  [void][DlSqlite]::Exec($old, 'DROP TABLE ref_types')
   $tableGone = @(& { $ErrorActionPreference = 'Continue'; & $exePath sql --db $old --query "SELECT name FROM sqlite_master WHERE name = 'ref_types'" 2>&1 | ForEach-Object { "$_" } }) -join ' '
   Check 'the control DB really has no ref_types' ($tableGone -match '\b0 row') $tableGone
   $oldHits = @(Findings @($old, $lib))

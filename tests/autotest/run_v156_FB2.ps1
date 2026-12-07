@@ -28,7 +28,7 @@
         `Show(Seen)` (source GTotal, no read of it on that line) is not an argument event.
     D   the same on a copy of the index that also holds rows with the 1.56 source kinds `dsfield`
         (lane EXT-B3) and `except` (lane EXT-B2) named like the target: they are no argument events.
-        The rows are written with python (sqlite3); without python D0 FAILS, it does not skip.
+        The rows are written through tests\DlSqlite.ps1 (the engine's sqlite3.dll).
     V   vacuity: the index really holds indirect_edges rows, the must_writes fact of Init and a
         VALUE row for GTotal -- without them I / F / A would pass or fail for the wrong reason.
 
@@ -185,26 +185,19 @@ Check 'A3 GTotal is SET' ($as.verdict -eq 'SET') "verdict=$($as.verdict)"
 # with val_class '' and each of the two source kinds, named like the target.
 $dsDb = Join-Path $WorkDir 'fb2-ds.sqlite'
 Copy-Item $db $dsDb -Force
-$py = Join-Path $WorkDir 'add_rows.py'
-@'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-cols = [r[1] for r in c.execute("PRAGMA table_info(data_flows)")]
-row = c.execute("SELECT * FROM data_flows WHERE dst_kind = 'arg' AND src_name = 'GTotal' AND val_class <> '' LIMIT 1").fetchone()
-n = 0
-if row:
-    for kind in ('dsfield', 'except'):
-        d = dict(zip(cols, row))
-        d['val_class'] = ''
-        d['src_kind'] = kind
-        d['src_index'] = d['src_index'] + 100 + n
-        c.execute("INSERT INTO data_flows(%s) VALUES (%s)" % (', '.join(cols), ', '.join('?' * len(cols))), [d[k] for k in cols])
-        n += 1
-c.commit()
-print(n)
-'@ | Set-Content -Path $py -Encoding ascii
-$added = & { $ErrorActionPreference = 'Continue'; & python $py $dsDb 2>$null }
-Check 'D0 two rows (src_kind dsfield / except, source named GTotal, val_class empty) written into the copy' ("$added".Trim() -eq '2') "python printed '$added' (needs python with sqlite3)"
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $Exe) 'sqlite3.dll')
+$dfCols = @([DlSqlite]::Query($dsDb, 'PRAGMA table_info(data_flows)') | ForEach-Object { [string]$_[1] })
+$added = 0
+$pick = "SELECT rowid FROM data_flows WHERE dst_kind = 'arg' AND src_name = 'GTotal' AND val_class <> '' LIMIT 1"
+if ([DlSqlite]::Scalar($dsDb, $pick) -ne $null) {
+  foreach ($kind in @('dsfield', 'except')) {
+    $sel = ($dfCols | ForEach-Object {
+        if ($_ -eq 'val_class') { "''" } elseif ($_ -eq 'src_kind') { "'$kind'" } elseif ($_ -eq 'src_index') { "src_index + 100 + $added" } else { $_ } }) -join ', '
+    $c = [DlSqlite]::ExecChanges($dsDb, "INSERT INTO data_flows($($dfCols -join ', ')) SELECT $sel FROM data_flows WHERE rowid = ($pick)")
+    if ($c -gt 0) { $added += $c }
+  }
+}
+Check 'D0 two rows (src_kind dsfield / except, source named GTotal, val_class empty) written into the copy' ("$added".Trim() -eq '2') "wrote '$added' rows"
 $ds = Arg-Shape $Exe $dsDb
 Check 'D1 a dsfield / except source named like the target is no argument event: writers unchanged' ($ds.writers -eq $wantW) "writers=$($ds.writers) expected=$wantW"
 Check 'D2 uses unchanged' ($ds.uses -eq $wantU) "uses=$($ds.uses) expected=$wantU"

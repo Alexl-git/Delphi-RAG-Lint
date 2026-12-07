@@ -131,15 +131,11 @@ $indexOut = & { $ErrorActionPreference = 'Continue'; & $Exe index $work --db $db
 Check 'index exits 0' ($LASTEXITCODE -eq 0) "exit=$LASTEXITCODE; $($indexOut -join ' | ')"
 
 # --- Probes. ----------------------------------------------------------------------
-$script:PySql = Join-Path $WorkDir 'sql.py'
-Write-Ascii $script:PySql @'
-import sqlite3, sys
-con = sqlite3.connect("file:%s?mode=ro" % sys.argv[1].replace("\\", "/"), uri=True)
-print("\n".join("|".join("" if v is None else str(v) for v in r)
-                for r in con.execute(sys.argv[2]).fetchall()))
-con.close()
-'@
-function Sql([string]$Q) { return ((python $script:PySql $db $Q) -join "`n").Trim() }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function Sql([string]$Q) {
+  return ((@([DlSqlite]::Query($db, $Q)) | ForEach-Object { (@($_) | ForEach-Object { if ($null -eq $_) { '' } else { "$_" } }) -join '|' }) -join "`n").Trim()
+}
 # def_line as the ENGINE answers it: `hover --qname` renders Result[0].
 function HoverDefLine([string]$QName) {
   # ToString() rather than a String method: 2>&1 folds stderr in as ErrorRecord

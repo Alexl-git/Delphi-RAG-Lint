@@ -86,21 +86,13 @@ $db = Join-Path $work 'fx.sqlite'
 & { $ErrorActionPreference = 'Continue'; & $Exe index $work --db $db --rebuild *> $null }
 Check 'fixture indexed' (Test-Path $db) $db
 
-$py = Join-Path $work 'q.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-out = {}
-for nm in ('Hooked','Passed','Valued','NeverUsed'):
-    out[nm] = c.execute(
-        "SELECT COUNT(*) FROM refs WHERE name_text LIKE ? COLLATE NOCASE", (nm,)).fetchone()[0]
-    out[nm + '_call'] = c.execute(
-        "SELECT COUNT(*) FROM refs WHERE name_text LIKE ? COLLATE NOCASE AND kind = 'call'",
-        (nm,)).fetchone()[0]
-c.close()
-print(json.dumps(out))
-'@ | Set-Content $py -Encoding ascii
-$refs = (& { $ErrorActionPreference = 'Continue'; & python $py $db 2>$null } | Out-String | ConvertFrom-Json | ForEach-Object { $_ })
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $Exe) 'sqlite3.dll')
+$refs = [ordered]@{}
+foreach ($nm in @('Hooked','Passed','Valued','NeverUsed')) {
+  $refs[$nm]          = [DlSqlite]::Scalar($db, "SELECT COUNT(*) FROM refs WHERE name_text LIKE '$nm' COLLATE NOCASE")
+  $refs[$nm + '_call'] = [DlSqlite]::Scalar($db, "SELECT COUNT(*) FROM refs WHERE name_text LIKE '$nm' COLLATE NOCASE AND kind = 'call'")
+}
+$refs = [pscustomobject]$refs
 
 # 1-3 -- THE FIX. Each is a different expression position.
 Check '1 an assignment rhs records a ref (GHook := Alpha.Beta.Tools.Hooked)' `

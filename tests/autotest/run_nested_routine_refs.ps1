@@ -89,17 +89,12 @@ end.
 $db = Join-Path $WorkDir 'nested.sqlite'
 & { $ErrorActionPreference = 'Continue'; & $Exe index $WorkDir --db $db --quiet 2>&1 | ForEach-Object { "$_" } } | Out-Null
 
-$py = Join-Path $WorkDir 'refs.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-out = {}
-for nm in ('CalledOnlyFromNested','NeverCalledAtAll','Guard'):
-    out[nm] = c.execute("SELECT COUNT(*) FROM refs WHERE name_text LIKE ? COLLATE NOCASE", (nm,)).fetchone()[0]
-print(json.dumps(out))
-c.close()
-'@ | Set-Content $py -Encoding ascii
-$refs = (& python $py $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+$refs = [pscustomobject]@{}
+foreach ($nm in 'CalledOnlyFromNested','NeverCalledAtAll','Guard') {
+  $refs | Add-Member -NotePropertyName $nm -NotePropertyValue ([DlSqlite]::Scalar($db, "SELECT COUNT(*) FROM refs WHERE name_text LIKE '$nm' COLLATE NOCASE"))
+}
 
 Write-Host 'Reference index' -ForegroundColor Cyan
 Check 'a call made INSIDE a nested routine is recorded' ($refs.CalledOnlyFromNested -ge 1) `

@@ -23,7 +23,7 @@
        lowered by DRAGLINT_WHOLEDB_SLOW_REFS=1 it prints again (positive
        control for note 4).
 
-  Needs Python (stdlib sqlite3) for the write in case B -- the `sql` verb is
+  The write in case B goes through tests\DlSqlite.ps1 (the engine's sqlite3.dll) -- the `sql` verb is
   read-only by design. Run from a NEUTRAL CWD (C:\TEMP), pwsh 7.
 #>
 [CmdletBinding()]
@@ -50,11 +50,7 @@ function Check($n, $ok, $d = '') {
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path $Exe).Path
 
-$py = 'C:\Python314\python.exe'
-if (-not (Test-Path $py)) {
-  Write-Host '[SKIP] run_fresh_db_notes: Python not found at C:\Python314' -ForegroundColor Yellow
-  exit 0
-}
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $Exe) 'sqlite3.dll')
 
 if (Test-Path $WorkDir) { [System.IO.Directory]::Delete($WorkDir, $true) }
 New-Item -ItemType Directory $WorkDir | Out-Null
@@ -108,14 +104,6 @@ Emit-All ''
 
 $db = Join-Path $WorkDir 'fresh.sqlite'
 
-$pyDrop = Join-Path $WorkDir 'drop.py'
-[System.IO.File]::WriteAllText($pyDrop, @"
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.execute("DELETE FROM schema_meta WHERE key IN ('resolver_fingerprint','scan_type')")
-c.commit(); c.close()
-"@, [System.Text.Encoding]::ASCII)
-
 $rxStamp  = 'no resolver stamp'
 $rxScan   = 'records no scan_type'
 $rxShare  = 'rewrote more than one file in three'
@@ -143,7 +131,7 @@ try {
   # ---------------------------------------------------------------- CASE B ---
   Write-Host ''
   Write-Host 'CASE B -- an OLD database (stamps removed) still gets notes 1 and 2' -ForegroundColor Cyan
-  & { $ErrorActionPreference = 'Continue'; & $py $pyDrop $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
+  [void][DlSqlite]::Exec($db, "DELETE FROM schema_meta WHERE key IN ('resolver_fingerprint','scan_type')")
   $env:DRAGLINT_WHOLEDB_SLOW_REFS = '1'
   try { $b = & { $ErrorActionPreference = 'Continue'; & $Exe index $src --db $db 2>&1 | ForEach-Object { "$_" } } | Out-String }
   finally { [Environment]::SetEnvironmentVariable('DRAGLINT_WHOLEDB_SLOW_REFS', $null) }

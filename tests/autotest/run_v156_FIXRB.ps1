@@ -17,7 +17,7 @@
         Positive control: -Exe <the base engine ffbbc5972> -- C-WRONG and C-OWN FAIL; the C-KEEP rows
         (the receiver's type does declare the function) pass on both.
     I   (#13) idx_refs_file_line: a writable open by a verb that is no index run does not build it on
-        an existing DB; the next index run does. Needs python (sqlite3) on PATH to drop the index.
+        an existing DB; the next index run does. Drops the index with tests\DlSqlite.ps1.
         Positive control: -Exe <the base engine> -- I2 FAILS (Migrate builds it at once).
 
   Run from a NEUTRAL CWD (C:\TEMP), pwsh 7.
@@ -125,18 +125,11 @@ try {
 
   # ---- I: idx_refs_file_line is built by an index run (#13) --------------------------------------
   Write-Host 'I  idx_refs_file_line is built by an index run only (REV-1 #13)' -ForegroundColor Cyan
-  $py = Join-Path $work 'idx.py'
-  [IO.File]::WriteAllText($py, @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-if len(sys.argv) > 2 and sys.argv[2] == 'drop':
-    c.execute('DROP INDEX IF EXISTS idx_refs_file_line')
-    c.commit()
-print(c.execute("SELECT count(*) FROM sqlite_master WHERE type='index' AND name='idx_refs_file_line'").fetchone()[0])
-'@)
+  . (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+  Import-DlSqlite -Dll (Join-Path (Split-Path (Resolve-Path $Exe).Path -Parent) 'sqlite3.dll')
   function Idx([string]$Db, [string]$Verb = '') {
-    $o = & { $ErrorActionPreference = 'Continue'; if ($Verb) { & python.exe -I $py $Db $Verb 2>&1 } else { & python.exe -I $py $Db 2>&1 } }
-    return ("$o").Trim()
+    if ($Verb -eq 'drop') { $null = [DlSqlite]::Exec($Db, 'DROP INDEX IF EXISTS idx_refs_file_line') }
+    return ([string][DlSqlite]::Scalar($Db, "SELECT count(*) FROM sqlite_master WHERE type='index' AND name='idx_refs_file_line'")).Trim()
   }
   Check 'I0 a new DB has the index after its first index run (POSITIVE CONTROL)' ((Idx $dbC) -eq '1') "idx=$(Idx $dbC)"
   Check 'I1 the index is dropped (fixture input: a DB of an older engine)' ((Idx $dbC 'drop') -eq '0')
