@@ -1,0 +1,2 @@
+object FormBar: TFormBar
+end
