@@ -8,7 +8,7 @@
       R  base + incremental, symbol-id REUSE            (the shipped path)
       N  base + incremental, DRAGLINT_NO_SYMBOL_ID_REUSE (1.52 delete + insert, same binary)
       F  a fresh full index
-  -- and tools\measure\index_db_diff.py must report R = N and R = F (0 differing rows, A4).
+  -- and tools\measure\index_db_diff.ps1 must report R = N and R = F (0 differing rows, A4).
 
   ID STABILITY (A1): Python compares the edited file's rows of base and R by identity key
   (kind, lower(qualified_name), signature unless a property, occurrence). On a position-only,
@@ -44,7 +44,7 @@ function Check($n, $ok, $d) {
 }
 
 $exePath = (Resolve-Path $Exe).Path
-$diffPy  = Join-Path $Repo 'tools\measure\index_db_diff.py'
+$diffPs  = Join-Path $Repo 'tools\measure\index_db_diff.ps1'
 $pyExe = 'python'; $pyPre = @('-I')
 if (Get-Command py -ErrorAction SilentlyContinue) { $pyExe = 'py'; $pyPre = @('-I') }
 
@@ -71,7 +71,7 @@ function Invoke-Engine([string[]]$ArgList, [hashtable]$EnvSet) {
 
 # index_db_diff: exit 0 = identical, 1 = differences, 2 (or anything else) = could not compare (RED).
 function Compare-Db($a, $b) {
-  $out = & { $ErrorActionPreference = 'Continue'; & $pyExe @pyPre $diffPy $a $b 2>&1 | ForEach-Object { "$_" } }
+  $out = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $diffPs $a $b 2>&1 | ForEach-Object { "$_" } }
   $code = $LASTEXITCODE
   if ($code -ne 0 -and $code -ne 1) { $out = @("index_db_diff exit $code -- NOT a comparison") + $out }
   $tell = @($out | Where-Object { $_ -match 'DIFF|only A|only B|^\s+[AB] |TABLE ONLY|FILE ONLY|index_db_diff|Traceback|Error' } | Select-Object -First 16)

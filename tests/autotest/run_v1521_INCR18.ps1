@@ -7,7 +7,7 @@
       S  base + incremental, SCOPED resolve            (the shipped path)
       W  base + incremental, DRAGLINT_NO_SCOPED_RESOLVE (whole-database resolve, same binary)
       F  a fresh full index
-  -- and tools\measure\index_db_diff.py must report S = W and S = F (0 differing rows).
+  -- and tools\measure\index_db_diff.ps1 must report S = W and S = F (0 differing rows).
   Scenarios: rename a local, add a parameter, rename a routine other units call, edit an
   enum, edit a DFM-bound handler, edit an include host, edit the include itself.
   (The include is a routine-body fragment: the engine keeps no symbols for it, so that edit
@@ -53,7 +53,7 @@
   -DlWork <dir> keeps the tree copy and the base index between runs (rebuilt when the exe is
   newer than the base). -DlTree <dir> -DlBase <db> reuse an existing tree and its full index.
 
-  Run from a neutral CWD (C:\TEMP), pwsh 7. Needs Python 3 (py or python) for index_db_diff.
+  Run from a neutral CWD (C:\TEMP), pwsh 7. index_db_diff.ps1 reads both databases through the engine's sqlite3.dll (no python for the diff).
 #>
 [CmdletBinding()]
 param(
@@ -78,7 +78,7 @@ function Check($n, $ok, $d) {
 }
 
 $exePath = (Resolve-Path $Exe).Path
-$diffPy  = Join-Path $Repo 'tools\measure\index_db_diff.py'
+$diffPs  = Join-Path $Repo 'tools\measure\index_db_diff.ps1'
 $pyExe = 'python'; $pyPre = @()
 if (Get-Command py -ErrorAction SilentlyContinue) { $pyExe = 'py'; $pyPre = @('-I') }
 
@@ -106,7 +106,7 @@ function Invoke-Engine([string[]]$ArgList, [hashtable]$EnvSet) {
 
 # index_db_diff: returns @{ Same = bool; Text = last lines }.
 function Compare-Db($a, $b) {
-  $out = & { $ErrorActionPreference = 'Continue'; & $pyExe @pyPre $diffPy $a $b 2>&1 | ForEach-Object { "$_" } }
+  $out = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $diffPs $a $b 2>&1 | ForEach-Object { "$_" } }
   $code = $LASTEXITCODE
   # exit 0 = identical, 1 = differences, 2 (or anything else) = the tool could not compare.
   if ($code -ne 0 -and $code -ne 1) { $out = @("index_db_diff exit $code -- NOT a comparison") + $out }

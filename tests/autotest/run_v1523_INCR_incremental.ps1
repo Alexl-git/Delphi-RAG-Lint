@@ -42,9 +42,7 @@ function Remove-Db($db) { foreach ($s in '', '-wal', '-shm') { if (Test-Path -Li
 function Copy-Db($from, $to) { Remove-Db $to; Copy-Item -LiteralPath $from -Destination $to }
 
 $exePath = (Resolve-Path $Exe).Path
-$diffPy  = Join-Path $Repo 'tools\measure\index_db_diff.py'
-$pyExe = 'python'; $pyPre = @()
-if (Get-Command py -ErrorAction SilentlyContinue) { $pyExe = 'py'; $pyPre = @('-I') }
+$diffPs  = Join-Path $Repo 'tools\measure\index_db_diff.ps1'
 $env:DRAGLINT_RULE_CACHE = '0'
 
 function Invoke-Engine([string[]]$ArgList) {
@@ -54,7 +52,7 @@ function Invoke-Engine([string[]]$ArgList) {
 }
 # index_db_diff: exit 0 = identical, 1 = differences, anything else = could not compare.
 function Compare-Db($a, $b) {
-  $out = & { $ErrorActionPreference = 'Continue'; & $pyExe @pyPre $diffPy $a $b 2>&1 | ForEach-Object { "$_" } }
+  $out = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $diffPs $a $b 2>&1 | ForEach-Object { "$_" } }
   $code = $LASTEXITCODE
   if ($code -ne 0 -and $code -ne 1) { $out = @("index_db_diff exit $code -- NOT a comparison") + $out }
   $tell = @($out | Where-Object { $_ -match 'DIFF|only A|only B|^\s+[AB] |TABLE ONLY|FILE ONLY|index_db_diff|Traceback|Error' } | Select-Object -First 16)

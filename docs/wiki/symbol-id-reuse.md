@@ -106,7 +106,7 @@ reference the resolver never bound -- is not followed; a full `--rebuild` resolv
 
 A regression test runs 26 edits of a small fixture and a chain
 of edits on one database. For each it compares three databases with
-`tools\measure\index_db_diff.py`: reuse, the switch, and a fresh full index. Reuse must
+`tools\measure\index_db_diff.ps1`: reuse, the switch, and a fresh full index. Reuse must
 equal the fresh index on every edit, with no exception list. A test seam that treats
 every changed symbol as unchanged must make the comparison fail. It also rolls a file
 back half way through the write (its rows, ids and foreign bindings must be untouched)
