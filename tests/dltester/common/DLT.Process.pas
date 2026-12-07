@@ -49,6 +49,18 @@ type
     /// <exception cref="EOSError">CreateProcess or the job set-up failed.</exception>
     class function Run(const pExe: string; const pArgs: array of string; const pWorkDir: string = '';
       pTimeoutMs: Cardinal = DLT_DEFAULT_TIMEOUT_MS): TDLProcResult;
+    /// <summary>Runs pExe like Run, with its stdin read from a file (the shape of PowerShell's
+    /// Start-Process -RedirectStandardInput, used by the lsp / serve / mcp stdio runners).</summary>
+    /// <param name="pExe">Full path of the executable (or a name on PATH).</param>
+    /// <param name="pArgs">Arguments, quoted as in Run.</param>
+    /// <param name="pStdInPath">File the child reads as stdin; '' = NUL (what Run passes).</param>
+    /// <param name="pWorkDir">Child's current directory ('' = this process's).</param>
+    /// <param name="pTimeoutMs">Hard limit; at expiry the whole job is terminated (TimedOut = True).</param>
+    /// <returns>Exit code, captured output, elapsed time, timeout flag.</returns>
+    /// <exception cref="EOSError">CreateProcess, the job set-up or opening pStdInPath failed.</exception>
+    /// <remarks>The caller owns pStdInPath (writes it before, deletes it after).</remarks>
+    class function RunStdIn(const pExe: string; const pArgs: array of string; const pStdInPath: string;
+      const pWorkDir: string = ''; pTimeoutMs: Cardinal = DLT_DEFAULT_TIMEOUT_MS): TDLProcResult;  // dl:ok default-parameter@0252 -- REVIEWED 2026-12-06 DTEST4F: the defaults mirror TDLProcess.Run beside it (a test harness; every caller is rebuilt with it)
     /// <summary>Quotes one argument for a Windows command line.</summary>
     /// <param name="pArg">The raw argument.</param>
     /// <returns>pArg unchanged when it has no whitespace or quote and is not empty; else quoted.</returns>
@@ -139,39 +151,14 @@ end;
 
 { TDLProcess }
 
-class function TDLProcess.QuoteArg(const pArg: string): string;
-var
-  NeedsQuotes: Boolean;
-  Slashes    : Integer;
-begin
-  NeedsQuotes:= pArg = '';
-  for var C: Char in pArg do
-    if (C <= ' ') or (C = '"') then NeedsQuotes:= True;
-  if not NeedsQuotes then Exit(pArg);
-  { CommandLineToArgvW: backslashes are literal unless they precede a quote. }
-  Result:= '"';
-  Slashes:= 0;
-  for var C: Char in pArg do
-  begin
-    if C = '\' then Inc(Slashes)
-    else if C = '"' then
-    begin
-      Result:= Result + StringOfChar('\', Slashes * 2 + 1) + '"';
-      Slashes:= 0;
-      Continue;
-    end
-    else
-    begin
-      Result:= Result + StringOfChar('\', Slashes) + C;
-      Slashes:= 0;
-      Continue;
-    end;
-  end;
-  Result:= Result + StringOfChar('\', Slashes * 2) + '"';
-end;
-
 class function TDLProcess.Run(const pExe: string; const pArgs: array of string; const pWorkDir: string;
   pTimeoutMs: Cardinal): TDLProcResult;
+begin
+  Result:= RunStdIn(pExe, pArgs, '', pWorkDir, pTimeoutMs);
+end;
+
+class function TDLProcess.RunStdIn(const pExe: string; const pArgs: array of string; const pStdInPath: string;
+  const pWorkDir: string; pTimeoutMs: Cardinal): TDLProcResult;
 var
   Si     : TStartupInfo;
   Pi     : TProcessInformation;
@@ -198,7 +185,7 @@ begin
     HIn:= INVALID_HANDLE_VALUE;
     try
       HErr:= OpenInheritable(ErrPath, GENERIC_WRITE, CREATE_ALWAYS);
-      HIn:= OpenInheritable('NUL', GENERIC_READ, OPEN_EXISTING);
+      HIn:= OpenInheritable(if pStdInPath = '' then 'NUL' else pStdInPath, GENERIC_READ, OPEN_EXISTING);
       Si:= Default(TStartupInfo);
       Si.cb:= SizeOf(Si);
       Si.dwFlags:= STARTF_USESTDHANDLES;
@@ -235,6 +222,37 @@ begin
   end;
   Result.StdOut:= ReadAndDrop(OutPath);
   Result.StdErr:= ReadAndDrop(ErrPath);
+end;
+
+class function TDLProcess.QuoteArg(const pArg: string): string;
+var
+  NeedsQuotes: Boolean;
+  Slashes    : Integer;
+begin
+  NeedsQuotes:= pArg = '';
+  for var C: Char in pArg do
+    if (C <= ' ') or (C = '"') then NeedsQuotes:= True;
+  if not NeedsQuotes then Exit(pArg);
+  { CommandLineToArgvW: backslashes are literal unless they precede a quote. }
+  Result:= '"';
+  Slashes:= 0;
+  for var C: Char in pArg do
+  begin
+    if C = '\' then Inc(Slashes)
+    else if C = '"' then
+    begin
+      Result:= Result + StringOfChar('\', Slashes * 2 + 1) + '"';
+      Slashes:= 0;
+      Continue;
+    end
+    else
+    begin
+      Result:= Result + StringOfChar('\', Slashes) + C;
+      Slashes:= 0;
+      Continue;
+    end;
+  end;
+  Result:= Result + StringOfChar('\', Slashes * 2) + '"';
 end;
 
 end.
