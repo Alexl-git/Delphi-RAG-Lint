@@ -5,8 +5,8 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.51.1-alpha",
-  "summary": "A dl:ok on a routine-metric rule stamped under an older hash still suppresses its finding; a hint names the allow command that re-stamps it",
-  "intro": "Read this when lint shows review-marker-remeasured: the marker is still valid (routine unchanged, only the hash version moved) and one allow --apply re-stamps it.",
+  "summary": "A dl:ok on a routine-metric rule stamped under an older hash still suppresses its finding; OFF by default since 1.67 -- a default run summarises them in one stderr line, --enable review-marker-remeasured lists each with the allow command that re-stamps it",
+  "intro": "Read this when lint prints the one-line remeasured note on stderr or (with --enable review-marker-remeasured) shows the hint: the marker is still valid (routine unchanged, only the hash version moved) and one allow --apply re-stamps it.",
   "wikiPage": "Review-Marker-Remeasured",
   "surfaces": [
     {
