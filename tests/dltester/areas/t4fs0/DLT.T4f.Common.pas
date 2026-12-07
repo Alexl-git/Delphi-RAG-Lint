@@ -544,7 +544,8 @@ class function TT4fRpc.FileUri(const pPath: string): string;
 begin
   Result:= 'file:///' + TPath.GetFullPath(pPath).Replace('\', '/').Replace(' ', '%20');
 end;
-class function TT4fRpc.JStr(const pText: string): string;
+
+class function TT4fRpc.JStr(const pText: string): string;
 begin
   var S: TJSONString:= TJSONString.Create(pText);
   try
