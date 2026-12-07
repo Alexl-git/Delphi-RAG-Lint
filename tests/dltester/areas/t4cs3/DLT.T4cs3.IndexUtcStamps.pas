@@ -34,6 +34,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.DateUtils,
+  System.Math,
   Winapi.Windows,
   DLT.TwinKit,
   DLT.T3s1.Common,
@@ -49,8 +50,9 @@ const
   ID_MT_C = '2-4 mtime_unix of uC is its exact UTC instant';
   ID_PA_C = '1 parsed_at of uC is the real UTC clock (+-120 s)';
   CLOCK_SLACK = 120;
-  FILETIME_UNIX_EPOCH = 116444736000000000;
-  FILETIME_TICKS_PER_SEC = 10000000;
+  FILETIME_UNIX_EPOCH = 116_444_736_000_000_000;
+  FILETIME_TICKS_PER_SEC = 10_000_000;
+  HIGH_DWORD_SHIFT = 32;
   FIRST_ROW_FILES = 3;
 
 /// <summary>The real UTC clock in unix seconds, straight from the system FILETIME.</summary>
@@ -59,7 +61,7 @@ var
   Ft: TFileTime;
 begin
   GetSystemTimeAsFileTime(Ft);
-  Result:= (Int64(Ft.dwHighDateTime) shl 32 or Ft.dwLowDateTime - FILETIME_UNIX_EPOCH) div FILETIME_TICKS_PER_SEC;
+  Result:= (Int64(Ft.dwHighDateTime) shl HIGH_DWORD_SHIFT or Ft.dwLowDateTime - FILETIME_UNIX_EPOCH) div FILETIME_TICKS_PER_SEC;
 end;
 
 /// <summary>Unix seconds of a UTC instant (no local-time conversion).</summary>
@@ -75,7 +77,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4cs3utc');
   try
     var Names: TArray<string>:= ['uA', 'uB', 'uC'];
-    var Want: TArray<Int64>:= [UtcUnix(2026, 11, 1, 6, 30), UtcUnix(2026, 11, 1, 7, 30), UtcUnix(2026, 7, 15, 12, 0)];
+    var Want: TArray<Int64>:= [UtcUnix(2026, 11, 1, 6, 30), UtcUnix(2026, 11, 1, 7, 30), UtcUnix(2026, 7, 15, 12, 0)];  // dl:ok large-magic-number@5e32, magic-literal@5e32 -- REVIEWED 2026-12-06 DTEST4C: fixture UTC instants copied from the runner (2026-11-01 06:30/07:30Z and 2026-07-15 12:00Z); each literal is a date or time part, a named constant per part would hide the instant
     var Ids: TArray<string>:= [ID_MT_A, ID_PA_A, ID_MT_B, ID_PA_B, ID_MT_C, ID_PA_C];
     TDirectory.CreateDirectory(Fx.P('src'));
     for var I: Integer:= 0 to High(Names) do
@@ -103,7 +105,7 @@ begin
       var Mt: Int64:= StrToInt64Def(R.Cell(Row, 'mtime_unix'), -1);
       var Pa: Int64:= StrToInt64Def(R.Cell(Row, 'parsed_at'), -1);
       FRec.Add(Ids[K * 2], Mt = Want[K], 'got=' + IntToStr(Mt) + ' want=' + IntToStr(Want[K]) + ' delta=' + IntToStr(Mt - Want[K]));
-      FRec.Add(Ids[K * 2 + 1], (Pa >= Before - CLOCK_SLACK) and (Pa <= After + CLOCK_SLACK), 'got=' + IntToStr(Pa) + ' clock=' + IntToStr(Before) + ' delta=' + IntToStr(Pa - Before));
+      FRec.Add(Ids[K * 2 + 1], InRange(Pa, Before - CLOCK_SLACK, After + CLOCK_SLACK), 'got=' + IntToStr(Pa) + ' clock=' + IntToStr(Before) + ' delta=' + IntToStr(Pa - Before));
     end;
   finally
     Fx.Free;

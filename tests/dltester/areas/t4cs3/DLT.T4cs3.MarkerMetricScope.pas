@@ -151,7 +151,7 @@ begin
     FRec.Add(ID_REMEDY, TT4cs3.Rx(R, 'allow --fix-line ' + IntToStr(HEADER_LINE) + ' --fix-rule ' + RULE));
     // 4. design pin: a body edit that does not move the metric stays silent
     WriteProbe(Pas, Six.Replace('''three''', '''THREE''').Replace('  Result:= '''';', '  // an added comment'#13#10'  Result:= '''';'));
-    A:= Allow(Fx, Pas, HEADER_LINE, RULE, Code);
+    Allow(Fx, Pas, HEADER_LINE, RULE, Code);
     FRec.Add(ID_REALLOW, Code = 0, 'exit=' + IntToStr(Code));
     TFile.WriteAllText(Pas, TFile.ReadAllText(Pas).Replace('''five''', '''FIVE'''), TEncoding.ASCII);
     R:= Lint(Fx, Pas, ['--rule', RULE]);

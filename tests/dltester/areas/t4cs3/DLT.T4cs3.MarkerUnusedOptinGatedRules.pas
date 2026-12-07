@@ -1,7 +1,7 @@
 unit DLT.T4cs3.MarkerUnusedOptinGatedRules;
 
 /// <summary>Twin of run_marker_unused_optin_gated_rules.ps1: a file-scoped `lint <file> --db` must not call a dl:ok marker unused when the marker rule is one that run never evaluates because TProjectLintRules.Run gates it on OptedIn: the rule ids are READ from the OptedIn(...) calls in src\lint\DRagLint.Lint.ProjectRules.pas (minus the LINT_FILE_OPTIN_ON ids read from DRagLint.CLI.pas, which per-file runs DO evaluate); no review-marker-unused for any gated id, the ON opt-in rules ARE judged per file, a self-assignment marker on an unrelated line IS reported unused per file, and lint-all still judges a uses-global-census marker.</summary>
-/// <remarks>7 tests for the runner 6 + n checks: the runner emits one Check per LINT_FILE_OPTIN_ON id (the list is read from CLI.pas, so its length is data); the twin folds them into ONE test "the ON opt-in rules ARE judged per file (every id)" that fails when any id fails. Source files are read from the worktree (TDLPaths.Repo). Spawned hermetic index / lint / lint-all. Category t4cs3.</remarks>
+/// <remarks>7 tests for the runner 13 checks (6 + n, n = 7 ON ids today): the runner emits one Check per LINT_FILE_OPTIN_ON id (the list is read from CLI.pas, so its length is data); the twin folds them into ONE test "the ON opt-in rules ARE judged per file (every id)" that fails when any id fails. Source files are read from the worktree (TDLPaths.Repo). Spawned hermetic index / lint / lint-all. Category t4cs3.</remarks>
 
 interface
 

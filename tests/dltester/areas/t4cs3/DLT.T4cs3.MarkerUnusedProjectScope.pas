@@ -33,7 +33,6 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLT.Process,
   DLT.T4cs3.Common;
 
 const
@@ -55,6 +54,8 @@ const
 /// <summary>The id of a per-spelling check: "[TAG] kind".</summary>
 function SpellId(pTag, pKind: Integer): string;
 begin
+  if (pTag < 0) or (pTag > High(TAGS)) or (pKind < 0) or (pKind > High(KINDS)) then
+    Exit('?');
   Result:= '[' + TAGS[pTag] + '] ' + KINDS[pKind];
 end;
 
@@ -108,7 +109,7 @@ begin
       FRec.Add(SpellId(I, 0), not TT4cs3.Rx(R, 'deep-inheritance:'), R);
       FRec.Add(SpellId(I, 1), not TT4cs3.Rx(R, 'self-assignment:'), R);
       FRec.Add(SpellId(I, 2), not HasAt(R, 'review-marker-unused', DEEP_LINE), R);
-      FRec.Add(SpellId(I, 3), not HasAt(R, 'review-marker-unused', SELF_LINE), R);
+      FRec.Add(SpellId(I, 3), not HasAt(R, 'review-marker-unused', SELF_LINE), R);  // dl:ok magic-literal@2aed -- REVIEWED 2026-12-06 DTEST4C: expected marker count, line index and spelling/kind indexes copied 1:1 from the runner checks
     end;
     var Lines: TArray<string>:= TFile.ReadAllLines(Pas);
     Lines[5]:= Lines[5] + '  // dl:ok self-assignment -- planted on an unrelated line';
@@ -143,15 +144,15 @@ initialization
     SpellId(0, 0),
     SpellId(0, 1),
     SpellId(0, 2),
-    SpellId(0, 3),
+    SpellId(0, 3),  // dl:ok magic-literal@7d42 -- REVIEWED 2026-12-06 DTEST4C: expected marker count, line index and spelling/kind indexes copied 1:1 from the runner checks
     SpellId(1, 0),
     SpellId(1, 1),
     SpellId(1, 2),
-    SpellId(1, 3),
+    SpellId(1, 3),  // dl:ok magic-literal@aac9 -- REVIEWED 2026-12-06 DTEST4C: expected marker count, line index and spelling/kind indexes copied 1:1 from the runner checks
     SpellId(2, 0),
     SpellId(2, 1),
     SpellId(2, 2),
-    SpellId(2, 3),
+    SpellId(2, 3),  // dl:ok magic-literal@a42d -- REVIEWED 2026-12-06 DTEST4C: expected marker count, line index and spelling/kind indexes copied 1:1 from the runner checks
     ID_UNUSED,
     ID_NOTREAL]);
   TDUnitX.RegisterTestFixture(TDLT4cs3MarkerUnusedProjectScopeTest);

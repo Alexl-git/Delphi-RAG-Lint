@@ -1,7 +1,7 @@
 unit DLT.T4cs3.IndexStageMarkers;
 
 /// <summary>Twin of run_index_stage_markers.ps1: the post-parse RESOLVE phase announces itself on both indexing entry points (`index <dir>` and `index --all`): each of the four stages (uses-targets, ancestry, helpers, calls) is named and reports a duration, the announcements precede the summary, the section prints BEGIN with a wall-clock start, the pre-existing summary lines survive, a "still running" heartbeat naming the stage is emitted when DRAGLINT_STAGE_HEARTBEAT_MS=1 on a 200-unit corpus, and NO beat appears on a sub-second default-interval run.</summary>
-/// <remarks>29 runner checks -> 29 tests, 1:1 (ids = the runner Check names). The runs go through cmd.exe with > log 2>&1 (TT4cs3.EngMerged) because the ORDER of stderr stage lines against the stdout summary is the subject. The index --all arm uses an explicit --config naming only scratch paths (outDir and the one section) and the hermetic engine copy (no drag-lint.json), so no real manifest or database is reachable. Category t4cs3.</remarks>
+/// <remarks>28 runner checks -> 28 tests, 1:1 (ids = the runner Check names). The runs go through cmd.exe with > log 2>&1 (TT4cs3.EngMerged) because the ORDER of stderr stage lines against the stdout summary is the subject. The index --all arm uses an explicit --config naming only scratch paths (outDir and the one section) and the hermetic engine copy (no drag-lint.json), so no real manifest or database is reachable. Category t4cs3.</remarks>
 
 interface
 
@@ -56,6 +56,8 @@ const
 /// <summary>The id of a per-stage check: "P: N3 stage 'x' is named" / "P: N1 stage 'x' reports a duration".</summary>
 function StageId(const pPfx: string; pDuration: Boolean; pStage: Integer): string;
 begin
+  if (pStage < 0) or (pStage > High(STAGES)) then
+    Exit('?');
   Result:= pPfx + ': ' + (if pDuration then 'N1' else 'N3') + ' stage ''' + STAGES[pStage] + ''' ' + (if pDuration then 'reports a duration' else 'is named');
 end;
 
