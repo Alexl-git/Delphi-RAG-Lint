@@ -27,11 +27,11 @@
       gate), because WriteGlobal and Driver must NOT carry it -- and those two
       are exactly the routines the pre-change render-time guess got wrong, so
       they also fail if the old five-fact derivation is still what answers;
-    * check 27 clears the verdict behind the engine's back (python sqlite3 --
+    * check 27 clears the verdict behind the engine's back (DlSqlite --
       `drag-lint sql` is read-only by design) and requires the line to VANISH:
       that is what proves the renderer reads the COLUMN and not a recomputation.
 
-  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. Needs python (sqlite3) for check 27.
+  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. Check 27 uses tests\DlSqlite.ps1.
 #>
 [CmdletBinding()]
 param(
@@ -179,23 +179,19 @@ Check '29c. CONTROL all three routines got a managed block' `
 
 Write-Host ''
 Write-Host 'NULL = NOT COMPUTED, AND NOT COMPUTED PRINTS NOTHING' -ForegroundColor Cyan
-$py = Get-Command python -ErrorAction SilentlyContinue
-if (-not $py) {
-  Check '27. control available: python (sqlite3) to clear the verdict' $false 'python not on PATH'
-} else {
-  # `drag-lint sql` is read-only by design, so the verdict is cleared behind the
-  # engine's back. This is what separates "reads the column" from "recomputes
-  # the old five-fact guess and happens to agree".
-  $clear = "import sqlite3; c = sqlite3.connect(r'$db'); n = c.execute('UPDATE symbol_facts SET effect_free=NULL, effect_summary=NULL, effect_witness=NULL').rowcount; c.commit(); c.close(); print(n)"
-  $rows  = (& { $ErrorActionPreference = 'Continue'; & python -c $(if ($PSVersionTable.PSVersion.Major -lt 7) { $clear.Replace('"', '\"') } else { $clear }) 2>&1 | ForEach-Object { "$_" } }) -join "`n"
-  Check '27a. the verdict was cleared on every facts row' ($rows.Trim() -match '^[1-9]\d*$') "rows=[$($rows.Trim())]"
-  $fn = @(Get-HoverFacts 'uEmit.AddUp')
-  Check '27b. a NULL verdict prints no effect line (and no Pure)' `
-    ((@($fn | Where-Object { $_ -match 'Effect-free' -or $_.Trim() -eq 'Pure' })).Count -eq 0) ($fn -join ' | ')
-  $jn = Get-HoverJson 'uEmit.AddUp'
-  Check '27c. JSON effect_free is -1 ("not computed"), never 0 ("not proven")' `
-    (($null -ne $jn) -and ($jn.effect_free -eq -1)) "ef=[$($jn.effect_free)]"
-}
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+# `drag-lint sql` is read-only by design, so the verdict is cleared behind the
+# engine's back. This is what separates "reads the column" from "recomputes
+# the old five-fact guess and happens to agree".
+$rows = [string][DlSqlite]::ExecChanges($db, 'UPDATE symbol_facts SET effect_free=NULL, effect_summary=NULL, effect_witness=NULL')
+Check '27a. the verdict was cleared on every facts row' ($rows.Trim() -match '^[1-9]\d*$') "rows=[$($rows.Trim())]"
+$fn = @(Get-HoverFacts 'uEmit.AddUp')
+Check '27b. a NULL verdict prints no effect line (and no Pure)' `
+  ((@($fn | Where-Object { $_ -match 'Effect-free' -or $_.Trim() -eq 'Pure' })).Count -eq 0) ($fn -join ' | ')
+$jn = Get-HoverJson 'uEmit.AddUp'
+Check '27c. JSON effect_free is -1 ("not computed"), never 0 ("not proven")' `
+  (($null -ne $jn) -and ($jn.effect_free -eq -1)) "ef=[$($jn.effect_free)]"
 
 Write-Host ''
 if ($script:Failed) { Write-Host 'PURITY EMIT: FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PURITY EMIT: PASS' -ForegroundColor Green; exit 0 }
