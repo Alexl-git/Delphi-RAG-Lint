@@ -113,6 +113,8 @@ function Check($n, $ok, $d = '') {
 
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path $Exe).Path
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 $work = Join-Path $WorkDir 'fixture'
@@ -438,40 +440,27 @@ $indexOut = & { $ErrorActionPreference = 'Continue'; & $Exe index $work --db $db
 Check 'index exits 0' ($LASTEXITCODE -eq 0) "exit=$LASTEXITCODE; $($indexOut -join ' | ')"
 
 # --- Probe: for one used unit name, what file (if any) did the index resolve? ----
-$script:PyUse = Join-Path $WorkDir 'read_use.py'
-Write-Ascii $script:PyUse @'
-import sqlite3, sys, os
-con = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True); c = con.cursor()
-r = c.execute(
-    "SELECT u.unit_name, u.unit_name_norm, u.target_file_id, f.path "
-    "FROM unit_uses u "
-    "LEFT JOIN files f ON f.id = u.target_file_id "
-    "WHERE LOWER(u.unit_name) = LOWER(?) LIMIT 1", (sys.argv[2],)).fetchone()
-if r is None:
-    print('NOROW')
-else:
-    print("%s|%s|%s|%s" % (r[0], r[1], 'NULL' if r[2] is None else 'SET',
-                           os.path.basename(r[3]) if r[3] else 'NULL'))
-con.close()
-'@
-function Get-Use([string]$Name) { return (python $script:PyUse $db $Name).Trim() }
+function Get-Use([string]$Name) {
+  $q = $Name.Replace("'", "''")
+  $r = @([DlSqlite]::Query($db, "SELECT u.unit_name, u.unit_name_norm, u.target_file_id, f.path FROM unit_uses u LEFT JOIN files f ON f.id = u.target_file_id WHERE LOWER(u.unit_name) = LOWER('$q') LIMIT 1"))
+  if ($r.Count -eq 0) { return 'NOROW' }
+  $x = $r[0]
+  $base = if ($x[3]) { [IO.Path]::GetFileName([string]$x[3]) } else { 'NULL' }
+  return ('{0}|{1}|{2}|{3}' -f $x[0], $x[1], $(if ($null -eq $x[2]) { 'NULL' } else { 'SET' }), $base)
+}
 
 # --- Raw SQL probe, for the cases that must read more than one row. ---------------
-$script:PySql = Join-Path $WorkDir 'sql.py'
-Write-Ascii $script:PySql @'
-import sqlite3, sys
-con = sqlite3.connect("file:%s?mode=ro" % sys.argv[1].replace("\\", "/"), uri=True)
-print("\n".join("|".join("" if v is None else str(v) for v in r)
-                for r in con.execute(sys.argv[2]).fetchall()))
-con.close()
-'@
-function Sql([string]$Q) { return ((python $script:PySql $db $Q) -join "`n").Trim() }
+# Probe rows as '|'-joined text lines (NULL = empty), read-only.
+function Get-SqlLines([string]$Q) {
+  foreach ($row in [DlSqlite]::Query($db, $Q)) { (@($row | ForEach-Object { if ($null -eq $_) { '' } else { "$_" } })) -join '|' }
+}
+function Sql([string]$Q) { return (@(Get-SqlLines $Q) -join "`n").Trim() }
 # ROWS, not one joined blob: `-match` over a newline-joined string anchors at the
 # END of the whole string, so a two-row result whose LAST row is the .pas would
 # satisfy '\.pas$' with a .dfm row sitting right beside it. Every "binds to X"
 # check below therefore asserts the ROW COUNT as well as the path.
 function SqlRows([string]$Q) {
-  $out = @(python $script:PySql $db $Q)
+  $out = @(Get-SqlLines $Q)
   return @($out | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
 }
 # $Expect is a regex for the expected path TAIL, e.g. '[\\/]Dfm\.Kit\.pas$'.
@@ -648,19 +637,9 @@ Check "re-indexing leaves every target_file_id unchanged" (($before -join ';') -
 #     must be corrected by the next pass, not preserved because it is non-NULL.
 Write-Host ''
 Write-Host 'repair: a pre-existing WRONG target_file_id is corrected, not kept' -ForegroundColor Cyan
-$script:PyPoison = Join-Path $WorkDir 'poison.py'
-Write-Ascii $script:PyPoison @'
-import sqlite3, sys
-con = sqlite3.connect(sys.argv[1]); c = con.cursor()
 # point 'uses Ns.Alpha' at the WRONG file, and invent a target for a name that
 # must have none -- exactly the two shapes the old fill-only pass could not fix.
-wrong = c.execute("SELECT id FROM files WHERE path LIKE '%Plain.pas'").fetchone()[0]
-c.execute("UPDATE unit_uses SET target_file_id=? WHERE LOWER(unit_name)='ns.alpha'", (wrong,))
-c.execute("UPDATE unit_uses SET target_file_id=? WHERE LOWER(unit_name)='gamma'", (wrong,))
-con.commit(); con.close()
-print('poisoned')
-'@
-$null = python $script:PyPoison $db
+$null = [DlSqlite]::Exec($db, "UPDATE unit_uses SET target_file_id=(SELECT id FROM files WHERE path LIKE '%Plain.pas' LIMIT 1) WHERE LOWER(unit_name) IN ('ns.alpha', 'gamma')")
 Check "fixture sanity: the poison took (Ns.Alpha now points at Plain.pas)" ((Get-Use 'Ns.Alpha') -like '*|SET|Plain.pas') "row=$(Get-Use 'Ns.Alpha')"
 Check "fixture sanity: the poison took (Gamma now has a target at all)"    ((Get-Use 'Gamma')    -like '*|SET|Plain.pas') "row=$(Get-Use 'Gamma')"
 $null = & { $ErrorActionPreference = 'Continue'; & $Exe index $work --db $db 2>&1 | ForEach-Object { "$_" } }
