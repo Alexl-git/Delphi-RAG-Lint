@@ -110,7 +110,10 @@ if (-not $SkipLint) {
   # 1.67 L2 T-12 (decided per finding): component-palette-icon is a DEPLOYMENT asset (.dcr added by the IDE package that registers the
   # component), never generator output; this runner compiles the units in a bare temp tree, so the rule cannot be satisfied here.
   $reasonedOff = @{ 'component-palette-icon' = 'icon resource belongs to the registering package, not the generated unit' }
-  $bad = @($r.Gen | Where-Object { -not $openRules.ContainsKey($_.rule) -and -not $reasonedOff.ContainsKey($_.rule) })
+  # 1.67 L2C T-12: rtti-unavailable at severity info is the rule's own note on a record property the class streams by hand
+  # (regions 16 / 17: DefineBinaryProperty) -- the warning (value lost from the stream) still counts
+  function Test-Reasoned($f) { $reasonedOff.ContainsKey($f.rule) -or (($f.rule -eq 'rtti-unavailable') -and ($f.severity -eq 'info') -and ($f.message -match 'covered by hand')) }
+  $bad = @($r.Gen | Where-Object { -not $openRules.ContainsKey($_.rule) -and -not (Test-Reasoned $_) })
   Check "lint new: every rule = 0 outside the open slices ($($bad.Count))" ($bad.Count -eq 0) (@($bad | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
   foreach ($o in $openRules.Keys) { Check "lint new: open slice $o still fires ($($openRules[$o])) -- else drop it from the list" (@($r.Gen | Where-Object rule -eq $o).Count -gt 0) }
   # v159 ORMGEN2 S6 (owner Q158-ORM-4): the generator verbs computing the uses clauses with the index
@@ -139,7 +142,9 @@ if (-not $SkipLint) {
   Get-ChildItem -LiteralPath (Join-Path $fx 'new') -Filter 'uMic*.PAS' -File | Where-Object { $_.Name -match '^uMic(\w+DataService|StreamFields)\.PAS$' } | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
   Get-ChildItem -LiteralPath $ix -Filter *.pas -File | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
   $ri = Get-LintFindings $li
-  Check "S6: the index-computed units lint clean too ($($ri.Gen.Count))" (($ri.Total -gt 0) -and ($ri.Gen.Count -eq 0)) (@($ri.Gen | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
+  # 1.67 L2C T-12: the same per-rule reasons as lint new (component-palette-icon: the registering package's asset)
+  $riBad = @($ri.Gen | Where-Object { -not (Test-Reasoned $_) })
+  Check "S6: the index-computed units lint clean too ($($riBad.Count))" (($ri.Total -gt 0) -and ($riBad.Count -eq 0)) (@($riBad | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
   # the index and the generator's table agree on every unit whose text does not vary per run (the i units carry
   # fresh GUIDs); a unit the index placed elsewhere (FMX.Types for the base-class member Log) fails here
   function Get-UsesLines([string]$p) { @([IO.File]::ReadAllLines($p) | Where-Object { $_ -match '^\s+[\w.]+[,;]\s*$' }) -join ' ' }

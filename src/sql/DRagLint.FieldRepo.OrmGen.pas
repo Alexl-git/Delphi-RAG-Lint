@@ -1840,6 +1840,66 @@ begin
       Exit(True);
 end;
 
+{ 1.67 L2C T-12: a column whose Delphi type is a record (TBcd, TSQLTimeStamp[Offset]) -- published, it has no RTTI
+  stream form (rtti-unavailable), so regions 16 / 17 stream it by hand }
+function IsRecordColumn(pField: TOrmField): Boolean;
+begin
+  Result:= not pField.ISENUM and MatchText(pField.VAR_TYPE, ['TBcd', 'TSQLTimeStamp', 'TSQLTimeStampOffset']);
+end;
+
+{ 1.67 L2C T-12: True when regions 16 / 17 have something to stream (an enumeration or a record column) }
+function HasHandStreamed(pFields: TObjectList<TOrmField>): Boolean;
+var
+  F: TOrmField;
+begin
+  Result:= False;
+  for F in pFields do
+    if F.ISENUM or IsRecordColumn(F) then
+      Exit(True);
+end;
+
+{ 1.67 L2C T-12 (empty-declaration-section): a visibility section of the Tmc<T> class that holds nothing but empty
+  DB-RAD region pairs (a table without a stored column: regions 1 / 1A / 2) is the place update-orm fills when the table
+  gains one -- deleting the section loses that place. Such a section gets a comment line behind its keyword saying so
+  (the rule's own exemption, like the IDE's Private declarations comment); a section with any declaration gets none. The
+  keyword line itself stays as it is: upgrade-orm-headers matches it. }
+procedure CommentRegionOnlySections(pUnit: TStrings);
+const
+  PAT_VISIBILITY = '(?i)^\s*(strict\s+)?(private|protected|public|published)\s*$';
+  PAT_REGION_LINE = '(?i)^\s*\{\$(END)?REGION\b[^}]*\}\s*$';
+  REGION_ONLY_NOTE = '    { DB-RAD regions only: update-orm fills them when the table has stored columns }';
+var
+  I, J, ImplAt: Integer;
+  OnlyRegions: Boolean;
+begin
+  ImplAt:= pUnit.Count;
+  for I:= 0 to pUnit.Count - 1 do
+    if TRegEx.IsMatch(pUnit[I], '(?i)^\s*implementation\b') then
+    begin
+      ImplAt:= I;
+      Break;
+    end;
+  { bottom up: an inserted line does not move a section still to be looked at }
+  for I:= ImplAt - 1 downto 0 do
+  begin
+    if not TRegEx.IsMatch(pUnit[I], PAT_VISIBILITY) then
+      Continue;
+    OnlyRegions:= True;
+    J:= I + 1;
+    while (J < ImplAt) and not TRegEx.IsMatch(pUnit[J], PAT_VISIBILITY) and not TRegEx.IsMatch(pUnit[J], '(?i)^\s*end\s*;') do
+    begin
+      if (pUnit[J].Trim <> '') and not TRegEx.IsMatch(pUnit[J], PAT_REGION_LINE) then
+      begin
+        OnlyRegions:= False;
+        Break;
+      end;
+      Inc(J);
+    end;
+    if OnlyRegions then
+      pUnit.Insert(I + 1, REGION_ONLY_NOTE);
+  end;
+end;
+
 function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
 const
   { the VAR_TYPEs the Writer of region 10 streams, and their Binary form }
@@ -2587,7 +2647,7 @@ begin
   end; // try
 end; // procedure
 
-procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@a569 -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; grew by the Assign overload lines; REVIEWED 2026-12-02 v165 ORMT-A1: re-hashed, grew by the DB-RAD 16 / 17 enumeration regions (294 lines)
+procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@8abd -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; grew by the Assign overload lines; REVIEWED 2026-12-02 v165 ORMT-A1: re-hashed, grew by the DB-RAD 16 / 17 enumeration regions (294 lines); REVIEWED 2026-12-07 v167 L2C T-12: re-hashed, the bodies now follow the class declaration (method-order) and the region-only sections get their marker (310 lines)
 var
   IntfGUID    : TGUID;
   TableId   : string;
@@ -2657,7 +2717,7 @@ begin
     PasObject.Add('    '                                                 );
     PasObject.Add('     procedure AssignTo(Dest: TPersistent); override;');
     { 1.65 ORMT-A1 (E2b): the enumeration columns stream as their byte (owner RTTI rule 4); only a table that has one }
-    if HasEnum(FFieldList) then
+    if HasHandStreamed(FFieldList) then
     begin
       PasObject.Add('{$REGION ''DB-RAD 16''}');
       SectionCode.Clear;
@@ -2725,15 +2785,54 @@ begin
     PasObject.Add('end;							       ');
     PasObject.Add('									       '  );
 
-    if TableId = 'FIB_FIELDS_INFO' then
+    PasObject.Add('                                                                                                                  ');
+    PasObject.Add('                                                                                                                  ');
+    { 1.67 L2C T-12 (method-order): the bodies follow the class declaration -- the accessors of region 1A (region 7),
+      AssignTo, the stream regions 17 / 19 (declared in 16 / 18), then Create .. Assign(Imc) as declared, the
+      FIB_FIELDS_INFO extras last. Regions are found by name, so an existing unit keeps its own order. }
+    PasObject.Add('{$REGION ''DB-RAD 7''}');
+    SectionCode.Clear;
+    GenerateSection7(SectionCode, TableId);
+    PasObject.AddStrings(SectionCode                );
+    PasObject.Add       ('{$ENDREGION ''DB-RAD 7''}');
+
+    PasObject.Add(' ');
+
+    PasObject.Add(Format('procedure Tmc%s.AssignTo(Dest: TPersistent);', [TableId]));
+    PasObject.Add('begin');
+    PasObject.Add(Format('  if Dest is not Tmc%s then', [TableId]));
+    PasObject.Add('    inherited');
+    PasObject.Add('  else'       );
+    PasObject.Add('  begin'      );
+
+    PasObject.Add('{$REGION ''DB-RAD 6''}');
+    SectionCode.Clear;
+    GenerateSection6(SectionCode);
+    PasObject.AddStrings(SectionCode                );
+    PasObject.Add       ('{$ENDREGION ''DB-RAD 6''}');
+    PasObject.Add       ('    end;'                 );
+
+    PasObject.Add(' '   );
+    PasObject.Add('end;');
+    PasObject.Add(' '   );
+
+
+    if HasHandStreamed(FFieldList) then
     begin
-      PasObject.Add(Format('function Tmc%s.GetCurrentFieldName: string;', [TableId]));
-      PasObject.Add('begin                                                                                                             ');
-      PasObject.Add('  Result:= fFIELD_NAME.Replace(''$'', ''_'');                                                                     ');
-      PasObject.Add('end;                                                                                                              ');
+      PasObject.Add('{$REGION ''DB-RAD 17''}');
+      SectionCode.Clear;
+      GenerateSection17(SectionCode);
+      PasObject.AddStrings(SectionCode);
+      PasObject.Add('{$ENDREGION ''DB-RAD 17''}');
+      PasObject.Add(' ');
     end;
-    PasObject.Add('                                                                                                                  ');
-    PasObject.Add('                                                                                                                  ');
+    PasObject.Add('{$REGION ''DB-RAD 19''}');
+    SectionCode.Clear;
+    GenerateSection19(SectionCode);
+    PasObject.AddStrings(SectionCode);
+    PasObject.Add('{$ENDREGION ''DB-RAD 19''}');
+    PasObject.Add(' ');
+
     PasObject.Add(Format('constructor Tmc%s.Create(Owner: TComponent);', [TableId]));
     PasObject.Add('begin'                     );
     PasObject.Add('  inherited Create(Owner);');
@@ -2753,6 +2852,40 @@ begin
     PasObject.Add       ('{$ENDREGION ''DB-RAD 15''}');
     PasObject.Add       ('  inherited Destroy;'      );
 
+    PasObject.Add('end;');
+    PasObject.Add(' '   );
+    { Assign(Source: TPersistent) copies only when 'Source is Tmc<T>'. It must NOT reach the Assign(Imc<T>) overload
+      through Supports(Source, Imc<T>, I): TMicObjectBase (ORM3 COMMON/uMicObjectBase.pas) counts references from 0, so the
+      temporary interface of an object held only by an object reference goes 0 -> 1 -> 0 and frees it. }
+    PasObject.Add(Format('procedure Tmc%s.Assign(Source: TPersistent);', [TableId]));
+    PasObject.Add('begin');
+    PasObject.Add(Format('  if Source is not Tmc%s then', [TableId]));
+    PasObject.Add('    inherited');
+    PasObject.Add('  else'       );
+    PasObject.Add('  begin'      );
+
+    PasObject.Add('{$REGION ''DB-RAD 4''}');
+    SectionCode.Clear;
+    GenerateSection4(SectionCode);
+    PasObject.AddStrings(SectionCode                );
+    PasObject.Add       ('{$ENDREGION ''DB-RAD 4''}');
+
+    PasObject.Add('    end;');
+
+    PasObject.Add(' '   );
+    PasObject.Add('end;');
+    PasObject.Add(' '   );
+
+    PasObject.Add(Format('procedure Tmc%s.Initialize;', [TableId]));
+    PasObject.Add('begin');
+
+    PasObject.Add('{$REGION ''DB-RAD 3''}');
+    SectionCode.Clear;
+    GenerateSection3(SectionCode);
+    PasObject.AddStrings(SectionCode                );
+    PasObject.Add       ('{$ENDREGION ''DB-RAD 3''}');
+
+    PasObject.Add(' '   );
     PasObject.Add('end;');
     PasObject.Add(' '   );
     PasObject.Add(Format('function Tmc%s.__GetClassName: string;', [TableId]));
@@ -2789,56 +2922,6 @@ begin
     PasObject.Add       (' '                         );
     PasObject.Add       ('end;'                      );
     PasObject.Add       (' '                         );
-    PasObject.Add(Format('procedure Tmc%s.Initialize;', [TableId]));
-    PasObject.Add('begin');
-
-    PasObject.Add('{$REGION ''DB-RAD 3''}');
-    SectionCode.Clear;
-    GenerateSection3(SectionCode);
-    PasObject.AddStrings(SectionCode                );
-    PasObject.Add       ('{$ENDREGION ''DB-RAD 3''}');
-
-    PasObject.Add(' '   );
-    PasObject.Add('end;');
-    PasObject.Add(' '   );
-    if HasEnum(FFieldList) then
-    begin
-      PasObject.Add('{$REGION ''DB-RAD 17''}');
-      SectionCode.Clear;
-      GenerateSection17(SectionCode);
-      PasObject.AddStrings(SectionCode);
-      PasObject.Add('{$ENDREGION ''DB-RAD 17''}');
-      PasObject.Add(' ');
-    end;
-    PasObject.Add('{$REGION ''DB-RAD 19''}');
-    SectionCode.Clear;
-    GenerateSection19(SectionCode);
-    PasObject.AddStrings(SectionCode);
-    PasObject.Add('{$ENDREGION ''DB-RAD 19''}');
-    PasObject.Add(' ');
-
-    { Assign(Source: TPersistent) copies only when 'Source is Tmc<T>'. It must NOT reach the Assign(Imc<T>) overload
-      through Supports(Source, Imc<T>, I): TMicObjectBase (ORM3 COMMON/uMicObjectBase.pas) counts references from 0, so the
-      temporary interface of an object held only by an object reference goes 0 -> 1 -> 0 and frees it. }
-    PasObject.Add(Format('procedure Tmc%s.Assign(Source: TPersistent);', [TableId]));
-    PasObject.Add('begin');
-    PasObject.Add(Format('  if Source is not Tmc%s then', [TableId]));
-    PasObject.Add('    inherited');
-    PasObject.Add('  else'       );
-    PasObject.Add('  begin'      );
-
-    PasObject.Add('{$REGION ''DB-RAD 4''}');
-    SectionCode.Clear;
-    GenerateSection4(SectionCode);
-    PasObject.AddStrings(SectionCode                );
-    PasObject.Add       ('{$ENDREGION ''DB-RAD 4''}');
-
-    PasObject.Add('    end;');
-
-    PasObject.Add(' '   );
-    PasObject.Add('end;');
-    PasObject.Add(' '   );
-
     PasObject.Add(Format('procedure Tmc%s.Assign(const Value: Imc%s);', [TableId, TableId]));
     PasObject.Add('begin');
 
@@ -2852,33 +2935,13 @@ begin
     PasObject.Add('end;');
     PasObject.Add(' '   );
 
-    PasObject.Add(Format('procedure Tmc%s.AssignTo(Dest: TPersistent);', [TableId]));
-    PasObject.Add('begin');
-    PasObject.Add(Format('  if Dest is not Tmc%s then', [TableId]));
-    PasObject.Add('    inherited');
-    PasObject.Add('  else'       );
-    PasObject.Add('  begin'      );
-
-    PasObject.Add('{$REGION ''DB-RAD 6''}');
-    SectionCode.Clear;
-    GenerateSection6(SectionCode);
-    PasObject.AddStrings(SectionCode                );
-    PasObject.Add       ('{$ENDREGION ''DB-RAD 6''}');
-    PasObject.Add       ('    end;'                 );
-
-    PasObject.Add(' '   );
-    PasObject.Add('end;');
-    PasObject.Add(' '   );
-
-
-    PasObject.Add('{$REGION ''DB-RAD 7''}');
-    SectionCode.Clear;
-    GenerateSection7(SectionCode, TableId);
-    PasObject.AddStrings(SectionCode                );
-    PasObject.Add       ('{$ENDREGION ''DB-RAD 7''}');
-
-    PasObject.Add(' ');
-
+    if TableId = 'FIB_FIELDS_INFO' then
+    begin
+      PasObject.Add(Format('function Tmc%s.GetCurrentFieldName: string;', [TableId]));
+      PasObject.Add('begin                                                                                                             ');
+      PasObject.Add('  Result:= fFIELD_NAME.Replace(''$'', ''_'');                                                                     ');
+      PasObject.Add('end;                                                                                                              ');
+    end;
     if TableId = 'FIB_FIELDS_INFO' then
     begin
       PasObject.Add(Format('function Tmc%s.Setup(const ATable, AField: string): Imc%s;            ', [TableId, TableId]));
@@ -2892,6 +2955,7 @@ begin
     PasObject.Add('end.                     ');
     ApplyParamNames(PasObject);
     MarkWideDataClass(PasObject, 'Tmc' + TableId);
+    CommentRegionOnlySections(PasObject);
     FinishUses(PasObject);
     FinishUses(InterfaceObject);
   finally
@@ -2929,7 +2993,7 @@ end;
 procedure TOrmGenerator.GenerateSection16(pCode: TStringList);var
   CurField: TOrmField;
 begin
-  if not HasEnum(FFieldList) then
+  if not HasHandStreamed(FFieldList) then
     Exit;
   pCode.Add('     procedure DefineProperties(pFiler: TFiler); override;');
   for CurField in FFieldList do
@@ -2937,6 +3001,11 @@ begin
     begin
       pCode.Add(Format('     procedure Read%sByte(pReader: TReader);', [EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add(Format('     procedure Write%sByte(pWriter: TWriter);', [EnumHandlerIdent(FFieldList, CurField)]));
+    end
+    else if IsRecordColumn(CurField) then
+    begin
+      pCode.Add(Format('     procedure Read%sData(pStream: TStream);', [EnumHandlerIdent(FFieldList, CurField)]));
+      pCode.Add(Format('     procedure Write%sData(pStream: TStream);', [EnumHandlerIdent(FFieldList, CurField)]));
     end;
 end;
 
@@ -2945,7 +3014,7 @@ var
   CurField: TOrmField;
   ClassName0, Name: string;
 begin
-  if not HasEnum(FFieldList) then
+  if not HasHandStreamed(FFieldList) then
     Exit;
   ClassName0:= 'Tmc' + GetFieldName(FLoadedTable);
   pCode.Add(Format('procedure %s.DefineProperties(pFiler: TFiler);', [ClassName0]));
@@ -2956,10 +3025,31 @@ begin
     begin
       Name:= CurField.GetCurrentFieldName;
       pCode.Add(Format('  pFiler.DefineProperty(''%sByte'', Read%1:sByte, Write%1:sByte, True);', [Name, EnumHandlerIdent(FFieldList, CurField)]));
+    end
+    else if IsRecordColumn(CurField) then
+    begin
+      { 1.67 L2C T-12 (rtti-unavailable): TWriter.WriteComponent skips a published record property, so its value is
+        lost from a component stream; it travels as the record's bytes (fixed size, no locale) }
+      Name:= CurField.GetCurrentFieldName;
+      pCode.Add(Format('  pFiler.DefineBinaryProperty(''%sData'', Read%1:sData, Write%1:sData, True);', [Name, EnumHandlerIdent(FFieldList, CurField)]));
     end;
   pCode.Add('end;');
   for CurField in FFieldList do
-    if CurField.ISENUM then
+    if IsRecordColumn(CurField) then
+    begin
+      Name:= CurField.GetCurrentFieldName;
+      pCode.Add(' ');
+      pCode.Add(Format('procedure %s.Read%sData(pStream: TStream);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
+      pCode.Add('begin');
+      pCode.Add(Format('  pStream.ReadBuffer(f%0:s, SizeOf(f%0:s));', [Name]));
+      pCode.Add('end;');
+      pCode.Add(' ');
+      pCode.Add(Format('procedure %s.Write%sData(pStream: TStream);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
+      pCode.Add('begin');
+      pCode.Add(Format('  pStream.WriteBuffer(f%0:s, SizeOf(f%0:s));', [Name]));
+      pCode.Add('end;');
+    end
+    else if CurField.ISENUM then
     begin
       Name:= CurField.GetCurrentFieldName;
       pCode.Add(' ');
@@ -3574,17 +3664,18 @@ begin
     pOut.Add('');
     pOut.Add('implementation');
     pOut.Add('');
-    pOut.Add(Format('constructor TDataService_%s_SERVER.Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);', [TableId]));
-    pOut.Add('begin');
-    pOut.Add(Format('  inherited Create(pThreadStorage, ALog, ''%s'', ''%s'', ''%s'');', [pTable, TableId, FGenName]));
-    pOut.Add('end;');
-    pOut.Add('');
     Method('PrepareLoadSql', '8A');
     Method('PrepareSaveSql', '9A');
     Method(Format('LoadKeys(const Obj: Imc%s)', [TableId]), '8K');
     Method(Format('ReadRow(const Obj: Imc%s)', [TableId]), '8');
     Method(Format('SaveKeys(const Obj: Imc%s)', [TableId]), '9K');
     Method(Format('WriteParams(const Obj: Imc%s)', [TableId]), '9');
+    { the constructor is declared last (public, behind the protected overrides): its body comes last too (method-order) }
+    pOut.Add(Format('constructor TDataService_%s_SERVER.Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);', [TableId]));
+    pOut.Add('begin');
+    pOut.Add(Format('  inherited Create(pThreadStorage, ALog, ''%s'', ''%s'', ''%s'');', [pTable, TableId, FGenName]));
+    pOut.Add('end;');
+    pOut.Add('');
     pOut.Add('end.');
     ApplyParamNames(pOut);
     FinishUses(pOut);
@@ -3647,8 +3738,8 @@ begin
     pOut.Add('  public');
     pOut.Add('    /// <summary>The service over a shared pipe connection.</summary>');
     pOut.Add('    /// <param name="AConnection">The pipe; not owned.</param>');
-    pOut.Add('    /// <param name="ALogger">The log; nil = silent.</param>');
-    pOut.Add('    constructor Create(AConnection: TPipeClientConnection; const ALogger: IABZLoggingSys = nil);');
+    pOut.Add('    /// <param name="ALogger">The log; pass nil for a silent service.</param>');
+    pOut.Add('    constructor Create(AConnection: TPipeClientConnection; const ALogger: IABZLoggingSys);');
     pOut.Add(Format('    /// <summary>The next key value of %s.</summary>', [pTable]));
     pOut.Add('    /// <returns>The value; 0 without a generator.</returns>');
     pOut.Add('    function NextID: Int64; override;');
@@ -3664,11 +3755,6 @@ begin
     pOut.Add('');
     pOut.Add('implementation');
     pOut.Add('');
-    pOut.Add(Format('constructor TDataService_%s_CLIENT.Create(AConnection: TPipeClientConnection; const ALogger: IABZLoggingSys);', [TableId]));
-    pOut.Add('begin');
-    pOut.Add(Format('  inherited Create(AConnection, ''%s'', ALogger);', [TableId]));
-    pOut.Add('end;');
-    pOut.Add('');
     Body(Format('KeyError(const Obj: Imc%s): string', [TableId]), 'CL-LOAD');
     pOut.Add(Format('function TDataService_%s_CLIENT.KeyPayload(const Obj: Imc%s): TBytes;', [TableId, TableId]));
     pOut.Add('begin');
@@ -3680,8 +3766,14 @@ begin
     pOut.Add(if LogObj = '' then Format('  Result := ''%s'';', [LogFmt]) else Format('  Result := Format(''%s'', [%s]);', [LogFmt, LogObj]));
     pOut.Add('end;');
     pOut.Add('');
-    Body(Format('BuildKeyPayload(%s): TBytes', [Sig]), 'CL-KEY');
+    { bodies in declaration order (method-order): Create, NextID, BuildKeyPayload follow the protected key methods }
+    pOut.Add(Format('constructor TDataService_%s_CLIENT.Create(AConnection: TPipeClientConnection; const ALogger: IABZLoggingSys);', [TableId]));
+    pOut.Add('begin');
+    pOut.Add(Format('  inherited Create(AConnection, ''%s'', ALogger);', [TableId]));
+    pOut.Add('end;');
+    pOut.Add('');
     Body('NextID: Int64', 'CL-NEXTID');
+    Body(Format('BuildKeyPayload(%s): TBytes', [Sig]), 'CL-KEY');
     Body(Format('Delete(%s): Boolean', [Sig]), 'CL-DEL',
       if LogDir = '' then Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), ''%s'');', [ArgDir, LogFmt])
       else Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), Format(''%s'', [%s]));', [ArgDir, LogFmt, LogDir]));
@@ -5275,7 +5367,7 @@ begin
   FChangedRegions:= nil;
   FStreamNotes:= nil;
   Text:= pText;
-  if not pIsInterface and HasEnum(FFieldList) then
+  if not pIsInterface and HasHandStreamed(FFieldList) then
   begin
     Text:= InsertByteStreamRegions(pText, Note);
     if Note <> '' then
