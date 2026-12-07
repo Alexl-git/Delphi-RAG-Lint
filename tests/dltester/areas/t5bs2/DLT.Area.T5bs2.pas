@@ -10,7 +10,10 @@ implementation
 uses
   DLT.T5bs2.IdentifierCaseMismatch,
   DLT.T5bs2.InitOrderHazard,
+  DLT.T5bs2.LhTypes,
   DLT.T5bs2.ManagedClass,
-  DLT.T5bs2.ObjleakInterproc;
+  DLT.T5bs2.ObjleakInterproc,
+  DLT.T5bs2.ParameterTypeTooWide,
+  DLT.T5bs2.PurityRules;
 
 end.

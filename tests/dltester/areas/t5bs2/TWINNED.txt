@@ -2,3 +2,6 @@ run_identifier_case_mismatch_refs -> IdentifierCaseMismatch
 run_init_order_hazard -> InitOrderHazard
 run_managed_class -> ManagedClass
 run_objleak_interproc -> ObjleakInterproc
+run_lh_types -> LhTypes  PARTIAL (ref_types-dropped arm: needs writable sqlite)
+run_parameter_type_too_wide -> ParameterTypeTooWide
+run_purity_rules -> PurityRules
