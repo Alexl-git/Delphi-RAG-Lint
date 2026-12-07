@@ -236,6 +236,7 @@ implementation
 
 uses
   System.Math,
+  System.RegularExpressions, { TRegEx -- EndsInIfExpression in discarded-effect-free-result }
   DRagLint.Lint.ReviewMarker,
   TreeSitter,
   DRagLint.Index.Glob,
@@ -3985,6 +3986,34 @@ var
     cannot classify, answers False and the rule stays silent. Under-reporting a
     discarded call costs nothing; reporting a used result is the one thing that
     makes a reader stop trusting the whole report. }
+  { 1.67 L5-LINTFIX (INBOX lint-ifexpr-else-eol-discarded-result): True when the `then` / `else` that ends
+    code line ALineNo belongs to a Delphi 13 if-EXPRESSION, not an if-statement -- `Result := if C then A else`
+    followed by the else-value on the next line. The text from ALineNo back to the previous `;`-terminated
+    line (at most CIfExprLookBack code lines) is joined and searched for an `if` that follows `:=`, an open
+    bracket, a comma or an operator: the positions where only an expression can stand. Without this the
+    else-value read as a fresh statement and its USED result was reported discarded. }
+  function EndsInIfExpression(const ALines: TArray<string>; ALineNo: Integer): Boolean;
+  const
+    CIfExprLookBack = 20;
+    CIfExprRe = '(:=|[(\[,=<>+\-*/])\s*if\b';
+  var
+    Joined: string ;
+    Seen  : Integer;
+  begin
+    Joined:= '';
+    Seen:= 0;
+    for var I:= ALineNo downto 1 do
+    begin
+      var S: string:= StatementText(ALines[I - 1]);
+      if S = '' then Continue;
+      if (I < ALineNo) and (S[Length(S)] = ';') then Break;
+      Joined:= S + ' ' + Joined;
+      Inc(Seen);
+      if Seen >= CIfExprLookBack then Break;
+    end;
+    Result:= TRegEx.IsMatch(Joined, CIfExprRe, [roIgnoreCase]);
+  end;
+
   function StartsNewStatement(const ALines: TArray<string>; ALineNo: Integer): Boolean;
   var
     I, W: Integer;
@@ -3997,12 +4026,14 @@ var
       { ';' ends a statement; ':' ends a label or a case arm. }
       if CharInSet(S[Length(S)], [';', ':']) then Exit(True);
       { Otherwise only a boundary KEYWORD will do, and only when the line
-        actually ends in an identifier. }
+        actually ends in an identifier. A `then` / `else` of an if-EXPRESSION
+        continues the expression (EndsInIfExpression). }
       W:= Length(S);
       while (W > 0) and CharInSet(S[W], CWordChars) do Dec(W);
       if W < Length(S) then
         for var B in CBoundaryWords do
-          if SameText(Copy(S, W + 1, MaxInt), B) then Exit(True);
+          if SameText(Copy(S, W + 1, MaxInt), B) then
+            Exit(not (MatchText(B, ['then', 'else']) and EndsInIfExpression(ALines, I)));
       Exit(False);
     end;
     Result:= False;
