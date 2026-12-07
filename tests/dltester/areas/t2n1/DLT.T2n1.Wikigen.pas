@@ -1,6 +1,6 @@
 unit DLT.T2n1.Wikigen;
 
-/// <summary>Twin of run_v156_WIKIGEN.ps1: `repo gen-wiki` (lane WIKIGEN, CC-3): pages per table / per field, determinism, stale pages, ASCII + CRLF, --dry-run, usage exit; PARTIAL: the project-section arm D1, D2, D4 (a hand-filled index fixture made by tests\fixtures\v156\WIKIGEN\mkdb.py) has no twin (python); D3 (no project sections without --db) is twinned.</summary>
+/// <summary>Twin of run_v156_WIKIGEN.ps1: `repo gen-wiki` (lane WIKIGEN, CC-3): pages per table / per field, determinism, stale pages, ASCII + CRLF, --dry-run, usage exit; PARTIAL: the project-section arm D1, D2, D4 (a hand-filled index fixture made by tests\fixtures\v156\WIKIGEN\mkdb.ps1, formerly mkdb.py) has no twin yet; D3 (no project sections without --db) is twinned.</summary>
 /// <remarks>Same checks and expectations as the runner (A0..A9, B1..B5, C1, C2, D3). The engine runs in-process (TDLEngine), stdout and stderr merged as the runner's 2&gt;&amp;1. Scratch folder from TC4Fx. Category t2n1.</remarks>
 
 interface
