@@ -144,13 +144,13 @@ $script:WaitScale = 3
 # GUARD-FLAKY (1.41): a fixed allowance still lost to a 100%-CPU box. With -Progress (a scriptblock returning any
 # value, e.g. the engine's CPU ticks or its stderr length) the allowance is an IDLE window: the clock restarts every
 # time the value changes, so a slow-but-working engine is never cut off, while a stalled one still fails after
-# $Ms idle. Hard cap 10 min so a runaway cannot hang the battery.
-function WaitUntil([scriptblock]$Pred, [int]$Ms, [scriptblock]$Progress = $null) {
+# $Ms idle. Hard cap 10 min (-CapMs overrides, e.g. B3 on a loaded box) so a runaway cannot hang the battery.
+function WaitUntil([scriptblock]$Pred, [int]$Ms, [scriptblock]$Progress = $null, [int]$CapMs = 600000) {
   $Ms = $Ms * $script:WaitScale
   $sw = [System.Diagnostics.Stopwatch]::StartNew()
   $total = [System.Diagnostics.Stopwatch]::StartNew()
   $last = if ($Progress) { "$(& $Progress)" } else { '' }
-  while ($sw.ElapsedMilliseconds -lt $Ms -and $total.ElapsedMilliseconds -lt 600000) {
+  while ($sw.ElapsedMilliseconds -lt $Ms -and $total.ElapsedMilliseconds -lt $CapMs) {
     if (& $Pred) { return $true }
     Start-Sleep -Milliseconds 40
     if ($Progress) { $now = "$(& $Progress)"; if ($now -ne $last) { $last = $now; $sw.Restart() } }
@@ -426,10 +426,11 @@ if ($leafBz -ne '') { try { $rb = Send-Ctl $leafBz "shutdown`t1" 10000 } catch {
 $busyMs = $sw.ElapsedMilliseconds
 Check 'B1 reply is busy<TAB>pid<TAB>textDocument/didOpen' ($rb -eq "busy`t$($Bz.P.Id)`ttextDocument/didOpen") "got [$rb] after $busyMs ms"
 Check 'B2 engine B still running after the refusal' (-not $Bz.P.HasExited) ''
-$diagDone = WaitUntil { (OutText $Bz) -match 'publishDiagnostics.*BigUnit' } 120000 { EngineProgress $Bz }
+$diagDone = WaitUntil { (OutText $Bz) -match 'publishDiagnostics.*BigUnit' } 120000 { EngineProgress $Bz } 1800000   # 1.67 L2 T-03: 30 min hard cap (10 min flaked on a loaded box)
 Check 'B3 engine B finished the request it was busy with (diagnostics published)' $diagDone ''
 Check 'B4 db md5 unchanged after the refusal' ((Md5 $c4) -eq $md5c4) ''
-Check 'B5 stderr records the refusal with the reason' ((ErrText $Bz) -match 'control channel:.*REFUSED.*textDocument/didOpen') ''
+# 1.67 L2 T-03: stderr is harvested by ReadAsync tasks (Pump), so wait for the line instead of a single look.
+Check 'B5 stderr records the refusal with the reason' (WaitUntil { (ErrText $Bz) -match 'control channel:.*REFUSED.*textDocument/didOpen' } 5000 { EngineProgress $Bz }) ''
 
 # ---- F1: --force with a compliant engine takes the graceful path -------------
 Write-Host ''
@@ -502,7 +503,7 @@ Check 'H-S1 reply is the busy "not finished" answer' ($rs -match '^busy\t' -and 
 $null = WaitUntil { $Hs.P.HasExited } 30000 { EngineProgress $Hs }
 $hsMs = $sw.ElapsedMilliseconds
 Check 'H-S2 engine HS exited promptly after its 3 s store close (< 8500 ms from the request; measured 6.1 s fixed, 11.2 s with the 5 s reply join)' ($Hs.P.HasExited -and ($hsMs -lt 8500)) "$hsMs ms"
-Check 'H-S3 the audit names the grace in ms, not 0 s' ((ErrText $Hs) -match 'not closed its stores after 500 ms') ''
+Check 'H-S3 the audit names the grace in ms, not 0 s' (WaitUntil { (ErrText $Hs) -match 'not closed its stores after 500 ms' } 5000 { EngineProgress $Hs }) ''
 
 Write-Host ''
 Write-Host 'H-P: POSITIVE CONTROL -- same seams, hang shorter than the grace -> exiting (the FDone path)' -ForegroundColor Cyan
