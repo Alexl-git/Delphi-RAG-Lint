@@ -171,15 +171,13 @@ Check 'index reports 0 parse errors (a padded dotted name is legal Delphi and mu
   (-not (($indexOut -join ' ') -match '[1-9]\d* errors')) "$($indexOut -join ' | ')"
 
 # --- Probes. ----------------------------------------------------------------------
-$script:PySql = Join-Path $WorkDir 'sql.py'
-Write-Ascii $script:PySql @'
-import sqlite3, sys
-con = sqlite3.connect("file:%s?mode=ro" % sys.argv[1].replace("\\", "/"), uri=True)
-print("\n".join("|".join("" if v is None else str(v) for v in r)
-                for r in con.execute(sys.argv[2]).fetchall()))
-con.close()
-'@
-function Sql([string]$Q) { return ((python $script:PySql $db $Q) -join "`n").Trim() }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+# Sql <query> -> rows as text: columns joined by '|' (NULL = empty), rows by LF, trimmed
+function Sql([string]$Q) {
+  $lines = foreach ($r in [DlSqlite]::Query($db, $Q)) { (@($r | ForEach-Object { if ($null -eq $_) { '' } else { [string]$_ } })) -join '|' }
+  return (@($lines) -join "`n").Trim()
+}
 # Any byte <= 0x20 anywhere in the value. GLOB, not LIKE: LIKE would need one
 # pattern per byte and is case-folding; a character class is exact.
 $wsGlob = "GLOB '*[' || char(32) || char(9) || char(10) || char(11) || char(12) || char(13) || ']*'"

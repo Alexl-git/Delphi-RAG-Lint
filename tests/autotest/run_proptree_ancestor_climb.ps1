@@ -498,21 +498,19 @@ function Get-Tree([string]$QName) {
 
 # --- Sanity: the fixture really does present an UNRESOLVED 'TAmb9' edge, i.e. -----
 #     this test is exercising the fallback and not a happy index-time resolution.
-$script:PyEdge = Join-Path $WorkDir 'read_edge.py'
-Write-Ascii $script:PyEdge @'
-import sqlite3, sys
-con = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True); c = con.cursor()
-r = c.execute(
-    "SELECT ta.ancestor_kind, ta.ancestor_symbol_id FROM type_ancestors ta "
-    "JOIN symbols s ON s.id = ta.symbol_id AND s.kind='class' AND s.name=? "
-    "WHERE ta.ancestor_name=? LIMIT 1", (sys.argv[2], sys.argv[3])).fetchone()
-print('NOROW' if r is None else "%s|%s" % (r[0] or '', 'NULL' if r[1] is None else 'SET'))
-con.close()
-'@
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+# Read-Edge <db> <class> <ancestor> -> 'NOROW' or '<ancestor_kind>|SET|NULL' (ancestor_symbol_id resolved or not)
+function Read-Edge([string]$Db, [string]$Cls, [string]$Anc) {
+  $r = [DlSqlite]::Query($Db, ("SELECT ta.ancestor_kind, ta.ancestor_symbol_id FROM type_ancestors ta JOIN symbols s ON s.id = ta.symbol_id AND s.kind='class' AND s.name='{0}' WHERE ta.ancestor_name='{1}' LIMIT 1" -f $Cls.Replace("'", "''"), $Anc.Replace("'", "''")))
+  if ($r.Count -eq 0) { return 'NOROW' }
+  $k = if ($null -eq $r[0][0]) { '' } else { [string]$r[0][0] }
+  return ('{0}|{1}' -f $k, $(if ($null -eq $r[0][1]) { 'NULL' } else { 'SET' }))
+}
 Write-Host ''
 Write-Host 'fixture sanity: the break really is an UNRESOLVED edge' -ForegroundColor Cyan
-$edgeMid  = (python $script:PyEdge $db 'TMid9'  'TAmb9').Trim()
-$edgeRoot = (python $script:PyEdge $db 'TRoot9' 'TMid9').Trim()
+$edgeMid  = Read-Edge $db 'TMid9'  'TAmb9'
+$edgeRoot = Read-Edge $db 'TRoot9' 'TMid9'
 Check "Mid9A.TMid9's 'TAmb9' edge is UNRESOLVED (the fallback is what must fix it)" ($edgeMid -eq '?|NULL') "edge=$edgeMid"
 Check "Zed.Root9.TRoot9's 'TMid9' edge IS resolved (so the climb reaches a 2nd unit)" ($edgeRoot -like 'class|SET') "edge=$edgeRoot"
 
@@ -581,7 +579,7 @@ Check "depth cap: marker at hop $deepFar (BEYOND the cap) is NOT reached" ($null
 # --- CASE E: criterion 5 where the ancestor name has a SINGLE candidate. -----------
 Write-Host ''
 Write-Host 'Case E: single-candidate ancestor in another namespace is REFUSED (criterion 5)' -ForegroundColor Cyan
-$edgeSole = (python $script:PyEdge $db 'TVclSole9' 'TSoleAlias9').Trim()
+$edgeSole = Read-Edge $db 'TVclSole9' 'TSoleAlias9'
 Check "fixture sanity: TVclSole9's alias edge is UNRESOLVED (so the fallback runs)" ($edgeSole -eq '?|NULL') "edge=$edgeSole"
 $tE = Get-Tree 'Vcl.Sole9.TVclSole9'
 Check "fixture sanity: TVclSole9 resolves as a class" ($null -ne $tE -and $tE.root_type -eq 'TVclSole9') "root_type=$($tE.root_type)"

@@ -23,7 +23,7 @@
        a `--no-prune` that evaporates at the process boundary is the same bug
        one layer down.
 
-  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. Needs `python` on PATH.
+  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. DB reads go through the engine's sqlite3.dll (tests\DlSqlite.ps1).
 #>
 [CmdletBinding()]
 param([string]$Exe = '')
@@ -147,33 +147,21 @@ end;
 end.
 '@
 
-# rows.py <db> files|symbols|orphans [pattern]
-$rowsPy = Join-Path $scratch 'rows.py'
-@'
-import sqlite3, sys, os
-db, what = sys.argv[1], sys.argv[2]
-pat = ('%' + sys.argv[3].lower() + '%') if len(sys.argv) > 3 else '%'
-if not os.path.exists(db):
-    print('MISSING-DB')
-    sys.exit(0)
-c = sqlite3.connect(db)
-try:
-    if what == 'files':
-        n = c.execute("SELECT COUNT(*) FROM files WHERE LOWER(path) LIKE ?", (pat,)).fetchone()[0]
-    elif what == 'symbols':
-        n = c.execute("SELECT COUNT(*) FROM symbols s JOIN files f ON f.id = s.file_id "
-                      "WHERE LOWER(f.path) LIKE ?", (pat,)).fetchone()[0]
-    else:
-        n = c.execute("SELECT COUNT(*) FROM symbols WHERE file_id NOT IN "
-                      "(SELECT id FROM files)").fetchone()[0]
-    print(n)
-except sqlite3.Error as e:
-    print('ERROR:' + str(e))
-c.close()
-'@ | Set-Content $rowsPy -Encoding ascii
+# Rows <db> files|symbols|orphans [pattern] -> count as text, MISSING-DB, or ERROR:<msg>
+. "$PSScriptRoot\..\DlSqlite.ps1"
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 function Rows([string]$Db, [string]$What, [string]$Pat = '') {
-  if ($Pat -eq '') { return ((& python $rowsPy $Db $What) -join '') }
-  return ((& python $rowsPy $Db $What $Pat) -join '')
+  if (-not (Test-Path -LiteralPath $Db)) { return 'MISSING-DB' }
+  $like = if ($Pat -eq '') { '%' } else { '%' + $Pat.ToLower() + '%' }
+  $like = $like.Replace("'", "''")
+  try {
+    $sql = switch ($What) {
+      'files'   { "SELECT COUNT(*) FROM files WHERE LOWER(path) LIKE '$like'" }
+      'symbols' { "SELECT COUNT(*) FROM symbols s JOIN files f ON f.id = s.file_id WHERE LOWER(f.path) LIKE '$like'" }
+      default   { "SELECT COUNT(*) FROM symbols WHERE file_id NOT IN (SELECT id FROM files)" }
+    }
+    return [string][DlSqlite]::Scalar($Db, $sql)
+  } catch { return 'ERROR:' + $_.Exception.Message }
 }
 
 # A "would remove" report names the file AND says it was suppressed. Matching

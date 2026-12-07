@@ -26,7 +26,7 @@
         NEWER and is NOT told to re-derive with --resolve-only (the old note
         gave "your edges are stale, re-derive" for both directions)
 
-  The stamp is planted with python's sqlite3 and CHECKPOINTED, exactly as the
+  The stamp is planted through the engine's sqlite3.dll and CHECKPOINTED, exactly as the
   sibling suite does, so the md5 before the run is of a file that holds it.
 
   RED FIRST against the merged 1.17.0-alpha engine: R1/R2/R5 exit 0 and stamp
@@ -60,28 +60,19 @@ $Exe = (Resolve-Path $Exe).Path
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 
-$pyGet = Join-Path $WorkDir 'meta_get.py'
-WriteAscii $pyGet @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-r = c.execute("SELECT value FROM schema_meta WHERE key = ?", (sys.argv[2],)).fetchone()
-print('' if r is None else r[0])
-c.close()
-'@
-$pySet = Join-Path $WorkDir 'meta_set.py'
-WriteAscii $pySet @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-if sys.argv[3] == '<DELETE>':
-    c.execute("DELETE FROM schema_meta WHERE key = ?", (sys.argv[2],))
-else:
-    c.execute("INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)", (sys.argv[2], sys.argv[3]))
-c.commit()
-c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-c.close()
-'@
-function MetaGet([string]$Db, [string]$Key) { (& python $pyGet $Db $Key).Trim() }
-function MetaSet([string]$Db, [string]$Key, [string]$Value) { & python $pySet $Db $Key $Value | Out-Null }
+. "$PSScriptRoot\..\DlSqlite.ps1"
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function MetaGet([string]$Db, [string]$Key) {
+  $v = [DlSqlite]::Scalar($Db, "SELECT value FROM schema_meta WHERE key = '" + $Key.Replace("'", "''") + "'")
+  if ($null -eq $v) { return '' } else { return ([string]$v).Trim() }
+}
+function MetaSet([string]$Db, [string]$Key, [string]$Value) {
+  $k = $Key.Replace("'", "''")
+  if ($Value -eq '<DELETE>') { $sql = "DELETE FROM schema_meta WHERE key = '$k'" }
+  else { $sql = "INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('$k', '" + $Value.Replace("'", "''") + "')" }
+  [void][DlSqlite]::Exec($Db, $sql)
+  [void][DlSqlite]::Exec($Db, 'PRAGMA wal_checkpoint(TRUNCATE)')
+}
 function StampVersion([string]$Fp) { if ($Fp -match '^r=([^;]+);') { return $Matches[1] } else { return '' } }
 function PlantResolver([string]$Db, [string]$Version) {
   $fp = MetaGet $Db 'resolver_fingerprint'

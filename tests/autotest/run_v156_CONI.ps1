@@ -182,24 +182,22 @@ try {
   # ---- I12: code links (call_literal_args; seeded when no emitter of this build filled it) ----
   $args0 = One $db "SELECT COUNT(*) FROM call_literal_args WHERE callee_name IN ('FieldByName', 'FindField')"
   if ($args0 -eq 0) {
-    $py = Join-Path $work 'seed.py'
-    [IO.File]::WriteAllText($py, @'
-import sqlite3, sys
-con = sqlite3.connect(sys.argv[1])
-def fid(name):
-    return con.execute("SELECT id FROM files WHERE lower(path) LIKE ?", ('%' + name,)).fetchone()[0]
-def sym(name):
-    r = con.execute("SELECT id FROM symbols WHERE name = ? AND kind IN ('method', 'procedure', 'function') ORDER BY id", (name,)).fetchone()
-    return r[0] if r else None
-rows = [(fid('umain.pas'), 0, sym('CustomerNameChanged'), 40, 24, 'FieldByName', 'qryCustomers', 0, 1, 40, 36, 'string', 'NAME'),
-        (fid('umain.pas'), 1, sym('CustomerNameChanged'), 42, 26, 'FindField', 'Self.tblSuppliers', 0, 1, 42, 36, 'string', 'NAME'),
-        (fid('umain.pas'), 2, sym('CustomerNameChanged'), 43, 5, 'Locate', 'qryCustomers', 0, 3, 43, 12, 'string', 'NAME'),
-        (fid('utools.pas'), 0, sym('CopyName'), 13, 7, 'FieldByName', 'pDs', 0, 1, 13, 19, 'string', 'NAME')]
-con.executemany("INSERT INTO call_literal_args (file_id, ordinal, symbol_id, call_line, call_col, callee_name, receiver_text, arg_index, arg_count, lit_line, lit_col, lit_kind, value) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
-con.commit()
-con.close()
-'@, [Text.Encoding]::ASCII)
-    & { $ErrorActionPreference = 'Continue'; & python $py $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
+    . (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+    Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+    function Seed-FileId([string]$Name) { [DlSqlite]::Scalar($db, "SELECT id FROM files WHERE lower(path) LIKE '%$Name'") }
+    function Seed-SymId([string]$Name) {
+      $v = [DlSqlite]::Scalar($db, "SELECT id FROM symbols WHERE name = '$Name' AND kind IN ('method', 'procedure', 'function') ORDER BY id")
+      if ($null -eq $v) { return 'NULL' } else { return [string]$v }
+    }
+    $seedRows = @(
+      @('umain.pas', 0, 'CustomerNameChanged', 40, 24, 'FieldByName', 'qryCustomers', 0, 1, 40, 36, 'string', 'NAME'),
+      @('umain.pas', 1, 'CustomerNameChanged', 42, 26, 'FindField', 'Self.tblSuppliers', 0, 1, 42, 36, 'string', 'NAME'),
+      @('umain.pas', 2, 'CustomerNameChanged', 43, 5, 'Locate', 'qryCustomers', 0, 3, 43, 12, 'string', 'NAME'),
+      @('utools.pas', 0, 'CopyName', 13, 7, 'FieldByName', 'pDs', 0, 1, 13, 19, 'string', 'NAME'))
+    $seedSql = foreach ($s in $seedRows) {
+      "INSERT INTO call_literal_args (file_id, ordinal, symbol_id, call_line, call_col, callee_name, receiver_text, arg_index, arg_count, lit_line, lit_col, lit_kind, value) VALUES ($(Seed-FileId $s[0]), $($s[1]), $(Seed-SymId $s[2]), $($s[3]), $($s[4]), '$($s[5])', '$($s[6])', $($s[7]), $($s[8]), $($s[9]), $($s[10]), '$($s[11])', '$($s[12])');"
+    }
+    [void][DlSqlite]::Exec($db, ($seedSql -join ' '))
   }
   Edit (Join-Path $app 'uJoin.dfm') "Caption = 'Join'" "Caption = 'Join 2'"
   $r5 = Index $app $db

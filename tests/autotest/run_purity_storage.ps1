@@ -86,32 +86,32 @@ try {
   #    reads as schema-current, and a READ-ONLY open never runs Migrate -- so
   #    every reader must tolerate the columns being ABSENT, not only NULL.
   #    Fixture: index a second DB with THIS engine, then DROP the three columns
-  #    through python's sqlite3 (drag-lint sql is read-only by design). The
+  #    through the engine's sqlite3.dll (drag-lint sql is read-only by design). The
   #    precondition (5a) proves the fixture really lacks them, so 5b cannot
   #    pass vacuously against a DB that still has the columns.
   $db2 = Join-Path $WorkDir 'legacy.sqlite'
   $null = & { $ErrorActionPreference = 'Continue'; & $Exe index $src --db $db2 2>&1 | ForEach-Object { "$_" } }
-  $py = Get-Command python -ErrorAction SilentlyContinue
-  if ($null -eq $py) {
-    Check '5a. legacy fixture: python (sqlite3) available to drop the columns' $false 'python not on PATH -- cannot build the column-less fixture'
-  } else {
-    $drop = "import sqlite3; c = sqlite3.connect(r'$db2'); [c.execute('ALTER TABLE symbol_facts DROP COLUMN ' + n) for n in ('effect_free', 'effect_summary', 'effect_witness')]; c.commit(); c.close()"
-    $pyOut = (& { $ErrorActionPreference = 'Continue'; & python -c $(if ($PSVersionTable.PSVersion.Major -lt 7) { $drop.Replace('"', '\"') } else { $drop }) 2>&1 | ForEach-Object { "$_" } }) -join "`n"
-    $cols5 = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $db2 --format text --query $colSql 2>&1 | ForEach-Object { "$_" } }) -join "`n"
-    Check '5a. legacy fixture lacks the three columns (precondition for 5b)' `
-      (($cols5 -match '\bwiring\b') -and ($cols5 -notmatch 'effect_free') -and ($cols5 -notmatch 'effect_summary') -and ($cols5 -notmatch 'effect_witness')) $pyOut
-    # document --unit WITHOUT --apply is a preview: read-only open, reaches
-    # GetSymbolFacts for every public decl (Doc.Facts), writes nothing.
-    $docOut = (& { $ErrorActionPreference = 'Continue'; & $Exe document --unit (Join-Path $src 'uOne.pas') --db $db2 --json 2>&1 | ForEach-Object { "$_" } }) -join "`n"
-    $docExit = $LASTEXITCODE
-    Check '5b. read-only verb on the column-less DB: exit 0, no "no such column"' `
-      (($docExit -eq 0) -and ($docOut -notmatch 'no such column')) ("exit=$docExit " + (($docOut -split "`n" | Where-Object { $_ -match 'FATAL|no such column|error' } | Select-Object -First 1)))
-    # A WRITABLE open migrates the columns back in (the path that lets the
-    # purity stage fill them on the next index run).
-    $null = & { $ErrorActionPreference = 'Continue'; & $Exe index $src --db $db2 2>&1 | ForEach-Object { "$_" } }
-    $cols5c = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $db2 --format text --query $colSql 2>&1 | ForEach-Object { "$_" } }) -join "`n"
-    Check '5c. a writable index run on the legacy DB adds the columns (Migrate ALTER)' ($cols5c -match '\beffect_witness\b') ''
+  . (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+  Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+  $dropOut = ''
+  foreach ($col in @('effect_free', 'effect_summary', 'effect_witness')) {
+    $rcDrop = [DlSqlite]::Exec($db2, "ALTER TABLE symbol_facts DROP COLUMN $col")
+    if ($rcDrop -ne 0) { $dropOut += "DROP COLUMN $col rc=$rcDrop " }
   }
+  $cols5 = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $db2 --format text --query $colSql 2>&1 | ForEach-Object { "$_" } }) -join "`n"
+  Check '5a. legacy fixture lacks the three columns (precondition for 5b)' `
+    (($cols5 -match '\bwiring\b') -and ($cols5 -notmatch 'effect_free') -and ($cols5 -notmatch 'effect_summary') -and ($cols5 -notmatch 'effect_witness')) $dropOut
+  # document --unit WITHOUT --apply is a preview: read-only open, reaches
+  # GetSymbolFacts for every public decl (Doc.Facts), writes nothing.
+  $docOut = (& { $ErrorActionPreference = 'Continue'; & $Exe document --unit (Join-Path $src 'uOne.pas') --db $db2 --json 2>&1 | ForEach-Object { "$_" } }) -join "`n"
+  $docExit = $LASTEXITCODE
+  Check '5b. read-only verb on the column-less DB: exit 0, no "no such column"' `
+    (($docExit -eq 0) -and ($docOut -notmatch 'no such column')) ("exit=$docExit " + (($docOut -split "`n" | Where-Object { $_ -match 'FATAL|no such column|error' } | Select-Object -First 1)))
+  # A WRITABLE open migrates the columns back in (the path that lets the
+  # purity stage fill them on the next index run).
+  $null = & { $ErrorActionPreference = 'Continue'; & $Exe index $src --db $db2 2>&1 | ForEach-Object { "$_" } }
+  $cols5c = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $db2 --format text --query $colSql 2>&1 | ForEach-Object { "$_" } }) -join "`n"
+  Check '5c. a writable index run on the legacy DB adds the columns (Migrate ALTER)' ($cols5c -match '\beffect_witness\b') ''
 } finally { Pop-Location }
 # POSITIVE CONTROL against the source: the prepared UPSERT must not name them.
 # The capture must be the REAL column list -- it names the table and a known
