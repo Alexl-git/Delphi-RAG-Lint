@@ -135,7 +135,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding  { 1.52 EXTGAPS2: Utf8ByteColToCharCol -- index columns are character columns }
-  , DRagLint.Doc.SymbolFacts; { 1.67 L6-SQLJOIN: HarvestJoinedSqlTexts -- shares the D18 SQL.Add run rule }
+  , DRagLint.Doc.SymbolFacts; { 1.67 L6-SQLJOIN: HarvestJoinedSqlTexts -- shares the D18 SQL.Add run rule }  // dl:ok circular-uses@245e -- REVIEWED 2026-12-07 INT-MERGE-167: implementation-section use, compiles; extracting the D18 SQL.Add run rule into its own unit is a hashed-surface refactor for 1.68, not a merge-day edit
 
 { 1.52 EXTGAPS2: the 1-based CHARACTER column of ANode's start / end. tree-sitter reports byte columns, so
   every non-ASCII character earlier on the line moved each column the index stored. }

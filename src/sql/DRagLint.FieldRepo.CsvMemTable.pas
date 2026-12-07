@@ -156,11 +156,9 @@ begin
   VEnc := nil;
   VSkip := TEncoding.GetBufferEncoding(pBytes, VEnc, nil);
   if VEnc = nil then
-  begin
     VEnc := if (Length(pBytes) = 0) or
        (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, PAnsiChar(@pBytes[0]), Length(pBytes), nil, 0) > 0)
       then TEncoding.UTF8 else TEncoding.ANSI;
-  end;
   Result := VEnc.GetString(pBytes, VSkip, Length(pBytes) - VSkip);
 end;
 

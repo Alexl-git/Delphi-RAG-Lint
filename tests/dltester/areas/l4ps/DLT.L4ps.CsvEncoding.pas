@@ -46,7 +46,7 @@ const
   WANT   = 'lDef.Name := ''Gr'#$F6#$DF'e'';';
 
 /// <summary>Writes ABody encoded with AEnc (preamble AWithBom) into AWork and returns the generated text.</summary>
-function Generate(const AWork: string; AEnc: TEncoding; AWithBom: Boolean): string;
+function Generate(const AWork: string; AEnc: TEncoding; AWithBom: Boolean): string;  // dl:ok boolean-flag-parameter@b20e -- REVIEWED 2026-12-07 INT-MERGE-167: test helper; the flag IS the case under test (file with / without preamble), two routines would duplicate the body
 var
   Path: string;
   Bytes: TBytes;
