@@ -1,0 +1,8 @@
+unit uEnumDecl2;
+interface
+type
+  TOther = (cmdDelta, cmdOther);
+const
+  cmdLoad = 9;
+implementation
+end.
