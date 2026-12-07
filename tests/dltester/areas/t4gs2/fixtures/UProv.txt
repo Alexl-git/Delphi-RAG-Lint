@@ -1,0 +1,49 @@
+unit uProv;
+
+interface
+
+type
+  TBase = class
+  protected
+    FInh: Integer;
+  end;
+
+  TProvider = class(TBase)
+  private
+    FFlag: Boolean;
+    FValue: Integer;
+    function GetValue: Integer;
+    procedure SetValue(const pV: Integer);
+  public
+    procedure Work;
+    property Flag: Boolean read FFlag write FFlag;
+    property Value: Integer read GetValue write SetValue;
+  end;
+
+implementation
+
+function TProvider.GetValue: Integer;
+begin
+  Result := FValue;
+end;
+
+procedure TProvider.SetValue(const pV: Integer);
+begin
+  FValue := pV;
+end;
+
+procedure TProvider.Work;
+var
+  L: Integer;
+begin
+  FFlag := True; { B1 }
+  if FFlag then { B2 }
+    L := 1; { B9 }
+  Value := 5; { B3 }
+  L := Value;
+  Flag := False; { B5 }
+  FInh := L; { B6 }
+  Self.FFlag := False; { B8 }
+end;
+
+end.

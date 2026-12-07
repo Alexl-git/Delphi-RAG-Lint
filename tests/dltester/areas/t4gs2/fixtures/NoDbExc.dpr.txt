@@ -1,0 +1,7 @@
+program Exc;
+
+uses
+  UExc in 'UExc.pas';
+
+begin
+end.

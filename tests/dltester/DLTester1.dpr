@@ -120,7 +120,10 @@ uses
   DLT.Area.T4e2 in 'areas\t4e2\DLT.Area.T4e2.pas',
   DLT.Area.T4e6 in 'areas\t4e6\DLT.Area.T4e6.pas',
   DLT.Area.T4fs0 in 'areas\t4fs0\DLT.Area.T4fs0.pas',
-  DLT.Area.T4fs1 in 'areas\t4fs1\DLT.Area.T4fs1.pas';
+  DLT.Area.T4fs1 in 'areas\t4fs1\DLT.Area.T4fs1.pas',
+  DLT.Area.T4gs1 in 'areas\t4gs1\DLT.Area.T4gs1.pas',
+  DLT.Area.T4gs2 in 'areas\t4gs2\DLT.Area.T4gs2.pas',
+  DLT.Area.T4gs3 in 'areas\t4gs3\DLT.Area.T4gs3.pas';
 
 const
   EXIT_FAILED = 1;

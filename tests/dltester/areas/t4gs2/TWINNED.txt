@@ -1,0 +1,7 @@
+run_sql_reads_multiline_add.ps1 -> DLT.T4gs2.SqlReadsMultilineAdd   (40 tests, 1:1; unit text = fixtures\SqlAdd.txt)
+run_type_prefix_exception_ancestor.ps1 -> DLT.T4gs2.TypePrefixExceptionAncestor   (48 tests, 1:1; DRAGLINT_RENAME_TEST_UNGATED set around the fixture; split fixture tests\lint-project\typeprefix-split indexed in place)
+run_type_prefix_exception_no_db.ps1 -> DLT.T4gs2.TypePrefixExceptionNoDb   (6 tests, 1:1)
+run_use_edges_bare_write.ps1 -> DLT.T4gs2.UseEdgesBareWrite   (14 tests, 1:1; the runner's FATAL exit on control 1 is a red test 1)
+run_uses_deps_tab_contract.ps1 -> DLT.T4gs2.UsesDepsTabContract   (16 tests, 1:1; pure text scan of src\delphi-plugin, no engine)
+run_uses_fix_include_skip.ps1 -> DLT.T4gs2.UsesFixIncludeSkip   (11 tests, 1:1; index with --library-db none as the runner; fixture tests\fixtures\includeuses copied to scratch)
+PARTIAL: none. SKIPPED: none. RUNNER-RED: none. UNTWINNED: none.
