@@ -162,39 +162,39 @@ begin
     var LFooRun: Integer:= LineOf(Lines, '^  Foo\.Run;', Demo);
     const M = 'textDocument/typeDefinition';
     var R: TT4fRpcResult:= TT4fRpc.LspSession(TS2.Exe, Fx.Work, TT4fDb.Guard(Db), [
-      TT4fLspReq.Req(M, TT4fRpc.PosParams(Uri, LField, 6)),        // 11 FFoo
-      TT4fLspReq.Req(M, TT4fRpc.PosParams(Uri, LMake, 14)),        // 12 Make
-      TT4fLspReq.Req(M, TT4fRpc.PosParams(Uri, LObjUse, 10)),      // 13 Obj in Foo:= Obj.Make
-      TT4fLspReq.Req(M, TT4fRpc.PosParams(Uri, LFooType, 4)),      // 14 TFoo type name
-      TT4fLspReq.Req(M, TT4fRpc.PosParams(Uri, LCount, 6)),        // 15 Count: Integer
+      TT4fLspReq.Req(M, TT4fRpc.PosParams(Uri, LField, 6)),        // 11 FFoo  // dl:ok magic-literal@5a5f -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      TT4fLspReq.Req(M, TT4fRpc.PosParams(Uri, LMake, 14)),        // 12 Make  // dl:ok magic-literal@f2b6 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      TT4fLspReq.Req(M, TT4fRpc.PosParams(Uri, LObjUse, 10)),      // 13 Obj in Foo:= Obj.Make  // dl:ok magic-literal@2a1b -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      TT4fLspReq.Req(M, TT4fRpc.PosParams(Uri, LFooType, 4)),      // 14 TFoo type name  // dl:ok magic-literal@b56b -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      TT4fLspReq.Req(M, TT4fRpc.PosParams(Uri, LCount, 6)),        // 15 Count: Integer  // dl:ok magic-literal@ef50 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       TT4fLspReq.Req(M, TT4fRpc.PosParams(Uri, 1, 0)),             // 16 whitespace
-      TT4fLspReq.Req(M, TT4fRpc.PosParams(LooseUri, 2, 5)),        // 17 unindexed file
-      TT4fLspReq.Req(M, TT4fRpc.PosParams(Uri, LFooRun, 3))], []); // 18 Foo in Foo.Run
+      TT4fLspReq.Req(M, TT4fRpc.PosParams(LooseUri, 2, 5)),        // 17 unindexed file  // dl:ok magic-literal@fa1d -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      TT4fLspReq.Req(M, TT4fRpc.PosParams(Uri, LFooRun, 3))], []); // 18 Foo in Foo.Run  // dl:ok magic-literal@60b7 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     try
       var Init: TJSONValue:= R.ResultOf(1);
       FRec.Add(ID_CAP, (Init is TJSONObject) and (TJSONObject(Init).FindValue('capabilities.typeDefinitionProvider') is TJSONTrue));
       var Errs: string:= '';
-      for var Id: Integer:= 11 to 18 do
+      for var Id: Integer:= 11 to 18 do  // dl:ok large-magic-number@b826, magic-literal@b826 -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
         if R.ErrorOf(Id) <> nil then
           Errs:= Errs + (if Errs = '' then '' else ',') + IntToStr(R.ErrorOf(Id).GetValue<Integer>('code', 0));
-      var Has11: Boolean:= R.Response(11) <> nil;
-      FRec.Add(ID_ANS, Has11 and (R.ErrorOf(11) = nil), (if Errs <> '' then 'error=' + Errs else ''));
+      var Has11: Boolean:= R.Response(11) <> nil;  // dl:ok magic-literal@d70d -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add(ID_ANS, Has11 and (R.ErrorOf(11) = nil), (if Errs <> '' then 'error=' + Errs else ''));  // dl:ok magic-literal@600b -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       if not Has11 then
         Exit;
       var N, Ln: Integer;
-      N:= LocCount(R, 11, Ln);
+      N:= LocCount(R, 11, Ln);  // dl:ok magic-literal@f076 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add(ID_A, (N = 1) and (Ln = LFooType), Format('got=%d/%d want=%d', [N, Ln, LFooType]));
-      N:= LocCount(R, 12, Ln);
+      N:= LocCount(R, 12, Ln);  // dl:ok magic-literal@07b5 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add(ID_B, (N = 1) and (Ln = LFooType), Format('got=%d/%d want=%d', [N, Ln, LFooType]));
-      N:= LocCount(R, 13, Ln);
+      N:= LocCount(R, 13, Ln);  // dl:ok magic-literal@48ce -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add(ID_C, (N = 1) and (Ln = LBarType), Format('got=%d/%d want=%d', [N, Ln, LBarType]));
-      N:= LocCount(R, 14, Ln);
+      N:= LocCount(R, 14, Ln);  // dl:ok magic-literal@dc3f -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add(ID_D, (N = 1) and (Ln = LFooType), Format('got=%d/%d want=%d', [N, Ln, LFooType]));
-      N:= LocCount(R, 18, Ln);
+      N:= LocCount(R, 18, Ln);  // dl:ok large-magic-number@d920, magic-literal@d920 -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add(ID_E, (N = 1) and (Ln = LFooType), Format('got=%d/%d want=%d', [N, Ln, LFooType]));
-      FRec.Add(ID_F, (R.Response(15) <> nil) and (LocCount(R, 15, Ln) = 0) and (R.ErrorOf(15) = nil));
-      FRec.Add(ID_G, (R.Response(16) <> nil) and (LocCount(R, 16, Ln) = 0) and (R.ErrorOf(16) = nil));
-      FRec.Add(ID_H, (R.Response(17) <> nil) and (LocCount(R, 17, Ln) = 0) and (R.ErrorOf(17) = nil));
+      FRec.Add(ID_F, (R.Response(15) <> nil) and (LocCount(R, 15, Ln) = 0) and (R.ErrorOf(15) = nil));  // dl:ok magic-literal@a871 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add(ID_G, (R.Response(16) <> nil) and (LocCount(R, 16, Ln) = 0) and (R.ErrorOf(16) = nil));  // dl:ok magic-literal@d659 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add(ID_H, (R.Response(17) <> nil) and (LocCount(R, 17, Ln) = 0) and (R.ErrorOf(17) = nil));  // dl:ok large-magic-number@e256, magic-literal@e256 -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     finally
       R.Free;
     end;

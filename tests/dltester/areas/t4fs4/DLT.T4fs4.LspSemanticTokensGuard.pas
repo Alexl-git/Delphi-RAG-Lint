@@ -147,11 +147,11 @@ begin
 end;
 
 /// <summary>True when a token matches (pLen / pTyp / pDecl = -1 means "any").</summary>
-function Has(const pToks: TArray<TTok>; pLine, pCol, pLen, pTyp: Integer; pDecl: Boolean): Boolean;
+function Has(const pToks: TArray<TTok>; pLine, pCol, pLen, pTyp: Integer; pDecl: Boolean): Boolean;  // dl:ok boolean-flag-parameter@c592 -- REVIEWED 2026-12-08 DTEST4F: test helper mirroring one runner function switch; splitting it would duplicate the session script
 begin
   Result:= False;
   for var T: TTok in pToks do
-    if (T.Line = pLine) and (T.Col = pCol) and ((pLen < 0) or (T.Len = pLen)) and ((pTyp < 0) or (T.Typ = pTyp)) and (not pDecl or ((T.Mods and 1) = 1)) then
+    if (T.Line = pLine) and (T.Col = pCol) and ((pLen < 0) or (T.Len = pLen)) and ((pTyp < 0) or (T.Typ = pTyp)) and (not pDecl or ((T.Mods and 1) = 1)) then  // dl:ok boolean-expression-complexity@9bc1 -- REVIEWED 2026-12-08 DTEST4F: one transcribed token predicate of the runner
       Exit(True);
 end;
 
@@ -198,7 +198,7 @@ begin
       FRec.Add(ID_MODS, Mods = 'declaration', 'got=' + Mods);
       var Res: TJSONValue:= R.ResultOf(ID_SEM);
       FRec.Add(ID_ANS, Res is TJSONObject);
-      if not (Res is TJSONObject) then
+      if Res is not TJSONObject then
         Exit;
       var Data: TJSONArray:= TJSONObject(Res).GetValue<TJSONArray>('data', nil);
       FRec.Add(ID_MULT, (Data <> nil) and (Data.Count > 0) and (Data.Count mod TOK_FIELDS = 0), 'count=' + (if Data = nil then '0' else IntToStr(Data.Count)));
@@ -212,22 +212,22 @@ begin
         if (Toks[I - 1].Line = Toks[I].Line) and (Toks[I].Col < Toks[I - 1].Col + Toks[I - 1].Len) then
           Overlap:= True;
       FRec.Add(ID_OVER, not Overlap);
-      FRec.Add(ID_KW, Has(Toks, 0, 0, 4, T_KEYWORD, False));
+      FRec.Add(ID_KW, Has(Toks, 0, 0, 4, T_KEYWORD, False));  // dl:ok magic-literal@8c3a -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       var LCom: Integer:= LineOf(Lines, '^// comment line');
       FRec.Add(ID_COM, Has(Toks, LCom, 0, -1, T_COMMENT, False), 'line=' + IntToStr(LCom));
       var LStr: Integer:= LineOf(Lines, 'CName = ''abc''');
-      FRec.Add(ID_STR, Has(Toks, LStr, Lines[LStr].IndexOf(''''), 5, T_STRING, False));
+      FRec.Add(ID_STR, Has(Toks, LStr, Lines[LStr].IndexOf(''''), 5, T_STRING, False));  // dl:ok magic-literal@caf9 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       var LNum: Integer:= LineOf(Lines, '\+ 42;');
       FRec.Add(ID_NUM, Has(Toks, LNum, Lines[LNum].IndexOf('42'), 2, T_NUMBER, False));
       var LCls: Integer:= LineOf(Lines, '^\s*TThing = class');
-      FRec.Add(ID_CLS, Has(Toks, LCls, Lines[LCls].IndexOf('TThing'), 6, T_CLASS, True), 'line=' + IntToStr(LCls));
+      FRec.Add(ID_CLS, Has(Toks, LCls, Lines[LCls].IndexOf('TThing'), 6, T_CLASS, True), 'line=' + IntToStr(LCls));  // dl:ok magic-literal@a9f4 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       var LMth: Integer:= LineOf(Lines, '^\s*function Thrice');
-      FRec.Add(ID_MTH, Has(Toks, LMth, Lines[LMth].IndexOf('Thrice'), 6, T_METHOD, True), 'line=' + IntToStr(LMth));
+      FRec.Add(ID_MTH, Has(Toks, LMth, Lines[LMth].IndexOf('Thrice'), 6, T_METHOD, True), 'line=' + IntToStr(LMth));  // dl:ok magic-literal@e0e6 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       var LTwo: Integer:= LineOf(Lines, '^\{ two-line');
       FRec.Add(ID_TWO, Has(Toks, LTwo, 0, Lines[LTwo].Length, T_COMMENT, False) and Has(Toks, LTwo + 1, 0, Lines[LTwo + 1].Length, T_COMMENT, False), 'line=' + IntToStr(LTwo));
       var LGiz: Integer:= LineOf(Lines, '^\s+Gizmo was here \} function Gizmo');
       var GizCol: Integer:= Lines[LGiz].IndexOf('Gizmo: Integer');
-      FRec.Add(ID_S5, Has(Toks, LGiz, GizCol, 5, T_FUNCTION, True), 'line=' + IntToStr(LGiz) + ' col=' + IntToStr(GizCol));
+      FRec.Add(ID_S5, Has(Toks, LGiz, GizCol, 5, T_FUNCTION, True), 'line=' + IntToStr(LGiz) + ' col=' + IntToStr(GizCol));  // dl:ok magic-literal@f948 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       var Gone: TJSONValue:= R.ResultOf(ID_GONEREQ);
       FRec.Add(ID_GONE, (R.ErrorOf(ID_GONEREQ) = nil) and (Gone is TJSONObject) and (TJSONObject(Gone).GetValue('data') is TJSONArray) and
         (TJSONObject(Gone).GetValue<TJSONArray>('data').Count = 0));

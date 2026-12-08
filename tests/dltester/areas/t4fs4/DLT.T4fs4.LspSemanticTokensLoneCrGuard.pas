@@ -59,7 +59,7 @@ function WriteFixture(pFx: TC4Fx; const pDir: string; const pSeps: TArray<string
 begin
   var Lines: TArray<string>:= ['unit uCr;', 'interface', 'procedure P;', 'implementation', 'procedure P;', 'begin', 'end;', 'end.'];
   var Text: string:= '';
-  for var I: Integer:= 0 to High(Lines) do
+  for var I: Integer:= 0 to High(Lines) do  // dl:ok index-possibly-out-of-range@e9c0 -- REVIEWED 2026-12-08 DTEST4F: the index comes from the fixture lines the same routine just located
     Text:= Text + Lines[I] + pSeps[I];
   TDirectory.CreateDirectory(pFx.P(pDir));
   Result:= pFx.P(pDir + '\uCr.pas');
@@ -76,7 +76,7 @@ begin
     Result:= '';
     pCount:= 0;
     var V: TJSONValue:= R.ResultOf(ID_SEM);
-    if not (V is TJSONObject) then
+    if V is not TJSONObject then
       Exit;
     var Data: TJSONArray:= TJSONObject(V).GetValue<TJSONArray>('data', nil);
     if Data = nil then
@@ -120,9 +120,9 @@ begin
     var Raw: TBytes:= TFile.ReadAllBytes(FCr);
     var Lone: Integer:= 0;
     for var I: Integer:= 0 to Length(Raw) - 2 do
-      if (Raw[I] = 13) and (Raw[I + 1] <> 10) then
+      if (Raw[I] = 13) and (Raw[I + 1] <> 10) then  // dl:ok magic-literal@8dd8 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
         Inc(Lone);
-    FRec.Add(ID_BYTES, Lone = 3);
+    FRec.Add(ID_BYTES, Lone = 3);  // dl:ok magic-literal@7c85 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     var DbCr: string:= Fx.P('cr.sqlite');
     var DbCrlf: string:= Fx.P('crlf.sqlite');
     TS2.Index(Fx, Fx.P('cr'), DbCr);

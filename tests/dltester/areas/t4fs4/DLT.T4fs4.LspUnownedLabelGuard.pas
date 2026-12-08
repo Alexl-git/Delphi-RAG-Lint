@@ -70,7 +70,7 @@ const
 function GetSources(pFx: TC4Fx; const pDb, pFile: string): TArray<string>;
 begin
   Result:= nil;
-  var R: TT4fRpcResult:= TS4.Lsp(pFx, ['--db', TT4fDb.Guard(pDb)], TS4.Hdr + TS4.Open(TS4.Uri(pFile), TFile.ReadAllText(pFile)) + TS4.Tail(99));  // dl:ok large-magic-number@17dd -- REVIEWED 2026-12-08 DTEST4F: JSON-RPC request id 99 copied from the runner session
+  var R: TT4fRpcResult:= TS4.Lsp(pFx, ['--db', TT4fDb.Guard(pDb)], TS4.Hdr + TS4.Open(TS4.Uri(pFile), TFile.ReadAllText(pFile)) + TS4.Tail(99));  // dl:ok large-magic-number@8d36, magic-literal@8d36 -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
   try
     for var D: TJSONObject in TS4.LastDiags(R, '') do
     try

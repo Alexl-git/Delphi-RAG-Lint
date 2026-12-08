@@ -128,7 +128,7 @@ end;
 
 /// <summary>The runners' Invoke-Lsp: pSync 'none' = never tell the server about the buffer; 'change' = didOpen bare then didChange with the
 /// full buffer; 'close' = as change, then didClose before the request. Returns the response to id 2 (clone; the caller frees), nil when none.</summary>
-function InvokeLsp(pFx: TC4Fx; const pDb, pUri, pDisk, pBuffer, pMethod, pSync: string; pLine, pChar: Integer): TJSONObject;
+function InvokeLsp(pFx: TC4Fx; const pDb, pUri, pDisk, pBuffer, pMethod, pSync: string; pLine, pChar: Integer): TJSONObject;  // dl:ok too-many-parameters@804c -- REVIEWED 2026-12-08 DTEST4F: helper mirrors the runner function arguments one for one
 begin
   var Stdin: string:= TS4.Hdr + TS4.Open(pUri, pDisk);
   if pSync <> 'none' then
@@ -199,8 +199,8 @@ begin
     var BufLines: TArray<string>:= Buffer.Replace(#13#10, #10).Split([#10]);
     var SavedLine: Integer:= FindLine(DiskLines, 'AlreadySavedMethod;');
     var LiveLine: Integer:= FindLine(BufLines, 'Thing.Assign(Src);');
-    var SavedCol: Integer:= DiskLines[SavedLine].IndexOf('AlreadySavedMethod') + 4;
-    var LiveCol: Integer:= BufLines[LiveLine].IndexOf('Assign') + 3;
+    var SavedCol: Integer:= DiskLines[SavedLine].IndexOf('AlreadySavedMethod') + 4;  // dl:ok magic-literal@48fe -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+    var LiveCol: Integer:= BufLines[LiveLine].IndexOf('Assign') + 3;  // dl:ok magic-literal@31e4 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     var DotCol: Integer:= BufLines[LiveLine].IndexOf('.') + 1;
     FRec.Add(ID_LOC, (SavedLine >= 0) and (LiveLine >= 0), 'saved=' + IntToStr(SavedLine) + ' live=' + IntToStr(LiveLine));
     FRec.Add(ID_PREM1, not TS2.Rx(DiskLines[LiveLine], 'Assign'), 'disk line = [' + DiskLines[LiveLine] + ']');

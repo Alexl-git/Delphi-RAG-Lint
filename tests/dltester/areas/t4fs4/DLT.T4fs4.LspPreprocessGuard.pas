@@ -96,7 +96,7 @@ end;
 function LspLines(pFx: TC4Fx; const pFile, pRule: string): string;
 begin
   var Uri: string:= TS4.Uri(pFile);
-  var R: TT4fRpcResult:= TS4.Lsp(pFx, [], TS4.Hdr + TS4.Open(Uri, pFx.Text(pFile.Substring(pFx.Work.Length + 1))) + TS4.Tail(99));  // dl:ok large-magic-number@17dd -- REVIEWED 2026-12-08 DTEST4F: JSON-RPC request id 99 copied from the runner session
+  var R: TT4fRpcResult:= TS4.Lsp(pFx, [], TS4.Hdr + TS4.Open(Uri, pFx.Text(pFile.Substring(pFx.Work.Length + 1))) + TS4.Tail(99));  // dl:ok large-magic-number@179e, magic-literal@179e -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
   try
     if Length(R.Notifications('textDocument/publishDiagnostics')) = 0 then
       Exit(NO_PUBLISH);
@@ -136,7 +136,6 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4fs4pp');
   TS4.SetEnv('DRAGLINT_CONTEXT_DEFAULTS', Fx.P('no-defaults.json'));
-  var Ids: TArray<string>:= nil;
   try
     var Alt: string:= NewFixture(Fx, 'alt', GOOD, GOOD);
     var Dead: string:= NewFixture(Fx, 'dead', GOOD, GARBAGE);

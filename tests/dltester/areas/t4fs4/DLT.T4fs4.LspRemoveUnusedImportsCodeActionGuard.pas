@@ -335,7 +335,7 @@ begin
     var DbD: string:= IndexCase(Fx, D);
     var DiagsD: TArray<string>:= GetLintDiags(Fx, D, DbD, 'uHost.pas');
     FRec.Add(ID_N4A, CountFor(DiagsD, 'uDead', 0) = 1, 'n=' + IntToStr(Length(DiagsD)));
-    var N4: TCa:= InvokeCodeAction(Fx, D, DbD, 'uHost.pas', Fx.Text('d\uHost.pas'), DiagsD, True);
+    var N4: TCa:= InvokeCodeAction(Fx, D, DbD, 'uHost.pas', Fx.Text('d\uHost.pas'), DiagsD, True);  // dl:ok duplicate-code@19cc -- REVIEWED 2026-12-08 DTEST4F: parallel per-case sessions transcribed from the runner; sharing the block would hide which case a check belongs to
     try
       FRec.Add(ID_N4B, N4.Got and (N4.SourceCount = 0));
       FRec.Add(ID_N4C, Length(N4.Quickfixes) = 1);

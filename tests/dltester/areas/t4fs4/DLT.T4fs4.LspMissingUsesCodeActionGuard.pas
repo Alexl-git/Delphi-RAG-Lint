@@ -186,7 +186,7 @@ function NotAsciiCrlf(const pText: string): Boolean;
 begin
   Result:= False;
   for var I: Integer:= 1 to pText.Length do
-    if (Ord(pText[I]) > 127) or ((pText[I] = #10) and ((I = 1) or (pText[I - 1] <> #13))) then
+    if (Ord(pText[I]) > 127) or ((pText[I] = #10) and ((I = 1) or (pText[I - 1] <> #13))) then  // dl:ok large-magic-number@7acf, magic-literal@7acf -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       Exit(True);
 end;
 

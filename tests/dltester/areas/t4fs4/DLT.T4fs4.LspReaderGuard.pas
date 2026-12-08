@@ -178,7 +178,7 @@ end;
 
 /// <summary>Port of ConvertTo-PascalProjections.Code: // line comments, { } and (* *) comments (multi-line) and string literals are blanked to
 /// spaces; the text length and every newline are preserved so line numbers survive.</summary>
-function ProjectCode(const pText: string): string;
+function ProjectCode(const pText: string): string;  // dl:ok cyclomatic-complexity@acc7 -- REVIEWED 2026-12-08 DTEST4F: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the scratch state
 begin
   var Chars: TArray<Char>:= pText.ToCharArray;
   var I: Integer:= 0;
@@ -258,7 +258,7 @@ begin
 end;
 
 /// <summary>Find-MigrateSites / Find-MigrateSitesRawLines: pLines scanned line by line; pProject = True scans the CODE projection of the whole text.</summary>
-function FindMigrateSites(const pLines: TArray<string>; pProject: Boolean): TArray<TSite>;
+function FindMigrateSites(const pLines: TArray<string>; pProject: Boolean): TArray<TSite>;  // dl:ok boolean-flag-parameter@b6c6 -- REVIEWED 2026-12-08 DTEST4F: test helper mirroring one runner function switch; splitting it would duplicate the session script
 begin
   Result:= nil;
   var Lines: TArray<string>:= pLines;
@@ -297,7 +297,7 @@ begin
 end;
 
 /// <summary>The runners' Invoke-Session: a full editor session (everything a client sends in the first minute) against pDbs.</summary>
-function InvokeSession(pFx: TC4Fx; const pDbs: array of string; const pUri, pText: string; pDeclLine, pDeclCol, pCallLine, pDotCol: Integer): TSession;
+function InvokeSession(pFx: TC4Fx; const pDbs: array of string; const pUri, pText: string; pDeclLine, pDeclCol, pCallLine, pDotCol: Integer): TSession;  // dl:ok too-many-parameters@22a6 -- REVIEWED 2026-12-08 DTEST4F: helper mirrors the runner function arguments one for one
 begin
   var Pos: string:= TT4fRpc.PosParams(pUri, pDeclLine, pDeclCol);
   var Stdin: string:= TS4.Hdr + TS4.Open(pUri, pText) +
@@ -306,7 +306,7 @@ begin
     TT4fRpc.Frame(TT4fRpc.Msg(4, 'textDocument/references', Pos.Substring(0, Pos.Length - 1) + ',"context":{"includeDeclaration":true}}')) +
     TT4fRpc.Frame(TT4fRpc.Msg(5, 'textDocument/completion', TT4fRpc.PosParams(pUri, pCallLine, pDotCol))) +
     TT4fRpc.Frame(TT4fRpc.Msg(6, 'workspace/symbol', '{"query":"Proj"}')) +
-    TT4fRpc.Frame(TT4fRpc.Msg(0, 'textDocument/didSave', '{"textDocument":{"uri":' + TT4fRpc.JStr(pUri) + '}}')) + TS4.Tail(7);
+    TT4fRpc.Frame(TT4fRpc.Msg(0, 'textDocument/didSave', '{"textDocument":{"uri":' + TT4fRpc.JStr(pUri) + '}}')) + TS4.Tail(7);  // dl:ok magic-literal@2af2 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
   var A: TArray<string>:= nil;
   for var D: string in pDbs do
     A:= A + ['--db', TT4fDb.Guard(D)];
@@ -346,7 +346,7 @@ begin
     var ProjText: string:= Fx.Text('projsrc\ProjUnit.pas');
     var Lines: TArray<string>:= ProjText.Replace(#13#10, #10).Split([#10]);
     var DeclLine: Integer:= LineOf(Lines, 'procedure TProjectThing.ProjectOwnMethod(');
-    var DeclCol: Integer:= Lines[DeclLine].IndexOf('.ProjectOwnMethod') + 3;
+    var DeclCol: Integer:= Lines[DeclLine].IndexOf('.ProjectOwnMethod') + 3;  // dl:ok magic-literal@efab -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     var CallLine: Integer:= LineOf(Lines, 'PThing.ProjectOwnMethod(1);');
     var DotCol: Integer:= Lines[CallLine].IndexOf('.') + 1;
     var Uri: string:= TS4.Uri(ProjFile);

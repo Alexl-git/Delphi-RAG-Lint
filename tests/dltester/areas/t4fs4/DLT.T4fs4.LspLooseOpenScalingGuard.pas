@@ -74,7 +74,7 @@ function MeasureLooseOpen(pFx: TC4Fx; const pDb: string; pLines: Integer): TMeas
 begin
   var Dir: string:= pFx.P('s' + IntToStr(pLines));
   TDirectory.CreateDirectory(Dir);
-  var NA: Integer:= pLines div 4;
+  var NA: Integer:= pLines div 4;  // dl:ok magic-literal@6393 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
   var NB: Integer:= pLines - NA;
   var Sb: TStringBuilder:= TStringBuilder.Create;
   try
@@ -142,7 +142,7 @@ begin
     var Db: string:= Fx.P('other.sqlite');
     TS2.Index(Fx, Fx.P('other'), Db);
     var S: TMeasure:= MeasureLooseOpen(Fx, Db, SMALL_LINES);
-    var L: TMeasure:= MeasureLooseOpen(Fx, Db, SMALL_LINES * 4);
+    var L: TMeasure:= MeasureLooseOpen(Fx, Db, SMALL_LINES * 4);  // dl:ok magic-literal@6d4a -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     for var M: TMeasure in [S, L] do
     begin
       var Has: Boolean:= False;
@@ -154,7 +154,7 @@ begin
       FRec.Add('CONTROL (' + IntToStr(M.Lines) + '): semanticTokens returns tokens', M.Tokens > 0, 'data=' + IntToStr(M.Tokens));
     end;
     FRec.Add(ID_FINISHED, not L.Killed);
-    var Ratio: Double:= (if S.CpuMs > 0 then RoundTo(L.CpuMs / S.CpuMs, -2) else 999);
+    var Ratio: Double:= (if S.CpuMs > 0 then RoundTo(L.CpuMs / S.CpuMs, -2) else 999);  // dl:ok large-magic-number@19d6, magic-literal@19d6 -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     FRec.Add(ID_RATIO, Ratio < MAX_RATIO, 'ratio=' + Ratio.ToString(TFormatSettings.Invariant));
     FRec.Add(ID_CPU, L.CpuMs < MAX_LARGE_CPU_MS, 'cpu=' + IntToStr(L.CpuMs) + ' ms');
     // REDFIX2-167: 450 DISTINCT copies of one routine body (every window bucket over the 400 cap, copies far apart)

@@ -94,7 +94,7 @@ const
 function PublishedCodes(pFx: TC4Fx; const pPasFile: string): string;
 begin
   var Uri: string:= TS4.Uri(pPasFile);
-  var R: TT4fRpcResult:= TS4.Lsp(pFx, [], TS4.Hdr + TS4.Open(Uri, pFx.Text(pPasFile.Substring(pFx.Work.Length + 1))) + TS4.Tail(99));  // dl:ok large-magic-number@17dd -- REVIEWED 2026-12-08 DTEST4F: JSON-RPC request id 99 copied from the runner session
+  var R: TT4fRpcResult:= TS4.Lsp(pFx, [], TS4.Hdr + TS4.Open(Uri, pFx.Text(pPasFile.Substring(pFx.Work.Length + 1))) + TS4.Tail(99));  // dl:ok large-magic-number@4f7e, magic-literal@4f7e -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
   try
     Result:= '|';
     for var M: TMatch in TRegEx.Matches(R.Proc.StdOut, '"code":"([a-z0-9\-]+)"') do

@@ -120,7 +120,7 @@ begin
   Result:= '';
   pCount:= 0;
   var V: TJSONValue:= pR.ResultOf(pId);
-  if not (V is TJSONArray) then
+  if V is not TJSONArray then
   begin
     pCount:= (if V = nil then 0 else 1);
     Exit('<null>');
@@ -151,26 +151,26 @@ begin
     var LSolo: Integer:= LineOf(Lines, '^procedure Solo;$', LineOf(Lines, '^implementation') + 1);
     const MP = 'textDocument/prepareTypeHierarchy';
     var R1: TT4fRpcResult:= TT4fRpc.LspSession(TS2.Exe, Fx.Work, TT4fDb.Guard(Db), [
-      TT4fLspReq.Req(MP, TT4fRpc.PosParams(Uri, LMid, 4)), TT4fLspReq.Req(MP, TT4fRpc.PosParams(Uri, LBase, 4)),
-      TT4fLspReq.Req(MP, TT4fRpc.PosParams(Uri, LLeaf, 4)), TT4fLspReq.Req(MP, TT4fRpc.PosParams(Uri, LSolo, 10)),
+      TT4fLspReq.Req(MP, TT4fRpc.PosParams(Uri, LMid, 4)), TT4fLspReq.Req(MP, TT4fRpc.PosParams(Uri, LBase, 4)),  // dl:ok magic-literal@5dc6 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      TT4fLspReq.Req(MP, TT4fRpc.PosParams(Uri, LLeaf, 4)), TT4fLspReq.Req(MP, TT4fRpc.PosParams(Uri, LSolo, 10)),  // dl:ok magic-literal@edda -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       TT4fLspReq.Req(MP, TT4fRpc.PosParams(Uri, 1, 0))], []);   // 11..15
     var IMid, IBase, ILeaf, IStale: string;
     try
       var Init: TJSONValue:= R1.ResultOf(1);
       FRec.Add(ID_CAP, (Init is TJSONObject) and (TJSONObject(Init).FindValue('capabilities.typeHierarchyProvider') is TJSONTrue));
-      var Has11: Boolean:= R1.Response(11) <> nil;
-      FRec.Add(ID_ANS, Has11 and (R1.ErrorOf(11) = nil));
+      var Has11: Boolean:= R1.Response(11) <> nil;  // dl:ok magic-literal@4713 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add(ID_ANS, Has11 and (R1.ErrorOf(11) = nil));  // dl:ok magic-literal@8f21 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       if not Has11 then
         Exit;
       var N: Integer;
-      var Nm: string:= Names(R1, 11, N);
+      var Nm: string:= Names(R1, 11, N);  // dl:ok magic-literal@9116 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add(ID_P1, (N = 1) and (Nm = 'TMid'), 'got=' + IntToStr(N) + '/' + Nm);
-      FRec.Add(ID_P2, (R1.Response(14) <> nil) and R1.IsNullResult(14));
-      FRec.Add(ID_P3, (R1.Response(15) <> nil) and R1.IsNullResult(15));
-      var Mid: TJSONObject:= FirstItem(R1, 11);
+      FRec.Add(ID_P2, (R1.Response(14) <> nil) and R1.IsNullResult(14));  // dl:ok magic-literal@5564 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add(ID_P3, (R1.Response(15) <> nil) and R1.IsNullResult(15));  // dl:ok magic-literal@89b9 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      var Mid: TJSONObject:= FirstItem(R1, 11);  // dl:ok magic-literal@8345 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       IMid:= Mid.ToJSON;
-      IBase:= FirstItem(R1, 12).ToJSON;
-      ILeaf:= FirstItem(R1, 13).ToJSON;
+      IBase:= FirstItem(R1, 12).ToJSON;  // dl:ok magic-literal@0e82 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      ILeaf:= FirstItem(R1, 13).ToJSON;  // dl:ok magic-literal@3ae8 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       IStale:= '{"name":"TMid","kind":5,"uri":' + TT4fRpc.JStr(Uri) + ',"range":' + Mid.GetValue('range').ToJSON + ',"selectionRange":' + Mid.GetValue('selectionRange').ToJSON +
         ',"data":{"id":999999,"path":' + TT4fRpc.JStr(Fn) + '}}';
     finally
@@ -184,16 +184,16 @@ begin
       TT4fLspReq.Req('typeHierarchy/supertypes', '{"item":' + IStale + '}')], []);   // 15
     try
       var N: Integer;
-      var Nm: string:= Names(R2, 11, N);
+      var Nm: string:= Names(R2, 11, N);  // dl:ok magic-literal@8de3 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add(ID_S1, (N = 1) and (Nm = 'TBase'), 'got=' + Nm);
-      Nm:= Names(R2, 12, N);
+      Nm:= Names(R2, 12, N);  // dl:ok magic-literal@f85b -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add(ID_S2, (N = 1) and (Nm = 'IShape'), 'got=' + Nm);
-      Nm:= Names(R2, 13, N);
+      Nm:= Names(R2, 13, N);  // dl:ok magic-literal@befc -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add(ID_S3, (N = 1) and (Nm = 'TMid'), 'got=' + Nm);
-      Names(R2, 14, N);
-      FRec.Add(ID_S4, (R2.Response(14) <> nil) and (N = 0));
-      Names(R2, 15, N);
-      FRec.Add(ID_S5, (R2.Response(15) <> nil) and (N = 0) and (R2.ErrorOf(15) = nil));
+      Names(R2, 14, N);  // dl:ok magic-literal@4487 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add(ID_S4, (R2.Response(14) <> nil) and (N = 0));  // dl:ok magic-literal@c852 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      Names(R2, 15, N);  // dl:ok magic-literal@31aa -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add(ID_S5, (R2.Response(15) <> nil) and (N = 0) and (R2.ErrorOf(15) = nil));  // dl:ok magic-literal@6824 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     finally
       R2.Free;
     end;

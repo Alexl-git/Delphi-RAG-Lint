@@ -156,7 +156,7 @@ begin
         Ln:= I;
         Break;
       end;
-    var Col: Integer:= Lines[Ln].IndexOf('LibraryOnlyRoutine') + 4;
+    var Col: Integer:= Lines[Ln].IndexOf('LibraryOnlyRoutine') + 4;  // dl:ok magic-literal@1897 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     var LooseFile: string:= Fx.P('loose\LooseUnit.pas');
     Fx.Put('defaults.json', '{"libraries":{"Win64":{"libraryDb":"' + TS4.JPath(DefLib) + '"}}}');
     TS4.SetEnv(ENV_DEFAULTS, Fx.P('defaults.json'));

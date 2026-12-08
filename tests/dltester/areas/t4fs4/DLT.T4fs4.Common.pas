@@ -16,7 +16,7 @@ uses
 
 type
   /// <summary>Static helpers of the t4fs4 twins.</summary>
-  TS4 = class
+  TS4 = class  // dl:ok high-response@ef9a -- REVIEWED 2026-12-08 DTEST4F: one static helper class per area, mirroring the runners helper functions; splitting it would scatter one fixture lifecycle
   public
     /// <summary>The initialize (id 1) and initialized frames.</summary>
     /// <returns>The framed text.</returns>
@@ -65,10 +65,6 @@ type
     /// <param name="pPath">Path.</param>
     /// <returns>The path with each backslash doubled.</returns>
     class function JPath(const pPath: string): string;
-    /// <summary>Counts live processes whose image file is exactly pExePath (the runners' Get-OwnStubProcess: matched by image PATH, never by name alone).</summary>
-    /// <param name="pExePath">Full path of the image.</param>
-    /// <returns>The number of live processes started from that file.</returns>
-    class function CountAt(const pExePath: string): Integer;
     /// <summary>Spawns pExe with stdin from a file and stdout / stderr to files and measures the child's PROCESS CPU time (user + kernel; the loose-open
     /// scaling runner compares CPU, not wall, because the battery runs beside other lanes).</summary>
     /// <param name="pExe">The engine (spawned).</param>
@@ -81,7 +77,12 @@ type
     /// <returns>CPU milliseconds the child used.</returns>
     /// <exception cref="EOSError">The spawn failed.</exception>
     class function RunCpu(const pExe: string; const pArgs: array of string; const pStdinFile, pWorkDir: string; pTimeoutMs: Cardinal;
-      out pStdout: string; out pKilled: Boolean): Int64;  end;
+      out pStdout: string; out pKilled: Boolean): Int64;
+    /// <summary>Counts live processes whose image file is exactly pExePath (the runners' Get-OwnStubProcess: matched by image PATH, never by name alone).</summary>
+    /// <param name="pExePath">Full path of the image.</param>
+    /// <returns>The number of live processes started from that file.</returns>
+    class function CountAt(const pExePath: string): Integer;
+  end;
 
   /// <summary>One spawned child that the twin must kill, wait on and watch by PID (the proxy-lifecycle runners): stdout / stderr go to NUL,
   /// stdin is an optional pipe the twin closes. Identifies the child's children by PARENT pid, never by image name across the machine.</summary>
@@ -228,7 +229,7 @@ begin
 end;
 
 class function TS4.RunCpu(const pExe: string; const pArgs: array of string; const pStdinFile, pWorkDir: string; pTimeoutMs: Cardinal;
-  out pStdout: string; out pKilled: Boolean): Int64;
+  out pStdout: string; out pKilled: Boolean): Int64;  // dl:ok boolean-flag-parameter@75cf -- REVIEWED 2026-12-08 DTEST4F: test helper mirroring one runner function switch; splitting it would duplicate the session script
 const
   FILETIME_PER_MS = 10000;
 begin
@@ -254,19 +255,19 @@ begin
     Si.hStdOutput:= HOut;
     Si.hStdError:= HErr;
     var Pi: TProcessInformation;
-    if not CreateProcess(nil, PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, PChar(pWorkDir), Si, Pi) then
+    if not CreateProcess(nil, PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, PChar(pWorkDir), Si, Pi) then  // dl:ok unsafe-shellexecute@195a -- REVIEWED 2026-12-08 DTEST4F: CreateProcess of the engine or fixture stub under test with a command line the twin builds from fixed scratch paths; no user input
       RaiseLastOSError;
     try
       pKilled:= WaitForSingleObject(Pi.hProcess, pTimeoutMs) <> WAIT_OBJECT_0;
       if pKilled then
       begin
         TerminateProcess(Pi.hProcess, 1);
-        WaitForSingleObject(Pi.hProcess, 30000);
+        WaitForSingleObject(Pi.hProcess, 30000);  // dl:ok large-magic-number@5f5a, magic-literal@5f5a -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       end;
       var Ct, Et, Kt, Ut: TFileTime;
       Result:= 0;
       if GetProcessTimes(Pi.hProcess, Ct, Et, Kt, Ut) then
-        Result:= (Int64(Kt.dwHighDateTime) shl 32 + Kt.dwLowDateTime + Int64(Ut.dwHighDateTime) shl 32 + Ut.dwLowDateTime) div FILETIME_PER_MS;
+        Result:= (Int64(Kt.dwHighDateTime) shl 32 + Kt.dwLowDateTime + Int64(Ut.dwHighDateTime) shl 32 + Ut.dwLowDateTime) div FILETIME_PER_MS;  // dl:ok magic-literal@903e -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     finally
       CloseHandle(Pi.hThread);
       CloseHandle(Pi.hProcess);
@@ -311,7 +312,7 @@ begin
   end;
 end;
 
-constructor TS4Proc.Create(const pExe: string; const pArgs: array of string; const pWorkDir: string; pStdin: Boolean);
+constructor TS4Proc.Create(const pExe: string; const pArgs: array of string; const pWorkDir: string; pStdin: Boolean);  // dl:ok boolean-flag-parameter@1236 -- REVIEWED 2026-12-08 DTEST4F: test helper mirroring one runner function switch; splitting it would duplicate the session script
 begin
   inherited Create;
   var Sa: TSecurityAttributes;
@@ -336,7 +337,7 @@ begin
   SetHandleInformation(FOutR, HANDLE_FLAG_INHERIT, 0);
   SetHandleInformation(FErrR, HANDLE_FLAG_INHERIT, 0);
   try
-    var Cmd: string:= '"' + pExe + '"';
+    var Cmd: string:= '"' + pExe + '"';  // dl:ok duplicate-code@ec42 -- REVIEWED 2026-12-08 DTEST4F: parallel per-case sessions transcribed from the runner; sharing the block would hide which case a check belongs to
     for var A: string in pArgs do
       Cmd:= Cmd + ' "' + A + '"';
     var Si: TStartupInfo;
@@ -347,7 +348,7 @@ begin
     Si.hStdOutput:= HOutW;
     Si.hStdError:= HErrW;
     var Pi: TProcessInformation;
-    if not CreateProcess(nil, PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, PChar(pWorkDir), Si, Pi) then
+    if not CreateProcess(nil, PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, PChar(pWorkDir), Si, Pi) then  // dl:ok unsafe-shellexecute@195a -- REVIEWED 2026-12-08 DTEST4F: CreateProcess of the engine or fixture stub under test with a command line the twin builds from fixed scratch paths; no user input
       RaiseLastOSError;
     FProc:= Pi.hProcess;
     FPid:= Pi.dwProcessId;

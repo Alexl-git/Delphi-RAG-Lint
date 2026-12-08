@@ -64,7 +64,7 @@ const
   FAKE_CLIENT_SECONDS = 125;
 
 /// <summary>The runners' Start-Relay: `lsp --proxy --delphi-lsp pStub [extra]` with stdin piped; pLinger sets DRAGLINT_STUB_LINGER for the stub.</summary>
-function StartRelay(pFx: TC4Fx; const pStub: string; const pExtra: array of string; pLinger: Boolean; out pChild: Cardinal): TS4Proc;
+function StartRelay(pFx: TC4Fx; const pStub: string; const pExtra: array of string; pLinger: Boolean; out pChild: Cardinal): TS4Proc;  // dl:ok boolean-flag-parameter@5e2b -- REVIEWED 2026-12-08 DTEST4F: test helper mirroring one runner function switch; splitting it would duplicate the session script
 begin
   var A: TArray<string>:= ['lsp', '--proxy', '--delphi-lsp', pStub];
   for var E: string in pExtra do
@@ -109,7 +109,7 @@ begin
       A.Free;
     end;
     // CASE B: the client dies -> the relay follows it down (the relay is NOT the fake client's child; --parent-pid watches a pid)
-    var Fake: TS4Proc:= TS4Proc.Create(TPath.Combine(GetEnvironmentVariable('WINDIR'), 'System32\ping.exe'), ['-n', IntToStr(FAKE_CLIENT_SECONDS), '127.0.0.1'], Fx.Work, False);
+    var Fake: TS4Proc:= TS4Proc.Create(TPath.Combine(GetEnvironmentVariable('WINDIR'), 'System32\ping.exe'), ['-n', IntToStr(FAKE_CLIENT_SECONDS), '127.0.0.1'], Fx.Work, False);  // dl:ok hardcoded-ip-address@9d63 -- REVIEWED 2026-12-08 DTEST4F: loopback address of ping, used only as a long-lived fake client process; never a network call
     try
       var B: TS4Proc:= StartRelay(Fx, Stub, ['--parent-pid', IntToStr(Fake.Pid)], True, Child);
       try

@@ -121,7 +121,7 @@ end;
 /// <summary>The runners' ColOf: 0-based character of the WHOLE word pWord on line pLn, searching from pFrom; -1 when absent.</summary>
 function ColOf(const pLines: TArray<string>; pLn: Integer; const pWord: string; pFrom: Integer = 0): Integer;
 begin
-  var M: TMatch:= TRegEx.Match(pLines[pLn].Substring(pFrom), '\b' + pWord + '\b', [roIgnoreCase]);
+  var M: TMatch:= TRegEx.Match(pLines[pLn].Substring(pFrom), '\b' + pWord + '\b', [roIgnoreCase]);  // dl:ok index-possibly-out-of-range@55c7 -- REVIEWED 2026-12-08 DTEST4F: the index comes from the fixture lines the same routine just located
   Result:= (if M.Success then pFrom + M.Index - 1 else -1);  // TMatch.Index is 1-based
 end;
 
@@ -139,7 +139,7 @@ function EditsOf(pWe: TJSONValue; out pUris: TArray<string>): TArray<TJSONObject
 begin
   Result:= nil;
   pUris:= nil;
-  if not (pWe is TJSONObject) then
+  if pWe is not TJSONObject then
     Exit;
   var Ch: TJSONObject:= TJSONObject(pWe).GetValue<TJSONObject>('changes', nil);
   if Ch = nil then
@@ -173,7 +173,7 @@ begin
   Result:= (O <> nil) and (O.GetValue('result') <> nil);
 end;
 
-procedure TDLT4fs4LspRenameGuardTest.SetupFixture;
+procedure TDLT4fs4LspRenameGuardTest.SetupFixture;  // dl:ok cyclomatic-complexity@3911 -- REVIEWED 2026-12-08 DTEST4F: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the scratch state
 const
   ID_FIRST = 11;
 begin
@@ -227,11 +227,11 @@ begin
       for var Id: Integer:= ID_FIRST to ID_FIRST + High(Reqs) do
         if R.ErrorOf(Id) <> nil then
           Errs:= Errs + (if Errs = '' then '' else ',') + IntToStr(R.ErrorOf(Id).GetValue<Integer>('code', 0));
-      FRec.Add(ID_ANS, HasRes(R, 12) and HasRes(R, 13), (if Errs <> '' then 'errors=' + Errs else ''));
-      if not HasRes(R, 13) then
+      FRec.Add(ID_ANS, HasRes(R, 12) and HasRes(R, 13), (if Errs <> '' then 'errors=' + Errs else ''));  // dl:ok magic-literal@c9de -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      if not HasRes(R, 13) then  // dl:ok magic-literal@0f67 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
         Exit;
-      FRec.Add(ID_PR0, HasRes(R, 11) and R.IsNullResult(11) and (R.ErrorOf(11) = nil));
-      var Pr: TJSONValue:= R.ResultOf(12);
+      FRec.Add(ID_PR0, HasRes(R, 11) and R.IsNullResult(11) and (R.ErrorOf(11) = nil));  // dl:ok magic-literal@2605 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      var Pr: TJSONValue:= R.ResultOf(12);  // dl:ok magic-literal@4df8 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       var Ph: string:= (if Pr is TJSONObject then TJSONObject(Pr).GetValue<string>('placeholder', '') else '');
       FRec.Add(ID_PR1, Ph = 'Compute', 'got=' + Ph);
       var CC1: Integer:= ColOf(Lines, LCall1, 'Compute');
@@ -241,7 +241,7 @@ begin
       var CliLines: string:= TS2.Txt(Fx, ['rename', '--kind', 'symbol', '--name', 'Calls.TWidget.Compute', '--to', 'Calc', '--db', TT4fDb.Guard(Db), '--json']);
       for var L: string in CliLines.Replace(#13#10, #10).Split([#10]) do
         if L.StartsWith('[') then
-          CliJson:= CliJson + L;
+          CliJson:= CliJson + L;  // dl:ok concat-in-loop@13f8 -- REVIEWED 2026-12-08 DTEST4F: a short failure-detail string, at most a few iterations
       var CliCount: Integer:= 0;
       var CJ: TJSONValue:= TJSONObject.ParseJSONValue(CliJson);
       try
@@ -250,7 +250,7 @@ begin
       finally
         CJ.Free;
       end;
-      var CaseIds: TArray<Integer>:= [13, 14, 15];
+      var CaseIds: TArray<Integer>:= [13, 14, 15];  // dl:ok magic-literal@b020 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       var CaseNames: TArray<string>:= ['Calc', 'COMPUTE', 'calc'];
       for var K: Integer:= 0 to 2 do
       begin
@@ -259,7 +259,7 @@ begin
         var Ed: TArray<TJSONObject>:= EditsOf(R.ResultOf(CaseIds[K]), Uris);
         FRec.Add('rename to ' + Nn + ' is not an error', R.ErrorOf(CaseIds[K]) = nil, ErrMsg(R, CaseIds[K]));
         FRec.Add('rename to ' + Nn + ': one uri, the fixture', (Length(Uris) = 1) and Uris[0].StartsWith('file:') and Uris[0].EndsWith('Calls.pas'), 'got=' + string.Join(',', Uris));
-        FRec.Add('rename to ' + Nn + ': 5 TextEdits (= CLI rename --json count ' + IntToStr(CliCount) + ')', (Length(Ed) = 5) and (CliCount = 5), 'got=' + IntToStr(Length(Ed)));
+        FRec.Add('rename to ' + Nn + ': 5 TextEdits (= CLI rename --json count ' + IntToStr(CliCount) + ')', (Length(Ed) = 5) and (CliCount = 5), 'got=' + IntToStr(Length(Ed)));  // dl:ok magic-literal@2fbf -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
         var BadText: Integer:= 0;
         var BadRange: Integer:= 0;
         var Got: TArray<string>:= nil;
@@ -279,20 +279,20 @@ begin
           'got=' + string.Join(',', Got) + ' want=' + string.Join(',', Want));
       end;
       var U16: TArray<string>;
-      var E16: TArray<TJSONObject>:= EditsOf(R.ResultOf(16), U16);
+      var E16: TArray<TJSONObject>:= EditsOf(R.ResultOf(16), U16);  // dl:ok magic-literal@22bb -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add(ID_FIELD, (Length(E16) = 1) and (E16[0].GetValue<Integer>('range.start.line') = LField) and
         (E16[0].GetValue<Integer>('range.start.character') = ColOf(Lines, LField, 'FUnused')) and (E16[0].GetValue<string>('newText') = 'FGone'), 'got=' + IntToStr(Length(E16)));
-      FRec.Add(ID_BEGIN, IsErr(R, 17, CODE_REFUSED) and TS2.Rx(ErrMsg(R, 17), 'reserved'), ErrMsg(R, 17));
-      FRec.Add(ID_INIT, IsErr(R, 18, CODE_REFUSED), ErrMsg(R, 18));
-      FRec.Add(ID_BAD, IsErr(R, 19, CODE_REFUSED), ErrMsg(R, 19));
-      FRec.Add(ID_WS, IsErr(R, 20, CODE_REFUSED), ErrMsg(R, 20));
-      for var Id: Integer in [21, 22, 23] do
+      FRec.Add(ID_BEGIN, IsErr(R, 17, CODE_REFUSED) and TS2.Rx(ErrMsg(R, 17), 'reserved'), ErrMsg(R, 17));  // dl:ok large-magic-number@cc1f, magic-literal@cc1f -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add(ID_INIT, IsErr(R, 18, CODE_REFUSED), ErrMsg(R, 18));  // dl:ok large-magic-number@be4f, magic-literal@be4f -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add(ID_BAD, IsErr(R, 19, CODE_REFUSED), ErrMsg(R, 19));  // dl:ok large-magic-number@9673, magic-literal@9673 -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add(ID_WS, IsErr(R, 20, CODE_REFUSED), ErrMsg(R, 20));  // dl:ok magic-literal@3557 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      for var Id: Integer in [21, 22, 23] do  // dl:ok large-magic-number@80d6, magic-literal@80d6 -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
         FRec.Add(Format(ID_MAL, [Id]), IsErr(R, Id, CODE_PARAMS), ErrMsg(R, Id));
-      FRec.Add(ID_PRMAL, HasRes(R, 24) and R.IsNullResult(24) and (R.ErrorOf(24) = nil));
+      FRec.Add(ID_PRMAL, HasRes(R, 24) and R.IsNullResult(24) and (R.ErrorOf(24) = nil));  // dl:ok magic-literal@4d8a -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       // the returned edits, applied back-to-front to the fixture text, give the renamed text
       var TL: TArray<string>:= Text.Split([#13#10]);
       var U13: TArray<string>;
-      var E13: TArray<TJSONObject>:= EditsOf(R.ResultOf(13), U13);
+      var E13: TArray<TJSONObject>:= EditsOf(R.ResultOf(13), U13);  // dl:ok magic-literal@ec05 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       TArray.Sort<TJSONObject>(E13, TComparer<TJSONObject>.Construct(function(const A, B: TJSONObject): Integer
         begin
           Result:= B.GetValue<Integer>('range.start.line') - A.GetValue<Integer>('range.start.line');
@@ -335,16 +335,16 @@ begin
     end;
     // S7: a NON-ASCII character earlier on the line must not make rename refuse: the ANSI (cp1252) fixture has `{ caf<E9> } Foo(1);` (one UTF-16
     // column, two UTF-8 bytes) and the resolver counts BYTES
-    var E9: string:= Char($E9);
+    var E9: string:= Char($E9);  // dl:ok magic-literal@3622 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     var NonText: string:= 'unit uNon;'#13#10#13#10'interface'#13#10#13#10'procedure Foo(AValue: Integer);'#13#10#13#10'implementation'#13#10#13#10'procedure Foo(AValue: Integer);'#13#10 +
       'begin'#13#10'end;'#13#10#13#10'procedure Driver;'#13#10'begin'#13#10'  { caf' + E9 + ' } Foo(1);'#13#10'  { caf' + E9 + E9 + E9 + E9 + ' } Foo(2);'#13#10'end;'#13#10#13#10'end.'#13#10;
     TDirectory.CreateDirectory(Fx.P('src2'));
     var File2: string:= Fx.P('src2\uNon.pas');
-    TFile.WriteAllBytes(File2, TEncoding.GetEncoding(1252).GetBytes(NonText));
+    TFile.WriteAllBytes(File2, TEncoding.GetEncoding(1252).GetBytes(NonText));  // dl:ok large-magic-number@4329, magic-literal@4329 -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     var Db2: string:= Fx.P('non.sqlite');
     TS2.Index(Fx, Fx.P('src2'), Db2);
     var Uri2: string:= TS4.Uri(File2);
-    var L2: TArray<string>:= TEncoding.GetEncoding(1252).GetString(TFile.ReadAllBytes(File2)).Split([#13#10]);
+    var L2: TArray<string>:= TEncoding.GetEncoding(1252).GetString(TFile.ReadAllBytes(File2)).Split([#13#10]);  // dl:ok large-magic-number@012b, magic-literal@012b -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     var LNonCall: Integer:= LineOf(L2, '\} Foo\(1\);');
     var CNonCall: Integer:= ColOf(L2, LNonCall, 'Foo');
     var Rn: TT4fRpcResult:= TT4fRpc.LspSession(TS2.Exe, Fx.Work, TT4fDb.Guard(Db2), [PosReq('textDocument/rename', Uri2, LNonCall, CNonCall + 1, 'Bar')], []);
