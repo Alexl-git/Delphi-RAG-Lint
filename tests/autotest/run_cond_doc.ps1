@@ -65,7 +65,7 @@ function Run([string]$E, [string[]]$A) {
   finally { Pop-Location }
   [pscustomobject]@{ Code = $LASTEXITCODE; Out = $out }
 }
-function Json([string]$Text) { try { $Text | ConvertFrom-Json } catch { $null } }
+function Json([string]$Text) { try { $Text | ConvertFrom-Json | ForEach-Object { $_ } } catch { $null } }
 function Has([object]$Obj, [string]$Key) { ($null -ne $Obj) -and ($Obj.PSObject.Properties.Name -contains $Key) }
 function FactLine([string]$Md, [string]$Prefix) {
   $l = @($Md -split "`n" | Where-Object { $_.StartsWith("- $Prefix") })   # not -like: [ProjA] is a wildcard class there
@@ -161,7 +161,7 @@ function McpDoc([string[]]$Dbs, [string]$Tag, [string]$QName) {
          -RedirectStandardError $err -NoNewWindow -PassThru; $null = $p.Handle
   if (-not $p.WaitForExit(60000)) { $p.Kill() }
   foreach ($line in (Get-Content $out -ErrorAction SilentlyContinue)) {
-    try { $r = $line | ConvertFrom-Json } catch { continue }
+    try { $r = $line | ConvertFrom-Json | ForEach-Object { $_ } } catch { continue }
     if ($r.id -eq 1 -and $r.result) { return [string]$r.result.content[0].text }
   }
   ''
@@ -198,7 +198,7 @@ function LspHover([string[]]$Dbs, [string]$Tag, [string]$File, [int]$Line0, [int
   if (-not $p.WaitForExit(60000)) { $p.Kill() }
   $raw = [IO.File]::ReadAllText($outF)
   foreach ($mm in [regex]::Matches($raw, '\{"jsonrpc".*?(?=Content-Length:|$)', 'Singleline')) {
-    try { $r = $mm.Value | ConvertFrom-Json } catch { continue }
+    try { $r = $mm.Value | ConvertFrom-Json | ForEach-Object { $_ } } catch { continue }
     if ($r.id -eq 2 -and $r.result) { return [string]$r.result.contents.value }
   }
   ''

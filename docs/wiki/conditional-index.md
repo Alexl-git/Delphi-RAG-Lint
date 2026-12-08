@@ -21,8 +21,8 @@ An existing `library-Win64.sqlite` keeps working: a reader that does not find th
 new name uses the old one, and `resolve-dbs` says so once:
 
 ```
-NOTE: C:\Projects\.drag-lint\library-Win64.sqlite is the legacy name of
-      C:\Projects\.drag-lint\library-Win64-D13.sqlite; run: drag-lint migrate-dbs --apply (renames it, no re-parse)
+NOTE: <shared library dir>\library-Win64.sqlite is the legacy name of
+      <shared library dir>\library-Win64-D13.sqlite; run: drag-lint migrate-dbs --apply (renames it, no re-parse)
 ```
 
 `drag-lint migrate-dbs` lists the rename, `migrate-dbs --apply` performs it. It is a

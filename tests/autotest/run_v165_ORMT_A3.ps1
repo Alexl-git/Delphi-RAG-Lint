@@ -11,7 +11,7 @@
     L0  the legacy fixture has no region 16 / 17 and no stored False
     U1  update-orm --apply on the legacy unit exits 0
     U2  region 2 writes stored False AND regions 16 / 17 hold the gen-orm bodies (the defect: stored False without them)
-    U3  region 16 sits in the protected section right after AssignTo, region 17 right after Initialize
+    U3  region 16 sits in the protected section right after AssignTo, region 17 right after the AssignTo body (1.67 L2E)
     U4  strip identity: the result minus regions 16 / 17 is the gen-orm unit minus regions 16 / 17, byte for byte
     U5  the i unit is unchanged; U6 a second update-orm writes nothing
     C1  control: PLAIN (no enumeration) gets no region 16 / 17, no DefineProperties, no stored False
@@ -144,7 +144,12 @@ try {
   $between17 = if (($i17 -gt $iInit) -and ($iInit -ge 0)) { $un.Substring($iInit, $i17 - $iInit) } else { '' }
   Check 'U3a region 16 follows the AssignTo declaration in the protected section' (($i16 -gt $iAt) -and ($iAt -gt $un.IndexOf('  protected')) -and
     ($i16 -lt $un.IndexOf('  public')) -and (($between16 -split "`n").Count -eq 2)) "at=$iAt r16=$i16"
-  Check 'U3b region 17 follows the end of Initialize' (($i17 -gt $iInit) -and ($between17 -match "(?s)\{\`$ENDREGION 'DB-RAD 3'\}.*\r\nend;\r\n\z")) "init=$iInit r17=$i17"
+  # 1.67 L2E (57a795876, method-order): region 17 goes behind the AssignTo body (region 6, inner end;, closing end;), where
+  # gen-orm writes it since L2C T-12 -- no longer behind Initialize (U4 proves it equals the gen-orm placement)
+  $iE6 = $un.IndexOf("{`$ENDREGION 'DB-RAD 6'}")
+  $between17 = if (($i17 -gt $iE6) -and ($iE6 -ge 0)) { $un.Substring($iE6, $i17 - $iE6) } else { '' }
+  Check 'U3b region 17 follows the end of the AssignTo body (region 6)' (($i17 -gt $iE6) -and
+    ($between17 -match "\A\{\`$ENDREGION 'DB-RAD 6'\}[^\r\n]*\r\n(?:[ \t]*\r\n)*[ \t]*end;[^\r\n]*\r\n(?:[ \t]*\r\n)*end;[^\r\n]*\r\n(?:[ \t]*\r\n)*\z")) "e6=$iE6 r17=$i17"
   Check 'U4 strip identity: the result minus regions 16 / 17 is the gen-orm unit minus regions 16 / 17' ((Strip1617 $un) -ceq (Strip1617 $u)) ''
   Check 'U5 the i unit is unchanged' ((Hash (Join-Path $ud 'iORDERS.PAS')) -eq (Hash (Join-Path $script:o 'iORDERS.PAS'))) ''
   $h = Hash (Join-Path $ud 'uORDERS.PAS')

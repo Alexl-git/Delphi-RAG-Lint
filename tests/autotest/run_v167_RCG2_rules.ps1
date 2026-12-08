@@ -1,4 +1,5 @@
 # positive-control: directive-not-restored
+# dl:serial: re-stages <exeDir>\rules (the catalogue every other runner reads); under -Jobs it raced readers (guard run_battery_jobs_guard)
 # positive-control: report-memory-leaks-in-release
 # positive-control: case-without-else
 # positive-control: manual-rounding

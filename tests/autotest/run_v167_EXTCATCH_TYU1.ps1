@@ -46,7 +46,7 @@ Check 'project index built with --library-db' (Test-Path $Db) $o
 function Sql([string]$Q) {
   $raw = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --query $Q --db $Db --json --limit 0 2>$null }) -join "`n"
   $out = New-Object System.Collections.Generic.List[object]
-  try { $j = $raw | ConvertFrom-Json } catch { return ,@() }
+  try { $j = $raw | ConvertFrom-Json | ForEach-Object { $_ } } catch { return ,@() }
   $cols = @($j.columns | ForEach-Object { $_.name })
   foreach ($r in $j.rows) { $h = @{}; for ($i = 0; $i -lt $cols.Count; $i++) { $h[$cols[$i]] = $r[$i] }; $out.Add($h) }
   return ,$out.ToArray()

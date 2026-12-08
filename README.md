@@ -436,7 +436,7 @@ managed:
 - **This repo's managed indexes (recommended here).** The `Library` section of
   the named-DB manifest (`third_party/dll-win64/drag-lint.json`) has
   `"source": "registry-libraries"` and rebuilds both platform DBs
-  (`C:\Projects\.drag-lint\library-Win32-D13.sqlite` /
+  (`<shared library dir>\library-Win32-D13.sqlite` /
   `library-Win64-D13.sqlite`: one library per platform AND compiler, `D13` =
   Studio 37.0; a legacy `library-<Platform>.sqlite` is still read until
   `drag-lint migrate-dbs --apply` renames it) straight from the registry.
@@ -1132,7 +1132,7 @@ Win64 build.
 
 #### Lint
 
-**603 rules across 23 categories -- 467 built-in + 136 external `.scm`, 473
+**603 rules across 22 categories -- 467 built-in + 136 external `.scm`, 473
 enabled by default, 160 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1418,7 +1418,7 @@ CLI-only verbs).
 ### Lint rule pack (603 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). As of v1.66.0-alpha: **603 rules across 23 categories -- 467
+external `.scm`). As of v1.66.0-alpha: **603 rules across 22 categories -- 467
 built-in and 136 external `.scm`, 473 enabled by default, and 147 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 

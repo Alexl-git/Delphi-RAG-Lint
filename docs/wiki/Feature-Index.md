@@ -897,7 +897,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [mutable-global-variable](rules#mutable-global-variable) -- refactoring, info
 * [nativeint-truncation](rules#nativeint-truncation) -- platform, warning
 * [needless-exit](rules#needless-exit) -- dead-code, hint, fixable
-* [negated-condition-with-else](rules#negated-condition-with-else) -- style, hint
+* [negated-condition-with-else](rules#negated-condition-with-else) -- refactoring, hint
 * [nested-try-depth](rules#nested-try-depth) -- complexity, hint
 * [nested-with](rules#nested-with) -- structure, warning, fixable
 * [network-client-without-timeout](rules#network-client-without-timeout) -- security, warning

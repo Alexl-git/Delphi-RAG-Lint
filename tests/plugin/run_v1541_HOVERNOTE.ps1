@@ -91,3 +91,4 @@ try {
   exit 0
 }
 catch { Write-Host "FATAL: $($_.Exception.Message)" -ForegroundColor Red; exit 2 }
+finally { try { if (Test-Path -LiteralPath $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) } } catch { } }   # TEMP GROWTH GUARD: the work dir must not outlive the run

@@ -1,4 +1,5 @@
 # positive-control: dfm-input-control-on-form-root
+# dl:serial: re-stages <exeDir>\rules (the catalogue every other runner reads); under -Jobs it raced readers (guard run_battery_jobs_guard)
 # positive-control: explicit-default-property-reference
 # positive-control: unused-guard-interface
 # positive-control: dfm-component-unused
@@ -86,7 +87,7 @@ function Near-On($list, $near, $keys) {
   @($list | Where-Object { ($near -contains $_.rule) -and ($keys -contains (Key $_)) } | ForEach-Object { '{0}@{1}' -f $_.rule, (Key $_) })
 }
 
-$Catalog = @((& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null } | Out-String | ConvertFrom-Json).rules)
+$Catalog = @((& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null } | Out-String | ConvertFrom-Json | ForEach-Object { $_ }).rules)
 $AllIds = ($Catalog | ForEach-Object { $_.id }) -join ','
 
 Write-Host '== setup: copy + index the four fixture projects (platform library for the resolve pass)'

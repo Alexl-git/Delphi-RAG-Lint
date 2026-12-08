@@ -87,7 +87,10 @@ type
       { See the OnlyRuleId property. '' = run every rule (every caller that
         does not set it). }
       FOnlyRuleId: string                                                  ;
-      { True when a run narrowed to FOnlyRuleId wants ARuleId computed. }
+      { See the DisabledRuleIds property. Empty = nothing switched off. }
+      FDisabledRuleIds: TArray<string>                                         ;
+      { True when a run narrowed to FOnlyRuleId wants ARuleId computed and
+        FDisabledRuleIds does not switch it off. }
       /// <summary><!-- drag-lint:auto sum -->True when a run narrowed to FOnlyRuleId
       /// wants ARuleId computed.</summary>
       /// <param name="ARuleId"><!-- drag-lint:auto type -->const string</param>
@@ -291,6 +294,19 @@ type
       /// every other rule's findings (CLI LintNarrowRule).
       /// </remarks>
       property OnlyRuleId: string read FOnlyRuleId write FOnlyRuleId;
+      /// <summary>Rule ids switched off for this run (--disable, a config "disabled"
+      /// entry or a rule_overrides entry): their .scm queries and built-in walks do
+      /// not run, and a file no remaining rule wants is not even parsed. Empty (the
+      /// default) switches nothing off.</summary>
+      /// <remarks>
+      /// DISABLEFIX-167. --disable used to filter the REPORT only: `lint &lt;file&gt;
+      /// --disable &lt;every default-on rule&gt;` printed nothing and still ran the whole
+      /// .scm catalogue (5.7 s of 8.7 s on a 2500-line unit). An explicitly
+      /// disabled id is dropped by the report filter unconditionally
+      /// (TLintConfig.ShouldKeep), so this changes cost, not answers. Caller-owned
+      /// and caller-set, like OnlyRuleId.
+      /// </remarks>
+      property DisabledRuleIds: TArray<string> read FDisabledRuleIds write FDisabledRuleIds;
       /// <returns><!-- drag-lint:auto -->Integer -- Observed: Length(FQueryRules).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -417,7 +433,8 @@ uses
   DRagLint.Parser.Delphi13,
   DRagLint.Lint.ExceptionNaming,
   DRagLint.Diagnostics.ParseCache,
-  System.Diagnostics; { TStopwatch -- the parse-vs-query split below }
+  System.Diagnostics, { TStopwatch -- the parse-vs-query split below }
+  System.StrUtils; { MatchText -- DisabledRuleIds }
 
 { FPBATCH2 class 1 (v154): sql-injection-concat is a syntactic candidate generator
   (literal + identifier). It cannot see that the identifier only ever holds
@@ -1160,6 +1177,7 @@ end;
 
 function TLinter.Wants(const ARuleId: string): Boolean;
 begin
+  if (Length(FDisabledRuleIds) > 0) and MatchText(ARuleId, FDisabledRuleIds) then Exit(False); { DISABLEFIX-167 }
   if FOnlyRuleId = '' then Exit(True);
   for var Id: string in FOnlyRuleId.Split([',']) do { v1511 B16: a comma list of ids }
     if SameText(Trim(Id), ARuleId) then Exit(True);
@@ -1273,8 +1291,9 @@ begin
       set-literal/root object (see CollectDfmParseErrors). }
     IsDfm:= SameText(ExtractFileExt(AFilePath), '.dfm');
     { D17: a run narrowed to one rule that nothing in this file can emit does
-      not pay for the parse at all. }
-    if FOnlyRuleId <> '' then
+      not pay for the parse at all; nor does one whose rules are all disabled
+      (DISABLEFIX-167). }
+    if (FOnlyRuleId <> '') or (Length(FDisabledRuleIds) > 0) then
     begin
       var AnyWanted: Boolean;
       if IsDfm then AnyWanted:= Wants('parser-error') or Wants('dfm-hardcoded-credential')

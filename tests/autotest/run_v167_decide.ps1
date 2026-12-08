@@ -68,7 +68,7 @@ end.
     $o = & { $ErrorActionPreference = 'Continue'; & $Exe lint "$WorkDir\$File" --rules-dir $RulesDir @Extra 2>&1 } | Out-String
     return @($o -split "`r?`n" | Where-Object { $_ -match '\[(public-field|public-writable-field|local-field-prefix)\]|(public-field|public-writable-field|local-field-prefix):' })
   }
-  $rj = (& $Exe rules --json | Out-String) | ConvertFrom-Json
+  $rj = (& $Exe rules --json | Out-String) | ConvertFrom-Json | ForEach-Object { $_ }
   $pw = @($rj.rules | Where-Object { $_.id -eq 'public-writable-field' })[0]
   Check 'D1 public-writable-field default OFF' ($pw -and ($pw.default_enabled -eq $false)) "default_enabled=$($pw.default_enabled)"
   $hits = Lint 'UPub.pas' @()

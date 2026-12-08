@@ -1,5 +1,5 @@
 {
-  "product": "1.66.0-alpha",
+  "product": "1.67.0-alpha",
   "extractor": "1.67.0-alpha",
   "resolver": "1.67.0-alpha",
   "schema": 29,
@@ -28374,7 +28374,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "`if not X then A else B` where the condition is one plain negation (no and / or / xor) and the else branch is not another if: write the positiv... (style, hint)",
+        "summary": "`if not X then A else B` where the condition is one plain negation (no and / or / xor) and the else branch is not another if: write the p... (refactoring, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {

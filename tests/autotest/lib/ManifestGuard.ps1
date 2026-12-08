@@ -35,7 +35,7 @@ function Get-ForeignManifestFindings {
 
   $files = New-Object System.Collections.Generic.List[string]
   $where = $null
-  try { $where = ((& { $ErrorActionPreference = 'Continue'; & $Exe manifest where --json 2>$null }) -join "`n") | ConvertFrom-Json } catch { $where = $null }
+  try { $where = ((& { $ErrorActionPreference = 'Continue'; & $Exe manifest where --json 2>$null }) -join "`n") | ConvertFrom-Json | ForEach-Object { $_ } } catch { $where = $null }
   if (($null -ne $where) -and ($null -ne $where.manifest)) {
     if ($where.manifest.exists) { $files.Add([string]$where.manifest.path) }
   } else {
@@ -48,7 +48,7 @@ function Get-ForeignManifestFindings {
 
   $why = New-Object System.Collections.Generic.List[string]
   foreach ($f in $files) {
-    try { $m = [IO.File]::ReadAllText($f) | ConvertFrom-Json -ErrorAction Stop }
+    try { $m = [IO.File]::ReadAllText($f) | ConvertFrom-Json -ErrorAction Stop | ForEach-Object { $_ } }
     catch { $why.Add("$f :: cannot be read ($($_.Exception.Message)) -- its sections cannot be checked"); continue }
     $ix = $m.indexes
     if ($null -eq $ix) { continue }

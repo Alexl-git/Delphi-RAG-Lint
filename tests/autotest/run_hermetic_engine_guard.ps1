@@ -55,6 +55,7 @@ $Reported = @(
   'run_v167_ORM167_O2_lint.ps1'    # '--no-manifest' passed to repo gen-orm / gen-dataservice (run manifest flag)
   'run_v167_RG_D.ps1'              # 'no-such-manifest.json' is a nonexistent --config fixture name, not the exe-side manifest
   'run_v167_TAILS167_LINT.ps1'     # 'no manifest section' = the DB copy has no section; every call passes an explicit --db copy
+  'run_lintall_json_stdout_clean.ps1'  # 1.67 COLLECTOR: 'hermetic, no manifest' describes its --library-db none flag (L2-TESTFIX T-07); it reads no exe-side manifest
 )
 
 $phrase = '(?i)\b(no|without|absent)\b[^\r\n]{0,30}(drag-lint\.json|manifest)'

@@ -62,7 +62,7 @@ function Run([string]$E, [string[]]$A) {
   finally { Pop-Location }
   [pscustomobject]@{ Code = $LASTEXITCODE; Out = $out }
 }
-function Json([string]$Text) { try { , @($Text | ConvertFrom-Json) } catch { , @() } }
+function Json([string]$Text) { try { , @($Text | ConvertFrom-Json | ForEach-Object { $_ }) } catch { , @() } }
 function Count([string]$Text, [string]$Pattern) { ([regex]::Matches($Text, $Pattern)).Count }
 
 # ---- I: private library + the two projects ----
@@ -96,7 +96,7 @@ function FindCallersResolved([string[]]$Dbs) {
 function UsagesJson([string[]]$Dbs) {
   $a = @('usages', '--name', 'Foo', '--scope', 'everywhere', '--json'); foreach ($d in $Dbs) { $a += @('--db', $d) }
   $t = (Run $Exe $a).Out
-  try { $t | ConvertFrom-Json } catch { $null }
+  try { $t | ConvertFrom-Json | ForEach-Object { $_ } } catch { $null }
 }
 
 # MCP: one serve session, find_symbol by name.
@@ -110,7 +110,7 @@ function Mcp([string[]]$Dbs, [string]$Tag, [string]$Name) {
          -RedirectStandardError $err -NoNewWindow -PassThru; $null = $p.Handle
   if (-not $p.WaitForExit(60000)) { $p.Kill() }
   foreach ($line in (Get-Content $out -ErrorAction SilentlyContinue)) {
-    try { $j = $line | ConvertFrom-Json } catch { continue }
+    try { $j = $line | ConvertFrom-Json | ForEach-Object { $_ } } catch { continue }
     if ($j.id -eq 1 -and $j.result) { return [string]$j.result.content[0].text }
   }
   ''
@@ -139,7 +139,7 @@ function Lsp([string[]]$Dbs, [string]$Tag, [string]$File, [int]$Line0, [int]$Col
   $raw = [IO.File]::ReadAllText($outF)
   $res = @{ Def = $null; Ws = $null }
   foreach ($x in [regex]::Matches($raw, '\{"jsonrpc".*?(?=Content-Length:|$)', 'Singleline')) {
-    try { $o = $x.Value.Trim() | ConvertFrom-Json } catch { continue }
+    try { $o = $x.Value.Trim() | ConvertFrom-Json | ForEach-Object { $_ } } catch { continue }
     if ($o.id -eq 2) { $res.Def = @($o.result) }
     if ($o.id -eq 3) { $res.Ws  = @($o.result | Where-Object { $_.name -eq 'TLibThing' }) }
   }

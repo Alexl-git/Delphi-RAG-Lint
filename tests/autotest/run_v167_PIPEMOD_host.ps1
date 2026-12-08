@@ -84,7 +84,7 @@ function Write-Conn([string]$name, [string]$json) {
 }
 
 $ErrorActionPreference = 'Continue'   # a failing check must not end the run
-$version = (& $dl --version 2>$null | Select-Object -Last 1)
+$version = (& { $ErrorActionPreference = 'Continue'; & $dl --version 2>$null } | Select-Object -Last 1)
 $conn = Write-Conn 'conn.json' '{}'
 
 # ---- H-HELP ----
@@ -99,7 +99,7 @@ Check 'H-HELP.4 --kind is a lookup key: path characters are a usage refusal' (($
 
 # ---- H-MOD ----
 $r = Invoke-DL @('data', 'modules', '--json')
-$mods = $null; try { $mods = ($r.Out | ConvertFrom-Json).modules } catch { }
+$mods = $null; try { $mods = ($r.Out | ConvertFrom-Json | ForEach-Object { $_ }).modules } catch { }
 $fake = @($mods | Where-Object { $_.kind -eq 'fake' })
 $csv = @($mods | Where-Object { $_.kind -eq 'csv' })
 Check 'H-MOD.1 data modules --json lists fake and csv from modules\, usable, used' (($r.Code -eq 0) -and ($fake.Count -eq 1) -and ($csv.Count -eq 1) -and $fake[0].usable -and $csv[0].usable -and ($fake[0].rule -eq 'modules') -and $fake[0].used) "code=$($r.Code) out=$($r.Out)"
@@ -118,7 +118,7 @@ $r = Invoke-DL @('data', 'probe', '--kind', 'fake')
 Check 'H-MOD.6 positive control: the same old module named by the manifest is a warning, exit 0' (($r.Code -eq 0) -and ($r.Out -match 'warning: module version 0.9.0-old')) "code=$($r.Code) $($r.Out) $($r.Err)"
 $env:DL_DATA_FAKE_FAULTS = ''
 $r = Invoke-DL @('data', 'modules', '--json')
-$mods = @(($r.Out | ConvertFrom-Json).modules | Where-Object { $_.kind -eq 'fake' })
+$mods = @(($r.Out | ConvertFrom-Json | ForEach-Object { $_ }).modules | Where-Object { $_.kind -eq 'fake' })
 Check 'H-MOD.7 rule order: the manifest module is used, the modules\ one is listed as not used' (($mods.Count -eq 2) -and ($mods[0].rule -eq 'manifest') -and $mods[0].used -and -not $mods[1].used) "out=$($r.Out)"
 $env:DRAGLINT_MANIFEST = ''
 $env:DL_DATA_FAKE_FAULTS = '{"protocol":"future"}'
@@ -131,10 +131,10 @@ $env:DL_DATA_FAKE_FAULTS = ''
 
 # ---- H-LIST ----
 $r = Invoke-DL @('data', 'list', '--kind', 'fake', '--conn-file', $conn, '--json')
-$tables = @(); try { $tables = @(($r.Out | ConvertFrom-Json).tables | ForEach-Object { $_.name }) } catch { }
+$tables = @(); try { $tables = @(($r.Out | ConvertFrom-Json | ForEach-Object { $_ }).tables | ForEach-Object { $_.name }) } catch { }
 Check 'H-LIST.1 list-tables of the fake fixture' (($r.Code -eq 0) -and ($tables -contains 'ALLTYPES') -and ($tables -contains 'NOKEY') -and ($tables -contains 'UNSUP')) "code=$($r.Code) $($r.Out) $($r.Err)"
 $r = Invoke-DL @('data', 'list', '--kind', 'fake', '--conn-file', $conn, '--describe', 'NOKEY', '--json')
-$d = $null; try { $d = $r.Out | ConvertFrom-Json } catch { }
+$d = $null; try { $d = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
 Check 'H-LIST.2 describe NOKEY: two columns, no key' (($r.Code -eq 0) -and (@($d.columns).Count -eq 2) -and (@($d.key).Count -eq 0)) "code=$($r.Code) $($r.Out)"
 $r = Invoke-DL @('data', 'list', '--kind', 'fake')
 Check 'H-LIST.3 list without a connection is a usage refusal' (($r.Code -eq 2) -and ($r.Err -match 'give the connection with --conn-file')) "code=$($r.Code)"
@@ -153,7 +153,7 @@ Check 'H-CRED.3 positive control: the module DID leak it (leak_password) and the
 # ---- H-DRY ----
 $outDry = Join-Path $Scratch 'o-dry'
 $r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'ALLTYPES,NOKEY,UNICODE,EMPTY,BIGBLOB', '--output', $outDry, '--json')
-$j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+$j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
 Check 'H-DRY.1 dry run: exit 0, five tables planned with counts, nothing written' (($r.Code -eq 0) -and (@($j.tables).Count -eq 5) -and (($j.tables | Where-Object { $_.table -eq 'ALLTYPES' }).source_rows -eq 50) -and -not (Test-Path $outDry)) "code=$($r.Code) $($r.Err)"
 $r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'UNSUP', '--output', $outDry, '--apply')
 Check 'H-DRY.2 a column without a wire type refuses the export BEFORE anything is written' (($r.Code -eq 2) -and ($r.Err -match 'E_TYPE_UNSUPPORTED') -and -not (Test-Path $outDry)) "code=$($r.Code) $($r.Err)"
@@ -163,7 +163,7 @@ Check 'H-DRY.3 an unknown table is refused by name' (($r.Code -eq 2) -and ($r.Er
 # ---- H-EXP ----
 $outRef = Join-Path $Scratch 'o-ref'
 $r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'ALLTYPES,NOKEY,UNICODE,EMPTY,BIGBLOB', '--output', $outRef, '--batch-rows', '7', '--apply', '--json')
-$j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+$j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
 $words = Journal-Words $outRef
 $all = $j.tables | Where-Object { $_.table -eq 'ALLTYPES' }
 Check 'H-EXP.1 export --apply: exit 0, every table done' (($r.Code -eq 0) -and (@($j.tables | Where-Object { $_.status -eq 'done' }).Count -eq 5)) "code=$($r.Code) $($r.Err) $($r.Out)"
@@ -194,7 +194,7 @@ $r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $connDie, '-
 $jt = Read-Shared (Join-Path $outKill '.dl-data-job\journal.txt')
 Check 'H-KILL-MOD.1 a module that dies is E_MODULE_DIED, exit 2, journal FAILED after batches 0..2' (($r.Code -eq 2) -and ($r.Err -match 'E_MODULE_DIED') -and ($jt -match 'FAILED table=ALLTYPES rows_total=21 code=E_MODULE_DIED') -and (@($jt -split "`n" | Where-Object { $_ -match ' BATCH ' }).Count -eq 3)) "code=$($r.Code) $($r.Err)"
 $r = Invoke-DL @('data', 'resume', '--job-dir', $outKill, '--conn-file', $conn, '--json')
-$j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+$j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
 $same = $true
 foreach ($t in @('ALLTYPES', 'NOKEY', 'UNICODE', 'EMPTY', 'BIGBLOB')) {
   if ((Read-B64 (Join-Path $outRef "$t.csv")) -ne (Read-B64 (Join-Path $outKill "$t.csv"))) { $same = $false; Write-Host "  differs: $t.csv" }
@@ -225,7 +225,7 @@ while (((Get-Date) -lt $deadline) -and @($pids | Where-Object { Get-Process -Id 
 $alive = @($pids | Where-Object { Get-Process -Id $_ -ErrorAction SilentlyContinue })
 Check 'H-KILL-HOST.3 T-ORPHAN: no module process outlives the killed host (by PID)' (($pids.Count -eq 2) -and ($alive.Count -eq 0)) "alive=$($alive -join ',')"
 $r = Invoke-DL @('data', 'resume', '--job-dir', (Join-Path $outHost '.dl-data-job'), '--conn-file', $conn, '--json')
-$j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+$j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
 $outRef5 = Join-Path $Scratch 'o-ref5'
 $r5 = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'ALLTYPES,NOKEY', '--output', $outRef5, '--batch-rows', '5', '--apply')
 $same = ($r5.Code -eq 0)

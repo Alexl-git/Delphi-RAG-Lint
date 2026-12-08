@@ -73,13 +73,13 @@ try {
   $g = Join-Path $scratch 'shared\G3.pas'
   WriteAscii $g "unit G3;`n`ninterface`n`nimplementation`n`nend.`n"
   $j = Run @('shared-unit','--in',$g,'--add-project','P1','--add-project','P2','--json')
-  $jo = $null; try { $jo = $j | ConvertFrom-Json } catch {}
+  $jo = $null; try { $jo = $j | ConvertFrom-Json | ForEach-Object { $_ } } catch {}
   Check 'G3a. dry run lists both projects' ($jo -and (@($jo.projects) -contains 'P1') -and (@($jo.projects) -contains 'P2')) $j.Trim()
   Check 'G3b. dry run wrote nothing' (-not ((Get-Content $g -Raw) -match 'dl:shared'))
   Run @('shared-unit','--in',$g,'--add-project','P1','--add-project','P2','--apply') | Out-Null
   Check 'G3c. --apply writes `dl:shared P1, P2`' ((Get-Content $g -Raw) -match 'dl:shared P1, P2')
   $again = Run @('shared-unit','--in',$g,'--add-project','P1','--add-project','P2','--apply','--json')
-  $ao = $null; try { $ao = $again | ConvertFrom-Json } catch {}
+  $ao = $null; try { $ao = $again | ConvertFrom-Json | ForEach-Object { $_ } } catch {}
   Check 'G3d. repeat is a no-op (was_added false)' ($ao -and ($ao.was_added -eq $false))
   Run @('shared-unit','--in',$g,'--add-project','P3','--apply') | Out-Null
   Check 'G3e. single --add-project still works (appends P3)' ((Get-Content $g -Raw) -match 'dl:shared P1, P2, P3')

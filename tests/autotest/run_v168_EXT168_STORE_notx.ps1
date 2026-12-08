@@ -36,7 +36,7 @@ function Run-Index([string]$Db, [string]$Hook) {
 }
 function Procs([string]$Db) {
   $raw = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --query "SELECT name FROM symbols WHERE kind = 'procedure' AND parent_id IN (SELECT id FROM symbols WHERE kind = 'unit') ORDER BY name" --db $Db --json --limit 0 2>$null }) -join "`n"
-  try { $j = $raw | ConvertFrom-Json } catch { return '' }
+  try { $j = $raw | ConvertFrom-Json | ForEach-Object { $_ } } catch { return '' }
   return (@($j.rows | ForEach-Object { $_[0] }) -join ',')
 }
 

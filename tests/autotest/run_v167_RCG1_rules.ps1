@@ -1,4 +1,5 @@
 # positive-control: class-too-large
+# dl:serial: re-stages <exeDir>\rules (the catalogue every other runner reads); under -Jobs it raced readers (guard run_battery_jobs_guard)
 # positive-control: routine-nesting-depth
 # positive-control: ctor-dtor-name
 # positive-control: dpr-declares-routine

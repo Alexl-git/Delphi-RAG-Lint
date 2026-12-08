@@ -108,7 +108,7 @@ function NoMarker($C) {
 
 try {
   $cat = $null
-  try { $cat = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null } | Out-String) | ConvertFrom-Json } catch { $cat = $null }
+  try { $cat = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null } | Out-String) | ConvertFrom-Json | ForEach-Object { $_ } } catch { $cat = $null }
   foreach ($Rule in $Rules) {
     Write-Host "$Rule (rule)" -ForegroundColor Cyan
     $row = @(); if ($cat) { $row = @($cat.rules | Where-Object { $_.id -eq $Rule }) }

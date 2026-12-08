@@ -49,7 +49,7 @@ try {
     Select-String -SimpleMatch -Pattern 'GraphWiz\Graphviz')
   Check 'R1 no runner hard-codes the GraphWiz folder' ($hits.Count -eq 0) (($hits | ForEach-Object { "$($_.Filename):$($_.LineNumber)" }) -join ', ')
 
-  $out = (& pwsh -NoProfile -File (Join-Path $PSScriptRoot 'run_v161_SITE2_depth.ps1') -Exe "$env:SystemRoot\System32\cmd.exe" -Dot "$work\missing\dot.exe" 2>&1 | Out-String)
+  $out = (& { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'run_v161_SITE2_depth.ps1') -Exe "$env:SystemRoot\System32\cmd.exe" -Dot "$work\missing\dot.exe" 2>&1 } | Out-String)
   Check 'R2 unfindable -Dot: runner SKIPs, exit 0' (($LASTEXITCODE -eq 0) -and ($out -match 'SKIP.*dot\.exe')) "exit=$LASTEXITCODE out=$out"
 } finally { [IO.Directory]::Delete($work, $true) }
 if ($script:Fail) { Write-Host "run_v167_DOTFIX: $script:Fail FAILED" -ForegroundColor Red; exit 1 }

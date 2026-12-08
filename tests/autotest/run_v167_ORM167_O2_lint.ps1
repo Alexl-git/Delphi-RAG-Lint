@@ -109,7 +109,7 @@ try {
   if ($r.Code -ne 0) { throw "index failed: $($r.Out)" }
   $json = Join-Path $work 'lint.json'
   $null = & { $ErrorActionPreference = 'Continue'; & $Engine lint-all --db $db --config $config --enable 'magic-literal,multiple-statements-per-line,commented-out-code' --json > $json 2> $null }
-  $f = @([IO.File]::ReadAllText($json) | ConvertFrom-Json)
+  $f = @([IO.File]::ReadAllText($json) | ConvertFrom-Json | ForEach-Object { $_ })
   $gen = @($f | Where-Object { $generated -contains (Split-Path $_.file_path -Leaf) })
   $fixed = 'format-string-not-formatted', 'method-pascalcase', 'float-equality-comparison', 'unreadable-literal', 'boolean-expression-complexity',
     'sql-injection-concat', 'line-too-long', 'magic-literal', 'large-magic-number', 'unit-name-matches-file', 'method-too-long',

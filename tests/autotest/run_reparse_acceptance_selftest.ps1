@@ -112,7 +112,7 @@ try {
   }
   function Get-Count([string]$Db, [string]$Q) {
     $j = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $Db --json --query $Q 2>$null }) -join "`n"
-    try { return [long](($j | ConvertFrom-Json).rows[0][0]) } catch { return -1 }
+    try { return [long](($j | ConvertFrom-Json | ForEach-Object { $_ }).rows[0][0]) } catch { return -1 }
   }
   Invoke-Cx @('index', (Join-Path $cx 'lib'), '--db', $libDb)
   $cOld = Join-Path $WorkDir 'cx-old.sqlite'; $cNew = Join-Path $WorkDir 'cx-new.sqlite'

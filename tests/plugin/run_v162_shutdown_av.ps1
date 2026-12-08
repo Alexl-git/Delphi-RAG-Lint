@@ -52,7 +52,7 @@ $p = Start-Process cmd.exe -ArgumentList "/c `"`"$bat`" `"$WorkDir`"`"" -Redirec
        -RedirectStandardError "$log.err" -NoNewWindow -Wait -PassThru; $null = $p.Handle
 $b = Get-Content $log -Raw
 Check 'teardown probe, host and tests build (Win32)' (($b -match 'BUILD_EXITCODE=0') -and ($b -notmatch '\) Error: ')) "see $log"
-if ($b -notmatch 'BUILD_EXITCODE=0') { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }
+if ($b -notmatch 'BUILD_EXITCODE=0') { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }   # work dir kept on a build failure (the build log is the evidence)
 
 # A. JoinOrPin contract
 $out = & { $ErrorActionPreference = 'Continue'; & (Join-Path $WorkDir 'ThreadJoinTests.exe') 2>&1 } | Out-String
@@ -107,5 +107,6 @@ foreach ($u in 'JobQueue', 'LiveMetrics', 'StructureCache', 'CliAsync', 'ProcRun
   $fin = $src.Substring([Math]::Max(0, $src.LastIndexOf("`nfinalization")))
   Check "F: $u finalization is bracketed BEGIN/END" (($fin -match "'$($u): finalization BEGIN'") -and ($fin -match "'$($u): finalization END'"))
 }
-if ($script:Fails -eq 0) { Write-Host 'PASS' -ForegroundColor Green; exit 0 }
+# TEMP GROWTH GUARD: remove the work dir on a passing run (kept on failure as evidence)
+if ($script:Fails -eq 0) { try { if (Test-Path -LiteralPath $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) } } catch { }; Write-Host 'PASS' -ForegroundColor Green; exit 0 }
 Write-Host "FAIL ($script:Fails)" -ForegroundColor Red; exit 1

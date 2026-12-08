@@ -90,7 +90,7 @@ if ($haveFns -and $samplesOk) {
     $p = @(Test-PipeModLayout -EngineDir $b -RequireAll)
     Check 'positive control: an exe outside modules\ and modules\x86\ fires' (($p -join ' ') -match 'old') ($p -join '; ')
 
-    $r = New-Layout 'repo-bad' @{ 'third_party\dll-win32\dl-data-csv.exe' = $x64; 'third_party\dll\drag-lint.exe' = $x86; 'third_party\dll\sub\drag-lint-config.exe' = $x86 }
+    $r = New-Layout 'repo-bad' @{ 'third_party\dll-win32\dl-data-csv.exe' = $x64; 'third_party\dll\drag-lint.exe' = $x86; 'third_party\dll\sub\drag-lint-config.exe' = $x86 }  # exe-freshness: absent (layout fixture path inside a positive control, never a real exe)
     $p = @(Test-PipeModForbiddenDirs -Repo $r)
     Check 'positive control: a module in third_party\dll-win32\ fires' (($p -join ' ') -match 'dll-win32\\dl-data-csv\.exe') ($p -join '; ')
     Check 'positive control: a 32-bit drag-lint.exe in third_party\dll\ fires' (($p -join ' ') -match 'dll\\drag-lint\.exe') ($p -join '; ')
