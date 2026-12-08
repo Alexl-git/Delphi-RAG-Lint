@@ -111,7 +111,21 @@ type
     /// <returns>The dcc lines that match Error or Fatal joined with ' | '; '' when the unit compiles or dcc32 is not installed.</returns>
     /// <exception cref="ET4eDcc">The gate could not be entered.</exception>
     class function Dcc32Errors(const pUnitPath: string): string;
-    /// <summary>Sets (or, with an empty value, removes) an environment variable of THIS process; children started afterwards inherit it.</summary>
+    /// <summary>A JSON member as text: string value, number text, 'true' / 'false'; '' when the path is missing or another type.</summary>
+    /// <param name="pO">JSON value (nil allowed).</param>
+    /// <param name="pPath">FindValue path, e.g. state.k or items[0].name.</param>
+    /// <returns>The text.</returns>
+    class function JsonStr(pO: TJSONValue; const pPath: string): string;
+    /// <summary>A JSON member as a number (0 when missing or not numeric).</summary>
+    /// <param name="pO">JSON value (nil allowed).</param>
+    /// <param name="pPath">FindValue path.</param>
+    /// <returns>The number.</returns>
+    class function JsonNum(pO: TJSONValue; const pPath: string): Double;
+    /// <summary>A JSON member as a boolean (False when missing or not true).</summary>
+    /// <param name="pO">JSON value (nil allowed).</param>
+    /// <param name="pPath">FindValue path.</param>
+    /// <returns>Whether the member is the JSON true.</returns>
+    class function JsonBool(pO: TJSONValue; const pPath: string): Boolean;    /// <summary>Sets (or, with an empty value, removes) an environment variable of THIS process; children started afterwards inherit it.</summary>
     /// <param name="pName">Variable name.</param>
     /// <param name="pValue">Value; empty removes the variable.</param>
     class procedure SetEnv(const pName, pValue: string);
@@ -171,6 +185,9 @@ type
     /// <summary>The exit code (meaningful once ended).</summary>
     /// <returns>The code.</returns>
     function ExitCode: Integer;
+    /// <summary>The process id of the child.</summary>
+    /// <returns>The pid.</returns>
+    function Pid: Cardinal;
     /// <summary>Kills the child and waits up to 5 s for it to go.</summary>
     procedure Kill;
   end;
@@ -385,6 +402,34 @@ begin
       Result:= Result + (if Result = '' then '' else ' | ') + L;
 end;
 
+class function TT4e10.JsonStr(pO: TJSONValue; const pPath: string): string;
+begin
+  Result:= '';
+  if pO = nil then
+    Exit;
+  var V: TJSONValue:= pO.FindValue(pPath);
+  if V = nil then
+    Exit;
+  if V is TJSONString then
+    Result:= TJSONString(V).Value
+  else if V is TJSONNumber then
+    Result:= TJSONNumber(V).Value
+  else if V is TJSONTrue then
+    Result:= 'true'
+  else if V is TJSONFalse then
+    Result:= 'false';
+end;
+
+class function TT4e10.JsonNum(pO: TJSONValue; const pPath: string): Double;
+begin
+  Result:= StrToFloatDef(JsonStr(pO, pPath), 0, TFormatSettings.Invariant);
+end;
+
+class function TT4e10.JsonBool(pO: TJSONValue; const pPath: string): Boolean;
+begin
+  Result:= SameText(JsonStr(pO, pPath), 'true');
+end;
+
 class procedure TT4e10.SetEnv(const pName, pValue: string);
 begin
   if pValue = '' then
@@ -488,6 +533,11 @@ begin
     CloseHandle(FPi.hProcess);
   end;
   inherited Destroy;
+end;
+
+function TT4e10Bg.Pid: Cardinal;
+begin
+  Result:= FPi.dwProcessId;
 end;
 
 function TT4e10Bg.HasExited: Boolean;
