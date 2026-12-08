@@ -19,7 +19,7 @@ param(
     [string] $Exe = '',
     [string] $WorkDir = "$env:TEMP\drag-lint-tails167-typeat-$PID"
 )
-if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }
+if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # DRAGLINT_EXE, this tree's dll-win64, else its Debug build
 try {
 $ErrorActionPreference = 'Stop'
 $script:Failed = $false
