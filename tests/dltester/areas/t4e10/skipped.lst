@@ -1,0 +1,9 @@
+# runner	why (DTEST4E t4e10): not twinned -- the sub-slice implementer ran out of context budget after 12 of 20; each is a FIXDCC/ENGDCC build-and-run runner needing its own twin (re-dispatch)
+run_v156_SBOM2.ps1	compile-free (engine + Test-Json schema checks, ~45 checks); not reached
+run_v158_viewer_driver.ps1	not reached
+run_v160_viewhost.ps1	not reached
+run_v166_ORMT2_A.ps1	not reached
+run_v166_ORMT2_C.ps1	not reached
+run_v167_ORM167_T11.ps1	not reached
+run_v167_TT1.ps1	not reached
+run_v167_TT2.ps1	not reached
