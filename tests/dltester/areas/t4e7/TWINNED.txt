@@ -1,0 +1,20 @@
+# runner	twin unit	tests (DTEST4E sub-slice t4e7: FIXDCC/ENGDCC runners; compiles gated through DLT.T4e.Dcc in scratch; engine on the process route)
+run_cyclefix_r1_dcc.ps1	DLT.T4e7.CyclefixR1Dcc	38
+run_cyclefix_untangle_catalog.ps1	DLT.T4e7.CyclefixUntangleCatalog	32
+run_cyclefix_withself.ps1	DLT.T4e7.CyclefixWithself	13
+run_dbresolver_probe.ps1	DLT.T4e7.DbresolverProbe	4
+run_diaglist_harness.ps1	DLT.T4e7.DiaglistHarness	113
+run_fresh_findings.ps1	DLT.T4e7.FreshFindings	9
+run_gate_adoption.ps1	DLT.T4e7.GateAdoption	18
+run_generate_test_stub_guard.ps1	DLT.T4e7.GenerateTestStubGuard	23
+run_ghost_text_endpoint_guard.ps1	DLT.T4e7.GhostTextEndpointGuard	27
+run_hover_signature_guard.ps1	DLT.T4e7.HoverSignatureGuard	12
+run_indexjob_tests.ps1	DLT.T4e7.IndexjobTests	4
+run_lint_line_too_long.ps1	DLT.T4e7.LintLineTooLong	9
+run_lint_tree_compile_shadow.ps1	DLT.T4e7.LintTreeCompileShadow	13
+run_lintfix_compilegate.ps1	DLT.T4e7.LintfixCompilegate	18
+run_members.ps1	DLT.T4e7.Members	8
+run_menu_tree_tests.ps1	DLT.T4e7.MenuTreeTests	8
+run_naming_fix_gate.ps1	DLT.T4e7.NamingFixGate	11
+run_naming_synth.ps1	DLT.T4e7.NamingSynth	6
+run_parser_norefs.ps1	DLT.T4e7.ParserNorefs	59
