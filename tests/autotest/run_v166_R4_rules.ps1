@@ -56,7 +56,7 @@ $Rules = @(
   @{ Id = 'di-registered-never-resolved'; Cat = 'dependency-injection'; Sev = 'hint';    On = $false; Min = 1 },
   @{ Id = 'nested-try-depth';             Cat = 'complexity';           Sev = 'hint';    On = $true;  Min = 2 },
   @{ Id = 'unused-label';                 Cat = 'dead-code';            Sev = 'hint';    On = $true;  Min = 2 },
-  @{ Id = 'negated-condition-with-else';  Cat = 'style';                Sev = 'hint';    On = $true;  Min = 3 },
+  @{ Id = 'negated-condition-with-else';  Cat = 'refactoring';          Sev = 'hint';    On = $true;  Min = 3 },
   @{ Id = 'rsa-key-too-short';            Cat = 'security';             Sev = 'warning'; On = $true;  Min = 5 },
   @{ Id = 'fixed-cipher-iv';              Cat = 'security';             Sev = 'warning'; On = $true;  Min = 5 },
   @{ Id = 'cookie-without-secure';        Cat = 'security';             Sev = 'warning'; On = $true;  Min = 3 })
