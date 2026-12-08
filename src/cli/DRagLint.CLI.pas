@@ -16637,6 +16637,7 @@ begin
   begin
     Linter:= DRagLint.Lint.Linter.TLinter.Create(AArgs.RulesDir);
     Linter.OnlyRuleId:= NarrowRule; { D17: narrows execution, not only the report }
+    Linter.DisabledRuleIds:= LoadLintConfig(AArgs).ExplicitlyDisabledIds; { DISABLEFIX-167: so does --disable }
     try
       { Surface the deploy gap instead of silently running with no external rules:
         the exe loads <exe-dir>\rules by default (or --rules-dir). }
@@ -17249,7 +17250,7 @@ begin
         lint-all uses CheckProject instead (LATER task) so within-file clones are
         not double-reported. }
       TraceLintChecker('clone');
-      if (NarrowRule = '') or (NarrowRule = 'duplicate-code') then
+      if ((NarrowRule = '') or (NarrowRule = 'duplicate-code')) and Cfg.IsEnabled('duplicate-code') then { DISABLEFIX-167 }
         for F in DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check(EffPath, Cfg.ThresholdFor('duplicate-code', 90)) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { THE PROJECT-WIDE RULES THAT ARE COMPUTABLE FOR ONE FILE.
@@ -22292,6 +22293,7 @@ begin
   Prof.Phase(Format('per-file scan (%d files)', [Length(FilePaths)]));
   Linter:= DRagLint.Lint.Linter.TLinter.Create(AArgs.RulesDir);
   Linter.OnlyRuleId:= Nr;
+  Linter.DisabledRuleIds:= Cfg.ExplicitlyDisabledIds; { DISABLEFIX-167: --disable narrows execution too }
   { exception-class-unit stage 1. Empty unless the lint config carries an
     "exceptions" block with a "unit" key; empty means the harvest never runs. }
   Linter.ExceptionsUnit:= Cfg.ExceptionsUnit;
@@ -22860,7 +22862,7 @@ begin
   { v0.77: cross-file + within-file clone detection (#6). Runs ONLY here in
     lint-all (never the per-file Check) so within-file clones are reported once. }
   LintPhase('duplicate-code');
-  if LintRuleWants(Nr, ['duplicate-code']) then
+  if LintRuleWants(Nr, ['duplicate-code']) and Cfg.IsEnabled('duplicate-code') then { DISABLEFIX-167 }
     Findings:= Findings + DRagLint.Diagnostics.CloneChecks.TCloneChecker.CheckProject(FilePaths, Cfg.ThresholdFor('duplicate-code', 90));
   { Interface reference cycles (needs all file paths) }
   LintPhase('interface-cycles');
