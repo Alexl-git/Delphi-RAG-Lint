@@ -9,7 +9,7 @@ drag-lint lint <unit.pas> --rule <id>                      per-file rules
 drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (and every per-file rule over the project)
 ```
 
-## Structure / naming / size rules (lane RC-G1)
+## Structure / naming / size rules
 
 | rule | category | severity | default | what it reports |
 |---|---|---|---|---|
@@ -24,12 +24,12 @@ drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (a
 Thresholds (lint config `"thresholds"`): `class-too-large` (default 1500 implementation lines; records, helpers,
 interfaces and object types are not counted), `routine-nesting-depth` (max_depth, default 1) and
 `routine-nesting-depth.max-nested` (max_nested, default 3). `class-too-large` is a size rule: like the other size
-rules it skips generated code. Since 1.67 FP-F4 short Get* / Set* accessors (implementation <= 6 lines) are never counted
+rules it skips generated code. Since 1.67, short Get* / Set* accessors (implementation <= 6 lines) are never counted
 in a class's implementation lines (the message adds "; N short Get/Set accessors not counted"), and a class whose methods are
 at least `class-too-large.accessor-pct` per cent such accessors (default 90; 101 disables the skip) is a generated data
 class and is not reported. Covered by the regression tests.
 
-## Switches, rounding, leaks, KDF (lane RC-G2)
+## Switches, rounding, leaks, KDF
 
 | rule | category | severity | default | CWE | what it reports |
 |---|---|---|---|---|---|
@@ -41,7 +41,7 @@ class and is not reported. Covered by the regression tests.
 
 Covered by the regression tests.
 
-## Concurrency / test / security rules (lane RC-G3)
+## Concurrency / test / security rules
 
 | rule | category | severity | default | CWE | what it reports |
 |---|---|---|---|---|---|

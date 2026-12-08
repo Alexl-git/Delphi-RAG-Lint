@@ -1,6 +1,6 @@
 # repo regen-plan / regen-build / regen-verify -- database regeneration
 
-Status: **shipped** (public since 1.67; regen-plan / regen-verify came in 1.64, regen-build in 1.65, the ORM3 rehearsal in
+Status: **shipped** (public since 1.67; regen-plan / regen-verify came in 1.64, regen-build in 1.65, a full-size rehearsal in
 1.66). Spec: `SPEC-db-regeneration.md` (errata E1-E7 at its top).
 
 **drag-lint never replaces a live database.** The three verbs plan, build and verify a NEW database next to the old

@@ -6,6 +6,7 @@ breaking changes** until v2.0.
 ## v1.68.0-alpha -- unreleased
 
 - TESTS (TAILS168 #3): run_v167_RCG4_rules passes --library-db to lint / lint-all and defaults to library-Win32-D13 (21/27 -> 27/27 without a drag-lint.json beside -Exe); run_cycles_plan_partb_speed and run_query_decl_contains default to library-Win32-D13 (their library arm was silently skipped); the five heritage runners, run_all_m1_tests and nine _manifest_common runners (run_reconcile, run_reconcile_project_or_library, run_manifest, ...) honour -Exe.
+- DOCS (TAILS168 #6, WEBFIX2): internal lane names and docs\INBOX citations removed from public help (lint-rules-167, v167-rc-f1 / rc-f3 / rc-g5, repo-regen-db, Circular-Dependency-Report, Type-Name-Prefix-Origin).
 
 ## v1.67.0-alpha -- 2026-12-08
 
