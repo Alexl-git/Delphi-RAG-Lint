@@ -91,7 +91,9 @@ try {
   Check 'RUN 1 the DefineProperties case is info and says so' (@($hits | Where-Object { $_.message -match 'Owned' -and $_.message -match 'DefineProperties' -and $_.severity -eq 'info' }).Count -eq 1)
 
   $off = RuleFindings @('--db', $db, '--library-db', 'none')
-  Check 'RUN 2 plain lint-all: the rule ships OFF' ($off.Count -eq 0) "$($off.Count) finding(s)"
+  # 1.67 DEFAULTS167 flipped rtti-unavailable ON by default: a plain lint-all now reports exactly the RUN 1 lines (was: ships OFF, 0 findings)
+  $offGot = KeysOf @($off | Where-Object { $_.rule -eq $Rule })
+  Check 'RUN 2 plain lint-all: the rule ships ON (1.67 DEFAULTS167) and reports the RUN 1 lines' (($offGot -join ' | ') -eq ($want -join ' | ')) "got [$($offGot -join ' | ')]"
 
   $one = & { $ErrorActionPreference = 'Continue'; & $exePath lint $unit --db $db --library-db none --rule $Rule --json 2>$null }
   $oneGot = KeysOf @((Parse-Findings $one) | Where-Object { $_.rule -eq $Rule })
