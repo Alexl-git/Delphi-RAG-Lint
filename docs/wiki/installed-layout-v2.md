@@ -46,7 +46,7 @@ manifest, then `%APPDATA%\drag-lint\drag-lint.json` (layout v2 only), then `drag
 `effect`).
 
 Before 1.67 a local file's sections were APPENDED to the installed ones (same name replaced), so `index --all` run from
-a test folder also indexed every installed section (owner ruling 2026-12-06).
+a test folder also indexed every installed section.
 
 An engine copy that must not see the machine's `.drag-lint.json` (for example a private test copy run from a folder
 below your projects) sets `"settings": {"ignoreLocalConfig": true}` in ITS OWN `drag-lint.json`: that engine then reads no

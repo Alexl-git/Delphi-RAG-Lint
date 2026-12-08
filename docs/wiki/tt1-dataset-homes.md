@@ -27,4 +27,4 @@ drag-lint repo check --project <App.dproj>                                 datas
   internal-calculated, lookup and aggregate columns; `read-dfm` stores the grid columns of such views under the home
   or the linked table, so `read-grid` and `read-dfm` agree.
 
-Runners: `tests\autotest\run_v167_TT1.ps1`, `tests\autotest\run_v167_TT2.ps1`.
+Covered by the regression tests.
