@@ -144,7 +144,9 @@ $o0 = (& { $ErrorActionPreference = 'Continue'; & $Exe index "$WorkDir\projsrc" 
 Check 'V1 fixture index exits 0' ($LASTEXITCODE -eq 0) ($o0 -split "`r?`n" | Select-Object -Last 1)
 Check 'V2 fixture has NO pending -wal' ((SidecarBytes $pristine) -eq 0) "wal bytes=$(SidecarBytes $pristine)"
 Check 'V3 fixture is WAL (header byte 18 = 2)' ((HeaderWriteVersion $pristine) -eq 2) "byte18=$(HeaderWriteVersion $pristine)"
-$files0 = (& python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute('SELECT COUNT(*) FROM files').fetchone()[0])" $pristine).Trim()
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+$files0 = ([string][DlSqlite]::Scalar($pristine, 'SELECT COUNT(*) FROM files')).Trim()
 Check 'V4 fixture is POPULATED (files rows > 0), not merely present' ([int]$files0 -gt 0) "files=$files0"
 
 # A full editor session: everything a client sends in the first minute.
@@ -201,7 +203,7 @@ Write-Host ''
 Write-Host 'C2: rollback-journal DB -- the read-only connect names the mode the file already has' -ForegroundColor Cyan
 $c2 = Join-Path $WorkDir 'c2.sqlite'
 Copy-Item $pristine $c2
-& python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute('PRAGMA journal_mode=DELETE').fetchone()[0]); c.close()" $c2 | Out-Null
+[void][DlSqlite]::Exec($c2, 'PRAGMA journal_mode=DELETE')
 Check 'C2 precondition: header byte 18 = 1 (rollback journal)' ((HeaderWriteVersion $c2) -eq 1) "byte18=$(HeaderWriteVersion $c2)"
 $md5 = Md5 $c2
 $r2 = Invoke-Session @($c2) 'c2'
@@ -212,17 +214,13 @@ Check 'C2 file byte-identical' ((Md5 $c2) -eq $md5) "before=$md5 after=$(Md5 $c2
 # ---- C3: a STALE-schema DB, named FIRST, is refused and left alone ----------
 Write-Host ''
 Write-Host 'C3: stale (v12) DB named FIRST -- refused on stderr, byte-identical, current DB still served' -ForegroundColor Cyan
-$pyV12 = Join-Path $WorkDir 'make_v12.py'
-WriteAscii $pyV12 @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.executescript("""
+$v12Sql = @"
 CREATE TABLE schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 INSERT INTO schema_meta(key, value) VALUES ('schema_version', '12');
 CREATE TABLE files (id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE,
   mtime_unix INTEGER NOT NULL, sha256 TEXT NOT NULL,
   parsed_at INTEGER NOT NULL, language TEXT NOT NULL);
-INSERT INTO files(path, mtime_unix, sha256, parsed_at, language) VALUES ('C:\\nowhere\\Stale.pas', 1, 'x', 1, 'delphi');
+INSERT INTO files(path, mtime_unix, sha256, parsed_at, language) VALUES ('C:\nowhere\Stale.pas', 1, 'x', 1, 'delphi');
 CREATE TABLE symbols (id INTEGER PRIMARY KEY,
   file_id INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,
   parent_id INTEGER REFERENCES symbols(id) ON DELETE CASCADE,
@@ -237,21 +235,19 @@ CREATE TABLE refs (id INTEGER PRIMARY KEY,
   kind TEXT NOT NULL, name_text TEXT NOT NULL,
   start_line INTEGER NOT NULL, start_col INTEGER NOT NULL,
   end_line INTEGER NOT NULL, end_col INTEGER NOT NULL);
-""")
-c.commit()
-c.close()
-'@
-$pyGet = Join-Path $WorkDir 'meta_get.py'
-WriteAscii $pyGet @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-r = c.execute("SELECT value FROM schema_meta WHERE key = ?", (sys.argv[2],)).fetchone()
-print('' if r is None else r[0])
-c.close()
-'@
+"@
+# Make-V12 <path>: creates the stale v12 fixture; returns the sqlite rc (0 = ok)
+function Make-V12([string]$Path) {
+  [IO.File]::WriteAllBytes($Path, [byte[]]@())
+  return [DlSqlite]::Exec($Path, $v12Sql)
+}
+function Get-MetaValue([string]$Db, [string]$Key) {
+  $v = [DlSqlite]::Scalar($Db, "SELECT value FROM schema_meta WHERE key = '" + $Key.Replace("'", "''") + "'")
+  if ($null -eq $v) { return '' } else { return [string]$v }
+}
 $v12 = Join-Path $WorkDir 'v12.sqlite'
-& python $pyV12 $v12
-Check 'C3 precondition: v12 fixture created, POPULATED (one files row)' (($LASTEXITCODE -eq 0) -and (Test-Path $v12))
+$rcV12 = Make-V12 $v12
+Check 'C3 precondition: v12 fixture created, POPULATED (one files row)' (($rcV12 -eq 0) -and (Test-Path $v12))
 $c3cur = Join-Path $WorkDir 'c3-current.sqlite'
 Copy-Item $pristine $c3cur
 $md5v12 = Md5 $v12
@@ -260,7 +256,7 @@ $r3 = Invoke-Session @($v12, $c3cur) 'c3'
 Check 'C3 stderr REFUSES the stale DB by name' (($r3.Err -match 'index schema v12 < v\d+') -and ($r3.Err -match [regex]::Escape((Split-Path $v12 -Leaf)))) $r3.Err
 Check 'C3 stderr says a reader does not migrate' ($r3.Err -match '(?i)refus|not migrat|reader') ''
 Check 'C3 the stale DB is byte-identical (NOT migrated by the editor)' ((Md5 $v12) -eq $md5v12) "before=$md5v12 after=$(Md5 $v12)"
-Check 'C3 the stale DB still says schema 12' ((& python $pyGet $v12 'schema_version').Trim() -eq '12') "schema_version=$((& python $pyGet $v12 'schema_version').Trim())"
+Check 'C3 the stale DB still says schema 12' ((Get-MetaValue $v12 'schema_version').Trim() -eq '12') "schema_version=$((Get-MetaValue $v12 'schema_version').Trim())"
 Check 'C3 the CURRENT DB behind it is still served (hover answers)' ($r3.Hover -match 'ProjUnit\.TProjectThing\.ProjectOwnMethod') "got: [$($r3.Hover)]"
 Check 'C3 the current DB is byte-identical too' ((Md5 $c3cur) -eq $md5cur)
 
@@ -268,7 +264,7 @@ Check 'C3 the current DB is byte-identical too' ((Md5 $c3cur) -eq $md5cur)
 Write-Host ''
 Write-Host 'PC: POSITIVE CONTROL -- a real write (index) on the v12 file DOES move the md5' -ForegroundColor Cyan
 $v12w = Join-Path $WorkDir 'v12-writable.sqlite'
-& python $pyV12 $v12w
+[void](Make-V12 $v12w)
 $md5w = Md5 $v12w
 $pcOut = (& { $ErrorActionPreference = 'Continue'; & $Exe index "$WorkDir\projsrc" --db $v12w 2>&1 | ForEach-Object { "$_" } } | Out-String)
 Check 'PC index on the v12 file exits 0 (it migrates, as a writer should)' ($LASTEXITCODE -eq 0) ($pcOut -split "`r?`n" | Select-Object -Last 1)
@@ -387,7 +383,7 @@ $ctorBody = ($srcLines[$ctorFrom..$ctorTo] -join "`n")
 Check 'S3 found the --db constructor' ($ctorFrom -ge 0) "from=$ctorFrom to=$ctorTo"
 # LSP-1 CORE moved the open into TLSPServer.OpenReaderStore (the lazily opened per-context
 # sets use it too): the constructor must delegate to it, and IT must open READ-ONLY.
-$oprFrom = [Array]::FindIndex($srcLines, [Predicate[string]]{ param($x) $x -match '^function TLSPServer\.OpenReaderStore\(' })
+$oprFrom = [Array]::FindIndex($srcLines, [Predicate[string]]{ param($x) $x -match '^(class )?function TLSPServer\.OpenReaderStore\(' })
 $oprTo   = $oprFrom
 while ($oprFrom -ge 0 -and $oprTo -lt $srcLines.Count -and $srcLines[$oprTo] -notmatch '^end;') { $oprTo++ }
 $oprBody = if ($oprFrom -ge 0) { ($srcLines[$oprFrom..$oprTo] -join "`n") } else { '' }

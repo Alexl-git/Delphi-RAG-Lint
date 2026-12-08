@@ -20,35 +20,102 @@ const
 
 type
   /// <summary>Checker entry points of v156 lane MEM-A; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.
-  /// Findings for ids not declared in Catalog are a lane bug: --rule would never reach them.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// Findings for ids not declared in Catalog are a lane bug: --rule would never reach them.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV156MEMARules = class
   public
     /// <summary>Declares every rule id this lane may emit: new ids (V151Rule) and host ids of in-place expansions (V151Host).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
-    /// Declares container-items-leak: category resource-lifetime, warning, ON by default.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
+    /// Declares container-items-leak: category resource-lifetime, warning, ON by default.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckFile"/>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckProject"/>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: container-items-leak in every routine of the file.</summary>
     /// <param name="ACtx">The file being linted; Store / LibStore may be nil.</param>
     /// <returns>One finding per leaking local container, at its first fresh addition; nil when none,
     /// when the run does not ask for the rule, or when the file has no parse tree.</returns>
-    /// <remarks>A class the file does not declare is looked up in Store, then LibStore; with both nil
-    /// such a class is unknown and its additions do not report.</remarks>
+    /// <remarks>
+    /// A class the file does not declare is looked up in Store, then LibStore; with both nil
+    /// such a class is unknown and its additions do not report.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V156.MEMA.Support.TMemaRun.Create, DRagLint.V156.MEMA.Support.TMemaRun.Run, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Returns: nil; Run.Run(PF.Tree.RootNode)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.Create"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.Run"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the .pas unit's sibling form file.</summary>
     /// <param name="ACtx">The file being linted; ACtx.DfmPath is not empty when this is called.</param>
     /// <returns>Findings (FilePath may be the .dfm); nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.Catalog"/>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckFile"/>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckProject"/>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the raw bytes of the .pas and of its sibling .dfm, before any decoding.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from (ACtx.Path or ACtx.DfmPath).</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Findings; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.Catalog"/>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckFile"/>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check, lint-all only, run once after the per-file loop.</summary>
     /// <param name="ACtx">The project; Store is not nil.</param>
     /// <returns>Findings; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.Catalog"/>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckFile"/>
+    /// <seealso cref="DRagLint.V156.MEMA.TV156MEMARules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

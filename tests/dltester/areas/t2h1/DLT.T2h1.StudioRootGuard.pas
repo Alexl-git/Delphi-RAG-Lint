@@ -1,7 +1,7 @@
 unit DLT.T2h1.StudioRootGuard;
 
 /// <summary>There is exactly ONE RAD Studio path literal in the engine sources (in DRagLint.Core.StudioEnv.pas), no other unit reads the BDS environment variable or names rsvars.bat, and `selftest studio-root` passes against the shipping engine (precedence and composition).</summary>
-/// <remarks>Twin of tests\autotest\run_studio_root_guard.ps1 (5 tests, same expectations). The source scan is comment-aware (a state machine over the whole file: // and { } and (* *) comments, doubled quotes inside a literal), as the runner's Get-PascalStringLiterals. The runs happen once, in the fixture set-up; category t2h1.</remarks>
+/// <remarks>Twin of tests\autotest\run_studio_root_guard.ps1 (7 tests: 5 plus two BDS-classifier controls). The source scan is comment-aware (a state machine over the whole file: // and { } and (* *) comments, doubled quotes inside a literal), as the runner's Get-PascalStringLiterals. The runs happen once, in the fixture set-up; category t2h1.</remarks>
 
 interface
 
@@ -35,16 +35,20 @@ uses
   System.Classes,
   System.IOUtils,
   System.Generics.Collections,
+  System.Math,
   System.RegularExpressions,
   DLT.Paths;
 
 const
   OWNER_UNIT = 'DRagLint.Core.StudioEnv.pas';
+  BDS_LOOKBACK = 40;
+  BDS_ENV_CALL = '(GetEnvironmentVariable|GetEnvVar|Environment\w*)\s*\(\s*$';
 
 type
   TLit = record
     Line: Integer;
     Text: string;
+    Pre: string;
   end;
 
 function PascalLiterals(const pText: string): TArray<TLit>;
@@ -56,6 +60,7 @@ begin
     var N: Integer:= Length(pText);
     var Sb: TStringBuilder:= nil;
     var StartLine: Integer:= 0;
+    var PreText: string:= '';
     try
       while I <= N do
       begin
@@ -79,6 +84,7 @@ begin
               var L: TLit;
               L.Line:= StartLine;
               L.Text:= Sb.ToString;
+              L.Pre:= PreText;
               Lits.Add(L);
               FreeAndNil(Sb);
               Inc(I);
@@ -94,6 +100,7 @@ begin
         begin
           Sb:= TStringBuilder.Create;
           StartLine:= Line;
+          PreText:= Copy(pText, Max(1, I - BDS_LOOKBACK), Min(BDS_LOOKBACK, I - 1));
           Inc(I);
         end
         else if (C = '/') and (I < N) and (pText[I + 1] = '/') then
@@ -164,7 +171,7 @@ begin
       end;
       if Name <> OWNER_UNIT then
       begin
-        if L.Text = 'BDS' then
+        if (L.Text = 'BDS') and TRegEx.IsMatch(L.Pre, BDS_ENV_CALL, [roIgnoreCase]) then
           BdsReaders:= BdsReaders + Name + ':' + IntToStr(L.Line) + ' ';
         if TRegEx.IsMatch(L.Text, 'rsvars\.bat', [roIgnoreCase]) then
           RsvarsNamers:= RsvarsNamers + Name + ':' + IntToStr(L.Line) + ' ';
@@ -173,6 +180,8 @@ begin
   end;
   FRec.Add('one_literal', HitCount = 1, 'found ' + IntToStr(HitCount) + ' Studio path literals: ' + LiteralHits);
   FRec.Add('owner_unit', (HitCount = 1) and OwnerOk, 'expected the one literal in ' + OWNER_UNIT + ', found ' + LiteralHits);
+  FRec.Add('bds_control_env_read', TRegEx.IsMatch('x:= GetEnvironmentVariable(', BDS_ENV_CALL, [roIgnoreCase]), 'classifier missed GetEnvironmentVariable(BDS)');
+  FRec.Add('bds_control_label', not TRegEx.IsMatch('Exit(', BDS_ENV_CALL, [roIgnoreCase]), 'classifier flagged a label prefix');
   FRec.Add('no_bds_reader', BdsReaders = '', 'other units read BDS: ' + BdsReaders);
   FRec.Add('no_rsvars_namer', RsvarsNamers = '', 'other units name rsvars.bat: ' + RsvarsNamers);
 end;
@@ -188,7 +197,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('H1StudioRootGuardCheck', ['selftest', 'one_literal', 'owner_unit', 'no_bds_reader', 'no_rsvars_namer']);
+  TC4Registry.Add('H1StudioRootGuardCheck', ['selftest', 'one_literal', 'owner_unit', 'bds_control_env_read', 'bds_control_label', 'no_bds_reader', 'no_rsvars_namer']);
   TDUnitX.RegisterTestFixture(TDLT2h1StudioRootGuardTest);
 
 end.

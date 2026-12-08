@@ -15,6 +15,13 @@ interface
 /// (REGION 'DB-RAD &lt;id&gt; hash=&lt;16 hex&gt;' in a compiler-directive brace), which gen-orm / gen-dataservice / update-orm write and keep.</summary>
 /// <param name="pText">Source text.</param>
 /// <returns>True when the marker is present.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.GeneratedCode.EntryOf (DRagLint.Lint.GeneratedCode.pas)</para>
+/// <para>Calls: Copy, Pos, PosEx</para>
+/// <para>Returns: True; False</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HasGeneratorMarker(const pText: string): Boolean; // dl:ok unused-public-symbol@52d7 -- public for tests\fieldrepo\OrmGenTests.dpr GC1/GC2
 
 
@@ -23,9 +30,20 @@ function HasGeneratorMarker(const pText: string): Boolean; // dl:ok unused-publi
 /// <param name="pRuleId">Rule id of the finding.</param>
 /// <param name="pFileName">File the finding is reported in.</param>
 /// <param name="pLine">1-based line of the finding.</param>
-/// <returns>True = drop. god-class / unit-too-large: the file is marked. cyclomatic-complexity,
-/// cognitive-complexity, method-too-long, duplicate-code: pLine lies inside a DB-RAD region. Any other rule: False.</returns>
-/// <remarks>Thread-safe: the per-file cache (marker + region lines) is locked and keyed on the file age, so an edited file is re-read.</remarks>
+/// <returns>True = drop. god-class / unit-too-large / high-response: the file is marked. cyclomatic-complexity,
+/// cognitive-complexity, method-too-long, duplicate-code: pLine lies inside a DB-RAD region. A file of the older
+/// generator (a DB-RAD region start with no hash): god-class, unit-too-large, high-response and duplicate-code drop
+/// unit-wide, every other rule is kept. Any other rule: False.</returns>
+/// <remarks>
+/// Thread-safe: the per-file cache (marker + region lines) is locked and keyed on the file age, so an edited file is re-read.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Lint.GeneratedCode.EntryOf, DRagLint.Lint.GeneratedCode.IsGeneratedSizeRule, InRange, MatchText</para>
+/// <para>Returns: False; True; InRange(pLine, 1, High(E.Rows)) and E.Rows[pLine]</para>
+/// <seealso cref="DRagLint.Lint.GeneratedCode.EntryOf"/>
+/// <seealso cref="DRagLint.Lint.GeneratedCode.IsGeneratedSizeRule"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DropForGeneratedCode(const pRuleId, pFileName: string; pLine: Integer): Boolean;
 
 implementation
@@ -34,9 +52,14 @@ uses
   System.SysUtils, System.IOUtils, System.StrUtils, System.Math, System.SyncObjs, System.Generics.Collections;
 
 const
-  SIZE_RULES: array[0..5] of string = ('cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code',
-    'unit-too-large', 'method-too-long');
-  UNIT_RULES: array[0..1] of string = ('god-class', 'unit-too-large');
+  SIZE_RULES: array[0..7] of string = ('cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code',
+    'unit-too-large', 'method-too-long', 'class-too-large', 'high-response');
+  UNIT_RULES: array[0..2] of string = ('god-class', 'unit-too-large', 'high-response');
+  { NOISEFIX-167: a unit of the OLDER DB-RAD generator carries REGION 'DB-RAD <id>' start lines with no
+    hash (ORM3 COMMON\OBJECTS u*.PAS, CLIENT u*_CLIENT.PAS, SERVER u*_SERVER.PAS); their regions are mostly empty
+    placeholders, so the region-line test cannot see the template code. In such a unit these rules drop unit-wide
+    (ORM3 noise audit: god-class 4/9, high-response 5/6, duplicate-code 7/8 of the FPs). }
+  LEGACY_UNIT_RULES: array[0..3] of string = ('god-class', 'unit-too-large', 'high-response', 'duplicate-code');
   REGION_MARK = '{$REGION ''DB-RAD ';
   HASH_MARK = ' hash=';
   HASH_WINDOW = 40;
@@ -46,6 +69,7 @@ type
     Age: TDateTime;
     Exists: Boolean;
     Marked: Boolean;
+    Legacy: Boolean; // NOISEFIX-167: a hash-less DB-RAD region start (older generator), only when not Marked
     Rows: TArray<Boolean>;
   end;
 
@@ -116,7 +140,9 @@ begin
     var Text: string:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(pFileName));
     Result.Marked:= HasGeneratorMarker(Text);
     if Result.Marked then
-      Result.Rows:= GeneratedRegionLines(Text);
+      Result.Rows:= GeneratedRegionLines(Text)
+    else
+      Result.Legacy:= ContainsText(Text, REGION_MARK);
   except  // dl:ok try-except-swallowed@6e1e -- FAIL OPEN: an unreadable file is not generated, so its findings are kept
     on Exception do
       Result.Marked:= False;
@@ -132,6 +158,8 @@ begin
   GLock.Enter;
   try
     var E: TGenEntry:= EntryOf(pFileName);
+    if E.Legacy then
+      Exit(MatchText(pRuleId, LEGACY_UNIT_RULES));
     if not E.Marked then
       Exit(False);
     if MatchText(pRuleId, UNIT_RULES) then

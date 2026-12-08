@@ -1,7 +1,7 @@
 # positive-control: secret-literal-value
 # positive-control: catch-all-not-handled
 <#
-  run_v164_S1_sonar.ps1 -- 1.65 lane S2a: the Sonar parity rules C3 secret-literal-value and C5 catch-all-not-handled
+  run_v165_S2a_sonar2.ps1 -- 1.65 lane S2a: the Sonar parity rules C3 secret-literal-value and C5 catch-all-not-handled
   (hint of PLAN-RULES-165 section C) on tests\fixtures\v165\sonar2.
 
   RULES: a fixture line that must report carries "// FIRE <rule>"; every other line must stay silent.

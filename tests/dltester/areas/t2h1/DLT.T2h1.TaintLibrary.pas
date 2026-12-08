@@ -1,7 +1,7 @@
 unit DLT.T2h1.TaintLibrary;
 
 /// <summary>The taint walk crosses into the LIBRARY store: a mini library indexed into a temp library database and a project calling MyTrim, MyQuote and GetLine give, for the project indexed with and without --library-db, a hit through MyTrim (the path names the library hop), a hit through the library out parameter GetLine, a hit through the uncatalogued MyQuote, and NO MyQuote hit once a config names it a sql sanitizer (MyTrim still hits).</summary>
-/// <remarks>Twin of tests\autotest\run_taint_library.ps1 (12 tests, same expectations). Mode "real" of the runner only: its "fixture" mode inserts data_flows rows through python (fixture_rows.py), which a test cannot do; the extractor fills data_flows itself. Fixtures tests\lint-project\taint-lib\lib and proj. The runs happen once, in the fixture set-up; category t2h1.</remarks>
+/// <remarks>Twin of tests\autotest\run_taint_library.ps1 (12 tests, same expectations). Mode "real" of the runner only: its "fixture" mode inserts data_flows rows through sqlite3.dll (fixture_rows.ps1), which a test cannot do; the extractor fills data_flows itself. Fixtures tests\lint-project\taint-lib\lib and proj. The runs happen once, in the fixture set-up; category t2h1.</remarks>
 
 interface
 

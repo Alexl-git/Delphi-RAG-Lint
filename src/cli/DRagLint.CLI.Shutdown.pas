@@ -30,9 +30,10 @@ uses
 /// DRagLint.Core.EngineHold) -- the IDE and the build run as the same user.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.EngineIsHeld, DRagLint.Core.EngineHold.HoldEngine, DRagLint.Core.EngineHold.ReleaseEngineHold, SameText, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Shutdown.HoldsJson, DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.EngineIsHeld, DRagLint.Core.EngineHold.HoldEngine, DRagLint.Core.EngineHold.ReleaseEngineHold, SameText, Writeln</para>
 /// <para>Returns: 0; 1</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 93 lines (full implementation)</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 112 lines (full implementation)</para>
+/// <seealso cref="DRagLint.CLI.Shutdown.HoldsJson"/>
 /// <seealso cref="DRagLint.Core.EngineHold.EngineHoldFilePath"/>
 /// <seealso cref="DRagLint.Core.EngineHold.EngineIsHeld"/>
 /// <seealso cref="DRagLint.Core.EngineHold.HoldEngine"/>
@@ -61,8 +62,8 @@ function DoIdeRelease(const AArgs: TArgs): Integer;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: Cardinal, CloseHandle, Copy, DRagLint.CLI.Shutdown.DoShutdown.DbList, DRagLint.CLI.Shutdown.DoShutdown.WaitGone, DRagLint.Core.ControlChannel.BeatDisplayText, DRagLint.Core.ControlChannel.ControlRequest, DRagLint.Core.ControlChannel.CurrentSessionId, DRagLint.Core.ControlChannel.CurrentUserSidString, DRagLint.Core.ControlChannel.ListControlPipesForThisUser (+13 more)</para>
-/// <para>Returns: 0; if Failed then 1</para>
-/// <para>Complexity: 32 (cyclomatic, outer body), 192 lines (full implementation)</para>
+/// <para>Returns: EXIT_STOPNOW_REFUSED; 0; if Failed then 1</para>
+/// <para>Complexity: 34 (cyclomatic, outer body), 203 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.Shutdown.DoShutdown.DbList"/>
 /// <seealso cref="DRagLint.CLI.Shutdown.DoShutdown.WaitGone"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.BeatDisplayText"/>
@@ -249,6 +250,8 @@ const
   STATUS_FIXED_FIELDS= 4;    { status<TAB>pid<TAB>version<TAB>extractor, then the databases }
   FORCED_EXIT_CODE   = 3;    { the code a --force'd engine dies with: distinguishable from 0 and from a crash }
   EXIT_STOPNOW_REFUSED = 2;  { usage refused: `stop-now --all` (v164) }
+  STATUS_REPLY_MS    = 5000; { v167 TAILS167B B5: an engine that takes a status request and never answers is skipped }
+  SHUTDOWN_SLACK_MS  = 75000; { beyond the wait: the engine's own store-close grace (60 s) + margin }
 type
   TEngineRow = record
     Pipe   : string        ;
@@ -315,7 +318,8 @@ begin
   SetLength(Rows, 0);
   for Pipe in Pipes do
   begin
-    if not ControlRequest(Pipe, CONTROL_MSG_STATUS + #9 + CONTROL_STATUS_ARG_ROLE, CONNECT_TIMEOUT_MS, Reply, Err) then
+    if not ControlRequest(Pipe, CONTROL_MSG_STATUS + #9 + CONTROL_STATUS_ARG_ROLE, CONNECT_TIMEOUT_MS, Reply, Err,
+      STATUS_REPLY_MS) then
     begin
       Writeln(ErrOutput, 'WARN: ', Pipe, ': no status reply (', Err, ') -- skipped');
       Continue;
@@ -386,7 +390,8 @@ begin
     T0:= GetTickCount64;
     { The graceful path first, ALWAYS -- --force changes only what happens
       after a refusal. }
-    if ControlRequest(Row.Pipe, CONTROL_MSG_SHUTDOWN + #9 + IntToStr(WaitMs), CONNECT_TIMEOUT_MS, Reply, Err) then
+    if ControlRequest(Row.Pipe, CONTROL_MSG_SHUTDOWN + #9 + IntToStr(WaitMs), CONNECT_TIMEOUT_MS, Reply, Err,
+      WaitMs + SHUTDOWN_SLACK_MS) then
     begin
       Fields:= Reply.Split([#9]);
       if (Length(Fields) > 0) and SameText(Fields[0], CONTROL_REPLY_EXITING) then

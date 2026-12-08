@@ -222,6 +222,13 @@ changed to `Low` by the control, so a one-value enumeration fails `FirstDiffName
 Since 1.66 regions 10 / 11 write and read a `TDate` / `TTime` column through `TDateTime(fX)`: without the cast
 `WriteB(fX)` is ambiguous between the `Double` and `TDateTime` overloads of MStreams (E2251) and `Read(fX)` matches none
 (E2250).
+1.67: the object fixture `TOrmObject<T>Tests` (MStreams / Component round trip, Assign and the interface Assign as a deep
+copy, Initialize) and `Test.ServerLoad.<T>.pas` (SERVER Load miss / NULL). The SERVER tests need a unit `uOrmTestDb` in the test
+project: `OrmTestThreadStorage: IThreadStorage` (a TEST database: the tests save, update and delete one row per table) and
+`OrmTestLog: IABZLoggingSys`. `NullSurvivesLoadSave` is in DUnitX category `OrmNull` while owner decision H6 (NULL semantics) is
+open; `--exclude:OrmNull` leaves those tests out of a run. Known findings the tests report on today's code: the Component round
+trip loses TBcd / TBytes / TSQLTimeStamp / stream columns that no DefineProperties carries (M2), and the MStreams string
+format drops every character above U+00FF (`MStreams.WriteB(string)` goes through RawByteString).
 
 `--save-form legacy|current` picks how region 9 (Save) binds its parameters. `legacy` (the default) is the form
 existing generated units carry (TableTools before 2026-05-19): the `FIELD_AS_TYPE` accessor (`.AsString`, `.AsInteger`, ...),

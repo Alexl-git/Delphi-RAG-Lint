@@ -40,7 +40,7 @@ type
     [Test] procedure G4FormCreateKeepsOne;
     /// <summary>index events-assign exits 0.</summary>
     [Test] procedure EventsAssignIndexExitsZero;
-    /// <summary>H.OnEvt := H.Handler binds Handler with no call edge.</summary>
+    /// <summary>H.OnEvt := H.Handler binds Handler with no call edge -- an 'address' edge since 1.68 (EXT168-GH24ADDR, GitHub #24).</summary>
     [Test] procedure G6AssignBindsWithoutEdge;
     /// <summary>Control: the statement H.Handler; stays a certain call.</summary>
     [Test] procedure G6StatementStaysCertain;
@@ -70,8 +70,10 @@ end;
 
 function EdgeAt(const pDb: string; pLine: Integer): string;
 begin
-  Result:= TT2e2.SqlText(pDb, 'select s.qualified_name, coalesce((select ce.confidence from call_edges ce where ce.ref_id=r.id), ''no-edge'') ' +
-    'from refs r join symbols s on s.id=r.symbol_id where r.start_line=' + IntToStr(pLine) + ' and r.name_text in (''Handler'',''GetVal'')');
+  { 1.68 (EXT168-GH24ADDR, GitHub #24): an address edge prints as '<confidence>:address', a call as '<confidence>'. }
+  Result:= TT2e2.SqlText(pDb, 'select s.qualified_name, coalesce((select ce.confidence || coalesce('':'' || ce.edge_kind, '''') from call_edges ce where ce.ref_id=r.id), ''no-edge'') ' +
+    'from refs r join symbols s on s.id=r.symbol_id where r.start_line=' + IntToStr(pLine) + ' and r.name_text in (''Handler'',''GetVal'') ' +
+    'and r.kind in (''member-access'',''call'') order by r.kind');
 end;
 
 procedure TDLT2fExtgapsExtractionTest.SetupFixture;
@@ -143,13 +145,13 @@ begin
   var Edb: string:= TPath.Combine(FWork, 'events-assign.sqlite');
   FO.Rec('EventsAssignIndexExitsZero', TT2e.Eng(['index', Ev, '--db', Edb]).ExitCode = 0, 'exit code not 0');
   var A1: string:= EdgeAt(Edb, 33);  // dl:ok large-magic-number@c925, magic-literal@c925 -- REVIEWED 2026-12-03 DTEST2e-B: fixture line / column / count expectation copied from the twinned PowerShell runner
-  FO.Rec('G6AssignBindsWithoutEdge', A1.Contains('THolder.Handler') and A1.Contains('no-edge') and not A1.Contains('certain'), A1);
+  FO.Rec('G6AssignBindsWithoutEdge', TRegEx.IsMatch(A1, 'THolder\.Handler\s+certain:address'), A1);
   var A2: string:= EdgeAt(Edb, 34);  // dl:ok large-magic-number@de53, magic-literal@de53 -- REVIEWED 2026-12-03 DTEST2e-B: fixture line / column / count expectation copied from the twinned PowerShell runner
-  FO.Rec('G6StatementStaysCertain', TRegEx.IsMatch(A2, 'THolder\.Handler\s+certain'), A2);
+  FO.Rec('G6StatementStaysCertain', TRegEx.IsMatch(A2, '(?m)THolder\.Handler\s+certain\s*$'), A2);
   var A3: string:= EdgeAt(Edb, 35);  // dl:ok large-magic-number@24ad, magic-literal@24ad -- REVIEWED 2026-12-03 DTEST2e-B: fixture line / column / count expectation copied from the twinned PowerShell runner
-  FO.Rec('G6FunctionStaysCertain', TRegEx.IsMatch(A3, 'THolder\.GetVal\s+certain'), A3);
+  FO.Rec('G6FunctionStaysCertain', TRegEx.IsMatch(A3, '(?m)THolder\.GetVal\s+certain\s*$'), A3);
   var A4: string:= EdgeAt(Edb, 36);  // dl:ok large-magic-number@ee33, magic-literal@ee33 -- REVIEWED 2026-12-03 DTEST2e-B: fixture line / column / count expectation copied from the twinned PowerShell runner
-  FO.Rec('G6IfThenStaysCertain', TRegEx.IsMatch(A4, 'THolder\.Handler\s+certain'), A4);
+  FO.Rec('G6IfThenStaysCertain', TRegEx.IsMatch(A4, '(?m)THolder\.Handler\s+certain\s*$'), A4);
 end;
 
 procedure TDLT2fExtgapsExtractionTest.TearDownFixture;

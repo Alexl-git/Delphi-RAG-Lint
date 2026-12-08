@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.51.0-alpha",
   "summary": "Six raw-text lint rules: bidi-control, invisible-char, control-char, todo-comment, file-header, hardcoded-string",
-  "intro": "Reads the bytes of a unit and its form file to find Trojan-Source characters, invisible characters, control characters, open TODO comments, a missing file header and text that belongs in a resourcestring.",
+  "intro": "Reads the bytes of a unit and its form file to find Trojan-Source characters, invisible characters, control characters, open TODO comments, a missing file header and text that belongs in a resourcestring. file-header takes its template from the lint config key header (text, lines array, or a file path relative to the config), else from drag-lint-header.txt.",
   "wikiPage": "text-rules",
   "surfaces": [
     {

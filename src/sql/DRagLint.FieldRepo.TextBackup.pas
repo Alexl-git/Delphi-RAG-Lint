@@ -23,8 +23,8 @@ type
   /// the message starts with 'line &lt;n&gt;: '.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas) ?, DRagLint.FieldRepo.TextBackup.RestoreRepository (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.TBackupParser.Fail (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.UnescapeRepoValue (DRagLint.FieldRepo.TextBackup.pas)</para>
-  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.TextBackup</para>
+  /// <para>Used by: DRagLint.FieldRepo.SqlBackup.SplitLines (DRagLint.FieldRepo.SqlBackup.pas), DRagLint.FieldRepo.SqlBackup.TSqlParser.Fail (DRagLint.FieldRepo.SqlBackup.pas), DRagLint.FieldRepo.TextBackup.RestoreRepository (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.TBackupParser.Fail (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.UnescapeRepoValue (DRagLint.FieldRepo.TextBackup.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.SqlBackup, DRagLint.FieldRepo.TextBackup, DRagLint.FieldRepo.ZipBackup</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   ERepoBackupFormatError = class(ERepoError)
@@ -36,7 +36,7 @@ type
     /// <param name="pMessage">What is wrong.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.TextBackup.RestoreRepository (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.TBackupParser.Fail (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.UnescapeRepoValue (DRagLint.FieldRepo.TextBackup.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.SqlBackup.SplitLines (DRagLint.FieldRepo.SqlBackup.pas), DRagLint.FieldRepo.SqlBackup.TSqlParser.Fail (DRagLint.FieldRepo.SqlBackup.pas), DRagLint.FieldRepo.TextBackup.RestoreRepository (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.TBackupParser.Fail (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.UnescapeRepoValue (DRagLint.FieldRepo.TextBackup.pas)</para>
     /// <para>Calls: Create, IntToStr</para>
     /// <para>constructor</para>
     /// <para>Writes: FLineNo</para>
@@ -80,13 +80,15 @@ function UnescapeRepoValue(const pText: string): string;
 /// <summary>Renders the repository as backup text lines (no line terminators).</summary>
 /// <param name="pConnection">Open repository connection; read only.</param>
 /// <param name="pLines">Receives the lines; cleared first.</param>
+/// <exception cref="ERepoError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Schema.RepoTablesFor: Unknown repository schema version %d</exception>
 /// <remarks>
 /// Deterministic: the same rows always give the same lines.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.TextBackup.BackupRepository (DRagLint.FieldRepo.TextBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.QuoteRepoIdent, DRagLint.FieldRepo.Schema.RepoTables, DRagLint.FieldRepo.TextBackup.AddRecord, DRagLint.FieldRepo.TextBackup.OrderByClause, IntToStr</para>
+/// <para>Called from: DRagLint.FieldRepo.ConstMark.ConstTableMarks (DRagLint.FieldRepo.ConstMark.pas), DRagLint.FieldRepo.TextBackup.BackupRepository (DRagLint.FieldRepo.TextBackup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.QuoteRepoIdent, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.Schema.RepoTablesFor, DRagLint.FieldRepo.TextBackup.AddRecord, DRagLint.FieldRepo.TextBackup.OrderByClause, IntToStr</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.QuoteRepoIdent"/>
-/// <seealso cref="DRagLint.FieldRepo.Schema.RepoTables"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoTablesFor"/>
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.AddRecord"/>
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.OrderByClause"/>
 /// <!-- drag-lint:auto END -->
@@ -101,7 +103,7 @@ procedure BackupRepositoryToStrings(pConnection: TFDConnection; pLines: TStrings
 /// <exception cref="EOSError">The target cannot be replaced (in use, read-only).</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Repo.RepoBackup (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.Migrate.MigrateRepository (DRagLint.FieldRepo.Migrate.pas)</para>
+/// <para>Called from: DRagLint.CLI.Repo.RepoBackup (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas), DRagLint.CLI.RepoBackup.RunRepoFormatBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.Migrate.MigrateRepository (DRagLint.FieldRepo.Migrate.pas)</para>
 /// <para>Calls: Byte, DRagLint.FieldRepo.TextBackup.BackupRepositoryToStrings, DRagLint.FieldRepo.TextBackup.WriteFileAtomic</para>
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.BackupRepositoryToStrings"/>
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.WriteFileAtomic"/>
@@ -120,13 +122,14 @@ procedure BackupRepository(pConnection: TFDConnection; const pFileName: string);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.TextBackup.RestoreRepository (DRagLint.FieldRepo.TextBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.TextBackup.InsertRows, DRagLint.FieldRepo.TextBackup.TBackupParser.Create, DRagLint.FieldRepo.TextBackup.TBackupParser.Parse</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.MigrateRepoRows, DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.TextBackup.InsertRows, DRagLint.FieldRepo.TextBackup.TBackupParser.Create, DRagLint.FieldRepo.TextBackup.TBackupParser.Parse, DRagLint.FieldRepo.TextBackup.UserTablesEmpty</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Transaction: starts, commits, rolls back</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.MigrateRepoRows"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoIsEmpty"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.InsertRows"/>
 /// <seealso cref="DRagLint.FieldRepo.TextBackup.TBackupParser.Create"/>
-/// <seealso cref="DRagLint.FieldRepo.TextBackup.TBackupParser.Parse"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure RestoreRepositoryFromStrings(pConnection: TFDConnection; pLines: TStrings;
@@ -154,7 +157,15 @@ procedure RestoreRepository(pConnection: TFDConnection; const pFileName: string;
 /// <summary>Reads the schema version a backup file declares on its first line.</summary>
 /// <param name="pFileName">Backup file (ASCII).</param>
 /// <returns>N for `#DLREPO N` with N in REPO_SCHEMA_MIN_VERSION..REPO_SCHEMA_VERSION (1 to 8), 0 for any other first line (or an empty file).</returns>
-/// <remarks>Used by `repo restore` to create a missing repository at the backup's own version.</remarks>
+/// <remarks>
+/// Used by `repo restore` to create a missing repository at the backup's own version.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RepoRestore (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.TextBackup.BackupLineVersion</para>
+/// <para>Returns: if VLines.Count = 0 then 0</para>
+/// <seealso cref="DRagLint.FieldRepo.TextBackup.BackupLineVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BackupFileVersion(const pFileName: string): Integer;
 
 implementation
@@ -530,9 +541,9 @@ type
     FTables: TArray<TRepoTable>;
     FVersion: Integer;
     FRows: TList<TParsedRow>;
-    procedure Fail(pLineNo: Integer; const pMessage: string);
+    class procedure Fail(pLineNo: Integer; const pMessage: string); static; noreturn;
     procedure CheckChars(pLineNo: Integer; const pLine: string);
-    function ColIndex(const pTable: TRepoTable; const pName: string): Integer;
+    class function ColIndex(const pTable: TRepoTable; const pName: string): Integer; static;
     function ParseCell(pLineNo: Integer; const pCol: TRepoColumn; const pRaw: string): TCell;
     function ParseText(pLineNo: Integer; var pNo: Integer): string;
     procedure ParseRecord(pTableIdx: Integer; var pNo: Integer; var pKeys: TDictionary<string, Integer>);
@@ -561,7 +572,7 @@ begin
   inherited Destroy;
 end;
 
-procedure TBackupParser.Fail(pLineNo: Integer; const pMessage: string);
+class procedure TBackupParser.Fail(pLineNo: Integer; const pMessage: string);
 begin
   raise ERepoBackupFormatError.CreateAt(pLineNo, pMessage);
 end;
@@ -576,7 +587,7 @@ begin
         + ' is not 7-bit printable ASCII');
 end;
 
-function TBackupParser.ColIndex(const pTable: TRepoTable; const pName: string): Integer;
+class function TBackupParser.ColIndex(const pTable: TRepoTable; const pName: string): Integer;
 var
   VI: Integer;
 begin

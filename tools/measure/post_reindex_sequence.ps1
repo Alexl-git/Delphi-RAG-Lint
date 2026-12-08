@@ -149,18 +149,18 @@ $beforeCsv = Join-Path $OutDir 'baseline\rule_counts_before.csv'
 $cmp = Join-Path $OutDir 'compare.txt'
 if ($midCsv -ne '') {
   Say 'diffing BEFORE vs MID -- the INDEX effect, engine held constant'
-  & python (Join-Path $Repo 'tools\measure\compare_rule_baseline.py') `
+  & pwsh -NoProfile -File (Join-Path $Repo 'tools\measure\compare_rule_baseline.ps1') `
       $beforeCsv $midCsv *> $cmp
   $cmpExitIndex = $LASTEXITCODE
   $cmpEngine = Join-Path $OutDir 'compare-engine.txt'
   Say 'diffing MID vs AFTER -- the ENGINE effect, indexes held constant'
-  & python (Join-Path $Repo 'tools\measure\compare_rule_baseline.py') `
+  & pwsh -NoProfile -File (Join-Path $Repo 'tools\measure\compare_rule_baseline.ps1') `
       $midCsv $afterCsv *> $cmpEngine
   Get-Content $cmpEngine | ForEach-Object { Add-Content -Path $log -Value "  [engine] $_" }
 } else {
   Say 'NO MID reading -- falling back to BEFORE vs AFTER, which CONFOUNDS index'
   Say 'and engine changes. Read compare.txt with that caveat.'
-  & python (Join-Path $Repo 'tools\measure\compare_rule_baseline.py') `
+  & pwsh -NoProfile -File (Join-Path $Repo 'tools\measure\compare_rule_baseline.ps1') `
       $beforeCsv $afterCsv *> $cmp
   $cmpExitIndex = $LASTEXITCODE
 }

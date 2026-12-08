@@ -1,0 +1,16 @@
+DTEST4C slice 1 (1.69) -- DLTester twins, area t4cs1, 148 tests (see STATE for the run result; 14 twins, 0 PARTIAL)
+run_battery_heartbeat_guard.ps1 -> DLT.T4cs1.BatteryHeartbeatGuard   (30 tests; twin (30 tests, 1:1; the arena copy of run_battery.ps1 runs in pwsh children, the six malformed TIMEOUT lines are six tests))   AGREE
+run_battery_logcount_guard.ps1 -> DLT.T4cs1.BatteryLogcountGuard   (4 tests; twin (4 tests, 1:1; Get-RunnerFailCount runs in a pwsh child, the old plain counter is applied in Delphi))   AGREE
+run_battery_prepare_guard.ps1 -> DLT.T4cs1.BatteryPrepareGuard   (4 tests; twin (4 tests, 1:1; static text checks))   AGREE
+run_battery_pwsh7_guard.ps1 -> DLT.T4cs1.BatteryPwsh7Guard   (5 tests; twin (5 tests, 1:1; the runner is RED without DRAGLINT_DOT (run_battery.ps1 prints a NOTE line before the PS5 refusal, a stale-runner defect); the twin pins DRAGLINT_DOT for its children when unset, as the battery does))   AGREE
+run_battery_stderr_guard.ps1 -> DLT.T4cs1.BatteryStderrGuard   (8 tests; twin (8 tests, 1:1))   AGREE
+run_battery_temp_growth_guard.ps1 -> DLT.T4cs1.BatteryTempGrowthGuard   (2 tests; twin (2 tests, 1:1; drives the script -Snapshot / -Compare modes with the child TEMP in the scratch folder instead of the runner self-test))   AGREE
+run_battery_timeout_budget_guard.ps1 -> DLT.T4cs1.BatteryTimeoutBudgetGuard   (4 tests; twin (4 tests, 1:1))   AGREE
+run_cli_flag_audit_help_surface.ps1 -> DLT.T4cs1.CliFlagAuditHelpSurface   (4 tests; twin (4 tests, 1:1))   AGREE
+run_cli_narrowing_is_reported.ps1 -> DLT.T4cs1.CliNarrowingIsReported   (18 tests; twin (18 tests, 1:1; private engine copy + own drag-lint.json; 4b-4d are recorded red instead of skipped when no list parses))   AGREE
+run_context_library_calls.ps1 -> DLT.T4cs1.ContextLibraryCalls   (24 tests; twin (24 tests, 1:1; the library is a scratch DB indexed from xt_lib))   AGREE
+run_copy_treesitter_dlls_locked.ps1 -> DLT.T4cs1.CopyTreesitterDllsLocked   (3 tests; twin (3 tests, 1:1; the destination is held with a share-deny-write handle))   AGREE
+run_dotted_lhs_uses_scope_guard.ps1 -> DLT.T4cs1.DottedLhsUsesScopeGuard   (6 tests; twin (6 tests, 1:1))   AGREE
+run_fixutf8_uses.ps1 -> DLT.T4cs1.FixUtf8Uses   (8 tests; twin (8 tests, 1:1))   AGREE
+run_follow_cycle_plan_selftest.ps1 -> DLT.T4cs1.FollowCyclePlanSelftest   (28 tests; twin (28 tests, 1:1))   AGREE
+UNTWINNED / skipped runners: see skipped.lst (each with a one-line redesign note)

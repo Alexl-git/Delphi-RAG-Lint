@@ -10,6 +10,10 @@
 #                     TWorker.QuietMostlyResolved  -> silent (3 of 11: not predominantly)
 #                     TWorker.QuietTooFew          -> silent (2 of 2: below the minimum count)
 #                     TWorker.QuietAllResolved     -> silent (nothing opaque)
+#                     FP-F2 (1.67): QuietWithMembers / QuietLocalTyped / QuietQualifiedCast / QuietStringHelper /
+#                     QuietLowerCase / QuietForIn -> silent (with-members, library-typed locals, unit-qualified casts,
+#                     intrinsic-type helpers, case-mismatched library names, for-in enumerator calls);
+#                     TWorker.HitLocalInWith -> FIRES (a project-typed local whose type declares the members)
 # Runs: --rule (fires), default lint-all (OFF), --enable (ON), no library index (SILENT: every library call would read as opaque),
 # and a project indexed WITH --library-db (stored external_target: the same two findings).
 # Positive control: an engine without the rule reports 0 findings and fails the "fires" checks.
@@ -57,30 +61,31 @@ try {
   Check 'positive: TWorker.HitAtThreshold fires (3 of 5)' (@($f | Where-Object { $_.message -match 'HitAtThreshold: 3 of 5\b' }).Count -eq 1)
   Check 'finding sits on the implementation line' (@($f | Where-Object { [int]$_.start_line -eq $line }).Count -eq 1)
   Check 'negative: every Quiet* routine silent' (@($f | Where-Object { $_.message -match 'Quiet' }).Count -eq 0)
-  Check 'exactly two findings' ($f.Count -eq 2)
+  Check 'positive: HitLocalInWith fires (project-typed local in a with, FP-F2)' (@($f | Where-Object { $_.message -match 'HitLocalInWith: 3 of 3\b' }).Count -eq 1)
+Check 'exactly three findings' ($f.Count -eq 3)
   Check 'message states the numbers (6 of 7)' (@($f | Where-Object { $_.message -match 'HitOpaque: 6 of 7\b' }).Count -eq 1)
   Check 'message names the opaque calls' (@($f | Where-Object { $_.message -match 'ACb, FCb' }).Count -eq 1)
-  Check 'message states what is blind' (@($f | Where-Object { $_.message -match 'impact' -and $_.message -match 'call tree' -and $_.message -match 'dead-code' }).Count -eq 2)
+  Check 'message states what is blind' (@($f | Where-Object { $_.message -match 'impact' -and $_.message -match 'call tree' -and $_.message -match 'dead-code' }).Count -eq 3)
   Check 'severity is info' (($f.Count -gt 0) -and (@($f | Where-Object { $_.severity -ne 'info' }).Count -eq 0))
 
   $off = Lint @('--db', $db, '--db', $lib)
   Check 'negative: OFF by default in a plain lint-all' ($off.Count -eq 0)
   $on = Lint @('--db', $db, '--db', $lib, '--enable', $Rule)
-  Check 'positive: --enable turns it on' ($on.Count -eq 2)
+  Check 'positive: --enable turns it on' ($on.Count -eq 3)
 
   $nolib = Lint @('--db', $db, '--library-db', 'none', '--rule', $Rule)
   Check 'negative: no library index -> silent' ($nolib.Count -eq 0)
 
   $one = & { $ErrorActionPreference = 'Continue'; & $Exe lint (Join-Path $WorkDir 'proj\uOpaque.pas') --db $db --library-db $lib --rule $Rule --json 2>$null }
   $oneF = @((($one -join "`n") | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ }) | Where-Object { $_.rule -eq $Rule }
-  Check 'lint <file> --library-db: the same two findings' (@($oneF).Count -eq 2)
+  Check 'lint <file> --library-db: the same three findings' (@($oneF).Count -eq 3)
 
   $dbx = Join-Path $WorkDir 'fxlib.sqlite'
   & { $ErrorActionPreference = 'Continue'; & $Exe index (Join-Path $WorkDir 'proj') --db $dbx --library-db $lib 2>&1 | ForEach-Object { "$_" } } | Out-Null
   $ext = & { $ErrorActionPreference = 'Continue'; & $Exe sql --query "select count(*) from refs where external_target is not null" --db $dbx 2>$null } | Select-Object -Skip 2 -First 1
   Check 'control: the --library-db index stored external_target rows' ([int]$ext -gt 0)
   $st = Lint @('--db', $dbx, '--db', $lib, '--rule', $Rule)
-  Check 'stored external_target: the same two findings' ($st.Count -eq 2)
+  Check 'stored external_target: HitOpaque + HitAtThreshold (a library-aware index types and resolves HitLocalInWith)' (($st.Count -eq 2) -and (@($st | Where-Object { $_.message -match 'HitLocalInWith' }).Count -eq 0))
 } finally { [IO.Directory]::Delete($WorkDir, $true) }
 Write-Host ''
 if ($script:Failed) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }

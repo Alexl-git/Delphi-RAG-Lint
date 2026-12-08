@@ -1,0 +1,11 @@
+unit uIfaceReader;
+interface
+uses uGlobalsB;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gService = nil then
+    Exit;
+end;
+end.

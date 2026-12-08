@@ -41,17 +41,45 @@ const
 
 type
   /// <summary>Checker entry points of lane R1 REPO-DFM; called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method with nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method with nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV164REPODfmRules = class
   public
     /// <summary>Declares the six rule ids of the lane.</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V164.REPO.Dfm.TV164REPODfmRules.CheckProject (DRagLint.V164.REPO.Dfm.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V164.REPO.Dfm.TV164REPODfmRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Project-wide check, lint-all / lint --project, run once after the per-file loop.</summary>
     /// <param name="ACtx">The project; Store is not nil.</param>
     /// <returns>Findings in the .dfm files of the index; nil when none, when the project names no field repository
     /// or when the repository holds no DL_FIELDS_INFO rows.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ShouldKeep, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V164.REPO.Dfm.RepoDfmFindings, DRagLint.V164.REPO.Dfm.TV164REPODfmRules.Catalog, DRagLint.V164.RepoFacts.LintRepoFactsOf, SameText</para>
+    /// <para>Returns: nil; RepoDfmFindings(ACtx.Store, LintRepoFactsOf(ACtx.Store), ACtx.NarrowRule, VSkip)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ShouldKeep"/>
+    /// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Wants"/>
+    /// <seealso cref="DRagLint.V164.REPO.Dfm.RepoDfmFindings"/>
+    /// <seealso cref="DRagLint.V164.REPO.Dfm.TV164REPODfmRules.Catalog"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.LintRepoFactsOf"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 
@@ -62,8 +90,17 @@ type
 /// <param name="pSkipRules">Rule ids not to compute at all (the run has them OFF); nil = none skipped.</param>
 /// <returns>Findings with the .dfm path, the position of the property (or of the component when the property is
 /// absent) and FileId; nil when none.</returns>
-/// <remarks>A finding that a DL_EXCEPTIONS row names (rule, dataset key, table, field, property) is dropped.
-/// Thread-safe over the immutable facts and forms.</remarks>
+/// <remarks>
+/// A finding that a DL_EXCEPTIONS row names (rule, dataset key, table, field, property) is dropped.
+/// Thread-safe over the immutable facts and forms.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V164.REPO.Dfm.TV164REPODfmRules.CheckProject (DRagLint.V164.REPO.Dfm.pas)</para>
+/// <para>Calls: Default, DRagLint.V164.REPO.Dfm.CheckForm, DRagLint.V164.RepoFacts.RepoFormsOf</para>
+/// <para>Returns: nil; VPass.Found.ToArray</para>
+/// <seealso cref="DRagLint.V164.REPO.Dfm.CheckForm"/>
+/// <seealso cref="DRagLint.V164.RepoFacts.RepoFormsOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RepoDfmFindings(const pStore: ISymbolStore; const pFacts: ILintRepoFacts;
   const pNarrowRule: string; const pSkipRules: TArray<string> = nil): TArray<TLintFinding>;
 
@@ -345,9 +382,9 @@ end;
 class procedure TV164REPODfmRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_REPO_CAPTION_DRIFT, CATEGORY_PROJECT, SEVERITY_WARNING,
-    'A DisplayLabel or grid column Caption that differs from the field repository', False));
+    'A DisplayLabel or grid column Caption that differs from the field repository', True));
   ADecls.Add(V151Rule(RULE_REPO_GRID_COLUMN_UNKNOWN, CATEGORY_PROJECT, SEVERITY_WARNING,
-    'A live grid column bound to a field the field repository does not have for its table', False)); { OFF: INT-164 MEASURE-164 ruling }
+    'A live grid column bound to a field the field repository does not have for its table', True)); { OFF: INT-164 MEASURE-164 ruling }
   ADecls.Add(V151Rule(RULE_REPO_PERSISTENT_UNKNOWN, CATEGORY_PROJECT, SEVERITY_WARNING,
     'A persistent data field the field repository does not have for its table', False)); { OFF: INT-164 MEASURE-164 ruling }
   ADecls.Add(V151Rule(RULE_REPO_REQUIRED, CATEGORY_PROJECT, SEVERITY_WARNING,

@@ -85,7 +85,7 @@ function LineOf([string]$Marker) {
 }
 # Every ref named ANAME on line ALINE of the use unit, with its edge (if any).
 function RefsAt([int]$Line, [string]$Name) {
-  return Sql ("SELECT r.id, r.kind, r.symbol_id, s.kind AS sk, s.qualified_name AS sq, ce.target_symbol_id AS tid, ce.confidence AS conf, " +
+  return Sql ("SELECT r.id, r.kind, r.symbol_id, s.kind AS sk, s.qualified_name AS sq, ce.target_symbol_id AS tid, ce.confidence AS conf, COALESCE(ce.edge_kind, '') AS ek, " +
               "t.name AS tname, t.qualified_name AS tq FROM refs r JOIN files f ON f.id = r.file_id " +
               "LEFT JOIN symbols s ON s.id = r.symbol_id " +
               "LEFT JOIN call_edges ce ON ce.ref_id = r.id LEFT JOIN symbols t ON t.id = ce.target_symbol_id " +
@@ -151,15 +151,18 @@ try {
   foreach ($n in $neg) {
     $rows = @(RefsAt (LineOf $n.M) $n.N)
     $isPv = $procValue -contains $n.M
-    $bad = @($rows | Where-Object { ($_.tname -eq $n.N) -or ((-not $isPv) -and ($_.sk -eq 'function' -or $_.sk -eq 'method') -and ([string]$_.sq).EndsWith('.' + $n.N)) })
+    # 1.68 (EXT168-GH24ADDR): an 'address' edge to N is not a call of N (check 4c pins it).
+    $bad = @($rows | Where-Object { (($_.tname -eq $n.N) -and ($_.ek -ne 'address')) -or ((-not $isPv) -and ($_.sk -eq 'function' -or $_.sk -eq 'method') -and ([string]$_.sq).EndsWith('.' + $n.N)) })
     Check ("check 4  {0}: {1} is not bound as a call of {1}" -f $n.M, $n.N) (($rows.Count -ge 1) -and ($bad.Count -eq 0)) "refs=$($rows.Count) boundAsCall=$($bad.Count)"
   }
-  # --- check 4c: procedure values bind identity, never an edge (1.42) -------------
+  # --- check 4c: procedure values bind identity, never a CALL edge (1.42) -------------
+  # 1.68 (EXT168-GH24ADDR, GitHub #24): the routine's address is taken -- one call_edges row of
+  # edge_kind 'address' to that routine, which also carries the identity.
   foreach ($pv in $procValue) {
     $pvN = if ($pv -eq 'NEG-PARAMS') { 'NextKey' } else { 'NextId' }
     $rows = @(RefsAt (LineOf $pv) $pvN | Where-Object { $_.kind -eq 'read' })
-    Check ("check 4c {0}: the value read {1} binds uParenlessLib.{1} with no call edge" -f $pv, $pvN) `
-      (($rows.Count -eq 1) -and ($rows[0].sq -eq "uParenlessLib.$pvN") -and ($null -eq $rows[0].tid)) "sq=$($rows[0].sq) tid=$($rows[0].tid)"
+    Check ("check 4c {0}: the value read {1} binds uParenlessLib.{1} with no CALL edge (an 'address' edge)" -f $pv, $pvN) `
+      (($rows.Count -eq 1) -and ($rows[0].sq -eq "uParenlessLib.$pvN") -and ($rows[0].tq -eq "uParenlessLib.$pvN") -and ($rows[0].ek -eq 'address')) "sq=$($rows[0].sq) tid=$($rows[0].tid) tq=$($rows[0].tq) ek=$($rows[0].ek)"
   }
   # (NEG-PARAMS: `K := NextKey` with K: TKeyFunc is the routine's VALUE, so it binds.)
   # The overload-set negative stays UNBOUND: which member the source means is not
@@ -195,11 +198,13 @@ try {
   # needs an argument, so the read is its VALUE and binds for identity),
   # not-callable 1 (an overload set with a member needing an argument),
   # with-scope 0. 20 candidates in all.
-  $m = [regex]::Match($log1, 'parenless: (\d+) of (\d+) bare read\(s\) bound as call\(s\); declined not-found (\d+), shadowed (\d+), not-callable (\d+), proc-value (\d+), with-scope (\d+), qualified (\d+), unreadable (\d+)')
+  # 1.67 (EXT168-PIN, RES REQ-1): the 7 certain proc-value reads write an 'address' edge (GitHub #24); the
+  # line counts them apart -- "7 of 20 bound as call(s), 7 address edge(s)" -- and proc-value still tallies them.
+  $m = [regex]::Match($log1, 'parenless: (\d+) of (\d+) bare read\(s\) bound as call\(s\), (\d+) address edge\(s\); declined not-found (\d+), shadowed (\d+), not-callable (\d+), proc-value (\d+), with-scope (\d+), qualified (\d+), unreadable (\d+)')
   if ($m.Success) {
-    $v = @(1..9 | ForEach-Object { [int]$m.Groups[$_].Value })
-    Check 'check 5  parenless log line: bound 7 of 20; not-found 0, shadowed 5, not-callable 1, proc-value 7, with-scope 0, qualified 0, unreadable 0' `
-      (($v[0] -eq 7) -and ($v[1] -eq 20) -and ($v[2] -eq 0) -and ($v[3] -eq 5) -and ($v[4] -eq 1) -and ($v[5] -eq 7) -and ($v[6] -eq 0) -and ($v[7] -eq 0) -and ($v[8] -eq 0)) `
+    $v = @(1..10 | ForEach-Object { [int]$m.Groups[$_].Value })
+    Check 'check 5  parenless log line: bound 7 of 20, 7 address edge(s); not-found 0, shadowed 5, not-callable 1, proc-value 7, with-scope 0, qualified 0, unreadable 0' `
+      (($v[0] -eq 7) -and ($v[1] -eq 20) -and ($v[2] -eq 7) -and ($v[3] -eq 0) -and ($v[4] -eq 5) -and ($v[5] -eq 1) -and ($v[6] -eq 7) -and ($v[7] -eq 0) -and ($v[8] -eq 0) -and ($v[9] -eq 0)) `
       ($m.Value)
   } else {
     Check 'check 5  parenless log line present' $false 'no `parenless:` line in the index output'

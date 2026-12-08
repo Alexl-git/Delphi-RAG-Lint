@@ -31,30 +31,97 @@ uses
 
 type
   /// <summary>Checker entry points of v165 lane R3b REPO-EXT2; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. Only CheckProject does work. Thread-safety as DRagLint.V164.RepoFacts.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Only CheckProject does work. Thread-safety as DRagLint.V164.RepoFacts.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV165RepoExt2Rules = class
   public
     /// <summary>Declares the seven rule ids of this lane (all default OFF).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas; this lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling .dfm; this lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; this lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check of the seven rules.</summary>
     /// <param name="ACtx">The project; Store is not nil. A rule not wanted by ACtx.NarrowRule is skipped.</param>
     /// <returns>Findings; nil when none, when no repository is configured or readable, or when the project has no form.</returns>
-    /// <remarks>Reads the index and the repository read-only. Unresolved or conflicting tables and unknown fields are skipped, never guessed.</remarks>
+    /// <remarks>
+    /// Reads the index and the repository read-only. Unresolved or conflicting tables and unknown fields are skipped, never guessed.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: Default, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V164.RepoFacts.ILintRepoFacts.RepoFile, DRagLint.V164.RepoFacts.LintRepoFactsOf, DRagLint.V164.RepoFacts.RepoFormsOf, DRagLint.V165.REPO.Ext2.CheckConstraints, DRagLint.V165.REPO.Ext2.CheckForm, DRagLint.V165.REPO.Ext2.CheckUnused</para>
+    /// <para>Returns: nil; VPass.Found.ToArray</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Wants"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.RepoFile"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.LintRepoFactsOf"/>
+    /// <seealso cref="DRagLint.V164.RepoFacts.RepoFormsOf"/>
+    /// <seealso cref="DRagLint.V165.REPO.Ext2.CheckConstraints"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

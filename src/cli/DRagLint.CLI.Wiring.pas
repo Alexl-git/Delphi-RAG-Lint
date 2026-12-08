@@ -16,7 +16,7 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.FirstProjectDb, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.Core.Interfaces.ISymbolStore.FindDiResolveSites, DRagLint.Core.Interfaces.ISymbolStore.FindDiUnresolved, DRagLint.Core.Interfaces.ISymbolStore.FindEventHandlersForForm, DRagLint.Core.Interfaces.ISymbolStore.FindImplementationsOf, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Wiring.BuildWiringJson, Format, SameText, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.FirstProjectDb, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.Core.Interfaces.ISymbolStore.FindDiResolveSites, DRagLint.Core.Interfaces.ISymbolStore.FindDiUnresolved, DRagLint.Core.Interfaces.ISymbolStore.FindImplementationsOf, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Wiring.BuildWiringJson, DRagLint.Wiring.FormEventHandlers, Format, SameText, Writeln</para>
 /// <para>Returns: 2; 0</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 103 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
@@ -80,10 +80,24 @@ function DoImpactAllProjects(const AArgs: TArgs): Integer;
 /// <summary>drag-lint impact --qname X [--depth N] [--db path] [--format text|json]: the transitive callers of X, up to depth N.</summary>
 /// <param name="AArgs">--qname (required), --depth, --db, --format.</param>
 /// <returns>0 when callers are found; 1 when none, or when X names no symbol in the database; 2 on a usage error or a missing / stale db.</returns>
-/// <remarks>GitHub #14 (1.52): when X resolves to routines, the walk follows the RESOLVED caller rows
+/// <remarks>
+/// GitHub #14 (1.52): when X resolves to routines, the walk follows the RESOLVED caller rows
 /// (ISymbolStore.FindResolvedCallers, the rows `query find-callers --resolved` prints), so a homonym of
 /// another class is never counted; each caller counts once, at the first depth that reaches it. A
-/// non-routine target (a type, a variable) keeps the by-name walk. Pinned by tests\autotest\run_v152_GH14.ps1.</remarks>
+/// non-routine target (a type, a variable) keeps the by-name walk. Pinned by tests\autotest\run_v152_GH14.ps1.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.Common.LastSegmentAfter, DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Wiring.ResolvedImpactLevels, DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers, DRagLint.Query.Callers.DispatchCallersOf, Format, SameText, Writeln</para>
+/// <para>Returns: 2; 1; 0</para>
+/// <para>Complexity: 23 (cyclomatic, outer body), 124 lines (full implementation)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.Common.LastSegmentAfter"/>
+/// <seealso cref="DRagLint.CLI.Common.NoDbResolved"/>
+/// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
+/// <seealso cref="DRagLint.CLI.Common.ReportNotFoundFor"/>
+/// <seealso cref="DRagLint.CLI.Common.StaleDbRefusesRun"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DoImpact(const AArgs: TArgs): Integer;
 
 /// <summary>The transitive callers of ASyms over the RESOLVED caller rows (ISymbolStore.FindResolvedCallers:
@@ -95,9 +109,17 @@ function DoImpact(const AArgs: TArgs): Integer;
 /// <param name="ALevels">Out: the levels, nil when nothing calls a routine of ASyms.</param>
 /// <returns>False when ASyms holds no routine, property or field (GitHub #23) -- the caller keeps the by-name walk
 /// (ISymbolStore.FindTransitiveCallers) for a type or variable target; True otherwise.</returns>
-/// <remarks>GitHub #14 (impact) and its 1.52 follow-up (usages --width wide). Breadth first; each caller counts
+/// <remarks>
+/// GitHub #14 (impact) and its 1.52 follow-up (usages --width wide). Breadth first; each caller counts
 /// once, at the first level that reaches it; a site with no enclosing routine counts once per file and is not
-/// walked on. Read-only. Pinned by tests\autotest\run_v152_GH14.ps1.</remarks>
+/// walked on. Read-only. Pinned by tests\autotest\run_v152_GH14.ps1.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas)</para>
+/// <para>Calls: DRagLint.Wiring.WalkResolvedImpact</para>
+/// <para>Returns: DRagLint.Wiring.WalkResolvedImpact(AStore, ASyms, ADepth, ALevels)</para>
+/// <seealso cref="DRagLint.Wiring.WalkResolvedImpact"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ResolvedImpactLevels(const AStore: ISymbolStore; const ASyms: TArray<TSymbol>; ADepth: Integer;
   out ALevels: TArray<TImpactLevel>): Boolean;
 /// <summary>drag-lint surface --qname Foo.TBar [--db path] [--include-impl] [--all-visibility] [--format text|json]: the interface-section declaration of a class, read from its source lines.</summary>
@@ -108,7 +130,7 @@ function ResolvedImpactLevels(const AStore: ISymbolStore; const ASyms: TArray<TS
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.Model.TSymbolKindHelper.ToText, SameText, Writeln</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 107 lines (full implementation)</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 116 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.NoDbResolved"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
@@ -127,7 +149,8 @@ uses
   System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.SyncObjs, Data.DB, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt,
   DRagLint.Project.Resolver, DRagLint.Index.Manifest, DRagLint.Index.Plan, DRagLint.Wiring,
-  DRagLint.Query.Callers;
+  DRagLint.Query.Callers,
+  DRagLint.Storage.SQLite, DRagLint.Query.DfmRefs; { v167 DATAMOD-1 G1: impact counts the .dfm bindings }
 
 // v0.17: drag-lint impact --qname <X> [--depth N] [--db <path>] [--format text|json]
 // Walks transitive callers of the last segment of <X> up to depth N.
@@ -442,6 +465,11 @@ begin
     Exit(1);
   end;
   if not ResolvedImpactLevels(Store, DispSyms, Depth, Levels) then Levels:= Store.FindTransitiveCallers(TargetName, Depth);
+  { v167 DATAMOD-1 G1: the .dfm properties that name this component (DataSet = dmMain.qryCust) -- consumers the
+    call graph cannot see. Only the components the matched declarations declare (their unit's .dfm). }
+  var DfmScope: TArray<string>:= [];
+  for var DS in DispSyms do DfmScope:= DfmScope + [Store.GetFilePath(DS.FileId)];
+  var DfmRows: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, TargetName, DfmScope);
   for var DS in DispSyms do
     if DS.Kind in [skProcedure, skFunction, skMethod] then
     begin
@@ -482,6 +510,13 @@ begin
           JVia.AddElement(JV);
         end;
       if JVia <> nil then JRoot.AddPair('via_dispatch', JVia);
+      if Length(DfmRows) > 0 then
+      begin
+        var JDfm: TJSONArray:= TJSONArray.Create;
+        for var B: TDfmBinding in DfmRows do JDfm.AddElement(DfmBindingJson(B));
+        JRoot.AddPair('dfm_bindings', JDfm);
+        JRoot.AddPair('dfm_files', TJSONNumber.Create(Length(DfmBindingFiles(DfmRows))));
+      end;
       Writeln(JRoot.Format(2));
     finally
       JRoot.Free;
@@ -507,11 +542,18 @@ begin
       if VR.ViaCount > 0 then
         Writeln(Format('  via %s dispatch (%s): %d site(s)%s',
           [VR.ViaKind, VR.Via, VR.ViaCount, (if VR.ViaEdge = 'ambiguous' then ' [ambiguous edge]' else '')]));
-    if Length(Levels) = 0 then
+    if Length(DfmRows) > 0 then
+    begin
+      Writeln(Format('  dfm bindings: %d in %d .dfm file(s)', [Length(DfmRows), Length(DfmBindingFiles(DfmRows))]));
+      for var B: TDfmBinding in DfmRows do
+        Writeln(Format('    %s:%d  %s.%s = %s', [B.FilePath, B.Line, B.ObjectName, B.PropName, B.ValueText]));
+    end;
+    if (Length(Levels) = 0) and (Length(DfmRows) = 0) then
     begin
       Writeln('  (no callers)');
       Exit (1 );
     end;
+    if Length(Levels) = 0 then Writeln('  (no code callers)');
   end; // else
   Result:= 0;
 end; // function

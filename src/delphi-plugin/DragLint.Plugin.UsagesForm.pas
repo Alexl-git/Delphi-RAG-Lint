@@ -149,8 +149,8 @@ var
   Age    : TDateTime;
 begin
   ModName:= GetModuleName(HInstance);
-  Result:= if (ModName <> '') and FileAge(ModName, Age) then 'v1.66.0-alpha (BPL built ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Age) + ')'
-    else 'v1.66.0-alpha';
+  Result:= if (ModName <> '') and FileAge(ModName, Age) then 'v1.67.0-alpha (BPL built ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Age) + ')'
+    else 'v1.67.0-alpha';
 end;
 
 { ---- TUsageNodeData: stores file + line in tree node.Data ---- }
@@ -640,6 +640,7 @@ begin
     AddRefGroup('events'    , 'Event handlers');
     AddRefGroup('raises'    , 'Raised at'     ); { exception classes: raise sites (146 p1 tail) }
     AddRefGroup('handles'   , 'Handled at'    ); { ... and the except clauses that catch them }
+    AddRefGroup('dfm_bindings', 'DFM bindings'); { v167 DATAMOD-1 G1: .dfm properties naming the component (DataSet = dmMain.qryCust) }
     AddImpactGroup;
     { 1.52 FUSCOPE: the indexes the scope read, counted in the title (not a tree group:
       an empty answer must still read "no usages found"). }

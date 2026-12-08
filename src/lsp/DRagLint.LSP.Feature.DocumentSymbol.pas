@@ -147,7 +147,7 @@ end;
 function Wanted(const ASym: TSymbol): Boolean;
 begin
   Result:= (ASym.Name <> '') and (ASym.StartLine > 0)
-    and not (ASym.Kind in [skLocalVar, skParam, skUnit, skProgram, skPackage, skInitialization, skFinalization]);
+    and (ASym.Kind not in [skLocalVar, skParam, skUnit, skProgram, skPackage, skInitialization, skFinalization]);
 end;
 
 /// Zero-based column of the whole-word, case-insensitive ASym.Name on its
@@ -256,7 +256,7 @@ begin
         var P: TSymbol;
         if (S.ParentId <= 0) or not ById.TryGetValue(S.ParentId, P) or (P.Kind in [skUnit, skProgram, skPackage]) then
           Roots.Add(S)
-        else if Wanted(P) and not (P.Kind in ROUTINE_KINDS) then
+        else if Wanted(P) and (P.Kind not in ROUTINE_KINDS) then
         begin
           var L: TSymList;
           if not Kids.TryGetValue(P.Id, L) then

@@ -1,0 +1,99 @@
+unit uSqlDollar;
+
+interface
+
+type
+  TStrs = class
+  public
+    procedure Add(const S: string);
+    procedure Clear;
+  end;
+
+  TQry = class
+  public
+    SQL: TStrs;
+    CommandText: TStrs;
+    procedure Prepare;
+  end;
+
+  TSvc = class
+  public
+    procedure PrepareLoadQuery(QRYLoad: TQry);
+    procedure PrepareSaveQuery(QRYSave: TQry);
+    procedure SingleLineDollar(Q: TQry);
+    procedure DeleteDollar(Q: TQry);
+    procedure UpdateDollar(Q: TQry);
+    procedure JoinDollar(Q: TQry);
+    procedure PlainControl(Q: TQry);
+    procedure GluedKeyword(Q: TQry);
+  end;
+
+implementation
+
+procedure TStrs.Add(const S: string);
+begin
+end;
+
+procedure TStrs.Clear;
+begin
+end;
+
+procedure TQry.Prepare;
+begin
+end;
+
+procedure TSvc.PrepareLoadQuery(QRYLoad: TQry);
+begin
+  QRYLoad.SQL.Clear;
+  {$REGION 'DB-RAD 8A'}
+  QRYLoad.SQL.Add('SELECT ');
+  QRYLoad.SQL.Add('  DOCUMENTATION AS DOCUMENTATION,  ENUMTYPE AS ENUMTYPE,  NAME AS NAME');
+  QRYLoad.SQL.Add('FROM FIB$ENUMVALUES');
+  QRYLoad.SQL.Add('  WHERE ( (ENUMTYPE = :ENUMTYPE)  AND  (EORDER = :EORDER)  )');
+  QRYLoad.Prepare;
+  {$ENDREGION 'DB-RAD 8A'}
+end;
+
+procedure TSvc.PrepareSaveQuery(QRYSave: TQry);
+begin
+  QRYSave.CommandText.Clear;
+  {$REGION 'DB-RAD 9A'}
+  QRYSave.CommandText.Add('UPDATE OR INSERT INTO FIB$ENUMVALUES'                       );
+  QRYSave.CommandText.Add('  (DOCUMENTATION, ENUMTYPE, EORDER, ESTRING, EVALUE, NAME)' );
+  QRYSave.CommandText.Add('  VALUES (:DOCUMENTATION, :ENUMTYPE, :EORDER, :ESTRING, :EVALUE, :NAME)');
+  QRYSave.Prepare;
+  {$ENDREGION 'DB-RAD 9A'}
+end;
+
+procedure TSvc.SingleLineDollar(Q: TQry);
+begin
+  Q.SQL.Add('SELECT * FROM RDB$RELATIONS r WHERE r.RDB$SYSTEM_FLAG = 0');
+end;
+
+procedure TSvc.DeleteDollar(Q: TQry);
+begin
+  Q.SQL.Add('DELETE FROM FIB$FIELDS_INFO WHERE ID = 1');
+end;
+
+procedure TSvc.UpdateDollar(Q: TQry);
+begin
+  Q.SQL.Add('UPDATE FIB$DATASETS_INFO SET X = 1');
+end;
+
+procedure TSvc.JoinDollar(Q: TQry);
+begin
+  Q.SQL.Add('SELECT a.ID FROM ORDERS a JOIN MON$ATTACHMENTS m ON m.ID = a.ID');
+end;
+
+procedure TSvc.PlainControl(Q: TQry);
+begin
+  Q.SQL.Add('SELECT ID');
+  Q.SQL.Add('FROM PLAINTAB');
+end;
+
+procedure TSvc.GluedKeyword(Q: TQry);
+begin
+  Q.SQL.Add('SELECT X$FROM FROM GLUETAB');
+end;
+
+end.

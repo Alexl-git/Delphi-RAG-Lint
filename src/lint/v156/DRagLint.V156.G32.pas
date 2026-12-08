@@ -15,30 +15,97 @@ uses
 
 type
   /// <summary>Checker entry points of v156 lane G32; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV156G32Rules = class
   public
     /// <summary>Declares every rule id this lane may emit.</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas (parse tree, index, library).</summary>
     /// <param name="ACtx">The file being linted; Store may be nil.</param>
     /// <returns>Findings; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V156.G32.Support.TG32Checks.Check, SameText</para>
+    /// <para>Returns: nil; TG32Checks.Check(ACtx.Store, ACtx.FileId, ACtx.Path, RULE_MATH_SINGLE_OVERLOAD)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
+    /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+    /// <seealso cref="DRagLint.V156.G32.Support.TG32Checks.Check"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckDfm"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckProject"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.Catalog"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V156.G32.TV156G32Rules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

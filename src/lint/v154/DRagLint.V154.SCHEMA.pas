@@ -17,31 +17,99 @@ uses
 
 type
   /// <summary>Checker entry points of v154 lane SCHEMA; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.
-  /// Findings for ids not declared in Catalog are a lane bug: --rule would never reach them.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// Findings for ids not declared in Catalog are a lane bug: --rule would never reach them.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV154SCHEMARules = class
   public
     /// <summary>Declares every rule id this lane may emit: new ids (V151Rule) and host ids of in-place expansions (V151Host).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Host"/>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas (parse tree, index, library).</summary>
     /// <param name="ACtx">The file being linted; Store / LibStore may be nil.</param>
     /// <returns>Findings; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Lint.SchemaRules.RunLocalNaming, DRagLint.Lint.SchemaRules.SchemaRepositoryOf, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.SCHEMA.Support.CheckFieldUse, DRagLint.V154.SCHEMA.Support.CheckUnit, DRagLint.V154.SCHEMA.Support.FactsOf, DRagLint.V154.SCHEMA.Support.MayUseFields, DRagLint.V154.SqlText.TSqlTextScan.Create</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 22 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Lint.SchemaRules.RunLocalNaming"/>
+    /// <seealso cref="DRagLint.Lint.SchemaRules.SchemaRepositoryOf"/>
+    /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.Support.CheckFieldUse"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.Support.CheckUnit"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the .pas unit's sibling form file.</summary>
     /// <param name="ACtx">The file being linted; ACtx.DfmPath is not empty when this is called.</param>
     /// <returns>Findings (FilePath may be the .dfm); nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.SCHEMA.Support.CheckForm, DRagLint.V154.SCHEMA.Support.FactsOf</para>
+    /// <para>Returns: nil; CheckForm(ACtx, Facts)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.Support.CheckForm"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.Support.FactsOf"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.TV154SCHEMARules.Catalog"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the raw bytes of the .pas and of its sibling .dfm, before any decoding.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from (ACtx.Path or ACtx.DfmPath).</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Findings; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V154.SCHEMA.TV154SCHEMARules.Catalog"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check, lint-all only, run once after the per-file loop.</summary>
     /// <param name="ACtx">The project; Store is not nil.</param>
     /// <returns>Findings; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V154.SCHEMA.TV154SCHEMARules.Catalog"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile"/>
+    /// <seealso cref="DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 

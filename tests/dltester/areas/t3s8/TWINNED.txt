@@ -1,0 +1,18 @@
+DTEST3 slice 8 (1.67) -- DLTester twins, area t3s8, 421 tests (421/421 GREEN on the lane engine 1.66.0-alpha after a -Rebuild)
+run_json_stdout_parses_on_stale_index.ps1 -> DLT.T3s8.JsonStdoutStaleIndex   (131 tests, 1:1)   runner 131/0   AGREE
+run_v151_TXT_chars.ps1 -> DLT.T3s8.V151TxtChars   (24 tests, 1:1)   runner 24/0   AGREE
+run_scoped_calls_all_tables_guard.ps1 -> DLT.T3s8.ScopedCallsAllTablesGuard   (7 tests, 1:1)   runner 7/0   AGREE
+run_marker_shared_union.ps1 -> DLT.T3s8.MarkerSharedUnion   (38 tests, 1:1)   runner 38/0   AGREE
+run_lint_circular_uses_per_file.ps1 -> DLT.T3s8.LintCircularUsesPerFile   (47 tests, 1:1)   runner 47/0   AGREE
+run_lint_schema_rules.ps1 -> DLT.T3s8.LintSchemaRules   (46 tests, 1:1)   runner 46/0   AGREE
+run_library_ancestry_rules.ps1 -> DLT.T3s8.LibraryAncestryRules   (57 tests, 1:1)   runner 57/0   AGREE
+tests\lint-store\run_store_tests.ps1 -> DLT.T3s8.StoreTests   (17 tests = one per case directory, enumerated from the repo at start-up; no Check lines in the runner)   runner 17/0   AGREE   (the runner's staging of rules\ into the exe dir is not twinned: the lane engine already carries the identical rules)
+run_repo_cli_alter.ps1 -> DLT.T3s8.RepoCliAlter   (45 tests, 1:1; the Firebird section = 39 tests is SKIP-ONLY without an installed Firebird 4, as the runner prints [SKIP])   runner 45/0   AGREE
+run_v152_BK-TOOLING2B.ps1 -> DLT.T3s8.V152BkTooling2b   PARTIAL (9 of 14 checks: M0-M8; P1 control, P1, P2 control, P2 (PowerShell AST / powershell.exe 5.1) and X1 (runs another .ps1 runner) stay in the runner)   runner 14/0   AGREE on the 9
+Shared: DLT.T3s8.Common (SwapEnv for the TEMP / APPDATA / LOCALAPPDATA redirects of two twins).
+Every engine call of these twins is a spawned engine (TDLProcess, DLTESTER_ENGINE_EXE); no twin runs dcc or msbuild, none opens a library DB of the machine (library_ancestry builds its own fixture library).
+RED proofs: one flipped expectation per twin, see s8 red.txt (10/10 RED with the right message, 26 failed tests = the flips, restored byte-exact, -Rebuild, GREEN).
+Timing: the ten runners took 17 + 34 + 49 + 35 + 22 + 49 + 14 + 42 + 22 + 28 = 312 s when run one after the other on the lane machine (1104 s for the whole 15-runner list in the 1.66 battery); the twin area took 288 s (421 tests) on the same machine.
+SKIPPED (skipped.lst): run_exe_start_hint_guard (pure wrapper of 55 runners), run_feature_registry_guard (needs featuregen.exe built with dcc; writes a project DB inside the tree), run_index_rebuild_recompile (python + msbuild), run_reparse_libraries_guard (ps1 tool, as run_reparse_acceptance_selftest in t3s7).
+UNTWINNED (go back to SLICES): run_v152_FIXLIB (PARTIAL candidate: (a) / (b) need the library copy of t3s5b, (c) needs dcc; the runner SKIPs without rsvars.bat so its no-compiler run is vacuous).
+RUNNER BUG (not twinned, report): run_v152_BK-TOOLING2B.ps1 line 132 holds TWO Check calls on one line; the second ('P1 no advanced runner has ANY default ...') is parsed as extra arguments of the first and never runs (the following line 133 is the same assertion with a longer name, so coverage is intact).

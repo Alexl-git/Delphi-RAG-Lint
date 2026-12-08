@@ -1,0 +1,17 @@
+run_v163_X2_include_body.ps1	DLT.T3s3.X2IncludeBody	t3s3	16 tests	twin green+RED-proven
+run_v163_X3_expr_args.ps1	DLT.T3s3.X3ExprArgs	t3s3	5 tests	twin green+RED-proven
+run_v163_X4_cast_lib.ps1	DLT.T3s3.X4CastLib	t3s3	5 tests	twin green+RED-proven
+run_v163_X5_element_recv.ps1	DLT.T3s3.X5ElementRecv	t3s3	7 tests	twin green+RED-proven
+run_v163_X6_t0.ps1	DLT.T3s3.X6T0	t3s3	8 tests	twin green+RED-proven
+run_v163_X61_member_mode.ps1	DLT.T3s3.X61MemberMode	t3s3	9 tests	twin green+RED-proven
+run_v163_X62_concat.ps1	DLT.T3s3.X62Concat	t3s3	4 tests	twin green+RED-proven
+run_v163_X63_sql_text.ps1	DLT.T3s3.X63SqlText	t3s3	32 tests	twin green+RED-proven
+run_v163_X67a_connection.ps1	DLT.T3s3.X67aConnection	t3s3	4 tests	twin green+RED-proven
+run_v163_X71_usages_modes.ps1	DLT.T3s3.X71UsagesModes	t3s3	10 tests	twin green+RED-proven; part A SKIP-ONLY without DRAGLINT_OLD_EXE
+run_v163_X9_two_tfoo.ps1	DLT.T3s3.X9TwoTfoo	t3s3	5 tests	twin green+RED-proven
+run_v164_budget_scale.ps1	DLT.T3s3.BudgetScale	t3s3	4 tests	twin green+RED-proven
+run_v164_D2_di_ast.ps1	DLT.T3s3.D2DiAst	t3s3	24 tests	twin green+RED-proven
+run_v164_di_project.ps1	DLT.T3s3.DiProject	t3s3	35 tests	twin green+RED-proven
+run_v164_enumcand.ps1	DLT.T3s3.Enumcand	t3s3	32 tests	twin green+RED-proven; Firebird section SKIP-ONLY without Firebird 4
+run_v164_enumgen.ps1	DLT.T3s3.Enumgen	t3s3	3 tests	PARTIAL twin green+RED-proven (V-1, V-2, V-4); the dcc64 arm stays in the runner
+run_v164_NOUI.ps1	DLT.T3s3.Noui	t3s3	15 tests	twin green+RED-proven

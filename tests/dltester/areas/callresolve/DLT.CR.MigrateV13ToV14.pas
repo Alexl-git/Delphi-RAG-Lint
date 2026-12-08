@@ -2,7 +2,8 @@ unit DLT.CR.MigrateV13ToV14;
 
 /// <summary>A v13 index (schema_version 13, no call_edges table) is migrated by the next `index` run: the
 /// call_edges table, both its indexes and its rows (populated) come back, schema_version is >= 14, the
-/// column set is exactly confidence / receiver_type_symbol_id / ref_id / target_symbol_id, and
+/// column set is exactly confidence / edge_kind / receiver_type_symbol_id / ref_id / target_symbol_id (edge_kind since 1.67:
+/// the migration runs on to the current schema, docs\INDEX-SCHEMA.md), and
 /// `find-callers --resolved` answers on the migrated database.</summary>
 /// <remarks>Twin of tests\callresolve\run_migrate_v13_to_v14.ps1 (13 checks -> 13 tests, same
 /// expectations; fixture receivers.pas). The old runner mutated and read the database through
@@ -89,7 +90,7 @@ uses
 const
   SCHEMA_V13 = '13';
   MIN_VERSION = 14;
-  EXPECTED_COLS = 'confidence,receiver_type_symbol_id,ref_id,target_symbol_id';
+  EXPECTED_COLS = 'confidence,edge_kind,receiver_type_symbol_id,ref_id,target_symbol_id';  { 1.67 EXT168-STORE: + edge_kind }
 
 function TDLCrMigrateV13ToV14Test.Scalar(const pDb, pSql: string): string;
 begin

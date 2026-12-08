@@ -145,3 +145,16 @@ compare-result-equals-literal
 fillchar-args-swapped
 loop-var-too-narrow
 setfocus-in-formcreate
+consecutive-declaration-section
+empty-declaration-section
+legacy-initialization-section
+uses-not-alphabetical
+superfluous-semicolon
+tab-character
+trailing-whitespace
+contains-before-remove
+empty-argument-list
+explicit-tobject-inheritance
+free-then-nil-to-freeandnil
+pascal-style-result
+use-last-element

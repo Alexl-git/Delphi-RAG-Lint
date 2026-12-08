@@ -5,10 +5,14 @@ unit DRagLint.CLI.RepoGridRead;
   Properties.* lines, event NAMES; Q160-6 A: an unbound column becomes a graphic / text entry of its table).
   DRagLint.CLI.Repo resolves the repository path and dispatches here in ONE line; the flags are read from the command
   line (ParseArgs accepts every flag of the contract). Reader: DRagLint.FieldRepo.GridRead; plan / apply:
-  DRagLint.FieldRepo.GridReadPlan; the dataset -> table resolver is read-dfm's (DRagLint.FieldRepo.DfmReadPlan).
+  DRagLint.FieldRepo.GridReadPlan; the dataset -> table resolver is read-dfm's (DRagLint.FieldRepo.DfmReadPlan, through GridDatasetTables).
   Contract: C:\TEMP\claude\lanes\v160\CONTRACTS.md section 4. The DFM is only READ. }
 
 interface
+
+uses
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.GridReadPlan;
 
 const
   /// <summary>This unit's part of the `repo` sub-verb list in the "use one of" message.</summary>
@@ -18,6 +22,13 @@ const
 /// <summary>True for the sub-verb this unit runs: read-grid.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoGridReadVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsGridLaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_READ_GRID)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoGridReadSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo read-grid --dfm FILE [--unit FILE] [--from VIEW] [--apply | --select FILE] [--dry-run]
@@ -30,11 +41,43 @@ function IsRepoGridReadSub(const pSub: string): Boolean;
 /// cannot be read, a --from view the form does not have or that is not a TcxGridDBTableView / TDBGrid, a repository
 /// below schema 6, a failed write; 2 = a usage error: no --dfm, a --select file that does not exist, has no
 /// `# plan ID` line, names another plan or an unknown / blocked id (nothing is written).</returns>
-/// <remarks>No --from = every TcxGridDBTableView and TDBGrid of the form. The default is a DRY RUN: the repository
+/// <remarks>
+/// No --from = every TcxGridDBTableView and TDBGrid of the form. The default is a DRY RUN: the repository
 /// does not change. --apply writes every checked change, --select exactly the ids its file names; --dry-run wins
 /// over both. Before the first write the repository file is copied to `REPO.before-read-grid-yyyymmdd-hhnnss`.
-/// --unit is accepted and not read (a grid read needs only the DFM). Not thread-safe; reads ParamStr.</remarks>
+/// --unit is accepted and not read (a grid read needs only the DFM). Not thread-safe; reads ParamStr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoGridRead.ReadOptions, DRagLint.CLI.RepoGridRead.RunOptions, Writeln</para>
+/// <para>Returns: EXIT_USAGE; RunOptions(pPath, VOptions); if E is EFrChangeSetError then EXIT_USAGE</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoGridRead.ReadOptions"/>
+/// <seealso cref="DRagLint.CLI.RepoGridRead.RunOptions"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoGridReadVerb(const pSub, pPath: string; pJson: Boolean): Integer;
+
+/// <summary>Which repository table each dataset of a form maps to, as `repo read-dfm` resolves it: read-grid and (1.67
+/// TT-2) write-grid ask this one resolver.</summary>
+/// <param name="pConn">An open repository connection (read-only is enough).</param>
+/// <param name="pDfmFile">The DFM (absolute path); the unit beside it is read for CopyDataSet links when it exists.</param>
+/// <param name="pWarnings">Receives one line when the resolver fails.</param>
+/// <returns>One pair per dataset of the form: its table (TableName, UpdateTableName, the one table of its SQL, the table
+/// its CopyDataSet / AttachedTo link reaches) or, on a schema-9 repository, its dataset home `@Form.Dataset` when it has
+/// no table; '' = unresolved. Empty when the resolver failed.</returns>
+/// <remarks>
+/// Reads only. A resolver error is not raised: it becomes the warning. Lives in the CLI layer so that
+/// DRagLint.FieldRepo.GridReadPlan stays free of the DFM-read units (and of the tree-sitter libraries they link).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridWrite.ResolvedTable (DRagLint.CLI.RepoGridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadPlan.PlanDfmRead</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Mutates: pWarnings (var)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.PlanDfmRead"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
+function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string;
+  var pWarnings: TArray<string>): TArray<TFrDatasetTable>;
 
 implementation
 
@@ -42,12 +85,10 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
-  FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.GridModel,
   DRagLint.FieldRepo.GridRead,
-  DRagLint.FieldRepo.GridReadPlan,
   DRagLint.FieldRepo.DfmReadPlan;
 
 const
@@ -115,8 +156,8 @@ begin
     pError := 'the --select file does not exist: ' + Result.SelectFile;
 end;
 
-{ read-dfm's resolver: which table each dataset of the form maps to. }
-function DatasetTables(pRepo: TFDConnection; const pDfmFile: string; var pWarnings: TArray<string>): TArray<TFrDatasetTable>;
+function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string;
+  var pWarnings: TArray<string>): TArray<TFrDatasetTable>;
 var
   VPlan: TDfmrPlan;
   VReport: TDfmrDatasetReport;
@@ -124,7 +165,7 @@ var
 begin
   Result := nil;
   try
-    VPlan := PlanDfmRead(pRepo, [pDfmFile], '');
+    VPlan := PlanDfmRead(pConn, [pDfmFile], '');
   except
     on E: Exception do
     begin
@@ -307,7 +348,7 @@ begin
   VBackup := '';
   VRepo := OpenRepository(pPath, not pOptions.Write);
   try
-    VTables := DatasetTables(VRepo, VDfm, VForm.Warnings);
+    VTables := GridDatasetTables(VRepo, VDfm, VForm.Warnings);
     VPlan := PlanGridRead(VRepo, VForm, VTables);
     if pOptions.Write then
     begin

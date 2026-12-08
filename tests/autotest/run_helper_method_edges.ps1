@@ -188,49 +188,30 @@ end.
 $db = Join-Path $WorkDir 'helper.sqlite'
 & { $ErrorActionPreference = 'Continue'; & $Exe index $WorkDir --db $db --quiet 2>&1 | ForEach-Object { "$_" } } | Out-Null
 
-$py = Join-Path $WorkDir 'edges.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-out = {}
-
-def edges(caller, target):
-    return c.execute("""
-        SELECT COUNT(*) FROM call_edges e
-        JOIN refs r     ON r.id = e.ref_id
-        JOIN symbols en ON en.id = r.enclosing_symbol_id
-        JOIN symbols t  ON t.id = e.target_symbol_id
-        WHERE en.name LIKE ? COLLATE NOCASE
-          AND LOWER(t.qualified_name) = ?""", (caller, target)).fetchone()[0]
-
-def conf(caller, target):
-    row = c.execute("""
-        SELECT e.confidence FROM call_edges e
-        JOIN refs r     ON r.id = e.ref_id
-        JOIN symbols en ON en.id = r.enclosing_symbol_id
-        JOIN symbols t  ON t.id = e.target_symbol_id
-        WHERE en.name LIKE ? COLLATE NOCASE
-          AND LOWER(t.qualified_name) = ?""", (caller, target)).fetchone()
-    return row[0] if row else ''
-
-HELPER  = 'uhelperh.twidgethelper.poke'
-IMPOST  = 'uimpostorh.totherthing.poke'
-ORDIN   = 'uimpostorh.totherthing.ordinarycall'
-
-out['plain_to_helper']    = edges('CallViaHelper', HELPER)
-out['plain_conf']         = conf('CallViaHelper', HELPER)
-out['plain_to_impostor']  = edges('CallViaHelper', IMPOST)
-out['alias_to_helper']    = edges('CallViaAliasHelper', HELPER)
-out['alias_to_impostor']  = edges('CallViaAliasHelper', IMPOST)
-out['ordinary_resolves']  = edges('CallOrdinaryMethod', ORDIN)
-out['enum_to_helper']     = edges('CallViaEnumHelper', 'uhelperh.tmoodhelper.describe')
-out['ordinary_conf']      = conf('CallOrdinaryMethod', ORDIN)
-
-out['helper_rows'] = c.execute("SELECT COUNT(*) FROM type_helpers").fetchone()[0]
-print(json.dumps(out))
-c.close()
-'@ | Set-Content $py -Encoding ascii
-$r = (& python $py $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function EdgeFrom([string]$Caller, [string]$Target) {
+  return "FROM call_edges e JOIN refs r ON r.id = e.ref_id JOIN symbols en ON en.id = r.enclosing_symbol_id JOIN symbols t ON t.id = e.target_symbol_id WHERE en.name LIKE '$Caller' COLLATE NOCASE AND LOWER(t.qualified_name) = '$Target'"
+}
+function Edges([string]$Caller, [string]$Target) { return [DlSqlite]::Scalar($db, "SELECT COUNT(*) $(EdgeFrom $Caller $Target)") }
+function Conf([string]$Caller, [string]$Target) {
+  $row = @([DlSqlite]::Query($db, "SELECT e.confidence $(EdgeFrom $Caller $Target)"))
+  if ($row.Count) { return $row[0][0] } else { return '' }
+}
+$HELPER = 'uhelperh.twidgethelper.poke'
+$IMPOST = 'uimpostorh.totherthing.poke'
+$ORDIN  = 'uimpostorh.totherthing.ordinarycall'
+$r = [pscustomobject]@{
+  plain_to_helper   = Edges 'CallViaHelper' $HELPER
+  plain_conf        = Conf 'CallViaHelper' $HELPER
+  plain_to_impostor = Edges 'CallViaHelper' $IMPOST
+  alias_to_helper   = Edges 'CallViaAliasHelper' $HELPER
+  alias_to_impostor = Edges 'CallViaAliasHelper' $IMPOST
+  ordinary_resolves = Edges 'CallOrdinaryMethod' $ORDIN
+  enum_to_helper    = Edges 'CallViaEnumHelper' 'uhelperh.tmoodhelper.describe'
+  ordinary_conf     = Conf 'CallOrdinaryMethod' $ORDIN
+  helper_rows       = [DlSqlite]::Scalar($db, 'SELECT COUNT(*) FROM type_helpers')
+}
 
 Write-Host 'The index already HAS the helper data' -ForegroundColor Cyan
 Check 'CONTROL: type_helpers is populated' ($r.helper_rows -ge 1) "rows=$($r.helper_rows)  -- so this is a RESOLVER gap, not an extraction one"

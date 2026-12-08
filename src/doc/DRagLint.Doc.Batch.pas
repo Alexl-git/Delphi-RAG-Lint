@@ -248,7 +248,7 @@ type
     /// <param name="AProjectFile">Path to the .dpr or .dproj whose closure to document.</param>
     /// <param name="AOptions">Batch options; Stubs gates the facts-only filter.</param>
     /// <returns>Aggregated edits over the closure + summed DeclCount/DocCount.</returns>
-    /// <exception cref="Exception"><!-- drag-lint:auto exc -->via DRagLint.Index.Closure.TClosureResolver.Resolve: Project file not found: %s</exception>
+    /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->via DRagLint.Index.Closure.TClosureResolver.Resolve: Project file not found: %s</exception>
     /// <remarks>
     /// Not thread-safe; call from the owning thread only.
     /// <!-- drag-lint:auto BEGIN -->
@@ -307,10 +307,11 @@ type
 /// restore, a sync tool) is the case this exists for. Caller rescans and warns.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RescanTamperedFacts (DRagLint.CLI.pas)</para>
-/// <para>Calls: ContainsText, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Index.Freshness.ChangedFilePaths, ExpandFileName, SameText</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Doc.Batch.DeclarationNames, DRagLint.Index.Freshness.ChangedFilePaths, ExpandFileName, SameText</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 29 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
+/// <seealso cref="DRagLint.Doc.Batch.DeclarationNames"/>
 /// <seealso cref="DRagLint.Index.Freshness.ChangedFilePaths"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -544,10 +545,36 @@ begin
   end;
 end;
 
+{ 1.67 COND-SEL (SPEC-COND-INDEX 4.1): a library unit the project index holds as a
+  conditional copy (project_copies) is vendor source indexed with the project's
+  defines. It is never documented -- not even under --document-third-party: its
+  facts are shown live (hover), never written into the vendor file. Names what it
+  drops, as FilterToOwnRoots does. }
+function WithoutProjectCopies(const AStore: ISymbolStore; const AFiles: TArray<string>): TArray<string>;
+var
+  Copies : TArray<string>;
+  Dropped: Integer;
+begin
+  Result:= AFiles;
+  if (AStore = nil) or not AStore.HasProjectCopies then Exit;
+  Copies:= nil;
+  for var R: TProjectCopyRow in AStore.GetProjectCopies do Copies:= Copies + [ExpandFileName(R.Path)];
+  if Length(Copies) = 0 then Exit;
+  Result := nil;
+  Dropped:= 0;
+  for var F: string in AFiles do
+    if MatchText(ExpandFileName(F), Copies) then Inc(Dropped)
+    else Result:= Result + [F];
+  if Dropped > 0 then
+    Writeln(ErrOutput, Format('doc: skipped %d conditional copy(ies) of library units (project_copies): ' +
+      'vendor source is never documented; hover shows their facts.', [Dropped]));
+end;
+
 class function TDocBatch.DocumentUnit(const AStore: ISymbolStore;
   const AUnitFile: string; const AOptions: TDocBatchOptions): TDocBatchResult;
 begin
   try
+    if Length(WithoutProjectCopies(AStore, [AUnitFile])) = 0 then Exit(Default(TDocBatchResult)); { 1.67 COND-SEL }
     { 1.52 FINDOC: `document --unit` never went through FilterToOwnRoots, so a
       vendored unit named on the command line was written although --project
       skips it (DOCAPPLY FOUND: 212/300 decls on the YADF copy). Same declaration,
@@ -717,7 +744,7 @@ begin
     reads as "no anchor" -- inactive, every file ours, excludeRoots ignored,
     and vendored source written. }
   Result := AggregateOverFiles(AStore,
-    FilterToOwnRoots(CR.Files, ExtractFilePath(ExpandFileName(AProjectFile)), AOptions), AOptions);
+    FilterToOwnRoots(WithoutProjectCopies(AStore, CR.Files), ExtractFilePath(ExpandFileName(AProjectFile)), AOptions), AOptions);
 end;
 
 class function TDocBatch.DocumentAll(const AStore: ISymbolStore;
@@ -740,7 +767,7 @@ begin
     end;
     { 1.52 FINDOC: the same ownership filter as DocumentProject, anchored on
       the index's own project folder (no project file here). }
-    Result := AggregateOverFiles(AStore, FilterToOwnRoots(Paths.ToArray, AOptions.OwnAnchorDir, AOptions), AOptions);
+    Result := AggregateOverFiles(AStore, FilterToOwnRoots(WithoutProjectCopies(AStore, Paths.ToArray), AOptions.OwnAnchorDir, AOptions), AOptions);
   finally
     Paths.Free;
   end;

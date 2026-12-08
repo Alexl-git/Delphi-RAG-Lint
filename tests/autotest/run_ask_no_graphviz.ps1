@@ -5,7 +5,7 @@
 # bundle folder written. POSITIVE CONTROL: DRAGLINT_DOT naming a real dot.exe answers, exit 0.
 # --open is NOT covered here: it shells out to the default browser (live proof owed, section C).
 param([string] $Exe = '',
-      [string] $Dot = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe')
+      [string] $Dot = '')
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
@@ -38,9 +38,12 @@ try {
   $ip = [Diagnostics.Process]::Start($psi); $null = $ip.StandardOutput.ReadToEndAsync(); $null = $ip.StandardError.ReadToEndAsync(); $ip.WaitForExit()
   Check 'fixture indexed' (Test-Path $db)
 
-  if (-not (Test-Path $Dot)) { Write-Host "  [SKIP] no dot.exe at $Dot : positive control cannot run" -ForegroundColor Yellow; $script:Failed = $true }
-  $r = RunAsk $Dot "$work\ok"
-  Check 'POSITIVE CONTROL: a real dot.exe answers, exit 0' (($r.Exit -eq 0) -and ($r.Out -match '(?m)^COMMAND who-writes ')) "exit=$($r.Exit) err=$($r.Err)"
+  $Dot = if ($Dot) { $Dot } else { [string](& "$PSScriptRoot\lib\DotExe.ps1") }
+  if (-not $Dot -or -not (Test-Path -LiteralPath $Dot)) { Write-Host "  [SKIP] Graphviz dot.exe not found (set DRAGLINT_DOT or install Graphviz): positive control cannot run" -ForegroundColor Yellow }
+  else {
+    $r = RunAsk $Dot "$work\ok"
+    Check 'POSITIVE CONTROL: a real dot.exe answers, exit 0' (($r.Exit -eq 0) -and ($r.Out -match '(?m)^COMMAND who-writes ')) "exit=$($r.Exit) err=$($r.Err)"
+  }
 
   $r = RunAsk "$work\nope\dot.exe" "$work\bad"
   Check 'missing dot: exit 2 (setup)' ($r.Exit -eq 2) "exit=$($r.Exit)"

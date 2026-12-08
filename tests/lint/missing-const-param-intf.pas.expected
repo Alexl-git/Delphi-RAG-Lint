@@ -1,0 +1,12 @@
+# FP-F1 (1.67 MEASURE-ON, interface-implementation-signature, 3 FP): a method that
+# implements an interface method must keep the interface's parameter modifiers --
+# adding const there does not compile (the autofix would break the build).
+# In-file interface member (direct and through an in-file interface ancestor): silent.
+!missing-const-param 34
+!missing-const-param 49
+!missing-const-param 54
+# Interface declared outside the file and no index to read its members: silent.
+!missing-const-param 44
+# positive controls: methods the class's interfaces do not declare
+missing-const-param 39
+missing-const-param 59

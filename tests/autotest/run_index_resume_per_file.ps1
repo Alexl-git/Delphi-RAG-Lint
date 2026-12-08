@@ -100,18 +100,16 @@ $o1 = @(& { $ErrorActionPreference = 'Continue'; & $Exe index $src --db $db --qu
 Check 'step 1 exits 0' ($LASTEXITCODE -eq 0) "$($o1 -join ' | ')"
 
 # --- Probe. -----------------------------------------------------------------------
-$py = Join-Path $WorkDir 'sql.py'
-Write-Ascii $py @'
-import sqlite3, sys
-con = sqlite3.connect(sys.argv[1])
-cur = con.execute(sys.argv[2])
-rows = cur.fetchall()
-if rows:
-    print("\n".join("|".join("" if v is None else str(v) for v in r) for r in rows))
-con.commit(); con.close()
-'@
-function Sql([string]$Q) { return ((python $py $db $Q) -join "`n").Trim() }
-
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function Sql([string]$Q) {
+  if ($Q -match '^\s*(SELECT|PRAGMA|WITH)\b') {
+    $lines = foreach ($row in [DlSqlite]::Query($db, $Q)) { (@($row | ForEach-Object { if ($null -eq $_) { '' } else { "$_" } })) -join '|' }
+    return (@($lines) -join "`n").Trim()
+  }
+  $rc = [DlSqlite]::Exec($db, $Q); if ($rc -ne 0) { throw "sqlite rc=$rc : $Q" }
+  return ''
+}
 $stamped = Sql "SELECT COUNT(*) FROM files WHERE indexed_at_fingerprint IS NOT NULL"
 Check 'precondition: both files carry a per-file fingerprint stamp' ($stamped -eq '2') `
   "stamped=$stamped -- if 0, CommitFileTx is not stamping and every assertion below is vacuous"

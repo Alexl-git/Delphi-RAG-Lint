@@ -1,0 +1,8 @@
+{
+  "id": "legacy-object-type",
+  "category": "modernize",
+  "severity": "hint",
+  "enabled": false,
+  "message": "object is the legacy Turbo Pascal object type; use a class or a record.",
+  "warn_capture": "warn"
+}

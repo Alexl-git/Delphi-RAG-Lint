@@ -1,0 +1,56 @@
+unit uIdxIndexed;
+
+interface
+
+uses uIdxHelp;
+
+type
+  TIdxSub = record
+    IdxLeaf: Integer;
+  end;
+
+  TIdxRec = record
+    IdxField: Integer;
+    IdxSub: TIdxSub;
+    procedure IdxMethod;
+    function IdxFn: Integer;
+  end;
+
+function SkipBlanks(const S: string): Integer;
+procedure UseRecs(var A: TArray<TIdxRec>; var R: TIdxRec);
+
+implementation
+
+procedure TIdxRec.IdxMethod;
+begin
+end;
+
+function TIdxRec.IdxFn: Integer;
+begin
+  Result:= IdxField;
+end;
+
+function SkipBlanks(const S: string): Integer;
+var
+  First: Integer;
+begin
+  First:= 1;
+  while (First <= Length(S)) and S[First].IdxBlank do
+    Inc(First);
+  Result:= First;
+end;
+
+procedure UseRecs(var A: TArray<TIdxRec>; var R: TIdxRec);
+var
+  I, N: Integer;
+begin
+  I:= 0;
+  A[I].IdxField:= 1;
+  A[I].IdxMethod;
+  A[I].IdxMethod();
+  N:= A[0].IdxFn;
+  N:= N + A[I].IdxSub.IdxLeaf;
+  R.IdxField:= N;
+end;
+
+end.

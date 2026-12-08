@@ -68,7 +68,41 @@ uses
   DRagLint.Preprocess.Types,
   DRagLint.Preprocess.Decls;
 
+const
+  /// <summary>1.67 COND-EXT: TPPConditional.Roles bit -- the symbol is TESTED: an
+  /// IFDEF / IFNDEF argument, a name of an IF / ELSEIF expression
+  /// (PPExprDefineNames) or an IFOPT switch.</summary>
+  PP_COND_TESTED = 1;
+  /// <summary>1.67 COND-EXT: TPPConditional.Roles bit -- a DEFINE names the symbol.</summary>
+  PP_COND_DEFINED = 2;
+  /// <summary>1.67 COND-EXT: TPPConditional.Roles bit -- an UNDEF names the symbol.</summary>
+  PP_COND_UNDEFINED = 4;
+  /// <summary>1.67 COND-EXT: TPPConditional.Roles bit -- the symbol appears only in
+  /// includes the file reaches, never in the file's own text.</summary>
+  PP_COND_VIA_INCLUDE = 8;
+  /// <summary>1.67 COND-EXT: hex digits of an active-code fingerprint
+  /// (PPActiveCodeFingerprint, file_build.active_fp).</summary>
+  PP_ACTIVE_FP_LEN = 16;
+
 type
+  /// <summary>1.67 COND-EXT: one symbol of a file's conditional header -- a row of
+  /// file_conditionals.</summary>
+  /// <remarks>
+  /// Symbol is lowercased; an IFOPT switch test is '$' plus the switch letter
+  /// ('$d' for IFOPT D+). Roles ORs the PP_COND_* bits over every occurrence in
+  /// the file and every include it reaches, at any depth, in active AND inactive
+  /// branches, so the set depends on the text alone, never on the profile the run
+  /// used.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Preprocess.pas), DRagLint.Core.Indexer.ConditionalRows (DRagLint.Core.Indexer.pas), DRagLint.Preprocess.ConditionalsOf (DRagLint.Preprocess.pas)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Preprocess</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
+  TPPConditional = record
+    Symbol: string;
+    Roles : Integer;
+  end;
+
   /// <summary>Lane INC3: an IF / ELSEIF directive, evaluated in active code,
   /// whose expression names something the symbol table could not resolve.
   /// The directive was taken as False.</summary>
@@ -88,13 +122,6 @@ type
     Assumed: Boolean;
   end;
 
-  /// <summary>Lane INC3: everything a preprocess run learned besides its bytes.</summary>
-  /// <remarks>
-  /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs (DRagLint.Diagnostics.ParseCache.pas) ?, DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan (DRagLint.Index.PPUnitSource.pas) ?, DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas), DRagLint.Preprocess.Preprocess/3 (DRagLint.Preprocess.pas), DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas) (+2 more)</para>
-  /// <para>Used in units: DRagLint.Diagnostics.ParseCache, DRagLint.Index.PPUnitSource, DRagLint.Preprocess</para>
-  /// <!-- drag-lint:auto END -->
-  /// </remarks>
   /// <summary>149 EX2 (F6): one branch of a conditional-compilation region of
   /// the TOP-LEVEL file (never inside an include), as the run evaluated it.</summary>
   /// <remarks>
@@ -123,10 +150,11 @@ type
     Active   : Boolean;
   end;
 
+  /// <summary>Lane INC3: everything a preprocess run learned besides its bytes.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas), DRagLint.Preprocess.Preprocess/3 (DRagLint.Preprocess.pas), DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas) (+4 more)</para>
-  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Diagnostics.ParseCache, DRagLint.Index.PPUnitSource, DRagLint.Preprocess</para>
+  /// <para>Used by: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Preprocess.Preprocess/2 (DRagLint.Preprocess.pas), DRagLint.Preprocess.Preprocess/3 (DRagLint.Preprocess.pas), DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.Core.Indexer, DRagLint.Diagnostics.ParseCache, DRagLint.Index.Closure, DRagLint.Index.PPUnitSource, DRagLint.Preprocess, DRagLint.Project.CondSelect</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPPReport = record
@@ -136,6 +164,8 @@ type
     Exported  : TArray<TPPDecl>;          // the file's interface declarations
     UsedUnits : TArray<string>;           // the active uses clauses, source order
     Regions   : TArray<TPPRegion>;        // 149 EX2: top-level file only, source order of the branches
+    Conditionals: TArray<TPPConditional>; // 1.67 COND-EXT: sorted by Symbol; only with TPPOptions.CollectConditionals
+    ActiveFp    : string;                 // 1.67 COND-EXT: PreprocessReport only -- PPActiveCodeFingerprint of the result
   end;
 
 /// <summary>Runs the compiler-directive preprocessor over AUtf8 under the given
@@ -208,7 +238,7 @@ function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions): TBytes; ov
 /// Each site's Resolved bytes are the child output the recursion
 /// already produced -- no second preprocess.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoPreprocessFile (DRagLint.CLI.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.HostIncludeSites (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Index.Closure.TClosureResolver.TryPreprocessWithSites (DRagLint.Index.Closure.pas)</para>
+/// <para>Called from: DRagLint.CLI.DoPreprocessFile (DRagLint.CLI.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.HostIncludeSites (DRagLint.Diagnostics.ParseCache.pas)</para>
 /// <para>Calls: Default, DRagLint.Preprocess.PreprocessWithSites</para>
 /// <para>Returns: PreprocessWithSites(AUtf8, AOptions, Sites, Report)</para>
 /// <para>Overload 3 of 3</para>
@@ -222,7 +252,9 @@ function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions;
 
 /// <summary>Lane INC3: the TPPOptions preprocess that also reports what the
 /// run learned -- include sites, IF directives with unresolved names, the
-/// file's exported declarations and its uses clause.</summary>
+/// file's exported declarations and its uses clause; 1.67 COND-EXT: the
+/// active-code fingerprint of the result (ActiveFp, always) and the
+/// conditional header (Conditionals, when AOptions.CollectConditionals).</summary>
 /// <param name="AUtf8">The source file as UTF-8 bytes. Not modified.</param>
 /// <param name="AOptions">As for Preprocess(AUtf8, AOptions).</param>
 /// <param name="AReport">Receives the report (see TPPReport).</param>
@@ -236,10 +268,11 @@ function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions;
 /// result, result without the symbol table, unresolved names, expression) --
 /// a measurement aid.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan (DRagLint.Index.PPUnitSource.pas)</para>
-/// <para>Calls: Default, DRagLint.Preprocess.PreprocessWithSites</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.UnresolvedIfs (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Index.Closure.TClosureResolver.TryPreprocessWithSites (DRagLint.Index.Closure.pas), DRagLint.Index.PPUnitSource.TPPUnitSourceResolver.Scan (DRagLint.Index.PPUnitSource.pas) (+1 more)</para>
+/// <para>Calls: Default, DRagLint.Preprocess.PPActiveCodeFingerprint, DRagLint.Preprocess.PreprocessWithSites</para>
 /// <para>Returns: PreprocessWithSites(AUtf8, AOptions, Sites, AReport)</para>
 /// <para>Mutates: AReport (out)</para>
+/// <seealso cref="DRagLint.Preprocess.PPActiveCodeFingerprint"/>
 /// <seealso cref="DRagLint.Preprocess.PreprocessWithSites"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -282,16 +315,47 @@ procedure PPTraceAppend(const ALine: string);
 /// <param name="ANearSearch">TPPOptions.NearSearch of the run.</param>
 /// <param name="ASearchPaths">TPPOptions.SearchPaths of the run.</param>
 /// <returns>The absolute path of the file that answers, '' when none does.</returns>
-/// <remarks>The same routine the run calls: ABaseDir, then ASearchPaths in
+/// <remarks>
+/// The same routine the run calls: ABaseDir, then ASearchPaths in
 /// order, then (ANearSearch) the nearest-first widened search. Directory
-/// listings of the widened search are cached for the process lifetime.</remarks>
+/// listings of the widened search are cached for the process lifetime.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Index.Closure.TClosureResolver.ResolveIncludeOnce (DRagLint.Index.Closure.pas), DRagLint.Storage.SQLite.RecordedIncludesChanged (DRagLint.Storage.SQLite.pas)</para>
+/// <para>Calls: DRagLint.Preprocess.ResolveInclude</para>
+/// <para>Returns: ResolveInclude(AName, ABaseDir, ANearSearch, ASearchPaths)</para>
+/// <seealso cref="DRagLint.Preprocess.ResolveInclude"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PPResolveInclude(const AName, ABaseDir: string; ANearSearch: Boolean;
   const ASearchPaths: TArray<string>): string;
+
+/// <summary>1.67 COND-EXT (SPEC-COND-INDEX 2.2): the active-code fingerprint of
+/// one preprocess run -- what file_build.active_fp stores and what the
+/// project-copy stage compares.</summary>
+/// <param name="AOutput">The bytes the run returned (the text the parser sees:
+/// inactive branches and directives blanked).</param>
+/// <param name="ASites">The run's include sites, source order (TPPReport.Sites).</param>
+/// <returns>The first PP_ACTIVE_FP_LEN lowercase hex digits of SHA1(AOutput,
+/// then per site the UTF-8 of its lowercased Path followed by its Resolved
+/// bytes).</returns>
+/// <remarks>
+/// Pure. Two answers are comparable only for the same source bytes:
+/// the caller checks the file's sha256 first. PreprocessReport fills
+/// TPPReport.ActiveFp with it, so a caller never recomputes it by hand.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Preprocess.PreprocessReport (DRagLint.Preprocess.pas)</para>
+/// <para>Calls: Copy, LowerCase</para>
+/// <para>Returns: Copy(LowerCase(H.HashAsString), 1, PP_ACTIVE_FP_LEN)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
+function PPActiveCodeFingerprint(const AOutput: TBytes; const ASites: TArray<TPPIncludeSite>): string; // dl:ok unused-public-symbol@7c99 -- REVIEWED 2026-12-04 COND-EXT: public on purpose, the 1.67 project-copy stage (COND-SEL, another unit) fingerprints the library side with it
 
 implementation
 
 uses
+  System.Classes,               // 1.67 COND-EXT: EStreamError (ScanIncludeConditionals)
   System.IOUtils,
+  System.Hash,                  // 1.67 COND-EXT: PPActiveCodeFingerprint
   DRagLint.Preprocess.Lexer,
   DRagLint.Preprocess.Expr,
   DRagLint.Preprocess.Profile,  // dl:unit DRagLint.Preprocess.Profile accepted -- the one constant that says what the newest target is (YADF6)
@@ -337,8 +401,20 @@ type
     Unresolved: TList<TPPUnresolvedIf>;
     Regions   : TList<TPPRegion>; // 149 EX2: top-level branches; nil = not collected
     Probes    : TList<TPPIncludeProbe>; // INCR18: include directives tried; nil = not collected
+    // 1.67 COND-EXT: the conditional header (symbol -> PP_COND_* bits, plus PP_COND_IN_HOST
+    // when seen in the top-level text); nil = not collected.
+    Conds     : TDictionary<string, Integer>;
+    // 1.67 COND-EXT: lowercased paths of includes whose directives are already in Conds
+    // (read or scanned this run); an inactive include met again is not read twice.
+    IncSeen   : TDictionary<string, Boolean>;
   end;
 
+const
+  // 1.67 COND-EXT: internal Conds bit -- the symbol occurs in the top-level file's own
+  // text. Never stored: ConditionalsOf turns its ABSENCE into PP_COND_VIA_INCLUDE.
+  PP_COND_IN_HOST = 16;
+
+type
   // One nested-IF state frame (preprocess.js stack entries):
   //   Active        -- is THIS frame emitting text right now?
   //   TakenBranch   -- has any THEN/ELSEIF branch of this IF already been taken?
@@ -565,6 +641,108 @@ begin
   Result:= On = (A[2] = '+');
 end;
 
+// 1.67 COND-EXT: the symbol a DEFINE / UNDEF / IFDEF / IFNDEF names -- its leading
+// identifier, lowercased (the rule BuildPpDirectiveRows stores in pp_directives.symbol);
+// '' when the argument does not start with one.
+function DirectiveSymbol(const AArgs: string): string;
+var
+  T  : string;
+  Len: Integer;
+begin
+  T:= TrimLeft(AArgs);
+  if (T = '') or not CharInSet(T[1], ['A'..'Z', 'a'..'z', '_']) then Exit('');
+  Len:= 1;
+  while (Len < Length(T)) and CharInSet(T[Len + 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(Len);
+  Result:= LowerCase(Copy(T, 1, Len));
+end;
+
+// 1.67 COND-EXT: an I / INCLUDE directive that names a file (I+ / I- is the IOCHECKS switch).
+function IsIncludeDirective(const AChunk: TPPChunk): Boolean;
+begin
+  Result:= (AChunk.Dir = 'include')
+    or ((AChunk.Dir = 'i') and not ((AChunk.Args <> '') and CharInSet(AChunk.Args[1], ['+', '-'])));
+end;
+
+// 1.67 COND-EXT: adds what one directive chunk contributes to the conditional header.
+// AInHost: the chunk stands in the top-level file's own text (not in an include).
+procedure NoteConditional(AConds: TDictionary<string, Integer>; const AChunk: TPPChunk; AInHost: Boolean);
+
+  procedure Note(const ASymbol: string; ARole: Integer);
+  var
+    Old: Integer;
+  begin
+    if ASymbol = '' then Exit;
+    if not AConds.TryGetValue(ASymbol, Old) then Old:= 0;
+    AConds.AddOrSetValue(ASymbol, Old or ARole or (if AInHost then PP_COND_IN_HOST else 0));
+  end;
+
+var
+  A: string;
+begin
+  if AChunk.Kind <> ckDirective then Exit;
+  if AChunk.Dir = 'define' then Note(DirectiveSymbol(AChunk.Args), PP_COND_DEFINED)
+  else if AChunk.Dir = 'undef' then Note(DirectiveSymbol(AChunk.Args), PP_COND_UNDEFINED)
+  else if (AChunk.Dir = 'ifdef') or (AChunk.Dir = 'ifndef') then Note(DirectiveSymbol(AChunk.Args), PP_COND_TESTED)
+  else if (AChunk.Dir = 'if') or (AChunk.Dir = 'elseif') then
+  begin
+    for A in PPExprDefineNames(AChunk.Args) do Note(A, PP_COND_TESTED);
+  end
+  else if AChunk.Dir = 'ifopt' then
+  begin
+    A:= Trim(AChunk.Args);
+    if (Length(A) >= 2) and CharInSet(A[2], ['+', '-']) then Note('$' + LowerCase(A[1]), PP_COND_TESTED);
+  end;
+end;
+
+// 1.67 COND-EXT: an include the run does NOT enter (it stands in an inactive branch, or past
+// the depth cap) still belongs to the header, or the header would depend on the profile:
+// read its directives only -- and those of every include it names, whatever their branch --
+// without touching the define tables. Each include is read at most once per run (IncSeen).
+procedure ScanIncludeConditionals(const AName, ABaseDir: string; ANearSearch: Boolean;
+  const ASearchPaths: TArray<string>; ADepth: Integer; const ACtx: TPPRunCtx);
+var
+  Resolved: string;
+  Text    : string;
+  C       : TPPChunk;
+begin
+  if ADepth > MAX_INCLUDE_DEPTH then Exit;
+  Resolved:= ResolveInclude(AName, ABaseDir, ANearSearch, ASearchPaths);
+  if (Resolved = '') or ACtx.IncSeen.ContainsKey(LowerCase(Resolved)) then Exit;
+  ACtx.IncSeen.Add(LowerCase(Resolved), True);
+  try
+    Text:= TEncoding.UTF8.GetString(TFile.ReadAllBytes(Resolved));
+  except  // dl:ok try-except-swallowed@bbcb -- an unreadable or undecodable include contributes no symbol, exactly as an unresolved one; raising here would turn the host's whole preprocess into the raw-text fallback
+    on E: EStreamError do Exit;
+    on E: EEncodingError do Exit;
+  end;
+  for C in LexDirectives(Text) do
+  begin
+    NoteConditional(ACtx.Conds, C, False);
+    if (C.Kind = ckDirective) and IsIncludeDirective(C) then
+      ScanIncludeConditionals(StripQuotes(C.Args), TPath.GetDirectoryName(Resolved), ANearSearch, ASearchPaths,
+        ADepth + 1, ACtx);
+  end;
+end;
+
+// 1.67 COND-EXT: a run's Conds as TPPReport.Conditionals -- sorted by symbol, the internal
+// PP_COND_IN_HOST bit dropped and PP_COND_VIA_INCLUDE set where it was absent.
+function ConditionalsOf(AConds: TDictionary<string, Integer>): TArray<TPPConditional>;
+var
+  Keys: TArray<string>;
+  I   : Integer;
+  Bits: Integer;
+begin
+  Keys:= AConds.Keys.ToArray;
+  TArray.Sort<string>(Keys);
+  SetLength(Result, Length(Keys));
+  for I:= 0 to High(Keys) do
+  begin
+    Bits:= AConds[Keys[I]];
+    Result[I].Symbol:= Keys[I];
+    Result[I].Roles := (Bits and not PP_COND_IN_HOST) or (if (Bits and PP_COND_IN_HOST) = 0 then PP_COND_VIA_INCLUDE else 0);
+  end;
+end;
+
 // The recursive worker (the faithful port of preprocess.js's preprocess()).
 // ADefines / ANumeric are threaded BY REFERENCE through the recursion so a
 // 'defines-only' child's {$DEFINE}/{$UNDEF} mutate the PARENT'S live table --
@@ -751,6 +929,9 @@ var
       ACtx.Probes.Add(Probe);
     end;
     if Resolved = '' then Exit; // unresolved -> nothing to apply (blank only)
+    // 1.67 COND-EXT: the recursion below notes this include's directives (and scans its
+    // inactive includes), so a later inactive directive naming it need not read it again.
+    if ACtx.IncSeen <> nil then ACtx.IncSeen.AddOrSetValue(LowerCase(Resolved), True);
     SubBytes:= TFile.ReadAllBytes(Resolved);
     SetLength(SubOut, Length(SubBytes)); // throwaway (child text is discarded)
     SubPos:= 0;
@@ -833,6 +1014,8 @@ begin
     end;
 
     // Directive.
+    // 1.67 COND-EXT: every directive feeds the conditional header, active or not.
+    if ACtx.Conds <> nil then NoteConditional(ACtx.Conds, C, ADepth = 0);
     if (C.Dir = 'define') or (C.Dir = 'undef') then
     begin
       if EffectivelyActive then
@@ -919,7 +1102,9 @@ begin
       if EffectivelyActive
         and (ADepth < MAX_INCLUDE_DEPTH)
         and (AIncludeMode = 'defines-only') then
-        ApplyIncludeDefines(StripQuotes(C.Args), C);
+        ApplyIncludeDefines(StripQuotes(C.Args), C)
+      else if (ACtx.Conds <> nil) and (AIncludeMode = 'defines-only') then
+        ScanIncludeConditionals(StripQuotes(C.Args), ABaseDir, ANearSearch, ASearchPaths, ADepth + 1, ACtx); // 1.67 COND-EXT
       BlankifyDirective(C.SrcStart, C.SrcEnd);
       Continue;
     end;
@@ -965,6 +1150,11 @@ begin
   Ctx.Unresolved:= TList<TPPUnresolvedIf>.Create;
   Ctx.Regions   := TList<TPPRegion>.Create; // 149 EX2
   Ctx.Probes    := TList<TPPIncludeProbe>.Create; // INCR18
+  if AOptions.CollectConditionals then // 1.67 COND-EXT
+  begin
+    Ctx.Conds  := TDictionary<string, Integer>.Create;
+    Ctx.IncSeen:= TDictionary<string, Boolean>.Create;
+  end;
   Src:= PPUnitSource;
   try
     { Lane INC3: an IF name resolves in the constants declared earlier in the
@@ -1032,6 +1222,7 @@ begin
     AReport.UsedUnits := Ctx.Scanner.UsedUnits;
     AReport.Regions   := Ctx.Regions.ToArray; // 149 EX2
     AReport.Probes    := Ctx.Probes.ToArray;  // INCR18
+    if Ctx.Conds <> nil then AReport.Conditionals:= ConditionalsOf(Ctx.Conds); // 1.67 COND-EXT
   finally
     // The two closures share one frame that holds Lookup: clear every
     // reference or the frame keeps itself alive.
@@ -1041,6 +1232,8 @@ begin
     Ctx.Unresolved.Free;
     Ctx.Regions.Free; // 149 EX2
     Ctx.Probes.Free;  // INCR18
+    Ctx.IncSeen.Free; // 1.67 COND-EXT (nil when not collected)
+    Ctx.Conds.Free;
     Ctx.Scanner.Free;
     Switches.Free;
     Numeric.Free;
@@ -1074,9 +1267,27 @@ begin
   try
     Result:= PreprocessWithSites(AUtf8, AOptions, Sites, AReport);
     AReport.Sites:= Sites.ToArray;
+    AReport.ActiveFp:= PPActiveCodeFingerprint(Result, AReport.Sites); // 1.67 COND-EXT
   finally
     Sites.Free;
   end;
+end;
+
+function PPActiveCodeFingerprint(const AOutput: TBytes; const ASites: TArray<TPPIncludeSite>): string;
+var
+  H   : THashSHA1;
+  Site: TPPIncludeSite;
+  Path: TBytes;
+begin
+  H:= THashSHA1.Create;
+  if Length(AOutput) > 0 then H.Update(AOutput, Length(AOutput));
+  for Site in ASites do
+  begin
+    Path:= TEncoding.UTF8.GetBytes(LowerCase(Site.Path));
+    if Length(Path) > 0 then H.Update(Path, Length(Path));
+    if Length(Site.Resolved) > 0 then H.Update(Site.Resolved, Length(Site.Resolved));
+  end;
+  Result:= Copy(LowerCase(H.HashAsString), 1, PP_ACTIVE_FP_LEN);
 end;
 
 function Preprocess(const AUtf8: TBytes; const AOptions: TPPOptions;

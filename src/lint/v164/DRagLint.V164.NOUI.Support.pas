@@ -20,7 +20,13 @@ const
 
 type
   /// <summary>One forms-csv row the walker marked unresolved and that is not a declared popup form.</summary>
-  /// <remarks>Value type; built by TNoUiPath.UnresolvedRows.</remarks>
+  /// <remarks>
+  /// Value type; built by TNoUiPath.UnresolvedRows.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V164.NOUI.Support.pas) ?, DRagLint.V164.NOUI.Support.TNoUiPath.MessageFor (DRagLint.V164.NOUI.Support.pas) ?, DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas) ?, DRagLint.V164.NOUI.Support.TNoUiPath.UnresolvedRows (DRagLint.V164.NOUI.Support.pas)</para>
+  /// <para>Used in units: DRagLint.V164.NOUI.Support</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TNoUiRow = record
     /// <summary>Design-time form name (frmX), the CSV "Form" cell.</summary>
     FormName : string;
@@ -34,20 +40,54 @@ type
 
   /// <summary>form-no-ui-path: reads the forms-csv walker's verdict and filters the possible callers
   /// the walker cannot see (PLAN-RULES-165 D1 exclusions a, b and d; c is the walker's handler-only).</summary>
-  /// <remarks>Stateless; class methods only. Not thread-safe only in the sense that Run opens its
-  /// own connections to the index through GenerateFormsCsv.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Not thread-safe only in the sense that Run opens its
+  /// own connections to the index through GenerateFormsCsv.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas), DRagLint.V164.NOUI.TV164NoUiRules.CheckProject (DRagLint.V164.NOUI.pas)</para>
+  /// <para>Used in units: DRagLint.V164.NOUI</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TNoUiPath = class  // dl:ok high-response@fe64 -- one rule's whole check (CSV read, registry scan, dpr scan, findings); splitting it spreads one algorithm over two classes
   public
     /// <summary>Splits RFC 4180 CSV text (the forms-csv dialect: CRLF rows, quoted cells, doubled
     /// quotes) into records of cells.</summary>
     /// <param name="AText">CSV text.</param>
     /// <returns>One array of cells per record; a trailing empty line yields no record.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.UnresolvedRows (DRagLint.V164.NOUI.Support.pas)</para>
+    /// <para>Calls: DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv.EndCell, DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv.EndRow</para>
+    /// <para>Returns: Rows.ToArray</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 60 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv.EndCell"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv.EndRow"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.IsProgramDpr"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MarkRegistryUses"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MessageFor"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ParseCsv(const AText: string): TArray<TArray<string>>; static;
     /// <summary>The rows of a forms-csv text whose Confidence is "unresolved", minus the popup forms
     /// the project declares (their Notes cell carries the popup note instead of "no caller found").</summary>
     /// <param name="ACsv">The text GenerateFormsCsv returned.</param>
     /// <returns>The rows to judge; empty when the header is not a forms-csv header or no root form
     /// was detected (then every form reads unresolved and none of them is a finding).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas)</para>
+    /// <para>Calls: ContainsText, Default, DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv, DRagLint.V164.NOUI.Support.TNoUiPath.UnresolvedRows.Col, SameText, StartsText</para>
+    /// <para>Returns: nil; Found.ToArray</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 43 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.UnresolvedRows.Col"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.IsProgramDpr"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MarkRegistryUses"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MessageFor"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function UnresolvedRows(const ACsv: string): TArray<TNoUiRow>; static;
     /// <summary>Marks every class of AClasses that AText uses as a metaclass VALUE or names in a string
     /// literal: an element of a class array / list, an argument of RegisterClass / a factory / a
@@ -56,10 +96,23 @@ type
     /// <param name="AText">Source text with comments blanked (StripPasCommentsKeepLayout).</param>
     /// <param name="AClasses">Case-insensitive class-name keys; a key found in such a use gets True.
     /// Owned by the caller.</param>
-    /// <remarks>Not a use: a type annotation (": TfrmX", "array of TfrmX", "is" / "as"), member
+    /// <remarks>
+    /// Not a use: a type annotation (": TfrmX", "array of TfrmX", "is" / "as"), member
     /// access ("TfrmX.Create", which the walker traces), the heritage "class(TfrmX)", a type-only
     /// generic argument ("TList&lt;TfrmX&gt;") and Application.CreateForm (the walker's root
-    /// detection).</remarks>
+    /// detection).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas)</para>
+    /// <para>Calls: CharInSet, Copy, DRagLint.V164.NOUI.Support.IsIdentChar, DRagLint.V164.NOUI.Support.IsIdentStart, DRagLint.V164.NOUI.Support.IsValueContext, Trim</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 38 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.IsIdentChar"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.IsIdentStart"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.IsValueContext"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.IsProgramDpr"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MessageFor"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure MarkRegistryUses(const AText: string; const AClasses: TDictionary<string, Boolean>); static;
     /// <summary>True when the .dpr shows the form itself: "frmX.Show" / "frmX.ShowModal" or
     /// "TfrmX.Create" in the program body (a splash or login form).</summary>
@@ -67,15 +120,53 @@ type
     /// <param name="AFormName">Design-time form name.</param>
     /// <param name="AFormClass">Form class name.</param>
     /// <returns>True when the .dpr creates or shows the form.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas)</para>
+    /// <para>Returns: ((AFormName &lt;&gt; '') and TRegEx.IsMatch(ADprText, '\b' + AFormName + '\s*\.\s*Show', [roIgnoreCase]))</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.IsProgramDpr"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MarkRegistryUses"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MessageFor"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.Run"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ShownFromDpr(const ADprText, AFormName, AFormClass: string): Boolean; static;
     /// <summary>True when the text (comments blanked) starts with the reserved word program.</summary>
     /// <param name="ADprText">The .dpr text with comments blanked.</param>
     /// <returns>False for a library or package source.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas)</para>
+    /// <para>Calls: DRagLint.V164.NOUI.Support.IsIdentChar, StartsText, TrimLeft</para>
+    /// <para>Returns: StartsText(WORD_PROGRAM, T) and ((Length(T) = Length(WORD_PROGRAM)) or not IsIdentChar(T[Length(WORD_PROGRAM) + 1]))</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.IsIdentChar"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MarkRegistryUses"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MessageFor"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.Run"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function IsProgramDpr(const ADprText: string): Boolean; static;
     /// <summary>The finding message for one row.</summary>
     /// <param name="ARow">The unresolved row.</param>
     /// <param name="AFormClass">Its form class.</param>
     /// <returns>The message text.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas)</para>
+    /// <para>Calls: Format</para>
+    /// <para>Returns: Format('Form %s (%s): no menu/click path found %s', [ARow.FormName, AFormClass, Why]) + ADVICE</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.IsProgramDpr"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.MarkRegistryUses"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ParseCsv"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.Run"/>
+    /// <seealso cref="DRagLint.V164.NOUI.Support.TNoUiPath.ShownFromDpr"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function MessageFor(const ARow: TNoUiRow; const AFormClass: string): string; static;
     /// <summary>Runs the rule over one program: forms-csv walker, then the exclusions, then one
     /// finding per remaining form on its class declaration.</summary>
@@ -85,6 +176,22 @@ type
     /// and the one .dpr among them stands in for an empty AProjectPath.</param>
     /// <returns>Findings; nil when the project is not a program, has no forms, no root form or the
     /// walker fails (the failure is written to stderr, never raised).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.V164.NOUI.TV164NoUiRules.CheckProject (DRagLint.V164.NOUI.pas)</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.ReadSourceFileText, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.FormsMap.GenerateFormsCsvReadOnly, DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout, DRagLint.V164.NOUI.Support.ResolveDpr, DRagLint.V164.NOUI.Support.TNoUiPath.IsProgramDpr, DRagLint.V164.NOUI.Support.TNoUiPath.MarkRegistryUses, DRagLint.V164.NOUI.Support.TNoUiPath.MessageFor, DRagLint.V164.NOUI.Support.TNoUiPath.ShownFromDpr, DRagLint.V164.NOUI.Support.TNoUiPath.UnresolvedRows, SameText, Writeln</para>
+    /// <para>Returns: nil; Found.ToArray</para>
+    /// <para>Complexity: 21 (cyclomatic, outer body), 84 lines (full implementation)</para>
+    /// <para>Catches: Exception (swallowed)</para>
+    /// <para>Touches: file system</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileText"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+    /// <seealso cref="DRagLint.FormsMap.GenerateFormsCsvReadOnly"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Run(const AStore: ISymbolStore; const AProjectPath: string; const AFiles: TArray<string>): TArray<TLintFinding>; static;
   end;
 

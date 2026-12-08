@@ -10,6 +10,12 @@ interface
 
 type
   /// <summary>What a migration did (or, for a dry run, would do).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Migrate.pas) ?, DRagLint.CLI.RepoModel.RunMigrate (DRagLint.CLI.RepoModel.pas) ?, DRagLint.FieldRepo.Migrate.MigrateRepository (DRagLint.FieldRepo.Migrate.pas), DRagLint.FieldRepo.Migrate.PlanText (DRagLint.FieldRepo.Migrate.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.RepoModel, DRagLint.FieldRepo.Migrate</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrMigrateResult = record
     /// <summary>True when the file was at the current schema already; nothing else is set then.</summary>
     AlreadyCurrent: Boolean;
@@ -41,10 +47,22 @@ type
 /// is new.</returns>
 /// <exception cref="ERepoError">The file is missing.</exception>
 /// <exception cref="ERepoSchemaError">The file is not a repository of a known schema.</exception>
-/// <remarks>An apply first writes `&lt;repo&gt;.before-migrate-&lt;yyyymmdd-hhnnss&gt;.txt` (the text backup in the file's old
+/// <remarks>
+/// An apply first writes `&lt;repo&gt;.before-migrate-&lt;yyyymmdd-hhnnss&gt;.txt` (the text backup in the file's old
 /// schema), then runs ONE transaction: every ALTER TABLE ADD COLUMN and CREATE TABLE, the row updates, user_version and
 /// DL_META schema_version; a failure rolls everything back. A Field event whose field row does not exist, or whose event
-/// has no column, stays in DL_LAYOUT_EVENTS (`repo check` reports it).</remarks>
+/// has no column, stays in DL_LAYOUT_EVENTS (`repo check` reports it).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoModel.RunMigrate (DRagLint.CLI.RepoModel.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Migrate.ApplyMigration, DRagLint.FieldRepo.Migrate.PlanText, DRagLint.FieldRepo.Schema.CountRepoRowChanges, DRagLint.FieldRepo.Schema.OpenRepository, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.TextBackup.BackupRepository, FormatDateTime</para>
+/// <para>Returns: Default(TFrMigrateResult)</para>
+/// <seealso cref="DRagLint.FieldRepo.Migrate.ApplyMigration"/>
+/// <seealso cref="DRagLint.FieldRepo.Migrate.PlanText"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.CountRepoRowChanges"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.OpenRepository"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MigrateRepository(const pFileName: string; pApply: Boolean): TFrMigrateResult;
 
 implementation

@@ -55,8 +55,8 @@ type
   /// <summary>Raised when a table has no rows in the repository or a file cannot be planned.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.FieldRepo.OrmGen.CheckedTables (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField (DRagLint.FieldRepo.OrmGen.pas)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.OrmGen</para>
+  /// <para>Used by: DRagLint.FieldRepo.LookupLayer.CheckOptions (DRagLint.FieldRepo.LookupLayer.pas), DRagLint.FieldRepo.LookupLayerOrm3Server.CheckPlainIdentifiers.CheckOne (DRagLint.FieldRepo.LookupLayerOrm3Server.pas), DRagLint.FieldRepo.OrmAdopt.CheckedTables (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmGen.CheckedTables (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookupLayer, DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.LookupLayer, DRagLint.FieldRepo.LookupLayerOrm3Server, DRagLint.FieldRepo.OrmAdopt, DRagLint.FieldRepo.OrmGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EOrmGenError = class(Exception);
@@ -64,8 +64,8 @@ type
   /// <summary>Raised when the region markers of a unit cannot be trusted: the unit must stay as it is.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoHandlers.ReadsTheSame (DRagLint.CLI.RepoHandlers.pas) ?, DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.One (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.TrustedRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoHandlers, DRagLint.FieldRepo.OrmGen</para>
+  /// <para>Used by: DRagLint.CLI.RepoHandlers.ReadsTheSame (DRagLint.CLI.RepoHandlers.pas) ?, DRagLint.FieldRepo.OrmAdopt.AdoptRegionsText (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions.One (DRagLint.FieldRepo.OrmAdopt.pas) ?, DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.One (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.TrustedRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoHandlers, DRagLint.FieldRepo.OrmAdopt, DRagLint.FieldRepo.OrmGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EOrmRegionError = class(EOrmGenError);
@@ -74,6 +74,11 @@ type
   /// <param name="pFile">The unit.</param>
   /// <param name="pRegionId">The upper-case region id, e.g. 4 or CL-KEY.</param>
   /// <returns>True overwrites the region; False keeps it (the unit's line in the skipped list says REFUSED region).</returns>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas), declaration (DRagLint.FieldRepo.OrmGen.pas), DRagLint.CLI.Repo.ConsoleAsk (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmAskOverwrite = reference to function(const pFile, pRegionId: string): Boolean;
 
   /// <summary>One column of a table as the generators see it (a DL_FIELDS_INFO row,
@@ -81,7 +86,7 @@ type
   /// <remarks>
   /// Read-only after construction; owns its two documentation lists.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.AddTypeUnits (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.HasEnum (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.HasVarType (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable (DRagLint.FieldRepo.OrmGen.pas) (+28 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.AddTypeUnits (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.HasEnum (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.HasVarType (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable (DRagLint.FieldRepo.OrmGen.pas) (+37 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.OrmGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -96,6 +101,7 @@ type
     FFieldSize: Integer;
     FDocSummary: TStringList;
     FDocRemarks: TStringList;
+    FNotNull: Boolean;
   public
     /// <summary>Builds a field from repository values.</summary>
     /// <param name="pFieldName">FIELD_NAME, may contain '$'.</param>
@@ -132,7 +138,7 @@ type
     /// <returns>The identifier form of the field name.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection1 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection10 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection11 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection14 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection15 (DRagLint.FieldRepo.OrmGen.pas) (+14 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitRowReads (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitSaveParams (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection1 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection10 (DRagLint.FieldRepo.OrmGen.pas) (+20 more)</para>
     /// <para>Returns: FFieldName.Replace('$', '_')</para>
     /// <para>Reads: FFieldName</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.Create"/>
@@ -158,6 +164,8 @@ type
     property DOC_SUMMARY: TStringList read FDocSummary;  // dl:ok property-accessor-name@7fcf -- REVIEWED 2026-11-17 v152 TTGEN: properties carry the DL_FIELDS_INFO column names so the ported generator code reads unchanged
     /// <summary>DOC_REMARKS lines; owned by the field.</summary>
     property DOC_REMARKS: TStringList read FDocRemarks;  // dl:ok property-accessor-name@a9a7 -- REVIEWED 2026-11-17 v152 TTGEN: properties carry the DL_FIELDS_INFO column names so the ported generator code reads unchanged
+    /// <summary>1.67 ORM167: NULL_FLAG = 1 (NOT NULL); LoadTable sets it after Create.</summary>
+    property NotNull: Boolean read FNotNull write FNotNull;
   end;
 
   /// <summary>Generates ORM units (i/u/_SERVER/_CLIENT) for repository tables and
@@ -179,17 +187,27 @@ type
   /// <summary>1.66 ORMT2-A (ORM redo T2): how one column travels on the ORM3 Binary object format, the
   /// TMicBinaryWriter call BinWrite makes for it and the TMicBinaryReader call BinRead mirrors it with.</summary>
   /// <remarks>
-  /// obkEnumByte = an enumeration as ONE byte (owner ruling 2026-12-03: ToByte / FromByte, not the Int32 WriteEnum).
+  /// obkEnumByte = an enumeration as ONE byte (owner ruling 2026-12-03: ToByte, not the Int32 WriteEnum); BinRead reads it
+  /// with ReadEnumByte&lt;T&gt;('X') (1.67 ORMT3-ENUMREAD: ORM3 COMMON rev 53 raises EMicStreamError above High(T)).
   /// obkDateTime = TDate / TTime / TDateTime as a Double. obkStream = the MStreams picture column (TABZMemoryStream),
   /// obkPicture = a TPicture column. obkUnknown = a VAR_TYPE the Writer of region 10 does not stream either: the line
   /// generated for it does not compile, on purpose.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmGen.pas), declaration (DRagLint.FieldRepo.OrmTestGen.pas), DRagLint.FieldRepo.OrmGen.BinWriteLine (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.OrmBinKind (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmTestGen.HasKind (DRagLint.FieldRepo.OrmTestGen.pas)</para>
+  /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOrmBinKind = (obkInt32, obkInt64, obkSmallInt, obkByte, obkBoolean, obkDouble, obkDateTime, obkUStr, obkStrings,
     obkTimeStamp, obkTimeStampOffset, obkBcd, obkBytes, obkStream, obkPicture, obkEnumByte, obkUnknown);
 
   /// <summary>1.66 ORMT2-A: one column of the generated BinWrite / BinRead (regions 18 / 19), in wire order.</summary>
-  /// <remarks>The seam of ORMT2-C (per-table DUnitX round-trip generator): TOrmGenerator.BinFields lists these for the
-  /// loaded table in the order BinWrite writes them, so a generated test can fill each column by its Kind.</remarks>
+  /// <remarks>
+  /// The seam of ORMT2-C (per-table DUnitX round-trip generator): TOrmGenerator.BinFields lists these for the
+  /// loaded table in the order BinWrite writes them, so a generated test can fill each column by its Kind.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.BinReadAssigns (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.BinReadLine (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.BinWriteLine (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.UnknownTypeLine (DRagLint.FieldRepo.OrmGen.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.OrmGen, DRagLint.FieldRepo.OrmTestGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmBinField = record
     /// <summary>Column identifier as the unit spells it ('$' -> '_'); the field is 'f' + Name, the property Name.</summary>
     Name: string;
@@ -199,10 +217,22 @@ type
     EnumType: string;
     /// <summary>The wire form.</summary>
     Kind: TOrmBinKind;
+    /// <summary>1.67 ORM167 (T11 SERVER tests): FIELD_NAME as stored -- the column name in SQL ('$' kept).</summary>
+    Column: string;
+    /// <summary>1.67 ORM167: True for a PRIMARY_KEY row (the key Load and Save bind).</summary>
+    Key: Boolean;
+    /// <summary>1.67 ORM167: True when NULL_FLAG = 1 (the column is NOT NULL); False when it is 0 or NULL.</summary>
+    NotNull: Boolean;
   end;
 
   /// <summary>1.66 ORMT2-E: a region without a hash that update-orm keeps because it holds hand code.</summary>
-  /// <remarks>Lines = the body lines (trimmed) no generator form writes, in order; never empty.</remarks>
+  /// <remarks>
+  /// Lines = the body lines (trimmed) no generator form writes, in order; never empty.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.RefusedRegionLine (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions.KeepsForeign (DRagLint.FieldRepo.OrmGen.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.OrmGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmForeignRegion = record
     /// <summary>The region id (8, CL-LOAD, ...).</summary>
     Id: string;
@@ -212,8 +242,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmGen.CheckedTables (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.OrmGen</para>
+  /// <para>Used by: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.OrmAdopt, DRagLint.FieldRepo.OrmGen, DRagLint.FieldRepo.OrmTestGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOrmGenerator = class  // dl:ok high-response@ce3d -- REVIEWED 2026-11-17 v152 TTGEN: one method per TableTools section generator, kept 1:1 with the source it ports
@@ -247,27 +277,249 @@ type
     FUnitResolver: TOrmUnitResolver;
     FUsesChanges: TArray<string>;
     { the generator's symbol -> unit table plus the loaded table's own names }
+    /// <summary><!-- drag-lint:auto sum -->the generator's symbol -&gt; unit table plus
+    /// the loaded table's own names</summary>
+    /// <returns><!-- drag-lint:auto -->TOrmUnitMap -- Observed: OrmDefaultUnitMap.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmUses.OrmDefaultUnitMap</para>
+    /// <para>Reads: FLoadedTable, FFieldList</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmUses.OrmDefaultUnitMap"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnitMap: TOrmUnitMap;
     { replaces the uses clauses of a unit just generated by the units its text needs }
+    /// <summary><!-- drag-lint:auto sum -->replaces the uses clauses of a unit just
+    /// generated by the units its text needs</summary>
+    /// <param name="pUnit"><!-- drag-lint:auto type -->TStrings</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateBaseUnit (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinClientObject (DRagLint.FieldRepo.OrmGen.pas) (+1 more)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UnitMap, DRagLint.FieldRepo.OrmUses.OrmComputeUses</para>
+    /// <para>Reads: FUnitResolver</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.UnitMap"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmUses.OrmComputeUses"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure FinishUses(pUnit: TStrings);
     { the key strings of a _CLIENT unit: parameter list, arguments from the object / the parameters, log format }
+    /// <summary><!-- drag-lint:auto sum -->the key strings of a _CLIENT unit: parameter
+    /// list, arguments from the object / the parameters, log format</summary>
+    /// <param name="pSig"><!-- drag-lint:auto type -->out string</param>
+    /// <param name="pArgObj"><!-- drag-lint:auto type -->out string</param>
+    /// <param name="pArgDir"><!-- drag-lint:auto type -->out string</param>
+    /// <param name="pLogFmt"><!-- drag-lint:auto type -->out string</param>
+    /// <param name="pLogObj"><!-- drag-lint:auto type -->out string</param>
+    /// <param name="pLogDir"><!-- drag-lint:auto type -->out string</param>
+    /// <param name="pTimestamp"><!-- drag-lint:auto type -->out Boolean</param>
+    /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinClientObject (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField, SameText</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 67 lines (full implementation)</para>
+    /// <para>Reads: FKeyFields</para>
+    /// <para>Mutates: pSig (out), pArgObj (out), pArgDir (out), pLogFmt (out), pLogObj (out), pLogDir (out), pTimestamp (out)</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure ClientKeyStrings(out pSig, pArgObj, pArgDir, pLogFmt, pLogObj, pLogDir: string; out pTimestamp: Boolean);
+    /// <summary><!-- drag-lint:auto sum -->v159 ORMGEN2 S4: a thin _SERVER unit -- the
+    /// per-table overrides of TMicServerDataService, each body a region</summary>
+    /// <param name="pTable"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pOut"><!-- drag-lint:auto type -->TStringList</param>
+    /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable: Table &lt;%s&gt; has no field rows in the repository</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinServerObject.Method, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, DRagLint.FieldRepo.OrmGen.TOrmGenerator.UseFreshFieldNames, DRagLint.FieldRepo.OrmGen.TOrmGenerator.UseFreshParamNames, Format, GenerateRegion</para>
+    /// <para>Reads: FGenName   Writes: FThin</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinServerObject.Method"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.UseFreshFieldNames"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure GenerateThinServerObject(const pTable: string; pOut: TStringList);
     { a review marker on a data class whose response set the high-response rule would report }
-    procedure MarkWideDataClass(pUnit: TStrings; const pClass: string);
+    /// <summary><!-- drag-lint:auto sum -->a review marker on a data class whose response
+    /// set the high-response rule would report</summary>
+    /// <param name="pUnit"><!-- drag-lint:auto type -->TStrings</param>
+    /// <param name="pClass"><!-- drag-lint:auto type -->const string</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow, Format, MatchText</para>
+    /// <para>Complexity: 16 (cyclomatic, outer body), 58 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class procedure MarkWideDataClass(pUnit: TStrings; const pClass: string); static;
+    /// <summary><!-- drag-lint:auto sum -->v159 ORMGEN2 S4: a thin _CLIENT unit -- key
+    /// check, key payload and key text over TMicClientDataService</summary>
+    /// <param name="pTable"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pOut"><!-- drag-lint:auto type -->TStringList</param>
+    /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable: Table &lt;%s&gt; has no field rows in the repository</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames, DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinClientObject.AddKeyParamDocs, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinClientObject.Body, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, DRagLint.FieldRepo.OrmGen.TOrmGenerator.UseFreshParamNames, Format, GenerateRegion, GetFieldName</para>
+    /// <para>Writes: FThin</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinClientObject.AddKeyParamDocs"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinClientObject.Body"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure GenerateThinClientObject(const pTable: string; pOut: TStringList);
     { thin region bodies: 8K / 9K, and the column lists of 8 / 9 }
+    /// <summary><!-- drag-lint:auto sum -->thin region bodies: 8K / 9K, and the column
+    /// lists of 8 / 9</summary>
+    /// <param name="pCode"><!-- drag-lint:auto type -->TStringList</param>
+    /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.CheckKeysLine, DRagLint.FieldRepo.OrmGen.EnumToStored, DRagLint.FieldRepo.OrmGen.KeySetTest, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField, Format, QuotedStr</para>
+    /// <para>Reads: FKeyFields</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.CheckKeysLine"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.EnumToStored"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.KeySetTest"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure GenerateSection8K(pCode: TStringList);
+    /// <summary><!-- drag-lint:auto sum -->v159 ORMGEN2 S4: region 9K of a thin _SERVER
+    /// unit (SaveKeys): generator keys drawn, the other keys checked</summary>
+    /// <param name="pCode"><!-- drag-lint:auto type -->TStringList</param>
+    /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.CheckKeysLine, DRagLint.FieldRepo.OrmGen.KeySetTest, DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField, Format, QuotedStr</para>
+    /// <para>Reads: FKeyFields, FKeyGens</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.CheckKeysLine"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.KeySetTest"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure GenerateSection9K(pCode: TStringList);
+    /// <summary><!-- drag-lint:auto sum -->v159 ORMGEN2 S4: the column reads of region 8
+    /// (fat: inside try .. finally; thin: ReadRow)</summary>
+    /// <param name="pCode"><!-- drag-lint:auto type -->TStringList</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection8 (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, Format</para>
+    /// <para>Reads: FFieldList</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure EmitRowReads(pCode: TStringList);
+    /// <param name="pCode"><!-- drag-lint:auto type -->TStringList</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection9 (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.EnumToStored, DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, Format</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 45 lines (full implementation)</para>
+    /// <para>Reads: FFieldList, FSaveForm</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.EnumToStored"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure EmitSaveParams(pCode: TStringList);
     { the v2 names for a fresh unit; the legacy name where a column of the v2 name would be hidden }
+    /// <summary><!-- drag-lint:auto sum -->the v2 names for a fresh unit; the legacy name
+    /// where a column of the v2 name would be hidden</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinClientObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinServerObject (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.HasColumn</para>
+    /// <para>Reads: FParamNames   Writes: FParamNames</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.HasColumn"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure UseFreshParamNames;
     { the v2 _SERVER field names (FQryLoad / FQrySave / FCmdNextID); a fresh _SERVER unit only }
+    /// <summary><!-- drag-lint:auto sum -->the v2 _SERVER field names (FQryLoad /
+    /// FQrySave / FCmdNextID); a fresh _SERVER unit only</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinServerObject (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Reads: FParamNames   Writes: FParamNames</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure UseFreshFieldNames;
     { the names the unit's own method headers declare, the legacy name where the text has none }
+    /// <summary><!-- drag-lint:auto sum -->the names the unit's own method headers
+    /// declare, the legacy name where the text has none</summary>
+    /// <param name="pText"><!-- drag-lint:auto type -->const string</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Reads: FParamNames, FThin   Writes: FThin, FParamNames</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure UseParamNamesOf(const pText: string);
     { renames the legacy template parameter names in pCode to FParamNames, whole words only }
+    /// <summary><!-- drag-lint:auto sum -->renames the legacy template parameter names in
+    /// pCode to FParamNames, whole words only</summary>
+    /// <param name="pCode"><!-- drag-lint:auto type -->TStrings</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinClientObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinServerObject (DRagLint.FieldRepo.OrmGen.pas) (+1 more)</para>
+    /// <para>Calls: SameText</para>
+    /// <para>Reads: FParamNames</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitClientKeyChecks"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure ApplyParamNames(pCode: TStrings);
     /// <returns><!-- drag-lint:auto -->TGUID -- Observed: FGuidProvider().</returns>
     /// <remarks>
@@ -275,11 +527,11 @@ type
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Calls: CreateGUID, FGuidProvider</para>
     /// <para>Reads: FGuidProvider</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function NewGuid: TGUID;
@@ -287,27 +539,28 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: AName.Replace('$', '_').</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionLOAD (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionSAVE (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitClientKeyChecks (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection17 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection19 (DRagLint.FieldRepo.OrmGen.pas) (+6 more)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function GetFieldName(const AName: string): string;
+    class function GetFieldName(const AName: string): string; static;
     /// <param name="pKeyField"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->TOrmField -- Observed: F.</returns>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionLOAD (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionSAVE (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitClientKeyChecks (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection8 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection8K (DRagLint.FieldRepo.OrmGen.pas) (+2 more)</para>
     /// <para>Reads: FFieldList, FLoadedTable</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LocateField(const pKeyField: string): TOrmField;
@@ -315,15 +568,16 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection14 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection15 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection4 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection5 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection6 (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection14 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection15 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection4 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection5 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection6 (DRagLint.FieldRepo.OrmGen.pas) (+2 more)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsVarTypeCreatable(const AType: string): Boolean;
+    class function IsVarTypeCreatable(const AType: string): Boolean; static;
     /// <summary>Region 4 / 6 text for a column the generator creates and frees itself (regions 14 / 15, IsVarTypeCreatable): the object keeps its own list or stream and takes the other one's content.</summary>
     /// <param name="pCode">Receives the lines.</param>
     /// <param name="pField">The column; a stream (STPicture) is copied with CopyFrom, a list with Assign / Clear, a TPicture with Assign / Graphic:= nil.</param>
@@ -334,29 +588,43 @@ type
     /// <remarks>
     /// A stream source keeps its Position (saved and restored); the copy ends at Position 0.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection4 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection5 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection6 (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection4 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection5 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection6 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection7 (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Calls: Format, SameText</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string);
+    class procedure EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string); static;
     /// <summary>The Initialize (DB-RAD 3) statement that resets a column without a default (1.65 ORMT-A2, A13).</summary>
     /// <param name="pField">The column; must not be nil.</param>
     /// <returns>One statement without indent ('fX:= 0;', 'fX.Clear;', ...), or '' for a type it has no reset for.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection3 (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.IsVarTypeCreatable, Format, MatchText, SameText</para>
+    /// <para>Returns: Format('f%s:= 0;', [Name.PadRight(PAD_NAME)]); Format('f%s:= '''';', [Name.PadRight(PAD_NAME)]); Format('f%s:= False;', [Name.PadRight(PAD_NAME)]); Format('f%s:= NullSQLTimeStamp;', [Name.PadRight(PAD_NAME)]); Format('f%s:= NullSQLTimeStampOffset;', [Name.PadRight(PAD_NAME)]); Format('f%s:= NullBcd;', [Name.PadRight(PAD_NAME)]); Format('f%s:= nil;', [Name.PadRight(PAD_NAME)]); Format('f%s.Graphic:= nil;', [Name]); Format('f%s.Clear;', [Name]); ''</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 28 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.IsVarTypeCreatable"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ResetStatement(pField: TOrmField): string;
     /// <param name="InterfaceObject"><!-- drag-lint:auto type -->TStringList</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateInterfaceFooter(InterfaceObject: TStringList);  // dl:ok param-name-prefix@a196 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -367,10 +635,10 @@ type
     /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, Format</para>
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection1(SectionCode: TStringList);  // dl:ok param-name-prefix@2039 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -382,9 +650,9 @@ type
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.SetterDirective"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection1A(SectionCode: TStringList);  // dl:ok param-name-prefix@6beb -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -393,12 +661,12 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, Format</para>
-    /// <para>Reads: FFieldList</para>
+    /// <para>Reads: FFieldList, FNoByteStream</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection2P(SectionCode: TStringList);  // dl:ok param-name-prefix@0cbf -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -409,10 +677,10 @@ type
     /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, Format</para>
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection2I(SectionCode: TStringList);  // dl:ok param-name-prefix@5a0c -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -420,14 +688,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, DRagLint.FieldRepo.OrmGen.ZeroTime, Format, Trim</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 35 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.DefaultLiteral, DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.ResetStatement, DRagLint.FieldRepo.OrmGen.ZeroTime, Format, MatchText, QuotedStr</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 47 lines (full implementation)</para>
     /// <para>Reads: FFieldList</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.DefaultLiteral"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ResetStatement"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.ZeroTime"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection3(SectionCode: TStringList);  // dl:ok param-name-prefix@3b3d -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -441,7 +709,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.IsVarTypeCreatable"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection4(SectionCode: TStringList);  // dl:ok param-name-prefix@86fe -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -454,8 +722,8 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.IsVarTypeCreatable"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection5(SectionCode: TStringList);  // dl:ok param-name-prefix@e4af -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -469,7 +737,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.IsVarTypeCreatable"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection6(SectionCode: TStringList);  // dl:ok param-name-prefix@028b -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -478,35 +746,35 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, Format</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy, DRagLint.FieldRepo.OrmGen.TOrmGenerator.IsVarTypeCreatable, Format, SameText</para>
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.IsVarTypeCreatable"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection7(SectionCode: TStringList; const TableId: string);  // dl:ok param-name-prefix@e5c6 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
-    /// <param name="TableName0"><!-- drag-lint:auto type -->string</param>
+    /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField, Format</para>
-    /// <para>Complexity: 19 (cyclomatic, outer body), 66 lines (full implementation)</para>
-    /// <para>Reads: FKeyFields, FFieldList</para>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.EnumToStored, DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitRowReads, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField, Format</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 61 lines (full implementation)</para>
+    /// <para>Reads: FThin, FKeyFields</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.EnumToStored"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitRowReads"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure GenerateSection8(SectionCode: TStringList; TableName0: string);  // dl:ok param-name-prefix@5255 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+    procedure GenerateSection8(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@2025 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
-    /// <param name="TableName0"><!-- drag-lint:auto type -->string</param>
+    /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
@@ -515,25 +783,25 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.ToLiteral"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure GenerateSection8A(SectionCode: TStringList; TableName0: string);  // dl:ok param-name-prefix@c1df -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+    procedure GenerateSection8A(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@01da -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField, Format</para>
-    /// <para>Complexity: 26 (cyclomatic, outer body), 79 lines (full implementation)</para>
-    /// <para>Reads: FKeyFields, FKeyGens, FFieldList, FSaveForm</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitSaveParams, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField, Format</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 53 lines (full implementation)</para>
+    /// <para>Reads: FThin, FKeyFields, FKeyGens</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitSaveParams"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection9(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@8e09 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -546,9 +814,9 @@ type
     /// <para>Reads: FKeyFields, FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.ToLiteral"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection9A(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@6d14 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -557,13 +825,13 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, Format</para>
-    /// <para>Complexity: 19 (cyclomatic, outer body), 86 lines (full implementation)</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 59 lines (full implementation)</para>
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection10(SectionCode: TStringList);  // dl:ok param-name-prefix@1123 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -571,14 +839,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.HasEnum, DRagLint.FieldRepo.OrmGen.HasVarType, DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, Format</para>
-    /// <para>Complexity: 21 (cyclomatic, outer body), 91 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.HasEnum, DRagLint.FieldRepo.OrmGen.HasVarType, DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, Format, SameText</para>
+    /// <para>Complexity: 22 (cyclomatic, outer body), 81 lines (full implementation)</para>
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.HasEnum"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.HasVarType"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection11(SectionCode: TStringList);  // dl:ok param-name-prefix@28d1 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -590,9 +858,9 @@ type
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.IsVarTypeCreatable"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection14(SectionCode: TStringList);  // dl:ok param-name-prefix@aaa0 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -604,29 +872,77 @@ type
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.IsVarTypeCreatable"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection15(SectionCode: TStringList);  // dl:ok param-name-prefix@c2c6 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <summary>1.65 ORMT-A1 (E2b): region 16 of a u unit, in the protected section of the class: the DefineProperties
     /// override and one ReadXByte / WriteXByte pair per enumeration column.</summary>
     /// <param name="pCode">Receives the lines; nothing is added when the table has no enumeration column.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.HasEnum, DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, Format</para>
+    /// <para>Reads: FFieldList</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.HasEnum"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure GenerateSection16(pCode: TStringList);
     /// <summary>1.65 ORMT-A1 (E2b): region 17 of a u unit, in the implementation: DefineProperties streams each
     /// enumeration as its BYTE (ToByte / FromByte), so a renamed identifier cannot break a TComponent stream.</summary>
     /// <param name="pCode">Receives the lines; nothing is added when the table has no enumeration column.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.HasEnum, DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName, Format</para>
+    /// <para>Reads: FFieldList, FLoadedTable</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.HasEnum"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure GenerateSection17(pCode: TStringList);
     /// <summary>1.66 ORMT2-A (ORM redo T2): region 18 of a u unit, in the protected section of the class: the
     /// BinWrite / BinRead overrides of TMicObjectBase (ORM3 COMMON\uMicObjectBase.pas).</summary>
     /// <param name="pCode">Receives the two declaration lines.</param>
-    procedure GenerateSection18(pCode: TStringList);
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class procedure GenerateSection18(pCode: TStringList); static;
     /// <summary>1.66 ORMT2-A (ORM redo T2): region 19 of a u unit, in the implementation: BinWrite writes every column
     /// in BinFields order, one TMicBinaryWriter call each; BinRead is its exact mirror (strings and lists pass the
-    /// column name, lists are filled in place, an enumeration is one byte through ToByte / FromByte). No locals, no
+    /// column name, lists are filled in place, an enumeration is one byte: ToByte, read back with
+    /// <c>fX:= AReader.ReadEnumByte&lt;TEnumType&gt;('X');</c>, which raises EMicStreamError above High(T)). No locals, no
     /// RTTI, no MStreams, no logging (the ORM3 briefing of 2026-12-03).</summary>
     /// <param name="pCode">Receives the two routines.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.BinReadAssigns, DRagLint.FieldRepo.OrmGen.BinReadLine, DRagLint.FieldRepo.OrmGen.BinWriteLine, DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName, Format</para>
+    /// <para>Reads: FLoadedTable</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.BinReadAssigns"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.BinReadLine"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.BinWriteLine"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure GenerateSection19(pCode: TStringList);
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
@@ -638,9 +954,9 @@ type
     /// <para>Reads: FKeyFields</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateCLSectionKEY(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@4588 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -650,52 +966,60 @@ type
     /// <param name="pTableId">Table identifier written into the log message.</param>
     /// <param name="pMethod">'Load', 'Save' or 'Delete'; 'Delete' fills Missing instead of Result in a thin unit.</param>
     /// <param name="pRef">Column prefix: 'Obj.' or 'A'.</param>
-    procedure EmitClientKeyChecks(pCode: TStringList; const pTableId, pMethod, pRef: string);
-    /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
-    /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField, Format</para>
-    /// <para>Reads: FKeyFields</para>
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionLOAD (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionSAVE (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField, Format, MatchText</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 45 lines (full implementation)</para>
+    /// <para>Reads: FThin, FKeyFields</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    procedure EmitClientKeyChecks(pCode: TStringList; const pTableId, pMethod, pRef: string);
+    /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
+    /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitClientKeyChecks</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitClientKeyChecks"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateCLSectionLOAD(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@1c6b -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
-    /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField, Format</para>
-    /// <para>Reads: FKeyFields</para>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField"/>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitClientKeyChecks</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitClientKeyChecks"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateCLSectionSAVE(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@159a -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
-    /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField, Format</para>
-    /// <para>Reads: FKeyFields</para>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField"/>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitClientKeyChecks</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitClientKeyChecks"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateCLSectionDEL(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@939b -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -707,11 +1031,12 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Calls: Format</para>
+    /// <para>Reads: FThin</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateCLSectionNEXTID(SectionCode: TStringList; const TableName0: string; HasGenerator: Boolean; const GenName: string);  // dl:ok param-name-prefix@bf58 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -724,9 +1049,9 @@ type
     /// <param name="pCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionLOAD, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionNEXTID, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionSAVE, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection1, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection10, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection11, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection14, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection15 (+12 more)</para>
-    /// <para>Complexity: 23 (cyclomatic, outer body), 52 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinClientObject.Body (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinServerObject.Method (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionLOAD, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionNEXTID, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionSAVE, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection1, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection10, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection11, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection14, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection15 (+18 more)</para>
+    /// <para>Complexity: 29 (cyclomatic, outer body), 64 lines (full implementation)</para>
     /// <para>Reads: FLoadedTable, FHasGenerator, FGenName</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY"/>
@@ -741,14 +1066,14 @@ type
     /// <param name="pRepo">Open repository connection (OpenRepository); not owned; must outlive the generator.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas) (+1 more)</para>
     /// <para>constructor</para>
     /// <para>Writes: FRepo, FFieldList, FKeyFields, FKeyTypes, FKeyGens</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitClientKeyChecks"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(pRepo: TFDConnection);
@@ -757,11 +1082,11 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Reads: FKeyGens, FKeyTypes, FKeyFields, FFieldList</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitClientKeyChecks"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -769,15 +1094,14 @@ type
     /// <returns>Table names as stored (may contain '$').</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmGen.CheckedTables (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.CheckedTables (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmGen.CheckedTables (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Returns: L.ToArray</para>
     /// <para>Reads: FRepo</para>
-    /// <para>SQL: reads DL_FIELDS_INFO</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TableNames: TArray<string>;
@@ -789,7 +1113,7 @@ type
     /// <exception cref="EOrmGenError">The repository has no DL_FIELDS_INFO row at all for the table.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (DRagLint.FieldRepo.OrmGen.pas) (+4 more)</para>
     /// <para>Calls: ColumnSummary, DRagLint.FieldRepo.OrmGen.TOrmField.Create, DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable.RemarksOfRow, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable.SummaryOfRow, IsDocPlaceholder</para>
     /// <para>Reads: FFieldList, FKeyFields, FKeyTypes, FKeyGens, FRepo   Writes: FHasGenerator, FGenName, FLoadedTable</para>
     /// <para>SQL: reads DL_FIELDS_INFO</para>
@@ -797,7 +1121,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable.RemarksOfRow"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable.SummaryOfRow"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadTable(const pTableName: string);
@@ -809,14 +1133,15 @@ type
     /// <exception cref="EOrmGenError">Unknown table.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.AddTypeUnits, DRagLint.FieldRepo.OrmGen.AddUnit, DRagLint.FieldRepo.OrmGen.AddUsesClause, DRagLint.FieldRepo.OrmGen.DefaultsNeedSysUtils, DRagLint.FieldRepo.OrmGen.HasVarType, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateInterfaceFooter, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection1, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection10, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection11, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection14 (+13 more)</para>
+    /// <para>Called from: DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.AddTypeUnits, DRagLint.FieldRepo.OrmGen.AddUnit, DRagLint.FieldRepo.OrmGen.AddUsesClause, DRagLint.FieldRepo.OrmGen.DefaultsNeedSysUtils, DRagLint.FieldRepo.OrmGen.HasEnum, DRagLint.FieldRepo.OrmGen.HasVarType, DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateInterfaceFooter, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection1 (+22 more)</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 311 lines (full implementation)</para>
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.AddTypeUnits"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.AddUnit"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.AddUsesClause"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.DefaultsNeedSysUtils"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.HasVarType"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.HasEnum"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok param-name-prefix@87cb -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -826,13 +1151,14 @@ type
     /// <exception cref="EOrmGenError">Unknown table.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.AddUsesClause, DRagLint.FieldRepo.OrmGen.HasEnum, DRagLint.FieldRepo.OrmGen.HasVarType, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection8, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection8A, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection9, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection9A, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, Format</para>
-    /// <para>Reads: FGenName, FFieldList, FKeyFields</para>
+    /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions (DRagLint.FieldRepo.OrmAdopt.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.AddUsesClause, DRagLint.FieldRepo.OrmGen.HasEnum, DRagLint.FieldRepo.OrmGen.HasVarType, DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection8, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection8A, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection9, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection9A, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinServerObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, DRagLint.FieldRepo.OrmGen.TOrmGenerator.UseFreshFieldNames, DRagLint.FieldRepo.OrmGen.TOrmGenerator.UseFreshParamNames, Format</para>
+    /// <para>Reads: FFatServices, FGenName, FFieldList, FKeyFields   Writes: FThin</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.AddUsesClause"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.HasEnum"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.HasVarType"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection8"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateNewServerObject(const TableName0: string; PasObject: TStringList);  // dl:ok param-name-prefix@79eb -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -842,15 +1168,14 @@ type
     /// <exception cref="EOrmGenError">Unknown table.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.AddUsesClause, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionLOAD, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionNEXTID, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionSAVE, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GetFieldName, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField, Format, SameText</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 420 lines (full implementation)</para>
-    /// <para>Reads: FHasGenerator, FGenName, FKeyFields</para>
+    /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions (DRagLint.FieldRepo.OrmAdopt.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.AddUsesClause, DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames, DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionLOAD, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionNEXTID, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionSAVE, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateThinClientObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, DRagLint.FieldRepo.OrmGen.TOrmGenerator.UseFreshParamNames, Format</para>
+    /// <para>Reads: FFatServices, FHasGenerator, FGenName   Writes: FThin</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.AddUsesClause"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionLOAD"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionNEXTID"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateNewClientObject(const TableName0: string; PasObject: TStringList);  // dl:ok param-name-prefix@a4cc -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -884,15 +1209,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.One (DRagLint.FieldRepo.OrmGen.pas)</para>
-    /// <para>Calls: Copy, DRagLint.FieldRepo.OrmGen.OrmJoinLines, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, DRagLint.FieldRepo.OrmGen.TrustedRegions</para>
-    /// <para>Returns: SB.Append(Copy(pText, Kept, MaxInt)).ToString</para>
-    /// <para>Reads: FLoadedTable</para>
+    /// <para>Calls: Copy, DRagLint.FieldRepo.HandlersRegions.OrmContentHash, DRagLint.FieldRepo.HandlersRegions.OrmRegionEdited, DRagLint.FieldRepo.HandlersRegions.OrmStartMarker, DRagLint.FieldRepo.HandlersRegions.TPasDirective.Finish, DRagLint.FieldRepo.HandlersRegions.TPasDirective.RegionName, DRagLint.FieldRepo.OrmGen.DifferingLines, DRagLint.FieldRepo.OrmGen.HasEnum, DRagLint.FieldRepo.OrmGen.InsertBinaryRegions, DRagLint.FieldRepo.OrmGen.InsertByteStreamRegions (+12 more)</para>
+    /// <para>Complexity: 16 (cyclomatic, outer body), 102 lines (full implementation)</para>
+    /// <para>Reads: FLoadedTable, FFieldList, FStreamNotes, FOverwriteEdited, FKeptEdited, FChangedRegions, FUnitResolver, FUsesChanges   Writes: FKeptEdited, FKeptForeign, FChangedRegions, FStreamNotes, FNoByteStream, FUsesChanges</para>
     /// <para>Mutates: pRegionCount (out)</para>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmJoinLines"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateRegion"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TrustedRegions"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.OrmContentHash"/>
+    /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.OrmRegionEdited"/>
+    /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.OrmStartMarker"/>
+    /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.TPasDirective.Finish"/>
+    /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.TPasDirective.RegionName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UpdateRegions(const pText, pTableName: string; pIsInterface: Boolean;
@@ -902,6 +1227,17 @@ type
     /// generator writes.</summary>
     /// <param name="pServer">True = the server base (FireDAC), False = the client base (named pipe).</param>
     /// <param name="pOut">Receives the unit's lines; not cleared.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmBase.GenerateClientBaseUnit, DRagLint.FieldRepo.OrmBase.GenerateServerBaseUnit, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmBase.GenerateClientBaseUnit"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmBase.GenerateServerBaseUnit"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FinishUses"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure GenerateBaseUnit(pServer: Boolean; pOut: TStringList);
     /// <summary>Supplies the GUID of a new interface; nil = CreateGUID. Tests pin it.</summary>
     property GuidProvider: TFunc<TGUID> read FGuidProvider write FGuidProvider;
@@ -940,13 +1276,13 @@ type
     /// <returns><!-- drag-lint:auto -->Integer -- Observed: FFieldList.Count.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Reads: FFieldList</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionDEL"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateCLSectionKEY"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FieldCount: Integer;
@@ -955,15 +1291,15 @@ type
     /// <returns>True for a column of the current field list.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.One (DRagLint.FieldRepo.OrmGen.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.One (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.UseFreshParamNames (DRagLint.FieldRepo.OrmGen.pas)</para>
     /// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName, SameText</para>
     /// <para>Returns: False; True</para>
     /// <para>Reads: FFieldList</para>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Destroy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasColumn(const pIdent: string): Boolean;
@@ -971,15 +1307,27 @@ type
     /// (regions 18 / 19), each with its wire form.</summary>
     /// <returns>One entry per generator field (FIELD_KIND = 1), ordered by FIELD_NAME as LoadTable reads them; empty
     /// before LoadTable.</returns>
-    /// <remarks>The seam ORMT2-C builds its per-table round-trip test on: region 19 is generated from this list, so a
-    /// test generated from it covers exactly the fields BinWrite / BinRead stream.</remarks>
+    /// <remarks>
+    /// The seam ORMT2-C builds its per-table round-trip test on: region 19 is generated from this list, so a
+    /// test generated from it covers exactly the fields BinWrite / BinRead stream.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection19 (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmTestGen.PlanGenOrmTests (DRagLint.FieldRepo.OrmTestGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.OrmBinKind, DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName</para>
+    /// <para>Reads: FFieldList</para>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmBinKind"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmField.GetCurrentFieldName"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ApplyParamNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.ClientKeyStrings"/>
+    /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function BinFields: TArray<TOrmBinField>;
   end;
 
   /// <summary>Kind of a planned file write.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas)</para>
+  /// <para>Used by: declaration (DRagLint.CLI.RepoLookupLayer.pas), declaration (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.CLI.RepoLookupLayer.RunRepoLookupLayerVerb (DRagLint.CLI.RepoLookupLayer.pas), DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan (DRagLint.FieldRepo.OrmAdopt.pas) (+3 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOrmChangeKind = (ockNew, ockChanged, ockUnchanged);
@@ -987,8 +1335,8 @@ type
   /// <summary>One file a generator verb would write.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb (DRagLint.FieldRepo.DataServiceGen.pas) (+8 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.OrmGen</para>
+  /// <para>Used by: DRagLint.CLI.RepoLookupLayer.JsonOf (DRagLint.CLI.RepoLookupLayer.pas) ?, DRagLint.CLI.RepoLookupLayer.PrintText (DRagLint.CLI.RepoLookupLayer.pas) ?, DRagLint.CLI.RepoLookupLayer.RunRepoLookupLayerVerb (DRagLint.CLI.RepoLookupLayer.pas) ?, DRagLint.FieldRepo.LookupLayer.PlanFile (DRagLint.FieldRepo.LookupLayer.pas), DRagLint.FieldRepo.LookupLocal.FileChange (DRagLint.FieldRepo.LookupLocal.pas) (+31 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookupLayer, DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.LookupLayer, DRagLint.FieldRepo.LookupLocal, DRagLint.FieldRepo.LookupSource, DRagLint.FieldRepo.OrmAdopt, DRagLint.FieldRepo.OrmGen, DRagLint.FieldRepo.OrmPlanJson, DRagLint.FieldRepo.OrmRun, DRagLint.FieldRepo.OrmTestGen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOrmFileChange = record
@@ -1016,6 +1364,7 @@ type
 /// <returns>True for a '{$REGION 'DB-RAD &lt;id&gt;'}' or '{$REGION 'DLFR &lt;id&gt;'}' line, known id or not.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.HandDeclsNamedByNew (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmPreserve.GeneratedIds (DRagLint.FieldRepo.OrmPreserve.pas), DRagLint.FieldRepo.OrmPreserve.OutsideLines (DRagLint.FieldRepo.OrmPreserve.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.HandlersRegions.OrmRegionId, DRagLint.FieldRepo.OrmGen.RegionName</para>
 /// <para>Returns: pRegionId &lt;&gt; ''</para>
 /// <para>Mutates: pRegionId (out)</para>
@@ -1030,7 +1379,7 @@ function IsOrmRegionStart(const pLine: string; out pRegionId: string): Boolean; 
 /// <returns>True for a '{$ENDREGION 'DB-RAD &lt;id&gt;'}' or '{$ENDREGION 'DLFR &lt;id&gt;'}' line.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.OrmGen.OrmChangeDiff (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.HandDeclsNamedByNew (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.OrmChangeDiff (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmPreserve.OutsideLines (DRagLint.FieldRepo.OrmPreserve.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.HandlersRegions.OrmRegionId, DRagLint.FieldRepo.OrmGen.RegionName</para>
 /// <para>Returns: OrmRegionId(RegionName(pLine, '{$ENDREGION')) &lt;&gt; ''</para>
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.OrmRegionId"/>
@@ -1044,12 +1393,26 @@ function IsOrmRegionEnd(const pLine: string): Boolean;  // dl:ok unused-public-s
 /// Any other id (DB-RAD 99) is hand code.</summary>
 /// <param name="pRegionId">An id as IsOrmRegionStart returns it.</param>
 /// <returns>True for a generator-owned id (any case).</returns>
-/// <remarks>1.66 ORMT2-B: repo verify-preserve cuts only the bodies of these regions.</remarks>
+/// <remarks>
+/// 1.66 ORMT2-B: repo verify-preserve cuts only the bodies of these regions.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmPreserve.GeneratedIds (DRagLint.FieldRepo.OrmPreserve.pas), DRagLint.FieldRepo.OrmPreserve.OutsideLines (DRagLint.FieldRepo.OrmPreserve.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: True; False</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsOrmGeneratedRegionId(const pRegionId: string): Boolean;
 /// <summary>1.66 ORMT2-A: the wire form of a column on the ORM3 Binary object format.</summary>
 /// <param name="pVarType">VAR_TYPE of the repository row; letter case does not matter.</param>
 /// <param name="pIsEnum">ISENUM of the row: an enumeration is one byte whatever its VAR_TYPE.</param>
 /// <returns>The kind; obkUnknown for a type the Writer of region 10 does not stream either.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: IndexText</para>
+/// <para>Returns: obkEnumByte; if I &lt; 0 then obkUnknown</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;  // dl:ok unused-public-symbol@ec30 -- REVIEWED 2026-12-04 INT-166: public on purpose -- tests\fieldrepo\OrmGenTests.dpr asserts the wire form per VAR_TYPE, and it is the ORMT2-C seam (BinFields Kind); the test project is outside this index
 
 /// <summary>Plans repo update-orm: regenerates the DB-RAD regions of i&lt;T&gt;.PAS and
@@ -1076,15 +1439,15 @@ function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;  // 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: ChangeOf, DRagLint.FieldRepo.OrmGen.CheckedTables, DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.One, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, HasOrmWithHeader, ReadUnitText</para>
+/// <para>Calls: ChangeOf, ContainsText, DRagLint.FieldRepo.OrmGen.CheckedTables, DRagLint.FieldRepo.OrmGen.GenerateStreamFieldsUnit, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.One, DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.StreamHelperNeeded, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable (+6 more)</para>
 /// <para>Returns: L.ToArray</para>
 /// <para>Catches: EOrmRegionError (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.CheckedTables"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.GenerateStreamFieldsUnit"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmPlanFile"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.One"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.StreamHelperNeeded"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;
@@ -1098,7 +1461,7 @@ function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClient
 /// <exception cref="EOrmRegionError">update-orm refuses the unit.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoHandlers.ReadsTheSame (DRagLint.CLI.RepoHandlers.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoHandlers.ReadsTheSame (DRagLint.CLI.RepoHandlers.pas), DRagLint.FieldRepo.OrmAdopt.AdoptRegionsText (DRagLint.FieldRepo.OrmAdopt.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.OrmGen.TrustedRegions</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.TrustedRegions"/>
 /// <!-- drag-lint:auto END -->
@@ -1128,14 +1491,14 @@ function OrmRegionIds(const pText: string): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmGen.ChangeOf, DRagLint.FieldRepo.OrmGen.CheckedTables, DRagLint.FieldRepo.OrmGen.ReadUnitText, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmHeaders.FindAssignICalls, DRagLint.FieldRepo.OrmHeaders.UpgradeOrmAssignPair, DRagLint.FieldRepo.OrmHeaders.UpgradeOrmHeaderText, Format</para>
+/// <para>Calls: ChangeOf, DRagLint.FieldRepo.HandlersRegions.IsAsciiText, DRagLint.FieldRepo.OrmGen.CheckedTables, DRagLint.FieldRepo.OrmGen.ConvertedAssignTables, DRagLint.FieldRepo.OrmGen.NonAsciiRefusal, DRagLint.FieldRepo.OrmGen.PlanCallerFixes, DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders.Planned1, DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders.TextOf, DRagLint.FieldRepo.OrmGen.ReadUnitText, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmHeaders.FindAssignICalls, DRagLint.FieldRepo.OrmHeaders.UpgradeOrmAssignPair, DRagLint.FieldRepo.OrmHeaders.UpgradeOrmHeaderText, ExpandFileName, Format</para>
 /// <para>Returns: L.ToArray</para>
 /// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.FieldRepo.OrmGen.ChangeOf"/>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.IsAsciiText"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.CheckedTables"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmGen.ReadUnitText"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.FindAssignICalls"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.ConvertedAssignTables"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.NonAsciiRefusal"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.PlanCallerFixes"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanUpgradeOrmHeaders(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
@@ -1148,13 +1511,14 @@ function PlanUpgradeOrmHeaders(pRepo: TFDConnection; const pCodeDir: string; con
 /// <returns>ockNew when the file does not exist, else ockChanged / ockUnchanged.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmGen.ChangeOf, DRagLint.FieldRepo.OrmGen.OrmJoinLines, DRagLint.FieldRepo.OrmGen.ReadUnitText</para>
-/// <para>Returns: ChangeOf(pFileName, OldL, OrmJoinLines(pLines), Exists)</para>
+/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmTestGen.PlanGenOrmTests (DRagLint.FieldRepo.OrmTestGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmGen.ChangeOf, DRagLint.FieldRepo.OrmGen.OrmJoinLines, DRagLint.FieldRepo.OrmGen.ReadUnitText, DRagLint.FieldRepo.OrmGen.StampOrmRegions</para>
+/// <para>Returns: ChangeOf(pFileName, OldL, StampOrmRegions(OrmJoinLines(pLines)), Exists)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.ChangeOf"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmJoinLines"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.ReadUnitText"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.StampOrmRegions"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmPlanFile(const pFileName: string; pLines: TStrings): TOrmFileChange;
@@ -1164,6 +1528,14 @@ function OrmPlanFile(const pFileName: string; pLines: TStrings): TOrmFileChange;
 /// <param name="pTables">The --table names; empty = every table of the repository.</param>
 /// <returns>pTables as given, or pGen.TableNames when pTables is empty.</returns>
 /// <exception cref="EOrmGenError">A name in pTables is not a table of the repository (letter case does not matter).</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.ConvertedAssignTables (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmTestGen.PlanGenOrmTests (DRagLint.FieldRepo.OrmTestGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmGen.TOrmGenerator.TableNames, SameText</para>
+/// <para>Returns: All; pTables</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.TableNames"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckedTables(pGen: TOrmGenerator; const pTables: TArray<string>): TArray<string>;
 
 /// <summary>The columns of a table that gen-orm / gen-dataservice cannot type: FIELD_KIND = 1 rows that are neither
@@ -1171,8 +1543,13 @@ function CheckedTables(pGen: TOrmGenerator; const pTables: TArray<string>): TArr
 /// <param name="pRepo">Open repository.</param>
 /// <param name="pTable">TABLE_NAME to check.</param>
 /// <returns>The FIELD_NAMEs, ordered by name; empty when every column is typed.</returns>
-/// <remarks>An untyped column makes the generated unit not compile (a field with no type), so PlanGenOrm and
-/// PlanGenDataService REFUSE such a table and name the first column. Reads only.</remarks>
+/// <remarks>
+/// An untyped column makes the generated unit not compile (a field with no type), so PlanGenOrm and
+/// PlanGenDataService REFUSE such a table and name the first column. Reads only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.RefuseTypeless (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TypelessColumns(pRepo: TFDConnection; const pTable: string): TArray<string>;  // dl:ok unused-public-symbol@5e10 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 /// <summary>Refuses a table with an untyped column (v162 ORMGEN5.2 D1): the line
 /// '&lt;pUnitFile&gt;: REFUSED, both units of &lt;table&gt; are left unchanged: column &lt;C&gt; has no VAR_TYPE / FIELD_AS_TYPE ...'.</summary>
@@ -1182,6 +1559,14 @@ function TypelessColumns(pRepo: TFDConnection; const pTable: string): TArray<str
 /// <param name="pSkipped">Receives the line; nil = raise EOrmGenError with it.</param>
 /// <returns>True when the table is refused (the caller leaves it out of every plan and list).</returns>
 /// <exception cref="EOrmGenError">The table is refused and pSkipped is nil.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmGen.TypelessColumns, Format</para>
+/// <para>Returns: Cols &lt;&gt; nil</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.TypelessColumns"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; pSkipped: TStrings): Boolean;
 /// <summary>Plans repo gen-orm: new i&lt;T&gt;.PAS and u&lt;T&gt;.PAS in pCodeDir per table.</summary>
 /// <param name="pRepo">Open repository.</param>
@@ -1204,13 +1589,14 @@ function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; p
 /// to refuse (the fresh unit compiles without it); a name the generated code declares itself is not hand-written.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmGen.CheckedTables, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmGen.CheckedTables, DRagLint.FieldRepo.OrmGen.GenerateStreamFieldsUnit, DRagLint.FieldRepo.OrmGen.HandDeclsNamedByNew, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject, Format, pResolver</para>
 /// <para>Returns: L.ToArray</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.CheckedTables"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.GenerateStreamFieldsUnit"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.HandDeclsNamedByNew"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmPlanFile"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.RefuseTypeless"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
@@ -1226,10 +1612,11 @@ function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables:
 /// <returns>Number of files written.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmGen.BackupFile, ExtractFilePath</para>
+/// <para>Called from: DRagLint.CLI.RepoLookupLayer.RunRepoLookupLayerVerb (DRagLint.CLI.RepoLookupLayer.pas), DRagLint.FieldRepo.OrmRun.ApplyOrmChangesRun (DRagLint.FieldRepo.OrmRun.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmGen.BackupFile, DRagLint.FieldRepo.OrmGen.WriteFileThroughTemp, ExtractFilePath</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.BackupFile"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.WriteFileThroughTemp"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyOrmChanges(const pChanges: TArray<TOrmFileChange>; pBackup: Boolean): Integer;
@@ -1243,7 +1630,7 @@ function ApplyOrmChanges(const pChanges: TArray<TOrmFileChange>; pBackup: Boolea
 /// <returns>'' for an unchanged file; else the diff text with CRLF line ends.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoLookupLayer.PrintText (DRagLint.CLI.RepoLookupLayer.pas), DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmPlanJson.OrmUnitJson (DRagLint.FieldRepo.OrmPlanJson.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.OrmGen.IsOrmRegionEnd, DRagLint.FieldRepo.OrmGen.OrmChangeDiff.EmitHunk, DRagLint.FieldRepo.OrmGen.OrmSplitLines, Format</para>
 /// <para>Returns: ''; SB.ToString</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 81 lines (full implementation)</para>
@@ -1260,7 +1647,7 @@ function OrmChangeDiff(const pChange: TOrmFileChange): string;
 /// <returns>The lines without line ends.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmGen.OrmChangeDiff (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoLookupLayer.PrintText (DRagLint.CLI.RepoLookupLayer.pas), DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmGen.DifferingLines (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.HandDeclsNamedByNew (DRagLint.FieldRepo.OrmGen.pas) (+1 more)</para>
 /// <para>Returns: SL.ToStringArray</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -1271,7 +1658,7 @@ function OrmSplitLines(const pText: string): TArray<string>;
 /// <returns>The text.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.OrmGen.OrmPlanFile (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions (DRagLint.FieldRepo.OrmAdopt.pas), DRagLint.FieldRepo.OrmGen.OrmPlanFile (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
 /// <para>Returns: SB.ToString</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -1281,6 +1668,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
   DRagLint.FieldRepo.HandlersRegions,
@@ -1452,6 +1840,66 @@ begin
       Exit(True);
 end;
 
+{ 1.67 L2C T-12: a column whose Delphi type is a record (TBcd, TSQLTimeStamp[Offset]) -- published, it has no RTTI
+  stream form (rtti-unavailable), so regions 16 / 17 stream it by hand }
+function IsRecordColumn(pField: TOrmField): Boolean;
+begin
+  Result:= not pField.ISENUM and MatchText(pField.VAR_TYPE, ['TBcd', 'TSQLTimeStamp', 'TSQLTimeStampOffset']);
+end;
+
+{ 1.67 L2C T-12: True when regions 16 / 17 have something to stream (an enumeration or a record column) }
+function HasHandStreamed(pFields: TObjectList<TOrmField>): Boolean;
+var
+  F: TOrmField;
+begin
+  Result:= False;
+  for F in pFields do
+    if F.ISENUM or IsRecordColumn(F) then
+      Exit(True);
+end;
+
+{ 1.67 L2C T-12 (empty-declaration-section): a visibility section of the Tmc<T> class that holds nothing but empty
+  DB-RAD region pairs (a table without a stored column: regions 1 / 1A / 2) is the place update-orm fills when the table
+  gains one -- deleting the section loses that place. Such a section gets a comment line behind its keyword saying so
+  (the rule's own exemption, like the IDE's Private declarations comment); a section with any declaration gets none. The
+  keyword line itself stays as it is: upgrade-orm-headers matches it. }
+procedure CommentRegionOnlySections(pUnit: TStrings);
+const
+  PAT_VISIBILITY = '(?i)^\s*(strict\s+)?(private|protected|public|published)\s*$';
+  PAT_REGION_LINE = '(?i)^\s*\{\$(END)?REGION\b[^}]*\}\s*$';
+  REGION_ONLY_NOTE = '    { DB-RAD regions only: update-orm fills them when the table has stored columns }';
+var
+  I, J, ImplAt: Integer;
+  OnlyRegions: Boolean;
+begin
+  ImplAt:= pUnit.Count;
+  for I:= 0 to pUnit.Count - 1 do
+    if TRegEx.IsMatch(pUnit[I], '(?i)^\s*implementation\b') then
+    begin
+      ImplAt:= I;
+      Break;
+    end;
+  { bottom up: an inserted line does not move a section still to be looked at }
+  for I:= ImplAt - 1 downto 0 do
+  begin
+    if not TRegEx.IsMatch(pUnit[I], PAT_VISIBILITY) then
+      Continue;
+    OnlyRegions:= True;
+    J:= I + 1;
+    while (J < ImplAt) and not TRegEx.IsMatch(pUnit[J], PAT_VISIBILITY) and not TRegEx.IsMatch(pUnit[J], '(?i)^\s*end\s*;') do
+    begin
+      if (pUnit[J].Trim <> '') and not TRegEx.IsMatch(pUnit[J], PAT_REGION_LINE) then
+      begin
+        OnlyRegions:= False;
+        Break;
+      end;
+      Inc(J);
+    end;
+    if OnlyRegions then
+      pUnit.Insert(I + 1, REGION_ONLY_NOTE);
+  end;
+end;
+
 function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
 const
   { the VAR_TYPEs the Writer of region 10 streams, and their Binary form }
@@ -1489,10 +1937,11 @@ begin
 end;
 
 const
-  { 1.66 ORMT2-A: what BinRead assigns to a column ('' = filled in place, see BIN_FILLS); %s = the column name }
+  { 1.66 ORMT2-A: what BinRead assigns to a column ('' = filled in place, see BIN_FILLS); %0:s = the column name,
+    %1:s = the enumeration type (1.67 ORMT3-ENUMREAD: the range-checked ORM3 reader, never TEnum.FromByte) }
   BIN_READS: array [TOrmBinKind] of string = ('ReadInt32', 'ReadInt64', 'ReadInt16', 'ReadByte', 'ReadBoolean', 'ReadDouble',
-    'ReadDouble', 'ReadUStr(''%s'')', '', 'ReadTimeStamp', 'ReadTimeStampOffset', 'ReadBcd', 'ReadBytes(''%s'')', '', '',
-    'ReadByte', '');
+    'ReadDouble', 'ReadUStr(''%0:s'')', '', 'ReadTimeStamp', 'ReadTimeStampOffset', 'ReadBcd', 'ReadBytes(''%0:s'')', '', '',
+    'ReadEnumByte<%1:s>(''%0:s'')', '');
   { the reader call that fills an owned object in place (the list, stream or picture the constructor created) }
   BIN_FILLS: array [TOrmBinKind] of string = ('', '', '', '', '', '', '', '', 'ReadStrings', '', '', '', '', 'ReadStreamData',
     'ReadPicture', '', '');
@@ -1512,9 +1961,7 @@ begin
     Exit(UnknownTypeLine(pField));
   if not BinReadAssigns(pField) then
     Exit(Format('  AReader.%s(f%s, ''%s'');', [BIN_FILLS[pField.Kind], pField.Name, pField.Name]));
-  Value:= 'AReader.' + Format(BIN_READS[pField.Kind], [pField.Name]);
-  if pField.Kind = obkEnumByte then
-    Value:= pField.EnumType + '.FromByte(' + Value + ')';
+  Value:= 'AReader.' + Format(BIN_READS[pField.Kind], [pField.Name, pField.EnumType]);
   Result:= Format('  f%s:= %s;', [pField.Name.PadRight(pPad), Value]);
 end;
 
@@ -1640,7 +2087,7 @@ begin
   inherited;
 end;
 
-function TOrmGenerator.NewGuid: TGUID;
+function TOrmGenerator.NewGuid: TGUID;  // dl:ok method-order@af45 -- REVIEWED 2026-12-07 INT-MERGE2: rule reports the FIRST out-of-order body per class; moving NewGuid only moves the finding to GetFieldName -- TOrmGenerator bodies follow the verbatim TableTools generator order, a whole-class reorder is a 1.68 item
 begin
   if Assigned(FGuidProvider) then
     Exit(FGuidProvider());
@@ -1662,7 +2109,7 @@ begin
       Exit(True);
 end;
 
-function TOrmGenerator.GetFieldName(const AName: string): string;
+class function TOrmGenerator.GetFieldName(const AName: string): string;
 begin
   Result:= AName.Replace('$', '_');
 end;
@@ -1677,7 +2124,7 @@ begin
   raise EOrmGenError.CreateFmt('Table <%s> key field <%s> is missing', [FLoadedTable, pKeyField]);
 end;
 
-function TOrmGenerator.IsVarTypeCreatable(const AType: string): Boolean;
+class function TOrmGenerator.IsVarTypeCreatable(const AType: string): Boolean;
 var
   S: string;
 begin
@@ -1686,6 +2133,10 @@ begin
     if S.ToUpper = AType.ToUpper then
       Result:= True;
 end;
+
+const
+  { 1.67 TT-1: the real tables only; a dataset home (@Form.Dataset, schema 9) is no Firebird table. }
+  SQL_TABLE_NAMES = 'SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO WHERE ' + FR_SQL_NOT_DATASET_HOME + ' ORDER BY TABLE_NAME';  // dl:ok sql-injection-concat@763b -- REVIEWED 2026-12-04 v167 TT-1: a constant made of constants (the dataset-home predicate of DRagLint.FieldRepo.Kinds); no runtime value
 
 function TOrmGenerator.TableNames: TArray<string>;
 var
@@ -1697,7 +2148,7 @@ begin
     Q:= TFDQuery.Create(nil);
     try
       Q.Connection:= FRepo;
-      Q.Open('SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO ORDER BY TABLE_NAME');
+      Q.Open(SQL_TABLE_NAMES);
       while not Q.Eof do
       begin
         L.Add(Q.Fields[0].AsString);
@@ -1730,10 +2181,11 @@ const
   FC_SEQ = 12;
   FC_LABEL = 13;
   FC_DOCUMENTATION = 14;
+  FC_NULL = 15;
 
   SQL_FIELDS =
     'SELECT FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, ENUMTYPE, DEFAULTVAL, ISENUM, FIELD_SIZE, ' +
-    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION ' +
+    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG ' +
     'FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ORDER BY FIELD_NAME';
 var
   Q: TFDQuery;
@@ -1784,6 +2236,7 @@ begin
           Q.Fields[FC_SIZE].AsInteger,
           SummaryOfRow,
           RemarksOfRow);
+        Field.NotNull:= Q.Fields[FC_NULL].AsInteger = 1;
         FFieldList.Add(Field);
         if Q.Fields[FC_PK].AsBoolean then
         begin
@@ -1818,7 +2271,7 @@ begin
   InterfaceObject.Add('end.'          );
 end;
 
-procedure TOrmGenerator.GenerateNewServerObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@5309, param-name-prefix@81ae -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22)
+procedure TOrmGenerator.GenerateNewServerObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@755c -- REVIEWED 2026-12-07 (re-hashed L2E: 369 lines after L2C T-12 body reorder; was 2026-11-17) v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output
 var
   SectionCode : TStringList;
   TableId   : string;
@@ -2194,7 +2647,7 @@ begin
   end; // try
 end; // procedure
 
-procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@a569 -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; grew by the Assign overload lines; REVIEWED 2026-12-02 v165 ORMT-A1: re-hashed, grew by the DB-RAD 16 / 17 enumeration regions (294 lines)
+procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@8abd -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; grew by the Assign overload lines; REVIEWED 2026-12-02 v165 ORMT-A1: re-hashed, grew by the DB-RAD 16 / 17 enumeration regions (294 lines); REVIEWED 2026-12-07 v167 L2C T-12: re-hashed, the bodies now follow the class declaration (method-order) and the region-only sections get their marker (310 lines)
 var
   IntfGUID    : TGUID;
   TableId   : string;
@@ -2264,7 +2717,7 @@ begin
     PasObject.Add('    '                                                 );
     PasObject.Add('     procedure AssignTo(Dest: TPersistent); override;');
     { 1.65 ORMT-A1 (E2b): the enumeration columns stream as their byte (owner RTTI rule 4); only a table that has one }
-    if HasEnum(FFieldList) then
+    if HasHandStreamed(FFieldList) then
     begin
       PasObject.Add('{$REGION ''DB-RAD 16''}');
       SectionCode.Clear;
@@ -2332,15 +2785,54 @@ begin
     PasObject.Add('end;							       ');
     PasObject.Add('									       '  );
 
-    if TableId = 'FIB_FIELDS_INFO' then
+    PasObject.Add('                                                                                                                  ');
+    PasObject.Add('                                                                                                                  ');
+    { 1.67 L2C T-12 (method-order): the bodies follow the class declaration -- the accessors of region 1A (region 7),
+      AssignTo, the stream regions 17 / 19 (declared in 16 / 18), then Create .. Assign(Imc) as declared, the
+      FIB_FIELDS_INFO extras last. Regions are found by name, so an existing unit keeps its own order. }
+    PasObject.Add('{$REGION ''DB-RAD 7''}');
+    SectionCode.Clear;
+    GenerateSection7(SectionCode, TableId);
+    PasObject.AddStrings(SectionCode                );
+    PasObject.Add       ('{$ENDREGION ''DB-RAD 7''}');
+
+    PasObject.Add(' ');
+
+    PasObject.Add(Format('procedure Tmc%s.AssignTo(Dest: TPersistent);', [TableId]));
+    PasObject.Add('begin');
+    PasObject.Add(Format('  if Dest is not Tmc%s then', [TableId]));
+    PasObject.Add('    inherited');
+    PasObject.Add('  else'       );
+    PasObject.Add('  begin'      );
+
+    PasObject.Add('{$REGION ''DB-RAD 6''}');
+    SectionCode.Clear;
+    GenerateSection6(SectionCode);
+    PasObject.AddStrings(SectionCode                );
+    PasObject.Add       ('{$ENDREGION ''DB-RAD 6''}');
+    PasObject.Add       ('    end;'                 );
+
+    PasObject.Add(' '   );
+    PasObject.Add('end;');
+    PasObject.Add(' '   );
+
+
+    if HasHandStreamed(FFieldList) then
     begin
-      PasObject.Add(Format('function Tmc%s.GetCurrentFieldName: string;', [TableId]));
-      PasObject.Add('begin                                                                                                             ');
-      PasObject.Add('  Result:= fFIELD_NAME.Replace(''$'', ''_'');                                                                     ');
-      PasObject.Add('end;                                                                                                              ');
+      PasObject.Add('{$REGION ''DB-RAD 17''}');
+      SectionCode.Clear;
+      GenerateSection17(SectionCode);
+      PasObject.AddStrings(SectionCode);
+      PasObject.Add('{$ENDREGION ''DB-RAD 17''}');
+      PasObject.Add(' ');
     end;
-    PasObject.Add('                                                                                                                  ');
-    PasObject.Add('                                                                                                                  ');
+    PasObject.Add('{$REGION ''DB-RAD 19''}');
+    SectionCode.Clear;
+    GenerateSection19(SectionCode);
+    PasObject.AddStrings(SectionCode);
+    PasObject.Add('{$ENDREGION ''DB-RAD 19''}');
+    PasObject.Add(' ');
+
     PasObject.Add(Format('constructor Tmc%s.Create(Owner: TComponent);', [TableId]));
     PasObject.Add('begin'                     );
     PasObject.Add('  inherited Create(Owner);');
@@ -2360,6 +2852,40 @@ begin
     PasObject.Add       ('{$ENDREGION ''DB-RAD 15''}');
     PasObject.Add       ('  inherited Destroy;'      );
 
+    PasObject.Add('end;');
+    PasObject.Add(' '   );
+    { Assign(Source: TPersistent) copies only when 'Source is Tmc<T>'. It must NOT reach the Assign(Imc<T>) overload
+      through Supports(Source, Imc<T>, I): TMicObjectBase (ORM3 COMMON/uMicObjectBase.pas) counts references from 0, so the
+      temporary interface of an object held only by an object reference goes 0 -> 1 -> 0 and frees it. }
+    PasObject.Add(Format('procedure Tmc%s.Assign(Source: TPersistent);', [TableId]));
+    PasObject.Add('begin');
+    PasObject.Add(Format('  if Source is not Tmc%s then', [TableId]));
+    PasObject.Add('    inherited');
+    PasObject.Add('  else'       );
+    PasObject.Add('  begin'      );
+
+    PasObject.Add('{$REGION ''DB-RAD 4''}');
+    SectionCode.Clear;
+    GenerateSection4(SectionCode);
+    PasObject.AddStrings(SectionCode                );
+    PasObject.Add       ('{$ENDREGION ''DB-RAD 4''}');
+
+    PasObject.Add('    end;');
+
+    PasObject.Add(' '   );
+    PasObject.Add('end;');
+    PasObject.Add(' '   );
+
+    PasObject.Add(Format('procedure Tmc%s.Initialize;', [TableId]));
+    PasObject.Add('begin');
+
+    PasObject.Add('{$REGION ''DB-RAD 3''}');
+    SectionCode.Clear;
+    GenerateSection3(SectionCode);
+    PasObject.AddStrings(SectionCode                );
+    PasObject.Add       ('{$ENDREGION ''DB-RAD 3''}');
+
+    PasObject.Add(' '   );
     PasObject.Add('end;');
     PasObject.Add(' '   );
     PasObject.Add(Format('function Tmc%s.__GetClassName: string;', [TableId]));
@@ -2396,56 +2922,6 @@ begin
     PasObject.Add       (' '                         );
     PasObject.Add       ('end;'                      );
     PasObject.Add       (' '                         );
-    PasObject.Add(Format('procedure Tmc%s.Initialize;', [TableId]));
-    PasObject.Add('begin');
-
-    PasObject.Add('{$REGION ''DB-RAD 3''}');
-    SectionCode.Clear;
-    GenerateSection3(SectionCode);
-    PasObject.AddStrings(SectionCode                );
-    PasObject.Add       ('{$ENDREGION ''DB-RAD 3''}');
-
-    PasObject.Add(' '   );
-    PasObject.Add('end;');
-    PasObject.Add(' '   );
-    if HasEnum(FFieldList) then
-    begin
-      PasObject.Add('{$REGION ''DB-RAD 17''}');
-      SectionCode.Clear;
-      GenerateSection17(SectionCode);
-      PasObject.AddStrings(SectionCode);
-      PasObject.Add('{$ENDREGION ''DB-RAD 17''}');
-      PasObject.Add(' ');
-    end;
-    PasObject.Add('{$REGION ''DB-RAD 19''}');
-    SectionCode.Clear;
-    GenerateSection19(SectionCode);
-    PasObject.AddStrings(SectionCode);
-    PasObject.Add('{$ENDREGION ''DB-RAD 19''}');
-    PasObject.Add(' ');
-
-    { Assign(Source: TPersistent) copies only when 'Source is Tmc<T>'. It must NOT reach the Assign(Imc<T>) overload
-      through Supports(Source, Imc<T>, I): TMicObjectBase (ORM3 COMMON/uMicObjectBase.pas) counts references from 0, so the
-      temporary interface of an object held only by an object reference goes 0 -> 1 -> 0 and frees it. }
-    PasObject.Add(Format('procedure Tmc%s.Assign(Source: TPersistent);', [TableId]));
-    PasObject.Add('begin');
-    PasObject.Add(Format('  if Source is not Tmc%s then', [TableId]));
-    PasObject.Add('    inherited');
-    PasObject.Add('  else'       );
-    PasObject.Add('  begin'      );
-
-    PasObject.Add('{$REGION ''DB-RAD 4''}');
-    SectionCode.Clear;
-    GenerateSection4(SectionCode);
-    PasObject.AddStrings(SectionCode                );
-    PasObject.Add       ('{$ENDREGION ''DB-RAD 4''}');
-
-    PasObject.Add('    end;');
-
-    PasObject.Add(' '   );
-    PasObject.Add('end;');
-    PasObject.Add(' '   );
-
     PasObject.Add(Format('procedure Tmc%s.Assign(const Value: Imc%s);', [TableId, TableId]));
     PasObject.Add('begin');
 
@@ -2459,33 +2935,13 @@ begin
     PasObject.Add('end;');
     PasObject.Add(' '   );
 
-    PasObject.Add(Format('procedure Tmc%s.AssignTo(Dest: TPersistent);', [TableId]));
-    PasObject.Add('begin');
-    PasObject.Add(Format('  if Dest is not Tmc%s then', [TableId]));
-    PasObject.Add('    inherited');
-    PasObject.Add('  else'       );
-    PasObject.Add('  begin'      );
-
-    PasObject.Add('{$REGION ''DB-RAD 6''}');
-    SectionCode.Clear;
-    GenerateSection6(SectionCode);
-    PasObject.AddStrings(SectionCode                );
-    PasObject.Add       ('{$ENDREGION ''DB-RAD 6''}');
-    PasObject.Add       ('    end;'                 );
-
-    PasObject.Add(' '   );
-    PasObject.Add('end;');
-    PasObject.Add(' '   );
-
-
-    PasObject.Add('{$REGION ''DB-RAD 7''}');
-    SectionCode.Clear;
-    GenerateSection7(SectionCode, TableId);
-    PasObject.AddStrings(SectionCode                );
-    PasObject.Add       ('{$ENDREGION ''DB-RAD 7''}');
-
-    PasObject.Add(' ');
-
+    if TableId = 'FIB_FIELDS_INFO' then
+    begin
+      PasObject.Add(Format('function Tmc%s.GetCurrentFieldName: string;', [TableId]));
+      PasObject.Add('begin                                                                                                             ');
+      PasObject.Add('  Result:= fFIELD_NAME.Replace(''$'', ''_'');                                                                     ');
+      PasObject.Add('end;                                                                                                              ');
+    end;
     if TableId = 'FIB_FIELDS_INFO' then
     begin
       PasObject.Add(Format('function Tmc%s.Setup(const ATable, AField: string): Imc%s;            ', [TableId, TableId]));
@@ -2499,6 +2955,7 @@ begin
     PasObject.Add('end.                     ');
     ApplyParamNames(PasObject);
     MarkWideDataClass(PasObject, 'Tmc' + TableId);
+    CommentRegionOnlySections(PasObject);
     FinishUses(PasObject);
     FinishUses(InterfaceObject);
   finally
@@ -2520,18 +2977,35 @@ begin
   end;
 end;
 
-procedure TOrmGenerator.GenerateSection16(pCode: TStringList);
+{ 1.67 ORM167 (ORMGEN7): the identifier part of the DefineProperties handlers Read<X>Byte / Write<X>Byte of an
+  enumeration column -- the column name without '_' (method-pascalcase), unless another column of the list drops to
+  the same name; the stream property keeps the column name ('<column>Byte', the Component wire form) }
+function EnumHandlerIdent(pFields: TObjectList<TOrmField>; pField: TOrmField): string;
 var
+  F: TOrmField;
+begin
+  Result:= pField.GetCurrentFieldName.Replace('_', '');
+  for F in pFields do
+    if (F <> pField) and SameText(F.GetCurrentFieldName.Replace('_', ''), Result) then
+      Exit(pField.GetCurrentFieldName);
+end;
+
+procedure TOrmGenerator.GenerateSection16(pCode: TStringList);var
   CurField: TOrmField;
 begin
-  if not HasEnum(FFieldList) then
+  if not HasHandStreamed(FFieldList) then
     Exit;
   pCode.Add('     procedure DefineProperties(pFiler: TFiler); override;');
   for CurField in FFieldList do
     if CurField.ISENUM then
     begin
-      pCode.Add(Format('     procedure Read%sByte(pReader: TReader);', [CurField.GetCurrentFieldName]));
-      pCode.Add(Format('     procedure Write%sByte(pWriter: TWriter);', [CurField.GetCurrentFieldName]));
+      pCode.Add(Format('     procedure Read%sByte(pReader: TReader);', [EnumHandlerIdent(FFieldList, CurField)]));
+      pCode.Add(Format('     procedure Write%sByte(pWriter: TWriter);', [EnumHandlerIdent(FFieldList, CurField)]));
+    end
+    else if IsRecordColumn(CurField) then
+    begin
+      pCode.Add(Format('     procedure Read%sData(pStream: TStream);', [EnumHandlerIdent(FFieldList, CurField)]));
+      pCode.Add(Format('     procedure Write%sData(pStream: TStream);', [EnumHandlerIdent(FFieldList, CurField)]));
     end;
 end;
 
@@ -2540,7 +3014,7 @@ var
   CurField: TOrmField;
   ClassName0, Name: string;
 begin
-  if not HasEnum(FFieldList) then
+  if not HasHandStreamed(FFieldList) then
     Exit;
   ClassName0:= 'Tmc' + GetFieldName(FLoadedTable);
   pCode.Add(Format('procedure %s.DefineProperties(pFiler: TFiler);', [ClassName0]));
@@ -2550,20 +3024,41 @@ begin
     if CurField.ISENUM then
     begin
       Name:= CurField.GetCurrentFieldName;
-      pCode.Add(Format('  pFiler.DefineProperty(''%sByte'', Read%sByte, Write%sByte, True);', [Name, Name, Name]));
+      pCode.Add(Format('  pFiler.DefineProperty(''%sByte'', Read%1:sByte, Write%1:sByte, True);', [Name, EnumHandlerIdent(FFieldList, CurField)]));
+    end
+    else if IsRecordColumn(CurField) then
+    begin
+      { 1.67 L2C T-12 (rtti-unavailable): TWriter.WriteComponent skips a published record property, so its value is
+        lost from a component stream; it travels as the record's bytes (fixed size, no locale) }
+      Name:= CurField.GetCurrentFieldName;
+      pCode.Add(Format('  pFiler.DefineBinaryProperty(''%sData'', Read%1:sData, Write%1:sData, True);', [Name, EnumHandlerIdent(FFieldList, CurField)]));
     end;
   pCode.Add('end;');
   for CurField in FFieldList do
-    if CurField.ISENUM then
+    if IsRecordColumn(CurField) then
     begin
       Name:= CurField.GetCurrentFieldName;
       pCode.Add(' ');
-      pCode.Add(Format('procedure %s.Read%sByte(pReader: TReader);', [ClassName0, Name]));
+      pCode.Add(Format('procedure %s.Read%sData(pStream: TStream);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
+      pCode.Add('begin');
+      pCode.Add(Format('  pStream.ReadBuffer(f%0:s, SizeOf(f%0:s));', [Name]));
+      pCode.Add('end;');
+      pCode.Add(' ');
+      pCode.Add(Format('procedure %s.Write%sData(pStream: TStream);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
+      pCode.Add('begin');
+      pCode.Add(Format('  pStream.WriteBuffer(f%0:s, SizeOf(f%0:s));', [Name]));
+      pCode.Add('end;');
+    end
+    else if CurField.ISENUM then
+    begin
+      Name:= CurField.GetCurrentFieldName;
+      pCode.Add(' ');
+      pCode.Add(Format('procedure %s.Read%sByte(pReader: TReader);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add('begin');
       pCode.Add(Format('  f%s:= %s.FromByte(Byte(pReader.ReadInteger));', [Name, CurField.ENUMTYPE]));
       pCode.Add('end;');
       pCode.Add(' ');
-      pCode.Add(Format('procedure %s.Write%sByte(pWriter: TWriter);', [ClassName0, Name]));
+      pCode.Add(Format('procedure %s.Write%sByte(pWriter: TWriter);', [ClassName0, EnumHandlerIdent(FFieldList, CurField)]));
       pCode.Add('begin');
       pCode.Add(Format('  pWriter.WriteInteger(f%s.ToByte);', [Name]));
       pCode.Add('end;');
@@ -2582,11 +3077,14 @@ begin
     Bin.VarType:= CurField.VAR_TYPE;
     Bin.Kind:= OrmBinKind(CurField.VAR_TYPE, CurField.ISENUM);
     Bin.EnumType:= if Bin.Kind = obkEnumByte then CurField.ENUMTYPE else '';
+    Bin.Column:= CurField.FIELD_NAME;
+    Bin.Key:= FKeyFields.IndexOf(CurField.FIELD_NAME) >= 0;
+    Bin.NotNull:= CurField.NotNull;
     Result:= Result + [Bin];
   end;
 end;
 
-procedure TOrmGenerator.GenerateSection18(pCode: TStringList);
+class procedure TOrmGenerator.GenerateSection18(pCode: TStringList);
 begin
   pCode.Add('     procedure BinWrite(AWriter: TMicBinaryWriter); override;');
   pCode.Add('     procedure BinRead(AReader: TMicBinaryReader); override;');
@@ -2638,29 +3136,17 @@ begin
           [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
     end
     else if CurField.ISENUM then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s.ToByte);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s.ToByte);', [CurField.GetCurrentFieldName]))
     else if S = 'boolean' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'int64' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'integer' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'smallint' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'string' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tdate' then
     begin
       { 1.66 ORMT2-C: TDate / TTime are types of their own; StreamOut(.., fX) is ambiguous between the Double and TDateTime
@@ -2668,37 +3154,21 @@ begin
       SectionCode.Add(Format('  StreamOut(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tdatetime' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tpicture' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'ttime' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]))
     else if S = 'tsqltimestampoffset' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tsqltimestamp' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'double' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tstringlist' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'byte' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tbytes' then
     begin
       { 1.65 ORMT-A2 (A7 = H7): the count first, then the bytes (MStreams writes none and fails for an empty array) }
@@ -2707,13 +3177,9 @@ begin
       SectionCode.Add(Format('    StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tbcd' then
-    begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else
-    begin
       SectionCode.Add(Format('  UNKNOWN TYPE ''%s'', f%s : TYPE:<%s>);', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName, S]));
-    end;
   end; // for
 end; // procedure
 
@@ -2734,9 +3200,7 @@ begin
   begin
     S:= CurField.VAR_TYPE.ToLower;
     if CurField.VAR_TYPE = STPicture then
-    begin
-      SectionCode.Add(Format('  Result:= Result and AStream.ReadStream(''%s'', f%s, StreamLen);', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  Result:= Result and AStream.ReadStream(''%s'', f%s, StreamLen);', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]))
     else if CurField.ISENUM then
     begin
       { 1.65 ORMT-A2 (A11 = M3): into the FIELD (no Modified), and only a byte that was read }
@@ -2745,54 +3209,32 @@ begin
       SectionCode.Add(Format('    f%s:= %s.FromByte(EnumByte);', [CurField.GetCurrentFieldName, CurField.ENUMTYPE]));
     end
     else if S = 'boolean' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'int64' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'integer' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'smallint' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'string' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tdate' then
     begin
       { 1.66 ORMT2-C: a var TDate / TTime matches no StreamIn overload (E2250, as Read of MStreams did): read through a TDateTime cast }
       SectionCode.Add(Format('  StreamIn(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tdatetime' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tpicture' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'ttime' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]))
     else if S = 'tsqltimestampoffset' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tsqltimestamp' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'double' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tstringlist' then
     begin
       { 1.65 ORMT-A2 (A10 = H3): MStreams creates a new list into its var parameter -- read into a temporary, keep
@@ -2807,9 +3249,7 @@ begin
       SectionCode.Add('  end;');
     end
     else if S = 'byte' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else if S = 'tbytes' then
     begin
       { 1.65 ORMT-A2 (A7 = H7): the count region 10 wrote, then that many bytes }
@@ -2820,13 +3260,9 @@ begin
       SectionCode.Add(Format('    f%s:= nil;', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tbcd' then
-    begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
-    end
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]))
     else
-    begin
       SectionCode.Add(Format('  UNKNOWN TYPE ''%s'', f%s : TYPE:<%s>);', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName, S]));
-    end;
   end; // for
 end; // procedure
 
@@ -2895,7 +3331,11 @@ begin
     ArgParts:= ArgParts + ArgExpr;  // dl:ok concat-in-loop@9a23 -- REVIEWED 2026-11-17 v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
   end; // for
   SectionCode.Add('  Result := TEncoding.UTF8.GetBytes(');
-  SectionCode.Add(Format('    Format(''TABLE=%s|%s'', [%s]));', [TableId, FmtParts, ArgParts]));
+  { 1.67 ORM167 (ORMGEN7): a table without a key formats nothing (format-string-not-formatted) }
+  if ArgParts = '' then
+    SectionCode.Add(Format('    ''TABLE=%s|'');', [TableId]))
+  else
+    SectionCode.Add(Format('    Format(''TABLE=%s|%s'', [%s]));', [TableId, FmtParts, ArgParts]));
 end; // procedure
 
 { v158 ORMGEN S3 (too-many-exit-points): the key checks of a _CLIENT Load / Save / Delete in one
@@ -2903,7 +3343,6 @@ end; // procedure
   not set, as the TableTools form (one Exit per key) did. pRef prefixes the column: 'Obj.' or 'A'. }
 procedure TOrmGenerator.EmitClientKeyChecks(pCode: TStringList; const pTableId, pMethod, pRef: string);
 var
-  I: Integer;
   CurField: TOrmField;
   FieldN, AsType, Cond, Msg: string;
   First: Boolean;
@@ -2915,10 +3354,10 @@ begin
   if FThin then
     pCode.Add(if Target = 'Result' then '  Result := '''';' else '  var Missing: string := '''';');
   First:= True;
-  for I:= 0 to FKeyFields.Count - 1 do
+  for var LItem in FKeyFields do
   begin
-    CurField:= LocateField(FKeyFields[I]);
-    FieldN:= GetFieldName(FKeyFields[I]);
+    CurField:= LocateField(LItem);
+    FieldN:= GetFieldName(LItem);
     AsType:= CurField.FIELD_AS_TYPE.ToLower;
     if MatchText(AsType, ['asinteger', 'assmallint', 'aslargeint']) then
     begin
@@ -2954,12 +3393,12 @@ begin
   EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Load', 'Obj.');
 end; // procedure
 
-procedure TOrmGenerator.GenerateCLSectionSAVE(SectionCode: TStringList; const TableName0: string);  // dl:ok duplicate-code@c2b0, param-name-prefix@c2b0 -- REVIEWED 2026-11-17 v152 TTGEN: TableTools section generators differ only in emitted text; kept 1:1 with the ported source; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22)
+procedure TOrmGenerator.GenerateCLSectionSAVE(SectionCode: TStringList; const TableName0: string);  // dl:ok duplicate-code@c2b0 -- REVIEWED 2026-11-17 v152 TTGEN: TableTools section generators differ only in emitted text; kept 1:1 with the ported source
 begin
   EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Save', 'Obj.');
 end; // procedure
 
-procedure TOrmGenerator.GenerateCLSectionDEL(SectionCode: TStringList; const TableName0: string);  // dl:ok duplicate-code@7072, param-name-prefix@7072 -- REVIEWED 2026-11-17 v152 TTGEN: TableTools section generators differ only in emitted text; kept 1:1 with the ported source; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22)
+procedure TOrmGenerator.GenerateCLSectionDEL(SectionCode: TStringList; const TableName0: string);  // dl:ok duplicate-code@7072 -- REVIEWED 2026-11-17 v152 TTGEN: TableTools section generators differ only in emitted text; kept 1:1 with the ported source
 begin
   EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Delete', 'A');
 end; // procedure
@@ -3089,10 +3528,10 @@ begin
     end;
   end;
   pCode.Add(CheckKeysLine(Names, Tests, 'Load from'));
-  for I:= 0 to FKeyFields.Count - 1 do
+  for var LItem in FKeyFields do
   begin
-    CurField:= LocateField(FKeyFields[I]);
-    Name:= GetFieldName(FKeyFields[I]);
+    CurField:= LocateField(LItem);
+    Name:= GetFieldName(LItem);
     pCode.Add(Format('  QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s;', [Name, CurField.FIELD_AS_TYPE, Name,
       if CurField.ISENUM then EnumToStored(CurField) else '']));
   end;
@@ -3225,17 +3664,18 @@ begin
     pOut.Add('');
     pOut.Add('implementation');
     pOut.Add('');
-    pOut.Add(Format('constructor TDataService_%s_SERVER.Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);', [TableId]));
-    pOut.Add('begin');
-    pOut.Add(Format('  inherited Create(pThreadStorage, ALog, ''%s'', ''%s'', ''%s'');', [pTable, TableId, FGenName]));
-    pOut.Add('end;');
-    pOut.Add('');
     Method('PrepareLoadSql', '8A');
     Method('PrepareSaveSql', '9A');
     Method(Format('LoadKeys(const Obj: Imc%s)', [TableId]), '8K');
     Method(Format('ReadRow(const Obj: Imc%s)', [TableId]), '8');
     Method(Format('SaveKeys(const Obj: Imc%s)', [TableId]), '9K');
     Method(Format('WriteParams(const Obj: Imc%s)', [TableId]), '9');
+    { the constructor is declared last (public, behind the protected overrides): its body comes last too (method-order) }
+    pOut.Add(Format('constructor TDataService_%s_SERVER.Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);', [TableId]));
+    pOut.Add('begin');
+    pOut.Add(Format('  inherited Create(pThreadStorage, ALog, ''%s'', ''%s'', ''%s'');', [pTable, TableId, FGenName]));
+    pOut.Add('end;');
+    pOut.Add('');
     pOut.Add('end.');
     ApplyParamNames(pOut);
     FinishUses(pOut);
@@ -3252,11 +3692,9 @@ var
   Code: TStringList;
 
   procedure AddKeyParamDocs;
-  var
-    K: Integer;
   begin
-    for K:= 0 to FKeyFields.Count - 1 do
-      pOut.Add(Format('    /// <param name="A%s">Key column %s.</param>', [GetFieldName(FKeyFields[K]), GetFieldName(FKeyFields[K])]));
+    for var LItem in FKeyFields do
+      pOut.Add(Format('    /// <param name="A%s">Key column %s.</param>', [GetFieldName(LItem), GetFieldName(LItem)]));
   end;
 
   procedure Body(const pHeader, pRegion: string; const pAfter: string = '');
@@ -3300,8 +3738,8 @@ begin
     pOut.Add('  public');
     pOut.Add('    /// <summary>The service over a shared pipe connection.</summary>');
     pOut.Add('    /// <param name="AConnection">The pipe; not owned.</param>');
-    pOut.Add('    /// <param name="ALogger">The log; nil = silent.</param>');
-    pOut.Add('    constructor Create(AConnection: TPipeClientConnection; const ALogger: IABZLoggingSys = nil);');
+    pOut.Add('    /// <param name="ALogger">The log; pass nil for a silent service.</param>');
+    pOut.Add('    constructor Create(AConnection: TPipeClientConnection; const ALogger: IABZLoggingSys);');
     pOut.Add(Format('    /// <summary>The next key value of %s.</summary>', [pTable]));
     pOut.Add('    /// <returns>The value; 0 without a generator.</returns>');
     pOut.Add('    function NextID: Int64; override;');
@@ -3317,11 +3755,6 @@ begin
     pOut.Add('');
     pOut.Add('implementation');
     pOut.Add('');
-    pOut.Add(Format('constructor TDataService_%s_CLIENT.Create(AConnection: TPipeClientConnection; const ALogger: IABZLoggingSys);', [TableId]));
-    pOut.Add('begin');
-    pOut.Add(Format('  inherited Create(AConnection, ''%s'', ALogger);', [TableId]));
-    pOut.Add('end;');
-    pOut.Add('');
     Body(Format('KeyError(const Obj: Imc%s): string', [TableId]), 'CL-LOAD');
     pOut.Add(Format('function TDataService_%s_CLIENT.KeyPayload(const Obj: Imc%s): TBytes;', [TableId, TableId]));
     pOut.Add('begin');
@@ -3330,13 +3763,20 @@ begin
     pOut.Add('');
     pOut.Add(Format('function TDataService_%s_CLIENT.KeyText(const Obj: Imc%s): string;', [TableId, TableId]));
     pOut.Add('begin');
-    pOut.Add(Format('  Result := Format(''%s'', [%s]);', [LogFmt, LogObj]));
+    pOut.Add(if LogObj = '' then Format('  Result := ''%s'';', [LogFmt]) else Format('  Result := Format(''%s'', [%s]);', [LogFmt, LogObj]));
     pOut.Add('end;');
     pOut.Add('');
-    Body(Format('BuildKeyPayload(%s): TBytes', [Sig]), 'CL-KEY');
+    { bodies in declaration order (method-order): Create, NextID, BuildKeyPayload follow the protected key methods }
+    pOut.Add(Format('constructor TDataService_%s_CLIENT.Create(AConnection: TPipeClientConnection; const ALogger: IABZLoggingSys);', [TableId]));
+    pOut.Add('begin');
+    pOut.Add(Format('  inherited Create(AConnection, ''%s'', ALogger);', [TableId]));
+    pOut.Add('end;');
+    pOut.Add('');
     Body('NextID: Int64', 'CL-NEXTID');
+    Body(Format('BuildKeyPayload(%s): TBytes', [Sig]), 'CL-KEY');
     Body(Format('Delete(%s): Boolean', [Sig]), 'CL-DEL',
-      Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), Format(''%s'', [%s]));', [ArgDir, LogFmt, LogDir]));
+      if LogDir = '' then Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), ''%s'');', [ArgDir, LogFmt])
+      else Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), Format(''%s'', [%s]));', [ArgDir, LogFmt, LogDir]));
     pOut.Add('end.');
     ApplyParamNames(pOut);
     FinishUses(pOut);
@@ -3356,7 +3796,7 @@ const
   NON_ACCESSOR_METHODS = 9;
   CALL_KEYWORDS: array [0 .. 9] of string = ('if', 'while', 'until', 'and', 'or', 'not', 'xor', 'then', 'else', 'case');
 
-procedure TOrmGenerator.MarkWideDataClass(pUnit: TStrings; const pClass: string);
+class procedure TOrmGenerator.MarkWideDataClass(pUnit: TStrings; const pClass: string);
 var
   Header, I, Methods: Integer;
   InBody: Boolean;
@@ -3486,7 +3926,7 @@ begin
   end; // for
 end;
 
-procedure TOrmGenerator.GenerateNewClientObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@1e76, param-name-prefix@6622 -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2 grew it to 351 lines; was 2026-11-17) v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22)
+procedure TOrmGenerator.GenerateNewClientObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@1e76 -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2 grew it to 351 lines; was 2026-11-17) v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output
 var
   SectionCode  : TStringList;
   TableId    : string;
@@ -4065,7 +4505,7 @@ begin
       SectionCode.Add(Format('      Self.f%s:= LSource.%s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.GetCurrentFieldName.PadRight(PAD_NAME)]));
 end;
 
-procedure TOrmGenerator.EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string);
+class procedure TOrmGenerator.EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string);
 begin
   pCode.Add(Format('%sif (%s <> nil) and (%s) then', [pIndent, pDest, pGuard]));
   if SameText(pField.VAR_TYPE, STPicture) then
@@ -4159,7 +4599,7 @@ begin
   end; // for
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection8A(SectionCode: TStringList; TableName0: string);
+procedure TOrmGenerator.GenerateSection8A(SectionCode: TStringList; const TableName0: string);
 var
   CurField: TOrmField;
   I       : Integer;
@@ -4206,7 +4646,7 @@ begin
   end; // try
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection8(SectionCode: TStringList; TableName0: string);
+procedure TOrmGenerator.GenerateSection8(SectionCode: TStringList; const TableName0: string);
 var
   CurField: TOrmField;
   I       : Integer;
@@ -4688,6 +5128,19 @@ begin
   Result:= if M.Success then pRegion3.Finish.Finish + M.Length else 0;
 end;
 
+{ 1.67 L2E: the offset behind the end of the AssignTo body that follows region 6 (the line that ends region 6, the inner
+  'end;' and the closing 'end;'), where gen-orm writes regions 17 / 19 (method-order: the bodies follow the class
+  declaration); 0 when the text after region 6 has another shape. }
+function AssignToEndAnchor(const pText: string; const pRegion6: TDlfrRegion): Integer;
+const
+  PAT_END_LINES = '\A[^\r\n]*\r?\n(?:[ \t]*\r?\n)*[ \t]*end[ \t]*;[^\r\n]*\r?\n(?:[ \t]*\r?\n)*[ \t]*end[ \t]*;[ \t]*(?://[^\r\n]*)?\r?\n';
+var
+  M: TMatch;
+begin
+  M:= TRegEx.Match(Copy(pText, pRegion6.Finish.Finish, MaxInt), PAT_END_LINES, [roIgnoreCase]);
+  Result:= if M.Success then pRegion6.Finish.Finish + M.Length else 0;
+end;
+
 { 1.65 ORMT-A3 / 1.66 ORMT2-A: what both region inserters share. pDecl = a region of the class declaration, wanted at
   pAtDecl unless pHasDecl; pImpl = a region of the implementation, wanted at pAtImpl unless pHasImpl; an offset 0 = no
   anchor. pReason = why the unit cannot take them, found by the caller ('' = nothing). Inserts the missing ones as empty
@@ -4724,16 +5177,26 @@ begin
     Result:= Copy(Result, 1, pAtDecl - 1) + Pair(pDecl) + Copy(Result, pAtDecl, MaxInt);
 end;
 
+{ 1.67 L2E: where the stream regions 17 / 19 go in a unit that has none: behind the AssignTo body (after region 6), as
+  gen-orm writes them; behind Initialize (the 1.65 place) when that shape is not there; 0 when neither anchor is found }
+function ImplAnchor(const pText: string; pHas6: Boolean; const pRegion6: TDlfrRegion; pHas3: Boolean;  // dl:ok boolean-flag-parameter@bc01 -- REVIEWED 2026-12-07 INT-MERGE2: pHas6 / pHas3 say whether the region record beside them is valid (optional-record pair), not a behaviour switch; splitting would duplicate the anchor fallback
+  const pRegion3: TDlfrRegion): Integer;
+begin
+  Result:= if pHas6 then AssignToEndAnchor(pText, pRegion6) else 0;
+  if (Result = 0) and pHas3 then
+    Result:= InitializeEndAnchor(pText, pRegion3);
+end;
+
 { 1.65 ORMT-A3: a u unit that predates ORMT-A1 has region 2 but no region 16 / 17. Inserts the missing ones as empty
-  marker pairs at the places gen-orm writes them (region 16 after the AssignTo declaration, region 17 after the end of
-  Initialize), spelled like region 2 (DB-RAD / DLFR); the region pass then fills them. Nothing else changes: removing the
+  marker pairs at the places gen-orm writes them (region 16 after the AssignTo declaration, region 17 behind the AssignTo body, else
+  after the end of Initialize), spelled like region 2 (DB-RAD / DLFR); the region pass then fills them. Nothing else changes: removing the
   inserted lines gives pText back. All or nothing: when an anchor is missing, pText comes back and pNote says why. }
 function InsertByteStreamRegions(const pText: string; out pNote: string): string;
 var
   Regions: TArray<TDlfrRegion>;
-  Region, Region3: TDlfrRegion;
+  Region, Region3, Region6: TDlfrRegion;
   Kind, Reason: string;
-  Has16, Has17, Has3: Boolean;
+  Has16, Has17, Has3, Has6: Boolean;
   At16, At17: Integer;
 begin
   Result:= pText;
@@ -4743,9 +5206,17 @@ begin
   Has16:= False;
   Has17:= False;
   Has3:= False;
+  Has6:= False;
+  Region6:= Default(TDlfrRegion);
+  Region3:= Default(TDlfrRegion);
   for Region in Regions do
     if Region.Id = '2' then
       Kind:= Trim(Region.Start.RegionName).Split([' '])[0]
+    else if Region.Id = '6' then
+    begin
+      Has6:= True;
+      Region6:= Region;
+    end
     else if Region.Id = '16' then
       Has16:= True
     else if Region.Id = '17' then
@@ -4758,7 +5229,7 @@ begin
   if (Kind = '') or (Has16 and Has17) then
     Exit;
   At16:= if Has16 then 0 else AssignToAnchor(pText, Regions);
-  At17:= if Has17 or not Has3 then 0 else InitializeEndAnchor(pText, Region3);  // dl:ok used-before-assignment@225f -- REVIEWED 2026-12-03 INT-165: has3 is set exactly where region3 is assigned (witness flag); the read is guarded
+  At17:= if Has17 then 0 else ImplAnchor(pText, Has6, Region6, Has3, Region3);
   Reason:= if not Has16 and DeclaresDefineProperties(pText) then 'the class declares its own DefineProperties' else '';
   Result:= InsertRegionPair(pText, Kind, Reason, '16', '17', Has16, Has17, At16, At17, pNote);
   if pNote <> '' then
@@ -4821,9 +5292,9 @@ end;
 function InsertBinaryRegions(const pText: string; out pNote: string): string;
 var
   Regions: TArray<TDlfrRegion>;
-  Region, Region3, Region16, Region17: TDlfrRegion;
+  Region, Region3, Region6, Region16, Region17: TDlfrRegion;
   Kind, Reason: string;
-  Has3, Has16, Has17, Has18, Has19: Boolean;
+  Has3, Has6, Has16, Has17, Has18, Has19: Boolean;
   At18, At19: Integer;
 begin
   Result:= pText;
@@ -4831,6 +5302,8 @@ begin
   Regions:= TrustedRegions(pText);
   Kind:= '';
   Region3:= Default(TDlfrRegion);
+  Region6:= Default(TDlfrRegion);
+  Has6:= False;
   Region16:= Default(TDlfrRegion);
   Region17:= Default(TDlfrRegion);
   Has3:= False;
@@ -4845,6 +5318,11 @@ begin
     begin
       Has3:= True;
       Region3:= Region;
+    end
+    else if Region.Id = '6' then
+    begin
+      Has6:= True;
+      Region6:= Region;
     end
     else if Region.Id = '16' then
     begin
@@ -4864,7 +5342,7 @@ begin
     Exit;
   At18:= if Has18 then 0 else if Has16 then BehindLine(pText, Region16.Finish.Finish) else AssignToAnchor(pText, Regions);
   At19:= if Has19 then 0 else if Has17 then BehindLine(pText, Region17.Finish.Finish)
-    else if Has3 then InitializeEndAnchor(pText, Region3) else 0;
+    else ImplAnchor(pText, Has6, Region6, Has3, Region3);
   Reason:= if not Has18 and DeclaresBinStream(pText) then 'the class declares its own BinWrite / BinRead' else '';
   Result:= InsertRegionPair(pText, Kind, Reason, '18', '19', Has18, Has19, At18, At19, pNote);
   { the uses clause lies before both regions: its offsets still hold }
@@ -4878,6 +5356,16 @@ begin
   else
     Result:= WithInterfaceUnit(Result, BIN_STREAM_UNIT);
 end;
+
+{ 1.67 ORM167 (ORMGEN7): drops the spaces / tabs at the end of every line of generated text (trailing-whitespace) }
+procedure TrimLineEnds(pLines: TStrings);
+var
+  I: Integer;
+begin
+  for I:= 0 to pLines.Count - 1 do
+    pLines[I]:= pLines[I].TrimRight;
+end;
+
 function TOrmGenerator.UpdateRegions(const pText, pTableName: string; pIsInterface: Boolean;
   out pRegionCount: Integer): string;
 var
@@ -4917,7 +5405,7 @@ begin
   FChangedRegions:= nil;
   FStreamNotes:= nil;
   Text:= pText;
-  if not pIsInterface and HasEnum(FFieldList) then
+  if not pIsInterface and HasHandStreamed(FFieldList) then
   begin
     Text:= InsertByteStreamRegions(pText, Note);
     if Note <> '' then
@@ -4948,6 +5436,9 @@ begin
       Code.Clear;
       GenerateRegion(Region.Id, pIsInterface, Code);
       ApplyParamNames(Code);
+      { 1.67 ORM167 (ORMGEN7): a regenerated body carries no trailing whitespace; a body that differs from the unit's
+        only in whitespace is still kept byte for byte below }
+      TrimLineEnds(Code);
       Body:= OrmJoinLines(Code);
       OldBody:= Copy(Text, Region.Body.First, Region.Body.Last - Region.Body.First);
       { 1.55 R-155-ORMWS: a body that differs only in whitespace is the generated one: kept byte for byte, not listed }
@@ -5348,6 +5839,9 @@ var
   Exists: Boolean;
   OldL: string;
 begin
+  { 1.67 ORM167 (ORMGEN7): every caller plans a wholly generated unit, so no line keeps the TableTools padding
+    (trailing-whitespace); region hashes ignore whitespace, so no hash changes }
+  TrimLineEnds(pLines);
   Exists:= TFile.Exists(pFileName);
   OldL:= if Exists then ReadUnitText(pFileName) else '';
   Result:= ChangeOf(pFileName, OldL, StampOrmRegions(OrmJoinLines(pLines)), Exists);

@@ -58,16 +58,38 @@ const
 
 type
   /// <summary>Raised by LoadMetrics when the index cannot be read.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas) ?, DRagLint.Lint.DataClump.CollectDataClump (DRagLint.Lint.DataClump.pas) ?, DRagLint.Lint.SpeculativeGenerality.CollectSpeculativeGenerality (DRagLint.Lint.SpeculativeGenerality.pas) ?, DRagLint.Query.Metrics.LoadMetrics (DRagLint.Query.Metrics.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Coverage, DRagLint.CLI.Metrics, DRagLint.Lint.DataClump, DRagLint.Lint.SpeculativeGenerality, DRagLint.Query.Metrics</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EMetricsError = class(Exception);
 
   /// <summary>The level of a metrics row.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Metrics.pas) ?, DRagLint.CLI.Metrics.TryParseLevels (DRagLint.CLI.Metrics.pas) ?, DRagLint.Query.Metrics.MetricLevelName (DRagLint.Query.Metrics.pas) ?, DRagLint.Query.Metrics.NewRow (DRagLint.Query.Metrics.pas) ?, DRagLint.Query.Metrics.TryParseMetricLevel (DRagLint.Query.Metrics.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TMetricLevel = (mlRoutine, mlClass, mlUnit, mlFolder, mlTotal);
   /// <summary>A selection of levels.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.Metrics.pas), declaration (DRagLint.Query.Metrics.pas), DRagLint.CLI.Metrics.TryParseLevels (DRagLint.CLI.Metrics.pas), DRagLint.Query.Metrics.MetricsToJson (DRagLint.Query.Metrics.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TMetricLevels = set of TMetricLevel;
 
   /// <summary>One metrics row. Every level uses the same fields; the unit header says what each
   /// number means at each level.</summary>
-  /// <remarks>Plain value record; no ownership.</remarks>
+  /// <remarks>
+  /// Plain value record; no ownership.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Charts.Q.FindingsMap.pas) ?, declaration (DRagLint.Charts.Q.Hotspots.pas) ?, declaration (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.Coverage.MatchCoverage (DRagLint.CLI.Coverage.pas) ?, DRagLint.Query.Metrics.NewRow (DRagLint.Query.Metrics.pas) (+27 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.FindingsMap, DRagLint.Charts.Q.Hotspots, DRagLint.CLI.Coverage, DRagLint.CLI.Metrics, DRagLint.Query.Metrics</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TMetricRow = record
     /// <summary>The row's level.</summary>
     Level: TMetricLevel;
@@ -134,6 +156,12 @@ type
   end;
 
   /// <summary>A named place in the source: what a section row points at.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Metrics.pas), DRagLint.Lint.DataClump.CollectDataClump (DRagLint.Lint.DataClump.pas), DRagLint.Lint.DataClump.ContractMandated (DRagLint.Lint.DataClump.pas), DRagLint.Lint.DataClump.FreeCarriers (DRagLint.Lint.DataClump.pas), DRagLint.Lint.DataClump.SiteSymbol (DRagLint.Lint.DataClump.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.Lint.DataClump, DRagLint.Query.Metrics</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TMetricSite = record
     /// <summary>Qualified name.</summary>
     Name: string;
@@ -144,10 +172,16 @@ type
   end;
 
   /// <summary>G-58: parameters (name and type) that occur together in several routines.</summary>
-  /// <remarks>Params is sorted and has at least PARAM_GROUP_MIN_PARAMS entries, each
+  /// <remarks>
+  /// Params is sorted and has at least PARAM_GROUP_MIN_PARAMS entries, each
   /// 'name: type' in lower case. Routines is every routine carrying all of them, sorted by
   /// name; the routines have at least TMetricsOptions.ParamGroupMinRoutines DIFFERENT bare names
-  /// (overloads, overrides and a declaration with its implementors count once).</remarks>
+  /// (overloads, overrides and a declaration with its implementors count once).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Metrics.pas), DRagLint.Lint.DataClump.FreeCarriers (DRagLint.Lint.DataClump.pas), DRagLint.Query.Metrics.CompareParamGroups (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.ParamGroupsJson (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.TMetricsLoader.BuildParamGroups (DRagLint.Query.Metrics.pas)</para>
+  /// <para>Used in units: DRagLint.Lint.DataClump, DRagLint.Query.Metrics</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TParamGroup = record
     Params: TArray<string>;
     Routines: TArray<TMetricSite>;
@@ -155,8 +189,14 @@ type
 
   /// <summary>G-59: an interface with exactly one implementor, or a class with exactly one
   /// direct descendant, counted inside this index.</summary>
-  /// <remarks>Kind is 'interface' or 'class' (the kind of Base). Only ancestor references the
-  /// index resolved are counted, so a heir in a unit outside the index is not seen.</remarks>
+  /// <remarks>
+  /// Kind is 'interface' or 'class' (the kind of Base). Only ancestor references the
+  /// index resolved are counted, so a heir in a unit outside the index is not seen.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.CompareSingleHeirs (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.SingleHeirsJson (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.TMetricsLoader.BuildSingleHeirs (DRagLint.Query.Metrics.pas)</para>
+  /// <para>Used in units: DRagLint.Query.Metrics</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSingleHeir = record
     Kind: string;
     Base: TMetricSite;
@@ -164,6 +204,12 @@ type
   end;
 
   /// <summary>What LoadMetrics reads.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.Metrics.pas), DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas), DRagLint.Query.Metrics.DefaultMetricsOptions (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.LoadMetrics (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.TMetricsLoader.Create (DRagLint.Query.Metrics.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Metrics, DRagLint.Query.Metrics</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TMetricsOptions = record
     /// <summary>Keep only rows of files whose path starts with this text (case-insensitive);
     /// '' = every file. Fan values are still counted over the whole index.</summary>
@@ -178,9 +224,15 @@ type
   end;
 
   /// <summary>The answer of LoadMetrics.</summary>
-  /// <remarks>Row order is fixed: Routines and Classes by file path, line, name; Units by name,
+  /// <remarks>
+  /// Row order is fixed: Routines and Classes by file path, line, name; Units by name,
   /// then path; Folders by path (all case-insensitive). ParamGroups: most routines first, then
-  /// most parameters, then the first parameter. SingleHeirs: by kind, then name.</remarks>
+  /// most parameters, then the first parameter. SingleHeirs: by kind, then name.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas) ?, DRagLint.CLI.Metrics.SaveSnapshot (DRagLint.CLI.Metrics.pas) ?, DRagLint.CLI.Metrics.WriteSections (DRagLint.CLI.Metrics.pas) ?, DRagLint.CLI.Metrics.WriteText (DRagLint.CLI.Metrics.pas) ?, DRagLint.Query.Metrics.TMetricsLoader.Run (DRagLint.Query.Metrics.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Coverage, DRagLint.CLI.Metrics, DRagLint.Lint.DataClump, DRagLint.Lint.SpeculativeGenerality, DRagLint.Query.Metrics</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TMetricsReport = record
     /// <summary>The index that was read.</summary>
     DbPath: string;
@@ -201,6 +253,12 @@ type
 
 /// <summary>The options of a plain run: every file, PARAM_GROUP_MIN_ROUTINES.</summary>
 /// <returns>The default options.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Q.FindingsMap.TFindingsMap.LoadUnits (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.Charts.Q.Hotspots.Emit (DRagLint.Charts.Q.Hotspots.pas), DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas) (+2 more)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DefaultMetricsOptions: TMetricsOptions;
 
 /// <summary>Reads the metrics rows and both sections from an index.</summary>
@@ -209,18 +267,43 @@ function DefaultMetricsOptions: TMetricsOptions;
 /// <returns>The report; arrays are empty (never nil-checked by callers) when nothing matches.</returns>
 /// <exception cref="EMetricsError">The file is missing, or the store cannot be opened or read
 /// (old schema, not an index); the message names the path and the cause.</exception>
-/// <remarks>Not thread-safe; opens its own store and closes it before returning.</remarks>
+/// <remarks>
+/// Not thread-safe; opens its own store and closes it before returning.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Q.FindingsMap.TFindingsMap.LoadUnits (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.Charts.Q.Hotspots.Emit (DRagLint.Charts.Q.Hotspots.pas), DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas) (+2 more)</para>
+/// <para>Calls: DRagLint.Query.Metrics.TMetricsLoader.Create, DRagLint.Query.Metrics.TMetricsLoader.Run, FileExists</para>
+/// <para>Returns: LLoader.Run(pDbPath)</para>
+/// <para>Catches: EMetricsError (re-raise); Exception (raises EMetricsError)</para>
+/// <seealso cref="DRagLint.Query.Metrics.TMetricsLoader.Create"/>
+/// <seealso cref="DRagLint.Query.Metrics.TMetricsLoader.Run"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadMetrics(const pDbPath: string; const pOptions: TMetricsOptions): TMetricsReport;
 
 /// <summary>The JSON / command-line spelling of a level.</summary>
 /// <param name="pLevel">The level.</param>
 /// <returns>'routine', 'class', 'unit', 'folder' or 'total'.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.Metrics.MetricRowToJson (DRagLint.Query.Metrics.pas)</para>
+/// <para>Returns: LEVEL_NAMES[pLevel]</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MetricLevelName(pLevel: TMetricLevel): string;  // dl:ok unused-public-symbol@2473 -- REVIEWED 2026-11-27 MET-1: part of the frozen S3 row API; the later consumers (ask hotspots / dependency-matrix / risk) spell levels with it
 
 /// <summary>Parses a level name as MetricLevelName spells it.</summary>
 /// <param name="pText">The name, any case.</param>
 /// <param name="pLevel">The level on success.</param>
 /// <returns>False for an unknown name.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Metrics.TryParseLevels (DRagLint.CLI.Metrics.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: False; True</para>
+/// <para>Mutates: pLevel (out)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TryParseMetricLevel(const pText: string; out pLevel: TMetricLevel): Boolean;
 
 /// <summary>One row as a JSON object.</summary>
@@ -232,6 +315,17 @@ function TryParseMetricLevel(const pText: string; out pLevel: TMetricLevel): Boo
 /// symbol_id, nested, units, classes, interfaces, routines, cyclomatic, cyclomatic_max, body_loc,
 /// body_loc_max, lines, comment_lines, params, fan_in, fan_out (null = not measured), then the
 /// Halstead members when pHalstead.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Metrics.SnapshotRow (DRagLint.CLI.Metrics.pas), DRagLint.Query.Metrics.MetricsToJson (DRagLint.Query.Metrics.pas), DRagLint.Query.Metrics.RowsJson (DRagLint.Query.Metrics.pas)</para>
+/// <para>Calls: DRagLint.Query.Metrics.FanJson, DRagLint.Query.Metrics.MeasureJson, DRagLint.Query.Metrics.MetricLevelName</para>
+/// <para>Returns: TJSONObject.Create</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="DRagLint.Query.Metrics.FanJson"/>
+/// <seealso cref="DRagLint.Query.Metrics.MeasureJson"/>
+/// <seealso cref="DRagLint.Query.Metrics.MetricLevelName"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MetricRowToJson(const pRow: TMetricRow; pHalstead: Boolean = False): TJSONObject;
 
 /// <summary>The report as the `metrics --json` document.</summary>
@@ -242,6 +336,18 @@ function MetricRowToJson(const pRow: TMetricRow; pHalstead: Boolean = False): TJ
 /// (rows carry the Halstead members only when pReport.HalsteadMeasured),
 /// then param_groups ([{params: [..], routines: [{name, file, line}]}]) and single_heirs
 /// ([{kind, name, file, line, heir, heir_file, heir_line}]).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Metrics.Execute (DRagLint.CLI.Metrics.pas)</para>
+/// <para>Calls: DRagLint.Query.Metrics.MetricRowToJson, DRagLint.Query.Metrics.ParamGroupsJson, DRagLint.Query.Metrics.RowsJson, DRagLint.Query.Metrics.SingleHeirsJson</para>
+/// <para>Returns: TJSONObject.Create</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="DRagLint.Query.Metrics.MetricRowToJson"/>
+/// <seealso cref="DRagLint.Query.Metrics.ParamGroupsJson"/>
+/// <seealso cref="DRagLint.Query.Metrics.RowsJson"/>
+/// <seealso cref="DRagLint.Query.Metrics.SingleHeirsJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function MetricsToJson(const pReport: TMetricsReport; pLevels: TMetricLevels): TJSONObject;
 
 implementation
@@ -249,7 +355,7 @@ implementation
 uses
   System.Classes, System.Generics.Collections, System.Generics.Defaults, System.Math,
   FireDAC.Stan.Option, FireDAC.Comp.Client,
-  DRagLint.Storage.SQLite, DRagLint.Diagnostics.ParseCache, DRagLint.Query.Halstead;
+  DRagLint.Storage.SQLite, DRagLint.Diagnostics.ParseCache, DRagLint.Query.Halstead, DRagLint.Core.Model;
 
 const
   LEVEL_NAMES: array[TMetricLevel] of string = ('routine', 'class', 'unit', 'folder', 'total');
@@ -298,7 +404,7 @@ const
   SQL_PARAMS = 'SELECT parent_id, name, signature FROM symbols WHERE kind = ''param'' ORDER BY parent_id, id';
   SQL_CALL_PAIRS = 'SELECT r.enclosing_symbol_id AS caller, e.target_symbol_id AS callee ' +
     'FROM call_edges e JOIN refs r ON r.id = e.ref_id ' +
-    'WHERE e.confidence = ''certain'' AND r.enclosing_symbol_id IS NOT NULL ' +
+    'WHERE e.confidence = ''certain'' AND r.enclosing_symbol_id IS NOT NULL AND %s ' +
     'AND r.enclosing_symbol_id <> e.target_symbol_id GROUP BY 1, 2';
   SQL_ANCESTORS = 'SELECT symbol_id, ancestor_symbol_id FROM type_ancestors ORDER BY symbol_id, ordinal';
   SQL_USES = 'SELECT file_id, unit_name_norm, target_file_id FROM unit_uses';
@@ -344,7 +450,7 @@ type
     function BuildFolders: TArray<TMetricRow>;
     function BuildParamGroups: TArray<TParamGroup>;
     function BuildSingleHeirs: TArray<TSingleHeir>;
-    function SiteOfRow(const pRow: TMetricRow): TMetricSite;
+    class function SiteOfRow(const pRow: TMetricRow): TMetricSite; static;
   public
     constructor Create(const pDbPath: string; const pOptions: TMetricsOptions);
     destructor Destroy; override;
@@ -892,7 +998,7 @@ var
   LCaller, LCallee: Integer;
   LRow: TMetricRow;
 begin
-  Q:= Open(SQL_CALL_PAIRS);
+  Q:= Open(Format(SQL_CALL_PAIRS, [CallsOnlyEdgeSql('e', FStore.HasCallEdgeKind)])); { 1.68: fan-in / fan-out count calls }
   try
     while not Q.Eof do
     begin
@@ -1161,7 +1267,7 @@ begin
   TArray.Sort<TMetricRow>(Result, TComparer<TMetricRow>.Construct(CompareByName));
 end;
 
-function TMetricsLoader.SiteOfRow(const pRow: TMetricRow): TMetricSite;
+class function TMetricsLoader.SiteOfRow(const pRow: TMetricRow): TMetricSite;
 begin
   Result.Name:= pRow.Name;
   Result.FilePath:= pRow.FilePath;

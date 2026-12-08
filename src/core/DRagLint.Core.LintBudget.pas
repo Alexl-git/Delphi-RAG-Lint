@@ -67,7 +67,7 @@ type
   /// <summary>One rule (or lane key) that overran the budget on one file.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [dclDragLintWizard]declaration (DRagLint.Core.LintBudget.pas), [dclDragLintWizard]DRagLint.Core.LintBudget.RuleBudgetEndFile (DRagLint.Core.LintBudget.pas), [dclDragLintWizard]DRagLint.Core.LintBudget.RuleBudgetNoteMessage (DRagLint.Core.LintBudget.pas), [dclDragLintWizard]DRagLint.Core.LintBudget.TRuleBudgetClock.CloseSlice (DRagLint.Core.LintBudget.pas), [dclDragLintWizard]DRagLint.Core.LintBudget.TRuleBudgetClock.Create (DRagLint.Core.LintBudget.pas), [dclDragLintWizard]DRagLint.Core.LintBudget.TRuleBudgetClock.Skips (DRagLint.Core.LintBudget.pas)</para>
+  /// <para>Used by: [dclDragLintWizard,drag-lint]declaration (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.RuleBudgetEndFile (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.RuleBudgetNoteMessage (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.TRuleBudgetClock.CloseSlice (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.TRuleBudgetClock.Create (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.TRuleBudgetClock.Skips (DRagLint.Core.LintBudget.pas), [drag-lint]DRagLint.V151.Dispatch.CloseBudget (DRagLint.V151.Dispatch.pas)</para>
   /// <para>Used in units: DRagLint.Core.LintBudget, DRagLint.V151.Dispatch</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -85,7 +85,7 @@ type
 /// <remarks>
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.LintBudget.LintChildTimeoutMs (DRagLint.Core.LintBudget.pas)</para>
+/// <para>Called from: DRagLint.Core.LintBudget.IsLibrarySourceFile (DRagLint.Core.LintBudget.pas), DRagLint.Core.LintBudget.LintChildTimeoutMs (DRagLint.Core.LintBudget.pas)</para>
 /// <para>Calls: ExtractFileName, LowerCase</para>
 /// <para>Returns: LowerCase(ExtractFileName(pDbPath)).StartsWith('library-')</para>
 /// <!-- drag-lint:auto END -->
@@ -100,7 +100,7 @@ function IsLibraryIndexPath(const pDbPath: string): Boolean;
 /// <remarks>
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: [drag-lint]DRagLint.LSP.Server.TLSPServer.RunFullRulesLint (DRagLint.LSP.Server.pas), [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TLintDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas)</para>
+/// <para>Called from: [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RunFullRulesChild (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.RunFullRulesLint (DRagLint.LSP.Server.pas), [dclDragLintWizard]DragLint.Plugin.LiveDiagnostics.TLintDiagnosticProvider.GetDiagnostics (DragLint.Plugin.LiveDiagnostics.pas)</para>
 /// <para>Calls: DRagLint.Core.LintBudget.IsLibraryIndexPath</para>
 /// <para>Returns: if IsLibraryIndexPath(pOwningDbPath) then LINT_CHILD_LIBRARY_TIMEOUT_MS</para>
 /// <seealso cref="DRagLint.Core.LintBudget.IsLibraryIndexPath"/>
@@ -119,7 +119,14 @@ function LintChildTimeoutMs(const pOwningDbPath: string): Cardinal;
 /// <returns>True when the file lies under one of pLibraryRoots, or when pOwningDbs
 /// is non-empty and EVERY entry is a platform-library index (IsLibraryIndexPath).
 /// A unit owned by a library AND a project index stays analysable.</returns>
-/// <remarks>Pure; thread-safe.</remarks>
+/// <remarks>
+/// Pure; thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: DRagLint.Core.LintBudget.IsLibraryIndexPath, IncludeTrailingPathDelimiter, LowerCase</para>
+/// <para>Returns: True</para>
+/// <seealso cref="DRagLint.Core.LintBudget.IsLibraryIndexPath"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsLibrarySourceFile(const pFilePath: string; const pLibraryRoots: array of string;  // dl:ok unused-public-symbol@bfd4 -- REVIEWED 2026-12-01 INT 3b:
   const pOwningDbs: TArray<string>): Boolean;
 
@@ -154,7 +161,14 @@ function RuleBudgetEffectiveMs(pConfigMs: Integer): Integer;
 /// RULE_BUDGET_SCALE_STEP_KB, at most RULE_BUDGET_SCALE_MAX times pBudgetMs. A rule's time grows with the file, so a flat
 /// budget skipped rules on the largest units (CLI.pas, Storage.SQLite.pas) as soon as the machine was busy; the unit is
 /// never edited to fit the budget.</returns>
-/// <remarks>Pure; thread-safe.</remarks>
+/// <remarks>
+/// Pure; thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V151.Dispatch.TV151Dispatch.CheckFile (DRagLint.V151.Dispatch.pas)</para>
+/// <para>Calls: Int64, Integer, Min</para>
+/// <para>Returns: pBudgetMs; pBudgetMs * Integer(Min(Steps + 1, RULE_BUDGET_SCALE_MAX))</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RuleBudgetScaledMs(pBudgetMs: Integer; pSizeBytes: Int64): Integer;
 
 /// <summary>Opens the budget of one file on the calling thread.</summary>

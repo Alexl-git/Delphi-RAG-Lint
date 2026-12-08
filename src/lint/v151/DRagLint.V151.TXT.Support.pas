@@ -88,33 +88,41 @@ function TxtSanitizeUtf8(const AUtf8: TBytes): TBytes;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
-/// <para>Calls: CharInSet, Copy, DRagLint.V151.TXT.Support.ExcludedCallee, DRagLint.V151.TXT.Support.IsHumanText, DRagLint.V151.TXT.Support.IsIdChar, DRagLint.V151.TXT.Support.IsIdStart, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.TodoMarker, LowerCase</para>
-/// <para>Complexity: 98 (cyclomatic, outer body), 206 lines (full implementation)</para>
+/// <para>Calls: CharInSet, Copy, DRagLint.V151.TXT.Support.CodeLocationOutsideDialog, DRagLint.V151.TXT.Support.ExcludedCallee, DRagLint.V151.TXT.Support.FlushStatement, DRagLint.V151.TXT.Support.IsHumanText, DRagLint.V151.TXT.Support.IsIdChar, DRagLint.V151.TXT.Support.IsIdStart, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.StartsSqlWord, DRagLint.V151.TXT.Support.TodoContinuesProse, DRagLint.V151.TXT.Support.TodoMarker, LowerCase, MatchStr</para>
+/// <para>Complexity: 109 (cyclomatic, outer body), 225 lines (full implementation)</para>
+/// <seealso cref="DRagLint.V151.TXT.Support.CodeLocationOutsideDialog"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.ExcludedCallee"/>
+/// <seealso cref="DRagLint.V151.TXT.Support.FlushStatement"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.IsHumanText"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.IsIdChar"/>
-/// <seealso cref="DRagLint.V151.TXT.Support.IsIdStart"/>
-/// <seealso cref="DRagLint.V151.TXT.Support.MakeFinding"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>);
 
-/// <summary>Compares the start of ASource with the header template found for AFilePath.</summary>
+/// <summary>Compares the start of ASource with the header template of AFilePath: the lint config
+/// key "header" when it is set (INBOX-151 #18), else drag-lint-header.txt.</summary>
 /// <param name="ASource">Decoded source text.</param>
-/// <param name="AFilePath">The unit; the template file is searched from its directory upwards.</param>
-/// <param name="AOut">One finding appended when the header is missing or different. Nothing when no template file exists.</param>
+/// <param name="AFilePath">The unit; drag-lint-header.txt is searched from its directory upwards.</param>
+/// <param name="AHeaderOption">The "header" string option; '' = not set, use drag-lint-header.txt.
+/// A value with a line break, or one that starts with a comment opener ({, (*, //), is the template
+/// text; any other one-line value is the path of a template file (relative to AConfigDir).</param>
+/// <param name="AConfigDir">Folder of the lint config; '' = relative paths resolve against the unit's folder.</param>
+/// <param name="AOut">One finding appended when the header is missing or different, or when the
+/// template file the key names does not exist. Nothing when neither the key nor a template file exists.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
-/// <para>Calls: DRagLint.V151.TXT.Support.FindTemplate, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.SplitTrimmedLines, Format</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 28 lines (full implementation)</para>
+/// <para>Calls: DRagLint.V151.TXT.Support.FindTemplate, DRagLint.V151.TXT.Support.HeaderOptionIsText, DRagLint.V151.TXT.Support.HeaderOptionPath, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.SplitTrimmedLines, ExtractFileName, Format</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 52 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.V151.TXT.Support.FindTemplate"/>
+/// <seealso cref="DRagLint.V151.TXT.Support.HeaderOptionIsText"/>
+/// <seealso cref="DRagLint.V151.TXT.Support.HeaderOptionPath"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.MakeFinding"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.SplitTrimmedLines"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure TxtCheckHeader(const ASource, AFilePath: string; AOut: TList<TLintFinding>);
+procedure TxtCheckHeader(const ASource, AFilePath, AHeaderOption, AConfigDir: string; AOut: TList<TLintFinding>);
 
 implementation
 
@@ -283,7 +291,34 @@ begin
   Result:= C.IsLetterOrDigit or (C = '_');
 end;
 
-{ todo-comment: the comment text (after the delimiters) starts with one of the two task markers TodoMarker accepts. }
+{ todo-comment (FP-F3 1.67): True when the option part of a task marker -- the text before its first ':' -- carries
+  the option -<AFlag><AValue> as a whole word (AFlag and AValue upper case; blanks between flag and value allowed,
+  `-o YADF`; `-oYADFX` is another value). }
+function TodoHasOption(const ASnippet: string; AFlag: Char; const AValue: string): Boolean;
+var
+  Head   : string;
+  P, I, N: Integer;
+begin
+  Result:= False;
+  Head:= UpperCase(ASnippet);
+  P:= Pos(':', Head);
+  if P > 0 then Head:= Copy(Head, 1, P - 1);
+  N:= Length(Head);
+  for P:= 1 to N - 1 do
+    if (Head[P] = '-') and (Head[P + 1] = AFlag) and ((P = 1) or CharInSet(Head[P - 1], [' ', #9])) then
+    begin
+      I:= P + 2;
+      while (I <= N) and CharInSet(Head[I], [' ', #9]) do Inc(I);
+      if (Copy(Head, I, Length(AValue)) = AValue)
+        and ((I + Length(AValue) > N) or not Head[I + Length(AValue)].IsLetterOrDigit) then Exit(True);
+    end;
+end;
+
+{ todo-comment: the comment text (after the delimiters) starts with one of the two task markers TodoMarker accepts.
+  FP-F3 (1.67): only the delimiter's own run of '/', '*', '!' is skipped before the blanks, so a marker quoted after
+  other text inside the comment does not count; and the stubs tools write are not open work: a marker with the owner
+  option -o YADF (the YADF formatter's unclosed-block note) or the category option -c MM (the IDE class completion's
+  default body). }
 function TodoMarker(const AText: string; AStart: Integer; out ASnippet: string): Boolean;
 var
   I, J, N: Integer;
@@ -292,7 +327,8 @@ begin
   ASnippet:= '';
   N:= Length(AText);
   I:= AStart;
-  while (I <= N) and CharInSet(AText[I], ['/', '*', '!', ' ', #9]) do Inc(I);
+  while (I <= N) and CharInSet(AText[I], ['/', '*', '!']) do Inc(I);
+  while (I <= N) and CharInSet(AText[I], [' ', #9]) do Inc(I);
   J:= I;
   while (J <= N) and AText[J].IsLetter do Inc(J);
   W:= Copy(AText, I, J - I);
@@ -306,6 +342,41 @@ begin
   ASnippet:= Trim(Copy(AText, I, J - I));
   if (ASnippet <> '') and (ASnippet[Length(ASnippet)] = '}') then
     SetLength(ASnippet, Length(ASnippet) - 1);
+  if TodoHasOption(ASnippet, 'O', 'YADF') or TodoHasOption(ASnippet, 'C', 'MM') then
+  begin
+    ASnippet:= '';
+    Result:= False;
+  end;
+end;
+
+{ todo-comment (FP-F3 1.67): True when the `//` comment at ASlash is the whole of its line, its marker word is followed
+  by prose (a blank, then a lower-case letter or '('), and the line above is a `//` comment line that stops mid-sentence
+  (it ends in a letter, digit, ',' or '-'): the word TODO only continues a wrapped sentence, it opens no work. }
+function TodoContinuesProse(const AText: string; ALineStart, ASlash: Integer): Boolean;
+var
+  I, N, PrevEnd, PrevStart: Integer;
+  Prev: string;
+begin
+  Result:= False;
+  N:= Length(AText);
+  for I:= ALineStart to ASlash - 1 do
+    if not CharInSet(AText[I], [' ', #9]) then Exit;
+  I:= ASlash + 2;
+  while (I <= N) and CharInSet(AText[I], ['/', '*', '!']) do Inc(I);
+  while (I <= N) and CharInSet(AText[I], [' ', #9]) do Inc(I);
+  while (I <= N) and AText[I].IsLetter do Inc(I);
+  if (I > N) or (AText[I] <> ' ') then Exit;
+  while (I <= N) and (AText[I] = ' ') do Inc(I);
+  if (I > N) or not ((AText[I] = '(') or AText[I].IsLower) then Exit;
+  PrevEnd:= ALineStart - 2; { skip the #10 that ends the line above }
+  if PrevEnd < 1 then Exit;
+  if AText[PrevEnd] = #13 then Dec(PrevEnd);
+  if (PrevEnd < 1) or (AText[PrevEnd] = #10) then Exit; { the line above is empty }
+  PrevStart:= PrevEnd;
+  while (PrevStart > 1) and (AText[PrevStart - 1] <> #10) do Dec(PrevStart);
+  Prev:= Trim(Copy(AText, PrevStart, PrevEnd - PrevStart + 1));
+  Result:= (Length(Prev) > 2) and StartsStr('//', Prev)
+    and (Prev[Length(Prev)].IsLetterOrDigit or CharInSet(Prev[Length(Prev)], [',', '-']));
 end;
 
 function WordCount(const AText: string): Integer;
@@ -540,7 +611,7 @@ begin
   APending.Clear;
 end;
 
-procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>);  // dl:ok deep-nesting@2330, cyclomatic-complexity@7de0, cognitive-complexity@6060, too-many-locals@cb16 -- REVIEWED 2026-11-20 v1522 INT: one hand-written scanner over the source text; each branch is one lexical shape, splitting it would scatter the scanner state
+procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>);  // dl:ok deep-nesting@2330, cyclomatic-complexity@7de0, cognitive-complexity@6355, too-many-locals@cb16, boolean-flag-parameter@ba38 -- v1522 INT: one hand-written scanner over the source text; each branch is one lexical shape, splitting it would scatter the scanner state; REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried mode switch: one body, two call-site shapes; splitting it would duplicate the body and change the signature its callers share, out of scope for a lint pass
 var
   S: string;
   I, N, Line, LineStart, Depth, J, StartLine, StartCol, NTodo, NHard, K: Integer;
@@ -621,8 +692,8 @@ begin
             and (PrevOp <> '=') and (PrevOp <> '<>') then
           begin
             InExcluded:= CodeLocationOutsideDialog(Content, Parens);
-            for K:= 0 to Parens.Count - 1 do
-              if ExcludedCallee(Parens[K]) then InExcluded:= True;
+            for var LItem in Parens do
+              if ExcludedCallee(LItem) then InExcluded:= True;
             if not InExcluded then
             begin
               Snippet:= Copy(Content, 1, CSNIPPET_MAX);
@@ -638,7 +709,8 @@ begin
       end
       else if (C = '/') and (I < N) and (S[I + 1] = '/') then
       begin
-        if AWantTodo and (NTodo < TXT_MAX_PER_RULE) and TodoMarker(S, I + 2, Snippet) then
+        if AWantTodo and (NTodo < TXT_MAX_PER_RULE) and TodoMarker(S, I + 2, Snippet)
+          and not TodoContinuesProse(S, LineStart, I) then
         begin
           AOut.Add(MakeFinding('todo-comment', AFilePath, Line, I - LineStart + 1,
             I - LineStart + 1 + Length(Snippet), 'hint', 'Open work marker in a comment: ' + Snippet));
@@ -801,15 +873,57 @@ begin
   end;
 end;
 
-procedure TxtCheckHeader(const ASource, AFilePath: string; AOut: TList<TLintFinding>);
+{ True when the "header" option value is template TEXT: it spans lines, or starts like a Pascal comment. }
+function HeaderOptionIsText(const AValue: string): Boolean;
+begin
+  var Lead: string:= TrimLeft(AValue);
+  Result:= AValue.Contains(#10) or AValue.Contains(#13)
+    or StartsStr('{', Lead) or StartsStr('(*', Lead) or StartsStr('//', Lead);
+end;
+
+{ The template file the "header" option names: rooted as given, else under the config folder (the unit's
+  folder when the config has none). }
+function HeaderOptionPath(const AValue, AConfigDir, AFilePath: string): string;
+begin
+  var V: string:= Trim(AValue);
+  if TPath.IsPathRooted(V) then Exit(ExpandFileName(V));
+  var Base: string:= if AConfigDir <> '' then AConfigDir else ExtractFilePath(ExpandFileName(AFilePath));
+  Result:= ExpandFileName(TPath.Combine(Base, V));
+end;
+
+procedure TxtCheckHeader(const ASource, AFilePath, AHeaderOption, AConfigDir: string; AOut: TList<TLintFinding>);
+const
+  FROM_KEY = 'the lint config key "header"';
 var
-  TplPath, Tpl: string;
+  TplPath, Tpl, From: string;
   T, F: TArray<string>;
   NT, I, Bad: Integer;
 begin
-  TplPath:= FindTemplate(AFilePath);
-  if TplPath = '' then Exit;
-  Tpl:= TFile.ReadAllText(TplPath, TEncoding.UTF8);
+  if AHeaderOption = '' then
+  begin
+    TplPath:= FindTemplate(AFilePath);
+    if TplPath = '' then Exit;
+    Tpl:= TFile.ReadAllText(TplPath, TEncoding.UTF8);
+    From:= TXT_HEADER_FILE;
+  end
+  else if HeaderOptionIsText(AHeaderOption) then
+  begin
+    Tpl:= AHeaderOption;
+    From:= FROM_KEY;
+  end
+  else
+  begin
+    TplPath:= HeaderOptionPath(AHeaderOption, AConfigDir, AFilePath);
+    if not TFile.Exists(TplPath) then
+    begin
+      { a mistyped path must not turn into a one-line "header" every unit fails }
+      AOut.Add(MakeFinding('file-header', AFilePath, 1, 1, 1, 'hint',
+        Format('Header template file not found: %s (%s)', [TplPath, FROM_KEY])));
+      Exit;
+    end;
+    Tpl:= TFile.ReadAllText(TplPath, TEncoding.UTF8);
+    From:= ExtractFileName(TplPath);
+  end;
   T:= SplitTrimmedLines(Tpl);
   NT:= Length(T);
   while (NT > 0) and (T[NT - 1] = '') do Dec(NT);
@@ -825,10 +939,10 @@ begin
   if Bad < 0 then Exit;
   if Bad = 0 then
     AOut.Add(MakeFinding('file-header', AFilePath, 1, 1, 1, 'hint',
-      'File does not start with the header from ' + TXT_HEADER_FILE))
+      'File does not start with the header from ' + From))
   else
     AOut.Add(MakeFinding('file-header', AFilePath, Bad + 1, 1, 1, 'hint',
-      Format('File header differs from %s at line %d', [TXT_HEADER_FILE, Bad + 1])));
+      Format('File header differs from %s at line %d', [From, Bad + 1])));
 end;
 
 end.

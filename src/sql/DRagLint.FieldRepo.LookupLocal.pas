@@ -30,7 +30,14 @@ uses
 /// tier), no table, the dataset not in the form, the connection of the dataset not stated in a DFM (names
 /// fieldrepo.lookup.local.module), the module not found, a DFM or unit that cannot be edited safely (the DFM writer's
 /// refusals: conditional compilation, a line that holds other code) or holds a non-ASCII byte.</returns>
-/// <remarks>The probe never writes. It reads the DFM of the form and of the module and the units beside them.</remarks>
+/// <remarks>
+/// The probe never writes. It reads the DFM of the form and of the module and the units beside them.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: Default, DRagLint.FieldRepo.LookupLocal.PlanOf</para>
+/// <para>Returns: Default(TLookupFallback)</para>
+/// <seealso cref="DRagLint.FieldRepo.LookupLocal.PlanOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LookupLocalProbe(const pSettings: TLookupSettings; const pFacts: ILookupFacts): TLookupFallbackProbe;  // dl:ok unused-public-symbol@009d -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 /// <summary>The tier 1 / 2 plan: the file changes that add the local dataset.</summary>
@@ -44,8 +51,15 @@ function LookupLocalProbe(const pSettings: TLookupSettings; const pFacts: ILooku
 /// Raises EDfmWriteError when the fallback is not available (the planner calls the plan only after an available
 /// probe) or when pFallback.RefName is not what the files give now (a stale probe).</returns>
 /// <exception cref="EDfmWriteError">The fallback is not available, or the probe is stale.</exception>
-/// <remarks>The plan reads the files at the time of the call. The planner has to give a second lookup into the same
-/// table the files of the first one (or call the probe again after applying), else it generates the component twice.</remarks>
+/// <remarks>
+/// The plan reads the files at the time of the call. The planner has to give a second lookup into the same
+/// table the files of the first one (or call the probe again after applying), else it generates the component twice.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: DRagLint.FieldRepo.LookupLocal.PlanOf, SameText</para>
+/// <para>Returns: VPlan.Changes</para>
+/// <seealso cref="DRagLint.FieldRepo.LookupLocal.PlanOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LookupLocalPlan(const pSettings: TLookupSettings; const pFacts: ILookupFacts): TLookupFallbackPlan;  // dl:ok unused-public-symbol@325f -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 implementation

@@ -135,9 +135,13 @@ procedure ArmBusyTimeout(AConn: TFDConnection; ABusyTimeoutMs: Integer = DEFAULT
 /// so a value with trailing spaces (a .dfm Caption = 'OGP  ') reads back with
 /// them; FireDAC's default True trimmed them. Pinned by
 /// run_store_trailing_space.ps1 (B1, C1).
-/// Thread-safe: touches only AConn.
+/// A READONLY-ATTRIBUTE FILE (1.68 LIBSHARE, IsImmutableIndexFile) is opened
+/// file:&lt;path&gt;?immutable=1 with OpenMode=ReadOnly instead: no lock, no
+/// sidecar. Falls back to the read-write open when URI filenames could not be
+/// switched on or that open fails. Pinned by run_v168_LIBSHARE.ps1.
+/// Thread-safe: touches only AConn (and, once per process, the URI switch).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CountStaleFilesWithoutCallEdges (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestSchema (DRagLint.CLI.pas), DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoQueryHints (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoTop (DRagLint.CLI.Export.pas) (+11 more)</para>
+/// <para>Called from: DRagLint.CLI.CountStaleFilesWithoutCallEdges (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestSchema (DRagLint.CLI.pas), DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoQueryHints (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoTop (DRagLint.CLI.Export.pas) (+16 more)</para>
 /// <para>Calls: DRagLint.Storage.FileMembership.ArmBusyTimeout, DRagLint.Storage.FileMembership.HeaderSaysWal</para>
 /// <seealso cref="DRagLint.Storage.FileMembership.ArmBusyTimeout"/>
 /// <seealso cref="DRagLint.Storage.FileMembership.HeaderSaysWal"/>
@@ -145,6 +149,26 @@ procedure ArmBusyTimeout(AConn: TFDConnection; ABusyTimeoutMs: Integer = DEFAULT
 /// </remarks>
 procedure ConnectReadOnly(AConn: TFDConnection; const ADbPath: string;
   ABusyTimeoutMs: Integer = DEFAULT_BUSY_TIMEOUT_MS);
+
+/// <summary>True when the SQLite file APath is to be read IMMUTABLE: its
+/// ReadOnly attribute is set and no non-empty -wal lies beside it.</summary>
+/// <param name="APath">Full path to a .sqlite file.</param>
+/// <returns>False for an empty path, a missing file, a writable file, or a
+/// ReadOnly file whose -wal still holds pages (an immutable open would read
+/// past them).</returns>
+/// <remarks>
+/// The ReadOnly attribute is the contract of a SHARED library copy (1.68
+/// LIBSHARE: one copy per library schema version, shared by every lane):
+/// nobody writes it. ConnectReadOnly opens such a file through
+/// file:&lt;path&gt;?immutable=1 with SQLITE_OPEN_READONLY, which takes no lock
+/// and creates no -wal, -shm or -journal. The read-write reader open (R21)
+/// created a 0-byte -wal and a 32 KB -shm beside a ReadOnly file on its
+/// first open and could not remove them at close (measured 2026-12-06).
+/// TSQLiteSymbolStore opens such a file read-only even when asked for a
+/// writer. Pinned by tests\autotest\run_v168_LIBSHARE.ps1.
+/// Thread-safe: reads file metadata only.
+/// </remarks>
+function IsImmutableIndexFile(const APath: string): Boolean;
 
 /// <summary>Connects AConn to the SQLite file ADbPath as a WRITER: a private
 /// cache, the busy timeout armed before the connect, normal (not exclusive)
@@ -431,20 +455,98 @@ begin
   AConn.UpdateOptions.LockWait     := True;
 end; // procedure
 
-procedure ConnectReadOnly(AConn: TFDConnection; const ADbPath: string; ABusyTimeoutMs: Integer);
+{ ---- immutable reader (1.68 LIBSHARE) ---------------------------------------- }
+
+const
+  SQLITE_CONFIG_URI = 17; { sqlite3.h: process-wide switch, URI filenames on every open }
+  SQLITE_RESULT_OK  = 0 ;
+
+type
+  TSqliteConfigInt = function(AOp, AValue: Integer): Integer; cdecl;
+
+var
+  GUriTried    : Boolean = False;
+  GUriFilenames: Boolean = False;
+
+{ FireDAC opens without SQLITE_OPEN_URI and the shipped sqlite3.dll is not built
+  with SQLITE_USE_URI, so a file: name is only a URI after sqlite3_config(
+  SQLITE_CONFIG_URI, 1) -- legal only BEFORE sqlite3_initialize, which FireDAC
+  calls when it loads the DLL at the first connect. Hence: once, before the
+  first connect of the process. LoadLibrary by the exe folder's full path (no
+  current-directory search) finds the module FireDAC loads next, which searches
+  the exe folder first; it stays loaded on purpose, a FreeLibrary to
+  refcount 0 would drop the setting. Too late (the DLL already initialised,
+  e.g. inside the IDE) answers SQLITE_MISUSE: the switch stays off and
+  ConnectReadOnly keeps the read-write reader. }
+procedure EnsureUriFilenames;
+var
+  H : HMODULE         ;
+  Fn: TSqliteConfigInt;
+begin
+  if GUriTried then Exit;
+  GUriTried:= True;
+  H:= LoadLibrary(PChar(ExtractFilePath(ParamStr(0)) + 'sqlite3.dll'));  // dl:ok handle-leak@7966 -- REVIEWED 2026-12-07 v168 LIBSHARE: kept loaded on purpose -- FreeLibrary to refcount 0 would drop the process-wide SQLITE_CONFIG_URI setting; once per process (GUriTried)
+  if H = 0 then Exit;
+  @Fn:= GetProcAddress(H, 'sqlite3_config');
+  GUriFilenames:= Assigned(Fn) and (Fn(SQLITE_CONFIG_URI, 1) = SQLITE_RESULT_OK);
+end;
+
+function IsImmutableIndexFile(const APath: string): Boolean;
+var
+  Attr: DWORD ;
+  Wal : string;
+begin
+  Result:= False;
+  if APath = '' then Exit;
+  Attr:= GetFileAttributes(PChar(APath));
+  if (Attr = INVALID_FILE_ATTRIBUTES) or ((Attr and FILE_ATTRIBUTE_READONLY) = 0)
+    or ((Attr and FILE_ATTRIBUTE_DIRECTORY) <> 0) then Exit;
+  Wal:= APath + '-wal';
+  Result:= (not TFile.Exists(Wal)) or (TFile.GetSize(Wal) = 0);
+end;
+
+{ sqlite.org/uri.html: '/' separators, a leading '/' before the drive letter,
+  and '%', '?', '#' (and blanks, for safety) percent-encoded. }
+function ImmutableUri(const APath: string): string;
+begin
+  Result:= ExpandFileName(APath)
+    .Replace('%', '%25').Replace('?', '%3f').Replace('#', '%23').Replace(' ', '%20')
+    .Replace('\', '/');
+  Result:= 'file:///' + Result + '?immutable=1';
+end;
+
+procedure ConnectReader(AConn: TFDConnection; const ADatabase, AOpenMode, AHeaderPath: string;
+  ABusyTimeoutMs: Integer);
 begin
   AConn.DriverName:= 'SQLite';
-  AConn.Params.Values['Database'   ]:= ADbPath;
-  AConn.Params.Values['OpenMode'   ]:= 'ReadWrite'; { never CREATE; not ReadOnly: a read-only last closer cannot checkpoint (R21) }
+  AConn.Params.Values['Database'   ]:= ADatabase;
+  AConn.Params.Values['OpenMode'   ]:= AOpenMode;
   AConn.Params.Values['SharedCache']:= 'False';     { private cache: an in-process writer must never share it }
   AConn.Params.Values['LockingMode']:= 'Normal';
-  AConn.Params.Values['JournalMode']:= if HeaderSaysWal(ADbPath) then 'WAL' else 'Delete';
+  AConn.Params.Values['JournalMode']:= if HeaderSaysWal(AHeaderPath) then 'WAL' else 'Delete';
   AConn.Params.Values['Synchronous']:= 'Normal';
   ArmBusyTimeout(AConn, ABusyTimeoutMs);
   AConn.FormatOptions.StrsTrim:= False; { O5: fetch 'OGP  ' as stored, never trimmed }
   AConn.LoginPrompt:= False;
   AConn.Connected  := True;
   AConn.ExecSQL('PRAGMA query_only = ON'); { reject every write on this handle }
+end; // procedure
+
+procedure ConnectReadOnly(AConn: TFDConnection; const ADbPath: string; ABusyTimeoutMs: Integer);
+begin
+  EnsureUriFilenames;
+  if GUriFilenames and IsImmutableIndexFile(ADbPath) then
+  begin
+    try
+      ConnectReader(AConn, ImmutableUri(ADbPath), 'ReadOnly', ADbPath, ABusyTimeoutMs);
+      Exit;
+    except  // dl:ok try-except-swallowed@fa7c -- REVIEWED 2026-12-07 v168 LIBSHARE: deliberate fallback -- a failed immutable open (URI read as a plain name) drops to the read-write reader on the next line, which raises its own error
+      { deliberate fallback, not a swallow: a sqlite3.dll FireDAC loaded from elsewhere
+        reads the URI as a plain name and fails; the read-write reader below still works }
+      on E: Exception do AConn.Connected:= False;
+    end; // try
+  end;
+  ConnectReader(AConn, ADbPath, 'ReadWrite', ADbPath, ABusyTimeoutMs);
 end; // procedure
 
 function WriterBusyTimeoutMs(ARequested: Integer): Integer;
@@ -590,6 +692,7 @@ end;
 
 procedure ConnectWriter(AConn: TFDConnection; const ADbPath: string; ABusyTimeoutMs: Integer);
 begin
+  EnsureUriFilenames; { a writer is often the process's FIRST connect (index): the switch must precede it }
   AConn.DriverName:= 'SQLite';
   AConn.Params.Values['Database'   ]:= ADbPath;
   AConn.Params.Values['SharedCache']:= 'False'; { private cache: see ConnectReadOnly }

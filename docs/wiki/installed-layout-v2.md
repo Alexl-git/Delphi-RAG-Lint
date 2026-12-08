@@ -24,13 +24,33 @@ folder. It exits 0 even when the file does not exist.
 2. **`%APPDATA%\drag-lint\drag-lint.json`**, only with `DRAGLINT_LAYOUT=v2` and only if the file exists.
 3. **`drag-lint.json` beside the exe.**
 
-`--config <file>` still names one file for one verb and bypasses the lookup. A local
-`.drag-lint.json` still merges over whichever file answered. Relative paths resolve against the folder
+`--config <file>` still names one file for one verb and bypasses the lookup. Relative paths resolve against the folder
 the file was found in.
 
+## A local `.drag-lint.json` (1.67: replaces, never merges sections)
+
+The first `.drag-lint.json` found walking up from the working folder is the local file. What it does depends on one
+thing, whether it declares an `"indexes"` block:
+
+* **With `"indexes"`:** its `outDir`, `exclude` and `sections` REPLACE the resolved file's whole `indexes` block.
+  Sections are never merged: `index --all`, `impact --all-projects`, `resolve-dbs` and every other verb that walks
+  sections see the local sections only, and a local section without `db` lands under the LOCAL `outDir`, never the
+  installed one. One stderr line names both files (`drag-lint: note: <local> replaces <manifest> ...`), once per run --
+  the workers of `index --all --jobs N` stay quiet.
+* **Without `"indexes"`** (CLI defaults such as `db` or `rule`, or `settings` / `docs` keys only): the resolved file's
+  sections stand; the local `settings` / `docs` keys override it key by key.
+
+Precedence of the `indexes` block, highest first: a local `.drag-lint.json` that declares `"indexes"`, then the explicit
+manifest, then `%APPDATA%\drag-lint\drag-lint.json` (layout v2 only), then `drag-lint.json` beside the exe.
+`manifest where` shows the local file and its effect (`local:` line; JSON key `local` with `path`, `indexes`,
+`effect`).
+
+Before 1.67 a local file's sections were APPENDED to the installed ones (same name replaced), so `index --all` run from
+a test folder also indexed every installed section (owner ruling 2026-12-06).
+
 An engine copy that must not see the machine's `.drag-lint.json` (for example a private test copy run from a folder
-below your projects) sets `"settings": {"ignoreLocalConfig": true}` in ITS OWN `drag-lint.json`: that engine then merges and loads no
-`.drag-lint.json` found by walking up from the working directory (neither the manifest merge nor the (loaded defaults from ...) defaults). Off unless set; the Config tool does not write the key.
+below your projects) sets `"settings": {"ignoreLocalConfig": true}` in ITS OWN `drag-lint.json`: that engine then reads no
+`.drag-lint.json` found by walking up from the working directory (neither for the manifest nor for the (loaded defaults from ...) defaults). Off unless set; the Config tool does not write the key.
 
 ## Move the manifest: `manifest migrate`
 

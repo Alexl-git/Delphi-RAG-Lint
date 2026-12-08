@@ -7,6 +7,7 @@
     B  CONTROL: a dll-win64 exe already present -> nothing is staged, its bytes are unchanged
     C  CONTROL: neither exe -> returns $false, dll-win64 not created
     D  prepare_battery.ps1 actually calls it (text check; without the call a worktree never gets staged)
+    G  (1.67 ENGSTAGE-SAFE) a drag-lint.json is never staged: not from the build folder, and an existing one is left alone
   Run:  pwsh -File tests\autotest\run_deployed_engine_stage_guard.ps1
 #>
 [CmdletBinding()]
@@ -58,6 +59,20 @@ try {
   # F CONTROL: worktree whose staged exe already IS the build's bytes -> nothing to do.
   $re2 = Initialize-DeployedEngineStage -Repo $e
   Check 'F CONTROL: worktree with the build already staged -> nothing restaged' (-not $re2) "(returned $re2)"
+  # G (1.67 ENGSTAGE-SAFE, same rule as Copy-EngineFolder / MANIFEST-SAFE M5): the stage never copies a drag-lint.json.
+  # G1 a build folder holding a drag-lint.json -> the staged dll-win64 gets the exe + companions but NO manifest.
+  $g = New-Tree 'g' $true $false
+  [IO.File]::WriteAllText((Join-Path $g 'src\cli\Win64\Debug\drag-lint.json'), '{"indexes":{"outDir":"C:\\Projects\\.drag-lint"}}')
+  $rg = Initialize-DeployedEngineStage -Repo $g
+  $dg = Join-Path $g 'third_party\dll-win64'
+  Check 'G1 the build folder''s drag-lint.json is NOT staged' ($rg -and (Test-Path (Join-Path $dg 'drag-lint.exe')) -and -not (Test-Path (Join-Path $dg 'drag-lint.json'))) "(returned $rg)"
+  # G2 a WORKTREE whose dll-win64 already holds a manifest (the tracked one) -> restaging the exe leaves those bytes alone.
+  $h = New-Tree 'h' $true $true
+  [IO.File]::WriteAllText((Join-Path $h '.git'), 'gitdir: C:/nowhere/.git/worktrees/h')
+  [IO.File]::WriteAllText((Join-Path $h 'src\cli\Win64\Debug\drag-lint.json'), '{"lane":"build"}')
+  [IO.File]::WriteAllText((Join-Path $h 'third_party\dll-win64\drag-lint.json'), '{"tracked":"yes"}')
+  $rh = Initialize-DeployedEngineStage -Repo $h
+  Check 'G2 worktree restage: exe replaced, dll-win64 manifest bytes unchanged' ($rh -and ([IO.File]::ReadAllText((Join-Path $h 'third_party\dll-win64\drag-lint.exe')) -eq 'built') -and ([IO.File]::ReadAllText((Join-Path $h 'third_party\dll-win64\drag-lint.json')) -eq '{"tracked":"yes"}')) "(returned $rh)"
 } finally {
   if (Test-Path -LiteralPath $tmp) { [IO.Directory]::Delete($tmp, $true) }
 }

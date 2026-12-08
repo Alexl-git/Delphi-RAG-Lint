@@ -19,9 +19,20 @@ uses
 type
   /// <summary>Raised for a bad option: an unknown table, a table that is not a FIB$ registry table, a unit or
   /// module name that is not an identifier, or an unknown mode.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoFibConsumer.RunRepoFibConsumerVerb (DRagLint.CLI.RepoFibConsumer.pas) ?, DRagLint.FieldRepo.FibConsumer.GenFibConsumer (DRagLint.FieldRepo.FibConsumer.pas), DRagLint.FieldRepo.FibConsumer.ParseFibConsumerMode (DRagLint.FieldRepo.FibConsumer.pas), DRagLint.FieldRepo.FibConsumer.ResolveFibTable (DRagLint.FieldRepo.FibConsumer.pas), DRagLint.FieldRepo.FibConsumer.Splice (DRagLint.FieldRepo.FibConsumer.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoFibConsumer, DRagLint.FieldRepo.FibConsumer</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFibConsumerError = class(Exception);
 
   /// <summary>Shape of a generated consumer.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FibConsumer.pas) ?, DRagLint.FieldRepo.FibConsumer.ParseFibConsumerMode (DRagLint.FieldRepo.FibConsumer.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFibConsumerMode = (
     /// <summary>A unit with a constant array of records and a Find function.</summary>
     fcmConst,
@@ -29,6 +40,12 @@ type
     fcmDfm);
 
   /// <summary>What to generate.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FibConsumer.pas) ?, DRagLint.CLI.RepoFibConsumer.Generate (DRagLint.CLI.RepoFibConsumer.pas) ?, DRagLint.CLI.RepoFibConsumer.RunRepoFibConsumerVerb (DRagLint.CLI.RepoFibConsumer.pas), DRagLint.CLI.RepoFibConsumer.UsageError (DRagLint.CLI.RepoFibConsumer.pas) ?, DRagLint.FieldRepo.FibConsumer.GenFibConsumer (DRagLint.FieldRepo.FibConsumer.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.RepoFibConsumer, DRagLint.FieldRepo.FibConsumer</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFibConsumerOptions = record
     /// <summary>The table: its DL_ name or its FIB$ name, case-insensitive.</summary>
     Table: string;
@@ -43,6 +60,12 @@ type
   end;
 
   /// <summary>The generated text.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FibConsumer.pas) ?, DRagLint.CLI.RepoFibConsumer.Generate (DRagLint.CLI.RepoFibConsumer.pas) ?, DRagLint.FieldRepo.FibConsumer.GenFibConsumer (DRagLint.FieldRepo.FibConsumer.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoFibConsumer, DRagLint.FieldRepo.FibConsumer</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFibConsumerSource = record
     /// <summary>The unit source: 7-bit ASCII, CRLF.</summary>
     Pas: string;
@@ -54,6 +77,13 @@ type
 /// <param name="pText">'const' or 'dfm', case-insensitive.</param>
 /// <returns>The mode.</returns>
 /// <exception cref="EFibConsumerError">Any other text.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoFibConsumer.RunRepoFibConsumerVerb (DRagLint.CLI.RepoFibConsumer.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: VMode</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParseFibConsumerMode(const pText: string): TFibConsumerMode;
 
 
@@ -63,10 +93,24 @@ function ParseFibConsumerMode(const pText: string): TFibConsumerMode;
 /// <returns>The unit (and, for fcmDfm, the form): identical bytes for identical repository content.</returns>
 /// <exception cref="EFibConsumerError">The table is unknown for the repository's schema version or is not one of
 /// the four FIB$ registry tables; a name is not an identifier.</exception>
-/// <remarks>The data part is exactly what `repo gen-const` (fcmConst) or `repo gen-const --datamodule` (fcmDfm)
+/// <exception cref="EConstGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule: data module name "; via DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule: the class T; via DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule: unit name " (+1 more)</exception>
+/// <remarks>
+/// The data part is exactly what `repo gen-const` (fcmConst) or `repo gen-const --datamodule` (fcmDfm)
 /// writes for that one table; the finder is added before `implementation` and implemented before `end.`.
 /// Keys compare case-sensitively, as Firebird compares the FIB$ key columns. Not thread-safe over one
-/// connection.</remarks>
+/// connection.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoFibConsumer.Generate (DRagLint.CLI.RepoFibConsumer.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule, DRagLint.FieldRepo.ConstGen.CountConstRows, DRagLint.FieldRepo.ConstGen.GenRepoConstUnit, DRagLint.FieldRepo.ConstGen.IsPasIdent, DRagLint.FieldRepo.FibConsumer.ConstFinder, DRagLint.FieldRepo.FibConsumer.DfmLocator, DRagLint.FieldRepo.FibConsumer.FibConsumerStem, DRagLint.FieldRepo.FibConsumer.ResolveFibTable, DRagLint.FieldRepo.FibConsumer.Splice</para>
+/// <para>Returns: Default(TFibConsumerSource)</para>
+/// <para>Catches: EConstGenError (raises EFibConsumerError)</para>
+/// <seealso cref="DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.CountConstRows"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.GenRepoConstUnit"/>
+/// <seealso cref="DRagLint.FieldRepo.ConstGen.IsPasIdent"/>
+/// <seealso cref="DRagLint.FieldRepo.FibConsumer.ConstFinder"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GenFibConsumer(pConn: TFDConnection; const pOptions: TFibConsumerOptions): TFibConsumerSource;
 
 implementation

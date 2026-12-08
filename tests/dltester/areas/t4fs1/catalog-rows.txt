@@ -1,0 +1,16 @@
+run_autocreate_project_db.ps1	DLT.T4fs1.AutocreateProjectDb	t4fs1	23 tests	
+run_completion_detail_type_guard.ps1	DLT.T4fs1.CompletionDetailTypeGuard	t4fs1	11 tests	
+run_completion_member_guard.ps1	DLT.T4fs1.CompletionMemberGuard	t4fs1	38 tests	
+run_concat_in_loop_type_aware.ps1	DLT.T4fs1.ConcatInLoopTypeAwareLsp	t4fs1	20 tests	
+run_cond_doc.ps1	DLT.T4fs1.CondDoc	t4fs1	21 tests	
+run_cond_read.ps1	DLT.T4fs1.CondRead	t4fs1	30 tests	
+run_const_and_type_detail_guard.ps1	DLT.T4fs1.ConstAndTypeDetailGuard	t4fs1	32 tests	
+run_dbselect_all_library_sections.ps1	DLT.T4fs1.DbselectAllLibrarySections	t4fs1	11 tests	
+run_exception_unit_writer.ps1	DLT.T4fs1.ExceptionUnitWriter	t4fs1	51 tests	
+run_explicit_db_strict.ps1	DLT.T4fs1.ExplicitDbStrict	t4fs1	24 tests	
+run_extractor_version_guard.ps1	DLT.T4fs1.ExtractorVersionGuard	t4fs1	14 tests	PARTIAL in one respect 
+run_find_callers_kind_blind.ps1	DLT.T4fs1.FindCallersKindBlind	t4fs1	7 tests	
+run_flow_typeref_not_a_read.ps1	DLT.T4fs1.FlowTyperefNotARead	t4fs1	8 tests	
+run_forward_stub_is_not_a_class.ps1	DLT.T4fs1.ForwardStubIsNotAClass	t4fs1	47 tests	
+run_hover_bundle_guard.ps1	DLT.T4fs1.HoverBundleGuard	t4fs1	38 tests	
+run_hover_callsite.ps1	DLT.T4fs1.HoverCallsite	t4fs1	6 tests	

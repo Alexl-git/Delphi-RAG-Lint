@@ -3,8 +3,9 @@
     A. builds (dcc64) and runs tests\fieldrepo\v163\rg-fib\FibTests.dpr: import-fb fills FIB_VERSION from FIB$VERSION
        (schema 8; ignored below 8 and for DL_ENUMVALUES), the text backup keeps it, the consumer generator
        (DRagLint.FieldRepo.FibConsumer) for const and dfm;
-    B. text backup round trip: fib8.dlrepo.txt (schema 8, FIB_VERSION set on three rows) restores and backs up to the
-       same bytes;
+    B. text backup round trip: fib8.dlrepo.txt (a schema-8 text, FIB_VERSION set on three rows) restores into a missing file
+       (1.67: that creates the current schema 9) and backs up to the same bytes bar the schema number (#DLREPO 9,
+       META_VALUE=9) and the empty DL_DATASET_HOMES trailer;
     C. `repo gen-fib-consumer` for the four tables x --mode const|dfm: two runs give identical bytes, `repo check-const`
        says current, FibConsumerProbe.dpr compiles against the eight units (dcc32 AND dcc64), runs, and prints
        exactly probe-expected.txt (every row found by its own key, a missing key not found, FIB_VERSION values);
@@ -75,8 +76,9 @@ try {
   Check 'B1 restore of the schema-8 fixture' ($r.Code -eq 0) $r.Out
   $bk = Join-Path $work 'r8.txt'
   $r = Run @('repo', 'backup', '--repo', $rf, '--output', $bk)
-  $same = (Test-Path -LiteralPath $bk) -and ([IO.File]::ReadAllText($bk) -ceq [IO.File]::ReadAllText($fx))
-  Check 'B2 backup gives the fixture back byte for byte (FIB_VERSION kept)' (($r.Code -eq 0) -and $same) $r.Out
+  $expect = [IO.File]::ReadAllText($fx).Replace('#DLREPO 8', '#DLREPO 9').Replace('META_VALUE=8', 'META_VALUE=9') + "#end DL_DATASET_HOMES 0`r`n"
+  $same = (Test-Path -LiteralPath $bk) -and ([IO.File]::ReadAllText($bk) -ceq $expect)
+  Check 'B2 backup gives the fixture back byte for byte bar #DLREPO 9, META_VALUE=9 and the empty DL_DATASET_HOMES trailer (FIB_VERSION kept)' (($r.Code -eq 0) -and $same -and [IO.File]::ReadAllText($fx).StartsWith('#DLREPO 8')) $r.Out
   Check 'B3 positive control: the fixture carries three FIB_VERSION lines' (@(Select-String -LiteralPath $fx -Pattern '^FIB_VERSION=').Count -eq 3)
 
   # ---- C: generated consumers, compiled and run ----

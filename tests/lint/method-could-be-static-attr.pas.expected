@@ -1,0 +1,12 @@
+# FP-F1 (1.67 MEASURE-ON, dunitx-test-method, 7 FP): a method whose declaration
+# carries an RTTI attribute ([Test], [Setup], [TestCase(..)]) is found by RTTI on
+# an INSTANCE of the class -- made a class method it is no longer discovered, so
+# the rule (and its autofix) stay silent on it.
+!method-could-be-static 28
+!method-could-be-static 33
+!method-could-be-static 38
+# positive control: the same class's plain helper still fires
+method-could-be-static 43
+# nested-proc-uses-self (re-measure, 1 FP): a nested routine that touches a member makes the method
+# need Self, though its own body only calls the nested routine.
+!method-could-be-static 48

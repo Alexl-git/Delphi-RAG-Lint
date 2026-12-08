@@ -9,13 +9,13 @@
   pass's transaction.
 
     HR1 two processes: while `index --resolve-only` holds its calls pass open
-        (test seam DRAGLINT_TEST_RESOLVE_DELAY_MS), a python reader never sees
+        (test seam DRAGLINT_TEST_RESOLVE_DELAY_MS), a concurrent reader never sees
         fewer resolved refs than before the run (RED before 1.41: it sees 0)
     HR2 the run ends 0 with the same resolved-ref count as before (same rows)
     HR3 a reader while <db>.indexing.lock is held prints the index-in-progress NOTE
     HR4 positive control: without the lock no such NOTE
 
-  Scratch only (-WorkDir); never a real project DB. Needs python on PATH. pwsh 7.
+  Scratch only (-WorkDir); never a real project DB. pwsh 7.
 #>
 [CmdletBinding()]
 param(
@@ -26,6 +26,7 @@ param(
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
 . (Join-Path $PSScriptRoot 'exe-hint.ps1')   # Get-ExeStartFailureHint (GUARD-0XC07B)
 $ErrorActionPreference = 'Stop'
 $script:Failed = $false
@@ -48,7 +49,7 @@ function Run-Exe([string[]]$ArgList, [hashtable]$EnvVars) {
 }
 $CountSql = 'SELECT count(*) FROM refs WHERE symbol_id IS NOT NULL'
 function Resolved([string]$Db) {
-  return [int](& python -I -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute(sys.argv[2]).fetchone()[0])" $Db $CountSql)
+  return [int][DlSqlite]::Scalar($Db, $CountSql)
 }
 
 try {
@@ -65,28 +66,28 @@ try {
   $db = Join-Path $WorkDir 'half.sqlite'
   $first = Run-Exe @('index', $src, '--db', $db) @{}
   if ($first.Code -ne 0) { $hint = Get-ExeStartFailureHint $first.Code; if ($hint) { Write-Host "FATAL: $hint" -ForegroundColor Red }; Write-Host "FATAL: setup index failed: $($first.Out)$($first.Err)" -ForegroundColor Red; exit 2 }
+  # after the setup index: a bare exe (no companion DLLs) must reach the 0xC000007B hint above, not die here (GUARD-0XC07B)
+  Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
   $r0 = Resolved $db
   if ($r0 -le 0) { Write-Host "FATAL: setup resolved no refs ($r0)" -ForegroundColor Red; exit 2 }
 
   # ---- HR1/HR2: a reader sampled while the calls pass holds its transaction ----
-  $readerOut = Join-Path $WorkDir 'reader.out'
-  $reader = Join-Path $WorkDir 'reader.py'
-  [IO.File]::WriteAllText($reader, (@(
-    'import sqlite3, sys, time',
-    'db, secs, out = sys.argv[1], float(sys.argv[2]), sys.argv[3]',
-    'counts = []',
-    'end = time.time() + secs',
-    'while time.time() < end:',
-    '    c = sqlite3.connect(db, timeout=5.0)',
-    "    counts.append(c.execute('SELECT count(*) FROM refs WHERE symbol_id IS NOT NULL').fetchone()[0])",
-    '    c.close()',
-    '    time.sleep(0.2)',
-    "open(out, 'w').write(' '.join(str(n) for n in counts))"
-  ) -join "`r`n"), [Text.Encoding]::ASCII)
-  $rp = Start-Process python -ArgumentList @('-I', $reader, $db, ([string](($DelayMs + 2000) / 1000)), $readerOut) -PassThru -NoNewWindow; $null = $rp.Handle
+  # the reader samples the resolved-ref count every 200 ms on a second runspace (same in-process SQLite, read-only opens)
+  $readerPs = [powershell]::Create()
+  $null = $readerPs.AddScript({
+    param($Db, $Secs, $Sql)
+    $counts = [System.Collections.Generic.List[string]]::new()
+    $end = [DateTime]::UtcNow.AddSeconds($Secs)
+    while ([DateTime]::UtcNow -lt $end) {
+      try { $counts.Add([string][DlSqlite]::Scalar($Db, $Sql)) } catch { }
+      Start-Sleep -Milliseconds 200
+    }
+    return ($counts -join ' ')
+  }).AddArgument($db).AddArgument(($DelayMs + 2000) / 1000).AddArgument($CountSql)
+  $readerAr = $readerPs.BeginInvoke()
   $v = Run-Exe @('index', $src, '--db', $db, '--resolve-only') @{ DRAGLINT_TEST_RESOLVE_DELAY_MS = $DelayMs }
-  if (-not $rp.WaitForExit(30000)) { try { $rp.Kill() } catch { } }
-  $samples = @((Get-Content $readerOut -Raw).Trim() -split ' ' | ForEach-Object { [int]$_ })
+  $readerOutText = [string]($readerPs.EndInvoke($readerAr) | Select-Object -First 1); $readerPs.Dispose()
+  $samples = @($readerOutText.Trim() -split ' ' | Where-Object { $_ } | ForEach-Object { [int]$_ })
   $min = ($samples | Measure-Object -Minimum).Minimum
   Check 'HR1 a reader during the calls pass never sees fewer resolved refs than before' (($samples.Count -ge 5) -and ($min -ge $r0)) "before=$r0 min=$min samples=$($samples.Count)"
   $r1 = Resolved $db

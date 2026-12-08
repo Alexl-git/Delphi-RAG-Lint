@@ -33,7 +33,7 @@ function DoTop(const AArgs: TArgs): Integer;
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.Core.FileTime.NowUnixUtc, DRagLint.Storage.FileMembership.ConnectWriter, ExtractFileName, Format, StrToIntDef, Trim, UpCase, Writeln</para>
 /// <para>Returns: 0</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 116 lines (full implementation)</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 114 lines (full implementation)</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>SQL: reads FILES; writes COMPILER_FINDINGS</para>
 /// <para>Touches: file system</para>
@@ -112,11 +112,14 @@ begin
     Q.Open;
     LastEnum:= '';
     Ord     := 0;
+    var LEnum_qnameField := Q.FieldByName('enum_qname');
+    var LEnum_nameField := Q.FieldByName('enum_name' );
+    var LValue_nameField := Q.FieldByName('value_name');
     while not Q.Eof do
     begin
-      Row.EnumQName:= Q.FieldByName('enum_qname').AsString;
-      Row.EnumName := Q.FieldByName('enum_name' ).AsString;
-      Row.ValueName:= Q.FieldByName('value_name').AsString;
+      Row.EnumQName:= LEnum_qnameField.AsString;
+      Row.EnumName := LEnum_nameField.AsString;
+      Row.ValueName:= LValue_nameField.AsString;
       if Row.EnumQName <> LastEnum then begin Ord:= 0; LastEnum:= Row.EnumQName; end;
       Row.Ordinal:= Ord;
       Inc(Ord);
@@ -440,7 +443,13 @@ begin
         Q.Connection:= Conn;
         Q.Sql.Text:= 'SELECT u.name AS unit_name FROM symbols u WHERE u.kind = ''unit''';
         Q.Open;
-        while not Q.Eof do begin UnitName:= Q.FieldByName('unit_name').AsString; UnitsByName.AddOrSetValue(UnitName, ObsidianSanitizeFilename(UnitName)); Q.Next; end;
+        var LUnit_nameField := Q.FieldByName('unit_name');
+        while not Q.Eof do
+        begin
+          UnitName:= LUnit_nameField.AsString;
+          UnitsByName.AddOrSetValue(UnitName, ObsidianSanitizeFilename(UnitName));
+          Q.Next;
+        end;
       finally
         Q.Free;
       end;
@@ -489,7 +498,11 @@ begin
               FileIdQ.Sql.Text:= 'SELECT file_id FROM symbols WHERE id = :id';
               FileIdQ.ParamByName('id').AsLargeInt:= UnitId;
               FileIdQ.Open;
-              if FileIdQ.IsEmpty then Continue;
+              if FileIdQ.IsEmpty then
+              begin
+                Q.Next; { Continue jumps past the Q.Next at the end of the loop body }
+                Continue;
+              end;
               QSyms.ParamByName('fid').AsLargeInt:= FileIdQ.FieldByName('file_id').AsLargeInt;
             finally
               FileIdQ.Free;
@@ -573,6 +586,8 @@ end; // begin
 // --- top --------------------------------------------------------------------
 
 function DoTop(const AArgs: TArgs): Integer;
+const
+  TOP_DEFAULT_LIMIT = 50; // rows printed when --limit is absent
 var
   Conn : TFDConnection;
   Q    : TFDQuery     ;
@@ -583,7 +598,7 @@ var
 begin
   if AArgs.DbPath = '' then begin Writeln('ERROR: top requires --db'); Exit (2 ); end;
   if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
-  if AArgs.Limit > 0 then Limit:= AArgs.Limit else Limit:= 50;
+  Limit:= if AArgs.Limit > 0 then AArgs.Limit else TOP_DEFAULT_LIMIT;
 
   Conn:= TFDConnection.Create(nil);
   Q   := TFDQuery     .Create(nil);
@@ -608,13 +623,17 @@ begin
     begin
       JArr:= TJSONArray.Create;
       try
+        var LNameField := Q.FieldByName('name');
+        var LFaninField := Q.FieldByName('fanin');
+        var LKindField := Q.FieldByName('kind'        );
+        var LSample_qnameField := Q.FieldByName('sample_qname');
         while (not Q.Eof) and (Rows < Limit) do
         begin
           JObj:= TJSONObject.Create;
-          JObj.AddPair('name', Q.FieldByName('name').AsString);
-          JObj.AddPair('fanin', TJSONNumber.Create( Q.FieldByName('fanin').AsInteger));
-          JObj.AddPair('sample_kind'          , Q.FieldByName('kind'        ).AsString);
-          JObj.AddPair('sample_qualified_name', Q.FieldByName('sample_qname').AsString);
+          JObj.AddPair('name', LNameField.AsString);
+          JObj.AddPair('fanin', TJSONNumber.Create( LFaninField.AsInteger));
+          JObj.AddPair('sample_kind'          , LKindField.AsString);
+          JObj.AddPair('sample_qualified_name', LSample_qnameField.AsString);
           JArr.AddElement(JObj);
           Inc(Rows);
           Q.Next;
@@ -628,10 +647,14 @@ begin
     begin
       Writeln(Format('%6s  %-22s  %-10s  %s', ['fan-in', 'name', 'kind', 'sample qualified name']));
       Writeln(StringOfChar('-', 90));
+      var LFaninField := Q.FieldByName('fanin');
+      var LNameField := Q.FieldByName('name');
+      var LKindField := Q.FieldByName('kind');
+      var LSample_qnameField := Q.FieldByName('sample_qname');
       while (not Q.Eof) and (Rows < Limit) do
       begin
         Writeln(Format(
-            '%6d  %-22s  %-10s  %s', [Q.FieldByName('fanin').AsInteger, Q.FieldByName('name').AsString, Q.FieldByName('kind').AsString, Q.FieldByName('sample_qname').AsString]));
+            '%6d  %-22s  %-10s  %s', [LFaninField.AsInteger, LNameField.AsString, LKindField.AsString, LSample_qnameField.AsString]));
         Inc(Rows);
         Q.Next;
       end;
@@ -718,12 +741,10 @@ begin
         if not M.Success then Continue;
         RawPath:= Trim(M.Groups[1].Value);
         LineNo:= StrToIntDef(M.Groups[2].Value, 0);
-        if M.Groups[3].Success then ColNo:= StrToIntDef(M.Groups[3].Value, 0)
-        else ColNo:= 0;
+        ColNo:= if M.Groups[3].Success then StrToIntDef(M.Groups[3].Value, 0) else 0;
         Code:= M.Groups[4].Value;
         // Derive severity from code prefix (F/E/W/H).
-        if Code <> '' then FirstChar:= UpCase(Code[1])
-        else FirstChar:= '?';
+        FirstChar:= if Code <> '' then UpCase(Code[1]) else '?';
         if FirstChar      = 'F' then Severity:= 'Fatal'
         else if FirstChar = 'E' then Severity:= 'Error'
         else if FirstChar = 'W' then Severity:= 'Warning'
@@ -785,7 +806,7 @@ begin
     if AArgs.Name <> '' then Where:= 'WHERE UPPER(code) = :code';
     if AArgs.Rule <> '' then // reuse --rule arg as --severity filter
     begin
-      if Where = '' then Where:= 'WHERE ' else Where:= Where + ' AND ';
+      Where:= if Where = '' then 'WHERE ' else Where + ' AND ';
       Where:= Where + 'LOWER(severity) = :sev';
     end;
     Sql:= 'SELECT code, severity, raw_path, line_no, col_no, message ' + 'FROM compiler_findings ' + Where + ' ORDER BY raw_path, line_no LIMIT 500';
@@ -795,12 +816,18 @@ begin
     if AArgs.Rule <> '' then Q.ParamByName('sev').AsString:= LowerCase(AArgs.Rule);
     Q.Open;
     Rows:= 0;
+    var LRaw_pathField := Q.FieldByName('raw_path');
+    var LLine_noField := Q.FieldByName('line_no');
+    var LCol_noField := Q.FieldByName('col_no');
+    var LSeverityField := Q.FieldByName('severity');
+    var LCodeField := Q.FieldByName('code');
+    var LMessageField := Q.FieldByName('message');
     while not Q.Eof do
     begin
       Writeln(Format(
           '%s:%d:%d  [%s %s] %s', [
-            Q.FieldByName('raw_path').AsString, Q.FieldByName('line_no').AsInteger, Q.FieldByName('col_no').AsInteger, Q.FieldByName('severity').AsString,
-            Q.FieldByName('code').AsString, Q.FieldByName('message').AsString]));
+            LRaw_pathField.AsString, LLine_noField.AsInteger, LCol_noField.AsInteger, LSeverityField.AsString,
+            LCodeField.AsString, LMessageField.AsString]));
       Inc(Rows);
       Q.Next;
     end;

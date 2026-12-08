@@ -245,10 +245,21 @@ uses
   DRagLint.Fix.V165.RCD in '..\lint\fixers\DRagLint.Fix.V165.RCD.pas',
   DRagLint.Fix.V166.AFA in '..\lint\fixers\DRagLint.Fix.V166.AFA.pas',
   DRagLint.Fix.V166.AFB in '..\lint\fixers\DRagLint.Fix.V166.AFB.pas',
+  DRagLint.Fix.V167.RCF3 in '..\lint\fixers\DRagLint.Fix.V167.RCF3.pas',
+  DRagLint.V167.RCF1 in '..\lint\v167\DRagLint.V167.RCF1.pas',
+  DRagLint.Fix.V167.RCF1 in '..\lint\fixers\DRagLint.Fix.V167.RCF1.pas',
   DRagLint.V165.Sonar2 in '..\lint\v165\DRagLint.V165.Sonar2.pas',
   DRagLint.V166.R4 in '..\lint\v166\DRagLint.V166.R4.pas',
   DRagLint.V165.DivZeroFlow in '..\lint\v165\DRagLint.V165.DivZeroFlow.pas',
+  DRagLint.V167.RCG2 in '..\lint\v167\DRagLint.V167.RCG2.pas',
   DRagLint.V166.VariantPunning in '..\lint\v166\DRagLint.V166.VariantPunning.pas',
+  DRagLint.V167.RCG1 in '..\lint\v167\DRagLint.V167.RCG1.pas',
+  DRagLint.V167.RCG3 in '..\lint\v167\DRagLint.V167.RCG3.pas',
+  DRagLint.V167.RCG4.Support in '..\lint\v167\DRagLint.V167.RCG4.Support.pas',
+  DRagLint.V167.RCG4 in '..\lint\v167\DRagLint.V167.RCG4.pas',
+  DRagLint.V167.RCF3 in '..\lint\v167\DRagLint.V167.RCF3.pas',
+  DRagLint.V167.RCF2 in '..\lint\v167\DRagLint.V167.RCF2.pas',
+  DRagLint.Fix.V167.RCF2 in '..\lint\fixers\DRagLint.Fix.V167.RCF2.pas',
   DRagLint.V164.NOUI.Support in '..\lint\v164\DRagLint.V164.NOUI.Support.pas',
   DRagLint.V164.NOUI in '..\lint\v164\DRagLint.V164.NOUI.pas',
   DRagLint.V164.EnumCand in '..\lint\v164\DRagLint.V164.EnumCand.pas',
@@ -271,6 +282,15 @@ uses
   DRagLint.FieldRepo.OrmLegacyForm in '..\sql\DRagLint.FieldRepo.OrmLegacyForm.pas',
   DRagLint.FieldRepo.RegenBuild in '..\sql\DRagLint.FieldRepo.RegenBuild.pas',
   DRagLint.FieldRepo.RegenBuildFb in '..\sql\DRagLint.FieldRepo.RegenBuildFb.pas',
+  DRagLint.PipeMod.Protocol in '..\pipemod\DRagLint.PipeMod.Protocol.pas',
+  DRagLint.PipeMod.Wire in '..\pipemod\DRagLint.PipeMod.Wire.pas',
+  DRagLint.PipeMod.Driver in '..\pipemod\DRagLint.PipeMod.Driver.pas',
+  DRagLint.PipeMod.CsvText in '..\pipemod\DRagLint.PipeMod.CsvText.pas',
+  DRagLint.PipeMod.ModuleMain in '..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
+  DRagLint.PipeMod.Client in '..\sql\DRagLint.PipeMod.Client.pas',
+  DRagLint.PipeMod.Registry in '..\sql\DRagLint.PipeMod.Registry.pas',
+  DRagLint.PipeMod.Job in '..\sql\DRagLint.PipeMod.Job.pas',
+  DRagLint.PipeMod.RegenAdapter in '..\sql\DRagLint.PipeMod.RegenAdapter.pas',
   DRagLint.V164.REPO.Dfm in '..\lint\v164\DRagLint.V164.REPO.Dfm.pas',
   DRagLint.V164.REPO.Lookup in '..\lint\v164\DRagLint.V164.REPO.Lookup.pas',
   DRagLint.V156.MEMA.Support in '..\lint\v156\DRagLint.V156.MEMA.Support.pas',
@@ -350,6 +370,8 @@ uses
   DRagLint.CLI.RepoWiki in 'DRagLint.CLI.RepoWiki.pas',
   DRagLint.CLI.MigrateReports in 'DRagLint.CLI.MigrateReports.pas',
   DRagLint.Query.PlaceRows in '..\query\DRagLint.Query.PlaceRows.pas',
+  DRagLint.Query.CopyShadow in '..\query\DRagLint.Query.CopyShadow.pas',
+  DRagLint.Query.ProjectNotes in '..\query\DRagLint.Query.ProjectNotes.pas',
   DRagLint.Query.Regions in '..\query\DRagLint.Query.Regions.pas',
   DRagLint.Query.Metrics in '..\query\DRagLint.Query.Metrics.pas',
   DRagLint.Query.Halstead in '..\query\DRagLint.Query.Halstead.pas',
@@ -372,6 +394,12 @@ uses
   DRagLint.Charts.Q.Hotspots in '..\charts\DRagLint.Charts.Q.Hotspots.pas',
   DRagLint.CLI.Metrics in 'DRagLint.CLI.Metrics.pas',
   DRagLint.CLI.Site in 'DRagLint.CLI.Site.pas', { v160 FRAME scaffold, lane SITE }
+  DRagLint.CLI.DataModule in 'DRagLint.CLI.DataModule.pas', { v167 DATAMOD-1: datamodule verb }
+  DRagLint.Charts.DataModule in '..\charts\DRagLint.Charts.DataModule.pas', { v167 DATAMOD-1: datamodule report model }
+  DRagLint.Query.DfmRefs in '..\query\DRagLint.Query.DfmRefs.pas', { v167 DATAMOD-1 G1: .dfm bindings for usages / impact }
+  DRagLint.Charts.Q.DataModuleMap in '..\charts\DRagLint.Charts.Q.DataModuleMap.pas', { v167 DATAMOD-2: ask datamodule-map }
+  DRagLint.V167.DataModule in '..\lint\v167\DRagLint.V167.DataModule.pas', { v167 DATAMOD-2: the D2 data-module rules }
+  DRagLint.CLI.Data in 'DRagLint.CLI.Data.pas', { v167 PIPEMOD-HOST }
   DRagLint.Site.Generator in '..\site\DRagLint.Site.Generator.pas', { v160 FRAME scaffold, lane SITE }
   DRagLint.Site.Html in '..\site\DRagLint.Site.Html.pas', { v160 lane SITE }
   DRagLint.Site.Model in '..\site\DRagLint.Site.Model.pas', { v160 lane SITE }
@@ -408,6 +436,7 @@ uses
   DRagLint.FieldRepo.DfmReadPlan in '..\sql\DRagLint.FieldRepo.DfmReadPlan.pas',
   DRagLint.FieldRepo.DfmReadLinks in '..\sql\DRagLint.FieldRepo.DfmReadLinks.pas',
   DRagLint.FieldRepo.DfmReadSelection in '..\sql\DRagLint.FieldRepo.DfmReadSelection.pas',
+  DRagLint.FieldRepo.DatasetHome in '..\sql\DRagLint.FieldRepo.DatasetHome.pas',
   DRagLint.FieldRepo.SchemaFactsEx in '..\sql\DRagLint.FieldRepo.SchemaFactsEx.pas',
   DRagLint.FieldRepo.DfmWrite in '..\sql\DRagLint.FieldRepo.DfmWrite.pas',
   DRagLint.FieldRepo.DfmWritePlan in '..\sql\DRagLint.FieldRepo.DfmWritePlan.pas',
@@ -610,6 +639,7 @@ uses
   DRagLint.Analysis.SurfaceAdapters in '..\analysis\DRagLint.Analysis.SurfaceAdapters.pas',
   DRagLint.Project.Facts in '..\project\DRagLint.Project.Facts.pas',
   DRagLint.Project.DefineProfile in '..\project\DRagLint.Project.DefineProfile.pas',
+  DRagLint.Project.CondSelect in '..\project\DRagLint.Project.CondSelect.pas',
   DRagLint.Charts.Diff in '..\charts\DRagLint.Charts.Diff.pas',
   DRagLint.Charts.ReportHeader in '..\charts\DRagLint.Charts.ReportHeader.pas',
   DRagLint.Charts.DocInsight in '..\charts\DRagLint.Charts.DocInsight.pas',
@@ -729,7 +759,7 @@ begin
     machine wrote "done in 0,3s" and every parser of that output (the battery's
     own stage-marker, summary and contrast checks among them) read nothing.
     Decimal '.', thousands ','. Dates keep the OS format; nothing parses them. }
-  FormatSettings.DecimalSeparator := '.';
-  FormatSettings.ThousandSeparator := ',';
+  FormatSettings.DecimalSeparator := '.';  // dl:ok global-formatsettings-modified@b707 -- v167 LOOPZERO-DL: program startup, before any thread exists: the CLI's machine-readable output needs an invariant decimal separator
+  FormatSettings.ThousandSeparator := ',';  // dl:ok global-formatsettings-modified@5da9 -- v167 LOOPZERO-DL: program startup, before any thread exists: the CLI's machine-readable output needs an invariant thousands separator
   ExitCode := DRagLint.CLI.Run;
 end.

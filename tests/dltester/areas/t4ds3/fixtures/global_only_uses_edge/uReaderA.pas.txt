@@ -1,0 +1,11 @@
+unit uReaderA;
+interface
+uses uGlobalsB;
+procedure DoWork;
+implementation
+procedure DoWork;
+begin
+  if gOnlyLink then
+    Exit;
+end;
+end.

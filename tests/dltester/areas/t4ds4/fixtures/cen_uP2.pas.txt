@@ -1,0 +1,6 @@
+unit uP2;
+interface
+var
+  gP2Flag: Boolean;
+implementation
+end.

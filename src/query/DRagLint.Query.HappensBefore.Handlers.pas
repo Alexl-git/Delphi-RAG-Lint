@@ -102,8 +102,8 @@ type
   /// <remarks>
   /// Owns its caches, not the index. Not thread-safe (the shared parse cache).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.pas) ?, DRagLint.Query.HappensBefore.TSolver.Create (DRagLint.Query.HappensBefore.pas)</para>
-  /// <para>Used in units: DRagLint.Query.HappensBefore</para>
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.pas) ?, DRagLint.Query.HappensBefore.TSolver.Create (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Verb.TEngine.ResolveAppRun (DRagLint.Query.HappensBefore.Verb.pas)</para>
+  /// <para>Used in units: DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Verb</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   THbHandlerOrderer = class
@@ -227,7 +227,7 @@ type
     /// <param name="pIndex">The project index; must stay open while the orderer lives. Not owned.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.Create (DRagLint.Query.HappensBefore.pas)</para>
+    /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.Create (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Verb.TEngine.ResolveAppRun (DRagLint.Query.HappensBefore.Verb.pas)</para>
     /// <para>constructor</para>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.BindingsOf"/>
     /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.CodeRefCount"/>
@@ -256,7 +256,7 @@ type
     /// Application.Run; the solver then asks no prefix state.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.LoadPrograms (DRagLint.Query.HappensBefore.pas)</para>
+    /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.LoadPrograms (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Verb.TEngine.ResolveAppRun (DRagLint.Query.HappensBefore.Verb.pas)</para>
     /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ProgramFacts</para>
     /// <para>Returns: pSite.Line &gt; 0</para>
     /// <para>Mutates: pSite (out)</para>
@@ -291,9 +291,15 @@ type
 
   /// <summary>One call through a procedural slot (method pointer, event, callback parameter) that can
   /// run a routine: an indirect_edges row with the position of its call ref (1.56 B5, phase 3).</summary>
-  /// <remarks>RefId 0 = the slot is never called in this index (a library event, a .dfm event the
+  /// <remarks>
+  /// RefId 0 = the slot is never called in this index (a library event, a .dfm event the
   /// framework fires, a slot that is only stored): CallerId, Line and Col are then 0 and FilePath is ''.
-  /// The row says "CAN run": every binding of a slot is paired with every call through it.</remarks>
+  /// The row says "CAN run": every binding of a slot is paired with every call through it.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Handlers.pas) ?, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Create (DRagLint.Query.HappensBefore.Handlers.pas) ?, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ReadSites (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SitesIn (DRagLint.Query.HappensBefore.Handlers.pas) ?, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SitesOf (DRagLint.Query.HappensBefore.Handlers.pas) ? (+7 more)</para>
+  /// <para>Used in units: DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Handlers</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THbIndirectSite = record
     /// <summary>refs.id of the call through the slot; 0 = none.</summary>
     RefId: Int64;
@@ -342,6 +348,10 @@ type
   ///      routine -- a call the index did not pair with the binding could run it unseen.
   /// Not seen: a reference to the routine that the index could not resolve at all (the same blind
   /// spot the escape classifier has).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.pas) ?, DRagLint.Query.HappensBefore.TSolver.Create (DRagLint.Query.HappensBefore.pas)</para>
+  /// <para>Used in units: DRagLint.Query.HappensBefore</para>
+  /// <!-- drag-lint:auto END -->
   /// </remarks>
   THbIndirectFacts = class
   strict private
@@ -351,40 +361,337 @@ type
     FIn: TDictionary<Int64, TArray<THbIndirectSite>>;
     FWhyNot: TDictionary<Int64, string>;
     FSlotWhy: TDictionary<Int64, string>;
+    /// <summary><!-- drag-lint:auto sum -->The column n of a one-row query; 0 when it
+    /// returns nothing. Every caller builds pSql from ids (Int64) and names that went
+    /// through QuotedStr (Sq): read-only index queries.</summary>
+    /// <param name="pSql"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->Integer -- Observed: if R.Count &gt; 0 then
+    /// R[0].I('n').</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertyWhyNot (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotOf (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotWhyNot (DRagLint.Query.HappensBefore.Handlers.pas) (+1 more)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I</para>
+    /// <para>Reads: FIndex</para>
+    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Count(const pSql: string): Integer;
+    /// <summary><!-- drag-lint:auto sum -->The column id of every row, in query order.</summary>
+    /// <param name="pSql"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;Int64&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertiesOver (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.S, StrToInt64Def</para>
+    /// <para>Reads: FIndex</para>
+    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Ids(const pSql: string): TArray<Int64>;
+    /// <param name="pWhere"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;THbIndirectSite&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SitesIn (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SitesOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
+    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available, Format, StrToInt64Def</para>
+    /// <para>Reads: FIndex</para>
+    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ReadSites(const pWhere: string): TArray<THbIndirectSite>;
+    /// <summary><!-- drag-lint:auto sum -->The symbol a call through a slot is written
+    /// with; 0 when it cannot be placed without doubt: a parameter / local of the caller,
+    /// else a field of the caller's class or a variable of the caller's unit, else the
+    /// ONE unit variable of that name in the index. A call with a receiver other than
+    /// Self is not placed.</summary>
+    /// <param name="pSite"><!-- drag-lint:auto type -->const THbIndirectSite</param>
+    /// <returns><!-- drag-lint:auto -->Int64 -- Observed: 0; Found[0].</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SiteWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Ids, IntToStr</para>
+    /// <para>SQL: reads SYMBOLS</para>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.Sq"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Ids"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function SlotOf(const pSite: THbIndirectSite): Int64;
+    /// <summary><!-- drag-lint:auto sum -->The properties declared over a field slot (a
+    /// `property-spec` ref of the field sits inside the declaration of the nearest
+    /// property of the same class at or above its line). pComplete is False when one such
+    /// ref has no property: the slot then has a reader this unit cannot check.</summary>
+    /// <param name="pSlotId"><!-- drag-lint:auto type -->Int64</param>
+    /// <param name="pComplete"><!-- drag-lint:auto type -->out Boolean</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;Int64&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Ids, IntToStr</para>
+    /// <para>SQL: reads REFS, SYMBOLS</para>
+    /// <para>Mutates: pComplete (out)</para>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Ids"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function PropertiesOver(pSlotId: Int64; out pComplete: Boolean): TArray<Int64>;
+    /// <summary><!-- drag-lint:auto sum -->'' when a property over a field slot is only
+    /// ever written (a read of it copies the slot's value).</summary>
+    /// <param name="pPropertyId"><!-- drag-lint:auto type -->Int64</param>
+    /// <param name="pSlotName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: ''; 'property ' + PropName + '
+    /// over ' + pSlotName + ' is read'; 'an unresolved reference is named ' + PropName +
+    /// ' (a property over ' + pSlotName + ')'.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, Format, IntToStr</para>
+    /// <para>Reads: FIndex</para>
+    /// <para>SQL: reads SYMBOLS</para>
+    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.Sq"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function PropertyWhyNot(pPropertyId: Int64; const pSlotName: string): string;
+    /// <summary><!-- drag-lint:auto sum -->'' when the slot is closed (condition 4 of the
+    /// class remarks), else why not. Cached per slot.</summary>
+    /// <param name="pSlotId"><!-- drag-lint:auto type -->Int64</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: ''; 'the slot is not in the
+    /// index'; Name + ' is read as a value (it can be copied or passed on)'; 'an
+    /// unresolved reference is named ' + Name; PropertyWhyNot(P, Name); 'a property over
+    /// ' + Name + ' could not be placed'.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SiteWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertiesOver, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertyWhyNot, Format, IntToStr</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 34 lines (full implementation)</para>
+    /// <para>Reads: FSlotWhy, FIndex</para>
+    /// <para>SQL: reads SYMBOLS</para>
+    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.Sq"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertiesOver"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function SlotWhyNot(pSlotId: Int64): string;
+    /// <summary><!-- drag-lint:auto sum -->Condition 5: the binding statement writes
+    /// pSlotId itself -- the slot (method-pointer), a property over it (event), or it is
+    /// an argument of a call to the routine whose parameter the slot is (callback-arg).</summary>
+    /// <param name="pSite"><!-- drag-lint:auto type -->const THbIndirectSite</param>
+    /// <param name="pSlotId"><!-- drag-lint:auto type -->Int64</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; Count(SQL_COUNT_REFS +
+    /// 'r.kind = ''write'' AND r.symbol_id = ' + IntToStr(pSlotId) + Where) &gt; 0; True.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SiteWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertiesOver, IntToStr</para>
+    /// <para>SQL: reads CALL_EDGES, REFS, SYMBOLS</para>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.PropertiesOver"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function BoundDirectly(const pSite: THbIndirectSite; pSlotId: Int64): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->Condition 6: the calls written with the slot's
+    /// name that have no edge to pTargetId. A parameter or local is looked for in its
+    /// routine only, a field or unit variable in the whole index.</summary>
+    /// <param name="pTargetId"><!-- drag-lint:auto type -->Int64</param>
+    /// <param name="pSlotId"><!-- drag-lint:auto type -->Int64</param>
+    /// <returns><!-- drag-lint:auto -->Integer -- Observed: 0.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SiteWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count, IntToStr</para>
+    /// <para>Reads: FIndex</para>
+    /// <para>SQL: reads SYMBOLS</para>
+    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.Sq"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnpairedCalls(pTargetId, pSlotId: Int64): Integer;
+    /// <summary><!-- drag-lint:auto sum -->Condition 1: '' when every place that names
+    /// the routine as a value is the binding site of an edge, else the first place that
+    /// is not.</summary>
+    /// <param name="pTargetId"><!-- drag-lint:auto type -->Int64</param>
+    /// <param name="pSites"><!-- drag-lint:auto type -->const TArray&lt;THbIndirectSite&gt;</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: ''; Format('it is named as a
+    /// value at %s:%d with no indirect-call edge', [ExtractFileName(Row.S('path')),
+    /// Row.I('ln')]).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, ExtractFileName, Format, IntToStr, StrToInt64Def</para>
+    /// <para>Reads: FIndex</para>
+    /// <para>SQL: reads CALL_EDGES, FILES, REFS</para>
+    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnboundNaming(pTargetId: Int64; const pSites: TArray<THbIndirectSite>): string;
+    /// <summary><!-- drag-lint:auto sum -->Conditions 2 to 6 for one edge: '' when they
+    /// hold, else the first that does not.</summary>
+    /// <param name="pSite"><!-- drag-lint:auto type -->const THbIndirectSite</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: if pSite.RefId = 0 then 'bound
+    /// to ' + pSite.ViaText + ', which this index never calls'; 'it reaches ' +
+    /// pSite.SlotName + ' through another slot (' + pSite.ViaText + ')'; 'a call written
+    /// as ' + pSite.SlotName + ' has no edge to it'.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot (DRagLint.Query.HappensBefore.Handlers.pas)</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotOf, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotWhyNot, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.UnpairedCalls</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 12 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotOf"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SlotWhyNot"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.UnpairedCalls"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function SiteWhyNot(const pSite: THbIndirectSite): string;
+    /// <param name="pTargetId"><!-- drag-lint:auto type -->Int64</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: if not Available then 'the
+    /// index has no indirect-call edges (written by drag-lint 1.56 or later)';
+    /// SiteWhyNot(S); UnboundNaming(pTargetId, Sites).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.OnlyThroughSlots (DRagLint.Query.HappensBefore.Handlers.pas)</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SitesOf, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SiteWhyNot, DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.UnboundNaming</para>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SitesOf"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.SiteWhyNot"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.UnboundNaming"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ComputeWhyNot(pTargetId: Int64): string;
   public
     /// <summary>Binds the reader to an open index.</summary>
     /// <param name="pIndex">The project index; not owned, must outlive this object.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.Create (DRagLint.Query.HappensBefore.pas)</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FIndex, FAvailable, FOf, FIn, FWhyNot, FSlotWhy</para>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const pIndex: TChartsIndex);
     /// <summary>Frees the caches (never the index).</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FSlotWhy, FWhyNot, FIn, FOf</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>True when the index has the indirect_edges table (written by a 1.56 indexer).</summary>
     /// <returns>False on an older index: every other method then answers empty / False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ReadSites (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.TSolver.RootReasons (DRagLint.Query.HappensBefore.pas)</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count</para>
+    /// <para>Returns: FAvailable &gt; 0</para>
+    /// <para>Reads: FAvailable   Writes: FAvailable</para>
+    /// <para>SQL: reads SQLITE_MASTER</para>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Create"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Available: Boolean;
     /// <summary>Every edge that can run a routine, with and without a call site.</summary>
     /// <param name="pTargetId">symbols.id of the routine that can run.</param>
     /// <returns>Rows ordered by call position; empty when there is none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot (DRagLint.Query.HappensBefore.Handlers.pas), DRagLint.Query.HappensBefore.TSolver.CallersOf (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.ReliedIndirectOf (DRagLint.Query.HappensBefore.pas)</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ReadSites, IntToStr</para>
+    /// <para>Returns: ReadSites('e.target_symbol_id = ' + IntToStr(pTargetId))</para>
+    /// <para>Reads: FOf</para>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ReadSites"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function SitesOf(pTargetId: Int64): TArray<THbIndirectSite>;
     /// <summary>Every call through a slot inside one routine, one row per routine it can run.</summary>
     /// <param name="pCallerId">symbols.id of the routine that holds the calls.</param>
     /// <returns>Rows ordered by call position; empty when there is none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.CallsIn (DRagLint.Query.HappensBefore.pas)</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ReadSites, IntToStr</para>
+    /// <para>Returns: ReadSites('e.caller_symbol_id = ' + IntToStr(pCallerId) + ' AND e.ref_id IS NOT NULL')</para>
+    /// <para>Reads: FIn</para>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ReadSites"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function SitesIn(pCallerId: Int64): TArray<THbIndirectSite>;
     /// <summary>True when the routine, wherever it is named as a value, can run only through the
     /// call sites SitesOf lists (the six conditions of the class remarks).</summary>
     /// <param name="pTargetId">symbols.id of a routine.</param>
     /// <param name="pWhyNot">'' when True; else the first condition that failed, as a sentence part.</param>
     /// <returns>False on any doubt and on an index without the table.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.TSolver.RootReasons (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.SlotOnly (DRagLint.Query.HappensBefore.pas)</para>
+    /// <para>Calls: DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot</para>
+    /// <para>Returns: pWhyNot = ''</para>
+    /// <para>Reads: FWhyNot</para>
+    /// <para>Mutates: pWhyNot (out)</para>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.ComputeWhyNot"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Available"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.BoundDirectly"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Count"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.THbIndirectFacts.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function OnlyThroughSlots(pTargetId: Int64; out pWhyNot: string): Boolean;
   end;
 
@@ -734,7 +1041,7 @@ begin
   var Id:= IntToStr(pRoutineId);
   var R:= FIndex.Query('SELECT (SELECT COUNT(*) FROM refs WHERE kind <> ''event-binding'' AND (symbol_id = ' + Id +  // dl:ok sql-injection-concat@128b -- REVIEWED 2026-11-17 v152 HBEVORD: read-only index query; Id is an Int64 and the name goes through QuotedStr (Sq)
     ' OR (symbol_id IS NULL AND name_text = ' + Sq(pMethod) + ' COLLATE NOCASE))) + ' +
-    '(SELECT COUNT(*) FROM call_edges WHERE target_symbol_id = ' + Id + ') AS n');
+    '(SELECT COUNT(*) FROM call_edges ce WHERE ce.target_symbol_id = ' + Id + ' AND ' + FIndex.CallsOnlySql('ce') + ') AS n');
   try
     Result:= if R.Count > 0 then R[0].I('n') else 0;
   finally

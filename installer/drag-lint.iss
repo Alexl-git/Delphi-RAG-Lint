@@ -13,6 +13,9 @@
 ;   {app}\bin\vcruntime140.dll  the Microsoft C runtime the tree-sitter DLLs import, app-local
 ;   {app}\bin\casts.castlib, {app}\bin\convrules\   the cast library and rule books, beside the editor and the engine
 ;   {app}\bin\help\dl\index.json   the IDE help line's offline feature list (DragLint.Plugin.HelpIndex)
+;   {app}\bin\modules\         the data modules dl-data-firebird / dl-data-csv (Win64); modules\x86\dl-data-paradox
+;                              (Win32: BDE is 32-bit). The engine finds them there (SPEC-PIPEMOD 5.6); no BDE and no
+;                              Firebird client ship -- a module names what is missing at run time
 ;   {app}\bin\x64\             the Win64 plugin BPL (64-bit IDE only; a second file
 ;                              of the same name cannot share bin\)
 ;   {app}\bin\graphviz\bin\    dot.exe + its DLLs + config8 -- the engine finds its
@@ -139,6 +142,9 @@ Source: "{#EngineDir}\tree-sitter-dfm.dll";      DestDir: "{app}\bin"; Component
 Source: "{#VcRedistDir}\vcruntime140.dll";       DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
 Source: "{#HelpIndex}"; DestDir: "{app}\bin\help\dl"; DestName: "index.json"; Components: core; Flags: ignoreversion
 Source: "{#EngineDir}\rules\*";                  DestDir: "{app}\bin\rules"; Components: core; Flags: ignoreversion recursesubdirs createallsubdirs
+; v167 PIPEMOD: the data modules as staged (Build-Installer.ps1 checks the layout and bitness first). The test-only
+; dl-data-fake is never staged; Excludes is the second fence. Under {app}\bin, so uninstall removes them with it.
+Source: "{#EngineDir}\modules\*";                DestDir: "{app}\bin\modules"; Components: core; Excludes: "dl-data-fake*"; Flags: ignoreversion recursesubdirs
 ; starter manifest (R2-X2): zero sections is the engine's first-run state. Never
 ; overwritten, never removed -- after the first run it is the user's file. In an
 ; all-users install it sits under Program Files, so users get modify rights on it

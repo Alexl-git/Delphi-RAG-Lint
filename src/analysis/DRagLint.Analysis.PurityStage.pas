@@ -55,7 +55,7 @@ type
   /// needs, writes, and frees.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.Report (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.RunPurityStage (DRagLint.CLI.pas)</para>
+  /// <para>Used by: DRagLint.Analysis.PurityStage.TPurityRun.CallRef (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.InputsStamp (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.LibCallee (DRagLint.Analysis.PurityStage.pas), DRagLint.Analysis.PurityStage.TPurityRun.Report (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.RunPurityStage (DRagLint.CLI.pas)</para>
   /// <para>Used in units: DRagLint.Analysis.PurityStage, DRagLint.CLI</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -114,8 +114,8 @@ type
     /// only: it is unsound on a shallow library (TDataSet.Open reads effect-free).</summary>
     class var LibraryEffectsTrustFree: Boolean;
     /// <summary>INCR18 step 4: identifies LibraryEffects for the scoped run's input stamp --
-    /// the caller's choice of text (the CLI: path, size and write time of the library file and
-    /// its -wal). '' when no library is attached. A different text between two runs sends the
+    /// the caller's choice of text (the CLI: DRagLint.Core.FileTime.LibraryDbStamp -- path, size and write time of the
+    /// library file, size and header identity of its -wal). '' when no library is attached. A different text between two runs sends the
     /// later one to the whole database.</summary>
     class var LibraryEffectsStamp: string;
   end;
@@ -308,12 +308,12 @@ type
     function  LinesOf(AFileId: Int64; out ALines: TArray<string>): Boolean;
     function  IsBound(const ARef: TReference): Boolean;
     function  IsProcTypedTarget(ATargetId: Int64): Boolean;
-    function  IsImplicitProcCall(const ALines: TArray<string>; const ARef: TReference): Boolean;
+    class function  IsImplicitProcCall(const ALines: TArray<string>; const ARef: TReference): Boolean; static;
     function  Classify(AIndex: Integer; const AText: string): TArgInfo;
     function  SelfReceiver: TArgInfo;
     function  ReceiverOf(AIndex: Integer; const AText: string; const ATarget: TSymbol; AIsInherited: Boolean): TArgInfo;
-    function  PrecededByInherited(const ALines: TArray<string>; const ARef: TReference): Boolean;
-    function  EnclosingCall(const ALine: string; ACol: Integer; ACalls: TList<TReference>; ALineNo: Integer): Integer;
+    class function  PrecededByInherited(const ALines: TArray<string>; const ARef: TReference): Boolean; static;
+    class function  EnclosingCall(const ALine: string; ACol: Integer; ACalls: TList<TReference>; ALineNo: Integer): Integer; static;
     procedure MarkEscaping(AIndex: Integer; const AName: string);
     procedure Load;
     function  InputsStamp: string;
@@ -653,7 +653,7 @@ end;
 
 { A paren-less read of a procedural-type value RUNS it (Result := F;,
   P;). Not a call: @P, Assigned(P), P = nil, P <> nil. }
-function TPurityRun.IsImplicitProcCall(const ALines: TArray<string>; const ARef: TReference): Boolean;
+class function TPurityRun.IsImplicitProcCall(const ALines: TArray<string>; const ARef: TReference): Boolean;
 var
   Line, Before, After: string;
 begin
@@ -722,7 +722,7 @@ end;
 
 { `inherited Foo(...)` is a STATIC call to the ancestor's implementation: the
   virtual-dispatch rule must not fire on it. }
-function TPurityRun.PrecededByInherited(const ALines: TArray<string>; const ARef: TReference): Boolean;
+class function TPurityRun.PrecededByInherited(const ALines: TArray<string>; const ARef: TReference): Boolean;
 var
   Before: string;
 begin
@@ -738,7 +738,7 @@ end;
   walk left to the unmatched `(`, then take the call whose name ends right
   before it (blanks allowed). -1 when the paren belongs to no call ref (a
   grouping, an indexer-free cast without a ref, ...). }
-function TPurityRun.EnclosingCall(const ALine: string; ACol: Integer; ACalls: TList<TReference>; ALineNo: Integer): Integer;
+class function TPurityRun.EnclosingCall(const ALine: string; ACol: Integer; ACalls: TList<TReference>; ALineNo: Integer): Integer;
 var
   Masked   : string;
   Depth, P : Integer;
@@ -1061,6 +1061,8 @@ begin
     Edges  := FStore.DumpAllCallEdges;
     Members:= FStore.DumpAllMemberAccesses;
   end;
+  { 1.67 (READ168 REQ-1/REQ-2): 'address' edges are kept, EdgeKind filled -- CallRef / MemberRef score
+    them as what they are (an address taken, nothing runs), not as an unbound member. }
   for var E in Edges do FEdges.AddOrSetValue(E.RefId, E);
   for var M in Members do FMembers.AddOrSetValue(M.RefId, M);
 end;
@@ -1725,9 +1727,15 @@ var
 begin
   if FEdges.TryGetValue(ARef.Id, E) and (E.TargetSymbolId <> 0) then
   begin
-    BoundCall(AIndex, ARef, E.TargetSymbolId, ALines, ASum, AChanged, AUses);
+    { 1.67 (READ168 REQ-1, GitHub #24): an 'address' edge takes the routine's address -- nothing runs,
+      so the target's effects never reach the taker. }
+    if E.EdgeKind = '' then BoundCall(AIndex, ARef, E.TargetSymbolId, ALines, ASum, AChanged, AUses);
     Exit;
   end;
+  { 1.67 (PARSE2 REQ-1): a 'call' ref with no edge whose refs.symbol_id is a TYPE is an identity-only
+    hard cast -- `TMyEnum(I)` (enum-cast stream), `PDoubleBytes(AMemory)` (routine-local cast rung).
+    A cast runs nothing; BoundCall already treats a type target the same way. }
+  if (ARef.SymbolId > 0) and (SymbolById(ARef.SymbolId).Kind in CAST_KINDS) then Exit;
   if IsPurityAxiom(ARef.NameText) or UnfollowedForInSite(ARef, ALines) then Exit;
   if BuiltinSummary(ARef.NameText, B) then
   begin
@@ -1778,7 +1786,9 @@ begin
     member-access ref carrying the call_edges row itself. }
   if FEdges.TryGetValue(ARef.Id, E) and (E.TargetSymbolId <> 0) then
   begin
-    BoundCall(AIndex, ARef, E.TargetSymbolId, ALines, ASum, AChanged, AUses);
+    { 1.67 (READ168 REQ-1, GitHub #24): `M := pO.Tick` takes the method's address -- an 'address'
+      edge, nothing runs (before 1.67 it bound by identity only and scored '?' unbound member). }
+    if E.EdgeKind = '' then BoundCall(AIndex, ARef, E.TargetSymbolId, ALines, ASum, AChanged, AUses);
     Exit;
   end;
   if FMembers.TryGetValue(ARef.Id, M) then

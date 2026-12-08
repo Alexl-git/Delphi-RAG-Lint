@@ -1,6 +1,6 @@
 # Smell rules and the repair-time estimate (`data-clump`, `speculative-generality`, lint-all repair time)
 
-Two rules promoted from sections of the `metrics` verb, and one summary line of `lint-all` (1.62). Both rules are project-wide, severity `hint`, and OFF by default (smell rules ship OFF).
+Two rules promoted from sections of the `metrics` verb, and one summary line of `lint-all` (1.62). Both rules are project-wide, severity `hint`; `data-clump` is ON by default since the 1.67 defaults step (measured precise after the FP-F2 fixes), `speculative-generality` stays OFF.
 
 ## Running them
 ```
@@ -8,12 +8,14 @@ drag-lint lint-all --db <project.sqlite> --rule data-clump
 drag-lint lint-all --db <project.sqlite> --rule speculative-generality
 drag-lint lint-all --db <project.sqlite> --enable data-clump,speculative-generality
 ```
-Or opt in per project with `"enabled": ["data-clump", "speculative-generality"]` in `drag-lint-lint.json`. A plain `lint-all` runs neither.
+Or opt in per project with `"enabled": ["data-clump", "speculative-generality"]` in `drag-lint-lint.json`. A plain `lint-all` runs `data-clump` (1.67) and not `speculative-generality`.
 
 ## data-clump (G-58)
 The same group of three or more parameters (name AND type) travels together through three or more differently named routines. The rule asks the same reader as `drag-lint metrics` (`LoadMetrics`), so the `metrics` "repeated parameter groups" section and the rule never disagree: same thresholds, same counting (overloads, overrides and a declaration with its implementation count once; a routine contributes its first 12 sorted parameters).
 
 One finding per group, anchored at the first routine of the group (alphabetical by qualified name); the message lists the parameters and up to five routines. Fix: introduce a record or class for the group. Review: a `dl:ok data-clump` marker on the anchored routine's line reviews the whole group.
+
+Since 1.67 a parameter list a contract fixes is not a carrier: event handlers (a Sender parameter), interface methods and the class methods implementing them, and overrides; thin wrappers (<= 6 lines) that forward to another routine of the group are dropped too. The `metrics` section still lists the whole group.
 
 Not a clump: two shared parameters; overloads of one name; the same names with a different type in one routine.
 

@@ -61,14 +61,14 @@ try {
   $x = Join-Path $work 'x.dlrepo'
   $r = Run @('repo', 'init', '--repo', $x)
   $info = (Run @('repo', 'info', '--repo', $x)).Out
-  Check 'B1 repo init creates a current-schema (8) file with the three cross-table tables' (($r.Code -eq 0) -and ($info -match 'schema_version: 8') -and ($info -match 'DL_RELATIONS: 0 rows') -and ($info -match 'DL_RELATION_COLUMNS: 0 rows') -and ($info -match 'DL_FIELD_INPUTS: 0 rows')) $info
+  Check 'B1 repo init creates a current-schema (9) file with the three cross-table tables' (($r.Code -eq 0) -and ($info -match 'schema_version: 9') -and ($info -match 'DL_RELATIONS: 0 rows') -and ($info -match 'DL_RELATION_COLUMNS: 0 rows') -and ($info -match 'DL_FIELD_INPUTS: 0 rows')) $info
   $r = Run @('repo', 'restore', '--repo', $x, '--in', $clean)
   Check 'B2 restore of the clean fixture' ($r.Code -eq 0) $r.Out
   $r = Run @('repo', 'check', '--repo', $x)
   Check 'B3 positive control: the IPCHART -> INSPRSLT -> MSCLIST fixture checks clean' (($r.Code -eq 0) -and ($r.Out -match 'check: clean')) "exit=$($r.Code) $($r.Out)"
   $bk = Join-Path $work 'x.txt'
   $r = Run @('repo', 'backup', '--repo', $x, '--output', $bk)
-  Check 'B4 backup of the restored #DLREPO 4 fixture differs only by the schema number (#DLREPO 8, schema_version 8) and the empty schema-7 and schema-8 trailers' (($r.Code -eq 0) -and ([IO.File]::ReadAllText($bk) -ceq ([IO.File]::ReadAllText($clean).Replace('#DLREPO 4', '#DLREPO 8').Replace('META_VALUE=4', 'META_VALUE=8') + "#end DL_GRID_CONTAINERS 0`r`n#end DL_TABLES_INFO 0`r`n#end DL_INDICES 0`r`n#end DL_INDEX_SEGMENTS 0`r`n#end DL_ENUM_TYPES 0`r`n")) -and [IO.File]::ReadAllText($clean).StartsWith('#DLREPO 4')) $r.Out
+  Check 'B4 backup of the restored #DLREPO 4 fixture differs only by the schema number (#DLREPO 9, schema_version 9) and the empty schema-7, -8 and -9 trailers' (($r.Code -eq 0) -and ([IO.File]::ReadAllText($bk) -ceq ([IO.File]::ReadAllText($clean).Replace('#DLREPO 4', '#DLREPO 9').Replace('META_VALUE=4', 'META_VALUE=9') + "#end DL_GRID_CONTAINERS 0`r`n#end DL_TABLES_INFO 0`r`n#end DL_INDICES 0`r`n#end DL_INDEX_SEGMENTS 0`r`n#end DL_ENUM_TYPES 0`r`n#end DL_DATASET_HOMES 0`r`n")) -and [IO.File]::ReadAllText($clean).StartsWith('#DLREPO 4')) $r.Out
 
   $bad = Join-Path $work 'bad.txt'
   $txt = [IO.File]::ReadAllText($clean)
@@ -89,12 +89,12 @@ try {
   Check 'B8 a #DLREPO 3 backup into a missing file creates schema 3' (($r.Code -eq 0) -and ((Run @('repo','info','--repo',$v3)).Out -match 'schema_version: 3')) $r.Out
   $h3 = (Get-FileHash -LiteralPath $v3).Hash
   $r = Run @('repo', 'migrate', '--repo', $v3)
-  Check 'B9 v3 -> v8 dry run: the schema-5, -6 and -7 columns, four CREATEs, nothing else, no byte changed' (($r.Code -eq 0) -and ($r.Out -match 'v3 -> v8: add DL_FIELDS_INFO\.NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, FIELD_POSITION, DEFAULT_SOURCE, COMPUTED_SOURCE, IDENTITY_TYPE, IDENTITY_START, IDENTITY_INCREMENT, FIELD_PRECISION, CHARSET, COLLATION, DB_DESCRIPTION, FIB_VERSION, add DL_DATASETS_INFO\.FIB_VERSION, add DL_ENUMVALUES\.ORDINAL, LEGACY_CODE, CAPTION, IS_FILLER, add DL_ERROR_MESSAGES\.FIB_VERSION, add DL_DOMAINS\.COLLATION, DB_DESCRIPTION, add DL_CONSTRAINTS\.CHECK_SOURCE, INDEX_NAME, INDEX_DESCENDING, add DL_GENERATORS\.INITIAL_VALUE, INCREMENT_BY, DB_DESCRIPTION, add DL_GRID_COLUMNS\.PROPERTIES_CLASS_NAME, PROPERTIES, VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES, ALIGNMENT -2 to NULL in 0 rows, user_version 8') -and ($h3 -eq (Get-FileHash -LiteralPath $v3).Hash)) $r.Out
+  Check 'B9 v3 -> v9 dry run: the schema-5, -6 and -7 columns, four CREATEs, nothing else, no byte changed' (($r.Code -eq 0) -and ($r.Out -match 'v3 -> v9: add DL_FIELDS_INFO\.NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, FIELD_POSITION, DEFAULT_SOURCE, COMPUTED_SOURCE, IDENTITY_TYPE, IDENTITY_START, IDENTITY_INCREMENT, FIELD_PRECISION, CHARSET, COLLATION, DB_DESCRIPTION, FIB_VERSION, add DL_DATASETS_INFO\.FIB_VERSION, add DL_ENUMVALUES\.ORDINAL, LEGACY_CODE, CAPTION, IS_FILLER, add DL_ERROR_MESSAGES\.FIB_VERSION, add DL_DOMAINS\.COLLATION, DB_DESCRIPTION, add DL_CONSTRAINTS\.CHECK_SOURCE, INDEX_NAME, INDEX_DESCENDING, add DL_GENERATORS\.INITIAL_VALUE, INCREMENT_BY, DB_DESCRIPTION, add DL_GRID_COLUMNS\.PROPERTIES_CLASS_NAME, PROPERTIES, VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES, DL_DATASET_HOMES, ALIGNMENT -2 to NULL in 0 rows, user_version 9') -and ($h3 -eq (Get-FileHash -LiteralPath $v3).Hash)) $r.Out
   $r = Run @('repo', 'migrate', '--repo', $v3, '--apply')
   $b3 = @(Get-ChildItem $work -Filter 'v3.dlrepo.before-migrate-*.txt')
-  Check 'B10 v3 -> v8 apply: schema 8, the backup is the schema-3 text, check clean' (($r.Code -eq 0) -and ((Run @('repo','info','--repo',$v3)).Out -match 'schema_version: 8') -and ($b3.Count -eq 1) -and ([IO.File]::ReadAllText($b3[0].FullName) -ceq [IO.File]::ReadAllText((Join-Path $fix 'golden_v3.txt'))) -and ((Run @('repo','check','--repo',$v3)).Out -match 'check: clean')) $r.Out
+  Check 'B10 v3 -> v9 apply: schema 9, the backup is the schema-3 text, check clean' (($r.Code -eq 0) -and ((Run @('repo','info','--repo',$v3)).Out -match 'schema_version: 9') -and ($b3.Count -eq 1) -and ([IO.File]::ReadAllText($b3[0].FullName) -ceq [IO.File]::ReadAllText((Join-Path $fix 'golden_v3.txt'))) -and ((Run @('repo','check','--repo',$v3)).Out -match 'check: clean')) $r.Out
   $r = Run @('repo', 'migrate', '--repo', $v3, '--apply')
-  Check 'B11 a second migrate says already at schema 8' (($r.Code -eq 0) -and ($r.Out -match 'already at schema 8')) $r.Out
+  Check 'B11 a second migrate says already at schema 9' (($r.Code -eq 0) -and ($r.Out -match 'already at schema 9')) $r.Out
   # ---- C: X2 unit tests (relation graph + path finder)
   $bat = Join-Path $Repo 'build\_build_fieldrepo_relgraph_tests_local.bat'
   $bin = Join-Path $Repo 'tests\fieldrepo\RelationGraphTests.exe'
@@ -165,7 +165,7 @@ try {
   Check 'E12 AttachedTo (DFM) gives the source''s table; a calc field of the memtable is read into it' ((Ch 'dataset uXMem\.dfm memA \(TkbmMemTable\) -> IPCHART \(via AttachedTo tblChart\): 2 data, 1 calc') -and (Ch 'insert DL_FIELDS_INFO IPCHART\|HALF: [^\n]*CALC_BODY=\{\{HALF\}\}\.AsFloat := \{\{RVAL\}\}\.AsFloat / 2;')) $o
   Check 'E13 AttachedTo chain of two memtables' (Ch 'memB \(TkbmMemTable\) -> IPCHART \(via AttachedTo memA > AttachedTo tblChart\)') $o
   Check 'E14 an AttachedTo cycle is guarded and unresolved' (Ch 'memC1 \(TkbmMemTable\) -> UNRESOLVED \(the links memC1 > memC2 > memC1 are a cycle\)') $o
-  Check 'E15 literal AttachTable followed; the array form not' ((Ch 'memD \(TkbmMemTable\) -> IPCHART \(via AttachTable tblChart\)') -and (Ch 'memE \(TkbmMemTable\) -> UNRESOLVED \(no TableName and no SQL in the DFM\)')) $o
+  Check 'E15 literal AttachTable followed; the array form (no table, no SQL) is a dataset HOME since 1.67 TT-1, no longer UNRESOLVED' ((Ch 'memD \(TkbmMemTable\) -> IPCHART \(via AttachTable tblChart\)') -and (Ch 'memE \(TkbmMemTable\) -> HOME @frmXMem\.memE: 1 data') -and (Ch '\[\d+\] insert DL_DATASET_HOMES @frmXMem\.memE:') -and -not (Ch 'memE \(TkbmMemTable\) -> UNRESOLVED')) $o
   Check 'E16 CopyDataSet with a comment in the argument; a field written after the copy keeps no origin' ((Ch 'memF \(TFDMemTable\) -> IPCHART \(via CopyDataSet tblChart\): 2 data[^\n]*\n  no table column: RVAL') -and (Ch 'warning: uXMem\.dfm memF RVAL: no table: written in code after the copy \(uXMem\.pas:51\)')) $o
   Check 'E17 CloneCursor of a join: the memtable is that join' (Ch 'memG \(TFDMemTable\) -> JOIN IPCHART INSPRSLT MSCLIST \(via CloneCursor qryJ\)') $o
   Check 'E18 Data :=, CopyData, AppendData, Self.CloneCursor' ((Ch 'memH \(TFDMemTable\) -> IPCHART \(via Data tblChart\)') -and (Ch 'memI \(TFDMemTable\) -> IPCHART \(via CopyData tblChart\)') -and (Ch 'memJ \(TFDMemTable\) -> IPCHART \(via AppendData tblChart\)') -and (Ch 'memL \(TFDMemTable\) -> IPCHART \(via CloneCursor tblChart\)')) $o

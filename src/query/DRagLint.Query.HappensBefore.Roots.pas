@@ -41,7 +41,7 @@ type
   /// SymbolId is the initialization section symbol (hrkInitialization) or the program symbol
   /// (hrkProgramBlock). UnitName is '' for the program block.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Roots.pas) ?, DRagLint.Query.HappensBefore.Roots.LoadRoots (DRagLint.Query.HappensBefore.Roots.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Roots.pas) ?, DRagLint.Query.HappensBefore.Roots.RootsOfOrders (DRagLint.Query.HappensBefore.Roots.pas)</para>
   /// <para>Used in units: DRagLint.Query.HappensBefore.Roots</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -61,7 +61,7 @@ type
   /// entry that decides the order is conditional or include-borne (reason code unreliable-order); the
   /// chain is the order of the indexed configuration and UnreliableReason names the first such site.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Roots.pas) ?, DRagLint.Query.HappensBefore.Roots.LoadRoots (DRagLint.Query.HappensBefore.Roots.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Roots.pas) ?, DRagLint.Query.HappensBefore.Roots.RootsOfOrders (DRagLint.Query.HappensBefore.Roots.pas)</para>
   /// <para>Used in units: DRagLint.Query.HappensBefore.Roots</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -78,7 +78,7 @@ type
   /// Empty Chains: the index holds no program (a package or a unit set); every initialization
   /// section is then unordered and the solver must not rely on any order.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Roots.pas) ?, DRagLint.Query.HappensBefore.Roots.LoadRoots (DRagLint.Query.HappensBefore.Roots.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Roots.pas) ?, DRagLint.Query.HappensBefore.Roots.LoadRoots (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HappensBefore.Roots.RootsOfOrders (DRagLint.Query.HappensBefore.Roots.pas)</para>
   /// <para>Used in units: DRagLint.Query.HappensBefore.Roots</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -100,9 +100,15 @@ type
 
   /// <summary>Classifies routines as escaped or not, caching what is shared between routines (the
   /// interface-answer set, the TThread descendants).</summary>
-  /// <remarks>Read-only on the store. Not thread-safe; one instance per query. The store must outlive it.
+  /// <remarks>
+  /// Read-only on the store. Not thread-safe; one instance per query. The store must outlive it.
   /// v152 HOVERCACHE: a COMPLETE interface-answer set is also kept process-wide per index version
-  /// (HbIndexVersionKey of the store's DbPath), so the next classifier over the same index skips the walk.</remarks>
+  /// (HbIndexVersionKey of the store's DbPath), so the next classifier over the same index skips the walk.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.HappensBefore.Receiver.pas) ?, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Create (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.Roots.EscapeClassOf (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HappensBefore.TSolver.Create (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Verb.TEngine.Create (DRagLint.Query.HappensBefore.Verb.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Receiver, DRagLint.Query.HappensBefore.Roots, DRagLint.Query.HappensBefore.Verb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THbEscapeClassifier = class  // dl:ok high-response@8273 -- REVIEWED 2026-11-17 v152 HBROOTS: one classifier, one escape class per question (spec 5.2 lists ten); its RFC is the store calls each class needs, splitting it would only spread the same calls
   strict private
     FStore: ISymbolStore;
@@ -112,6 +118,21 @@ type
     FThreadsLoaded: Boolean;
     FFileIds: TDictionary<string, Int64>;
     FStopCheck: TFunc<Boolean>;
+    /// <summary><!-- drag-lint:auto sum -->Every method that answers an interface method
+    /// of an interface in the index: one pass over the interfaces, done on the first
+    /// question that needs it.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.MemberClassOf (DRagLint.Query.HappensBefore.Roots.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Query.HappensBefore.Roots.HbIndexVersionKey, DRagLint.Query.HappensBefore.Types.HbProfileAdd, DRagLint.Query.Implementors.ImplementingMethodsOf, FStopCheck</para>
+    /// <para>Reads: FAnswersLoaded, FStore, FAnswers, FStopCheck   Writes: FAnswersLoaded</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Roots.HbIndexVersionKey"/>
+    /// <seealso cref="DRagLint.Query.HappensBefore.Types.HbProfileAdd"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure LoadAnswers;
     /// <summary><!-- drag-lint:auto sum -->True when pName descends from TThread (the
     /// descendant set is loaded on the first question).</summary>
@@ -261,7 +282,7 @@ type
     /// <param name="pStore">The project index; must not be nil.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Create (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.Roots.EscapeClassOf (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HappensBefore.TSolver.Create (DRagLint.Query.HappensBefore.pas)</para>
+    /// <para>Called from: DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Create (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.Roots.EscapeClassOf (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HappensBefore.TSolver.Create (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Verb.TEngine.Create (DRagLint.Query.HappensBefore.Verb.pas)</para>
     /// <para>constructor</para>
     /// <para>Writes: FStore, FAnswers, FThreadClasses, FFileIds</para>
     /// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ClassOf"/>
@@ -303,7 +324,7 @@ type
     /// hecExported; the clause entry is its REF_KIND_EXPORT ref (1.52). The leading unlabelled section of a class is treated as
     /// published (under $M+ it is; the index cannot tell $M+), which can only add escapes, never hide one.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Query.HappensBefore.Receiver.TRecvSolver.OnlyAfterConstruction (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.ProveCallers (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.Roots.EscapeClassOf (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HappensBefore.TSolver.IsRoot (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.JudgeUse (DRagLint.Query.HappensBefore.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.Query.HappensBefore.Receiver.TRecvSolver.OnlyAfterConstruction (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.ProveCallers (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.Roots.EscapeClassOf (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HappensBefore.TSolver.IsRoot (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.JudgeUse (DRagLint.Query.HappensBefore.pas) (+5 more)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.DeclaredClassOf, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ScanCallers</para>
     /// <para>Returns: hecNone; DeclaredClassOf(S); hecExported; hecAddressTaken; hecZeroCallers</para>
     /// <para>Reads: FStore</para>
@@ -324,10 +345,10 @@ type
 /// <remarks>
 /// Read-only. Not thread-safe; reads the index once per call, nothing is cached.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.HappensBefore.TSolver.LoadPrograms (DRagLint.Query.HappensBefore.pas)</para>
-/// <para>Calls: Default, DRagLint.Lint.InitSections.ProgramInitOrders</para>
-/// <para>Returns: Default(THbRoots)</para>
+/// <para>Calls: Default, DRagLint.Lint.InitSections.ProgramInitOrders, DRagLint.Query.HappensBefore.Roots.RootsOfOrders</para>
+/// <para>Returns: Default(THbRoots); RootsOfOrders(ProgramInitOrders(pStore))</para>
 /// <seealso cref="DRagLint.Lint.InitSections.ProgramInitOrders"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.Roots.RootsOfOrders"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadRoots(const pStore: ISymbolStore): THbRoots;  // dl:ok unused-public-symbol@a866 -- REVIEWED 2026-11-17 v152 HBROOTS: check-init roots API for lanes HBSOLVER / HBEVORD (merge after HBROOTS); today only tests\fixtures\happens-before\roots-harness\RootsHarness.dpr calls it
@@ -335,8 +356,15 @@ function LoadRoots(const pStore: ISymbolStore): THbRoots;  // dl:ok unused-publi
 /// <summary>The ordered root chains of init orders a caller already holds (LoadRoots without the walk).</summary>
 /// <param name="pOrders">ProgramInitOrders of the index; nil yields no chains.</param>
 /// <returns>Exactly what LoadRoots returns for the index those orders came from.</returns>
-/// <remarks>Pure. v152 HOVERCAP: check-init's solver needs the orders AND the chains; computing the orders
-/// once halves its setup (~1.1 s on the drag-lint index).</remarks>
+/// <remarks>
+/// Pure. v152 HOVERCAP: check-init's solver needs the orders AND the chains; computing the orders
+/// once halves its setup (~1.1 s on the drag-lint index).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.HappensBefore.Roots.LoadRoots (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HappensBefore.TSolver.LoadPrograms (DRagLint.Query.HappensBefore.pas)</para>
+/// <para>Calls: Default</para>
+/// <para>Returns: Default(THbRoots)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RootsOfOrders(const pOrders: TArray<TProgramInitOrder>): THbRoots;
 
 
@@ -345,9 +373,20 @@ function RootsOfOrders(const pOrders: TArray<TProgramInitOrder>): THbRoots;
 /// <param name="pStop">As ProgramInitOrders' AStop. A walk it stopped is returned PARTIAL and never cached.</param>
 /// <param name="pCached">True when the answer came from the cache.</param>
 /// <returns>What ProgramInitOrders(pStore, pStop) returns for that index version.</returns>
-/// <remarks>The whole-index walk costs ~1.1 s on the drag-lint index, on every check-init solve; a long-running
+/// <remarks>
+/// The whole-index walk costs ~1.1 s on the drag-lint index, on every check-init solve; a long-running
 /// engine (LSP, serve) now pays it once per index version. Thread-safe: one lock guards the cache, the walk
-/// runs outside it. Keeps at most HB_CACHE_VERSIONS versions (oldest dropped first).</remarks>
+/// runs outside it. Keeps at most HB_CACHE_VERSIONS versions (oldest dropped first).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.HappensBefore.TSolver.LoadPrograms (DRagLint.Query.HappensBefore.pas)</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Lint.InitSections.ProgramInitOrders, DRagLint.Query.HappensBefore.Roots.HbIndexVersionKey, pStop</para>
+/// <para>Returns: ProgramInitOrders(pStore, Stop)</para>
+/// <para>Mutates: pCached (out)</para>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
+/// <seealso cref="DRagLint.Lint.InitSections.ProgramInitOrders"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.Roots.HbIndexVersionKey"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HbCachedInitOrders(const pStore: ISymbolStore; const pStop: TFunc<Boolean>;
   out pCached: Boolean): TArray<TProgramInitOrder>;
 
@@ -386,7 +425,7 @@ function EscapeClassOf(const pStore: ISymbolStore; pRoutineId: Int64): THbEscape
 /// <returns>The literal used in JSON and in --explain text.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.HappensBefore.Receiver.TRecvSolver.OnlyAfterConstruction (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.ProveCallers (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.TSolver.IsRoot (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.RootReasons (DRagLint.Query.HappensBefore.pas)</para>
+/// <para>Called from: DRagLint.Query.HappensBefore.Receiver.TRecvSolver.OnlyAfterConstruction (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.ProveCallers (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.TSolver.IsRoot (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.TSolver.RootReasons (DRagLint.Query.HappensBefore.pas), DRagLint.Query.HappensBefore.Verb.TEngine.JudgeFinal (DRagLint.Query.HappensBefore.Verb.pas) (+1 more)</para>
 /// <para>Returns: ESCAPE_CODES[pClass]</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -681,7 +720,7 @@ begin
   pAddressTaken:= False;
   pExported:= IsExportedByClause(pSym);
   for var R: TResolvedCaller in FStore.FindResolvedCallers(pSym.Id) do
-    if (R.Mode <> '') or SameText(R.Confidence, CONFIDENCE_CALLBACK) then pAddressTaken:= True
+    if (R.Mode <> '') or (R.EdgeKind <> '') or SameText(R.Confidence, CONFIDENCE_CALLBACK) then pAddressTaken:= True
     else if IsCallRefAt(pSym, R) then Result:= True
     else pAddressTaken:= True;
 end;

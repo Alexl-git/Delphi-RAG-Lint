@@ -1,0 +1,10 @@
+run_json_stdout_parses_on_stale_index.ps1	DLT.T3s8.JsonStdoutStaleIndex	t3s8	131 tests	twin
+run_v151_TXT_chars.ps1	DLT.T3s8.V151TxtChars	t3s8	24 tests	twin
+run_scoped_calls_all_tables_guard.ps1	DLT.T3s8.ScopedCallsAllTablesGuard	t3s8	7 tests	twin
+run_marker_shared_union.ps1	DLT.T3s8.MarkerSharedUnion	t3s8	38 tests	twin
+run_lint_circular_uses_per_file.ps1	DLT.T3s8.LintCircularUsesPerFile	t3s8	47 tests	twin
+run_lint_schema_rules.ps1	DLT.T3s8.LintSchemaRules	t3s8	46 tests	twin
+run_library_ancestry_rules.ps1	DLT.T3s8.LibraryAncestryRules	t3s8	57 tests	twin
+run_store_tests.ps1	DLT.T3s8.StoreTests	t3s8	17 tests (one per case directory)	twin
+run_repo_cli_alter.ps1	DLT.T3s8.RepoCliAlter	t3s8	45 tests	twin (39 live checks SKIP-ONLY without an installed Firebird 4)
+run_v152_BK-TOOLING2B.ps1	DLT.T3s8.V152BkTooling2b	t3s8	9 tests	PARTIAL twin (M0-M8; P1 / P2 / X1 stay in the runner)

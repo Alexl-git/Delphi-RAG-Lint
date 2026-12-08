@@ -12,9 +12,17 @@ interface
 /// <param name="pB">Out: event B of the preset.</param>
 /// <returns>False for a name that is not a built preset (pA and pB are then ''), and for the three
 /// presets that take a variable (<see cref="HbvPresetTarget"/>).</returns>
-/// <remarks>Built: `randomize` (A = extcall:Randomize, B = extcall:Random); `format-settings`
+/// <remarks>
+/// Built: `randomize` (A = extcall:Randomize, B = extcall:Random); `format-settings`
 /// (A = extwrite:FormatSettings, B = extcall: of the RTL routines that format or parse with the
-/// global settings); `before-app-run` (A = the caller's --a, B = app-run:*).</remarks>
+/// global settings); `before-app-run` (A = the caller's --a, B = app-run:*).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.HappensBefore.Validate (DRagLint.CLI.HappensBefore.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: True; False</para>
+/// <para>Mutates: pA (out), pB (out)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HbvPresetEvents(const pPreset: string; out pA, pB: string): Boolean;
 
 /// <summary>Rewrites the --a / --b values of the presets that take a VARIABLE: `use-after-free`
@@ -26,10 +34,25 @@ function HbvPresetEvents(const pPreset: string; out pA, pB: string): Boolean;
 /// <param name="pError">Out: '' or the usage error (missing --a, an event in place of the variable,
 /// a --b the preset does not take, lock-held-when without --b); pA and pB are then unchanged.</param>
 /// <returns>True when pPreset is one of the three presets (also when pError is set).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.HappensBefore.Validate (DRagLint.CLI.HappensBefore.pas)</para>
+/// <para>Calls: Format, IndexText</para>
+/// <para>Returns: Ix &gt;= 0</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 23 lines (full implementation)</para>
+/// <para>Mutates: pError (out), pB (var), pA (var)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HbvPresetTarget(const pPreset: string; var pA, pB: string; out pError: string): Boolean;
 
 /// <summary>The names of the built presets, in help order.</summary>
 /// <returns>A new array; never empty.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.HappensBefore.Validate (DRagLint.CLI.HappensBefore.pas)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HbvPresetNames: TArray<string>;
 
 implementation

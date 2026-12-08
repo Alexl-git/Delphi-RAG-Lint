@@ -4,7 +4,9 @@ unit DRagLint.CLI.RepoRegen;
   the CLI adapter of DRagLint.FieldRepo.RegenPlan / RegenVerify(Fb): flag reading, argument checks, the plan
   directory write, the printed report and the exit codes (0 ok, 1 differences / BLOCKED present, 2 error / refused).
   v165 RG-B adds `repo regen-build` (RG-PUMP, DRagLint.FieldRepo.RegenBuildFb): the only regen verb that writes, and only a
-  NEW local database file plus the plan directory's journal.txt / dropped\; regen-plan and regen-verify only READ. }
+  NEW local database file plus the plan directory's journal.txt / dropped\; regen-plan and regen-verify only READ.
+  v167 RG-D: the three verbs are public. A verified regen-build --apply with a source prints the owner's next steps
+  (backup, regen-verify --for-swap, the swap card); no verb ever replaces, renames or shuts down a database. }
 
 interface
 
@@ -14,6 +16,12 @@ const
 
 type
   /// <summary>The flags of the two verbs, parsed from the command line (or from a test's array).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.ParseRegenArgs (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.PlanUsageError (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.PrintPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas) ? (+4 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoRegen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRegenArgs = record
     /// <summary>--source: FireDAC connection string of the source database.</summary>
     Source: string;
@@ -37,26 +45,59 @@ type
     Apply: Boolean;
     /// <summary>--discard: regen-build deletes a target its plan's journal created.</summary>
     Discard: Boolean;
+    /// <summary>--via-modules (1.67, experimental): regen-build moves the rows through the data modules
+    /// (modules\dl-data-firebird.exe) with one durable batch per transaction and a BATCH journal line each.</summary>
+    ViaModules: Boolean;
   end;
 
 /// <summary>True for a sub-verb this unit runs that needs a repository (regen-plan).</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True for regen-plan (any case).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_PLAN)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoRegenPlanSub(const pSub: string): Boolean;
 
 /// <summary>True for regen-verify, which reads no repository (dispatch it before the repository path is resolved).</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True for regen-verify (any case).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_VERIFY)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoRegenVerifySub(const pSub: string): Boolean;
 
 /// <summary>True for regen-build, which reads no repository (dispatch it before the repository path is resolved).</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True for regen-build (any case).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_BUILD)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoRegenBuildSub(const pSub: string): Boolean;
 
 /// <summary>Reads the regen flags from an argument list.</summary>
 /// <param name="pArgs">Arguments as on the command line (flags followed by their values).</param>
 /// <returns>The flags; absent ones are '' / False.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenBuildVerb (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenPlanVerb (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenVerifyVerb (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.RepoRegen.ParseRegenArgs.NextValue, SameText</para>
+/// <para>Returns: Default(TRegenArgs)</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 43 lines (full implementation)</para>
+/// <seealso cref="DRagLint.CLI.RepoRegen.ParseRegenArgs.NextValue"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParseRegenArgs(const pArgs: TArray<string>): TRegenArgs;
 
 /// <summary>Runs regen-plan with parsed flags: reads the repository, optionally the source (read only), writes the plan
@@ -66,7 +107,23 @@ function ParseRegenArgs(const pArgs: TArray<string>): TRegenArgs;
 /// <returns>0 = plan written, nothing BLOCKED; 1 = plan written, BLOCKED changes present; 2 = refused (no --output, the
 /// repository lacks schema-8 facts, unknown --select id, a refused connection string, a plan directory a build has
 /// started from, a missing --seed-dir).</returns>
-/// <remarks>Not thread-safe; main thread only.</remarks>
+/// <exception cref="ERepoError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Schema.OpenRepository: Repository not found: %s</exception>
+/// <exception cref="ERgPlanError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.RegenPlan.WriteRegenPlan: %s holds %s: a build has started from this plan; write the new plan elsewhere</exception>
+/// <exception cref="ERgRepoReadError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel: the repository holds no schema-8 facts (DL_META schema_facts_version is not 8):; via DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel: the repository is schema %d; regeneration needs schema %d (run repo migrate)</exception>
+/// <remarks>
+/// Not thread-safe; main thread only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenPlanVerb (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.RepoRegen.PlanUsageError, DRagLint.CLI.RepoRegen.PrintPlan, DRagLint.CLI.RepoRegen.ReadSource, DRagLint.CLI.RepoRegen.Refuse, DRagLint.CLI.RepoRegen.SeedTables, DRagLint.FieldRepo.RegenPlan.BuildRegenPlan, DRagLint.FieldRepo.RegenPlan.WriteRegenPlan, DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel, DRagLint.FieldRepo.Schema.OpenRepository, ExpandFileName</para>
+/// <para>Returns: Refuse(SUB_PLAN, VError); Refuse(SUB_PLAN, E.Message); if VPlan.BlockedCount &gt; 0 then EXIT_DIFF</para>
+/// <para>Catches: Exception (re-raise)</para>
+/// <seealso cref="DRagLint.CLI.RepoRegen.PlanUsageError"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.PrintPlan"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.ReadSource"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.Refuse"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.SeedTables"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoRegenPlan(const pRepoPath: string; const pArgs: TRegenArgs): Integer;
 
 /// <summary>Runs regen-verify with parsed flags and prints every finding.</summary>
@@ -76,18 +133,50 @@ function RunRepoRegenPlan(const pRepoPath: string; const pArgs: TRegenArgs): Int
 /// 1 = findings; 2 = refused or error (stale plan directory, same database twice, refused connection string, no
 /// verified backup newer than the source's last write, a database that is missing or cannot be opened or read, e.g. a
 /// source with an ARRAY column; the reason goes to stderr).</returns>
-/// <remarks>Read only on both databases. Not thread-safe; main thread only.</remarks>
+/// <remarks>
+/// Read only on both databases. Not thread-safe; main thread only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenVerifyVerb (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoRegen.PrintVerify, DRagLint.CLI.RepoRegen.Refuse, DRagLint.CLI.RepoRegen.SwapRuleHolds, DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify</para>
+/// <para>Returns: Refuse(SUB_VERIFY, 'give --plan-dir &lt;plan directory&gt; --source "Database=..." --target "Database=..."'); Refuse(SUB_VERIFY, VReason); Refuse(SUB_VERIFY, E.Message); Refuse(SUB_VERIFY, E.ClassName + ': ' + E.Message); if Length(VResult.Items) = 0 then EXIT_OK</para>
+/// <para>Catches: EFbConnStringError (swallowed); ERgVerifyError (swallowed); Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoRegen.PrintVerify"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.Refuse"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.SwapRuleHolds"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoRegenVerify(const pArgs: TRegenArgs): Integer;
 
 /// <summary>`drag-lint repo regen-plan (--repo F | --project P) [--source CONN] [--seed-dir D] [--select ids|all]
 /// --output DIR [--json]`.</summary>
 /// <param name="pRepoPath">Resolved repository file.</param>
 /// <returns>As RunRepoRegenPlan.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoRegen.CommandLine, DRagLint.CLI.RepoRegen.ParseRegenArgs, DRagLint.CLI.RepoRegen.RunRepoRegenPlan</para>
+/// <para>Returns: RunRepoRegenPlan(pRepoPath, ParseRegenArgs(CommandLine))</para>
+/// <seealso cref="DRagLint.CLI.RepoRegen.CommandLine"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.ParseRegenArgs"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.RunRepoRegenPlan"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoRegenPlanVerb(const pRepoPath: string): Integer;
 
 /// <summary>`drag-lint repo regen-verify --plan-dir DIR --source CONN --target CONN [--for-swap --backup-manifest F]
 /// [--json]`.</summary>
 /// <returns>As RunRepoRegenVerify.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoRegen.CommandLine, DRagLint.CLI.RepoRegen.ParseRegenArgs, DRagLint.CLI.RepoRegen.RunRepoRegenVerify</para>
+/// <para>Returns: RunRepoRegenVerify(ParseRegenArgs(CommandLine))</para>
+/// <seealso cref="DRagLint.CLI.RepoRegen.CommandLine"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.ParseRegenArgs"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.RunRepoRegenVerify"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoRegenVerifyVerb: Integer;
 
 /// <summary>Runs regen-build with parsed flags: a dry run, the build (--apply) or the discard of a target (--discard).</summary>
@@ -95,13 +184,40 @@ function RunRepoRegenVerifyVerb: Integer;
 /// load map has seed tables.</param>
 /// <returns>0 = built and verified with 0 findings (dry run: nothing BLOCKED; --discard: deleted); 1 = verify findings
 /// (dry run: BLOCKED changes in the plan); 2 = refused or failed (the target is then INCOMPLETE: --discard).</returns>
-/// <remarks>Writes only a NEW local database file and journal.txt / dropped\ in the plan directory; the source is read only.
-/// Not thread-safe; main thread only.</remarks>
+/// <remarks>
+/// Writes only a NEW local database file and journal.txt / dropped\ in the plan directory; the source is read only.
+/// A build with --apply and a --source that ends verified with 0 findings then prints (text mode only) the owner's next
+/// steps: a verified repo backup, regen-verify --for-swap on this plan directory, the swap card by hand. Connection
+/// strings appear there as placeholders, never echoed (they carry a password). It never replaces a database.
+/// Not thread-safe; main thread only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenBuildVerb (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Calls: BoolToStr, Default, DRagLint.CLI.RepoRegen.JsonText, DRagLint.CLI.RepoRegen.PrintNextSteps, DRagLint.CLI.RepoRegen.Refuse, DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget, DRagLint.FieldRepo.RegenBuildFb.RunRegenBuild, Format, Writeln</para>
+/// <para>Returns: Refuse(SUB_BUILD, '--discard and --apply exclude each other'); Refuse(SUB_BUILD, E.Message); EXIT_OK; VResult.ExitCode</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 43 lines (full implementation)</para>
+/// <para>Catches: ERgBuildError (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoRegen.JsonText"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.PrintNextSteps"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.Refuse"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuildFb.RunRegenBuild"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoRegenBuild(const pArgs: TRegenArgs): Integer;  // dl:ok unused-public-symbol@482d -- REVIEWED 2026-12-02 v165 RG-B: public test seam: tests\fieldrepo\regen\build\RegenBuildTests.dpr calls it with an argument array; the verb calls it through RunRepoRegenBuildVerb
 
 /// <summary>`drag-lint repo regen-build --plan-dir DIR --target CONN [--source CONN] [--seed-dir D] [--apply | --discard]
-/// [--json]` (internal, 1.65).</summary>
+/// [--via-modules] [--json]` (1.65; public since 1.67; --via-modules 1.67, experimental).</summary>
 /// <returns>As RunRepoRegenBuild.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoRegen.CommandLine, DRagLint.CLI.RepoRegen.ParseRegenArgs, DRagLint.CLI.RepoRegen.RunRepoRegenBuild</para>
+/// <para>Returns: RunRepoRegenBuild(ParseRegenArgs(CommandLine))</para>
+/// <seealso cref="DRagLint.CLI.RepoRegen.CommandLine"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.ParseRegenArgs"/>
+/// <seealso cref="DRagLint.CLI.RepoRegen.RunRepoRegenBuild"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoRegenBuildVerb: Integer;
 
 implementation
@@ -132,6 +248,11 @@ const
   STAMP_FORMAT = 'yyyymmdd-hhnn';
   { where repo backup records its backups (see its --help line) }
   DEFAULT_MANIFEST = 'drag-lint\db-backups.json';
+  { v167 RG-D: the owner's next steps after a verified build; the connections stay placeholders (they carry a password) }
+  NEXT_STEPS_HEAD = 'next (owner steps; drag-lint never replaces a database -- the swap is yours):';
+  NEXT_STEP_BACKUP = '  1. drag-lint repo backup --connection "<source connection>" --verify full';
+  NEXT_STEP_VERIFY = '  2. drag-lint repo regen-verify --plan-dir %s --source "<source connection>" --target "<target connection>" --for-swap';
+  NEXT_STEP_SWAP = '  3. follow the SWAP CARD it prints, by hand';
 
 function IsRepoRegenPlanSub(const pSub: string): Boolean;
 begin
@@ -188,7 +309,9 @@ begin
     else if SameText(pArgs[i], '--apply') then
       Result.Apply := True
     else if SameText(pArgs[i], '--discard') then
-      Result.Discard := True;
+      Result.Discard := True
+    else if SameText(pArgs[i], '--via-modules') then
+      Result.ViaModules := True;
     Inc(i);
   end;
 end;
@@ -385,6 +508,15 @@ begin
   Result := RunRepoRegenPlan(pRepoPath, ParseRegenArgs(CommandLine));
 end;
 
+{ v167 RG-D: printed after a verified build that has a source -- what is left is the owner's, drag-lint runs none of it }
+procedure PrintNextSteps(const pPlanDir: string);
+begin
+  Writeln(NEXT_STEPS_HEAD);
+  Writeln(NEXT_STEP_BACKUP);
+  Writeln(Format(NEXT_STEP_VERIFY, [if pPlanDir.Contains(' ') then '"' + pPlanDir + '"' else pPlanDir]));
+  Writeln(NEXT_STEP_SWAP);
+end;
+
 function RunRepoRegenBuild(const pArgs: TRegenArgs): Integer;
 var
   VOptions: TRgBuildOptions;
@@ -393,7 +525,7 @@ var
 begin
   if (pArgs.PlanDir = '') or (pArgs.Target = '') then
     Exit(Refuse(SUB_BUILD, 'give --plan-dir <plan directory> --target "Database=<new local file>;..." [--source "..."] ' +
-      '[--seed-dir <folder>] [--apply | --discard]'));
+      '[--seed-dir <folder>] [--apply | --discard] [--via-modules]'));
   if pArgs.Discard then
   begin
     if pArgs.Apply then
@@ -412,6 +544,7 @@ begin
   VOptions.Target := pArgs.Target;
   VOptions.SeedDir := pArgs.SeedDir;
   VOptions.Apply := pArgs.Apply;
+  VOptions.ViaModules := pArgs.ViaModules;
   VJson := pArgs.Json;
   VResult := RunRegenBuild(VOptions,
     procedure(pLine: string)
@@ -420,11 +553,14 @@ begin
         Writeln(pLine);
     end);
   if VJson then
-    Writeln(Format('{"plan_hash": %s, "created": %s, "tables": %d, "verified": %s, "findings": %d, "failed": %s, "exit": %d}',
-      [JsonText(VResult.PlanHash), BoolToStr(VResult.Created, True).ToLower, Length(VResult.Tables),
-      BoolToStr(VResult.Verified, True).ToLower, Length(VResult.Verify.Items), JsonText(VResult.Failed), VResult.ExitCode]))
+    Writeln(Format('{"plan_hash": %s, "created": %s, "tables": %d, "verified": %s, "findings": %d, "failed": %s, ' +
+      '"via_modules": %s, "exit": %d}', [JsonText(VResult.PlanHash), BoolToStr(VResult.Created, True).ToLower,
+      Length(VResult.Tables), BoolToStr(VResult.Verified, True).ToLower, Length(VResult.Verify.Items),
+      JsonText(VResult.Failed), BoolToStr(pArgs.ViaModules, True).ToLower, VResult.ExitCode]))
   else if VResult.ExitCode = EXIT_REFUSED then
-    Writeln(ErrOutput, 'repo ', SUB_BUILD, ': ', VResult.Failed);
+    Writeln(ErrOutput, 'repo ', SUB_BUILD, ': ', VResult.Failed)
+  else if pArgs.Apply and VResult.Verified and (VResult.ExitCode = EXIT_OK) and (pArgs.Source <> '') then
+    PrintNextSteps(pArgs.PlanDir);
   Result := VResult.ExitCode;
 end;
 

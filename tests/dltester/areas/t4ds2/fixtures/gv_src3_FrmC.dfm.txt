@@ -1,0 +1,5 @@
+object FrmC: TFrmC
+  object Btn3: TabcToggleBtn
+    Picture.Data = $(ConvertTo-DfmHex $pay4)
+  end
+end

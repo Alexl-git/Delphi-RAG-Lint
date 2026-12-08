@@ -1,0 +1,55 @@
+unit uWitness;
+
+interface
+
+procedure PWitness(Cond, Retry: Boolean);
+procedure PPlain(Cond, Other: Boolean);
+procedure PDefinite;
+
+implementation
+
+procedure PWitness(Cond, Retry: Boolean);
+var
+  XW    : Integer;
+  RW    : Integer;
+  HaveXW: Boolean;
+begin
+  HaveXW := False;
+  RW     := 0;
+  if Cond then
+  begin
+    XW     := 1;
+    HaveXW := True;
+  end;
+  { DELIBERATELY UNPROVABLE -- do not "simplify" this line away. It is
+    counter-example 2 verbatim: a non-literal write that no ":= True" site scan
+    can see. Without it the pairing is PROVABLE, WitnessPairingProven drops the
+    finding, and this guard -- whose whole subject is the MIDDLE row -- has
+    nothing left to assert. See run_uba_witness_pairing_proven.ps1 for the
+    provable shape. }
+  HaveXW := HaveXW or Retry;
+  if HaveXW then RW := XW;
+  Writeln(RW);
+end;
+
+procedure PPlain(Cond, Other: Boolean);
+var
+  XP: Integer;
+  RP: Integer;
+begin
+  RP := 0;
+  if Cond then XP := 1;
+  if Other then RP := XP;
+  Writeln(RP);
+end;
+
+procedure PDefinite;
+var
+  XD: Integer;
+  RD: Integer;
+begin
+  RD := XD;
+  Writeln(RD);
+end;
+
+end.

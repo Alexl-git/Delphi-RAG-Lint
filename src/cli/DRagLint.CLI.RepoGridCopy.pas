@@ -17,6 +17,13 @@ const
 /// <summary>True for the sub-verb this unit runs: copy-grid.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoGridCopyVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsGridLaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_COPY_GRID)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoGridCopySub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo copy-grid --dfm FILE [--unit FILE] --from VIEW --to VIEW [--event NAME [--from-column COL
@@ -30,10 +37,21 @@ function IsRepoGridCopySub(const pSub: string): Boolean;
 /// error: no --dfm, no --from / --to (without --list), a --from-column / --to-column flag without --event, a
 /// --select file that does not exist, has no `# plan ID` line or names an unknown or blocked id (nothing is
 /// written).</returns>
-/// <remarks>--unit defaults to the .pas beside the DFM (none = no unit: no column can be added). The default is a
+/// <remarks>
+/// --unit defaults to the .pas beside the DFM (none = no unit: no column can be added). The default is a
 /// DRY RUN: no file changes. --apply writes the checked, not blocked changes, --select exactly the ids its file names
 /// (one id per line, or `all`; the file must hold the `# plan ID` line of the dry run); --dry-run wins over both.
-/// Every changed file gets a backup beside it. Not thread-safe; reads ParamStr.</remarks>
+/// Every changed file gets a backup beside it. Not thread-safe; reads ParamStr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoGridCopy.ExitCodeOf, DRagLint.CLI.RepoGridCopy.ReadOptions, DRagLint.CLI.RepoGridCopy.RunOptions, Writeln</para>
+/// <para>Returns: EXIT_USAGE; RunOptions(VOptions); ExitCodeOf(E)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoGridCopy.ExitCodeOf"/>
+/// <seealso cref="DRagLint.CLI.RepoGridCopy.ReadOptions"/>
+/// <seealso cref="DRagLint.CLI.RepoGridCopy.RunOptions"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoGridCopyVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
 implementation

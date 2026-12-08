@@ -26,10 +26,10 @@
     I   incremental: PhB gains its own Clash, reindex -> the Clash row of host PhB moves to
         PhB.Clash, host PhA's row is unchanged, no dead ids.
     M   migration: a copy made the way a schema 25 engine left it (table dropped, stamp 25;
-        python stdlib sqlite3, a script FILE run with -I) answers the read-only verbs without
+        DROP TABLE through tests\DlSqlite.ps1) answers the read-only verbs without
         the table (no AV, no migrate); `index` into it ends with the table present, schema 26,
         refs / call_edges / symbols kept; the next resolve (--resolve-only) writes the same rows.
-  Needs python for arm M; missing python = FATAL, never a skip. pwsh 7.
+  pwsh 7.
 
   Usage: pwsh -File tests\autotest\run_v1511_INC2_per_host_bindings.ps1 [-Exe <drag-lint.exe>]
 #>
@@ -42,8 +42,8 @@ $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $exePath = (Resolve-Path $Exe).Path
 . "$repo\tests\autotest\lib\HermeticEngine.ps1"; $exePath = Get-HermeticEngine $exePath
-$py = (Get-Command python -ErrorAction SilentlyContinue).Source
-if (-not $py) { Write-Host 'FATAL: python not found (needed to make the schema 25 copy)' -ForegroundColor Red; exit 2 }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path (Resolve-Path $Exe).Path -Parent) 'sqlite3.dll')
 $scratch = Join-Path ([IO.Path]::GetTempPath()) "draglint_v1511_inc2_$PID"
 $script:fail = 0
 $script:pass = 0
@@ -163,10 +163,7 @@ try {
   # ---- M: a schema 25 copy (read-only verbs first, then the writer upgrade) ----
   $v25 = Join-Path $scratch 'v25.sqlite'
   Copy-Item $db $v25
-  $pyFile = Join-Path $scratch 'mk25.py'
-  [IO.File]::WriteAllText($pyFile, "import sqlite3, sys`nc = sqlite3.connect(sys.argv[1])`nc.execute('DROP TABLE IF EXISTS ref_host_bindings')`n" +
-    "c.execute(""UPDATE schema_meta SET value = '25' WHERE key = 'schema_version' AND CAST(value AS INTEGER) > 25"")`nc.commit()`nc.close()`n", [Text.Encoding]::ASCII)
-  & $py -I $pyFile $v25
+  if ([DlSqlite]::Exec($v25, "DROP TABLE IF EXISTS ref_host_bindings; UPDATE schema_meta SET value = '25' WHERE key = 'schema_version' AND CAST(value AS INTEGER) > 25;") -ne 0) { throw "mk25 $v25 failed" }
   Check 'M the copy was made (no table, stamp <= 25)' ((-not (HasTable $v25)) -and ((SchemaVersion $v25) -le 25)) "v$(SchemaVersion $v25)"
   $o = (& { $ErrorActionPreference = 'Continue'; & $exePath query find-callers --name Emit --db $v25 --json 2>&1 | ForEach-Object { "$_" } } | Out-String); $c1 = $LASTEXITCODE
   Check 'M read-only find-callers on the v25 copy answers (no AV, no refusal)' ($c1 -eq 0 -and $o -notmatch 'Access violation|no such table|index schema v') "exit $c1"

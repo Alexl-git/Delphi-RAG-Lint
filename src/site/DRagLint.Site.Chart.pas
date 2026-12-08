@@ -20,9 +20,21 @@ const
 
 type
   /// <summary>A chart could not be laid out.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Site.Chart.RenderSiteCharts (DRagLint.Site.Chart.pas), DRagLint.Site.Generator.TSiteRun.LayOutCharts (DRagLint.Site.Generator.pas) ?</para>
+  /// <para>Used in units: DRagLint.Site.Chart, DRagLint.Site.Generator</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ESiteChart = class(Exception);
 
   /// <summary>One node of a site chart.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Chart.pas), DRagLint.Site.Chart.AddSide (DRagLint.Site.Chart.pas), DRagLint.Site.Chart.NodeLine (DRagLint.Site.Chart.pas), DRagLint.Site.Generator.TSiteRun.ChartOf.Node (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.CollaborationChart.Node (DRagLint.Site.Generator.pas)</para>
+  /// <para>Used in units: DRagLint.Site.Chart, DRagLint.Site.Generator</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteChartNode = record
     /// <summary>The node text.</summary>
     Caption: string;
@@ -37,6 +49,12 @@ type
   end;
 
   /// <summary>One site chart: a focus, the nodes on its left and the nodes on its right.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Site.Chart.pas) ?, declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Chart.SiteChartDot (DRagLint.Site.Chart.pas) ?, DRagLint.Site.Generator.TSiteRun.ChartOf (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.CollaborationChart (DRagLint.Site.Generator.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.Site.Chart, DRagLint.Site.Generator</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteChart = record
     /// <summary>The page's own symbol.</summary>
     Focus: TSiteChartNode;
@@ -55,7 +73,17 @@ type
 /// <summary>The DOT text of a site chart.</summary>
 /// <param name="pChart">The chart.</param>
 /// <returns>A digraph, left to right; each side capped at SITE_CHART_CAP nodes plus one "+N more" node.</returns>
-/// <remarks>Pure; the same chart gives the same text.</remarks>
+/// <remarks>
+/// Pure; the same chart gives the same text.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Site.Generator.TSiteRun.LayOutCharts (DRagLint.Site.Generator.pas)</para>
+/// <para>Calls: DRagLint.Site.Chart.AddSide, DRagLint.Site.Chart.NodeLine, DRagLint.Site.Chart.SideStyle</para>
+/// <para>Returns: SB.ToString</para>
+/// <seealso cref="DRagLint.Site.Chart.AddSide"/>
+/// <seealso cref="DRagLint.Site.Chart.NodeLine"/>
+/// <seealso cref="DRagLint.Site.Chart.SideStyle"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SiteChartDot(const pChart: TSiteChart): string;
 
 /// <summary>Lays out many DOT texts as SVG fragments for HTML pages, a batch of graphs per dot.exe process.</summary>
@@ -66,10 +94,19 @@ function SiteChartDot(const pChart: TSiteChart): string;
 /// <param name="pWorkers">At most this many dot.exe processes at once.</param>
 /// <returns>One SVG element per graph, in pDots order (everything before &lt;svg removed, LF line ends).</returns>
 /// <exception cref="ESiteChart">dot could not be started, exited non-zero, or wrote no SVG for a graph.</exception>
-/// <remarks>dot.exe pays a fixed start-up cost per process (seconds on a loaded machine), so graphs are laid out
+/// <remarks>
+/// dot.exe pays a fixed start-up cost per process (seconds on a loaded machine), so graphs are laid out
 /// SITE_CHART_BATCH at a time with -O; each graph's SVG depends only on its own text, so the batching never changes
 /// a byte. Most of that start-up cost is the font map; the call turns on the persistent font cache first
-/// (DRagLint.Charts.Dot.UseDotFontCache, same SVG bytes).</remarks>
+/// (DRagLint.Charts.Dot.UseDotFontCache, same SVG bytes).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Site.Generator.TSiteRun.LayOutCharts (DRagLint.Site.Generator.pas)</para>
+/// <para>Calls: DRagLint.Charts.Dot.UseDotFontCache, DRagLint.Site.Chart.RunBatch, IntToStr, Min</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Charts.Dot.UseDotFontCache"/>
+/// <seealso cref="DRagLint.Site.Chart.RunBatch"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderSiteCharts(const pDotExe: string; const pDots: TArray<string>; const pWorkDir: string;
   pWorkers: Integer): TArray<string>;
 

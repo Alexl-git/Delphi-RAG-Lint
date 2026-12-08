@@ -107,14 +107,14 @@ type
     /// findings for this file are dropped; the other lanes still run.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Core.LintBudget.RuleBudgetBeginFile, DRagLint.Core.LintBudget.RuleBudgetEffectiveMs, DRagLint.Lint.Config.TLintConfig.RuleTimeBudgetMs, DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.CloseBudget, DRagLint.V151.Dispatch.LaneFailed, DRagLint.V151.Dispatch.TV151Dispatch.CheckDfm, DRagLint.V151.Dispatch.TV151Dispatch.CheckRawBytes</para>
+    /// <para>Calls: DRagLint.Core.LintBudget.RuleBudgetBeginFile, DRagLint.Core.LintBudget.RuleBudgetEffectiveMs, DRagLint.Core.LintBudget.RuleBudgetScaledMs, DRagLint.Lint.Config.TLintConfig.RuleTimeBudgetMs, DRagLint.V151.Api.V151Narrow, DRagLint.V151.Dispatch.Budgeted, DRagLint.V151.Dispatch.CloseBudget, DRagLint.V151.Dispatch.LaneFailed, DRagLint.V151.Dispatch.SourceSizeOf, DRagLint.V151.Dispatch.TV151Dispatch.CheckDfm, DRagLint.V151.Dispatch.TV151Dispatch.CheckRawBytes</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.LintBudget.RuleBudgetBeginFile"/>
     /// <seealso cref="DRagLint.Core.LintBudget.RuleBudgetEffectiveMs"/>
+    /// <seealso cref="DRagLint.Core.LintBudget.RuleBudgetScaledMs"/>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.RuleTimeBudgetMs"/>
     /// <seealso cref="DRagLint.V151.Api.V151Narrow"/>
-    /// <seealso cref="DRagLint.V151.Dispatch.Budgeted"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
@@ -240,7 +240,15 @@ uses
   , DRagLint.V165.REPO.Ext2
   , DRagLint.V164.REPO.Dfm
   , DRagLint.V164.REPO.Lookup
+  , DRagLint.V167.RCG2
   , DRagLint.V166.VariantPunning
+  , DRagLint.V167.RCG1
+  , DRagLint.V167.RCG3
+  , DRagLint.V167.RCG4
+  , DRagLint.V167.RCF3
+  , DRagLint.V167.RCF2
+  , DRagLint.V167.RCF1
+  , DRagLint.V167.DataModule
   ;
 
 type
@@ -356,9 +364,21 @@ begin
     Lane('REPOEXT',  TV165RepoExtRules.Catalog, TV165RepoExtRules.CheckFile, TV165RepoExtRules.CheckDfm, TV165RepoExtRules.CheckRawBytes, TV165RepoExtRules.CheckProject),
     Lane('REPOEXT2', TV165RepoExt2Rules.Catalog, TV165RepoExt2Rules.CheckFile, TV165RepoExt2Rules.CheckDfm, TV165RepoExt2Rules.CheckRawBytes, TV165RepoExt2Rules.CheckProject),
     Lane('DIVZFLOW', TV165DivZeroFlowRules.Catalog, TV165DivZeroFlowRules.CheckFile, TV165DivZeroFlowRules.CheckDfm, TV165DivZeroFlowRules.CheckRawBytes, TV165DivZeroFlowRules.CheckProject),
+    // v167 lane RC-G2: same provider mechanism.
+    Lane('RCG2',     TV167RCG2Rules.Catalog, TV167RCG2Rules.CheckFile, TV167RCG2Rules.CheckDfm, TV167RCG2Rules.CheckRawBytes, TV167RCG2Rules.CheckProject),
     // v166 lanes (1.66.0-alpha): same provider mechanism.
     Lane('R4',       TV166R4Rules.Catalog, TV166R4Rules.CheckFile, TV166R4Rules.CheckDfm, TV166R4Rules.CheckRawBytes, TV166R4Rules.CheckProject),
-    Lane('VRPUN',    TV166VariantPunningRules.Catalog, TV166VariantPunningRules.CheckFile, TV166VariantPunningRules.CheckDfm, TV166VariantPunningRules.CheckRawBytes, TV166VariantPunningRules.CheckProject)];
+    Lane('VRPUN',    TV166VariantPunningRules.Catalog, TV166VariantPunningRules.CheckFile, TV166VariantPunningRules.CheckDfm, TV166VariantPunningRules.CheckRawBytes, TV166VariantPunningRules.CheckProject),
+    // v167 lanes: same provider mechanism.
+    Lane('RCG1',     TV167RCG1Rules.Catalog, TV167RCG1Rules.CheckFile, TV167RCG1Rules.CheckDfm, TV167RCG1Rules.CheckRawBytes, TV167RCG1Rules.CheckProject),
+    Lane('RCG3',     TV167RCG3Rules.Catalog, TV167RCG3Rules.CheckFile, TV167RCG3Rules.CheckDfm, TV167RCG3Rules.CheckRawBytes, TV167RCG3Rules.CheckProject),
+    Lane('RCG4',     TV167RCG4Rules.Catalog, TV167RCG4Rules.CheckFile, TV167RCG4Rules.CheckDfm, TV167RCG4Rules.CheckRawBytes, TV167RCG4Rules.CheckProject),
+    Lane('RCF3',     TV167RCF3Rules.Catalog, TV167RCF3Rules.CheckFile, TV167RCF3Rules.CheckDfm, TV167RCF3Rules.CheckRawBytes, TV167RCF3Rules.CheckProject),
+    Lane('RCF2',     TV167RCF2Rules.Catalog, TV167RCF2Rules.CheckFile, TV167RCF2Rules.CheckDfm, TV167RCF2Rules.CheckRawBytes, TV167RCF2Rules.CheckProject),
+    // v167 lanes (1.67.0-alpha): same provider mechanism.
+    Lane('RCF1',     TV167RCF1Rules.Catalog, TV167RCF1Rules.CheckFile, TV167RCF1Rules.CheckDfm, TV167RCF1Rules.CheckRawBytes, TV167RCF1Rules.CheckProject),
+    // v167 lanes (1.67.0-alpha): same provider mechanism. DATAMOD is project-wide only (no per-file entry points).
+    Lane('DATAMOD',  TV167DataModuleRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV167DataModuleRules.CheckProject)];
 end;
 
 procedure BuildDecls;

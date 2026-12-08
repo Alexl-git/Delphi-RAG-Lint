@@ -1,0 +1,1 @@
+run_with_fix_after_proof.ps1	DLT.T3s12.WithFixAfterProof	t3s12	9 tests	twin (9 tests, 1:1; the runner's --library-db is the one scratch copy of the platform library DB per DLTester process, shared with t3s5b)

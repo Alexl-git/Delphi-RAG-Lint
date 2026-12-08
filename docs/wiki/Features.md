@@ -75,6 +75,7 @@ Build and maintain the per-project and library indexes.
 | Feature | Surfaces | Status |
 |---|---|---|
 | [Auto-Document Whole Project](Auto-Document-Whole-Project) | drag-lint > Generate & Export > Auto-Document Whole Project...; `index`; `document` |  |
+| [Conditional-define-aware indexing](conditional-index) | `index`; `hover`; `resolve-dbs`; `migrate-dbs`; `mcp get_symbol_doc`; `mcp find_symbol`; `lsp textDocument/hover`; `lsp textDocument/definition` |  |
 | [Custom attributes in the index](Index-DB-Schema) | `sql` |  |
 | [Include-file indexing and IF evaluation](inc-indexing) | `index` |  |
 | [Index a project against its active build config](index-build-config) | `index` |  |
@@ -146,39 +147,38 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**557 rules. 147 have an auto-fix. 418 are on by default.** 439 are built-in checks; 118 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**603 rules. 160 have an auto-fix. 473 are on by default.** 467 are built-in checks; 136 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 201 | 48 |
-| complexity | 16 | 3 |
-| concurrency | 1 | - |
+| bug-patterns | 207 | 48 |
+| complexity | 18 | 3 |
+| concurrency | 2 | - |
 | data-flow | 13 | 3 |
-| dead-code | 24 | 16 |
+| dead-code | 25 | 16 |
 | dependency-injection | 13 | - |
 | documentation | 8 | 5 |
 | field-repo | 11 | - |
 | firedac | 6 | 3 |
 | metrics | 8 | - |
-| modernize | 6 | 4 |
-| naming | 14 | 10 |
-| other | 17 | 4 |
+| modernize | 8 | 5 |
+| naming | 16 | 10 |
+| other | 20 | 4 |
 | platform | 16 | 4 |
 | policy | 6 | - |
-| project-wide | 69 | 9 |
-| refactoring | 36 | 15 |
-| resource-lifetime | 24 | 9 |
+| project-wide | 73 | 9 |
+| refactoring | 41 | 19 |
+| resource-lifetime | 25 | 9 |
 | review-markers | 6 | 2 |
-| security | 39 | 2 |
-| structure | 21 | 9 |
-| style | 1 | - |
+| security | 44 | 2 |
+| structure | 36 | 17 |
 | ui | 1 | 1 |
-| **Total** | **557** | **147** |
+| **Total** | **603** | **160** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
 | [Ancestor not in project (lint rule)](ancestor-not-in-project) | `lint-all` |  |
-| [Application-level lint rules](application-level-rules) | `lint`; `lint-all` |  |
+| [Application-level lint rules](application-level-rules) | `lint-all`; `lint`; `lint-all` |  |
 | [Array index possibly out of range lint rule (index-possibly-out-of-range)](index-possibly-out-of-range) | `lint` |  |
 | [Autofix for fixable rules](autofix-wave) | `lint` |  |
 | [CLI fixes in 1.51.1](v1511-cli-fixes) | `lint-all`; `rules`; `info`; `index`; `find-deadcode` |  |
@@ -192,8 +192,10 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Data clump (lint rule)](smell-rules-and-repair-time) | `lint-all` |  |
 | [Data module reaching a global form (lint rule)](datamodule-form-global) | `lint-all` |  |
 | [Data-flow rules that know a parameter's mode](flow-out-arg-rules) | `lint-all` |  |
+| [Data-module rules](datamodule-rules) | `lint-all`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Dataset and transaction lint rules](dataset-rules-v151) | `lint` |  |
 | [debug-display-placeholder + attribute-aware member-could-be-private](v152-attrrules) | `lint` |  |
+| [Declaration-section tidy-ups with a gated --fix](v167-rc-f3) | `lint`; `lint`; `lint`; `lint`; `lint` |  |
 | [Default-on form, dataset and data-module rules](rule-defaults-152) | `lint`; `rules` |  |
 | [Disable rule (this line, this unit, this project)](v152-disable-rule) | `rules disable`; `rules enable`; `rules`; drag-lint > Code Quality > Disable Rule...; Editor: drag-lint > Disable Rule... |  |
 | [Downgrade fixes (compat rules)](compat-downgrade-fixes) | `lint` | planned |
@@ -215,10 +217,12 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Form-file data-binding rules](v151-dfm-binding-rules) | `lint` |  |
 | [Format Whole Project with YADF](Format-Whole-Project-with-YADF) | drag-lint > Format Whole Project with YADF...; `format`; `index` |  |
 | [Format with YADF](Format-with-YADF) | drag-lint > Format with YADF; `format` |  |
+| [Four PRO-GAPS rules: suffixes, inline types, bitwise not, cast before Free](v167-rc-p) | `lint`; `lint`; `lint`; `lint` |  |
 | [Gap-wave lint rules](gap-wave-rules) | `rules` |  |
 | [Global set in initialization and never freed (lint rule)](global-set-in-initialization-never-freed) | `lint-all` |  |
 | [Heavy work in an initialization section (lint rule)](heavy-initialization) | `lint-all` |  |
 | [Identifier case mismatch (lint rule)](identifier-case-mismatch) | `lint-all` |  |
+| [Index-backed form and call rules (RC-G4)](v167-rc-g4) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Initialization reaching a unit that initializes later (lint rule)](init-order-hazard) | `lint-all` |  |
 | [Interfaced object set to nil (lint rule)](interfaced-object-nil-leak) | `lint-all` |  |
 | [Lint Buffer (Unsaved)](Lint-Buffer-Unsaved) | About window: Lint Buffer (Unsaved); `lint` |  |
@@ -233,6 +237,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules for unfreed container items and unowned instances](v156-mem-rules) | `lint`; `lint`; `lint` |  |
 | [Lint rules new in 1.65](lint-rules-165) | `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules new in 1.66](lint-rules-166) | `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint-all` |  |
+| [Lint rules new in 1.67](lint-rules-167) | `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint` |  |
 | [Lint rules on the static type of a reference](ref-type-rules) | `lint-all` |  |
 | [Lint rules schema-unknown-column, -type-mismatch and -required-not-set](v154-schema-rules) | `lint-all` |  |
 | [Lint rules sql-param-mismatch and query-in-loop](v154-sql-rules) | `lint` |  |
@@ -240,7 +245,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 557 rules, 147 fixable; `rules` |  |
+| [Lint rules](rules) | 603 rules, 160 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
@@ -264,6 +269,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Run Diagnostics (didSave)](Run-Diagnostics-didSave) | About window: Run Diagnostics (didSave) |  |
 | [Run Lint All (Full Report)](Run-Lint-All-Full-Report) | drag-lint > Code Quality > Run Lint All (Full Report)...; `lint-all` |  |
 | [Schema-aware lint (lint rules)](schema-lint) | `lint-all` |  |
+| [Six small rewrites with a safe --fix](v167-rc-f1) | `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint` |  |
 | [Smell rules: replace temp with query, primitive obsession, derived variable](smell-rules-g60-and-halstead) | `lint`; `lint-all`; `lint-all` |  |
 | [Speculative generality (lint rule)](smell-rules-and-repair-time) | `lint-all` |  |
 | [Spring4D AST rules: resolve in loop, service locator, swallowed errors](di-container-rules) | `lint`; `lint`; `lint` |  |
@@ -271,7 +277,9 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Stream buffer used after free (lint rule)](stream-buffer-after-free) | `lint-all` |  |
 | [Style, loop and ordering rules](v151-style-loop-rules) | `lint` |  |
 | [Taint analysis (SQL, command, path, deserialization, HTML, log)](taint-analysis) | `lint-all` |  |
+| [Taint sinks: format string, open redirect, regex injection](v167-rc-g5) | `lint-all`; `lint-all`; `lint-all` |  |
 | [Target compiler (--target-compiler)](target-compiler) | `lint`; `lint-all`; `rules`; `index`; `lsp workspace/executeCommand`; drag-lint > Code Quality > Run Lint All (Full Report)... |  |
+| [Text hygiene rules with a gated fix](v167-rc-f2) | `lint`; `lint`; `lint`; `lint` |  |
 | [Text rules: bidi, invisible, control chars, TODO, header, strings](text-rules) | `lint-all` |  |
 | [Third-party code in a project lint-all](v154-own-filter) | `lint-all` |  |
 | [Thread lifetime lint rules (v151 THR-A)](v151-thr-a-rules) | `lint`; `lint-all` |  |
@@ -384,6 +392,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Code-built menu tree and registry drift](Menu-Tree) | `menu-tree`; `menu-drift` |  |
 | [Cycles fix (mechanical, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles`; drag-lint > Uses & Dependencies > Fix Circular Uses Mechanically (dry run)...; View > Tool Windows > drag-lint > Uses & Deps > This project -- Circular uses (cycles --fix); Structure form: Fix this cycle (dry run)...; Structure form: Apply cycle fix...; `charts\src\Emit-Cycles.ps1` |  |
 | [Cycles fix through recipe R3 (hub surface, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles` |  |
+| [datamodule report](datamodule-report) | `datamodule`; `datamodule`; `ask` |  |
 | [deps-report](deps-report) | `deps-report`; drag-lint > Uses & Dependencies > Dependency Report (third-party rollup)... |  |
 | [Export Enums (Delphi const)](Export-Enums-Delphi-const) | drag-lint > Generate & Export > Export Enums (Delphi const)...; `export enums` |  |
 | [Export Graph (DOT)](Export-Graph-DOT) | drag-lint > Generate & Export > Export Graph (DOT)...; `graph` |  |
@@ -414,7 +423,7 @@ Ask a question about a symbol and get a clickable chart.
 | Feature | Surfaces | Status |
 |---|---|---|
 | [ask](ask) | `ask`; drag-lint > Reports |  |
-| [Chart questions](Diagrams-and-Charts) | 45 questions; `ask`; drag-lint > Reports |  |
+| [Chart questions](Diagrams-and-Charts) | 46 questions; `ask`; drag-lint > Reports |  |
 | [Charts and the IDE](Charts-and-the-IDE) | procedure: `docs\wiki\Charts-and-the-IDE.md`; drag-lint > Reports |  |
 | [Click-to-source: the draglint:// handler](Draglint-Protocol-Handler) | `protocol`; `drag-lint-open.exe` |  |
 | [Compare a report with current code](compare) | `compare`; drag-lint > Reports > Compare a Saved Report or Chart with Current Code... |  |
@@ -498,7 +507,9 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [bench-context](bench-context) | `bench-context` |  |
 | [contrast-selftest](Maintenance) | `contrast-selftest` | internal |
 | [Copy events and columns between grid views](repo-copy-grid) | `repo copy-grid` |  |
-| [Database regeneration: plan and verify](repo-regen-db) | `repo regen-plan`; `repo regen-verify`; `repo regen-build` | experimental |
+| [data (plug-in data modules)](data-modules) | `data` | experimental |
+| [Database regeneration: plan, build and verify](repo-regen-db) | `repo regen-plan`; `repo regen-verify`; `repo regen-build`; procedure: `docs\wiki\repo-regen-db.md` |  |
+| [Dataset homes for tables without a database table](tt1-dataset-homes) | `repo read-dfm`; `repo migrate`; `repo check`; `repo write-grid` |  |
 | [Datasets of an inherited form or data module](repo-read-dfm-ancestor) | `repo read-dfm` |  |
 | [diff](diff) | `diff` |  |
 | [doc-facts-selftest](Maintenance) | `doc-facts-selftest` | internal |

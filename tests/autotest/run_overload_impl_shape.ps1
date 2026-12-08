@@ -19,7 +19,7 @@
   variable argument's declared type, checked where that choice is made.)
 
   RED on 1.21.1-alpha: impl ranges swapped, the call's enclosing routine the TA
-  overload. Needs python on PATH for the direct DB read; SKIP without it.
+  overload. Reads impl_start_line straight from the DB through the engine's sqlite3.dll (tests\DlSqlite.ps1).
 #>
 [CmdletBinding()]
 param(
@@ -41,11 +41,8 @@ function Check($n, $ok, $d = '') {
 
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path $Exe).Path
-$Python = (Get-Command python -ErrorAction SilentlyContinue | Select-Object -First 1).Source
-if (-not $Python) {
-  Write-Host 'SKIP: python is not on PATH; this runner reads impl_start_line straight from the DB'
-  exit 77
-}
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 
@@ -104,22 +101,13 @@ try {
 } finally { Pop-Location }
 Check 'index exits 0' ($indexExit -eq 0) "exit=$indexExit; $($indexOut | Select-Object -Last 1)"
 
-$chk = Join-Path $WorkDir 'check.py'
-Set-Content -Path $chk -Encoding ascii -Value @'
-import sqlite3, sys
-c = sqlite3.connect("file:" + sys.argv[1] + "?mode=ro", uri=True)
-for name, s, i, e in c.execute(
-    "SELECT name, start_line, impl_start_line, impl_end_line FROM symbols "
-    "WHERE name IN ('Calc', 'Save') ORDER BY start_line"):
-    print("decl %s %d %d %d" % (name, s, i, e))
-for line, conf, target, encl in c.execute(
-    "SELECT r.start_line, e.confidence, t.start_line, s.start_line FROM call_edges e "
-    "JOIN refs r ON r.id = e.ref_id JOIN symbols t ON t.id = e.target_symbol_id "
-    "LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id WHERE t.name = 'Save'"):
-    print("edge %d %s %d %d" % (line, conf, target, encl))
-c.close()
-'@
-$rows = & $Python -I $chk $db
+$rows = @()
+foreach ($r in [DlSqlite]::Query($db, "SELECT name, start_line, impl_start_line, impl_end_line FROM symbols WHERE name IN ('Calc', 'Save') ORDER BY start_line")) {
+  $rows += ('decl {0} {1} {2} {3}' -f $r[0], $r[1], $r[2], $r[3])
+}
+foreach ($r in [DlSqlite]::Query($db, "SELECT r.start_line, e.confidence, t.start_line, s.start_line FROM call_edges e JOIN refs r ON r.id = e.ref_id JOIN symbols t ON t.id = e.target_symbol_id LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id WHERE t.name = 'Save'")) {
+  $rows += ('edge {0} {1} {2} {3}' -f $r[0], $r[1], $r[2], $r[3])
+}
 Write-Host ("  DB: " + ($rows -join ' | ')) -ForegroundColor DarkGray
 
 $impl = @{}

@@ -1,0 +1,26 @@
+unit uGateOut;
+interface
+type
+  TGetter = class
+  public
+    procedure GetOut(out V: Integer);
+  end;
+procedure OnlyOut(G: TGetter);
+procedure DeadBeforeOut(G: TGetter);
+implementation
+procedure TGetter.GetOut(out V: Integer); begin V := 1; end;
+procedure OnlyOut(G: TGetter);
+var
+  tloX: Integer;
+begin
+  G.GetOut(tloX);
+end;
+procedure DeadBeforeOut(G: TGetter);
+var
+  tdsY: Integer;
+begin
+  tdsY := 5;
+  G.GetOut(tdsY);
+  if tdsY > 0 then G.GetOut(tdsY);
+end;
+end.

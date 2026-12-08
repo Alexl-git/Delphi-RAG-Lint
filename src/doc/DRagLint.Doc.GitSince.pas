@@ -107,7 +107,7 @@ begin
   SA.nLength:= SizeOf(SA);
   SA.bInheritHandle:= True;
   SA.lpSecurityDescriptor:= nil;
-  if not CreatePipe(ReadPipe, WritePipe, @SA, 0) then raise Exception.Create('CreatePipe failed');
+  if not CreatePipe(ReadPipe, WritePipe, @SA, 0) then raise EOSError.Create('CreatePipe failed');
   try
     // Read end must not be inherited by the child, or the pipe never EOFs.
     SetHandleInformation(ReadPipe, HANDLE_FLAG_INHERIT, 0);
@@ -123,7 +123,7 @@ begin
     if not CreateProcessW(nil, PWideChar(WideCmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, PI) then
     begin
       CloseHandle(WritePipe);
-      raise Exception.CreateFmt('CreateProcessW failed: %d', [GetLastError]);
+      raise EOSError.CreateFmt('CreateProcessW failed: %d', [GetLastError]);
     end;
     // Close the parent's write end so the read loop EOFs when git exits.
     CloseHandle(WritePipe);

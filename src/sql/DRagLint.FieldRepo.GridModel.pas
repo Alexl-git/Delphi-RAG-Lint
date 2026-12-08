@@ -30,25 +30,52 @@ uses
 type
   /// <summary>Raised by the grid model: a repository below schema 6, a malformed EVENT_NAMES cell, an unknown
   /// VIEW_CLASS or UNBOUND_KIND text, or an argument the contract refuses.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.GridModel.CheckViewColumns (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridModel.CheckViewContainers (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridModel.ContainerKindFromName (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridModel.DecodeColumnEvents (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridModel.EncodeColumnEvents (DRagLint.FieldRepo.GridModel.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridModel, DRagLint.FieldRepo.GridReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFrGridModelError = class(Exception);
 
   /// <summary>The grid view classes: the 1.60 slice (Q160-3 A) and, from 1.61 (schema 7, lane FR2-VIEWS), the banded and
   /// the layout view of cxGrid.</summary>
-  /// <remarks>Stored in DL_GRID_COLUMNS.VIEW_CLASS as the Delphi class name (FrViewClassName). New values are appended
-  /// only: arrays indexed by the type exist in GridWrite.</remarks>
+  /// <remarks>
+  /// Stored in DL_GRID_COLUMNS.VIEW_CLASS as the Delphi class name (FrViewClassName). New values are appended
+  /// only: arrays indexed by the type exist in GridWrite.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas) ?, declaration (DRagLint.FieldRepo.GridModel.pas) ?, DRagLint.CLI.RepoGridWrite.LoadRequest (DRagLint.CLI.RepoGridWrite.pas) ?, DRagLint.FieldRepo.GridModel.FrViewClassFromName (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridModel.FrViewClassName (DRagLint.FieldRepo.GridModel.pas) ? (+4 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrGridViewClass = (fgvCxGridDBTableView, fgvDBGrid, fgvCxGridDBBandedTableView, fgvCxGridDBLayoutView);
 
   /// <summary>The kind of a grid container (schema 7, DL_GRID_CONTAINERS.CONTAINER_KIND): a band of a banded view or a
   /// group of a layout view.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridModel.pas) ?, declaration (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridModel.ContainerKindFromName (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridRead.NewContainer (DRagLint.FieldRepo.GridRead.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.FindContainer (DRagLint.FieldRepo.GridWrite.pas) ?</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrContainerKind = (fckBand, fckGroup);
 
   /// <summary>The kind of an unbound column entry (Q160-6 A); fukNone marks a column bound to a data field.</summary>
-  /// <remarks>Stored in DL_FIELDS_INFO.UNBOUND_KIND as 'graphic' / 'text' (FrUnboundKindName); fukNone is never
-  /// stored.</remarks>
+  /// <remarks>
+  /// Stored in DL_FIELDS_INFO.UNBOUND_KIND as 'graphic' / 'text' (FrUnboundKindName); fukNone is never
+  /// stored.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridModel.pas), declaration (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridModel.FrUnboundKindFromName (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridModel.FrUnboundKindName (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridRead.UnboundKindOfEvents (DRagLint.FieldRepo.GridRead.pas) (+1 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrUnboundKind = (fukNone, fukGraphic, fukText);
 
   /// <summary>One event of a grid column: the event property and the NAME of its handler (Q160-3 A: names only,
   /// the code bodies are 1.61).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridModel.pas), declaration (DRagLint.FieldRepo.GridRead.pas), DRagLint.CLI.RepoGridRead.ColumnJson (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.GridModel.DecodeColumnEvents (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridModel.EncodeColumnEvents (DRagLint.FieldRepo.GridModel.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.GridModel, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrColumnEvent = record
     /// <summary>The event property as the DFM names it, e.g. OnGetDisplayText.</summary>
     Event: string;
@@ -57,10 +84,16 @@ type
   end;
 
   /// <summary>One grid column as the repository keeps it: the schema-5 row (Column) plus the schema-6 cells.</summary>
-  /// <remarks>A value type: no ownership, no connection. For a TDBGrid column Column.ViewName is the grid's
+  /// <remarks>
+  /// A value type: no ownership, no connection. For a TDBGrid column Column.ViewName is the grid's
   /// component name and Column.ColumnName is 'Columns[i]' (a TColumn has no component name); Column.PropertiesClassName
   /// and Column.Properties stay ''. An unbound column has Column.FieldName = the EntryName of its unbound entry and
-  /// UnboundKind &lt;&gt; fukNone.</remarks>
+  /// UnboundKind &lt;&gt; fukNone.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.GridModel.ReadColumn (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridRead.NewColumn (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddColumnInfo (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.ReadCxColumns (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.ReadGridColumns (DRagLint.FieldRepo.GridWrite.pas) (+28 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.GridModel, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridReadPlan, DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrGridColumnInfo = record
     /// <summary>FORM_NAME, VIEW_NAME, COLUMN_NAME, TABLE_NAME, FIELD_NAME, COLUMN_INDEX and the editor cells.</summary>
     Column: TFrGridColumn;
@@ -89,12 +122,26 @@ type
     UnboundKind: TFrUnboundKind;
     /// <summary>True when the column shows an unbound entry.</summary>
     /// <returns>UnboundKind &lt;&gt; fukNone.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoGridRead.PrintText (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.GridReadPlan.RefineColumn (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.PlanView (DRagLint.FieldRepo.GridReadPlan.pas)</para>
+    /// <para>Returns: UnboundKind &lt;&gt; fukNone</para>
+    /// <para>Reads: UnboundKind</para>
+    /// <para>Effect-free (proven)</para>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function IsUnbound: Boolean;
   end;
 
   /// <summary>One band of a banded view or one group of a layout view: a DL_GRID_CONTAINERS row (schema 7).</summary>
-  /// <remarks>A value type. Key = (FormName, ViewName, Name). A band has no component name: its Name is
-  /// FrBandContainerName(its index in Bands). A group's Name is its TdxLayoutGroup component name.</remarks>
+  /// <remarks>
+  /// A value type. Key = (FormName, ViewName, Name). A band has no component name: its Name is
+  /// FrBandContainerName(its index in Bands). A group's Name is its TdxLayoutGroup component name.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoGridRead.ContainerJson (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.CLI.RepoGridRead.ViewsJson (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.FieldRepo.GridModel.ReadContainer (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridRead.NewContainer (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.BandItem (DRagLint.FieldRepo.GridWrite.pas) (+18 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.GridModel, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridReadPlan, DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrGridContainer = record
     /// <summary>FORM_NAME.</summary>
     FormName: string;
@@ -118,7 +165,13 @@ type
   end;
 
   /// <summary>An unbound column entry of a table (Q160-6 A): a DL_FIELDS_INFO row of FIELD_KIND 10.</summary>
-  /// <remarks>A value type. Key = (TableName, EntryName) = (TABLE_NAME, FIELD_NAME).</remarks>
+  /// <remarks>
+  /// A value type. Key = (TableName, EntryName) = (TABLE_NAME, FIELD_NAME).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridModel.pas) ?, declaration (DRagLint.FieldRepo.GridReadPlan.pas) ?, DRagLint.FieldRepo.GridModel.LoadUnboundEntries (DRagLint.FieldRepo.GridModel.pas) ?, DRagLint.FieldRepo.GridModel.SaveUnboundEntry (DRagLint.FieldRepo.GridModel.pas) ?, DRagLint.FieldRepo.GridReadPlan.EntryOf (DRagLint.FieldRepo.GridReadPlan.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridModel, DRagLint.FieldRepo.GridReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrUnboundEntry = record
     /// <summary>TABLE_NAME of the row.</summary>
     TableName: string;
@@ -139,17 +192,39 @@ type
 /// <summary>The Delphi class name stored in VIEW_CLASS.</summary>
 /// <param name="pClass">The view class.</param>
 /// <returns>'TcxGridDBTableView', 'TDBGrid', 'TcxGridDBBandedTableView' or 'TcxGridDBLayoutView'.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridRead.PrintText (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridRead.ViewsJson (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanGridForm (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.EventGen.PlanViewClassName (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridModel.SaveGridView (DRagLint.FieldRepo.GridModel.pas) (+3 more)</para>
+/// <para>Returns: VIEW_CLASS_NAMES[pClass]</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrViewClassName(pClass: TFrGridViewClass): string;
 
 /// <summary>Maps a VIEW_CLASS text (or a DFM class name) to its view class.</summary>
 /// <param name="pName">The class name; compared case-insensitively.</param>
 /// <param name="pClass">The view class when the result is True; fgvCxGridDBTableView otherwise.</param>
 /// <returns>True for the four class names of TFrGridViewClass; False for any other text.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.OpenView (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridModel.ReadColumn (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridRead.IsSliceClass (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridRead.ViewOfObject (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.OpenView (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: True; False</para>
+/// <para>Mutates: pClass (out)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrViewClassFromName(const pName: string; out pClass: TFrGridViewClass): Boolean;
 
 /// <summary>The text stored in UNBOUND_KIND and printed in the CLI JSON.</summary>
 /// <param name="pKind">The kind.</param>
 /// <returns>'graphic', 'text', or '' for fukNone.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridRead.ColumnJson (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridRead.PrintText (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.GridModel.SaveUnboundEntry (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.PlanEntry (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridWrite.ColumnJson (DRagLint.FieldRepo.GridWrite.pas) (+1 more)</para>
+/// <para>Returns: UNBOUND_KIND_NAMES[pKind]</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrUnboundKindName(pKind: TFrUnboundKind): string;
 
 /// <summary>Maps an UNBOUND_KIND cell to its kind.</summary>
@@ -157,12 +232,27 @@ function FrUnboundKindName(pKind: TFrUnboundKind): string;
 /// FIELD_KIND 10 row has.</param>
 /// <returns>fukGraphic for '' and 'graphic', fukText for 'text' (case-insensitive).</returns>
 /// <exception cref="EFrGridModelError">Any other text.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridModel.LoadUnboundEntries (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridModel.ReadColumn (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridWrite.LoadGridWriteRows (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: fukGraphic; fukText</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrUnboundKindFromName(const pText: string): TFrUnboundKind;
 
 /// <summary>Encodes column events for EVENT_NAMES.</summary>
 /// <param name="pEvents">The events in DFM order.</param>
 /// <returns>One `Event=Handler` line per event, CRLF between lines, none after the last; '' for none.</returns>
 /// <exception cref="EFrGridModelError">An event or handler that is empty or holds '=', a CR or a LF.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridModel.SaveGridView (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridReadPlan.CellsOf (DRagLint.FieldRepo.GridReadPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.IsEventPart</para>
+/// <para>Returns: string.Join(sLineBreak, VLines)</para>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.IsEventPart"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EncodeColumnEvents(const pEvents: TArray<TFrColumnEvent>): string;
 
 /// <summary>Decodes an EVENT_NAMES cell (the inverse of EncodeColumnEvents; LF alone is accepted as a line break,
@@ -170,6 +260,12 @@ function EncodeColumnEvents(const pEvents: TArray<TFrColumnEvent>): string;
 /// <param name="pText">The cell text; '' gives no events.</param>
 /// <returns>The events in stored order.</returns>
 /// <exception cref="EFrGridModelError">A non-blank line without exactly one '=' or with an empty side.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridModel.ReadColumn (DRagLint.FieldRepo.GridModel.pas)</para>
+/// <para>Calls: Trim</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DecodeColumnEvents(const pText: string): TArray<TFrColumnEvent>;  // dl:ok unused-public-symbol@5035 -- REVIEWED v160 INT: public for tests\fieldrepo\GridModelTests.dpr, which this project index does not cover
 
 /// <summary>The grid columns the repository holds for one form.</summary>
@@ -179,6 +275,15 @@ function DecodeColumnEvents(const pText: string): TArray<TFrColumnEvent>;  // dl
 /// <returns>The columns ordered by VIEW_NAME, then COLUMN_INDEX; empty when there is none. The placement fields are
 /// read from a schema-7 file only ('' / 0 on schema 6).</returns>
 /// <exception cref="EFrGridModelError">The repository is below schema 6 (message says: run repo migrate --apply).</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridWrite.LoadRequest (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.GridReadPlan.MergedView (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.PlanView (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridWrite.LoadGridWriteRows (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.HasPlacement, DRagLint.FieldRepo.GridModel.ReadColumn, DRagLint.FieldRepo.GridModel.RequireGridSchema</para>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.HasPlacement"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.ReadColumn"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.RequireGridSchema"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadGridColumns(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrGridColumnInfo>;
 
 /// <summary>Replaces the DL_GRID_COLUMNS rows of one view with pColumns.</summary>
@@ -189,8 +294,19 @@ function LoadGridColumns(pConn: TFDConnection; const pFormName, pViewName: strin
 /// written as given.</param>
 /// <exception cref="EFrGridModelError">Schema below 6, a column of another form or view, two columns with the
 /// same COLUMN_NAME, or (schema 6 only) a column with a ContainerName or Layout, which the file cannot hold.</exception>
-/// <remarks>Rows of other views are not touched. An empty pColumns deletes the view's rows. On schema 7 the placement
-/// cells are written too: ROW_INDEX / COL_INDEX only for a column with a ContainerName, else NULL.</remarks>
+/// <remarks>
+/// Rows of other views are not touched. An empty pColumns deletes the view's rows. On schema 7 the placement
+/// cells are written too: ROW_INDEX / COL_INDEX only for a column with a ContainerName, else NULL.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridReadPlan.ApplyGridRead (DRagLint.FieldRepo.GridReadPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.CheckViewColumns, DRagLint.FieldRepo.GridModel.EncodeColumnEvents, DRagLint.FieldRepo.GridModel.FrViewClassName, DRagLint.FieldRepo.GridModel.HasPlacement, DRagLint.FieldRepo.GridModel.IntOrNull, DRagLint.FieldRepo.GridModel.RequireGridSchema, DRagLint.FieldRepo.GridModel.TextOrNull, DRagLint.FieldRepo.GridModel.WritePlacement</para>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.CheckViewColumns"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.EncodeColumnEvents"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.FrViewClassName"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.HasPlacement"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.IntOrNull"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure SaveGridView(pConn: TFDConnection; const pFormName, pViewName: string;
   const pColumns: TArray<TFrGridColumnInfo>);
 
@@ -199,6 +315,14 @@ procedure SaveGridView(pConn: TFDConnection; const pFormName, pViewName: string;
 /// <param name="pTableName">TABLE_NAME; compared case-insensitively.</param>
 /// <returns>Every FIELD_KIND 10 row of the table; empty when there is none.</returns>
 /// <exception cref="EFrGridModelError">Schema below 6, or an UNBOUND_KIND cell FrUnboundKindFromName rejects.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridReadPlan.TPlanner.PlanView (DRagLint.FieldRepo.GridReadPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.FrUnboundKindFromName, DRagLint.FieldRepo.GridModel.RequireGridSchema</para>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.FrUnboundKindFromName"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.RequireGridSchema"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadUnboundEntries(pConn: TFDConnection; const pTableName: string): TArray<TFrUnboundEntry>;
 
 /// <summary>Inserts an unbound entry, or updates the one with the same key.</summary>
@@ -206,14 +330,33 @@ function LoadUnboundEntries(pConn: TFDConnection; const pTableName: string): TAr
 /// <param name="pEntry">The entry; Kind must not be fukNone.</param>
 /// <exception cref="EFrGridModelError">Schema below 6, Kind = fukNone, or a DATA field row (FIELD_KIND other than
 /// 10) with the same key exists.</exception>
-/// <remarks>An update writes only the cells of TFrUnboundEntry; every other cell of the row is kept. An insert
-/// appends the row (repository order = rowid order).</remarks>
+/// <exception cref="EFrKindError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Kinds.FrKindFromCode: unknown FIELD_KIND code %d</exception>
+/// <remarks>
+/// An update writes only the cells of TFrUnboundEntry; every other cell of the row is kept. An insert
+/// appends the row (repository order = rowid order).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridReadPlan.ApplyGridRead (DRagLint.FieldRepo.GridReadPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.FrUnboundKindName, DRagLint.FieldRepo.GridModel.RequireGridSchema, DRagLint.FieldRepo.GridModel.TextOrNull, DRagLint.FieldRepo.Kinds.FrKindCodeKnown, DRagLint.FieldRepo.Kinds.FrKindFromCode, DRagLint.FieldRepo.Kinds.FrKindToCode, VarIsEmpty, VarIsNull</para>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.FrUnboundKindName"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.RequireGridSchema"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.TextOrNull"/>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.FrKindCodeKnown"/>
+/// <seealso cref="DRagLint.FieldRepo.Kinds.FrKindFromCode"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure SaveUnboundEntry(pConn: TFDConnection; const pEntry: TFrUnboundEntry);
 
 /// <summary>The CONTAINER_NAME of a band (schema 7): bands are collection items with no component name.</summary>
 /// <param name="pBandIndex">The band's index in the view's Bands (Position.BandIndex of its columns).</param>
 /// <returns>'Band' followed by the index, e.g. Band0.</returns>
 /// <exception cref="EFrGridModelError">pBandIndex below 0.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridRead.ReadBandedPlacement (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridRead.ReadBands (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridWrite.BandNumber (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.BandItem (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlaceBandless (DRagLint.FieldRepo.GridWrite.pas) (+2 more)</para>
+/// <para>Calls: IntToStr</para>
+/// <para>Returns: BAND_PREFIX + IntToStr(pBandIndex)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrBandContainerName(pBandIndex: Integer): string;
 
 /// <summary>The containers (bands / groups) the repository holds for one view.</summary>
@@ -223,6 +366,14 @@ function FrBandContainerName(pBandIndex: Integer): string;
 /// <returns>The rows ordered by PARENT_NAME (roots first), then CONTAINER_INDEX; empty when there is none.</returns>
 /// <exception cref="EFrGridModelError">The repository is below schema 7 (message says: run repo migrate --apply), or a
 /// CONTAINER_KIND cell that is not 'band' / 'group'.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridReadPlan.MergedContainers (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.PlanContainers (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridWrite.LoadGridWriteContainers (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.ReadContainer, DRagLint.FieldRepo.GridModel.RequireSlice2Schema</para>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.ReadContainer"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.RequireSlice2Schema"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadGridContainers(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrGridContainer>;
 
 /// <summary>Replaces the DL_GRID_CONTAINERS rows of one view with pContainers.</summary>
@@ -232,7 +383,17 @@ function LoadGridContainers(pConn: TFDConnection; const pFormName, pViewName: st
 /// <param name="pContainers">The view's containers; FormName / ViewName must equal the two names.</param>
 /// <exception cref="EFrGridModelError">Schema below 7, a container of another form or view, two containers with the
 /// same Name, an empty Name, or a ParentName that names no container of pContainers.</exception>
-/// <remarks>Rows of other views are not touched. An empty pContainers deletes the view's rows.</remarks>
+/// <remarks>
+/// Rows of other views are not touched. An empty pContainers deletes the view's rows.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridReadPlan.ApplyGridRead (DRagLint.FieldRepo.GridReadPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.CheckViewContainers, DRagLint.FieldRepo.GridModel.IntOrNull, DRagLint.FieldRepo.GridModel.RequireSlice2Schema, DRagLint.FieldRepo.GridModel.TextOrNull</para>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.CheckViewContainers"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.IntOrNull"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.RequireSlice2Schema"/>
+/// <seealso cref="DRagLint.FieldRepo.GridModel.TextOrNull"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure SaveGridContainers(pConn: TFDConnection; const pFormName, pViewName: string;
   const pContainers: TArray<TFrGridContainer>);
 

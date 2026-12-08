@@ -1,0 +1,40 @@
+{
+  "id": "v167-datamod2-rules",
+  "title": "Data-module rules",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.67.0-alpha",
+  "summary": "Four project-wide rules on data modules, ON by default: too large, unused component, UI unit in uses, dataset shared by unrelated forms",
+  "intro": "Read this when lint-all reports one of the datamodule-* rules or dataset-shared-by-unrelated-forms: what each means, its threshold and how to review it.",
+  "wikiPage": "datamodule-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule datamodule-too-large"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule datamodule-component-unused"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule datamodule-ui-unit-in-uses"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule dataset-shared-by-unrelated-forms"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-05",
+    "by": "ENGINE",
+    "build": "1.66.0-alpha",
+    "surfaceHash": "366d9950a8158cc9950b315ec6257f360d3d965097f58401b15c5a352fef78d9"
+  }
+}

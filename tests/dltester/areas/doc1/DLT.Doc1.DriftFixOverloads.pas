@@ -188,7 +188,7 @@ begin
   for var R: TD1Finding in F do
     if R.Rule = 'doc-engine-refresh' then
       FStaleLines:= FStaleLines + IntToStr(R.Line) + ',';
-  TD1.Spawn(['lint-all', '--db', Db, '--fix', '--apply', '--no-compile-gate', '--no-backup'], FWork);
+  TD1.Spawn(['lint-all', '--db', Db, '--rule', 'doc-drift,doc-engine-refresh', '--fix', '--apply', '--no-compile-gate', '--no-backup'], FWork);
   FSame:= SameSeq(CodeBefore, CodeLines(FPas), FMissing);
   FDecls1:= DeclLines(FPas);
   if Length(FDecls1) = 2 then

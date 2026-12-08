@@ -17,9 +17,20 @@ uses
 
 type
   /// <summary>Which check a verify finding comes from (spec 6.1 - 6.6).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerify.Item (DRagLint.FieldRepo.RegenVerify.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgVerifyKind = (rvkSchema, rvkProcedural, rvkRows, rvkContent, rvkGenerator, rvkConstraint);
 
   /// <summary>One difference regen-verify found.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.CLI.RepoRegen.PrintVerify (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.RegenVerify.CompareSchemaFacts (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerify.DataItems (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerify.Item (DRagLint.FieldRepo.RegenVerify.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenVerify, DRagLint.FieldRepo.RegenVerifyFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgVerifyItem = record
     /// <summary>The check.</summary>
     Kind: TRgVerifyKind;
@@ -30,6 +41,12 @@ type
   end;
 
   /// <summary>Row count and content digest of one table.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenVerify.pas) ?, DRagLint.FieldRepo.RegenVerify.DataItems (DRagLint.FieldRepo.RegenVerify.pas) ?, DRagLint.FieldRepo.RegenVerify.FindData (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerifyFb.TableData (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenVerify, DRagLint.FieldRepo.RegenVerifyFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgTableData = record
     /// <summary>Table name.</summary>
     Table: string;
@@ -40,6 +57,12 @@ type
   end;
 
   /// <summary>The current value of one sequence.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerify.SequenceItems (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerifyFb.SequenceValues (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenVerify, DRagLint.FieldRepo.RegenVerifyFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgSequenceValue = record
     /// <summary>Sequence name.</summary>
     Name: string;
@@ -48,6 +71,12 @@ type
   end;
 
   /// <summary>Everything regen-verify reads from one database.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenVerify.pas) ?, DRagLint.FieldRepo.RegenVerify.DataItems (DRagLint.FieldRepo.RegenVerify.pas) ?, DRagLint.FieldRepo.RegenVerify.FindData (DRagLint.FieldRepo.RegenVerify.pas) ?, DRagLint.FieldRepo.RegenVerify.SequenceItems (DRagLint.FieldRepo.RegenVerify.pas) ?, DRagLint.FieldRepo.RegenVerifyFb.ReadDbFacts (DRagLint.FieldRepo.RegenVerifyFb.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenVerify, DRagLint.FieldRepo.RegenVerifyFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgDbFacts = record
     /// <summary>Live schema model.</summary>
     Schema: TFbSchemaModel;
@@ -62,6 +91,12 @@ type
   end;
 
   /// <summary>One table of the plan's load map, as regen-verify needs it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerify.DataItems (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerify.ParseLoadMap (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerifyFb.DigestSpecs (DRagLint.FieldRepo.RegenVerifyFb.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenVerify, DRagLint.FieldRepo.RegenVerifyFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgLoadEntry = record
     /// <summary>Table name.</summary>
     Table: string;
@@ -73,12 +108,26 @@ type
 /// <param name="pJson">The file text.</param>
 /// <returns>Entries in file order.</returns>
 /// <exception cref="EJSONException">The text is no JSON object with a "tables" array.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+/// <para>Calls: TJSONObject</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParseLoadMap(const pJson: string): TArray<TRgLoadEntry>;
 
 /// <summary>Compares two schema.facts texts (key TAB value lines).</summary>
 /// <param name="pExpected">The plan's facts.</param>
 /// <param name="pActual">The facts of the target as read.</param>
 /// <returns>One rvkSchema item per key that is missing, extra or different; sorted by key.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan (DRagLint.FieldRepo.RegenVerify.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenVerify.FactLines, DRagLint.FieldRepo.RegenVerify.Item</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerify.FactLines"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerify.Item"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CompareSchemaFacts(const pExpected, pActual: string): TArray<TRgVerifyItem>;
 
 /// <summary>The whole comparison of spec section 6.</summary>
@@ -87,15 +136,33 @@ function CompareSchemaFacts(const pExpected, pActual: string): TArray<TRgVerifyI
 /// <param name="pSource">What was read from the source.</param>
 /// <param name="pTarget">What was read from the target (Schema is compared through SchemaFactsText).</param>
 /// <returns>Every finding; empty = the target equals the plan.</returns>
-/// <remarks>Rows / content: a table loaded from the source must match the source's count and digest; one that starts
+/// <remarks>
+/// Rows / content: a table loaded from the source must match the source's count and digest; one that starts
 /// empty must hold no row; a seed table is not compared (its CSV is the authority, checked by regen-build). Sequences:
-/// each source sequence must exist in the target with a value at least the source's.</remarks>
+/// each source sequence must exist in the target with a value at least the source's.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenPlan.SchemaFactsText, DRagLint.FieldRepo.RegenProc.CompareExtracts, DRagLint.FieldRepo.RegenProc.DifferenceText, DRagLint.FieldRepo.RegenVerify.CompareSchemaFacts, DRagLint.FieldRepo.RegenVerify.DataItems, DRagLint.FieldRepo.RegenVerify.Item, DRagLint.FieldRepo.RegenVerify.SequenceItems</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.SchemaFactsText"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.CompareExtracts"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.DifferenceText"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerify.CompareSchemaFacts"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerify.DataItems"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function VerifyAgainstPlan(const pExpectedFacts: string; const pLoads: TArray<TRgLoadEntry>;
   const pSource, pTarget: TRgDbFacts): TArray<TRgVerifyItem>;
 
 /// <summary>One report line: the check word, the key and the detail.</summary>
 /// <param name="pItem">The finding.</param>
 /// <returns>E.g. "content ORD: digest differs (source 1a2b..., target 9f8e...)".</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.PrintVerify (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Run (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Returns: KIND_WORDS[pItem.Kind] + ' ' + pItem.Key + ': ' + pItem.Detail</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function VerifyItemText(const pItem: TRgVerifyItem): string;
 
 /// <summary>Spec 5.7: is there a verified backup of the source taken after its last write?</summary>
@@ -104,6 +171,13 @@ function VerifyItemText(const pItem: TRgVerifyItem): string;
 /// <param name="pLastWriteUtc">The source file's last write time (UTC).</param>
 /// <returns>True when an entry for pDatabase (same text, any case) is verified (quick, full or remote) and was created
 /// after pLastWriteUtc.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.SwapRuleHolds (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: False; True</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BackupCoversSource(const pEntries: TArray<TFrBackupEntry>; const pDatabase: string;
   pLastWriteUtc: TDateTime): Boolean;
 
@@ -112,6 +186,12 @@ function BackupCoversSource(const pEntries: TArray<TFrBackupEntry>; const pDatab
 /// <param name="pTargetFile">The regenerated file.</param>
 /// <param name="pStamp">Time stamp for the kept old file name (yyyymmdd-hhnn).</param>
 /// <returns>The lines.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.PrintVerify (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Calls: ChangeFileExt, ExtractFileExt, ExtractFileName</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SwapCard(const pSourceFile, pTargetFile, pStamp: string): TArray<string>;
 
 implementation

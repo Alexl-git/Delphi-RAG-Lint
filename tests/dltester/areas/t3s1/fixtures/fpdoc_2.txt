@@ -1,0 +1,15 @@
+unit dfmh;
+interface
+type
+  TFrmX = class
+  public
+    procedure handleClick(Sender: TObject);
+    procedure notBound(Sender: TObject);
+  end;
+
+implementation
+
+procedure TFrmX.handleClick(Sender: TObject); begin end;
+procedure TFrmX.notBound(Sender: TObject); begin end;
+
+end.

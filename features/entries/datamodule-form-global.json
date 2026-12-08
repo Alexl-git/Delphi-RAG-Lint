@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.42.0-alpha",
   "summary": "Project lint rule, ON by default since 1.52: a data module unit reads or writes another unit's global form variable",
-  "intro": "Read this to see what datamodule-form-global reports and what keeps a homonym out. It runs in lint-all and lint-project over a project index.",
+  "intro": "Read this to see what datamodule-form-global reports and what keeps a homonym out. It runs in lint-all and lint-project over a project index. Since 1.67 the message counts the module's .dfm bindings to the form (Connection = frmMain.IBD) and the related location is the form variable.",
   "wikiPage": "datamodule-form-global",
   "surfaces": [
     {
@@ -17,9 +17,9 @@
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-11-17",
+    "date": "2026-12-05",
     "by": "ENGINE",
-    "build": "1.51.1-alpha",
-    "surfaceHash": "2d0c23565c009383cfcd928a0869cb75532a87f1d17ce233d0603d793354b85c"
+    "build": "1.66.0-alpha",
+    "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
   }
 }

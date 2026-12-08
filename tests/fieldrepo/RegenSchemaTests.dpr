@@ -184,8 +184,8 @@ begin
   Check('S14 control: schema 7 is unchanged (no DL_TABLES_INFO, no FIB_VERSION, no ORDINAL)',
     (not TableNames(V7).Contains('DL_TABLES_INFO')) and (not ColumnNames(V7, 'DL_FIELDS_INFO').Contains('FIB_VERSION')) and
     (not ColumnNames(V7, 'DL_ENUMVALUES').Contains('ORDINAL')) and (ColumnNames(V7, 'DL_ENUMVALUES') <> ''));
-  Check('S15 RepoTablesFor(9) raises (the range ends at 8)', RaisedClass(procedure begin RepoTablesFor(V8 + 1); end) = 'ERepoError');
-  Check('S16 RG-MODEL.1: schema 8 is the current schema', REPO_SCHEMA_VERSION = V8, IntToStr(REPO_SCHEMA_VERSION));
+  Check('S15 RepoTablesFor(10) raises (the range ends at 9 since 1.67 TT-1)', RaisedClass(procedure begin RepoTablesFor(REPO_SCHEMA_VERSION + 1); end) = 'ERepoError');
+  Check('S16 RG-MODEL.1: schema 8 is followed by the current schema 9 (1.67 TT-1)', REPO_SCHEMA_VERSION = V8 + 1, IntToStr(REPO_SCHEMA_VERSION));
 end;
 
 function RawConnection(const pPath: string): TFDConnection;
@@ -256,27 +256,27 @@ begin
   end;
   vBefore := TFile.ReadAllText(vPath, TEncoding.ANSI);
   vRes := MigrateRepository(vPath, False);
-  Check('M1 v7 -> v8 dry run plan: seven ADD lists, four CREATEs, user_version 8', vRes.Plan =
-    'v7 -> v8: add DL_FIELDS_INFO.' + Copy(FIELDS_ADD, 2, MaxInt).Replace(',', ', ') +
+  Check('M1 v7 -> v9 dry run plan: seven ADD lists, five CREATEs (the four of schema 8, then DL_DATASET_HOMES), user_version 9', vRes.Plan =
+    'v7 -> v9: add DL_FIELDS_INFO.' + Copy(FIELDS_ADD, 2, MaxInt).Replace(',', ', ') +
     ', add DL_DATASETS_INFO.FIB_VERSION, add DL_ENUMVALUES.ORDINAL, LEGACY_CODE, CAPTION, IS_FILLER, add DL_ERROR_MESSAGES.FIB_VERSION, ' +
     'add DL_DOMAINS.COLLATION, DB_DESCRIPTION, add DL_CONSTRAINTS.CHECK_SOURCE, INDEX_NAME, INDEX_DESCENDING, ' +
     'add DL_GENERATORS.INITIAL_VALUE, INCREMENT_BY, DB_DESCRIPTION, create DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, ' +
-    'DL_ENUM_TYPES, ALIGNMENT -2 to NULL in 0 rows, user_version 8', vRes.Plan);
+    'DL_ENUM_TYPES, DL_DATASET_HOMES, ALIGNMENT -2 to NULL in 0 rows, user_version 9', vRes.Plan);
   Check('M2 the dry run changes no byte', TFile.ReadAllText(vPath, TEncoding.ANSI) = vBefore);
   vRes := MigrateRepository(vPath, True);
-  Check('M3 v7 -> v8 apply', vRes.Applied);
+  Check('M3 v7 -> v9 apply', vRes.Applied);
   vConn := nil;
   try
     Check('M4 the migrated file opens and validates', RaisedClass(procedure begin vConn := OpenRepository(vPath, False); end) = '');
     if vConn <> nil then
     begin
-      Check('M5 user_version 8, DL_META 8, the rows kept with NULL in the new cells',
-        (RepoSchemaVersion(vConn) = V8) and (GetRepoMeta(vConn, 'schema_version') = '8') and
+      Check('M5 user_version 9, DL_META 9, the rows kept with NULL in the new cells',
+        (RepoSchemaVersion(vConn) = V8 + 1) and (GetRepoMeta(vConn, 'schema_version') = '9') and
         (Cell(vConn, 'SELECT COUNT(*) FROM "DL_ENUMVALUES" WHERE "NAME" = ''vdA'' AND "ORDINAL" IS NULL AND ' +
           '"LEGACY_CODE" IS NULL AND "CAPTION" IS NULL AND "IS_FILLER" IS NULL') = '1') and
         (Cell(vConn, 'SELECT COUNT(*) FROM "DL_GENERATORS" WHERE "INITIAL_VALUE" IS NULL AND "INCREMENT_BY" IS NULL') = '1'));
-      Check('M6 the four new tables are there and empty', Cell(vConn, 'SELECT (SELECT COUNT(*) FROM "DL_TABLES_INFO") + ' +
-        '(SELECT COUNT(*) FROM "DL_INDICES") + (SELECT COUNT(*) FROM "DL_INDEX_SEGMENTS") + (SELECT COUNT(*) FROM "DL_ENUM_TYPES")') = '0');
+      Check('M6 the five new tables (schema 8: four, schema 9: DL_DATASET_HOMES) are there and empty', Cell(vConn, 'SELECT (SELECT COUNT(*) FROM "DL_TABLES_INFO") + ' +
+        '(SELECT COUNT(*) FROM "DL_INDICES") + (SELECT COUNT(*) FROM "DL_INDEX_SEGMENTS") + (SELECT COUNT(*) FROM "DL_ENUM_TYPES") + (SELECT COUNT(*) FROM "DL_DATASET_HOMES")') = '0');
     end;
   finally
     vConn.Free;

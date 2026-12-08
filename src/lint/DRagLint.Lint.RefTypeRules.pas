@@ -120,7 +120,7 @@ function RefTypeRuleDefaultOff(const ARuleId: string): Boolean;
 /// <remarks>
 /// Two queries per call, for rule candidates and not for every expression.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.FactTypeOf (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.DisallowedChecks.TypedReceiverHit (DRagLint.Diagnostics.DisallowedChecks.pas), DRagLint.LSP.Feature.TypeDefinition.TLspTypeDefinitionFeature.Handle (DRagLint.LSP.Feature.TypeDefinition.pas)</para>
+/// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.FactTypeOf (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.DisallowedChecks.TypedReceiverHit (DRagLint.Diagnostics.DisallowedChecks.pas), DRagLint.LSP.Feature.TypeDefinition.TLspTypeDefinitionFeature.Handle (DRagLint.LSP.Feature.TypeDefinition.pas), DRagLint.V156.G32.Support.ClassifyArg (DRagLint.V156.G32.Support.pas), DRagLint.V156.G32.Support.FeedsWideVariable (DRagLint.V156.G32.Support.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Lint.RefTypeRules.LeafOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection</para>
 /// <para>Returns: False; True</para>
 /// <para>SQL: reads REF_TYPES, REFS, SQLITE_MASTER</para>
@@ -139,7 +139,7 @@ type
   /// that wants to FIRE on proof of absence uses tdNo, and tdUnknown never changes what a rule
   /// does today.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.RefTypeRules.pas), DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check.DescentOf (DRagLint.Diagnostics.ExceptionThreadChecks.pas), DRagLint.Diagnostics.FlowChecks.TMethodArgModes.MethodMode (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends (DRagLint.Lint.RefTypeRules.pas), DRagLint.Lint.RefTypeRules.TRefTypeScan.DescentOf (DRagLint.Lint.RefTypeRules.pas) (+6 more)</para>
+  /// <para>Used by: declaration (DRagLint.Lint.RefTypeRules.pas), DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check.DescentOf (DRagLint.Diagnostics.ExceptionThreadChecks.pas), DRagLint.Diagnostics.FlowChecks.TMethodArgModes.MethodMode (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends (DRagLint.Lint.RefTypeRules.pas), DRagLint.Lint.RefTypeRules.TRefTypeScan.DescentOf (DRagLint.Lint.RefTypeRules.pas) (+14 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDescent = (
@@ -184,8 +184,8 @@ type
   /// a member of the with-subject, so the reader answers only when the resolver decided the name
   /// (see TypeLeafOf). The first with-subject is outside its own scope; a later one is inside.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check.ReceiverMayBeLock (DRagLint.Diagnostics.ConcurrencyChecks.pas) (+19 more)</para>
-  /// <para>Used in units: DRagLint.Diagnostics.AstChecks, DRagLint.Diagnostics.ConcurrencyChecks, DRagLint.Diagnostics.DeadCodeChecks, DRagLint.Diagnostics.ExceptionThreadChecks, DRagLint.Diagnostics.FlowChecks, DRagLint.Lint.QueryRules, DRagLint.Lint.RefTypeRules, DRagLint.Lint.TaintRules, DRagLint.V151.CMP, DRagLint.V151.THRB.Support, DRagLint.V151.TYP.Support</para>
+  /// <para>Used by: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check.ReceiverMayBeLock (DRagLint.Diagnostics.ConcurrencyChecks.pas) (+26 more)</para>
+  /// <para>Used in units: DRagLint.Diagnostics.AstChecks, DRagLint.Diagnostics.ConcurrencyChecks, DRagLint.Diagnostics.DeadCodeChecks, DRagLint.Diagnostics.ExceptionThreadChecks, DRagLint.Diagnostics.FlowChecks, DRagLint.Lint.QueryRules, DRagLint.Lint.RefTypeRules, DRagLint.Lint.TaintRules, DRagLint.V151.CMP, DRagLint.V151.THRB.Support, DRagLint.V151.TYP.Support, DRagLint.V165.RCB, DRagLint.V167.RCG4, DRagLint.V167.RCG4.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TExprTypeReader = class
@@ -200,7 +200,7 @@ type
       /// <param name="ASrc">The unit's source bytes exactly as the node was parsed from (UTF-8).</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check.ReceiverMayBeLock (DRagLint.Diagnostics.ConcurrencyChecks.pas) (+11 more)</para>
+      /// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check.ReceiverMayBeLock (DRagLint.Diagnostics.ConcurrencyChecks.pas) (+15 more)</para>
       /// <para>Calls: DRagLint.Lint.RefTypeRules.TRefTypeScan.Attach, DRagLint.Lint.RefTypeRules.TRefTypeScan.Create, DRagLint.Lint.RefTypeRules.TRefTypeScan.HasFact, TRefTypeScan</para>
       /// <para>constructor</para>
       /// <para>Reads: FScan, FReady   Writes: FScan, FReady</para>
@@ -236,7 +236,7 @@ type
       /// parentheses. Never a wrong type: unknown instead.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection.ReceiverKnownNotLock (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen.ReceiverKnownNotDataset (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.OperandType (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.VisitDualHandle.IsNonRefCounted (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat.Walk (DRagLint.Diagnostics.AstChecks.pas) (+8 more)</para>
+      /// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection.ReceiverKnownNotLock (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen.IsInMemoryReceiver (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen.ReceiverKnownNotDataset (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.OperandType (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.VisitDualHandle.IsNonRefCounted (DRagLint.Diagnostics.AstChecks.pas) (+9 more)</para>
       /// <para>Calls: DRagLint.Lint.RefTypeRules.TRefTypeScan.ExprTypeLeaf, TRefTypeScan</para>
       /// <para>Returns: FReady and TRefTypeScan(FScan).ExprTypeLeaf(ANode, ALeaf)</para>
       /// <para>Reads: FReady, FScan</para>
@@ -254,7 +254,7 @@ type
       /// <returns>See TypeDescendsFrom.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection.ReceiverKnownNotLock (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen.ReceiverKnownNotDataset (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.VisitDualHandle.IsNonRefCounted (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check.ReceiverMayBeLock (DRagLint.Diagnostics.ConcurrencyChecks.pas), DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.IsExceptionClassName (DRagLint.Diagnostics.DeadCodeChecks.pas) (+11 more)</para>
+      /// <para>Called from: DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCriticalSection.ReceiverKnownNotLock (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen.IsInMemoryReceiver (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckDatasetOpen.ReceiverKnownNotDataset (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware.VisitDualHandle.IsNonRefCounted (DRagLint.Diagnostics.AstChecks.pas), DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check.ReceiverMayBeLock (DRagLint.Diagnostics.ConcurrencyChecks.pas) (+16 more)</para>
       /// <para>Calls: DRagLint.Lint.RefTypeRules.TRefTypeScan.DescentOf, TRefTypeScan</para>
       /// <para>Returns: tdUnknown; TRefTypeScan(FScan).DescentOf(ATypeLeaf, AAncestorLeaf)</para>
       /// <para>Reads: FScan</para>
@@ -346,6 +346,10 @@ const
   FIELD_ENTITY     = 'entity';
   FIELD_ARGS       = 'args';
   OP_IS            = 'is';
+  NEGATION_WORD    = 'not';     { FP-F2: `X is not T` / `not T` operand of a guard }
+  CONSTRUCTOR_PREFIX = 'create'; { FP-F2: `V := T.Create*(..)` builds V as a T }
+  INHERITED_NEW_INSTANCE = 'inheritednewinstance'; { FP-F2: `Result := inherited NewInstance`, blanks removed }
+  ANY_CLASS        = '*';       { FP-F2: guard-key leaf of a value built as the routine's own class }
   ROOT_CLASS       = 'tobject';
   OVERLOAD_WORD    = 'overload';
   { How many aliases of an alias are followed. }
@@ -605,9 +609,9 @@ type
       /// <summary>The static type leaf of an expression; False when no fact answers.</summary>
       function ExprTypeLeaf(const ANode: TTSNode; out ALeaf: string): Boolean;
       { True when a name in ANode may bind to a member of an enclosing with-subject. }
-      function InWithScope(const ANode: TTSNode): Boolean;
+      class function InWithScope(const ANode: TTSNode): Boolean; static;
       { The identifier whose ref carries the type of the (parens-free) expression; null when none. }
-      function LastHopName(const AInner: TTSNode): TTSNode;
+      class function LastHopName(const AInner: TTSNode): TTSNode; static;
       { ExprTypeLeaf inside a with scope: answers only on proof, see TExprTypeReader.TypeLeafOf. }
       function WithProofLeaf(const AInner: TTSNode; out ALeaf: string): Boolean;
       /// <summary>Descent of a type name from an ancestor leaf over the closure.</summary>
@@ -804,7 +808,9 @@ begin
                     '  t.type_symbol_id, t.type_qname, t.via, e.target_symbol_id, e.confidence, ' +
                     (if FSubProbe = PROBE_YES then '  s.type_symbol_id, s.type_qname ' else '  NULL, NULL ') +
                     'FROM refs r LEFT JOIN ref_types t ON t.ref_id = r.id ' +
-                    'LEFT JOIN call_edges e ON e.ref_id = r.id ' +
+                    { 1.68 READ168: CallTarget is read as "a CALL at this position" (AddTouch AIsCall) -- an ADDRESS
+                      edge (FOnDone := HandleUI) runs nothing there, so only call rows join }
+                    'LEFT JOIN call_edges e ON e.ref_id = r.id AND ' + CallsOnlyEdgeSql('e', CallEdgeKindExists(FQuery.Connection)) + ' ' +
                     (if FSubProbe = PROBE_YES then 'LEFT JOIN ref_subscript_types s ON s.ref_id = r.id ' else '') +
                     'WHERE r.file_id = :f';
   FQuery.ParamByName('f').AsLargeInt:= AFileId;
@@ -1174,14 +1180,53 @@ begin
   Emit(REDUNDANT_CAST_RULE, ANode, Format('Redundant cast: %s is already of type %s', [Text(AOperand), AOuter.Name]), SEV_HINT);
 end;
 
+{ FP-F2 (1.67): the class a guard or a construction names, as a guard key leaf -- 'not T' (the
+  negated `X is not T` operand) and a generic argument list are stripped, so `is not T` keys like `is T`. }
+function GuardLeaf(const AText: string): string;
+begin
+  Result:= AText.Trim;
+  if Result.ToLower.StartsWith(NEGATION_WORD) and (Length(Result) > Length(NEGATION_WORD))
+    and not CharInSet(Result.Chars[Length(NEGATION_WORD)], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then
+    Result:= Result.Substring(Length(NEGATION_WORD)).Trim;
+  while Result.StartsWith('(') and Result.EndsWith(')') do Result:= Result.Substring(1, Length(Result) - 2).Trim;
+  var Lt: Integer:= Result.IndexOf('<');
+  if Lt > 0 then Result:= Result.Substring(0, Lt);
+  Result:= LeafOf(Result).ToLower;
+end;
+
+{ FP-F2 (1.67): `V := T.Create(..)` (any Create* constructor) -- the routine built V as a T, so a
+  T(V) cast in it is safe by construction. '' when the right side is not a constructor call. }
+function ConstructedClass(const ARhs: string): string;
+begin
+  Result:= '';
+  var R: string:= ARhs.Trim;
+  { `Result := inherited NewInstance` inside NewInstance: an instance of the very class the routine
+    runs for, so any cast of it in that routine is the class's own. }
+  if SameText(R.Replace(' ', ''), INHERITED_NEW_INSTANCE) then Exit(ANY_CLASS);
+  var Paren: Integer:= R.IndexOf('(');
+  if Paren >= 0 then R:= R.Substring(0, Paren).Trim;
+  var Dot: Integer:= R.LastDelimiter('.');
+  if Dot <= 0 then Exit;
+  if not R.Substring(Dot + 1).ToLower.StartsWith(CONSTRUCTOR_PREFIX) then Exit;
+  Result:= GuardLeaf(R.Substring(0, Dot));
+end;
+
 procedure TRefTypeScan.CollectGuards(const ANode: TTSNode);
 begin
   if ANode.IsNull then Exit;
   if ANode.NodeType = NODE_BINARY then
   begin
     var Op: TTSNode:= ANode.ChildByField(FIELD_OP);
-    if (not Op.IsNull) and SameText(Text(Op).Trim, OP_IS) then
-      FGuards.AddOrSetValue(Text(ANode.ChildByField(FIELD_LHS)).Trim.ToLower + '|' + LeafOf(Text(ANode.ChildByField(FIELD_RHS))).ToLower, True);
+    { `X is T`, and `X is not T` -- whose operator text carries the `not` -- both name the class the
+      routine tested X against; the negated form guards the code after its Exit / raise. }
+    if (not Op.IsNull) and SameText(Text(Op).Replace(' ', '').Replace(#9, '').Trim.Replace(NEGATION_WORD, '', [rfIgnoreCase]), OP_IS) then
+      FGuards.AddOrSetValue(Text(ANode.ChildByField(FIELD_LHS)).Trim.ToLower + '|' + GuardLeaf(Text(ANode.ChildByField(FIELD_RHS))), True);
+  end
+  else if ANode.NodeType = NODE_ASSIGN then
+  begin
+    var Built: string:= ConstructedClass(Text(ANode.ChildByField(FIELD_RHS)));
+    if Built <> '' then
+      FGuards.AddOrSetValue(Text(ANode.ChildByField(FIELD_LHS)).Trim.ToLower + '|' + Built, True);
   end;
   for var I: Integer:= 0 to Integer(ANode.NamedChildCount) - 1 do
     CollectGuards(ANode.NamedChild(I));
@@ -1200,7 +1245,8 @@ begin
   if (not Source.Known) or (not Source.Facts.IsClass) then Exit;
   if Source.Facts.HasAncestor(AOuter.Name.ToLower) then Exit; { an upcast cannot fail }
   var OperandText: string:= Text(AOperand).Trim;
-  if FGuards.ContainsKey(OperandText.ToLower + '|' + AOuter.Name.ToLower) then Exit;
+  if FGuards.ContainsKey(OperandText.ToLower + '|' + AOuter.Name.ToLower)
+    or FGuards.ContainsKey(OperandText.ToLower + '|' + ANY_CLASS) then Exit;
   Emit(UNSAFE_TYPECAST_RULE, ANode,
     Format('Unchecked hard cast %s(%s): its static type is %s, with no ''is %s'' guard; a wrong run-time type crashes or corrupts. Guard with ''is'' or use the ''as'' operator.',
       [AOuter.Name, OperandText, Source.Facts.Name, AOuter.Name]));
@@ -2095,7 +2141,7 @@ begin
   Result:= ALeaf <> '';
 end;
 
-function TRefTypeScan.InWithScope(const ANode: TTSNode): Boolean;
+class function TRefTypeScan.InWithScope(const ANode: TTSNode): Boolean;
 begin
   Result:= False;
   var P: TTSNode:= ANode.Parent;
@@ -2118,7 +2164,7 @@ begin
   end;
 end;
 
-function TRefTypeScan.LastHopName(const AInner: TTSNode): TTSNode;
+class function TRefTypeScan.LastHopName(const AInner: TTSNode): TTSNode;
 begin
   Result:= Default(TTSNode);
   if AInner.NodeType = TYPE_NODE_ID then Result:= AInner

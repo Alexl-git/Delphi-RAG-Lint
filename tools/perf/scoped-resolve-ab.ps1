@@ -98,56 +98,49 @@ Write-Host ("copying {0:N0} MB x2 ..." -f ((Get-Item $DbPath).Length / 1MB)) -Fo
 Copy-Item $DbPath $dbA; Copy-Item $DbPath $dbB
 
 # --- 2. identical delta in both copies -------------------------------------
-$py = Join-Path $Work 'delta.py'
-@'
-import sqlite3, sys
-db, n, mode = sys.argv[1], int(sys.argv[2]), sys.argv[3]
-con = sqlite3.connect(db)
-# CASCADES ARE OFF BY DEFAULT IN PYTHON'S SQLITE. Without this pragma a DELETE
-# FROM files leaves every symbol and ref of that file behind, and 'Add' mode
-# would simulate nothing at all -- it would just corrupt the copy.
-con.execute("PRAGMA foreign_keys=ON")
-c = con.cursor()
-# The same N files in both copies -- deterministic order, so A and B face an
-# identical delta.
-rows = c.execute("SELECT id, path FROM files WHERE lower(path) LIKE '%.pas' "
-                 "ORDER BY path LIMIT ?", (n,)).fetchall()
-if mode == 'change':
+. (Join-Path $PSScriptRoot '..\..\tests\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
+
+# Apply-Delta <db> <n> <mode> -> prints what was done. The same N files in both copies, in
+# deterministic path order, so A and B face an identical delta.
+function Apply-Delta([string]$Db, [int]$N, [string]$DeltaMode) {
+  $rows = @([DlSqlite]::Query($Db, "SELECT id, path FROM files WHERE lower(path) LIKE '%.pas' ORDER BY path LIMIT $N"))
+  $ids = ($rows | ForEach-Object { [string]$_[0] }) -join ','
+  if ($DeltaMode -eq 'change') {
     # CHANGED, NOT NEW. The file is re-parsed from identical content, so the
     # same type names come back out and the type-equality gate holds -- the
     # ordinary --recompile shape the scoped pass was built for.
-    for fid, path in rows:
-        c.execute("UPDATE files SET sha256='force-reparse' WHERE id=?", (fid,))
-    verb = "invalidated %d file hash(es)" % len(rows)
-else:
+    if ($rows.Count -gt 0) { [void][DlSqlite]::Exec($Db, "UPDATE files SET sha256='force-reparse' WHERE id IN ($ids)") }
+    $verb = "invalidated $($rows.Count) file hash(es)"
+  } else {
     # NEW. Deleting the row makes the file unknown to the index, so re-indexing
     # it ADDS type names that were never withdrawn: FScopeTypesBefore is empty
     # and FScopeTypesAfter is not. That is exactly the shape today's gate
     # declines, and exactly the shape the open item wants to allow.
     #
-    # The cascades matter and are the reason for the pragma above:
+    # CASCADES ARE OFF BY DEFAULT IN SQLITE. Without PRAGMA foreign_keys=ON a DELETE
+    # FROM files leaves every symbol and ref of that file behind, and 'Add' mode
+    # would simulate nothing at all -- it would just corrupt the copy. The pragma
+    # must run on the SAME connection as the DELETE, hence one Exec string.
     #   symbols.file_id  -> CASCADE   (the file's declarations go)
     #   refs.file_id     -> CASCADE   (its refs go)
     #   call_edges.ref_id / .target_symbol_id -> CASCADE
     #   call_edges.receiver_type_symbol_id    -> SET NULL
     # so edges FROM untouched files INTO these files also disappear, which is
     # what makes this a faithful stand-in for "these units were never indexed".
-    before = c.execute("SELECT COUNT(*) FROM call_edges").fetchone()[0]
-    for fid, path in rows:
-        c.execute("DELETE FROM files WHERE id=?", (fid,))
-    after = c.execute("SELECT COUNT(*) FROM call_edges").fetchone()[0]
-    verb = "deleted %d file row(s); call_edges %d -> %d" % (len(rows), before, after)
-con.commit()
-print(verb)
-for _, p in rows[:3]:
-    print("   " + p)
-con.close()
-'@ | Set-Content $py -Encoding ascii
+    $before = [DlSqlite]::Scalar($Db, 'SELECT COUNT(*) FROM call_edges')
+    if ($rows.Count -gt 0) { [void][DlSqlite]::Exec($Db, "PRAGMA foreign_keys=ON; DELETE FROM files WHERE id IN ($ids)") }
+    $after = [DlSqlite]::Scalar($Db, 'SELECT COUNT(*) FROM call_edges')
+    $verb = "deleted $($rows.Count) file row(s); call_edges $before -> $after"
+  }
+  $verb
+  foreach ($r in ($rows | Select-Object -First 3)) { '   ' + $r[1] }
+}
 
 $deltaMode = $Mode.ToLower()
 Write-Host "creating an identical delta in both copies (mode=$deltaMode) ..." -ForegroundColor Cyan
-& python $py $dbA $DeleteFiles $deltaMode
-& python $py $dbB $DeleteFiles $deltaMode | Out-Null
+Apply-Delta $dbA $DeleteFiles $deltaMode
+Apply-Delta $dbB $DeleteFiles $deltaMode | Out-Null
 
 # --- 3. one scratch manifest per copy --------------------------------------
 function WriteCfg([string]$Path, [string]$DbPath) {
@@ -243,72 +236,72 @@ if (-not $aScoped) {
 }
 
 # --- 4. compare ------------------------------------------------------------
-$cmp = Join-Path $Work 'cmp.py'
-@'
-import sqlite3, sys, hashlib
-def rows(db):
-    con = sqlite3.connect('file:%s?mode=ro' % db.replace('\\','/'), uri=True)
-    c = con.cursor()
-    n = c.execute("SELECT COUNT(*) FROM call_edges").fetchone()[0]
-    # IDENTIFY EVERY ROW BY SOURCE POSITION, NEVER BY ROWID.
-    #
-    # The first version of this digested (ref_id, target_symbol_id) directly.
-    # That is safe in -Mode Change, where rows are updated in place, and WRONG in
-    # -Mode Add: the deleted files are re-INSERTED and take fresh ids, so two
-    # runs that agree perfectly about the code can still disagree about the
-    # integers -- a *** DIFFERENT *** that means nothing and costs an afternoon.
-    # (path, line, col, name) and the target's qualified_name are what the two
-    # passes actually have to agree on, and they survive re-numbering. This is
-    # the same key tests\autotest\run_scoped_resolve_equivalence.ps1 uses.
-    #
-    # receiver_type is in the digest on purpose: the scoped pass also updates
-    # receivers, so a check that ignored it would pass while the two runs
-    # disagreed about exactly the thing scoping touches.
-    out = c.execute("""
-            SELECT f.path, r.start_line, r.start_col, r.name_text,
-                   COALESCE(s.qualified_name, '?'),
-                   COALESCE(e.confidence, ''),
-                   COALESCE(rt.qualified_name, '<NULL>')
-              FROM call_edges e
-              JOIN refs    r  ON r.id  = e.ref_id
-              JOIN files   f  ON f.id  = r.file_id
-              LEFT JOIN symbols s  ON s.id  = e.target_symbol_id
-              LEFT JOIN symbols rt ON rt.id = e.receiver_type_symbol_id
-             ORDER BY f.path, r.start_line, r.start_col, r.name_text""").fetchall()
-    con.close()
-    return n, out
-
-def digest(db):
-    n, out = rows(db)
-    h = hashlib.sha256()
-    for row in out:
-        h.update(repr(row).encode())
-    return n, h.hexdigest()
-
-na, ha = digest(sys.argv[1])
-nb, hb = digest(sys.argv[2])
-print("A  call_edges=%-9d digest=%s" % (na, ha[:20]))
-print("B  call_edges=%-9d digest=%s" % (nb, hb[:20]))
-if ha == hb:
-    print("EQUIVALENT")
-else:
-    print("*** DIFFERENT ***")
-    # A bare mismatch is not actionable, and the residual channel this harness
-    # exists to probe (an edge INHERITED from an untouched ancestor) shows up as
-    # rows present in B and absent from A. Name them.
-    ra, rb = set(rows(sys.argv[1])[1]), set(rows(sys.argv[2])[1])
-    onlyB, onlyA = sorted(rb - ra), sorted(ra - rb)
-    print("   in B (whole DB) but NOT in A (scoped): %d" % len(onlyB))
-    for x in onlyB[:10]:
-        print("      " + " | ".join(str(i) for i in x))
-    print("   in A but NOT in B: %d" % len(onlyA))
-    for x in onlyA[:10]:
-        print("      " + " | ".join(str(i) for i in x))
-'@ | Set-Content $cmp -Encoding ascii
+# IDENTIFY EVERY ROW BY SOURCE POSITION, NEVER BY ROWID.
+#
+# The first version of this digested (ref_id, target_symbol_id) directly.
+# That is safe in -Mode Change, where rows are updated in place, and WRONG in
+# -Mode Add: the deleted files are re-INSERTED and take fresh ids, so two
+# runs that agree perfectly about the code can still disagree about the
+# integers -- a *** DIFFERENT *** that means nothing and costs an afternoon.
+# (path, line, col, name) and the target's qualified_name are what the two
+# passes actually have to agree on, and they survive re-numbering. This is
+# the same key tests\autotest\run_scoped_resolve_equivalence.ps1 uses.
+#
+# receiver_type is in the digest on purpose: the scoped pass also updates
+# receivers, so a check that ignored it would pass while the two runs
+# disagreed about exactly the thing scoping touches.
+$edgeSql = @"
+SELECT f.path, r.start_line, r.start_col, r.name_text,
+       COALESCE(s.qualified_name, '?'),
+       COALESCE(e.confidence, ''),
+       COALESCE(rt.qualified_name, '<NULL>')
+  FROM call_edges e
+  JOIN refs    r  ON r.id  = e.ref_id
+  JOIN files   f  ON f.id  = r.file_id
+  LEFT JOIN symbols s  ON s.id  = e.target_symbol_id
+  LEFT JOIN symbols rt ON rt.id = e.receiver_type_symbol_id
+ ORDER BY f.path, r.start_line, r.start_col, r.name_text
+"@
+function Get-EdgeRows([string]$Db) {
+  $n = [int64][DlSqlite]::Scalar($Db, 'SELECT COUNT(*) FROM call_edges')
+  $lines = [System.Collections.Generic.List[string]]::new()
+  foreach ($r in [DlSqlite]::Query($Db, $edgeSql)) { $lines.Add((@($r | ForEach-Object { [string]$_ }) -join '|')) }
+  return $n, $lines
+}
+function Get-EdgeDigest([string]$Db) {
+  $n, $lines = Get-EdgeRows $Db
+  $sha = [System.Security.Cryptography.SHA256]::Create()
+  try {
+    foreach ($l in $lines) { $b = [Text.Encoding]::UTF8.GetBytes($l + "`n"); [void]$sha.TransformBlock($b, 0, $b.Length, $null, 0) }
+    [void]$sha.TransformFinalBlock([byte[]]@(), 0, 0)
+    $hex = ([BitConverter]::ToString($sha.Hash)).Replace('-', '').ToLower()
+  } finally { $sha.Dispose() }
+  return $n, $hex
+}
 
 Write-Host ''
 Write-Host '=== scoped vs whole-database calls resolve ===' -ForegroundColor Cyan
-& python $cmp $dbA $dbB
+$na, $ha = Get-EdgeDigest $dbA
+$nb, $hb = Get-EdgeDigest $dbB
+'A  call_edges={0,-9} digest={1}' -f $na, $ha.Substring(0, 20)
+'B  call_edges={0,-9} digest={1}' -f $nb, $hb.Substring(0, 20)
+if ($ha -eq $hb) {
+  'EQUIVALENT'
+} else {
+  '*** DIFFERENT ***'
+  # A bare mismatch is not actionable, and the residual channel this harness
+  # exists to probe (an edge INHERITED from an untouched ancestor) shows up as
+  # rows present in B and absent from A. Name them.
+  $ra = (Get-EdgeRows $dbA)[1]; $rb = (Get-EdgeRows $dbB)[1]
+  $setA = [System.Collections.Generic.HashSet[string]]::new([string[]]@($ra))
+  $setB = [System.Collections.Generic.HashSet[string]]::new([string[]]@($rb))
+  $onlyB = @($rb | Where-Object { -not $setA.Contains($_) } | Sort-Object -Unique)
+  $onlyA = @($ra | Where-Object { -not $setB.Contains($_) } | Sort-Object -Unique)
+  "   in B (whole DB) but NOT in A (scoped): $($onlyB.Count)"
+  foreach ($x in ($onlyB | Select-Object -First 10)) { '      ' + ($x -replace '\|', ' | ') }
+  "   in A but NOT in B: $($onlyA.Count)"
+  foreach ($x in ($onlyA | Select-Object -First 10)) { '      ' + ($x -replace '\|', ' | ') }
+}
 Write-Host ''
 "  A (scoped allowed) : {0,8:N1} s" -f $secA
 "  B (whole database) : {0,8:N1} s" -f $secB

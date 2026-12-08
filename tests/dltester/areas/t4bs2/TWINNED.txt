@@ -1,0 +1,25 @@
+run_manifest_parity.ps1 -> DLT.T4bs2.ManifestParity   (7 tests, 1:1; reads the two repo manifests, no engine)
+run_menu_tree_guard.ps1 -> DLT.T4bs2.MenuTreeGuard   (10 tests, 1:1; spawned engine on a scratch copy of tests\fixtures\menutree)
+run_menu_verb_help.ps1 -> DLT.T4bs2.MenuVerbHelp   (44 tests, 1:1 with the entry as shipped: 1 help line + 6 flags per verb)
+run_nested_routine_symbols.ps1 -> DLT.T4bs2.NestedRoutineSymbols   (22 tests, 1:1)
+run_object_leak_dynarray_create.ps1 -> DLT.T4bs2.ObjectLeakDynarrayCreate   (7 tests, 1:1)
+run_object_leak_owned.ps1 -> DLT.T4bs2.ObjectLeakOwned   (5 tests, 1:1; the runner's copy of the win64 DLLs beside the exe is NOT reproduced: the twin never writes into the engine folder)
+run_object_leak_owner_arg_no_store.ps1 -> DLT.T4bs2.ObjectLeakOwnerArgNoStore   (8 tests, 1:1)
+run_object_leak_padded_free.ps1 -> DLT.T4bs2.ObjectLeakPaddedFree   (7 tests, 1:1)
+run_object_leak_split_chain.ps1 -> DLT.T4bs2.ObjectLeakSplitChain   (8 tests, 1:1; line numbers 36/44/52 are in the check ids)
+run_param_prefix_intf_bound.ps1 -> DLT.T4bs2.ParamPrefixIntfBound   (7 tests, 1:1)
+run_param_prefix_list_autofix.ps1 -> DLT.T4bs2.ParamPrefixListAutofix   (26 tests, 1:1)
+run_param_prefix_optin.ps1 -> DLT.T4bs2.ParamPrefixOptin   (5 tests, 1:1)
+run_plugin_savenotifier_queued.ps1 -> DLT.T4bs2.PluginSavenotifierQueued   (17 tests, 1:1; source guard, no engine)
+run_public_field_records.ps1 -> DLT.T4bs2.PublicFieldRecords   (5 tests, 1:1)
+run_purity_byvalue_param.ps1 -> DLT.T4bs2.PurityByvalueParam   (14 tests, 1:1; ids carry no free= / summary= data)
+run_purity_proc_type_call.ps1 -> DLT.T4bs2.PurityProcTypeCall   (17 tests, 1:1)
+run_purity_symbol_lookup_cost.ps1 -> DLT.T4bs2.PuritySymbolLookupCost   (7 tests, 1:1; wall-clock threshold 0.15 ms per lookup, as in the runner)
+run_purity_unit_qualified_write.ps1 -> DLT.T4bs2.PurityUnitQualifiedWrite   (7 tests, 1:1)
+run_qcli_142_guard.ps1 -> DLT.T4bs2.Qcli142Guard   (17 tests, 1:1; hermetic engine)
+run_raise_handle_refs.ps1 -> DLT.T4bs2.RaiseHandleRefs   PARTIAL (17 of 18 recorded checks: arms A, B, C, E; NOT twinned: arm F (ask exception-paths needs Graphviz dot; the runner is RED on the lane engine for exactly that reason, see below) and arm D (-BaselineExe, never run by default))
+
+RUNNER-RED: run_raise_handle_refs.ps1 on the 1.66.0-alpha lane engine: 17 PASS / 1 FAIL ("F. the chart answered for all four targets"), cause = environment, not engine: Graphviz dot.exe is not installed on this machine / lane (ask-report lists 8 places it looked). The twin covers the 17 passing checks.
+SKIP-ONLY: none.
+UNTWINNED: none (arm F and D of run_raise_handle_refs: blocked -- handed to 4F; see s2\REDESIGN.txt).
+TWIN INTERNALS: every engine call is a spawned engine (DLT.T3s1.Common TT3); scratch only via TC4Fx; env vars (DRAGLINT_RENAME_TEST_UNGATED, DRAGLINT_PROFILE) are set around the spawn and cleared in finally.

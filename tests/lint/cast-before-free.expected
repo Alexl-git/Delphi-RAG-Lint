@@ -1,0 +1,17 @@
+# cast-before-free (1.67 RC-P): a hard cast of a class-typed variable / parameter, or an as-cast, in front of Free /
+# Destroy fires (FIRE lines). Silent: a plain Obj.Free, a call result (GetFoo / TryGet), a cast followed by another
+# method, and a cast whose operand is not a class reference (Pointer, TList item, record field, interface) -- there the
+# cast is what makes .Free compile. A field (FIRE-DB) is typed only with an index: silent in this plain-lint fixture.
+!cast-before-free 38
+!cast-before-free 55
+!cast-before-free 61
+!cast-before-free 62
+!cast-before-free 63
+cast-before-free 64
+cast-before-free 65
+cast-before-free 66
+!cast-before-free 72
+!cast-before-free 73
+!cast-before-free 74
+!cast-before-free 75
+!cast-before-free 76

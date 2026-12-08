@@ -38,7 +38,7 @@ function Run([string[]]$a) {
   $eo = $p.StandardError.ReadToEndAsync(); $o = $p.StandardOutput.ReadToEnd(); $p.WaitForExit()
   [pscustomobject]@{ Code = $p.ExitCode; Out = $o; Err = $eo.Result }
 }
-# the DL_FIELDS_INFO / DL_GRID_COLUMNS sections of a text backup (header, meta and the schema-8 trailers left out)
+# the DL_FIELDS_INFO / DL_GRID_COLUMNS sections of a text backup (header, meta and the schema-8/9 trailers left out)
 function DataSections([string]$f) { $o = [Collections.Generic.List[string]]::new(); $keep = $false
   foreach ($l in [IO.File]::ReadAllLines($f, [Text.Encoding]::Latin1)) { if ($l -match '^\[(\S+)') { $keep = $Matches[1] -in 'DL_FIELDS_INFO', 'DL_GRID_COLUMNS' }; if ($keep) { $o.Add($l) }; if ($l -match '^#end ') { $keep = $false } }
   $o -join "`n" }
@@ -50,7 +50,7 @@ foreach ($v in 4, 6, 7) {
   $b = Join-Path $work "back-s$v.txt"
   $y = Run @('repo', 'backup', '--repo', $r, '--output', $b)
   $same = (Test-Path $b) -and ([IO.File]::ReadAllText($b, [Text.Encoding]::Latin1) -ceq [IO.File]::ReadAllText("$Fix\fr3-s$v.txt", [Text.Encoding]::Latin1))
-  if ($v -eq 7) { $same = (Test-Path $b) -and ((DataSections $b) -ceq (DataSections "$Fix\fr3-s$v.txt")) }  # FR-BUGS B3: s7 restores to schema 8 (own check B3a/B3b)
+  if ($v -eq 7) { $same = (Test-Path $b) -and ((DataSections $b) -ceq (DataSections "$Fix\fr3-s$v.txt")) }  # FR-BUGS B3: s7 restores to schema 9 (own check B3a/B3b)
   Check "R$v fixture schema $v restores and backs up byte-equal" ($x.Code -eq 0 -and $y.Code -eq 0 -and $same) "restore=$($x.Code) $($x.Err) backup=$($y.Code)"
 }
 $cases = @(
@@ -97,12 +97,12 @@ $e5 = Run @('repo', 'describe', '--repo', (Join-Path $work 'missing.dlrepo'), '-
 Check 'E5 missing repository: exit 1, error object' ($e5.Code -eq 1 -and $e5.Out -match '^\{"verb":"describe","error":".+","exit":1\}\n$') "$($e5.Code) $($e5.Out)"
 $t = Run @('repo', 'describe', '--repo', $repos[7], '--table', 'FOLDERS', '--form', 'NoForm', '--view', 'noView')
 $tl = $t.Out -split "`n"
-Check 'E6 text mode: TABLE line, FIELD lines, REMARK line' ($t.Code -eq 0 -and $tl[0] -match '^TABLE FOLDERS schema 8 repo ' -and ($tl | Where-Object { $_ -match '^FIELD QTY kind=data type=Integer size=0 caption="Qty" width=63 offer=checked$' }) -and ($tl | Where-Object { $_ -match '^REMARK no grid rows for form NoForm view noView on table FOLDERS' })) $t.Out
-# FR-BUGS B3: a schema-7 text backup restores to the CURRENT schema (8), data intact; positive control = the s6 fixture keeps its own schema
+Check 'E6 text mode: TABLE line, FIELD lines, REMARK line' ($t.Code -eq 0 -and $tl[0] -match '^TABLE FOLDERS schema 9 repo ' -and ($tl | Where-Object { $_ -match '^FIELD QTY kind=data type=Integer size=0 caption="Qty" width=63 offer=checked$' }) -and ($tl | Where-Object { $_ -match '^REMARK no grid rows for form NoForm view noView on table FOLDERS' })) $t.Out
+# FR-BUGS B3: a schema-7 text backup restores to the CURRENT schema (9, 1.67), data intact; positive control = the s6 fixture keeps its own schema
 $p7 = Doc 7 @('--table', 'FOLDERS')
-Check 'B3a schema-7 backup restores to schema 8 (describe says 8)' ($p7.schema -eq 8) "schema=$($p7.schema)"
+Check 'B3a schema-7 backup restores to schema 9 (describe says 9)' ($p7.schema -eq 9) "schema=$($p7.schema)"
 $info = Run @('repo', 'info', '--repo', $repos[7])
-Check 'B3b info reports schema 8 and the 7 -> 8 data is intact (11 field rows, 8 described FOLDERS fields)' ($info.Out -match '(?m)^schema_version: 8' -and $info.Out -match '(?m)^DL_FIELDS_INFO: 11 rows' -and $p7.fields.Count -eq 8) "$($info.Out) fields=$($p7.fields.Count)"
+Check 'B3b info reports schema 9 and the 7 -> 9 data is intact (11 field rows, 8 described FOLDERS fields)' ($info.Out -match '(?m)^schema_version: 9' -and $info.Out -match '(?m)^DL_FIELDS_INFO: 11 rows' -and $p7.fields.Count -eq 8) "$($info.Out) fields=$($p7.fields.Count)"
 Check 'B3c control: the schema-6 fixture is not migrated by a restore' ((Doc 6 @('--table', 'FOLDERS')).schema -eq 6)
 # FR-BUGS B1: CRLF inside a stored PROPERTIES value is emitted as LF (the SDK reader and the frozen contract say LF)
 $crlfTxt = Join-Path $work 'fr3-s7-crlf.txt'

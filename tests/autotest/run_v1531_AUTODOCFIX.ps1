@@ -21,7 +21,7 @@
             document form; a dry run WARNs. Control: after index --project the same --apply writes.
     KEEP    (review 2) document --project --reindex keeps the platform and the build config the DB was built with.
     MAIN    (review 2) a project whose MainSource is not named like its .dproj, DB outside _D-RAG: one file is taken.
-  Needs python (sqlite3) for the stamp edits. Run from any CWD, pwsh 7.
+  The stamp edits go through tests\DlSqlite.ps1 (the engine's sqlite3.dll). Run from any CWD, pwsh 7.
 #>
 [CmdletBinding()]
 param(
@@ -46,10 +46,10 @@ function Run([string[]]$A) {
   return $r
 }
 function Text([string]$Path) { return [IO.File]::ReadAllText($Path).Replace("`r`n", "`n") }
-function Meta([string]$Db, [string]$Key) { & python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); r=c.execute('select value from schema_meta where key=?',(sys.argv[2],)).fetchone(); print(r[0] if r else '')" $Db $Key }
-function Set-Meta([string]$Db, [string]$Key, [string]$Value) { & python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('insert or replace into schema_meta(key,value) values(?,?)',(sys.argv[2],'' if sys.argv[3]=='-' else sys.argv[3])); c.commit()" $Db $Key $Value }
+function Meta([string]$Db, [string]$Key) { $v = [DlSqlite]::Scalar($Db, "select value from schema_meta where key='" + $Key.Replace("'", "''") + "'"); if ($null -ne $v) { return [string]$v } else { return '' } }
+function Set-Meta([string]$Db, [string]$Key, [string]$Value) { $v = if ($Value -eq '-') { '' } else { $Value }; [void][DlSqlite]::Exec($Db, "insert or replace into schema_meta(key,value) values('" + $Key.Replace("'", "''") + "','" + $v.Replace("'", "''") + "')") }
 function Fp([string]$Db) { Meta $Db 'indexer_fingerprint' }
-function Names([string]$Db) { & python -c "import sqlite3,sys; print(' '.join(r[0] for r in sqlite3.connect(sys.argv[1]).execute('select name from symbols')))" $Db }
+function Names([string]$Db) { return (@([DlSqlite]::Query($Db, 'select name from symbols') | ForEach-Object { [string]$_[0] }) -join ' ') }
 function Copy-Db([string]$From, [string]$To) { foreach ($x in '', '-wal', '-shm') { if (Test-Path "$From$x") { [IO.File]::Copy("$From$x", "$To$x", $true) } } }
 function Tamper([string]$Path, [string]$Old, [string]$New) {
   $when = (Get-Item $Path).LastWriteTimeUtc
@@ -59,6 +59,8 @@ function Tamper([string]$Path, [string]$Old, [string]$New) {
 function Touch([string]$Path) { [IO.File]::AppendAllText($Path, "`r`n", [Text.Encoding]::ASCII) }
 
 $Exe = (Resolve-Path $Exe).Path
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 [void][IO.Directory]::CreateDirectory($WorkDir)
 
 # A Win64 Debug project: uA depends on the project's define, on an include file only its search path
@@ -206,7 +208,7 @@ Check 'STAMP the next index --project re-parses the stale files' (($p -match 'uB
 # an older extractor's stamp: the one file is refreshed, the DB stays marked as older
 $fp1 = Fp $db; $old = $fp1 -replace '^v=[^;]*', 'v=1.0.0-alpha'
 Set-Meta $db 'indexer_fingerprint' $old
-& python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('update files set indexed_at_fingerprint=?',(sys.argv[2],)); c.commit()" $db $old
+[void][DlSqlite]::Exec($db, "update files set indexed_at_fingerprint='" + $old.Replace("'", "''") + "'")
 Touch "$r\app\uA.pas"
 $o = Run @('index', "$r\app\uA.pas", '--db', $db)
 Check 'STAMP an older extractor: the one file is parsed' (($script:Code -eq 0) -and ($o -match 'uA\.pas -> \d+ symbols')) $o

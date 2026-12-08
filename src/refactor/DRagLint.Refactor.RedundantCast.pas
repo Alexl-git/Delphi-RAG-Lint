@@ -186,7 +186,7 @@ type
     /// <returns>The 1-based offset; 0 when there is no such line.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Refactor.ExtractInterface.TIfacePlanner.Build (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.HeritageEdit (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.MapsInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.MethodText (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.NamesClassScope (DRagLint.Refactor.ExtractInterface.pas) (+10 more)</para>
+    /// <para>Called from: DRagLint.Refactor.ExtractInterface.TIfacePlanner.Build (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.HeritageEdit (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.MapsInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.MethodText (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.NamesClassScope (DRagLint.Refactor.ExtractInterface.pas) (+11 more)</para>
     /// <para>Returns: Starts[pLine] + pCol - 1</para>
     /// <para>Reads: Starts</para>
     /// <para>Effect-free (proven)</para>
@@ -203,7 +203,7 @@ type
     /// <returns>The offset.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Refactor.ExtractInterface.TIfacePlanner.Build (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlanRetype (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.QuietAddRef (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.FindEntryPoints (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.LazyInit.SplitStatements (DRagLint.Refactor.LazyInit.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.Refactor.ExtractInterface.TIfacePlanner.Build (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlanRetype (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.QuietAddRef (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.FindEntryPoints (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.LazyInit.SplitStatements (DRagLint.Refactor.LazyInit.pas) (+5 more)</para>
     /// <para>Calls: CharInSet</para>
     /// <para>Reads: Starts, Text</para>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.Create"/>

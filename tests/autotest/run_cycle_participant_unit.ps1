@@ -8,7 +8,7 @@
   puts one info finding on EACH member's `unit` line, names the group, says
   whether the coupling runs through an interface, and points at
   `cycles --plan`. It is a projection of the same Tarjan pass, so it can never
-  name a different set of units than circular-uses. OFF by default.
+  name a different set of units than circular-uses. OFF by default until 1.66; ON by default since 1.67 (DEFAULTS167).
 
   FIXTURES (each unit's `unit` clause is on LINE 3, so an anchor at line 1 would
   fail -- a header comment sits above it):
@@ -23,7 +23,8 @@
     T4 the implementation-only cycle says implementation-only
     P1 CONTROL circular-uses fires on the same fixture (one finding) -- the two
        rules agree about the cycle
-    P2 CONTROL a default lint-all (rule OFF) prints no cycle-participant-unit
+    P2 CONTROL a default lint-all (rule ON since 1.67, DEFAULTS167) prints exactly the T1 findings (uA and uB, line 3)
+       and nothing for the bystander
 
   Run from any CWD, pwsh 7.
 #>
@@ -97,7 +98,8 @@ Check 'T4 an implementation-only cycle: two findings saying implementation-only'
 $cu = @(Findings @('lint-all', '--db', $dbI, '--rule', 'circular-uses') 'circular-uses')
 Check 'P1 CONTROL circular-uses sees the same cycle (one finding naming uA and uB)' (($cu.Count -eq 1) -and ($cu[0] -match 'uA') -and ($cu[0] -match 'uB')) ($cu -join ' | ')
 $def = @(Findings @('lint-all', '--db', $dbI) 'cycle-participant-unit')
-Check 'P2 CONTROL the rule is OFF by default (a plain lint-all prints none)' ($def.Count -eq 0) ($def -join ' | ')
+$defWhere = @($def | ForEach-Object { FileOf $_ } | Sort-Object)
+Check 'P2 CONTROL the rule is ON by default since 1.67 (a plain lint-all prints exactly the T1 findings: uA and uB at line 3)' (($defWhere -join ',') -eq 'uA.pas:3,uB.pas:3') ($def -join ' | ')
 
 Write-Host ''
 if ($script:fail) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }

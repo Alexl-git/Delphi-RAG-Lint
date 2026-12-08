@@ -1,0 +1,43 @@
+unit uDeadIfdef;
+
+interface
+
+implementation
+
+type
+  TThing = class
+    Alpha: Integer;
+  end;
+
+var
+  P, Q: TThing;
+
+procedure LiveOne;
+begin
+  with P, Q do   // MARK_LIVE
+    Alpha:= 1;
+end;
+
+{$IFDEF NEVER_DEFINED_IN_THIS_FIXTURE}
+procedure DeadOne;
+begin
+  with P, Q do   // MARK_DEAD
+    Alpha:= 2;
+end;
+{$ENDIF}
+
+{$IFDEF NEVER_DEFINED_IN_THIS_FIXTURE}
+procedure NotTakenBranch;
+begin
+  with P, Q do   // MARK_NOTTAKEN
+    Alpha:= 3;
+end;
+{$ELSE}
+procedure TakenElseBranch;
+begin
+  with P, Q do   // MARK_ELSE
+    Alpha:= 4;
+end;
+{$ENDIF}
+
+end.

@@ -55,15 +55,15 @@ type
     [Test] procedure RcvInnerLate;
     /// <summary>PV-ANON-CALL: Result := GetNum inside an anonymous function (Integer) is a call edge to GetNum.</summary>
     [Test] procedure PvAnonCall;
-    /// <summary>PV-OUTER-ADDR: Result := GetNum in a function returning TNumFn is no call edge.</summary>
+    /// <summary>PV-OUTER-ADDR: Result := GetNum in a function returning TNumFn is no call edge (since 1.68 EXT168-GH24ADDR: one 'address' edge to GetNum).</summary>
     [Test] procedure PvOuterAddr;
     /// <summary>POS-ANON-SAME: Result inside an anonymous function, TJob in a TJob function, binds TJob.Streaming.</summary>
     [Test] procedure PosAnonSame;
-    /// <summary>PV-ANON-SAME-ADDR: Result := GetNum inside an anonymous function, TNumFn: no call edge.</summary>
+    /// <summary>PV-ANON-SAME-ADDR: Result := GetNum inside an anonymous function, TNumFn: no call edge (one 'address' edge, 1.68).</summary>
     [Test] procedure PvAnonSameAddr;
     /// <summary>QUAL-POS-ANON: uResRecv.TJob in a TJob function binds TJob.Streaming.</summary>
     [Test] procedure QualPosAnon;
-    /// <summary>QUAL-PV-ANON-ADDR: TNumFn in a uResRecv.TNumFn function is no call edge.</summary>
+    /// <summary>QUAL-PV-ANON-ADDR: TNumFn in a uResRecv.TNumFn function is no call edge (one 'address' edge, 1.68).</summary>
     [Test] procedure QualPvAnonAddr;
     /// <summary>QUAL-NEG-ANON: uResRecv.TOtherJob in a TJob function never binds TJob.Streaming.</summary>
     [Test] procedure QualNegAnon;
@@ -108,8 +108,28 @@ end;
 function TDLCrResultReceiverBindTest.EdgesAt(const pMarker, pName: string): TDLSqlResult;
 begin
   Result:= TCR.Sql(FDb, FWork,
-    'SELECT t.qualified_name AS tq FROM refs r JOIN call_edges ce ON ce.ref_id = r.id ' +
+    'SELECT t.qualified_name AS tq, coalesce(ce.edge_kind, '''') AS ek FROM refs r JOIN call_edges ce ON ce.ref_id = r.id ' +
     'JOIN symbols t ON t.id = ce.target_symbol_id WHERE r.name_text = ''' + pName + ''' AND r.start_line = ' + IntToStr(TG3.LineOf(FSrc, '// ' + pMarker)));
+end;
+
+/// <summary>Edges of an EdgesAt result with this edge kind ('' = a CALL edge, 'address' = an address-taken routine, 1.68
+/// EXT168-GH24ADDR) and, when pTq is not empty, this target.</summary>
+function CountEdges(const pRes: TDLSqlResult; const pEk, pTq: string): Integer;
+begin
+  Result:= 0;
+  for var I: Integer:= 0 to pRes.RowCount - 1 do
+    if (pRes.Cell(I, 'ek') = pEk) and ((pTq = '') or (pRes.Cell(I, 'tq') = pTq)) then
+      Inc(Result);
+end;
+
+/// <summary>The runner's address check: no CALL edge, exactly one 'address' edge to uResRecv.GetNum.</summary>
+procedure AssertAddressOnly(const pRes: TDLSqlResult);
+begin
+  var Kinds: string:= '';
+  for var I: Integer:= 0 to pRes.RowCount - 1 do
+    Kinds:= Kinds + (if I > 0 then ',' else '') + pRes.Cell(I, 'ek');
+  Assert.IsTrue((CountEdges(pRes, '', '') = 0) and (CountEdges(pRes, 'address', 'uResRecv.GetNum') = 1),
+    'edges=' + IntToStr(pRes.RowCount) + ' kinds=' + Kinds);
 end;
 
 function TDLCrResultReceiverBindTest.CountSq(const pRes: TDLSqlResult; const pSq, pMode: string): Integer;
@@ -195,12 +215,12 @@ end;
 procedure TDLCrResultReceiverBindTest.PvAnonCall;
 begin
   var R: TDLSqlResult:= EdgesAt('PV-ANON-CALL', 'GetNum');
-  Assert.AreEqual(1, TCR.CountEq(R, 'tq', 'uResRecv.GetNum'), 'edges=' + IntToStr(R.RowCount));
+  Assert.AreEqual(1, CountEdges(R, '', 'uResRecv.GetNum'), 'edges=' + IntToStr(R.RowCount));
 end;
 
 procedure TDLCrResultReceiverBindTest.PvOuterAddr;
 begin
-  Assert.AreEqual(0, EdgesAt('PV-OUTER-ADDR', 'GetNum').RowCount, 'edges');
+  AssertAddressOnly(EdgesAt('PV-OUTER-ADDR', 'GetNum'));
 end;
 
 procedure TDLCrResultReceiverBindTest.PosAnonSame;
@@ -211,7 +231,7 @@ end;
 
 procedure TDLCrResultReceiverBindTest.PvAnonSameAddr;
 begin
-  Assert.AreEqual(0, EdgesAt('PV-ANON-SAME-ADDR', 'GetNum').RowCount, 'edges');
+  AssertAddressOnly(EdgesAt('PV-ANON-SAME-ADDR', 'GetNum'));
 end;
 
 procedure TDLCrResultReceiverBindTest.QualPosAnon;
@@ -222,7 +242,7 @@ end;
 
 procedure TDLCrResultReceiverBindTest.QualPvAnonAddr;
 begin
-  Assert.AreEqual(0, EdgesAt('QUAL-PV-ANON-ADDR', 'GetNum').RowCount, 'edges');
+  AssertAddressOnly(EdgesAt('QUAL-PV-ANON-ADDR', 'GetNum'));
 end;
 
 procedure TDLCrResultReceiverBindTest.QualNegAnon;

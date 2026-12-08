@@ -1,0 +1,3 @@
+# legacy-initialization-section: the unit's begin (line 15) fires, a routine body's begin (line 12) does not
+legacy-initialization-section 15
+!legacy-initialization-section 12

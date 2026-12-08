@@ -71,8 +71,8 @@ const
 /// the constructor model.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.CheckInit (DRagLint.Query.HappensBefore.pas)</para>
-/// <para>Calls: DRagLint.Query.HappensBefore.Receiver.AddReason, DRagLint.Query.HappensBefore.Receiver.Eligible, DRagLint.Query.HappensBefore.Receiver.SortedReasons, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Create, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Prepare, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.ProveUse, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.SolvedCount, DRagLint.Query.HappensBefore.Types.HbWorseVerdict</para>
-/// <para>Complexity: 18 (cyclomatic, outer body), 59 lines (full implementation)</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Receiver.AddReason, DRagLint.Query.HappensBefore.Receiver.Eligible, DRagLint.Query.HappensBefore.Receiver.SortedReasons, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Create, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.Prepare, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.ProveUse, DRagLint.Query.HappensBefore.Receiver.TRecvSolver.SolvedCount, DRagLint.Query.HappensBefore.Types.HbTimedOut, DRagLint.Query.HappensBefore.Types.HbTimeUp, DRagLint.Query.HappensBefore.Types.HbWorseVerdict</para>
+/// <para>Complexity: 22 (cyclomatic, outer body), 72 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Receiver.AddReason"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.Receiver.Eligible"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.Receiver.SortedReasons"/>
@@ -184,7 +184,7 @@ type
     procedure LoadFamily;
     procedure LoadSelfWrites(const pAnswer: THbAnswer);
     procedure ComputeMustF;
-    function Fail(const pPath: string; pLine: Integer; const pWhy: string): TRecvResult;
+    class function Fail(const pPath: string; pLine: Integer; const pWhy: string): TRecvResult; static;
     function FailAt(const pSym: TRecvSym; const pWhy: string): TRecvResult;
     function FailNotSolved: TRecvResult;
     function ProveCallers(const pRoutine: TRecvSym; pDepth: Integer): TRecvResult;
@@ -462,7 +462,7 @@ begin
     'WHERE rr.ref_id = r.id ORDER BY rv.id LIMIT 1), 0) AS rvs, ' +
     'COALESCE((SELECT LOWER(rv.name_text) FROM ref_receivers rr JOIN refs rv ON rv.id = rr.receiver_ref_id ' +
     'WHERE rr.ref_id = r.id ORDER BY rv.id LIMIT 1), '''') AS rvn ' +
-    'FROM refs r JOIN call_edges c ON c.ref_id = r.id JOIN files f ON f.id = r.file_id WHERE ' + pWhere +
+    'FROM refs r JOIN call_edges c ON c.ref_id = r.id JOIN files f ON f.id = r.file_id WHERE (' + pWhere + ') AND ' + FIndex.CallsOnlySql('c') +
     ' ORDER BY f.path, r.start_line, r.start_col, r.id');
   try
     for var Row in R do
@@ -707,7 +707,7 @@ begin
   ComputeMustF;
 end;
 
-function TRecvSolver.Fail(const pPath: string; pLine: Integer; const pWhy: string): TRecvResult;
+class function TRecvSolver.Fail(const pPath: string; pLine: Integer; const pWhy: string): TRecvResult;
 begin
   Result:= Default(TRecvResult);
   Result.Site:= Format('%s:%d', [ExtractFileName(pPath), pLine]);

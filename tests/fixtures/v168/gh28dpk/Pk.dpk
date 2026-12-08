@@ -1,0 +1,10 @@
+package Pk;
+
+requires
+  rtl;
+
+contains
+  A in 'A.pas',
+  B in 'B.pas';
+
+end.

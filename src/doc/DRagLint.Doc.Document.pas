@@ -185,7 +185,7 @@ type
     /// <para>Called from: DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas), DRagLint.Doc.Document.TDocumenter.BuildFor/10 (DRagLint.Doc.Document.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForMissingDoc (DRagLint.Lint.DocRules.pas)</para>
     /// <para>Calls: CharInSet, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Document.CommentLinesContain, DRagLint.Doc.Document.CommentLinesEqual, DRagLint.Doc.Document.CommentLinesIndentEqual, DRagLint.Doc.Document.CommentRunStartAbove, DRagLint.Doc.Document.DlMarkerRunStart, DRagLint.Doc.Document.ExtractSourceSpan (+33 more)</para>
     /// <para>Returns: Default(TDocumentResult)</para>
-    /// <para>Complexity: 35 (cyclomatic, outer body), 586 lines (full implementation)</para>
+    /// <para>Complexity: 35 (cyclomatic, outer body), 590 lines (full implementation)</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
@@ -242,13 +242,13 @@ type
     /// Reads only; writes nothing.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Document.TDocumenter.ExistingDocFor (DRagLint.Doc.Document.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas), DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Document.FindDocRegionAbove, DRagLint.Doc.Document.RegionGluedToCode, DRagLint.Doc.Document.SharesDeclLine, DRagLint.Parser.DocComments.TDocCommentParser.Dispatch, DRagLint.Parser.DocComments.TDocCommentScanner.Scan, TDocCommentKind</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Document.FindDocRegionAbove, DRagLint.Doc.Document.LoadExistingDocFile, DRagLint.Doc.Document.RegionGluedToCode, DRagLint.Doc.Document.SharesDeclLine, DRagLint.Parser.DocComments.TDocCommentParser.Dispatch, TDocCommentKind</para>
     /// <para>Returns: Default(TParsedDoc); TDocCommentParser.Dispatch(Region)</para>
     /// <para>Mutates: AFound (out), AHasDoc (out)</para>
     /// <para>Touches: file system</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Doc.Document.FindDocRegionAbove"/>
+    /// <seealso cref="DRagLint.Doc.Document.LoadExistingDocFile"/>
     /// <seealso cref="DRagLint.Doc.Document.RegionGluedToCode"/>
     /// <seealso cref="DRagLint.Doc.Document.SharesDeclLine"/>
     /// <!-- drag-lint:auto END -->
@@ -260,18 +260,37 @@ type
 /// <summary>How often TDocumenter.ExistingDocForSymbol read a file, for the DRAGLINT_PROFILE
 /// doc-drift breakdown (PERF3.1, 1.62).</summary>
 /// <returns>'&lt;reads&gt; file read(s) for &lt;calls&gt; decl(s)' since the process started.</returns>
-/// <remarks>Diagnostic only; thread-safe (reads the two counters under the memo lock).</remarks>
+/// <remarks>
+/// Diagnostic only; thread-safe (reads the two counters under the memo lock).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas)</para>
+/// <para>Calls: Format</para>
+/// <para>Returns: Format('%d file read(s) for %d decl(s)', [GExistingDocReads, GExistingDocCalls])</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ExistingDocFileReads: string;
 
 /// <summary>Forgets the one-file existing-doc memo, keyed by the store's address, path and stamp.</summary>
-/// <remarks>1.66 INPROC: a store of another index at the same address read the old store's symbol lines; DRagLint.CLI.Run calls this after every command. Thread-safe (GExistingDocLock).</remarks>
+/// <remarks>
+/// 1.66 INPROC: a store of another index at the same address read the old store's symbol lines; DRagLint.CLI.Run calls this after every command. Thread-safe (GExistingDocLock).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas)</para>
+/// <para>Calls: FreeAndNil</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure ResetExistingDocMemo;
 
 /// <summary>Writes the one stderr summary of the caller edges skipped since the last call (an unverified
 /// edge whose receiver has an unrelated type), then forgets them; no output when none was skipped.</summary>
-/// <remarks>1.66 TAILS166-D: called at the end of every DRagLint.CLI.Run (and still at finalization, which then
+/// <remarks>
+/// 1.66 TAILS166-D: called at the end of every DRagLint.CLI.Run (and still at finalization, which then
 /// finds nothing). It used to run ONLY at finalization, so an in-process host (DLTester) got the note at its own
-/// exit instead of in the Run's stderr. Not thread-safe against a Run in flight (one Run at a time).</remarks>
+/// exit instead of in the Run's stderr. Not thread-safe against a Run in flight (one Run at a time).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas), DRagLint.Doc.Document.finalization (DRagLint.Doc.Document.pas)</para>
+/// <para>Calls: Format, Writeln</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure ReportSkippedCallers;
 
 implementation
@@ -581,8 +600,8 @@ end;
 // re-allocating every line per symbol). A different text, e.g. after an apply
 // rewrote the file, never matches, so the cache cannot go stale.
 threadvar
-  GSplitSrc  : string;
-  GSplitLines: TArray<string>;
+  GSplitSrc  : string;  // dl:ok threadvar-managed@28cb -- v167 LOOPZERO-DL: bounded per-thread split cache (one source text per thread, replaced on the next call); see the comment above the threadvar block
+  GSplitLines: TArray<string>;  // dl:ok threadvar-managed@f1e6 -- v167 LOOPZERO-DL: bounded per-thread split cache (one source text per thread, replaced on the next call); see the comment above the threadvar block
 
 function SourceLines(const ASrc: string): TArray<string>;
 begin

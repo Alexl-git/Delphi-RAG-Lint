@@ -10,17 +10,37 @@ interface
 /// <summary>True for the sub-verb this unit runs: read-dfm.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoDfmVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_READ_DFM)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoDfmSub(const pSub: string): Boolean;
 
-/// <summary>Runs `repo read-dfm --dfm FILE[;...] [--dataset NAME] --direction dfm-to-repo [--apply | --select FILE]`.</summary>
+/// <summary>Runs `repo read-dfm (--dfm FILE[;...] | --project-dfms --db INDEX) [--dataset NAME] --direction dfm-to-repo
+/// [--apply | --select FILE]`. --project-dfms (1.67 TT-1, spec S2) reads every DFM the project index holds.</summary>
 /// <param name="pPath">The repository file (already resolved from --repo / --project).</param>
 /// <param name="pJson">--json: one JSON object (datasets, totals, changeSet, warnings, applied) instead of text. With
 /// --dataset a dataset also has its persistent fields and the repository's fields of its table (the IDE's field
 /// selection reads them).</param>
 /// <returns>0 = ok (a dry run included); 1 = a missing repository, a failed read or apply; 2 = a usage error: no --dfm,
-/// --direction missing or not dfm-to-repo, a bad --select file (nothing is applied).</returns>
-/// <remarks>The default is a DRY RUN: no byte of the repository changes. --apply writes the checked changes, --select
-/// exactly the ids its file names; --dry-run wins over both.</remarks>
+/// --dfm and --project-dfms together, --project-dfms without --db, --direction missing or not dfm-to-repo, a bad
+/// --select file (nothing is applied).</returns>
+/// <remarks>
+/// The default is a DRY RUN: no byte of the repository changes. --apply writes the checked changes, --select
+/// exactly the ids its file names; --dry-run wins over both.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoDfm.ReadOnRepo, DRagLint.CLI.RepoDfm.ReadOptions, Writeln</para>
+/// <para>Returns: EXIT_USAGE; if VError = '' then EXIT_OK; if E is EFrChangeSetError then EXIT_USAGE</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoDfm.ReadOnRepo"/>
+/// <seealso cref="DRagLint.CLI.RepoDfm.ReadOptions"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoDfmVerb(const pPath: string; pJson: Boolean): Integer;
 
 implementation
@@ -30,6 +50,7 @@ uses
   System.IOUtils,
   System.JSON,
   FireDAC.Comp.Client,
+  DRagLint.Storage.FileMembership,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.ChangeSet,
@@ -44,6 +65,10 @@ const
   EXIT_USAGE = 2;
   SUB_READ_DFM = 'read-dfm';
   DRY_RUN_LINE = 'dry run: nothing written (add --apply, or --select <file>, to write)';
+  FLAG_PROJECT_DFMS = '--project-dfms';
+  { Every DFM file of a project index (1.67 TT-1, spec S2): a file that has DFM objects. }
+  SQL_PROJECT_DFMS = 'SELECT f.path FROM files f WHERE EXISTS (SELECT 1 FROM dfm_objects o WHERE o.file_id = f.id) ' +
+    'ORDER BY f.path';
 
 type
   TRunOptions = record
@@ -56,6 +81,8 @@ type
 
   TTotals = record
     Unresolved: Integer;
+    Homes: Integer;       // datasets read into a dataset home (schema 9)
+    HomeFields: Integer;
     Unattributed: Integer;
     BodyOk: Integer;
     BodyBlocked: Integer;
@@ -113,6 +140,11 @@ begin
     Inc(LinkFailed);
   if (pReport.TableName = '') and (Length(pReport.JoinTables) = 0) then
     Inc(Unresolved);
+  if pReport.Home <> '' then
+  begin
+    Inc(Homes);
+    Inc(HomeFields, Length(pReport.Fields));
+  end;
   if Length(pReport.JoinTables) > 0 then
   begin
     Inc(Joins);
@@ -155,7 +187,9 @@ end;
 { `ORDERS`, `JOIN ORDERS TOOLS` or `UNRESOLVED (why)`. }
 function SourceText(const pReport: TDfmrDatasetReport): string;
 begin
-  if pReport.TableName <> '' then
+  if pReport.Home <> '' then
+    Result := 'HOME ' + pReport.Home + (if pReport.LinkedFrom = '' then '' else ' (linked from ' + pReport.LinkedFrom + ')')
+  else if pReport.TableName <> '' then
     Result := pReport.TableName
   else if Length(pReport.JoinTables) > 0 then
     Result := 'JOIN ' + string.Join(' ', pReport.JoinTables)
@@ -200,6 +234,8 @@ begin
   Writeln(Format('total %d datasets, %d unresolved; %s; %d without a table column', [Length(pPlan.Datasets), VTotals.Unresolved,
     CountsText(VTotals.Counts), VTotals.Unattributed]));
   Writeln(Format('calc bodies: %d read, %d blocked, %d none', [VTotals.BodyOk, VTotals.BodyBlocked, VTotals.BodyNone]));
+  if VTotals.Homes > 0 then
+    Writeln(Format('dataset homes: %d datasets with no table, %d fields', [VTotals.Homes, VTotals.HomeFields]));
   if VTotals.Joins > 0 then
     Writeln(Format('joins: %d datasets; %d calc, %d lookup, %d data fields with a table; %d without', [VTotals.Joins,
       VTotals.JoinCalc, VTotals.JoinLookup, VTotals.JoinData, VTotals.JoinWithout]));
@@ -305,6 +341,8 @@ begin
     VItem.AddPair('join', StringsJson(VReport.JoinTables));
     VItem.AddPair('noTable', NoTableJson(VReport.NoTable));
     VItem.AddPair('via', VReport.Via);
+    VItem.AddPair('home', VReport.Home);
+    VItem.AddPair('linkedFrom', VReport.LinkedFrom);
     if pRepo = nil then
       Continue;
     VItem.AddPair('persistent', PersistentJson(VReport));
@@ -322,6 +360,7 @@ begin
   Result := TJSONObject.Create;
   Result.AddPair('datasets', TJSONNumber.Create(Length(pPlan.Datasets)));
   Result.AddPair('unresolved', TJSONNumber.Create(VTotals.Unresolved));
+  Result.AddPair('homes', TJSONNumber.Create(VTotals.Homes));
   Result.AddPair('fields', CountsJson(VTotals.Counts));
   Result.AddPair('noColumn', TJSONNumber.Create(VTotals.Unattributed));
   Result.AddPair('bodiesRead', TJSONNumber.Create(VTotals.BodyOk));
@@ -405,6 +444,36 @@ begin
   Writeln(if pOptions.Write then 'applied: ' + IntToStr(Length(VLog)) + ' changes' else DRY_RUN_LINE);
 end;
 
+{ The DFM files of a project index, path order; the index is opened read-only (spec S2). }
+function ProjectDfms(const pIndexDb: string): TArray<string>;
+var
+  VConn: TFDConnection;
+  VQuery: TFDQuery;
+begin
+  Result := nil;
+  if not TFile.Exists(pIndexDb) then
+    raise EFileNotFoundException.Create('the project index does not exist: ' + pIndexDb);
+  VConn := TFDConnection.Create(nil);
+  try
+    ConnectReadOnly(VConn, pIndexDb);
+    VQuery := TFDQuery.Create(nil);
+    try
+      VQuery.Connection := VConn;
+      VQuery.Open(SQL_PROJECT_DFMS);
+      while not VQuery.Eof do
+      begin
+        Result := Result + [VQuery.Fields[0].AsString];
+        VQuery.Next;
+      end;
+      VQuery.Close;
+    finally
+      VQuery.Free;
+    end;
+  finally
+    VConn.Free;
+  end;
+end;
+
 function ReadOptions(pJson: Boolean; out pError: string): TRunOptions;
 var
   VDirection: string;
@@ -415,12 +484,28 @@ begin
   Result.Files := CommandLineValue('--dfm').Split([';'], TStringSplitOptions.ExcludeEmpty);
   for VI := 0 to High(Result.Files) do
     Result.Files[VI] := Trim(Result.Files[VI]);
+  if CommandLineFlag(FLAG_PROJECT_DFMS) then
+  begin
+    if Length(Result.Files) > 0 then
+      pError := 'give --dfm or ' + FLAG_PROJECT_DFMS + ', not both'
+    else if CommandLineValue('--db') = '' then
+      pError := 'give the project index with ' + FLAG_PROJECT_DFMS + ': --db <project index>'
+    else
+      try
+        Result.Files := ProjectDfms(CommandLineValue('--db'));
+      except
+        on E: Exception do
+          pError := E.Message;
+      end;
+    if pError <> '' then
+      Exit;
+  end;
   Result.Dataset := CommandLineValue('--dataset');
   Result.SelectFile := CommandLineValue('--select');
   Result.Write := (CommandLineFlag('--apply') or (Result.SelectFile <> '')) and not CommandLineFlag('--dry-run');
   VDirection := CommandLineValue('--direction');
   if Length(Result.Files) = 0 then
-    pError := 'give the form: --dfm <file.dfm>[;...]'
+    pError := 'give the form: --dfm <file.dfm>[;...]' + (if CommandLineFlag(FLAG_PROJECT_DFMS) then ' (the index holds no DFM)' else '')
   else if not SameText(VDirection, FrDirectionName(fdDfmToRepo)) then
     pError := 'give --direction ' + FrDirectionName(fdDfmToRepo) + ' (there is no default direction)'
   else if (Result.SelectFile <> '') and (not TFile.Exists(Result.SelectFile)) then

@@ -18,7 +18,7 @@ drag-lint lint-all --db <project.sqlite> --rule argument-narrows
 | `interface-holder-of-non-refcounted` | ON | An interface variable assigned a `TComponent` / `TNoRefCountObject` / `TSingletonImplementation` descendant (a variable, `as`, a constructor, `Self`) |
 | `argument-narrows` | ON | A variable, field or function result passed to a narrower by-value numeric parameter of a project routine |
 | `redundant-cast` | ON | Also `T(a.b)`, `T(F(x))` and `x as T`; the index overrules the per-file type map for `T(x)` |
-| `unsafe-typecast-without-is` | OFF | Also `T(a.b)` and `T(F(x))`; with a row in `ref_types` the rule fires only when both ends are classes and the cast narrows |
+| `unsafe-typecast-without-is` | OFF | Also `T(a.b)` and `T(F(x))`; with a row in `ref_types` the rule fires only when both ends are classes and the cast narrows; since 1.67 `X is not T` / `not (X is T)` guards, an object the routine built with `T.Create*` and `Result := inherited NewInstance` count as guards (`lint <file>` without `--db` does not know the negated and constructed guards yet) |
 
 | `ui-access-in-thread-typed` | ON (1.47) | Thread code reads, writes or calls a member of a receiver whose static type is a UI class, directly or over resolved calls; see below |
 | `quit-from-thread` | OFF (1.47) | Thread code calls `PostQuitMessage`, `Application.Terminate`, `Halt` or `ExitProcess`: it ends the process, or posts WM_QUIT to the worker's own queue, from the wrong thread; see below |

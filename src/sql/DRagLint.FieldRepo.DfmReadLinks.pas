@@ -17,9 +17,20 @@ uses
 
 type
   /// <summary>How a dataset gets the rows of another one (design 3.1).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.LinksText (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfm.TotalsJson (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfm.TTotals.Add (DRagLint.CLI.RepoDfm.pas), DRagLint.FieldRepo.DfmReadLinks.ReadCodeLinks (DRagLint.FieldRepo.DfmReadLinks.pas) (+4 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrLinkKind = (dlkAttachedTo, dlkAttachTable, dlkCloneCursor, dlkCopyDataSet, dlkCopyData, dlkAppendData, dlkData);
 
   /// <summary>One link target -> source.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadLinks.pas), declaration (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadLinks.ReadCodeLinks (DRagLint.FieldRepo.DfmReadLinks.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.CodeLinksTo (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create (DRagLint.FieldRepo.DfmReadPlan.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadLinks, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrLink = record
     /// <summary>The call, the assignment or the DFM property.</summary>
     Kind: TDfmrLinkKind;
@@ -38,12 +49,26 @@ type
 /// AppendData, Data.</summary>
 /// <param name="pKind">The kind.</param>
 /// <returns>The name.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoDfm.LinksText (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfm.TotalsJson (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfm.TTotals.Add (DRagLint.CLI.RepoDfm.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LinkedSource (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Returns: KIND_NAMES[pKind]</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DfmrLinkKindName(pKind: TDfmrLinkKind): string;
 
 /// <summary>True for the kinds that copy rows once (CopyDataSet, CopyData, AppendData, Data): a field written after
 /// the copy is no copy (design 3.1); AttachedTo, AttachTable and CloneCursor share the source's data.</summary>
 /// <param name="pKind">The kind.</param>
 /// <returns>True for a copy.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LinkedSource (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Returns: pKind in [dlkCopyDataSet, dlkCopyData, dlkAppendData, dlkData]</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DfmrLinkIsCopy(pKind: TDfmrLinkKind): Boolean;
 
 /// <summary>Every literal link call and `Data :=` assignment of a unit (design 3.1, "FireDAC copy sources").</summary>
@@ -51,6 +76,16 @@ function DfmrLinkIsCopy(pKind: TDfmrLinkKind): Boolean;
 /// <returns>The links in text order. A receiver or source that is an array element, a call result or a chain of more
 /// than one qualifier is not a link; the one exception is the `.Table` of the first AttachTable argument, which names
 /// its dataset (`X.Table` gives X, `dm.X.Table` gives dm.X).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.CodeLinksTo (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadLinks.CallSource, DRagLint.FieldRepo.DfmReadLinks.LineAt, DRagLint.FieldRepo.DfmReadLinks.Qualified, DRagLint.FieldRepo.HandlersRegions.ScanPascal, SameText</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadLinks.CallSource"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadLinks.LineAt"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadLinks.Qualified"/>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.ScanPascal"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadCodeLinks(const pText: string): TArray<TDfmrLink>;
 
 /// <summary>The fields of a dataset the unit writes: `D.FieldByName('F').X :=`, `D.FieldValues['F'] :=`,
@@ -59,6 +94,17 @@ function ReadCodeLinks(const pText: string): TArray<TDfmrLink>;
 /// <param name="pDataset">Dataset component name.</param>
 /// <param name="pFields">Its persistent fields: Name = component name, Value = FieldName.</param>
 /// <returns>Name = upper-case FieldName, Value = the 1-based line of the first write, as text.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LinkedSource (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadLinks.AddWrite, DRagLint.FieldRepo.DfmReadLinks.LineAt, DRagLint.FieldRepo.DfmReadLinks.LiteralAt, DRagLint.FieldRepo.HandlersRegions.ScanPascal, SameText</para>
+/// <para>Returns: nil</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadLinks.AddWrite"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadLinks.LineAt"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadLinks.LiteralAt"/>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.ScanPascal"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadFieldWrites(const pText, pDataset: string; const pFields: TArray<TDfmrPair>): TArray<TDfmrPair>;
 
 implementation

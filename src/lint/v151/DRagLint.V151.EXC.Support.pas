@@ -45,7 +45,7 @@ type
   /// <summary>Per-class facts of the file: heritage list and declared methods.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.EXC.Support.pas) ?, DRagLint.V151.EXC.Support.TExcRun.CollectClass (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.Create (DRagLint.V151.EXC.Support.pas) ?, DRagLint.V151.EXC.Support.TExcRun.ExcIsA (DRagLint.V151.EXC.Support.pas) ?, DRagLint.V151.EXC.Support.TExcRun.ProcInfo (DRagLint.V151.EXC.Support.pas) ? (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.V151.EXC.Support.pas) ?, DRagLint.V151.EXC.Support.TExcRun.CollectClass (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.Create (DRagLint.V151.EXC.Support.pas) ?, DRagLint.V151.EXC.Support.TExcRun.ExcIsA (DRagLint.V151.EXC.Support.pas) ?, DRagLint.V151.EXC.Support.TExcRun.ProcInfo (DRagLint.V151.EXC.Support.pas) ? (+3 more)</para>
   /// <para>Used in units: DRagLint.V151.EXC.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -78,7 +78,7 @@ type
   /// Create, Run once, Free. Not thread-safe; the owner is the checker in DRagLint.V151.EXC.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.V151.EXC.TV151EXCRules.CheckFile (DRagLint.V151.EXC.pas)</para>
-  /// <para>Used in units: DRagLint.V151.EXC</para>
+  /// <para>Used in units: DRagLint.V151.EXC, DRagLint.V156.TAINTEXC</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TExcRun = class  // dl:ok high-response@f6cf -- REVIEWED 2026-11-14 v151 INT: one scanner class holding the per-rule checks of one lane; a split is beyond 1.51
@@ -96,7 +96,7 @@ type
     /// TEncoding.UTF8.GetString(FSrc, S, L).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckDestroyDirect (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckTry (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ContainsFreeOfMember (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ContainsIdent (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.LowerText (DRagLint.V151.EXC.Support.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckDestroyDirect (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckTry (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ContainsFreeOfMember (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ContainsIdent (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.DtorOfThread (DRagLint.V151.EXC.Support.pas) (+3 more)</para>
     /// <para>Calls: Integer, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Reads: FSrc</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.EndByte"/>
@@ -143,7 +143,7 @@ type
     /// <returns><!-- drag-lint:auto type -->string</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckTry (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CollectClass (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CollectClasses (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ProcOwner (DRagLint.V151.EXC.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckTry (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CollectClass (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CollectClasses (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.DtorOfThread (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ProcOwner (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.AncestorMember"/>
@@ -159,7 +159,7 @@ type
     /// 1, MaxInt).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CollectClass (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CollectClasses (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ProcOwner (DRagLint.V151.EXC.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CollectClass (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CollectClasses (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.DtorOfThread (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ProcOwner (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Calls: Copy, LastDelimiter</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.AncestorMember"/>
@@ -257,7 +257,7 @@ type
     /// (AMethod &lt;&gt; '').</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.ProcInfo (DRagLint.V151.EXC.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.DtorOfThread (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ProcInfo (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Calls: Copy, DRagLint.V151.EXC.Support.TExcRun.LastSegment, DRagLint.V151.EXC.Support.TExcRun.LowerText, DRagLint.V151.EXC.Support.TExcRun.StripGeneric, LastDelimiter, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull</para>
     /// <para>Mutates: AClass (out), AMethod (out)</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.LastSegment"/>
@@ -377,6 +377,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckDtorOrder (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckNoAncestor (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
@@ -384,7 +385,7 @@ type
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.BodyStatements"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsBareInherited(const AStmt: TTSNode): Boolean;
+    class function IsBareInherited(const AStmt: TTSNode): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->Lower-case method name an `inherited`
     /// statement names ('' for the bare form); AArgs = call args or null.</summary>
     /// <param name="AStmt"><!-- drag-lint:auto type -->const TTSNode</param>
@@ -412,6 +413,7 @@ type
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckDtorOrder (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckMessageHandler (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckNoAncestor (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckOnlyInherited (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Owns returned: new (caller owns)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
@@ -419,7 +421,7 @@ type
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.CheckDestroyDirect"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function BodyStatements(const ABody: TTSNode): TList<TTSNode>;
+    class function BodyStatements(const ABody: TTSNode): TList<TTSNode>; static;
     /// <summary><!-- drag-lint:auto sum -->True when exception class AClass is, or
     /// descends from, AAncestor (lower-case names plus the original-case spellings the
     /// store needs). False also means "not proven".</summary>
@@ -446,7 +448,7 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.ExcIsA (DRagLint.V151.EXC.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.DtorOfThread (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ExcIsA (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf, DRagLint.Core.Interfaces.ISymbolStore.UnresolvedAncestorNames, SameText</para>
     /// <para>Reads: FStore, FFileId, FLib</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf"/>
@@ -569,15 +571,35 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckProc (DRagLint.V151.EXC.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.BodyStatements, DRagLint.V151.EXC.Support.TExcRun.ContainsFreeOfMember, DRagLint.V151.EXC.Support.TExcRun.EmitAt, DRagLint.V151.EXC.Support.TExcRun.InheritedTarget, DRagLint.V151.EXC.Support.TExcRun.IsBareInherited, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.BodyStatements, DRagLint.V151.EXC.Support.TExcRun.ContainsFreeOfMember, DRagLint.V151.EXC.Support.TExcRun.DtorOfThread, DRagLint.V151.EXC.Support.TExcRun.EmitAt, DRagLint.V151.EXC.Support.TExcRun.InheritedTarget, DRagLint.V151.EXC.Support.TExcRun.IsBareInherited, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 35 lines (full implementation)</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.BodyStatements"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.ContainsFreeOfMember"/>
+    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.DtorOfThread"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.EmitAt"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.InheritedTarget"/>
-    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.IsBareInherited"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckDtorOrder(const ADef: TTSNode);
+    /// <summary>inherited-order (FP-F3 1.67): True when the destructor ADef belongs to TThread or a descendant --
+    /// TThread.Destroy terminates the thread and waits for Execute, so inherited comes FIRST on purpose there.</summary>
+    /// <param name="ADef">The destructor's defProc node.</param>
+    /// <returns>True when the chain of the unit's own class declarations reaches TThread, or when the index
+    /// (store, then platform library) proves the class descends from it; False also means "not proven".</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckDtorOrder (DRagLint.V151.EXC.Support.pas)</para>
+    /// <para>Calls: Copy, DRagLint.V151.EXC.Support.TExcRun.LastSegment, DRagLint.V151.EXC.Support.TExcRun.NodeStr, DRagLint.V151.EXC.Support.TExcRun.ProcOwner, DRagLint.V151.EXC.Support.TExcRun.StoreDescends, DRagLint.V151.EXC.Support.TExcRun.StripGeneric, LastDelimiter, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Returns: False; StoreDescends(ClsOrig, 'TThread')</para>
+    /// <para>Reads: FClasses</para>
+    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.LastSegment"/>
+    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.NodeStr"/>
+    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.ProcOwner"/>
+    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.StoreDescends"/>
+    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.StripGeneric"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function DtorOfThread(const ADef: TTSNode): Boolean;
     /// <param name="ADef"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="AInfo"><!-- drag-lint:auto type -->const TExcMethodInfo</param>
     /// <remarks>
@@ -685,7 +707,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.Run (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.Visit (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.CheckDestroyDirect, DRagLint.V151.EXC.Support.TExcRun.CheckProc, DRagLint.V151.EXC.Support.TExcRun.CheckTry, DRagLint.V151.EXC.Support.TExcRun.ContainsIdent, DRagLint.V151.EXC.Support.TExcRun.LowerText, DRagLint.V151.EXC.Support.TExcRun.ScanHandlerFree, DRagLint.V151.EXC.Support.TExcRun.Visit, FWants, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 37 lines (full implementation)</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 35 lines (full implementation)</para>
     /// <para>Reads: FWants</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.CheckDestroyDirect"/>
@@ -1142,7 +1164,7 @@ end;
 
 { ------------------------------------------------------- statement helpers }
 
-function TExcRun.BodyStatements(const ABody: TTSNode): TList<TTSNode>;
+class function TExcRun.BodyStatements(const ABody: TTSNode): TList<TTSNode>;
 var
   I: Integer;
   C: TTSNode;
@@ -1156,7 +1178,7 @@ begin
   end;
 end;
 
-function TExcRun.IsBareInherited(const AStmt: TTSNode): Boolean;
+class function TExcRun.IsBareInherited(const AStmt: TTSNode): Boolean;
 begin
   Result:= (AStmt.NodeType = 'statement') and (AStmt.NamedChildCount = 1)
     and (AStmt.NamedChild(0).NodeType = 'inherited') and (AStmt.NamedChild(0).NamedChildCount = 1);
@@ -1500,6 +1522,7 @@ var
 begin
   Body:= ADef.ChildByField('body');
   if Body.IsNull or (Body.NodeType <> 'block') then Exit;
+  if DtorOfThread(ADef) then Exit;
   Stmts:= BodyStatements(Body);
   try
     for I:= 0 to Stmts.Count - 2 do
@@ -1525,6 +1548,29 @@ begin
   finally
     Stmts.Free;
   end;
+end;
+
+function TExcRun.DtorOfThread(const ADef: TTSNode): Boolean;
+const
+  THREAD_CLASS = 'tthread';
+var
+  Cls, Meth, Full, ClsOrig: string;
+  Info : TExcClassInfo;
+  Depth: Integer;
+begin
+  Result:= False;
+  if not ProcOwner(ADef, Cls, Meth) then Exit;
+  Full:= StripGeneric(NodeStr(ADef.ChildByField('header').ChildByField('name')));
+  ClsOrig:= LastSegment(Copy(Full, 1, LastDelimiter('.', Full) - 1));
+  Depth:= 0;
+  while (Cls <> '') and (Depth < MAX_CHAIN) do
+  begin
+    if Cls = THREAD_CLASS then Exit(True);
+    if not FClasses.TryGetValue(Cls, Info) or (Length(Info.Parents) = 0) then Break;
+    Cls:= Info.Parents[0];
+    Inc(Depth);
+  end;
+  Result:= StoreDescends(ClsOrig, 'TThread');
 end;
 
 { inherited-wrong-method: an override whose `inherited` names another method. }
@@ -1726,9 +1772,7 @@ begin
     end;
   end
   else if N.NodeType = 'statement' then  // dl:ok collapsible-if@0cce -- REVIEWED 2026-11-14 v151 INT: outer test guards a distinct shape; kept separate for the comment and later branches
-  begin
     if FWants('destroy-called-directly') then CheckDestroyDirect(N);
-  end;
   for I:= 0 to N.NamedChildCount - 1 do Visit(N.NamedChild(I));
 end;
 

@@ -30,7 +30,7 @@
 [CmdletBinding()]
 param(
   [string]$Exe     = '',
-  [string]$WorkDir = "C:\TEMP\draglint_fwdstub_guard_$PID"
+  [string]$WorkDir = "$env:TEMP\draglint_fwdstub_guard_$PID"
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
@@ -415,5 +415,5 @@ Write-Host ''
 if ($script:Failed) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }
 } finally {
   # D23: this run's scratch is $PID-suffixed; remove it so per-run folders do not pile up in TEMP.
-  foreach ($d23 in @("C:\TEMP\draglint_fwdstub_guard_$PID")) { if (Test-Path -LiteralPath $d23) { Remove-Item -LiteralPath $d23 -Recurse -Force -ErrorAction SilentlyContinue } }
+  foreach ($d23 in @("$env:TEMP\draglint_fwdstub_guard_$PID")) { if (Test-Path -LiteralPath $d23) { Remove-Item -LiteralPath $d23 -Recurse -Force -ErrorAction SilentlyContinue } }
 }

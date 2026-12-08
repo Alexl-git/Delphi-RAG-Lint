@@ -15,6 +15,7 @@ procedure RedundantShadow;
 procedure RedundantVarParam(Sender: TObject; var ALibProps: TcxLibProps; var ALeaf2: TdlgLocal);
 procedure RedundantUntypedVar(var ALeaf);
 procedure UnsafeTests(ALeaf: TRtLeaf; ABase: TRtBase);
+procedure UnsafeGuardTests(AOther: TRtBase; ANeg: TRtBase; ANeg2: TRtBase);
 
 implementation
 
@@ -192,6 +193,23 @@ begin
   if Bases[0] is TRtLeaf then Exit;  // CONTROL-ALWAYS-SUBSCRIPTDOWN
   with Holder do
     if Link is TRtBase then Exit;  // CONTROL-ALWAYS-WITH
+end;
+
+{ FP-F2 (1.67): a negated guard that leaves the routine (`X is not T` then Exit, `not (X is T)`) and an object the
+  routine built as that class make the cast safe; another class and an unguarded parameter still fire. }
+procedure UnsafeGuardTests(AOther: TRtBase; ANeg: TRtBase; ANeg2: TRtBase);
+var
+  Sink: Integer;
+  Built: TRtBase;
+begin
+  if ANeg is not TRtMid then Exit;
+  Sink:= TRtMid(ANeg).Tag;  // CONTROL-UNSAFE-ISNOT
+  if not (ANeg2 is TRtMid) then Exit;
+  Sink:= TRtMid(ANeg2).Tag;  // CONTROL-UNSAFE-NOTIS
+  Built:= TRtMid.Create;
+  Sink:= TRtMid(Built).Tag;  // CONTROL-UNSAFE-BUILT
+  Sink:= TRtLeaf(Built).Tag;  // TRIGGER-UNSAFE-BUILTOTHER
+  Sink:= TRtMid(AOther).Tag;  // TRIGGER-UNSAFE-OTHERPARAM
 end;
 
 end.

@@ -27,7 +27,15 @@ uses
 /// <param name="pNotes">Receives one line per header that is neither the generated old form nor the
 /// new one, i.e. left alone for a person to look at; not cleared.</param>
 /// <returns>The upgraded text; pText itself when there is nothing to upgrade.</returns>
-/// <remarks>Pure text function. A second call on its own result changes nothing.</remarks>
+/// <remarks>
+/// Pure text function. A second call on its own result changes nothing.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.ConvertedAssignTables (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.UpgradeAssign, DRagLint.FieldRepo.OrmHeaders.UpgradeReader</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.UpgradeAssign"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.UpgradeReader"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function UpgradeOrmHeaderText(const pText, pIdent: string; pNotes: TStrings): string;
 
 /// <summary>Converts the generated AssignI of an i/u unit pair to the overloaded Assign.</summary>
@@ -39,8 +47,20 @@ function UpgradeOrmHeaderText(const pText, pIdent: string; pNotes: TStrings): st
 /// generated form (hand-edited?) or does not match the other side; not cleared.</param>
 /// <param name="pNewIntf">The i text after the conversion (pIntfText when nothing changed).</param>
 /// <param name="pNewUnit">The u text after the conversion (pUnitText when nothing changed).</param>
-/// <remarks>Both sides change or neither does. A pair already converted, or one with no AssignI at all, is
-/// not an error and adds no note. A second call on the result changes nothing.</remarks>
+/// <remarks>
+/// Both sides change or neither does. A pair already converted, or one with no AssignI at all, is
+/// not an error and adds no note. A second call on the result changes nothing.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.ConvertedAssignTables (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.IntfState, DRagLint.FieldRepo.OrmHeaders.Rx, DRagLint.FieldRepo.OrmHeaders.Splice, DRagLint.FieldRepo.OrmHeaders.UnitState, Format</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 45 lines (full implementation)</para>
+/// <para>Mutates: pNewIntf (out), pNewUnit (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.IntfState"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.Rx"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.Splice"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.UnitState"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure UpgradeOrmAssignPair(const pIntfText, pUnitText, pIdent: string; pHasIntf: Boolean; pNotes: TStrings;
   out pNewIntf, pNewUnit: string);
 
@@ -48,11 +68,25 @@ procedure UpgradeOrmAssignPair(const pIntfText, pUnitText, pIdent: string; pHasI
 /// <param name="pText">Text of any unit.</param>
 /// <returns>One entry per line that calls AssignI; a declaration, an implementation header and a
 /// comment line are not calls.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmHeaders.IntfState (DRagLint.FieldRepo.OrmHeaders.pas), DRagLint.FieldRepo.OrmHeaders.UnitState (DRagLint.FieldRepo.OrmHeaders.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.Rx</para>
+/// <para>Returns: Hits.ToArray</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.Rx"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindAssignICalls(const pText: string): TArray<Integer>;
 
 type
   /// <summary>1.66 ORMT2-D (T5): one resolved call site of AssignI, as the project index stores it
   /// (find-callers --receiver-type, T14).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas), declaration (DRagLint.FieldRepo.OrmGen.pas), DRagLint.CLI.Repo.LoadAssignICallerSites (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.OrmGen.PlanCallerFixes (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.OrmGen, DRagLint.FieldRepo.OrmHeaders</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmCallerSite = record
     /// <summary>Full path of the file that holds the call.</summary>
     FileName: string;
@@ -72,6 +106,15 @@ type
 /// <param name="pUnitText">Text of u&lt;T&gt;.PAS.</param>
 /// <param name="pIdent">Table identifier; the interface is Imc&lt;pIdent&gt;, the class Tmc&lt;pIdent&gt;.</param>
 /// <returns>True only when both sides are in the converted form.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.ConvertedAssignTables (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.IntfState, DRagLint.FieldRepo.OrmHeaders.UnitState</para>
+/// <para>Returns: (IntfState(pIntfText, pIdent) = aiNew) and (UnitState(pUnitText, pIdent, CLASS_PREFIX + pIdent) = aiNew)</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.IntfState"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.UnitState"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsAssignOverloadPair(const pIntfText, pUnitText, pIdent: string): Boolean;
 
 /// <summary>True when a call site of AssignI calls the AssignI of the table pIdent: its receiver's static type is
@@ -80,6 +123,13 @@ function IsAssignOverloadPair(const pIntfText, pUnitText, pIdent: string): Boole
 /// <param name="pSite">The call site.</param>
 /// <param name="pIdent">Table identifier.</param>
 /// <returns>False for any other receiver (another class's AssignI, another table).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanCallerFixes (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: True; False</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CallerSiteIsOfTable(const pSite: TOrmCallerSite; const pIdent: string): Boolean;
 
 /// <summary>Rewrites the calls of AssignI at the given sites of one file to Assign (--fix-callers).</summary>
@@ -90,8 +140,18 @@ function CallerSiteIsOfTable(const pSite: TOrmCallerSite; const pIdent: string):
 /// (the file changed after the index was built); not cleared.</param>
 /// <returns>The rewritten text; pText itself when a site is stale (the whole file is left alone then) or there is
 /// nothing to rewrite.</returns>
-/// <remarks>Pure text function; only the letter I of each name is removed, every other byte is kept. A site that
-/// already reads Assign( is done and neither rewritten nor stale, so a second run changes nothing.</remarks>
+/// <remarks>
+/// Pure text function; only the letter I of each name is removed, every other byte is kept. A site that
+/// already reads Assign( is done and neither rewritten nor stale, so a second run changes nothing.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanCallerFixes (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: Copy, Delete, DRagLint.FieldRepo.OrmHeaders.CallAt, DRagLint.FieldRepo.OrmHeaders.LineStarts, Format, InRange, IntToStr</para>
+/// <para>Returns: pText</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 43 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.CallAt"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.LineStarts"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FixAssignICallSites(const pText: string; const pSites: TArray<TOrmCallerSite>; pFixed, pStale: TStrings): string;
 
 /// <summary>True when the Assign (or AssignTo) of a unit still runs inside 'with pParam as Tmc...'.</summary>
@@ -99,7 +159,15 @@ function FixAssignICallSites(const pText: string; const pSites: TArray<TOrmCalle
 /// <param name="pIdent">Table identifier; the class is Tmc&lt;pIdent&gt;.</param>
 /// <param name="pParam">'Source' (Assign) or 'Dest' (AssignTo).</param>
 /// <returns>True for a unit with that 'with' statement.</returns>
-/// <remarks>Inside it a column named like the parameter hides the parameter.</remarks>
+/// <remarks>
+/// Inside it a column named like the parameter hides the parameter.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.One (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.Rx, Format</para>
+/// <para>Returns: Rx(Format('\bwith\s+%s\s+as\s+%s%s\s+do\b', [pParam, CLASS_PREFIX, pIdent])).IsMatch(pText)</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.Rx"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HasOrmWithHeader(const pText, pIdent, pParam: string): Boolean;
 
 implementation
@@ -394,7 +462,7 @@ var
   Sites: TArray<TOrmCallerSite>;
   Site: TOrmCallerSite;
   Fixed: TStringList;
-  Pos, I: Integer;
+  Pos: Integer;
   AnyStale: Boolean;
 begin
   Result:= pText;
@@ -409,9 +477,9 @@ begin
   AnyStale:= False;
   Fixed:= TStringList.Create;
   try
-    for I:= 0 to High(Sites) do
+    for var LItem in Sites do
     begin
-      Site:= Sites[I];
+      Site:= LItem;
       Pos:= if InRange(Site.Line, 1, Length(Starts)) and (Site.Col >= 1) then Starts[Site.Line - 1] + Site.Col - 1 else 0;
       if (Pos > 0) and CallAt(Result, Pos, ASSIGNI_NAME) then
       begin

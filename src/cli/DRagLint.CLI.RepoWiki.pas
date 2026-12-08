@@ -16,6 +16,13 @@ const
 /// <summary>True for a sub-verb this unit runs.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True for gen-wiki.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_VERB)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoWikiSub(const pSub: string): Boolean;
 
 /// <summary>Runs `drag-lint repo gen-wiki`: writes the concept pages of a repository into a folder.</summary>
@@ -30,6 +37,14 @@ function IsRepoWikiSub(const pSub: string): Boolean;
 /// project index the pages carry no "Shown in / Edited in / Used by code" sections and one note line says so. A page
 /// whose bytes are unchanged is not rewritten. Never deletes: a generated page of a table that left the repository
 /// is listed as `stale page: FILE` (not checked when --table narrows the run). Not thread-safe; main thread only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoWiki.FlagValue, DRagLint.CLI.RepoWiki.Generate, ExpandFileName, Writeln</para>
+/// <para>Returns: EXIT_USAGE; Generate(pPath, ExpandFileName(VOut), pJson); EXIT_FAIL</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoWiki.FlagValue"/>
+/// <seealso cref="DRagLint.CLI.RepoWiki.Generate"/>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRepoWikiVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 

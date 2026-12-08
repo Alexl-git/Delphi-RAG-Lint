@@ -4,7 +4,8 @@
   policy of disallowed-dfm-property, on tests\fixtures\v154\DFM (form + unit pairs).
   Every rule is compared as an EXACT set of "<form file>:<line>": each fixture holds firing controls (listed below) and
   silent controls (the neighbours of the same file), so a rule that fires too much or too little fails.
-  Also: the defaults (four ON, three OFF) and the project policy that takes over a default.
+  Also: the defaults (db-component-on-form and dfm-hint-inactive OFF; dfm-default-component-name ON since 1.67,
+  DEFAULTS167) and the project policy that takes over a default.
 #>
 [CmdletBinding()]
 param(
@@ -95,7 +96,13 @@ $ids = @($all | ForEach-Object { ($_ -split ' ')[1] } | Sort-Object -Unique)
 foreach ($on in 'dfm-duplicate-tab-order', 'dfm-conflicting-accelerator', 'dfm-conflicting-shortcut', 'dfm-action-and-onclick', 'disallowed-dfm-property') {
   Check "$on is ON by default" ($ids -contains $on) ($ids -join ', ')
 }
-foreach ($off in 'db-component-on-form', 'dfm-default-component-name', 'dfm-hint-inactive') {
+# dfm-default-component-name: OFF until 1.66, ON by default since 1.67 (DEFAULTS167): a plain run (no --rule, no --enable)
+# must report exactly the lines the opt-in run reports
+Check 'dfm-default-component-name is ON by default (1.67 DEFAULTS167)' ($ids -contains 'dfm-default-component-name') ($ids -join ', ')
+$wantName = @('NameForm.dfm:3', 'NameForm.dfm:12', 'NameForm.dfm:18', 'HintCode.dfm:3') | ForEach-Object { "$_ dfm-default-component-name" } | Sort-Object
+$gotName = @($all | Where-Object { $_ -like '* dfm-default-component-name' } | Sort-Object)
+Check 'dfm-default-component-name plain run fires exactly on its controls' ((@($wantName | Where-Object { $gotName -notcontains $_ }).Count -eq 0) -and (@($gotName | Where-Object { $wantName -notcontains $_ }).Count -eq 0)) ($gotName -join ', ')
+foreach ($off in 'db-component-on-form', 'dfm-hint-inactive') {
   Check "$off is OFF by default" ($ids -notcontains $off) ($ids -join ', ')
 }
 

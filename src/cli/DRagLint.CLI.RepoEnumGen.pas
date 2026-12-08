@@ -15,6 +15,13 @@ const
 /// <summary>True for the sub-verb this unit runs.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True for enum-gen.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_VERB)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoEnumGenSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo enum-gen [--in <enum-candidates.json>] [--db <index> ...] [--project <x.dproj>]
@@ -29,9 +36,23 @@ function IsRepoEnumGenSub(const pSub: string): Boolean;
 /// next to it as <Unit>Tests.pas); '' = print the unit to standard output and the report to standard error.</param>
 /// <returns>0 = ok (also with nothing to generate); 1 = an input cannot be read or is not enum-candidates/1;
 /// 2 = usage error (neither --in nor an index).</returns>
-/// <remarks>Read-only on every input; writes only --output and its Tests unit. Candidates the generator skips
+/// <remarks>
+/// Read-only on every input; writes only --output and its Tests unit. Candidates the generator skips
 /// (low confidence, a multi-character code, an enum that already exists in --legacy) are listed, never
-/// regenerated; database values outside a code set are listed as bugs, never added.</remarks>
+/// regenerated; database values outside a code set are listed as bugs, never added.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoEnumGen.CollectJson, DRagLint.CLI.RepoEnumGen.LegacyTypeNames, DRagLint.CLI.RepoEnumGen.ResolveDbs, DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests, DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan, DRagLint.FieldRepo.EnumGen.TEnumGen.Summary, FileExists, Write, Writeln</para>
+/// <para>Returns: EXIT_USAGE; EXIT_FAIL; EXIT_OK</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RepoEnumGen.CollectJson"/>
+/// <seealso cref="DRagLint.CLI.RepoEnumGen.LegacyTypeNames"/>
+/// <seealso cref="DRagLint.CLI.RepoEnumGen.ResolveDbs"/>
+/// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests"/>
+/// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoEnumGenVerb(const pSub, pRepo, pProject, pConnection, pInFile, pOutFile: string): Integer;
 
 implementation

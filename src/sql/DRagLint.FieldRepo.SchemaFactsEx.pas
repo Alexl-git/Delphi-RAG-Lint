@@ -14,9 +14,20 @@ uses
 type
   /// <summary>What kind of value a column holds; scgUnknown = the repository does not say (domain not resolved,
   /// OCTETS text, a type code without a kind).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaFactsEx.pas), DRagLint.V154.SCHEMA.Support.AccessorClash (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.ClassClash (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.ClassGroup (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.FieldClash (DRagLint.V154.SCHEMA.Support.pas) (+1 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSchemaGroup = (scgUnknown, scgText, scgMemo, scgNumber, scgDateTime, scgBoolean, scgBinary);
 
   /// <summary>One column of the field repository.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.SchemaFactsEx.FactOf (DRagLint.FieldRepo.SchemaFactsEx.pas), DRagLint.FieldRepo.SchemaFactsEx.TSchemaFacts.FindColumn (DRagLint.FieldRepo.SchemaFactsEx.pas), DRagLint.V154.SCHEMA.Support.ClassClash (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.FieldClash (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.IsUnknown (DRagLint.V154.SCHEMA.Support.pas) ? (+12 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.SchemaFactsEx, DRagLint.V154.SCHEMA.Support</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSchemaColumn = record
     /// <summary>Upper-case table name.</summary>
     Table: string;
@@ -38,7 +49,14 @@ type
   end;
 
   /// <summary>The schema facts of one field repository at the time it was read.</summary>
-  /// <remarks>Immutable, so it may be shared between threads.</remarks>
+  /// <remarks>
+  /// Immutable, so it may be shared between threads.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.Excepted (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.IsUnknown (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.UnknownInSql (DRagLint.V154.SCHEMA.Support.pas) (+13 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.SchemaFactsEx, DRagLint.V154.SCHEMA, DRagLint.V154.SCHEMA.Support</para>
+  /// <para>Implemented by: TSchemaFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ISchemaFacts = interface
     ['{5B4C2B0A-6C60-4B43-9E0D-3C0A1F0E7A54}']
     /// <summary>Where and when the facts were read.</summary>
@@ -47,16 +65,46 @@ type
     /// <summary>True when a schema read covered the table.</summary>
     /// <param name="pTable">Table name, any case.</param>
     /// <returns>False also for a table whose rows hold no type facts (entered by hand or from forms only).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SCHEMA.Support.CheckFormField (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckSites (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckUse (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.IsUnknown (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.MissingInSql (DRagLint.V154.SCHEMA.Support.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.ColumnsNamed"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.ColumnsOf"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.Excepted"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.FindColumn"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.Info"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function KnowsTable(const pTable: string): Boolean;
     /// <summary>Looks a column up.</summary>
     /// <param name="pTable">Table name, any case.</param>
     /// <param name="pColumn">Column name, any case.</param>
     /// <param name="pFact">Receives the column.</param>
     /// <returns>True when the repository has a row for it, calculated and lookup rows included.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SCHEMA.Support.CheckFormField (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckSites (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckUse (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.IsUnknown (DRagLint.V154.SCHEMA.Support.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.ColumnsNamed"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.ColumnsOf"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.Excepted"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.Info"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.KnowsTable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FindColumn(const pTable, pColumn: string; out pFact: TSchemaColumn): Boolean;
     /// <summary>The columns of a table.</summary>
     /// <param name="pTable">Table name, any case.</param>
     /// <returns>Ordered by name; empty for an unknown table.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SCHEMA.Support.MissingInSql (DRagLint.V154.SCHEMA.Support.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.ColumnsNamed"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.Excepted"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.FindColumn"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.Info"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.KnowsTable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ColumnsOf(const pTable: string): TArray<TSchemaColumn>;
     /// <summary>Every column of that name in any table.</summary>
     /// <param name="pColumn">Column name, any case.</param>
@@ -65,12 +113,31 @@ type
     /// <summary>True when a DL_EXCEPTIONS row accepts the finding.</summary>
     /// <param name="pFinding">The finding's keys.</param>
     /// <returns>See DRagLint.FieldRepo.Exceptions.IsExcepted.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V154.SCHEMA.Support.Excepted (DRagLint.V154.SCHEMA.Support.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.ColumnsNamed"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.ColumnsOf"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.FindColumn"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.Info"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.KnowsTable"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Excepted(const pFinding: TFrFinding): Boolean;
   end;
 
 /// <summary>Reads the schema facts of a repository.</summary>
 /// <param name="pRepo">An open repository connection; not used after return.</param>
 /// <returns>The facts, or nil when no schema read was ever applied (SchemaFacts.HasSchema).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaFacts.HasSchema, DRagLint.FieldRepo.SchemaFactsEx.TSchemaFacts.Create</para>
+/// <para>Returns: nil; TSchemaFacts.Create(pRepo)</para>
+/// <seealso cref="DRagLint.FieldRepo.SchemaFacts.HasSchema"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.TSchemaFacts.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadSchemaFacts(pRepo: TFDConnection): ISchemaFacts;
 
 implementation

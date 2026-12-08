@@ -15,8 +15,9 @@
 
   Fixtures: tests\fixtures\dc-fp-152b\{dei,rna,rns}. Each fixture line carries
   a TRIGGER-* marker (must fire) or a CONTROL-* marker (must stay silent).
-  Positive controls (the rules still fire): a real TStreamWriter.Create /
-  TStreamReader.Create / LoadFromFile without an encoding; a field passed by
+  Positive controls (the rules still fire): a real TStrings.LoadFromFile without
+  an encoding (1.67 FP-F1: TStreamWriter / TStreamReader.Create without one are
+  UTF-8 by the RTL and are CONTROL lines now); a field passed by
   VALUE to the same procedural callee; a field only read; a field written only
   through a cast to ANOTHER class.
 

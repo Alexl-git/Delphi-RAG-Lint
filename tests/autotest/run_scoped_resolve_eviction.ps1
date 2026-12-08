@@ -220,10 +220,11 @@ end.
   }
 }
 
-$py = @'
-import sqlite3, sys, os
-c = sqlite3.connect(sys.argv[1])
-for x in c.execute("""
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
+# One 'EDGE|file|line|col|name|target|confidence|receiver' line per call edge.
+function Dump-Edges([string]$Db) {
+  $rows = [DlSqlite]::Query($Db, @'
     SELECT f.path, r.start_line, r.start_col, r.name_text,
            COALESCE(s.qualified_name,'?'), COALESCE(e.confidence,''),
            COALESCE(rt.qualified_name,'<NULL>')
@@ -232,12 +233,10 @@ for x in c.execute("""
     JOIN files f ON f.id = r.file_id
     LEFT JOIN symbols s  ON s.id  = e.target_symbol_id
     LEFT JOIN symbols rt ON rt.id = e.receiver_type_symbol_id
-    ORDER BY f.path, r.start_line, r.start_col, r.name_text""").fetchall():
-    row = list(x); row[0] = os.path.basename(row[0])
-    print('EDGE|' + '|'.join(str(i) for i in row))
-'@
-$pyf = Join-Path $scratch 'dump.py'
-Write-Ascii $pyf $py
+    ORDER BY f.path, r.start_line, r.start_col, r.name_text
+'@)
+  return @($rows | ForEach-Object { $c = @($_); $c[0] = [IO.Path]::GetFileName([string]$c[0]); 'EDGE|' + (($c | ForEach-Object { "$_" }) -join '|') })
+}
 
 # One eviction run. Returns the console text so the announce line can be read.
 function Run-Eviction([string]$Tag, [string]$Victim, [string]$NoScoped, [string]$Removals, [string]$NoClosure = '') {
@@ -267,7 +266,7 @@ function Run-Eviction([string]$Tag, [string]$Victim, [string]$NoScoped, [string]
   return [pscustomobject]@{
     Out    = $out
     Db     = $db
-    Edges  = (& python $pyf $db) -join "`n"
+    Edges  = (Dump-Edges $db) -join "`n"
     Before = $null
   }
 }

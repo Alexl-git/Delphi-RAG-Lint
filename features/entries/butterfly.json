@@ -12,7 +12,7 @@
     {
       "type": "cli",
       "verb": "butterfly",
-      "usage": "drag-lint butterfly --qname <X> [--depth N] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)",
+      "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)",
       "flags": [
         {
           "name": "--qname",
@@ -30,12 +30,15 @@
           "arg": "F"
         },
         {
+          "name": "--calls-only"
+        },
+        {
           "name": "--db",
           "arg": "PATH"
         }
       ],
       "helpOrder": 96,
-      "help": ["  drag-lint butterfly --qname <X> [--depth N] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)"]
+      "help": ["  drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)"]
     },
     {
       "type": "ide-menu",

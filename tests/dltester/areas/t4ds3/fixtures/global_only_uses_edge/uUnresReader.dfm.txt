@@ -1,0 +1,4 @@
+object frmUnresReader: TfrmUnresReader
+  Caption = 'Unres'
+  Mystery = dmUnres.mystery
+end

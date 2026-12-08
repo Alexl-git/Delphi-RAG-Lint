@@ -490,6 +490,17 @@ begin
     'inline.sql');
   Check('5j ALTER TABLE ADD CONSTRAINT after CREATE TABLE', ModelText(vRes.Model).Contains('K PK_A PK A [X]'),
     ModelText(vRes.Model));
+  { 1.67 TAILS167-LINT T4: a script ending its statements with a lone ^ line but no SET TERM ^ ; was ONE statement
+    up to the first ';' -- the first domain swallowed the rest and corrupt facts were stored. }
+  vMsg := RaisedMessage(procedure begin ReadDdlText('CREATE DOMAIN D AS INTEGER'#13#10'^'#13#10 +
+    'CREATE TABLE T (A D)'#13#10'^'#13#10, 'caret.sql'); end);
+  Check('5k a lone ^ line while ; terminates is an error naming file, line and SET TERM',
+    vMsg.Contains('caret.sql(2)') and vMsg.Contains('SET TERM'), vMsg);
+  vRes := ReadDdlText('SET TERM ^ ;'#10'CREATE TABLE T (A INTEGER)^'#10'CREATE PROCEDURE P AS BEGIN EXIT; END^'#10 +
+    'SET TERM ; ^'#10, 'block.sql');
+  Check('5l ordinary DDL inside a SET TERM block is read; only the PSQL body is skipped',
+    ModelText(vRes.Model).Contains('T.A') and (vRes.SkippedBlockStatements = 1) and (Length(vRes.Unknown) = 0),
+    ModelText(vRes.Model) + ' skipped=' + IntToStr(vRes.SkippedBlockStatements));
 end;
 
 { ---- task 4: refresh / seed as a change set ----------------------------------------------- }

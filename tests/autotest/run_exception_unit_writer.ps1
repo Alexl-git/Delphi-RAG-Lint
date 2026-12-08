@@ -252,7 +252,7 @@ $dbA  = Join-Path $projA 'out\a.sqlite'
 # the store, and control 3 ADDS a raise. A stale index there would silently test
 # nothing -- the append would never be seen and the control would pass green.
 function Reindex([string]$Manifest, [string]$Section) {
-  Push-Location C:\TEMP
+  Push-Location $env:TEMP
   try { & { $ErrorActionPreference = 'Continue'; & $Exe index --all --config $Manifest --only $Section --jobs 1 2>&1 | ForEach-Object { "$_" } } | Out-Null }
   finally { Pop-Location }
 }
@@ -263,7 +263,7 @@ function Reindex([string]$Manifest, [string]$Section) {
 # That was observed, not imagined (first RED run, 2026-08-31). Anything that
 # looks like the banner is therefore a hard failure, not a value to match on.
 function Sync([string]$Db, [string]$Cfg, [switch]$Apply) {
-  Push-Location C:\TEMP
+  Push-Location $env:TEMP
   try {
     if ($Apply) { $o = & { $ErrorActionPreference = 'Continue'; & $Exe exceptions-sync --db $Db --config $Cfg --apply 2>&1 | ForEach-Object { "$_" } } | Out-String }
     else        { $o = & { $ErrorActionPreference = 'Continue'; & $Exe exceptions-sync --db $Db --config $Cfg         2>&1 | ForEach-Object { "$_" } } | Out-String }
@@ -436,7 +436,7 @@ $raisesPathA = Join-Path $projA 'src\uRaises.pas'
 # .dproj builds ("REFUSED (no-project) ... nothing written"), and this fixture deliberately has no
 # project. The flag is the documented way to write unbuilt; it opts out of the gate, not of the
 # rewrite under test, and run_v152_BK-GATE.ps1 owns the refusal itself (same fix as LSPCA #95).
-Push-Location C:\TEMP
+Push-Location $env:TEMP
 try {
   $fixOut = & { $ErrorActionPreference = 'Continue'; & $Exe lint $raisesPathA --db $dbA --config $cfgOn `
                    --fix --fix-rule raise-bare-exception --apply --no-compile-gate 2>&1 | ForEach-Object { "$_" } } | Out-String
@@ -468,7 +468,7 @@ Check 'SKIP: the no-literal raise is NOT rewritten' `
 $declCount = @([regex]::Matches($block4, '(?m)^\s*E[A-Za-z0-9]+\s*=\s*class\(')).Count
 Check 'SKIP: the unit holds exactly 7 classes -- one per distinct literal' `
   ($declCount -eq 7) ("declared: " + $declCount + " (the no-literal raise must contribute none)")
-Push-Location C:\TEMP
+Push-Location $env:TEMP
 try { $lintOut = & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $dbA --config $cfgOn --quiet 2>&1 | ForEach-Object { "$_" } } | Out-String }
 finally { Pop-Location }
 Check 'SKIP: it still produces a raise-bare-exception finding' `
@@ -516,7 +516,7 @@ Write-Host 'CONTROL 11 -- the GENERATED unit is itself lint-clean' -ForegroundCo
 # against a stale index would report a rule defect that does not exist, and
 # the reindex below is load-bearing rather than hygiene.
 Reindex $manB 'SecB'
-Push-Location C:\TEMP
+Push-Location $env:TEMP
 try {
   $genLint = & { $ErrorActionPreference = 'Continue'; & $Exe lint $madeB[0].FullName --db $dbB 2>&1 | ForEach-Object { "$_" } } | Out-String
 } finally { Pop-Location }
@@ -595,10 +595,10 @@ $jOut = Join-Path $WorkDir 'json.out'
 $jErr = Join-Path $WorkDir 'json.err'
 $oOut = Join-Path $WorkDir 'jsonoff.out'
 $null = Start-Process -FilePath $Exe -ArgumentList 'exceptions-sync','--db',$dbA,'--config',$cfgOn,'--json' `
-         -WorkingDirectory 'C:\TEMP' -Wait -NoNewWindow -PassThru `
+         -WorkingDirectory $env:TEMP -Wait -NoNewWindow -PassThru `
          -RedirectStandardOutput $jOut -RedirectStandardError $jErr; $null = $null.Handle
 $null = Start-Process -FilePath $Exe -ArgumentList 'exceptions-sync','--db',$dbA,'--config',$cfgOff,'--json' `
-         -WorkingDirectory 'C:\TEMP' -Wait -NoNewWindow -PassThru `
+         -WorkingDirectory $env:TEMP -Wait -NoNewWindow -PassThru `
          -RedirectStandardOutput $oOut -RedirectStandardError (Join-Path $WorkDir 'jsonoff.err'); $null = $null.Handle
 $jsonOut = [System.IO.File]::ReadAllText($jOut)
 $jsonErr = [System.IO.File]::ReadAllText($jErr)

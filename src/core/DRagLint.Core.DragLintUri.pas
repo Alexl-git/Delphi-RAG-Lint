@@ -1,4 +1,4 @@
-unit DRagLint.Core.DragLintUri;
+unit DRagLint.Core.DragLintUri;  // dl:ok unit-used-by-no-unit@fca9 -- v167 LOOPZERO-DL: listed in drag-lint.dpr for index coverage; drag-lint-open and the IDE plugin compile it
 
 /// <summary>Parses and validates a draglint:// click-to-source URI -- the
 /// security gate the GUI protocol handler (drag-lint-open.exe) runs before it

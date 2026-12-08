@@ -114,23 +114,14 @@ $indexOut  = & { $ErrorActionPreference = 'Continue'; & $Exe index $work --db $d
 $indexExit = $LASTEXITCODE
 Check 'index exits 0' ($indexExit -eq 0) "exit=$indexExit; $($indexOut -join ' | ')"
 
-$py = Join-Path $WorkDir 'refquery.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-cur = c.execute(
-    "SELECT name_text, kind, start_line, COALESCE(receiver_text,'') AS receiver_text "
-    "FROM refs WHERE name_text = ? AND kind = ? ORDER BY start_line",
-    (sys.argv[2], sys.argv[3])
-)
-cols = [d[0] for d in cur.description]
-print(json.dumps([dict(zip(cols, r)) for r in cur.fetchall()]))
-c.close()
-'@ | Set-Content $py -Encoding ascii
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 
 function Get-Refs([string]$Name, [string]$Kind) {
-  $raw = (python $py $db $Name $Kind) -join "`n"
-  return @(($raw | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
+  $q = "SELECT name_text, kind, start_line, COALESCE(receiver_text,'') FROM refs WHERE name_text = '" + $Name.Replace("'", "''") +
+    "' AND kind = '" + $Kind.Replace("'", "''") + "' ORDER BY start_line"
+  return @([DlSqlite]::Query($db, $q) | ForEach-Object {
+    [pscustomobject]@{ name_text = $_[0]; kind = $_[1]; start_line = $_[2]; receiver_text = $_[3] } })
 }
 
 # 1-based line number of the fixture line matching $Pattern. Assertions below

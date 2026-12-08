@@ -187,7 +187,7 @@ type
     FPlan    : TIfacePlan;
     procedure Refuse(const pKind, pReason: string);
     procedure LeaveOut(const pName, pKind, pReason: string; const pUse: TUseCount);
-    function Rows(pConn: TFDConnection; const pSql: string; const pName: string): TArray<TClassRow>;
+    class function Rows(pConn: TFDConnection; const pSql: string; const pName: string): TArray<TClassRow>; static;
     function ReadMembers: TArray<TMemberRow>;
     function ComputeUses: TDictionary<string, TUseCount>;
     function Descendants: TDictionary<Int64, Boolean>;
@@ -203,13 +203,13 @@ type
     procedure Build(const pInGoes: TArray<TMemberRow>; const pProps: TArray<string>);
     procedure Choose(const pUsed: TDictionary<string, TUseCount>);
     function ResolveClass(const pName: string; out pRow: TClassRow; out pConn: TFDConnection): Boolean;
-    function QuietAddRef(pConn: TFDConnection; const pRow: TClassRow; out pDeclares: Boolean): Boolean;
+    class function QuietAddRef(pConn: TFDConnection; const pRow: TClassRow; out pDeclares: Boolean): Boolean; static;
     function LifetimeVerdict(out pWhy: string): string;
     function PickInterface(out pIfaceId: Int64; out pKind, pReason: string): string;
     function InterfaceMembers(pIfaceId: Int64): TArray<string>;
     function MapsInterface(const pIface: string): string;
     function ReimplementedBy(const pIface: string): string;
-    function ForeignUse(pSrc: TMaskedSource; pFrom, pTo: Integer; const pParam: string; const pMembers: TArray<string>): Integer;
+    class function ForeignUse(pSrc: TMaskedSource; pFrom, pTo: Integer; const pParam: string; const pMembers: TArray<string>): Integer; static;
     procedure PlanRetype(out pError: string);
   public
     constructor Create(const pStore: ISymbolStore; const pLibraries: TArray<ISymbolStore>; const pOpts: TExtractInterfaceOptions);
@@ -320,7 +320,7 @@ begin
   FPlan.LeftOut:= FPlan.LeftOut + [M];
 end;
 
-function TIfacePlanner.Rows(pConn: TFDConnection; const pSql: string; const pName: string): TArray<TClassRow>;
+class function TIfacePlanner.Rows(pConn: TFDConnection; const pSql: string; const pName: string): TArray<TClassRow>;
 begin
   Result:= nil;
   var Q:= TFDQuery.Create(nil);
@@ -994,7 +994,7 @@ begin
 end;
 
 // pDeclares: the class declares _AddRef itself. True when that _AddRef's body is `Result:= -1` and nothing else.
-function TIfacePlanner.QuietAddRef(pConn: TFDConnection; const pRow: TClassRow; out pDeclares: Boolean): Boolean;
+class function TIfacePlanner.QuietAddRef(pConn: TFDConnection; const pRow: TClassRow; out pDeclares: Boolean): Boolean;
 begin
   Result:= False;
   pDeclares:= False;
@@ -1224,7 +1224,7 @@ end;
 
 // 0 when every occurrence of the parameter in pSrc.Masked[pFrom, pTo) is `p.Member` with Member in pMembers, a nil test or
 // Assigned(p); else the offset of the first one that is not.
-function TIfacePlanner.ForeignUse(pSrc: TMaskedSource; pFrom, pTo: Integer; const pParam: string; const pMembers: TArray<string>): Integer;
+class function TIfacePlanner.ForeignUse(pSrc: TMaskedSource; pFrom, pTo: Integer; const pParam: string; const pMembers: TArray<string>): Integer;
 begin
   Result:= 0;
   var Body:= Copy(pSrc.Masked, pFrom, pTo - pFrom);

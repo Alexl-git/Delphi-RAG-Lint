@@ -75,7 +75,7 @@ type
     /// base name (case-insensitive); program/library roots are skipped.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: ChangeFileExt, CharInSet, ClassifyClassOrigin, Copy, Default, Delete, DRagLint.Diagnostics.NamingChecks.ConfusableFindings, DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, EmitAt (+40 more)</para>
+    /// <para>Calls: ChangeFileExt, CharInSet, ClassHeritageText, ClassifyClassOrigin, CollectFieldNames, Copy, Default, Delete, DRagLint.Diagnostics.NamingChecks.ConfusableFindings, DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check.Visit (+55 more)</para>
     /// <para>Returns: nil; Deduped.ToArray</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Diagnostics.NamingChecks.ConfusableFindings"/>
@@ -1638,6 +1638,10 @@ var
               and (not IsShortAllCaps(VarName))
               and (Length(VarName) > 1);
             var HasFieldPfx: Boolean:= (ANaming.FieldPrefix <> '') and HasPrefix(VarName, ANaming.FieldPrefix);
+            { DECIDE-167 (owner 2026-12-07): the TField exemption NOISEFIX-167 added here is gone. A local
+              variable is hand-written by definition, so FText: TField as a local is checked again; the
+              exemption now covers only IDE-generated fields (published section of a form/datamodule,
+              <dataset><FIELDNAME>), which are class fields this local-variable walk never visits. }
             var HasParamPfx: Boolean:= (ANaming.ParamPrefix <> '') and HasPrefix(VarName, ANaming.ParamPrefix);
             { Prefix first, and the two are mutually exclusive: an F-prefixed
               local is reported ONLY as local-field-prefix, never also as a

@@ -229,31 +229,26 @@ end.
 $db = Join-Path $WorkDir 'ovlshape.sqlite'
 & { $ErrorActionPreference = 'Continue'; & $Exe index $WorkDir --db $db --quiet 2>&1 | ForEach-Object { "$_" } } | Out-Null
 
-$py = Join-Path $WorkDir 'edges.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-out = []
-for row in c.execute("""
-    SELECT enc.name, r.name_text, ce.confidence, tgt.signature
-    FROM refs r
-    JOIN call_edges ce ON ce.ref_id = r.id
-    JOIN symbols enc ON enc.id = r.enclosing_symbol_id
-    JOIN symbols tgt ON tgt.id = ce.target_symbol_id
-    WHERE r.kind IN ('call', 'member-access') AND r.name_text IN ('Put', 'Tag', 'Log')"""):
-    out.append({"from": row[0], "callee": row[1], "conf": row[2], "sig": row[3] or ""})
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+$edgeRows = @([DlSqlite]::Query($db, @"
+SELECT enc.name, r.name_text, ce.confidence, tgt.signature
+FROM refs r
+JOIN call_edges ce ON ce.ref_id = r.id
+JOIN symbols enc ON enc.id = r.enclosing_symbol_id
+JOIN symbols tgt ON tgt.id = ce.target_symbol_id
+WHERE r.kind IN ('call', 'member-access') AND r.name_text IN ('Put', 'Tag', 'Log')
+"@) | ForEach-Object { [pscustomobject]@{ from = $_[0]; callee = $_[1]; conf = $_[2]; sig = $(if ($null -eq $_[3]) { '' } else { $_[3] }) } })
 # A dotted call is recorded as a 'call' AND a 'member-access' ref; the site has
 # lost its edge only when NEITHER carries one.
-noedge = [r[0] + "/" + r[1] for r in c.execute("""
-    SELECT enc.name, r.name_text FROM refs r
-    JOIN symbols enc ON enc.id = r.enclosing_symbol_id
-    WHERE r.kind IN ('call', 'member-access') AND r.name_text IN ('Put', 'Tag', 'Log')
-    GROUP BY r.enclosing_symbol_id, r.name_text, r.start_line, r.start_col
-    HAVING SUM(EXISTS(SELECT 1 FROM call_edges ce WHERE ce.ref_id = r.id)) = 0""")]
-print(json.dumps({"edges": out, "noedge": noedge}))
-c.close()
-'@ | Set-Content $py -Encoding ascii
-$res = (& python $py $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+$noEdgeRows = @([DlSqlite]::Query($db, @"
+SELECT enc.name, r.name_text FROM refs r
+JOIN symbols enc ON enc.id = r.enclosing_symbol_id
+WHERE r.kind IN ('call', 'member-access') AND r.name_text IN ('Put', 'Tag', 'Log')
+GROUP BY r.enclosing_symbol_id, r.name_text, r.start_line, r.start_col
+HAVING SUM(EXISTS(SELECT 1 FROM call_edges ce WHERE ce.ref_id = r.id)) = 0
+"@) | ForEach-Object { "$($_[0])/$($_[1])" })
+$res = [pscustomobject]@{ edges = $edgeRows; noedge = $noEdgeRows }
 $edges = @($res.edges)
 
 function Site($from, $callee) {

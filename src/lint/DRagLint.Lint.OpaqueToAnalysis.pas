@@ -76,6 +76,10 @@ const
   OPAQUE_MIN_PERCENT = 60;
   PERCENT            = 100;
   MAX_NAMES_SHOWN    = 5;
+  SELF_WORD          = 'Self';    { FP-F2: implicit receivers never declared as symbols }
+  RESULT_WORD        = 'Result';
+  { FP-F2: the calls a for-in loop compiles to }
+  FOR_IN_CALLS: array[0..1] of string = ('GetEnumerator', 'MoveNext');
 
   ROUTINE_KINDS: array[0..4] of string = ('method', 'function', 'procedure', 'constructor', 'destructor');
   TYPE_KINDS   : TOpaqueKindSet = [skClass, skInterface, skRecord, skTypeAlias, skEnum];
@@ -127,6 +131,8 @@ type
     function JudgeBare(const ARef: TReference; const ARoutine: TSymbol): TCallVerdict;
     function JudgeTyped(const ARef: TReference): TCallVerdict;
     function JudgeHead(const ARef: TReference; const ARoutine: TSymbol): TCallVerdict;
+    function DeclaredLocal(const AName: string; const ARoutine: TSymbol; out ATypeText: string): Boolean;
+    function JudgeDeclaredType(const ATypeText, AMember: string): TCallVerdict;
   public
     constructor Create(const AStore, ALib: ISymbolStore);
     destructor Destroy; override;
@@ -170,6 +176,7 @@ begin
   FStore  := AStore;
   FLib    := ALib;
   FOracle := TLibraryOracle.Create([ALib]);
+  if ALib <> nil then FOracle.SetShadow(AStore); { 1.67 COND-READ: a chain into a copied library unit is answered from the project copy }
   FByName := TDictionary<string, TArray<TSymbol>>.Create;
   FLibName:= TDictionary<string, TArray<TSymbol>>.Create;
   FById   := TDictionary<Int64, TSymbol>.Create;
@@ -191,11 +198,40 @@ begin
   inherited Destroy;
 end;
 
+{ FP-F2 (1.67): a spelling of AName no declaration uses (alternating case), so the store's exact pass finds
+  nothing and its NOCASE retry returns EVERY spelling. }
+function AltCase(const AName: string): string;
+begin
+  Result:= AName;
+  for var I: Integer:= 1 to Length(Result) do
+    Result[I]:= if Odd(I) then LowerCase(Result[I])[1] else UpperCase(Result[I])[1];
+end;
+
+{ FP-F2 (1.67): Delphi names are case-insensitive, but FindSymbolsByExactName retries NOCASE only when the
+  exact spelling matches NOTHING -- power finds the library's lower-case PARAMETERS named power and never
+  System.Math.Power. Every spelling: the exact rows plus the alternating-case lookup's, deduplicated by id. }
+function AnyCaseNamed(const AStore: ISymbolStore; const AName: string): TArray<TSymbol>;
+begin
+  Result:= AStore.FindSymbolsByExactName(AName);
+  if Length(Result) = 0 then Exit;  { the store already retried NOCASE }
+  for var S in AStore.FindSymbolsByExactName(AltCase(AName)) do
+  begin
+    var Seen: Boolean:= False;
+    for var R in Result do
+      if R.Id = S.Id then
+      begin
+        Seen:= True;
+        Break;
+      end;
+    if not Seen then Result:= Result + [S];
+  end;
+end;
+
 function TOpaqueScan.Named(const AName: string): TArray<TSymbol>;
 begin
   var Key:= LowerCase(AName);
   if FByName.TryGetValue(Key, Result) then Exit;
-  Result:= FStore.FindSymbolsByExactName(AName);
+  Result:= AnyCaseNamed(FStore, AName);
   FByName.Add(Key, Result);
 end;
 
@@ -203,7 +239,7 @@ function TOpaqueScan.LibNamed(const AName: string): TArray<TSymbol>;
 begin
   var Key:= LowerCase(AName);
   if FLibName.TryGetValue(Key, Result) then Exit;
-  Result:= FLib.FindSymbolsByExactName(AName);
+  Result:= AnyCaseNamed(FLib, AName);
   FLibName.Add(Key, Result);
 end;
 
@@ -371,6 +407,14 @@ begin
   var Chain:= PlainChain(ARef.ReceiverText);
   if Chain = '' then Exit(cvOpaque);
   var Head:= Chain.Split(['.'])[0];
+  { FP-F2 (1.67): `Unit.TFoo(X)` -- a unit-qualified type cast, not a call. }
+  if ProjectType(ARef.NameText, T) or LibHasKind(ARef.NameText, TYPE_KINDS) then Exit(cvOutside);
+  { FP-F2: `string.Join` / `Integer.ToString` -- a helper of an intrinsic type. }
+  if FIntr.ContainsKey(LowerCase(Head)) then Exit(cvOutside);
+  { FP-F2: a local or parameter of the routine (or of a routine it is nested in) with a declared type --
+    inside a `with` the index leaves such a receiver untyped. }
+  if (Head = Chain) and DeclaredLocal(Head, ARoutine, TypeText) and (TypeText <> '') then
+    Exit(JudgeDeclaredType(TypeText, ARef.NameText));
   if Named(Head) <> nil then
     for var S in Named(Head) do
       if S.Kind in [skVarDecl, skConstDecl] then Exit(cvOpaque);
@@ -380,13 +424,57 @@ begin
   { `TPath.X`, `System.SysUtils.Y`: a library type or unit named in the source, whatever the oracle
     made of the member. }
   if LibHasKind(Head, TYPE_KINDS) or LibHasKind(Chain, [skUnit]) or LibHasKind(Head, [skUnit]) then Exit(cvOutside);
+  { FP-F2 (1.67): a head the project declares under no spelling at all -- a member of a library-typed `with`
+    subject, a third-party global such as Spring4D's GlobalContainer -- cannot be project code. Self and
+    Result are implicit, never declared, and stay opaque. }
+  if (Named(Head) = nil) and not SameText(Head, SELF_WORD) and not SameText(Head, RESULT_WORD) then Exit(cvOutside);
   Result:= cvOpaque;
+end;
+
+{ FP-F2 (1.67): AName is a parameter or local variable of ARoutine or of a routine it is nested in;
+  ATypeText is its declared type ('' for an inline variable whose type the compiler infers). }
+function TOpaqueScan.DeclaredLocal(const AName: string; const ARoutine: TSymbol; out ATypeText: string): Boolean;
+begin
+  Result:= False;
+  ATypeText:= '';
+  var R: TSymbol:= ARoutine;
+  while R.Id > 0 do
+  begin
+    var C: TSymbol:= FStore.FindChildSymbolByName(R.Id, AName);
+    if (C.Id > 0) and (C.Kind in [skParam, skLocalVar]) then
+    begin
+      ATypeText:= Trim(C.Signature);
+      Exit(True);
+    end;
+    if R.ParentId <= 0 then Exit;
+    R:= ById(R.ParentId);
+    if R.Kind not in ROUTINE_SKS + [skMethod, skConstructor, skDestructor] then Exit;
+  end;
+end;
+
+{ FP-F2 (1.67): a call on a receiver declared as ATypeText: opaque only when that is a project type whose
+  chain declares AMember (the index should have placed it); a library / intrinsic type leaves the project. }
+function TOpaqueScan.JudgeDeclaredType(const ATypeText, AMember: string): TCallVerdict;
+var
+  T: TSymbol;
+begin
+  var Leaf:= ATypeText.TrimLeft(['^']);
+  var P:= Pos('<', Leaf);
+  if P > 0 then Leaf:= Copy(Leaf, 1, P - 1);
+  P:= LastDelimiter('.', Leaf);
+  if P > 0 then Leaf:= Copy(Leaf, P + 1, MaxInt);
+  Leaf:= Trim(Leaf);
+  if not ProjectType(Leaf, T) then Exit(cvOutside);
+  Result:= if ChainDeclares(T, AMember) then cvOpaque else cvOutside;
 end;
 
 function TOpaqueScan.Judge(const ARef: TReference; const ARoutine: TSymbol): TCallVerdict;
 begin
   if ARef.ExternalTarget <> '' then Exit(cvOutside);
   if (ARef.ReceiverText = '') and FIntr.ContainsKey(LowerCase(ARef.NameText)) then Exit(cvOutside);
+  { FP-F2 (1.67): the GetEnumerator / MoveNext the index records for a for-in loop are the compiler's, not call
+    sites; on an untyped receiver they leave the analysis (a typed one is judged like any typed call). }
+  if (ARef.ReceiverTypeText = '') and MatchText(ARef.NameText, FOR_IN_CALLS) then Exit(cvOutside);
   if ARef.ReceiverText = '' then Exit(JudgeBare(ARef, ARoutine));
   if ARef.ReceiverTypeText <> '' then Exit(JudgeTyped(ARef));
   Result:= JudgeHead(ARef, ARoutine);
@@ -419,7 +507,7 @@ begin
               Names:= Names + [C.NameText];
           end;
         if Opaque < OPAQUE_MIN_CALLS then Continue;
-        var Total:= Opaque + Length(AStore.GetCallEdgesFromSymbol(R.Id));
+        var Total:= Opaque + Length(CallEdgesOnly(AStore.GetCallEdgesFromSymbol(R.Id)));
         if Opaque * PERCENT < OPAQUE_MIN_PERCENT * Total then Continue;
 
         var Line:= if R.ImplStartLine > 0 then R.ImplStartLine else R.StartLine;

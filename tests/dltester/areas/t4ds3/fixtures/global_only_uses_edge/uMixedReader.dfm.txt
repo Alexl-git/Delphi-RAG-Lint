@@ -1,0 +1,4 @@
+object frmMixedReader: TfrmMixedReader
+  Caption = 'Mixed'
+  StyleRef = dmMixed.styOther
+end

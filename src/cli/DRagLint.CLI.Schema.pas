@@ -24,7 +24,7 @@ uses
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: CharInSet, DRagLint.CLI.Common.AddStalenessPairs, DRagLint.CLI.Schema.DoSchema.ColumnSemantics, DRagLint.CLI.Schema.DoSchema.IsSafeIdent, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.Schema.SchemaCompatLine, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, Format, LowerCase, SameText, StrToIntDef, Writeln</para>
 /// <para>Returns: 0; 2</para>
-/// <para>Complexity: 17 (cyclomatic, outer body), 328 lines (full implementation)</para>
+/// <para>Complexity: 17 (cyclomatic, outer body), 327 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>SQL: reads SCHEMA_META, SQLITE_MASTER</para>
 /// <para>Touches: file system</para>
@@ -136,6 +136,15 @@ var
       ADesc  := 'How firmly the call site was bound to its target. '
               + '"ambiguous" means several overloads or receivers matched.';
       AValues:= 'ambiguous,certain';
+    end
+    else if Key = 'call_edges.edge_kind' then
+    begin
+      { 1.68 READ168 (GitHub #24) }
+      ADesc  := 'NULL = the site CALLS the target; "address" = it only takes the '
+              + 'routine''s address (R.OnPage := Handler, R.Attach(Handler), @Proc). '
+              + 'A query that means "calls" adds edge_kind IS NULL. Absent on an '
+              + 'index written before 1.68 (every row there is a call).';
+      AValues:= 'address';
     end
     else if Key = 'symbols.parent_id' then
       ADesc:= 'NEVER NULL and never 0 in this schema: every symbol roots at '

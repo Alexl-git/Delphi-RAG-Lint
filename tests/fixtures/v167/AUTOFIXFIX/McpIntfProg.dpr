@@ -1,6 +1,6 @@
 program McpIntfProg;
 
-{ v167 AUTOFIX-FIX harness: builds tests\autofix\declines\missing-const-param\intfimpl.pas
+{ v167 AUTOFIX-FIX harness: builds tests\fixtures\v167\AUTOFIXFIX\cases\missing-const-param\intfimpl.pas
   and calls both implementations through the interface. Expected output: hello x / HELLO x. }
 
 {$APPTYPE CONSOLE}

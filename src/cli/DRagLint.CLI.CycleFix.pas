@@ -377,7 +377,7 @@ var
   GShadowPick: string; // the default shadow dir this process picked (never one that existed); '' = not asked yet
   GBuildPick : string; // the same for the compile gate's _build dir
 
-/// <summary>The default shadow directory: C:\TEMP\draglint_cyclefix_&lt;pid&gt;\. RunCycleFix deletes it, and the gate's _build dir, when the run ends unless DRAGLINT_CYCLEFIX_KEEP_SCRATCH=1; a --shadow-out directory is never deleted.</summary>
+/// <summary>The default shadow directory: &lt;TEMP&gt;\draglint_cyclefix_&lt;pid&gt;\ (TEMP = the %TEMP% folder, else the system temp folder). RunCycleFix deletes it, and the gate's _build dir, when the run ends unless DRAGLINT_CYCLEFIX_KEEP_SCRATCH=1; a --shadow-out directory is never deleted.</summary>
 /// <returns>The directory name with a trailing path delimiter; nothing is created.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -1148,6 +1148,26 @@ begin
   end;
 end;
 
+// The last CLogTailChars characters of a failed re-index's log, quoted INLINE in the failure reason, so the
+// reason carries what the log said and the run does NOT cite (and therefore keep) its scratch: a failed
+// re-index used to leave C:\TEMP\draglint_cyclefix_<pid>[_build] behind on every run (FIXWAVE-167 F7).
+function ReindexLogTail(const pLogPath: string): string;
+const
+  CLogTailChars = 400;
+var
+  Text: string;
+begin
+  Result:= '';
+  if not TFile.Exists(pLogPath) then Exit;
+  try
+    Text:= Trim(TFile.ReadAllText(pLogPath, TEncoding.ANSI));
+  except  // dl:ok try-except-swallowed@065c -- best effort: an unreadable build log only loses the quoted tail of an already-reported failure
+    on EInOutError do Exit;
+  end;
+  if Length(Text) > CLogTailChars then Text:= '...' + Copy(Text, Length(Text) - CLogTailChars + 1, CLogTailChars);
+  Text:= StringReplace(StringReplace(Text, #13#10, ' | ', [rfReplaceAll]), #10, ' | ', [rfReplaceAll]);
+  Result:= ' (log: ' + Text + ')';
+end;
 function VerifyAfterCore(const pView: TCyclePlanView; const pOpts: TCycleFixOptions;
   const pStore: ISymbolStore): TVerifyResult;
 const
@@ -1182,7 +1202,7 @@ begin
     Result.ReindexStatus:= 'failed';
     if Result.ReindexReason = '' then
       Result.ReindexReason:= if TimedOut then Format('index did not finish within %d s; the child was terminated', [CReindexTimeoutMs div CMsPerSecond])
-                             else Format('index exited %d', [Code]) + CiteScratch(Dir + 'reindex.log', ' (log %s)');
+                             else Format('index exited %d', [Code]) + ReindexLogTail(Dir + 'reindex.log');
     Result.ReindexReason:= Result.ReindexReason + Format(' -- run: drag-lint index --project "%s" --db "%s"', [Result.ReindexProject, pOpts.Db]);
     Result.Reason:= 're-index failed';
     Exit;

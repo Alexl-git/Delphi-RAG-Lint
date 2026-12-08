@@ -1,0 +1,23 @@
+unit uWhSilent;
+interface
+uses uWhTypes;
+procedure Unresolvable(const AThing: TNotDeclaredAnywhere);
+procedure ObjectFloor(const APanel: TWhPanel);
+implementation
+procedure Unresolvable(const AThing: TNotDeclaredAnywhere);
+var
+  Width: Integer;
+begin
+  Width:= 1;
+  with AThing do
+    Width:= 2;
+end;
+procedure ObjectFloor(const APanel: TWhPanel);
+var
+  Free: Integer;
+begin
+  Free:= 1;
+  with APanel do
+    Refresh;
+end;
+end.

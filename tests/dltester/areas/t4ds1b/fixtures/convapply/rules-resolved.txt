@@ -1,0 +1,4 @@
+#convert TOldEdit -> TNewEdit, NewEditUnit
+#link Text <- Caption
+#link Enabled2 <- Enabled
+#link Hint2 <- Hint

@@ -1,0 +1,10 @@
+unit uWhFakeVcl;
+interface
+type
+  TFakeVclForm = class
+  public
+    Width : Integer;
+    Height: Integer;
+  end;
+implementation
+end.

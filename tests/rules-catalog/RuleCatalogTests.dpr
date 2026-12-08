@@ -94,12 +94,13 @@ begin
     40fd41b2; ce007d31 re-pinned the docrules count but missed this one.
     Verified against the live catalog (rules --json): the delta is that id.
     2026-11-04: 13 -> 14. identifier-case-mismatch joined the bucket (1.42 lane ruleset);
-    verified the same way: rules --json lists 14, the delta is that id. }
-  Check('summary naming count = 14', NamingCount = 14);
+    verified the same way: rules --json lists 14, the delta is that id.
+    2026-12-07: 14 -> 16 (1.66/1.67 naming rules); verified against rules --json: 16. }
+  Check('summary naming count = 16', NamingCount = 16);
 
   { category filter returns only that category }
   Cat:= TRuleCatalog.BuildCatalog(RulesDir, 'naming');
-  Check('category filter naming -> 14 rules', Length(Cat) = 14);
+  Check('category filter naming -> 16 rules', Length(Cat) = 16);
   for Info in Cat do
     if Info.Category <> 'naming' then begin Check('filtered all naming', False); Break; end;
 

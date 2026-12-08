@@ -72,7 +72,10 @@ library, and both go quiet).
 | `UVendor` | `..\vendor`, listed in the manifest Library `"include"` | **not reported** |
 
 Tested with a positive control (the same run
-without the `"include"` reports `UVendor`).
+without the `"include"` reports `UVendor`). The owner confirmed this behaviour (2026-12-04); since 1.67 the test
+also pins the other surfaces with a manifest that names the project: `lint-all --db` WITHOUT `--project` (project
+inferred from the DB), `lint --project` (the project-level run) and the `index --project` report each name
+`UShared` once and never `UVendor`.
 
 ## Tests
 

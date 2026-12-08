@@ -123,6 +123,15 @@ function GenerateFormsCsv(const ADbPaths: TArray<string>; const AProjectFile, AR
 /// <param name="ARootForm">Root form class; '' = auto-detect.</param>
 /// <returns>ANSI CSV text incl. the provenance footer.</returns>
 /// <exception cref="ESchemaUnreadable">Index schema below the readable minimum (never migrated).</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V164.NOUI.Support.TNoUiPath.Run (DRagLint.V164.NOUI.Support.pas)</para>
+/// <para>Calls: DRagLint.FormsMap.GenerateFormsCsvCore, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable</para>
+/// <para>Returns: GenerateFormsCsvCore(Primary, nil, AProjectFile, ARootForm, ADbPath, True)</para>
+/// <seealso cref="DRagLint.FormsMap.GenerateFormsCsvCore"/>
+/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GenerateFormsCsvReadOnly(const ADbPath, AProjectFile, ARootForm: string): string;
 
 implementation
@@ -449,7 +458,6 @@ var
   Node     : TFormNode;
   UnitLc   : string   ;
   InProject: Boolean  ;
-  I        : Integer  ;
 begin
   Result:= TList<TFormNode>.Create;
   Q:= TFDQuery.Create(nil);
@@ -476,8 +484,8 @@ begin
       begin
         UnitLc:= LowerCase(Node.UnitName);
         InProject:= False;
-        for I:= 0 to Length(AProjectUnits) - 1 do
-          if AProjectUnits[I] = UnitLc then
+        for var LItem in AProjectUnits do
+          if LItem = UnitLc then
           begin
             InProject:= True;
             Break;
@@ -1395,9 +1403,9 @@ var
       for PIdx:= 0 to Paths.Count - 1 do
       begin
         Lines:= FileLines(Paths[PIdx]);
-        for LIdx:= 0 to Length(Lines) - 1 do
+        for var LItem in Lines do
         begin
-          T:= Lines[LIdx];
+          T:= LItem;
           if not T.Contains(':=') then Continue;
           if (ParseHookAssign(T, OC, Rout)) and (Launchers.ContainsKey(LowerCase(Rout))) then HandlerToHook.AddOrSetValue(LowerCase(Rout), OC);
         end;
@@ -1451,9 +1459,7 @@ var
       if not IsShowLine(Arr[ALaunchLine - 1], ATargetName) then Exit;
     end
     else
-    begin
       if not IsLaunchLine(Arr[ALaunchLine - 1], ATargetClass) then Exit;
-    end;
     if not FindEnclosingImpl(Arr, ALaunchLine, OC, Rout) then Exit;
     if SameText(OC, ATargetClass) then Exit; // self-launch
     // v6: who holds the launch line, and whether it is modal, for the tester columns.
@@ -1785,13 +1791,13 @@ type
     function LinesOf(const APath: string): TArray<string>;
     function Routine(AStore: TSQLiteSymbolStore; AId: Int64): TRoutineInfo;
     function FindMethod(AStore: TSQLiteSymbolStore; const AOwner, AName: string): TRoutineInfo;
-    function CallerIds(AStore: TSQLiteSymbolStore; AId: Int64): TArray<Int64>;
-    function DispatchCallers(AStore: TSQLiteSymbolStore; AId: Int64): TArray<TDispatchCaller>;
+    class function CallerIds(AStore: TSQLiteSymbolStore; AId: Int64): TArray<Int64>; static;
+    class function DispatchCallers(AStore: TSQLiteSymbolStore; AId: Int64): TArray<TDispatchCaller>; static;
     procedure ClassRefSitesFor(AStore: TSQLiteSymbolStore; const AY: TFormNode; ASites: TList<TLaunchSite>);
-    function ActionInvokerIds(AStore: TSQLiteSymbolStore; const AOwner, AAction: string): TArray<Int64>;
+    class function ActionInvokerIds(AStore: TSQLiteSymbolStore; const AOwner, AAction: string): TArray<Int64>; static;
     function Body(const AInfo: TRoutineInfo): TArray<string>;
     function BodyModal(const AInfo: TRoutineInfo): string;
-    function IsFormField(AStore: TSQLiteSymbolStore; const AFormClass, AName: string): Boolean;
+    class function IsFormField(AStore: TSQLiteSymbolStore; const AFormClass, AName: string): Boolean; static;
     function SelectionHint(AStore: TSQLiteSymbolStore; const AFormClass: string; const AInfos: array of TRoutineInfo): string;
     function EnclosingRoutine(AStore: TSQLiteSymbolStore; const APath: string; ALine: Integer): TRoutineInfo;
     function DfmModal(const AY: TFormNode; out ANote: string): string;
@@ -2001,7 +2007,7 @@ begin
   end;
 end;
 
-function TNavBuilder.CallerIds(AStore: TSQLiteSymbolStore; AId: Int64): TArray<Int64>;
+class function TNavBuilder.CallerIds(AStore: TSQLiteSymbolStore; AId: Int64): TArray<Int64>;
 var
   Q  : TFDQuery;
   Fld: TField  ;
@@ -2032,7 +2038,7 @@ end;
 /// to every base it overrides or implements (transitively, bounded) and returns
 /// the direct callers of each base, tagged with that base. Empty on a database
 /// without the dispatch tables.</summary>
-function TNavBuilder.DispatchCallers(AStore: TSQLiteSymbolStore; AId: Int64): TArray<TDispatchCaller>;
+class function TNavBuilder.DispatchCallers(AStore: TSQLiteSymbolStore; AId: Int64): TArray<TDispatchCaller>;
 const
   MAX_BASE_HOPS = 8;
 var
@@ -2105,7 +2111,7 @@ end;
 /// <summary>Routines of AOwner that mention action AAction -- in practice
 /// "actX.Execute" from a grid double-click or key handler. They stand in for
 /// callers of the action's OnExecute handler, which call_edges cannot show.</summary>
-function TNavBuilder.ActionInvokerIds(AStore: TSQLiteSymbolStore; const AOwner, AAction: string): TArray<Int64>;
+class function TNavBuilder.ActionInvokerIds(AStore: TSQLiteSymbolStore; const AOwner, AAction: string): TArray<Int64>;
 var
   Q  : TFDQuery;
   Fld: TField  ;
@@ -2170,7 +2176,7 @@ begin
   Result:= if SawShow then 'No' else '?';
 end;
 
-function TNavBuilder.IsFormField(AStore: TSQLiteSymbolStore; const AFormClass, AName: string): Boolean;
+class function TNavBuilder.IsFormField(AStore: TSQLiteSymbolStore; const AFormClass, AName: string): Boolean;
 var
   Q: TFDQuery;
 begin
@@ -2404,10 +2410,10 @@ begin
       if I > ALaunchLine - 1 then
         for J:= Vars.Count - 1 downto 0 do
           if TRegEx.IsMatch(L, '\b' + Vars[J] + '\s*(?::\s*[A-Za-z_][A-Za-z0-9_.]*\s*)?:=', [roIgnoreCase]) then Vars.Delete(J);
-      for J:= 0 to Vars.Count - 1 do
+      for var LItem in Vars do
       begin
-        VarModal(AStore, L, Vars[J], AY, SawYes, SawNo);
-        M:= TRegEx.Match(L, '\bwith\s+' + Vars[J] + '\s+do\b(.*)$', [roIgnoreCase]);
+        VarModal(AStore, L, LItem, AY, SawYes, SawNo);  // dl:ok query-in-loop@73ff -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one FindMethod lookup per variable that holds the launched form (a handful) per line of ONE launch routine; there is no set-based read for a per-call method lookup
+        M:= TRegEx.Match(L, '\bwith\s+' + LItem + '\s+do\b(.*)$', [roIgnoreCase]);
         if M.Success then WithScan(Lines, I, M.Groups[1].Value, SawYes, SawNo);
       end;
     end;
@@ -2974,9 +2980,7 @@ var
 begin
   Result:= if Length(AEdge.Ways) > 0 then AEdge.Ways[0].Location else NoControlText(AEdge, AClassToNode);
   if not AFirst then
-  begin
     Result:= if AClassToNode.TryGetValue(AEdge.FromClass, N) then 'in ' + N.FormName + ': ' + Result else 'in ' + AEdge.FromClass + ': ' + Result;
-  end;
 end;
 
 /// <summary>v8: the project's code-built menus (menu-tree walker), or nil when

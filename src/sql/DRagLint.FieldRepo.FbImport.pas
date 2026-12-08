@@ -39,8 +39,9 @@ type
 /// of pTable (schema 8, PLAN-163 N1) is read from the source field FIB$VERSION.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FbImport.ImportTableFromDataSet (DRagLint.FieldRepo.FbImport.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.TRepoTable.FindColumn, SameText</para>
+/// <para>Calls: DRagLint.FieldRepo.FbImport.SourceField, DRagLint.FieldRepo.Schema.TRepoTable.FindColumn, SameText</para>
 /// <para>Mutates: pExtra (out), pMissing (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.FbImport.SourceField"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.TRepoTable.FindColumn"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -57,8 +58,8 @@ procedure CheckSourceColumns(pSource: TDataSet; const pTable: TRepoTable;  // dl
 /// NULL stays NULL, '' stays '', text is never trimmed. Starts and commits no
 /// transaction: the caller owns it. A duplicate key raises the driver's exception.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.FbImport.ImportOneTable (DRagLint.FieldRepo.FbImport.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FbImport.BindRow, DRagLint.FieldRepo.FbImport.CheckSourceColumns, DRagLint.FieldRepo.FbImport.InsertSql, DRagLint.FieldRepo.FbImport.JoinNames, DRagLint.FieldRepo.FbImport.PrepareParams</para>
+/// <para>Called from: DRagLint.FieldRepo.FbImport.ImportSourceDataSet (DRagLint.FieldRepo.FbImport.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FbImport.BindRow, DRagLint.FieldRepo.FbImport.CheckSourceColumns, DRagLint.FieldRepo.FbImport.InsertSql, DRagLint.FieldRepo.FbImport.JoinNames, DRagLint.FieldRepo.FbImport.PrepareParams, DRagLint.FieldRepo.FbImport.SourceField</para>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.BindRow"/>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.CheckSourceColumns"/>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.InsertSql"/>
@@ -75,11 +76,21 @@ function ImportTableFromDataSet(pSource: TDataSet; pTarget: TFDConnection;  // d
 /// <param name="pTargetName">Repository table name, e.g. DL_FIELDS_INFO.</param>
 /// <returns>Rows copied.</returns>
 /// <exception cref="ERepoError">The source columns do not match the table, or the table is unknown.</exception>
-/// <remarks>The Firebird registry has the schema-1 columns only: the source is compared against the schema-1 column
+/// <remarks>
+/// The Firebird registry has the schema-1 columns only: the source is compared against the schema-1 column
 /// list whatever the target version is, and columns a newer schema added (CALC_BODY, DOMAIN_NAME, ...) stay NULL.
 /// An ALIGNMENT of -2 (TableTools: not set) becomes NULL; every other value is copied.
 /// FIB$VERSION (1.63, PLAN-163 N1): copied into FIB_VERSION when the source has the field and the target table
-/// has the column (schema 8: DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ERROR_MESSAGES); otherwise ignored.</remarks>
+/// has the column (schema 8: DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ERROR_MESSAGES); otherwise ignored.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FbImport.ImportOneTable (DRagLint.FieldRepo.FbImport.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FbImport.ImportTableFromDataSet, DRagLint.FieldRepo.FbImport.TargetFibVersionColumn, DRagLint.FieldRepo.Schema.RepoTablesFor, SameText</para>
+/// <para>Returns: ImportTableFromDataSet(pSource, pTarget, Work)</para>
+/// <seealso cref="DRagLint.FieldRepo.FbImport.ImportTableFromDataSet"/>
+/// <seealso cref="DRagLint.FieldRepo.FbImport.TargetFibVersionColumn"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoTablesFor"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ImportSourceDataSet(pSource: TDataSet; pTarget: TFDConnection; const pTargetName: string): Integer;  // dl:ok unused-public-symbol@9e0e -- REVIEWED 2026-11-23: public API of the importer: tests/fieldrepo/FbImportTests.dpr calls it directly (error paths); outside this project index
 /// <summary>Imports the FIB$ registry tables of a Firebird database into a repository.</summary>
 /// <param name="pConnectionString">FireDAC-style 'Database=..;User=..;Password=..' list separated by ';'.</param>
@@ -87,20 +98,21 @@ function ImportSourceDataSet(pSource: TDataSet; pTarget: TFDConnection; const pT
 /// <param name="pReplace">True to delete the existing rows first; False requires an empty repository.</param>
 /// <returns>One stat per data table (DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES).</returns>
 /// <exception cref="ERepoError">Raised when the repository is not empty and pReplace is False (nothing changed), or on a column mismatch.</exception>
+/// <exception cref="EFbConnStringError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.FbImport.OpenSourceConnection</exception>
 /// <remarks>
 /// One repository transaction; any exception rolls the whole import back. A source
 /// table missing in RDB$RELATIONS gives SourceRows = -1. DL_META gets source_database
 /// (the Database value only, never the password), imported_at_utc and fb_field_info_version.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DateToISO8601, DRagLint.FieldRepo.FbImport.FieldInfoVersion, DRagLint.FieldRepo.FbImport.ImportOneTable, DRagLint.FieldRepo.FbImport.OpenSourceConnection, DRagLint.FieldRepo.Schema.FindRepoTable, DRagLint.FieldRepo.Schema.QuoteRepoIdent, DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.Schema.SetRepoMeta</para>
+/// <para>Calls: DateToISO8601, DRagLint.FieldRepo.FbImport.FieldInfoVersion, DRagLint.FieldRepo.FbImport.ImportOneTable, DRagLint.FieldRepo.FbImport.OpenSourceConnection, DRagLint.FieldRepo.FbImport.StartSourceSnapshot, DRagLint.FieldRepo.Schema.FindRepoTable, DRagLint.FieldRepo.Schema.QuoteRepoIdent, DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.Schema.SetRepoMeta</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Transaction: starts, commits, rolls back</para>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.FieldInfoVersion"/>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.ImportOneTable"/>
 /// <seealso cref="DRagLint.FieldRepo.FbImport.OpenSourceConnection"/>
+/// <seealso cref="DRagLint.FieldRepo.FbImport.StartSourceSnapshot"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.FindRepoTable"/>
-/// <seealso cref="DRagLint.FieldRepo.Schema.QuoteRepoIdent"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ImportFromFirebird(const pConnectionString: string; pTarget: TFDConnection;
@@ -112,22 +124,31 @@ function ImportFromFirebird(const pConnectionString: string; pTarget: TFDConnect
 /// <param name="pDatabase">Receives the Database value only (never the password).</param>
 /// <returns>An OPEN connection; the caller owns Close/Free.</returns>
 /// <exception cref="EFDDBEngineException">The server refuses the connection (the half-made connection is freed).</exception>
+/// <exception cref="EFbConnStringError"><!-- drag-lint:auto exc -->via DRagLint.Sql.FbConnString.RequireFbConnectionSafe: %s is not allowed in --connection: this verb only reads a database and never creates, drops or re-opens one</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoSeed (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.FbImport.ImportFromFirebird (DRagLint.FieldRepo.FbImport.pas)</para>
-/// <para>Calls: Copy, Pos, Trim</para>
+/// <para>Called from: DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas), DRagLint.CLI.RepoRegen.ReadSource (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.DbProviderFb.TFrFirebirdProvider.Create (DRagLint.FieldRepo.DbProviderFb.pas), DRagLint.FieldRepo.FbBackup.OpenLocal (DRagLint.FieldRepo.FbBackup.pas) (+3 more)</para>
+/// <para>Calls: Copy, DRagLint.Sql.FbConnString.FbDialectRefusal, DRagLint.Sql.FbConnString.RequireFbConnectionSafe, Pos, Trim</para>
 /// <para>Returns: TFDConnection.Create(nil)</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Mutates: pDatabase (out)</para>
+/// <seealso cref="DRagLint.Sql.FbConnString.FbDialectRefusal"/>
+/// <seealso cref="DRagLint.Sql.FbConnString.RequireFbConnectionSafe"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OpenSourceConnection(const pConnectionString: string; out pDatabase: string): TFDConnection;
 
 /// <summary>Starts the one transaction an import reads its source in: read-only, snapshot isolation.</summary>
 /// <param name="pSource">An OPEN source connection with no transaction running.</param>
-/// <remarks>v162 ORM3-FILL (REPORT-0 risk 2): every SELECT of one import -- the four FIB$ tables, the generator --
+/// <remarks>
+/// v162 ORM3-FILL (REPORT-0 risk 2): every SELECT of one import -- the four FIB$ tables, the generator --
 /// sees the same committed state, and the server refuses any write. The caller ends it (Commit or Rollback).
-/// Not thread-safe.</remarks>
+/// Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FbImport.ImportFromFirebird (DRagLint.FieldRepo.FbImport.pas)</para>
+/// <para>Transaction: starts</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure StartSourceSnapshot(pSource: TFDConnection);  // dl:ok unused-public-symbol@55a5 -- REVIEWED 2026-11-30 public so tests\fieldrepo\FbImportTests.dpr can check the snapshot options (outside the cli project closure)
 
 implementation

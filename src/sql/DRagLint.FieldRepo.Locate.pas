@@ -12,9 +12,19 @@ interface
 /// <returns>(1) pExplicit; (2) "fieldRepository" in the project's _D-RAG\drag-lint-project.json (relative paths
 /// against the project folder); (3) "fieldRepository" on the manifest section whose "include" lists the project
 /// file; else '' (no repository). The file is NOT required to exist: existence is the caller's business.</returns>
-/// <remarks>The manifest of step 3 is the file named by the DRAGLINT_MANIFEST environment variable, else
+/// <remarks>
+/// The manifest of step 3 is the file named by the DRAGLINT_MANIFEST environment variable, else
 /// drag-lint.json beside the running exe. An unreadable or malformed config or manifest is treated as
-/// absent, never raised.</remarks>
+/// absent, never raised.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Q.TableRelations.TTableRelations.LocateRepository (DRagLint.Charts.Q.TableRelations.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.ProjectRulesNotRun (DRagLint.CLI.pas), DRagLint.CLI.Repo.ResolveRepoPath (DRagLint.CLI.Repo.pas) (+3 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.Locate.LocateFieldRepository/3</para>
+/// <para>Returns: LocateFieldRepository(pProjectFile, pExplicit, '')</para>
+/// <para>Overload 1 of 2</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.FieldRepo.Locate.LocateFieldRepository"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LocateFieldRepository(const pProjectFile, pExplicit: string): string; overload;
 
 /// <summary>As the two-argument overload, with the manifest file named by the caller (resolve-dbs --config).</summary>
@@ -22,6 +32,17 @@ function LocateFieldRepository(const pProjectFile, pExplicit: string): string; o
 /// <param name="pExplicit">The --repo flag value, '' when none.</param>
 /// <param name="pManifestFile">Full path of the manifest to read for step 3; '' = the default lookup.</param>
 /// <returns>See the two-argument overload.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), DRagLint.FieldRepo.Locate.LocateFieldRepository/2 (DRagLint.FieldRepo.Locate.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Locate.FromManifest, DRagLint.FieldRepo.Locate.FromProjectConfig, ExpandFileName</para>
+/// <para>Returns: ExpandFileName(pExplicit); ''; FromProjectConfig(pProjectFile); FromManifest(pProjectFile, pManifestFile)</para>
+/// <para>Overload 2 of 2</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.FieldRepo.Locate.FromManifest"/>
+/// <seealso cref="DRagLint.FieldRepo.Locate.FromProjectConfig"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LocateFieldRepository(const pProjectFile, pExplicit, pManifestFile: string): string; overload;
 
 implementation

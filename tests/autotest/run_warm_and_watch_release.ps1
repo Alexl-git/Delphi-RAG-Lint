@@ -59,7 +59,7 @@ function Wait-Until([scriptblock]$cond, [int]$seconds) {
   return [bool](& $cond)
 }
 
-$work = Join-Path C:\TEMP "draglint_warm_watch_$PID"
+$work = Join-Path $env:TEMP "draglint_warm_watch_$PID"
 [void][System.IO.Directory]::CreateDirectory($work)
 $dir = Join-Path $work 'p'
 Write-Ascii (Join-Path $dir 'WW.dpr') @'
@@ -149,6 +149,6 @@ exit 0
 catch { Write-Host "[FAIL] harness: $_" -ForegroundColor Red; exit 1 }
 finally {
   foreach ($p in $started) { try { if (-not $p.HasExited) { $p.Kill($true); [void]$p.WaitForExit(5000) } } catch { } }
-  $w = Join-Path C:\TEMP "draglint_warm_watch_$PID"
+  $w = Join-Path $env:TEMP "draglint_warm_watch_$PID"
   if (Test-Path -LiteralPath $w) { try { [System.IO.Directory]::Delete($w, $true) } catch { } }
 }

@@ -12,7 +12,7 @@
     {
       "type": "cli",
       "verb": "find-callees",
-      "usage": "drag-lint find-callees --qname <Foo.Bar> | --name <bare> --db PATH [--db LIBRARY | --library-db LIBRARY] [--json] (resolved outgoing calls of routine X; --name = every routine of that bare name; library-bound callees are marked library)",
+      "usage": "drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json] (resolved outgoing calls of routine X; --name = every routine of that bare name; library-bound callees are marked library)",
       "flags": [
         {
           "name": "--qname",
@@ -22,6 +22,9 @@
           "name": "--name",
           "arg": "<bare>",
           "summary": "the bare routine name (the find-callers spelling); every routine of that name is a target"
+        },
+        {
+          "name": "--calls-only"
         },
         {
           "name": "--db",
@@ -37,7 +40,7 @@
         }
       ],
       "helpOrder": 86,
-      "help": ["  drag-lint find-callees --qname <Foo.Bar> | --name <bare> --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)", "                               library-bound callees follow, marked (library; --json rows carry external:true and via edge|oracle.", "                               With no library open the text ends N external (library not open) for the calls one could bind."]
+      "help": ["  drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)", "                               library-bound callees follow, marked (library; --json rows carry external:true and via edge|oracle.", "                               With no library open the text ends N external (library not open) for the calls one could bind.", "                               1.68: a routine only ASSIGNED or PASSED there (R.OnPage := Handler, R.Attach(Handler), @Proc) is listed marked [address] (--json \"edge\": \"address\"); --calls-only leaves it out (GitHub #24)"]
     },
     {
       "type": "ide-menu",

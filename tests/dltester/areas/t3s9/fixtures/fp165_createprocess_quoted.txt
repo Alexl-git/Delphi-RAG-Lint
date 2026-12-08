@@ -1,0 +1,49 @@
+unit uRunQ;
+
+interface
+
+implementation
+
+uses Winapi.Windows;
+
+procedure QuotedLocal(const AExe, AArgs: string; var SI: TStartupInfo; var PI: TProcessInformation);
+var
+  CmdLine: string;
+begin
+  CmdLine:= '"' + AExe + '" ' + AArgs;
+  CreateProcess(nil, PChar(CmdLine), nil, nil, True, 0, nil, nil, SI, PI);
+end;
+
+procedure QuotedInline(const AExe, AArgs: string; var SI: TStartupInfo; var PI: TProcessInformation);
+begin
+  CreateProcess(nil, PChar('"' + AExe + '" ' + AArgs), nil, nil, True, 0, nil, nil, SI, PI);
+end;
+
+procedure TpUnquoted(const AExe, AArgs: string; var SI: TStartupInfo; var PI: TProcessInformation);
+var
+  CmdLine: string;
+begin
+  CmdLine:= AExe + ' ' + AArgs;
+  CreateProcess(nil, PChar(CmdLine), nil, nil, True, 0, nil, nil, SI, PI); // TP
+end;
+
+procedure TpUnclosed(const AExe, AArgs: string; var SI: TStartupInfo; var PI: TProcessInformation);
+begin
+  CreateProcess(nil, PChar('"' + AExe + ' ' + AArgs), nil, nil, True, 0, nil, nil, SI, PI); // TP
+end;
+
+procedure TpQuotedShell(const AArgs: string; var SI: TStartupInfo; var PI: TProcessInformation);
+begin
+  CreateProcess(nil, PChar('"cmd.exe" /c ' + AArgs), nil, nil, True, 0, nil, nil, SI, PI); // TP
+end;
+
+procedure TpAssignedTwice(const AExe, AArgs: string; var SI: TStartupInfo; var PI: TProcessInformation);
+var
+  CmdLine: string;
+begin
+  CmdLine:= '"' + AExe + '" ' + AArgs;
+  CmdLine:= AArgs;
+  CreateProcess(nil, PChar(CmdLine), nil, nil, True, 0, nil, nil, SI, PI); // TP
+end;
+
+end.

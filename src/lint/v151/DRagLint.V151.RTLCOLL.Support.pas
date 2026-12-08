@@ -87,9 +87,10 @@ procedure OffsetToLineCol(const AMasked: string; AOffset: Integer; out ALine, AC
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckFile (DRagLint.V151.RTLCOLL.pas), DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckProject (DRagLint.V151.RTLCOLL.pas)</para>
-/// <para>Returns: TFile.ReadAllText(APath, TEncoding.ANSI); ''</para>
-/// <para>Catches: EArgumentException (swallowed); EDirectoryNotFoundException (swallowed); EFileNotFoundException (swallowed); EFOpenError (swallowed); EInOutError (swallowed)</para>
-/// <para>Touches: file system</para>
+/// <para>Calls: DRagLint.Core.Encoding.ReadSourceFileText</para>
+/// <para>Returns: ReadSourceFileText(APath); ''</para>
+/// <para>Catches: EArgumentException (swallowed); EFOpenError (swallowed); EInOutError (swallowed)</para>
+/// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadSourceText(const APath: string): string;
@@ -940,9 +941,7 @@ begin
   begin
     var Re1: TRegEx:= TRegEx.Create('(?<![:<>=!])(=|<>)\s*(?:(?:System\s*\.\s*)?Variants\s*\.\s*)?Null\b(?!\s*\.)', [roIgnoreCase]);
     for var M: TMatch in Re1.Matches(AMasked) do
-    begin
       Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];
-    end;
     var Re2: TRegEx:= TRegEx.Create('(?<![\w.])Null\s*(=|<>)(?![=])', [roIgnoreCase]);
     for var M: TMatch in Re2.Matches(AMasked) do
       Result:= Result + [Hit(RULE_NULL_COMPARE, M.Index - 1, M.Length, MSG)];

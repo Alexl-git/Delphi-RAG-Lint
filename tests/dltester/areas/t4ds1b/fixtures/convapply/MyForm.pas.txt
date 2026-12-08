@@ -1,0 +1,31 @@
+unit MyForm;
+
+interface
+
+uses
+  Classes, OldEditUnit, OtherUnit;
+
+type
+  TMyForm = class(TForm)
+    Edit1: TOldEdit;
+    Other: TSomethingElse;
+    procedure MakeEdit1;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TMyForm.MakeEdit1;
+var
+  s: string;
+  y: string;
+begin
+  Edit1 := TOldEdit.Create(Self);
+  s := TOldEdit.ClassName;
+  Edit1.Caption := 'x';
+  y := Edit1.Caption;
+  Other.Caption := 'z';
+end;
+
+end.

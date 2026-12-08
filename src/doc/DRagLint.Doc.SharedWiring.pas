@@ -43,14 +43,26 @@ uses
 /// and for evidence in its other blocks.</param>
 /// <returns>AWiring unchanged when nothing shows that another project documents
 /// the unit; else the same string with the `di:` entries reconciled.</returns>
-/// <remarks>Per entry: rendered here -- kept, TSharedFacts.ProjectTag added;
+/// <remarks>
+/// Per entry: rendered here -- kept, TSharedFacts.ProjectTag added;
 /// stored only and tagged -- own tag removed, dropped when no tag is left;
 /// stored only and untagged -- kept (its project cannot be told), unless this
 /// project registers the same interface itself, which supersedes it. An entry of
 /// a project that is gone stays until `doc-forget` reaps its tag. Without a
 /// project tag (several `--db`) no tag is added or removed. Not thread-safe: one
 /// file's evidence is cached. A project tag on ANY entry of a stored line is
-/// evidence, also when an untagged entry sorts first (1.54.1 review R1).</remarks>
+/// evidence, also when an untagged entry sorts first (1.54.1 review R1).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
+/// <para>Calls: Copy, DRagLint.Doc.ProjectTags.AnyTagged, DRagLint.Doc.ProjectTags.SplitWiringEntries, DRagLint.Doc.SharedWiring.AddEntries, DRagLint.Doc.SharedWiring.MergedEntries, DRagLint.Doc.SharedWiring.SeenElsewhere, DRagLint.Doc.SharedWiring.StoredWiring, StartsStr</para>
+/// <para>Returns: AWiring; string.Join(WIRING_SEP, Parts + Others)</para>
+/// <seealso cref="DRagLint.Doc.ProjectTags.AnyTagged"/>
+/// <seealso cref="DRagLint.Doc.ProjectTags.SplitWiringEntries"/>
+/// <seealso cref="DRagLint.Doc.SharedWiring.AddEntries"/>
+/// <seealso cref="DRagLint.Doc.SharedWiring.MergedEntries"/>
+/// <seealso cref="DRagLint.Doc.SharedWiring.SeenElsewhere"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReconcileWiring(const AWiring, AStoredBody: string; const AStore: ISymbolStore;
   const AUnitPath: string): string;
 

@@ -85,3 +85,9 @@ drag-lint: note: with-statement fix at UwCases.pas:92 declined -- rebind-after: 
 The fix stays tagged *risky*: each `with` is proven alone, against the file as indexed. The compile gate (`--apply`
 with a project) still runs on the combined edit afterwards. Guards: `tests\autotest\run_with_fix_after_proof.ps1`,
 `tests\autotest\run_unwith_disk_proof.ps1` (no write event on the source during a dry run or a declined apply).
+
+A **class** target needs its ancestors (`TObject` at least), so the fix-all run opens the platform library exactly as
+`unwith` and the rename / refactor verbs do (1.52 FIXLIB; INBOX-151 #9 confirmed by the owner 2026-12-04): every
+`--library-db`, or with none the manifest's platform library, opened once per run and named by one stderr NOTE.
+`--library-db none` declines every class target with `unresolved-ancestor`; record targets are still fixed. Without
+`--apply` nothing is written; `--apply` writes through the compile gate. Guard: `tests\autotest\run_v152_FIXLIB.ps1`.

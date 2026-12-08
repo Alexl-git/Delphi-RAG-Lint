@@ -23,9 +23,20 @@ const
 /// as a readwrite (Inc / Dec / compound) or var-argument write.</summary>
 /// <param name="AStore">The project index; a non-SQLite store or a pre-1.63 index yields no finding.</param>
 /// <returns>One warning per site; empty when the index carries no access_mode facts.</returns>
-/// <remarks>Plain `FormatSettings.X :=` writes are the .scm query's and are never repeated here
+/// <remarks>
+/// Plain `FormatSettings.X :=` writes are the .scm query's and are never repeated here
 /// (access_mode 'write' is not selected). A routine that declares its own local or parameter named
-/// FormatSettings shadows the global: its sites are skipped. Not thread-safe; lint-all thread only.</remarks>
+/// FormatSettings shadows the global: its sites are skipped. Not thread-safe; lint-all thread only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
+/// <para>Calls: Default, DRagLint.Lint.FormatSettingsWrites.HasAccessModeColumn, DRagLint.Lint.FormatSettingsWrites.ShadowedLocally, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, Format</para>
+/// <para>Returns: nil; Findings.ToArray</para>
+/// <para>SQL: reads FILES, REFS</para>
+/// <seealso cref="DRagLint.Lint.FormatSettingsWrites.HasAccessModeColumn"/>
+/// <seealso cref="DRagLint.Lint.FormatSettingsWrites.ShadowedLocally"/>
+/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CollectFormatSettingsNonAssignWrites(const AStore: ISymbolStore): TArray<TLintFinding>;
 
 implementation

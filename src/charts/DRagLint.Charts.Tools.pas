@@ -17,8 +17,12 @@ uses
 const
   /// <summary>The environment variable that names dot.exe (step 1 of the dot walk).</summary>
   DOT_ENV_VAR = 'DRAGLINT_DOT';
-  /// <summary>The dot.exe every machine of this repo falls back to (the last dot step).</summary>
-  SHARED_DOT_DEFAULT = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';  // dl:ok hardcoded-absolute-path@e72b -- REVIEWED 2026-10-13: the PS reference's own -SharedDefault (Resolve-GraphvizDot); only the LAST candidate of the walk and a parameter of ResolveGraphvizDot -- callers may pass another
+  /// <summary>The last dot step: where the Graphviz Windows installer puts dot.exe. %NAME% parts
+  /// are environment variables, expanded by ResolveGraphvizDot.</summary>
+  /// <remarks>1.67 TAILS167: was a developer machine's own unzip folder, baked into every shipped
+  /// exe. A machine with Graphviz elsewhere sets DRAGLINT_DOT or settings.json "dot", or puts
+  /// dot.exe on PATH (earlier steps of the walk).</remarks>
+  SHARED_DOT_DEFAULT = '%ProgramFiles%\Graphviz\bin\dot.exe';
   /// <summary>The environment variable that lets CloneDb accept a non-clone database.</summary>
   ALLOW_LIVE_DB_ENV_VAR = 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';
   /// <summary>The environment variable that names the charts scripts folder (ResolveChartsHome).</summary>
@@ -71,7 +75,7 @@ type
 /// <remarks>
 /// Port of Get-DragLintSettingsPath (Emit-Common.ps1:98).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Question.TQuestionArgs.Dot (DRagLint.Charts.Question.pas)</para>
+/// <para>Called from: DRagLint.Charts.Question.TQuestionArgs.Dot (DRagLint.Charts.Question.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas)</para>
 /// <para>Calls: DRagLint.Charts.Tools.JoinPath, GetEnvironmentVariable</para>
 /// <para>Returns: if AppData &lt;&gt; '' then JoinPath(AppData, SETTINGS_SUBPATH)</para>
 /// <seealso cref="DRagLint.Charts.Tools.JoinPath"/>
@@ -135,22 +139,24 @@ function ResolveChartTool(const pWhat, pParamName, pExplicit: string; const pSte
 /// <param name="pSettingsPath">settings.json (usually DragLintSettingsPath).</param>
 /// <param name="pChartsRoot">The charts folder (the PS default is the folder above charts\src).</param>
 /// <param name="pScriptDir">The folder of the chart scripts (the PS default is charts\src).</param>
-/// <param name="pSharedDefault">The last candidate (usually SHARED_DOT_DEFAULT).</param>
+/// <param name="pSharedDefault">The last candidate (usually SHARED_DOT_DEFAULT); each %NAME% part
+/// is replaced by that environment variable's value (left as written when it is not set).</param>
 /// <returns>The full path of dot.exe.</returns>
 /// <exception cref="EChartsTool">As ResolveChartTool.</exception>
 /// <remarks>
 /// Port of Resolve-GraphvizDot (Emit-Common.ps1:150). Order: explicit, DRAGLINT_DOT,
-/// settings "dot", beside the scripts, installed v2, installed, dot.exe on PATH, shared. PS
+/// settings "dot", beside the scripts, installed v2, installed, dot.exe on PATH, Graphviz
+/// default install (SHARED_DOT_DEFAULT; the PS script's step "shared"). PS
 /// trap closed: Get-Command searches PATH only (never the current folder), so PATH is walked
 /// entry by entry rather than through FileSearch, which looks in the current folder first.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Question.TQuestionArgs.Dot (DRagLint.Charts.Question.pas)</para>
-/// <para>Calls: DRagLint.Charts.Tools.DotOnPath, DRagLint.Charts.Tools.DragLintSetting, DRagLint.Charts.Tools.JoinPath, DRagLint.Charts.Tools.ResolveChartTool, DRagLint.Charts.Tools.TToolStep.Make, ExpandFileName, Format, GetEnvironmentVariable</para>
+/// <para>Called from: DRagLint.Charts.Question.TQuestionArgs.Dot (DRagLint.Charts.Question.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas)</para>
+/// <para>Calls: DRagLint.Charts.Tools.DotOnPath, DRagLint.Charts.Tools.DragLintSetting, DRagLint.Charts.Tools.ExpandEnvParts, DRagLint.Charts.Tools.JoinPath, DRagLint.Charts.Tools.ResolveChartTool, DRagLint.Charts.Tools.TToolStep.Make, ExpandFileName, Format, GetEnvironmentVariable</para>
 /// <seealso cref="DRagLint.Charts.Tools.DotOnPath"/>
 /// <seealso cref="DRagLint.Charts.Tools.DragLintSetting"/>
+/// <seealso cref="DRagLint.Charts.Tools.ExpandEnvParts"/>
 /// <seealso cref="DRagLint.Charts.Tools.JoinPath"/>
 /// <seealso cref="DRagLint.Charts.Tools.ResolveChartTool"/>
-/// <seealso cref="DRagLint.Charts.Tools.TToolStep.Make"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveGraphvizDot(const pExplicit, pSettingsPath, pChartsRoot, pScriptDir, pSharedDefault: string): string;
@@ -195,7 +201,7 @@ function ResolveChartsHome(const pExplicit: string; out pChartsRoot, pScriptDir,
 /// override, as in the PS. PS traps closed: Test-Path without -PathType accepts a folder too;
 /// EndsWith/StartsWith are OrdinalIgnoreCase; `-eq '1'` on the variable.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.Consumers.TConsumersChart.Create (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.CrossesBoundary.FarRows (DRagLint.Charts.Q.CrossesBoundary.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.Create (DRagLint.Charts.Q.FeedsFrom.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.Create (DRagLint.Charts.Q.LandsWhere.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Create (DRagLint.Charts.Q.RoundTrip.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.Create (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.CrossesBoundary.FarRows (DRagLint.Charts.Q.CrossesBoundary.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.Create (DRagLint.Charts.Q.FeedsFrom.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.Create (DRagLint.Charts.Q.LandsWhere.pas) (+3 more)</para>
 /// <para>Calls: DirectoryExists, DRagLint.Charts.Tools.IsBlank, ExpandFileName, FileExists, Format, GetEnvironmentVariable</para>
 /// <para>Returns: Full</para>
 /// <para>Mutates: pNote (out)</para>
@@ -400,6 +406,33 @@ begin
   Result:= '';
 end;
 
+{ Each %NAME% part of APath replaced by that environment variable's value; a part whose variable
+  is not set (or a lone %) stays as written, so the step names a path that does not exist. }
+function ExpandEnvParts(const APath: string): string;
+begin
+  Result:= '';
+  var Rest:= APath;
+  var Open:= Pos('%', Rest);
+  while Open > 0 do
+  begin
+    var Close:= Pos('%', Rest, Open + 1);
+    if Close = 0 then Break;
+    var Value:= GetEnvironmentVariable(Copy(Rest, Open + 1, Close - Open - 1));
+    if Value = '' then
+    begin
+      Result:= Result + Copy(Rest, 1, Close - 1);  // dl:ok concat-in-loop@2642 -- REVIEWED 2026-12-05 TAILS167: one pass per %NAME% part of a dot.exe path (one or two); a builder would cost more than it saves
+      Delete(Rest, 1, Close - 1);
+    end
+    else
+    begin
+      Result:= Result + Copy(Rest, 1, Open - 1) + Value;
+      Delete(Rest, 1, Close);
+    end;
+    Open:= Pos('%', Rest);
+  end;
+  Result:= Result + Rest;
+end;
+
 function ResolveGraphvizDot(const pExplicit, pSettingsPath, pChartsRoot, pScriptDir, pSharedDefault: string): string;
 begin
   var Why: string;
@@ -415,7 +448,7 @@ begin
     TToolStep.Make('installed v2', ExpandFileName(JoinPath(pScriptDir, '..\' + GRAPHVIZ_DOT_SUBPATH)), ''),
     TToolStep.Make('installed', JoinPath(App, GRAPHVIZ_DOT_SUBPATH), ''),
     TToolStep.Make('dot.exe on PATH', OnPath, 'not on PATH'),
-    TToolStep.Make('shared', pSharedDefault, '')],
+    TToolStep.Make('Graphviz default install', ExpandEnvParts(pSharedDefault), '')],
     Format('Pass -Dot, set %s, or add "dot" to %s.', [DOT_ENV_VAR, HintFile]));
 end;
 

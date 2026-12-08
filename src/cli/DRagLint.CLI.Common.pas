@@ -17,8 +17,8 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas), DRagLint.CLI.ManifestLibraryStores (DRagLint.CLI.pas), DRagLint.CLI.ParseArgs (DRagLint.CLI.pas), DRagLint.CLI.PlanLibraryResolve (DRagLint.CLI.pas) (+256 more)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.CallGraph, DRagLint.CLI.Common, DRagLint.CLI.Compare, DRagLint.CLI.ConsumerDbs, DRagLint.CLI.Convert, DRagLint.CLI.ConvertApply, DRagLint.CLI.Export, DRagLint.CLI.Format, DRagLint.CLI.Graph (+9 more)</para>
+  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas), DRagLint.CLI.ManifestLibraryStores (DRagLint.CLI.pas), DRagLint.CLI.ParseArgs (DRagLint.CLI.pas) (+267 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.CallGraph, DRagLint.CLI.Common, DRagLint.CLI.Compare, DRagLint.CLI.ConsumerDbs, DRagLint.CLI.Convert, DRagLint.CLI.ConvertApply, DRagLint.CLI.Export, DRagLint.CLI.Format, DRagLint.CLI.Graph (+10 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TArgs = record
@@ -180,6 +180,7 @@ type
     WiringCoverage: Boolean; // v8: --coverage for the wiring command
     ContextLines  : Integer; // v0.17: find-callers --context N
     Resolved      : Boolean; // v14 (D5 T8): find-callers --resolved (precise callers via call_edges)
+    CallsOnly     : Boolean; // 1.68 READ168 (GitHub #24): --calls-only -- find-callees / callgraph / call-path / reverse-calltree / butterfly skip ADDRESS edges
     UsagesRw      : Boolean; // usages --rw: the users of a member split into readers and writers
     ReceiverType  : string ; // 1.65 ORMQ165 (T14): find-callers --receiver-type <mask>
     RegionFilter  : string ; // 1.65 ORMQ165 (T13): query regions --region <id or mask>
@@ -529,7 +530,7 @@ type
     // --apply -- both already parsed into InFile/Apply, so this command adds one
     // field, not three. A second field for a flag that already exists is how two
     // switches with the same name end up meaning different things.
-    AddProjectName: string ; // shared-unit: --add-project <ProjectName>
+    AddProjectNames: TArray<string>; // shared-unit: --add-project <ProjectName>
     // glyph-vacuum: --append merges this run into an existing --output (rows keyed
     // on dfm_path+object_path+property, images keyed on sha) instead of replacing it.
     AppendOut     : Boolean; // glyph-vacuum: --append
@@ -603,7 +604,6 @@ const
     "unknown" (a DB written before this existed), which reads as zero. }
   OUT_OF_CLOSURE_KEY = 'out_of_closure_count';
 
-const
   { <db>.rule-cache-warm.pid: the pid of the background warm of that database. }
   RULE_CACHE_WARM_MARKER_SUFFIX = '.rule-cache-warm.pid';
 
@@ -685,8 +685,8 @@ procedure AddStalenessPairs(const AObj: TJSONObject; const ADbPath: string);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas), DRagLint.CLI.ConvertApply.ResolverRefusal (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.FinishLibraryResolve (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, Format, IfThen, SameText</para>
-/// <para>Returns: Format('index --project &lt;file.dproj&gt; --db "%s"%s', [ADbPath, Suffix]); Format('index &lt;dir&gt; --db "%s"%s', [ADbPath, Suffix])</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, Format, SameText</para>
+/// <para>Returns: if SameText(ScanType, SCAN_TYPE_PROJECT) then Format('index --project &lt;file.dproj&gt; --db "%s"%s', [ADbPath, Suffix])</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -701,14 +701,29 @@ const
 /// <summary>A one-line stderr note when AStore's last index run skipped files for size (GH #26).</summary>
 /// <param name="AStore">The open index; nil answers ''.</param>
 /// <returns>'' when nothing was skipped; else "note: N unit(s) were NOT indexed ... e.g. <file>" naming --max-file-kb.</returns>
-/// <remarks>For answers that came back EMPTY (query --name, find-callers on an unknown name): the symbol may live in
-/// a skipped unit. Read-only, one keyed schema_meta lookup.</remarks>
+/// <remarks>
+/// For answers that came back EMPTY (query --name, find-callers on an unknown name): the symbol may live in
+/// a skipped unit. Read-only, one keyed schema_meta lookup.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.Common.OversizeSkippedLines, Format</para>
+/// <seealso cref="DRagLint.CLI.Common.OversizeSkippedLines"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OversizeSkippedNote(const AStore: ISymbolStore): string;
 
 /// <summary>Why AFile is not in AStore when the last index run skipped it for size (GH #26).</summary>
 /// <param name="AStore">The open index; nil answers ''.</param>
 /// <param name="AFile">The file asked about, full or relative to the working directory.</param>
 /// <returns>'' when AFile is not among the size-skipped files; else a sentence naming its size, the limit and --max-file-kb.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoOutline (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.Common.OversizeSkippedLines, ExpandFileName, Format, SameText</para>
+/// <para>Returns: ''</para>
+/// <seealso cref="DRagLint.CLI.Common.OversizeSkippedLines"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OversizeSkippedFor(const AStore: ISymbolStore; const AFile: string): string;
 
 /// <summary>Opens ADbPath READ-ONLY for a query verb and validates its schema without any DDL; prints the once-per-process freshness notes.</summary>
@@ -718,7 +733,7 @@ function OversizeSkippedFor(const AStore: ISymbolStore; const AFile: string): st
 /// <returns>The store; never nil on a successful open -- check AOk.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CallGraph.DoAmbiguousCalls (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoCallGraph (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoCallPath (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoDumpCallEdges (DRagLint.CLI.CallGraph.pas) (+75 more)</para>
+/// <para>Called from: DRagLint.CLI.CallGraph.DoAmbiguousCalls (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoCallGraph (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoCallPath (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoDumpCallEdges (DRagLint.CLI.CallGraph.pas) (+83 more)</para>
 /// <para>Calls: DRagLint.CLI.Common.NoteIndexFreshnessOnce, DRagLint.CLI.Common.NoteIndexIncompleteOnce, DRagLint.CLI.Common.NoteIndexRunInProgressOnce, DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.Schema.SchemaUnreadableReason, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, Format, Writeln</para>
 /// <para>Returns: TSQLiteSymbolStore.Create(ADbPath, True)</para>
 /// <para>Owns returned: new (caller owns)</para>
@@ -764,10 +779,16 @@ procedure ReleaseIndexLock(const ADbPath: string);
 
 /// <summary>Ends one CLI run inside a longer-lived process: gives back every index lock this process
 /// still holds and forgets the once-per-run stderr notes (index freshness, run in progress, incomplete).</summary>
-/// <remarks>1.66 INPROC. A CLI process gets this for free from its exit; an in-process host (DLTester,
+/// <remarks>
+/// 1.66 INPROC. A CLI process gets this for free from its exit; an in-process host (DLTester,
 /// the IDE / MCP hosts) calls DRagLint.CLI.Run many times in one process, so without it the second
 /// call found `&lt;db&gt;.indexing.lock` still held and printed no note the first call had printed.
-/// Called by DRagLint.CLI.Run after every command. Not thread-safe: one Run at a time.</remarks>
+/// Called by DRagLint.CLI.Run after every command. Not thread-safe: one Run at a time.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas)</para>
+/// <para>Calls: CloseHandle, Default</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure EndCliRunState;
 
 /// <summary>True when there is no database to open, having said why on STDERR (B-21); every caller exits 2 on True.</summary>
@@ -776,7 +797,7 @@ procedure EndCliRunState;
 /// <returns>True when the caller must stop.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoBenchContext (DRagLint.CLI.pas), DRagLint.CLI.DoCheckAst (DRagLint.CLI.pas), DRagLint.CLI.DoCheckUnit (DRagLint.CLI.pas), DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.CLI.DoCycles (DRagLint.CLI.pas) (+17 more)</para>
+/// <para>Called from: DRagLint.CLI.DoBenchContext (DRagLint.CLI.pas), DRagLint.CLI.DoCheckAst (DRagLint.CLI.pas), DRagLint.CLI.DoCheckUnit (DRagLint.CLI.pas), DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.CLI.DoCycles (DRagLint.CLI.pas) (+18 more)</para>
 /// <para>Calls: Writeln</para>
 /// <para>Returns: ADbPath = ''</para>
 /// <!-- drag-lint:auto END -->
@@ -875,7 +896,7 @@ function AnyDbSchemaCurrent(const APaths: TArray<string>): Boolean;
 /// stderr by OpenReadOnlyStore / OpenWritableStore, so this adds the VERDICT and
 /// the REPAIR, not the diagnosis.</para>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoGlyphVacuum (DRagLint.CLI.Convert.pas) (+33 more)</para>
+/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Convert.ConvertClassIn (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoGlyphVacuum (DRagLint.CLI.Convert.pas) (+35 more)</para>
 /// <para>Calls: Flush, Format, Writeln</para>
 /// <para>Returns: Length(AArgs.DbPaths) &gt; 0</para>
 /// <!-- drag-lint:auto END -->
@@ -903,7 +924,7 @@ function StaleDbRefusesRun(const AArgs: TArgs; const AVerb, ADbPath: string): Bo
 /// <para>Does not test existence. Whether a missing file is created (index) or
 /// refused (every reader) is the caller's decision.</para>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ConsumerDbs.LoadManifestForProject (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ResolveCompileCheckDb (DRagLint.CLI.pas), DRagLint.CLI.ResolveProjectWriteDbIn (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.LoadManifestForProject (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.RepoEnumCand.ResolveDbs (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.ResolveDbs (DRagLint.CLI.RepoEnumGen.pas), DRagLint.CLI.RepoFib.ResolveFibDb (DRagLint.CLI.RepoFib.pas) (+7 more)</para>
 /// <para>Calls: DRagLint.Index.Manifest.ResolveProjectDb, ExpandFileName, ExtractFilePath</para>
 /// <para>Returns: ResolveProjectDb(AManifest, AProjectFile, ADb, AClaimants)</para>
 /// <para>Mutates: ADb (out)</para>
@@ -924,7 +945,7 @@ function ResolveOwnProjectDb(const AManifest: TIndexManifest; const AProjectFile
 /// into two instructions for one manifest defect. Naming the claimants IS the
 /// fix instruction.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ResolveCompileCheckDb (DRagLint.CLI.pas), DRagLint.CLI.ResolveProjectWriteDbIn (DRagLint.CLI.pas), DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.ResolveCompileCheckDb (DRagLint.CLI.pas), DRagLint.CLI.ResolveProjectWriteDbIn (DRagLint.CLI.pas), DRagLint.CLI.Sbom.ResolveProjectIndex (DRagLint.CLI.Sbom.pas), DRagLint.CLI.Site.ResolveDb (DRagLint.CLI.Site.pas), DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas)</para>
 /// <para>Calls: Flush, Format, Writeln</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -1031,7 +1052,7 @@ const
 /// <remarks>
 /// The caller passes the test so each verb reads only the output flags it documents (run_flag_verb_map.ps1 attributes a field read to every verb that reaches it).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Common.ReportNotFound (DRagLint.CLI.Common.pas), DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas), DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas) (+10 more)</para>
+/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Common.ReportNotFound (DRagLint.CLI.Common.pas), DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas), DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas) (+11 more)</para>
 /// <para>Calls: Writeln</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -1080,7 +1101,7 @@ procedure ReportCap(AOmitted, ACap: Integer; AAtLeast: Boolean; const AFlag: str
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Export.EmitEnumsDelphiConst.FlushBlock (DRagLint.CLI.Export.pas), DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas)</para>
 /// <para>Calls: Copy, LastDelimiter</para>
-/// <para>Returns: Copy(S, DotPos + 1, MaxInt); S</para>
+/// <para>Returns: if DotPos &gt; 0 then Copy(S, DotPos + 1, MaxInt)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LastSegmentAfter(const S: string; ASep: Char): string;

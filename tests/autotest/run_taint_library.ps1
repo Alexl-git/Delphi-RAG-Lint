@@ -14,7 +14,7 @@
 #   * a hit through GetLine (a library out-parameter fed by a source),
 #   * a hit through MyQuote while it is uncatalogued (its facts propagate), and NO hit once a temp
 #     config names it a sql sanitizer -- the stop, and its own positive control.
-# -Mode fixture (default until T1 is merged) inserts the data_flows rows with fixture_rows.py.
+# -Mode fixture (default until T1 is merged) inserts the data_flows rows with fixture_rows.ps1 (the engine's sqlite3.dll, no python).
 #
 # Usage: pwsh -File tests\autotest\run_taint_library.ps1 [-Exe <drag-lint.exe>] [-Mode fixture|real]
 param([string]$Exe = '', [ValidateSet('fixture', 'real')][string]$Mode = 'fixture')
@@ -24,7 +24,11 @@ if ($Exe -eq '') { $Exe = Join-Path $repo 'third_party\dll-win64\drag-lint.exe' 
 $exePath = (Resolve-Path $Exe).Path
 $libFx  = Join-Path $repo 'tests\lint-project\taint-lib\lib'
 $projFx = Join-Path $repo 'tests\lint-project\taint-lib\proj'
-$rowsPy = Join-Path $repo 'tests\lint-project\taint\fixture_rows.py'
+$rowsPs = Join-Path $repo 'tests\lint-project\taint\fixture_rows.ps1'
+$sqliteDll = Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll'
+function Add-FixtureRows([string]$DbFile, [string]$FixtureDir, [string]$Which) {
+  (& { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $rowsPs -DbFile $DbFile -FixtureDir $FixtureDir -Which $Which -SqliteDll $sqliteDll 2>&1 | ForEach-Object { "$_" } }) -join ' '
+}
 $tmp    = Join-Path $env:TEMP "taint_library_$PID"
 [void][IO.Directory]::CreateDirectory($tmp)
 $lib    = Join-Path $tmp 'lib.sqlite'
@@ -53,8 +57,8 @@ Push-Location $env:TEMP
 try {
   & { $ErrorActionPreference = 'Continue'; & $exePath index $libFx --db $lib 2>&1 | ForEach-Object { "$_" } } | Out-Null
   if ($Mode -eq 'fixture') {
-    $n = (& { $ErrorActionPreference = 'Continue'; & python -I $rowsPy $lib $libFx minirtl 2>&1 | ForEach-Object { "$_" } }) -join ' '
-    Check 'library rows inserted' ($n -eq '3') "fixture_rows.py said: $n"
+    $n = Add-FixtureRows $lib $libFx 'minirtl'
+    Check 'library rows inserted' ($n -eq '3') "fixture_rows.ps1 said: $n"
   }
   $trimLine  = Line 'MyTrim(ParamStr(1))'
   $quoteLine = Line 'MyQuote(ParamStr(1))'
@@ -64,8 +68,8 @@ try {
     if ($idxMode -eq 'with-library-db') { & { $ErrorActionPreference = 'Continue'; & $exePath index $projFx --db $db --library-db $lib 2>&1 | ForEach-Object { "$_" } } | Out-Null }
     else { & { $ErrorActionPreference = 'Continue'; & $exePath index $projFx --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null }
     if ($Mode -eq 'fixture') {
-      $n = (& { $ErrorActionPreference = 'Continue'; & python -I $rowsPy $db $projFx uselib 2>&1 | ForEach-Object { "$_" } }) -join ' '
-      Check "[$idxMode] project rows inserted" ($n -eq '5') "fixture_rows.py said: $n"
+      $n = Add-FixtureRows $db $projFx 'uselib'
+      Check "[$idxMode] project rows inserted" ($n -eq '5') "fixture_rows.ps1 said: $n"
     }
     $f = TaintFindings @('lint-all', '--db', $db, '--db', $lib, '--json', '--quiet', '--config', $empty)
     $f | ForEach-Object { Write-Host ("  [{0}] {1}:{2} {3}" -f $idxMode, (Split-Path $_.file_path -Leaf), $_.start_line, $_.message) }

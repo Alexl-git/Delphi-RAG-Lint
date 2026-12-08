@@ -450,7 +450,7 @@ type
     /// <returns><!-- drag-lint:auto -->TArray&lt;TMenuLeaf&gt; -- Observed: Acc.ToArray.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.MenuDrift.ComputeMenuDrift (DRagLint.MenuDrift.pas), DRagLint.MenuTree.TMenuTree.ToPaths (DRagLint.MenuTree.pas)</para>
+    /// <para>Called from: DRagLint.MenuDrift.ComputeMenuDrift (DRagLint.MenuDrift.pas)</para>
     /// <para>Calls: DRagLint.MenuTree.TMenuNode.DisplayCaption, DRagLint.MenuTree.TMenuTree.CollectLeaves</para>
     /// <para>Reads: FRoots, FExternal</para>
     /// <seealso cref="DRagLint.MenuTree.TMenuNode.DisplayCaption"/>
@@ -469,12 +469,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuTree (DRagLint.CLI.Workspace.pas)</para>
-    /// <para>Calls: DRagLint.MenuTree.MenuConfidenceName, DRagLint.MenuTree.TMenuTree.Leaves, SameText</para>
+    /// <para>Calls: DRagLint.MenuTree.MenuConfidenceName, SameText</para>
     /// <seealso cref="DRagLint.MenuTree.MenuConfidenceName"/>
-    /// <seealso cref="DRagLint.MenuTree.TMenuTree.Leaves"/>
     /// <seealso cref="DRagLint.MenuTree.TMenuTree.AddNote"/>
     /// <seealso cref="DRagLint.MenuTree.TMenuTree.AddRoot"/>
     /// <seealso cref="DRagLint.MenuTree.TMenuTree.AdoptRoot"/>
+    /// <seealso cref="DRagLint.MenuTree.TMenuTree.CollectLeaves"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ToPaths: string;
@@ -1189,16 +1189,16 @@ type
     procedure PruneTableNodes(pNode: TMenuNode);
     function ClassOfRoutine(const pQName: string): string;
     function IsClassField(const pCls, pName: string): Boolean;
-    function FieldKey(const pCls, pName, pPath: string): string;
-    function OwnerKey(const pIdent, pCls: string; pIsField: Boolean): string;
+    class function FieldKey(const pCls, pName, pPath: string): string; static;
+    class function OwnerKey(const pIdent, pCls: string; pIsField: Boolean): string; static;
     procedure GraftFieldRoots;
     function Q(const pSql: string; const pParams: array of string): TFDQuery;
     procedure LoadMenuTypes;
     function IsMenuType(const pName: string): Boolean;
     function LoadFile(const pPath: string): TWalkFile;
-    function FindDefProc(pFile: TWalkFile; pLine: Integer): TTSNode;
+    class function FindDefProc(pFile: TWalkFile; pLine: Integer): TTSNode; static;
     function Text(const pFrame: TWalkFrame; const pNode: TTSNode): string;
-    function Loc(const pFrame: TWalkFrame; const pNode: TTSNode): string;
+    class function Loc(const pFrame: TWalkFrame; const pNode: TTSNode): string; static;
     function NewEnv: TWalkEnv;
     function ResolveRoutine(const pName, pFromPath: string; const pCls: string = ''): TRoutineInfo;
     function ReceiverOwner(const pLhs: TTSNode; const pFrame: TWalkFrame; out pKnown: Boolean): string;
@@ -1220,7 +1220,7 @@ type
     function LinkCall(const pOwnerExpr: TTSNode; const pName: string; const pArgs, pCall: TTSNode; const pFrame: TWalkFrame): TMValue;
     function LinkOwnerNode(pState: TLinkState; const pFrame: TWalkFrame): TMenuNode;
     procedure PlaceLinkItem(pState: TLinkState; pItem: TMenuNode; const pFrame: TWalkFrame);
-    procedure SetLinkBeginGroup(pState: TLinkState);
+    class procedure SetLinkBeginGroup(pState: TLinkState); static;
     function TopWith(const pFrame: TWalkFrame): TMValue;
     procedure WalkWith(const pNode: TTSNode; const pFrame: TWalkFrame);
     function WithAssign(const pName: string; const pRhs, pStmt: TTSNode; const pFrame: TWalkFrame): Boolean;
@@ -1554,7 +1554,7 @@ begin
   Result:= WF;
 end;
 
-function TWalkCore.FindDefProc(pFile: TWalkFile; pLine: Integer): TTSNode;
+class function TWalkCore.FindDefProc(pFile: TWalkFile; pLine: Integer): TTSNode;
 var
   N   : TTSNode;
   Best: Int64;
@@ -1581,7 +1581,7 @@ begin
   if (L > 0) and (S + L <= Length(pFrame.F.Src)) then Result:= TEncoding.UTF8.GetString(pFrame.F.Src, S, L);
 end;
 
-function TWalkCore.Loc(const pFrame: TWalkFrame; const pNode: TTSNode): string;
+class function TWalkCore.Loc(const pFrame: TWalkFrame; const pNode: TTSNode): string;
 begin
   Result:= ExtractFileName(pFrame.F.Path) + ':' + IntToStr(NodeLine(pNode));
 end;
@@ -1636,7 +1636,7 @@ end;
 
 { The key a field's external root and its stored node share: TClass.field (the
   class's short name, as the root's ident shows it) in the file that names it. }
-function TWalkCore.FieldKey(const pCls, pName, pPath: string): string;
+class function TWalkCore.FieldKey(const pCls, pName, pPath: string): string;
 begin
   Result:= LowerCase(LastSegment(pCls) + '.' + pName + '|' + pPath);
 end;
@@ -1645,7 +1645,7 @@ end;
   keyed TClass.field (two classes in one unit with a same-named field get two
   roots); anything else keeps the ident as written. Shared by the VCL Items.Add
   and the DevExpress link-owner paths. }
-function TWalkCore.OwnerKey(const pIdent, pCls: string; pIsField: Boolean): string;
+class function TWalkCore.OwnerKey(const pIdent, pCls: string; pIsField: Boolean): string;
 begin
   Result:= if pIsField and (pCls <> '') then LastSegment(pCls) + '.' + pIdent else pIdent;
 end;
@@ -3277,7 +3277,7 @@ begin
   if P.Kind = mnkExternalRoot then pItem.LinkIndex:= I;
 end;
 
-procedure TWalkCore.SetLinkBeginGroup(pState: TLinkState);
+class procedure TWalkCore.SetLinkBeginGroup(pState: TLinkState);
 var
   P  : TMenuNode;
   Sep: TMenuNode;
@@ -3294,7 +3294,7 @@ end;
 
 function TWalkCore.TopWith(const pFrame: TWalkFrame): TMValue;
 begin
-  Result:= if FWith.Count > pFrame.WithBase then FWith[FWith.Count - 1] else NoValue;
+  Result:= if FWith.Count > pFrame.WithBase then FWith.Last else NoValue;
 end;
 
 { with E1, E2 do S: the receivers are evaluated once, S runs with the last one

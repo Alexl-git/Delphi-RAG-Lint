@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  DLT.DotExe,
   System.IOUtils,
   System.JSON,
   System.Generics.Collections,
@@ -42,7 +43,6 @@ uses
 
 const
   AsciiMax = $7F;
-  DotExe = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';  // dl:ok hardcoded-absolute-path@8ac0 -- REVIEWED 2026-12-04 DTEST2n: Graphviz sits at this fixed path on every build box (the runner -Dot default)
 
 /// <summary>Qualified names of the nodes of a JSON array, joined with a bar.</summary>
 function QNames(pArr: TJSONValue): string;
@@ -87,6 +87,7 @@ end;
 procedure TDLT2n1ViewerTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
+  if DotExe = '' then Exit;  // SKIP: every check reports it
   var Fx: TC4Fx:= TC4Fx.Create('t2nviewer');
   try
     Fx.CopyFixture('tests\fixtures\compare-verb');
@@ -170,6 +171,11 @@ end;
 
 procedure TDLT2n1ViewerTest.N9ViewerCheck(const pId: string);
 begin
+  if DotExe = '' then
+  begin
+    Assert.Pass('SKIP: ' + DotSkipReason);
+    Exit;
+  end;
   FRec.AssertCheck(pId);
 end;
 

@@ -71,7 +71,7 @@ type
       /// <para>Called from: DRagLint.CLI.DoCompileCheck (DRagLint.CLI.pas), DRagLint.CLI.DoGhostCheck (DRagLint.CLI.pas), DRagLint.CLI.RefreshProjectFindingsCore (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: Default, DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ParseLine, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath, DRagLint.Diagnostics.CompileCheck.TCompileChecker.SpawnAndCapture, ExtractFileExt, Format, LowerCase, PChar, SameText, SetEnvironmentVariable</para>
       /// <para>Returns: Default(TCompileCheckResult)</para>
-      /// <para>Complexity: 17 (cyclomatic, outer body), 106 lines (full implementation)</para>
+      /// <para>Complexity: 17 (cyclomatic, outer body), 100 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ParseLine"/>
@@ -150,8 +150,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas)</para>
-      /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath.ShortPathOf, GetShortPathName, LowerCase, Pos, PWideChar, SetString, StringReplace, Trim</para>
-      /// <para>Complexity: 15 (cyclomatic, outer body), 112 lines (full implementation)</para>
+      /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty, DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath.ShortPathOf, GetShortPathName, LowerCase, PWideChar, SetString, StringReplace, Trim</para>
+      /// <para>Complexity: 14 (cyclomatic, outer body), 111 lines (full implementation)</para>
       /// <para>Touches: file system, registry</para>
       /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
       /// <seealso cref="DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath.ShortPathOf"/>
@@ -237,7 +237,6 @@ uses
     Reg       : TRegistry;
     Paths     : TStringList;
     SearchPath: string;
-    I         : Integer;
     Path      : string;
     Low       : string;
     PlatKey   : string;
@@ -302,9 +301,9 @@ uses
           Paths.StrictDelimiter:= True;
           Paths.DelimitedText:= SearchPath;
 
-          for I:= 0 to Paths.Count - 1 do
+          for var LItem in Paths do
           begin
-            Path:= Trim(Paths[I]);
+            Path:= Trim(LItem);
             if Path = '' then Continue;
 
             { Expand the two common macros; blank any remaining $(NAME) so an

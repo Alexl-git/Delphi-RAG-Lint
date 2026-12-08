@@ -1,0 +1,42 @@
+unit fpsized;
+
+interface
+
+function Lev(const pA, pB: string): Integer;
+function Plain(const pA: TArray<Integer>): Integer;
+function Other(const pA, pB: TArray<Integer>): Integer;
+
+implementation
+
+function Lev(const pA, pB: string): Integer;
+var
+  lD: array of array of Integer;
+  i: Integer;
+begin
+  SetLength(lD, Length(pA) + 1, Length(pB) + 1);
+  for i := 0 to Length(pA) do
+    lD[i, 0] := i;
+  Result := lD[Length(pA), 0];
+end;
+
+function Plain(const pA: TArray<Integer>): Integer;
+var
+  i: Integer;
+begin
+  Result := 0;
+  for i := 0 to Length(pA) do
+    Result := Result + pA[i];
+end;
+
+function Other(const pA, pB: TArray<Integer>): Integer;
+var
+  lD: TArray<Integer>;
+  i: Integer;
+begin
+  Result := 0;
+  SetLength(lD, Length(pB) + 1);
+  for i := 0 to Length(pA) do
+    Result := Result + pA[i];
+end;
+
+end.

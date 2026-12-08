@@ -87,14 +87,17 @@ type
       { See the OnlyRuleId property. '' = run every rule (every caller that
         does not set it). }
       FOnlyRuleId: string                                                  ;
-      { True when a run narrowed to FOnlyRuleId wants ARuleId computed. }
+      { See the DisabledRuleIds property. Empty = nothing switched off. }
+      FDisabledRuleIds: TArray<string>                                         ;
+      { True when a run narrowed to FOnlyRuleId wants ARuleId computed and
+        FDisabledRuleIds does not switch it off. }
       /// <summary><!-- drag-lint:auto sum -->True when a run narrowed to FOnlyRuleId
       /// wants ARuleId computed.</summary>
       /// <param name="ARuleId"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas)</para>
+      /// <para>Called from: DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas), DRagLint.Lint.Linter.TLinter.QueryRulesFor (DRagLint.Lint.Linter.pas)</para>
       /// <para>Calls: SameText, Trim</para>
       /// <para>Reads: FOnlyRuleId</para>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.CheckFileImpl"/>
@@ -106,6 +109,22 @@ type
       /// </remarks>
       function Wants(const ARuleId: string): Boolean;
       { v165 LAZYQ: the .scm rules a file with text ASource runs, in load order. }
+      /// <summary><!-- drag-lint:auto sum -->v165 LAZYQ: the .scm rules a file with text
+      /// ASource runs, in load order.</summary>
+      /// <param name="ASource"><!-- drag-lint:auto type -->const TBytes</param>
+      /// <returns><!-- drag-lint:auto type -->TArray&lt;TQueryRule&gt;</returns>
+      /// <remarks>
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas)</para>
+      /// <para>Calls: DRagLint.Lint.Linter.TLinter.Wants, LowerCase</para>
+      /// <para>Reads: FQueryRules</para>
+      /// <seealso cref="DRagLint.Lint.Linter.TLinter.Wants"/>
+      /// <seealso cref="DRagLint.Lint.Linter.TLinter.CheckFileImpl"/>
+      /// <seealso cref="DRagLint.Lint.Linter.TLinter.Create"/>
+      /// <seealso cref="DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds"/>
+      /// <seealso cref="DRagLint.Lint.Linter.TLinter.Destroy"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function QueryRulesFor(const ASource: TBytes): TArray<TQueryRule>;
       /// <summary>The first literalString inside the argument list
       /// is taken deliberately: for `Create('Disk quota exceeded on ' + S)` that is the
@@ -137,8 +156,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.Linter.TLinter.LintFile (DRagLint.Lint.Linter.pas), DRagLint.Lint.Linter.TLinter.LintFolder (DRagLint.Lint.Linter.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess, DRagLint.Lint.Linter.CheckDfmCredentials, DRagLint.Lint.Linter.CollectDfmParseErrors, DRagLint.Lint.Linter.EmptyBranchIsCommented, DRagLint.Lint.Linter.IsBinaryFormBytes, DRagLint.Lint.Linter.TLinter.HarvestExceptions, DRagLint.Lint.Linter.TLinter.Wants, DRagLint.Lint.Linter.tree_sitter_dfm (+11 more)</para>
-      /// <para>Complexity: 29 (cyclomatic, outer body), 161 lines (full implementation)</para>
+      /// <para>Calls: Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess, DRagLint.Lint.Linter.CheckDfmCredentials, DRagLint.Lint.Linter.CollectDfmParseErrors, DRagLint.Lint.Linter.EmptyBranchIsCommented, DRagLint.Lint.Linter.IsBinaryFormBytes, DRagLint.Lint.Linter.SqlConcatIsDigitsOnly, DRagLint.Lint.Linter.TLinter.HarvestExceptions, DRagLint.Lint.Linter.TLinter.QueryRulesFor (+13 more)</para>
+      /// <para>Complexity: 23 (cyclomatic, outer body), 138 lines (full implementation)</para>
       /// <para>Reads: FOnlyRuleId, FExcUnit, FQueryRules, FLanguage</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
@@ -155,11 +174,11 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EnsureLinter (DRagLint.LSP.Proxy.Merge.pas) (+2 more)</para>
-      /// <para>Calls: DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadAll, DRagLint.Parser.Delphi13.tree_sitter_delphi13, ParamStr</para>
+      /// <para>Calls: DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadDeferred, DRagLint.Parser.Delphi13.tree_sitter_delphi13, ParamStr</para>
       /// <para>constructor</para>
       /// <para>Reads: FLanguage   Writes: FLanguage, FQueryRules</para>
       /// <para>Touches: file system</para>
-      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadAll"/>
+      /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadDeferred"/>
       /// <seealso cref="DRagLint.Parser.Delphi13.tree_sitter_delphi13"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.CheckFileImpl"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds"/>
@@ -216,7 +235,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName, DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName, Format, SameText</para>
-      /// <para>Complexity: 17 (cyclomatic, outer body), 82 lines (full implementation)</para>
+      /// <para>Complexity: 17 (cyclomatic, outer body), 86 lines (full implementation)</para>
       /// <para>Reads: FExcUnit, FExcCand, FExcSites</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName"/>
@@ -275,6 +294,19 @@ type
       /// every other rule's findings (CLI LintNarrowRule).
       /// </remarks>
       property OnlyRuleId: string read FOnlyRuleId write FOnlyRuleId;
+      /// <summary>Rule ids switched off for this run (--disable, a config "disabled"
+      /// entry or a rule_overrides entry): their .scm queries and built-in walks do
+      /// not run, and a file no remaining rule wants is not even parsed. Empty (the
+      /// default) switches nothing off.</summary>
+      /// <remarks>
+      /// DISABLEFIX-167. --disable used to filter the REPORT only: `lint &lt;file&gt;
+      /// --disable &lt;every default-on rule&gt;` printed nothing and still ran the whole
+      /// .scm catalogue (5.7 s of 8.7 s on a 2500-line unit). An explicitly
+      /// disabled id is dropped by the report filter unconditionally
+      /// (TLintConfig.ShouldKeep), so this changes cost, not answers. Caller-owned
+      /// and caller-set, like OnlyRuleId.
+      /// </remarks>
+      property DisabledRuleIds: TArray<string> read FDisabledRuleIds write FDisabledRuleIds;
       /// <returns><!-- drag-lint:auto -->Integer -- Observed: Length(FQueryRules).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -388,7 +420,7 @@ function LinterParseCount: Int64;
 /// <para>Called from: DRagLint.Lint.ExceptionUnitWriter.ParseExceptionBlock (DRagLint.Lint.ExceptionUnitWriter.pas), DRagLint.Lint.Linter.TLinter.HarvestExceptions (DRagLint.Lint.Linter.pas)</para>
 /// <para>Calls: CharInSet, LowerCase</para>
 /// <para>Returns: string.Join(' ', Keep)</para>
-/// <para>Complexity: 16 (cyclomatic, outer body), 46 lines (full implementation)</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 61 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -401,7 +433,8 @@ uses
   DRagLint.Parser.Delphi13,
   DRagLint.Lint.ExceptionNaming,
   DRagLint.Diagnostics.ParseCache,
-  System.Diagnostics; { TStopwatch -- the parse-vs-query split below }
+  System.Diagnostics, { TStopwatch -- the parse-vs-query split below }
+  System.StrUtils; { MatchText -- DisabledRuleIds }
 
 { FPBATCH2 class 1 (v154): sql-injection-concat is a syntactic candidate generator
   (literal + identifier). It cannot see that the identifier only ever holds
@@ -1144,6 +1177,7 @@ end;
 
 function TLinter.Wants(const ARuleId: string): Boolean;
 begin
+  if (Length(FDisabledRuleIds) > 0) and MatchText(ARuleId, FDisabledRuleIds) then Exit(False); { DISABLEFIX-167 }
   if FOnlyRuleId = '' then Exit(True);
   for var Id: string in FOnlyRuleId.Split([',']) do { v1511 B16: a comma list of ids }
     if SameText(Trim(Id), ARuleId) then Exit(True);
@@ -1257,8 +1291,9 @@ begin
       set-literal/root object (see CollectDfmParseErrors). }
     IsDfm:= SameText(ExtractFileExt(AFilePath), '.dfm');
     { D17: a run narrowed to one rule that nothing in this file can emit does
-      not pay for the parse at all. }
-    if FOnlyRuleId <> '' then
+      not pay for the parse at all; nor does one whose rules are all disabled
+      (DISABLEFIX-167). }
+    if (FOnlyRuleId <> '') or (Length(FDisabledRuleIds) > 0) then
     begin
       var AnyWanted: Boolean;
       if IsDfm then AnyWanted:= Wants('parser-error') or Wants('dfm-hardcoded-credential')

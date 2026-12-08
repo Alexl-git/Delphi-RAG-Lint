@@ -21,7 +21,7 @@
   RED-CHECK: against the pre-fix build 1 and 2 FAIL on all three notes; 3
   passes on both.
 
-  Needs python (stdlib sqlite3) to age the stamp -- the `sql` verb is read-only.
+  Ages the stamp with tests\DlSqlite.ps1 -- the `sql` verb is read-only.
   Run from a NEUTRAL CWD (C:\TEMP), pwsh 7.
 #>
 [CmdletBinding()]
@@ -45,13 +45,8 @@ function Check($n, $ok, $d = '') {
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path $Exe).Path
 
-$py = 'C:\Python314\python.exe'
-if (-not (Test-Path $py)) { $pyCmd = Get-Command python -ErrorAction SilentlyContinue | Select-Object -First 1; if ($pyCmd) { $py = $pyCmd.Source } }
-if (-not (Test-Path $py)) {
-  Write-Host 'SKIP: run_resolver_note_names_versions: no python found (C:\Python314, nor on PATH)' -ForegroundColor Yellow
-  exit 77
-}
-
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 $src = Join-Path $WorkDir 'src'
@@ -75,17 +70,10 @@ end.
 
 $db = Join-Path $WorkDir 'note.sqlite'
 
-$pySet = Join-Path $WorkDir 'set.py'
-[System.IO.File]::WriteAllText($pySet, @"
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-if sys.argv[2] == '-':
-    c.execute("DELETE FROM schema_meta WHERE key='resolver_fingerprint'")
-else:
-    c.execute("UPDATE schema_meta SET value=? WHERE key='resolver_fingerprint'", (sys.argv[2],))
-c.commit(); c.close()
-"@, [System.Text.Encoding]::ASCII)
-
+function Set-ResolverStamp([string]$Db, [string]$Stamp) {
+  if ($Stamp -eq '-') { $null = [DlSqlite]::Exec($Db, "DELETE FROM schema_meta WHERE key='resolver_fingerprint'") }
+  else { $null = [DlSqlite]::Exec($Db, "UPDATE schema_meta SET value='$($Stamp.Replace("'", "''"))' WHERE key='resolver_fingerprint'") }
+}
 Write-Host ''
 Write-Host 'run_resolver_note_names_versions -- the resolver note does not pass a fingerprint off as the product version' -ForegroundColor Cyan
 
@@ -107,7 +95,7 @@ try {
   foreach ($c in $cases) {
     Write-Host ''
     Write-Host ("CASE {0}" -f $c.Name) -ForegroundColor Cyan
-    & { $ErrorActionPreference = 'Continue'; & $py $pySet $db $c.Stamp 2>&1 | ForEach-Object { "$_" } } | Out-Null
+    Set-ResolverStamp $db $c.Stamp
     $out  = & { $ErrorActionPreference = 'Continue'; & $Exe query --name Target --db $db --exact 2>&1 | ForEach-Object { "$_" } } | Out-String
     $note = ($out -split "`r?`n" | Where-Object { $_ -match '^\s*resolver:' }) -join ' '
     Check 'a resolver note is printed' ($note -ne '') $note

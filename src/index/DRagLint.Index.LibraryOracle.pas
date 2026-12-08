@@ -18,7 +18,9 @@ unit DRagLint.Index.LibraryOracle;
       what it declares is not of an acceptable kind the answer is no-member --
       a nearer declaration hides a farther one in Delphi, so the oracle never
       skips past it;
-    * same-named overloads on the deciding type are ONE qualified name.
+    * same-named overloads on the deciding type are ONE qualified name;
+    * 1.67 COND-ORACLE: a library file the PROJECT holds as a copy (project_copies, SetShadow)
+      never answers -- the copy does, through the project store as an overlay (LastLocalId).
   No reference to the resolver: readers (find-callees, context) can use it. }
 
 interface
@@ -70,7 +72,7 @@ type
   /// Not thread-safe. One instance per resolve pass or reader; the caches assume the
   /// stores do not change while it lives.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.CallGraph.DoFindCallees (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.EmitExternalCallees (DRagLint.CLI.CallGraph.pas) ?, DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create (DRagLint.Lint.OpaqueToAnalysis.pas) (+6 more)</para>
+  /// <para>Used by: declaration (DRagLint.Context.Bundler.pas) ?, declaration (DRagLint.Index.CallResolver.pas) ?, declaration (DRagLint.Lint.OpaqueToAnalysis.pas) ?, DRagLint.CLI.CallGraph.DoFindCallees (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.EmitExternalCallees (DRagLint.CLI.CallGraph.pas) ?, DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.Context.Bundler.CollectLibraryCalls (DRagLint.Context.Bundler.pas) ?, DRagLint.Context.Bundler.OracleTarget (DRagLint.Context.Bundler.pas) ?, DRagLint.Context.Bundler.TContextBundler.Build (DRagLint.Context.Bundler.pas) ?, DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create (DRagLint.Lint.OpaqueToAnalysis.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.CallGraph, DRagLint.Context.Bundler, DRagLint.Index.CallResolver, DRagLint.Lint.OpaqueToAnalysis</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -78,13 +80,13 @@ type
   strict private type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Used by: DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel.CountVisible (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Collect.Add (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.HelperCands (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Pick (DRagLint.Index.LibraryOracle.pas) (+24 more)</para>
+    /// <para>Used by: DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel.CountVisible (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel.Decide (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Collect.Add (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CopyCand (DRagLint.Index.LibraryOracle.pas) (+35 more)</para>
     /// <para>Used in units: DRagLint.Index.LibraryOracle</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     TLibCand = record
@@ -96,9 +98,38 @@ type
       FileId  : Int64;
       Kind    : TSymbolKind;
       Sig     : string;
+      { 1.67 STORE-CASE: the name of the row the lookup MATCHED, as declared -- Name itself
+        for a direct hit, the alias's name for a target reached through an alias. SpelledAs
+        compares this, so the exact-spelling tier is the set the exact-case lookup returned. }
+      Spelling: string;
+    end;
+    { 1.67 COND-ORACLE: one type row of a member lookup chain -- a row of FStores[Store]. A chain can
+      cross stores only through a project copy (the overlay store, SetShadow). }
+    /// <summary><!-- drag-lint:auto sum -->1.67 COND-ORACLE: one type row of a member
+    /// lookup chain -- a row of FStores[Store]. A chain can cross stores only through a
+    /// project copy (the overlay store, SetShadow).</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Used by: declaration (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4 (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperties (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks.AddLink (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Used in units: DRagLint.Index.LibraryOracle</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    TOracleLink = record
+      Store: Integer;
+      Id   : Int64;
     end;
   strict private
     FStores   : TArray<ISymbolStore>;
+    FOverlay  : Integer;                       // 1.67 COND-ORACLE: index of the project store in FStores, -1 = none
+    FShadow   : TDictionary<string, Boolean>;  // lower-cased paths of the project's copies (SetShadow)
+    FAdmits   : TDictionary<string, Boolean>;  // Key(store, file id) -> Admits
+    FCopies   : TDictionary<string, TArray<TSymbol>>; // Key(store, library type id) -> CopyRows
+    FLastLocalId: Int64;
     FStats    : TOracleStats;
     FTypes    : TDictionary<string, TArray<TLibCand>>;
     FValues   : TDictionary<string, TArray<TLibCand>>;
@@ -120,7 +151,7 @@ type
     /// <returns><!-- drag-lint:auto type -->Boolean</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindIntrinsic (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindIntrinsic (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType (DRagLint.Index.LibraryOracle.pas)</para>
     /// <para>Calls: DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.InQualifier, DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType, DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses, DRagLint.Index.LibraryOracle.TLibraryOracle.NamesVisibleType, DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf, Trim</para>
     /// <para>Reads: FAliases</para>
     /// <para>Recursive</para>
@@ -147,14 +178,14 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType (DRagLint.Index.LibraryOracle.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf</para>
     /// <para>Reads: FTypes, FStores</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function NamesVisibleType(const AText, ALeaf: string; const AUses: TArray<string>): Boolean;
@@ -167,16 +198,17 @@ type
     /// <returns><!-- drag-lint:auto type -->TArray&lt;TLibCand&gt;</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper (DRagLint.Index.LibraryOracle.pas)</para>
     /// <para>Calls: Copy, LowerCase, Pos, Trim</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function InQualifier(const AText: string; const ACands: TArray<TLibCand>): TArray<TLibCand>;
+    class function InQualifier(const AText: string; const ACands: TArray<TLibCand>): TArray<TLibCand>; static;
     /// <summary><!-- drag-lint:auto sum -->E-RECV-UNDECIDABLE D05: every library helper
     /// whose target is named ALeaf (`record helper for string` -&gt; TStringHelper), one
     /// candidate per helper.</summary>
@@ -185,13 +217,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindHelpersOfType, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf, LowerCase</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindHelpersOfType, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.TLibraryOracle.Admits, DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf, LowerCase</para>
     /// <para>Reads: FHelperTypes, FStores</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindHelpersOfType"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HelperCands(const ALeaf: string): TArray<TLibCand>;
@@ -201,21 +233,24 @@ type
     /// <param name="ACand"><!-- drag-lint:auto type -->out TLibCand</param>
     /// <param name="AReason"><!-- drag-lint:auto type -->out string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: PickType(ATypeText,
-    /// ATypeUses, ACand, AReason); True.</returns>
+    /// ATypeUses, ACand, AReason); PickType(Pointee, LibraryUses(Ptrs[0].Store,
+    /// Ptrs[0].FileId) + [IMPLICIT_ROOT_UNIT, 'sysinit'], ACand, AReason); True.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto -->A type name no library type answers may still have members: a
     /// built-in type's helper (`S.Split`, `B.ToString`). Only one helper per type is active in
     /// Delphi, so exactly one visible helper answers; two decline. The helper's scope is the
     /// CALLING file's (AHelperUses), whatever unit named the type.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Bind (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.StepPending (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.HelperCands, DRagLint.Index.LibraryOracle.TLibraryOracle.PickType, DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Bind (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.StepPending.Pick (DRagLint.Index.LibraryOracle.pas) ?</para>
+    /// <para>Calls: Copy, DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.HelperCands, DRagLint.Index.LibraryOracle.TLibraryOracle.InQualifier, DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses, DRagLint.Index.LibraryOracle.TLibraryOracle.PickType, DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf, Trim</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 26 lines (full implementation)</para>
+    /// <para>Reads: FAliases</para>
     /// <para>Mutates: ACand (out), AReason (out)</para>
     /// <seealso cref="DRagLint.Index.LibraryOracle.NormalizeTypeLeaf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.HelperCands"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.PickType"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.InQualifier"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function PickTypeOrHelper(const ATypeText: string; const ATypeUses, AHelperUses: TArray<string>;
@@ -233,22 +268,22 @@ type
     /// <para>Reads: FHelperMembers</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindHelpersOfType"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HelpersDeclare(const AStore: ISymbolStore; const AStoreTag, ATypeName, AMember: string): Boolean;
     /// <param name="ACand"><!-- drag-lint:auto type -->const TLibCand</param>
     /// <param name="AMember"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AProjectStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
-    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: True.</returns>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.MemberProvablyAbsent (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: DRagLint.Index.LibraryOracle.IsRootAncestorName, DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember, DRagLint.Index.LibraryOracle.TLibraryOracle.HelpersDeclare, IntToStr</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 19 lines (full implementation)</para>
-    /// <para>Reads: FStores</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.IsRootAncestorName, DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/3, DRagLint.Index.LibraryOracle.TLibraryOracle.HelpersDeclare, IntToStr</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 20 lines (full implementation)</para>
+    /// <para>Reads: FStores, FOverlay</para>
     /// <seealso cref="DRagLint.Index.LibraryOracle.IsRootAncestorName"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.NormalizeTypeLeaf"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
@@ -263,16 +298,17 @@ type
     /// IntToStr(AId).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Kids (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Admits (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CopyRows (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Kids (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses (DRagLint.Index.LibraryOracle.pas) (+1 more)</para>
     /// <para>Calls: IntToStr</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function Key(AStore: Integer; AId: Int64): string;
+    class function Key(AStore: Integer; AId: Int64): string; static;
     /// <param name="AStore"><!-- drag-lint:auto type -->Integer</param>
     /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed:
@@ -280,14 +316,14 @@ type
     /// '')).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Collect (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Collect.Add (DRagLint.Index.LibraryOracle.pas) ?, DRagLint.Index.LibraryOracle.TLibraryOracle.HelperCands (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Collect (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Collect.Add (DRagLint.Index.LibraryOracle.pas) ?, DRagLint.Index.LibraryOracle.TLibraryOracle.CopyCand (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.HelperCands (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses (DRagLint.Index.LibraryOracle.pas)</para>
     /// <para>Calls: ChangeFileExt, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.LibraryOracle.TLibraryOracle.Key, ExtractFileName, LowerCase</para>
     /// <para>Reads: FStems, FStores</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Key"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnitStemOf(AStore: Integer; AFileId: Int64): string;
@@ -296,14 +332,14 @@ type
     /// <returns><!-- drag-lint:auto type -->TArray&lt;string&gt;</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.StepPending (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.StepPending (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Index.LibraryOracle.TLibraryOracle.Key, DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf, LowerCase</para>
     /// <para>Reads: FFileUses, FStores</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Key"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LibraryUses(AStore: Integer; AFileId: Int64): TArray<string>;
@@ -314,14 +350,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Cached (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors, DRagLint.Index.LibraryOracle.TLibraryOracle.Collect.Add, DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf, LowerCase, SameText</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 57 lines (full implementation)</para>
-    /// <para>Reads: FStores</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.TLibraryOracle.Admits, DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors, DRagLint.Index.LibraryOracle.TLibraryOracle.Collect.Add, DRagLint.Index.LibraryOracle.TLibraryOracle.CopyRows, DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf, LowerCase, SameText</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 67 lines (full implementation)</para>
+    /// <para>Reads: FStores, FOverlay</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Collect.Add"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Collect(const AName: string; AKinds: TOracleKindSet; AFollowAlias: Boolean): TArray<TLibCand>;
@@ -333,13 +369,13 @@ type
     /// AKinds, AFollowAlias).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas) (+5 more)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindTypeName (DRagLint.Index.LibraryOracle.pas) (+8 more)</para>
     /// <para>Calls: DRagLint.Index.LibraryOracle.TLibraryOracle.Collect, LowerCase</para>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Collect"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Cached(ACache: TDictionary<string, TArray<TLibCand>>; const AName: string;
@@ -350,32 +386,57 @@ type
     /// <param name="AReason"><!-- drag-lint:auto type -->out string</param>
     /// <param name="ADeclUses">150-RS1 (5): the uses visible at the declaration that wrote the type text (see
     /// DeclUses); nil = not known.</param>
+    /// <param name="ASpelling">1.67 STORE-CASE: the name as the site spells it ('' = no
+    /// preference). The candidates are case-insensitive; when they leave no single answer, the
+    /// ones spelled exactly so are picked among alone -- the answer the exact-case lookup gave.</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True; Hits = 1.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.PickType (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.InUses, DRagLint.Index.LibraryOracle.TLibraryOracle.ScopeVisible</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 63 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindTypeName (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Pick (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.PickType (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.InUses, DRagLint.Index.LibraryOracle.TLibraryOracle.Pick, DRagLint.Index.LibraryOracle.TLibraryOracle.ScopeVisible, DRagLint.Index.LibraryOracle.TLibraryOracle.SpelledAs</para>
+    /// <para>Complexity: 21 (cyclomatic, outer body), 72 lines (full implementation)</para>
     /// <para>Reads: FOwnUses</para>
+    /// <para>Recursive</para>
     /// <para>Mutates: AReason (out), ACand (out)</para>
     /// <seealso cref="DRagLint.Index.LibraryOracle.InUses"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.ScopeVisible"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.SpelledAs"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Pick(const ACands: TArray<TLibCand>; const AUses: TArray<string>; out ACand: TLibCand;
-      out AReason: string; const ADeclUses: TArray<string> = nil): Boolean;
+      out AReason: string; const ADeclUses: TArray<string> = nil; const ASpelling: string = ''): Boolean;
+    { 1.67 STORE-CASE: the candidates whose declared name is spelled exactly as ASpelling --
+      the set the exact-case lookup returned whenever it returned any. }
+    /// <summary><!-- drag-lint:auto sum -->1.67 STORE-CASE: the candidates whose declared
+    /// name is spelled exactly as ASpelling -- the set the exact-case lookup returned
+    /// whenever it returned any.</summary>
+    /// <param name="ACands"><!-- drag-lint:auto type -->const TArray&lt;TLibCand&gt;</param>
+    /// <param name="ASpelling"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;TLibCand&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Pick (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class function SpelledAs(const ACands: TArray<TLibCand>; const ASpelling: string): TArray<TLibCand>; static;
     /// <param name="ATypeText"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AUses"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
     /// <param name="ACand"><!-- drag-lint:auto type -->out TLibCand</param>
     /// <param name="AReason"><!-- drag-lint:auto type -->out string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; Pick(Cands, AUses,
-    /// ACand, AReason, Decl).</returns>
+    /// ACand, AReason, Decl, Leaf).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBareRead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.RoutineResultText (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBareRead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IndexDefaultTarget (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper (DRagLint.Index.LibraryOracle.pas) (+2 more)</para>
     /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.GenericArity, DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.Pick</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 34 lines (full implementation)</para>
     /// <para>Reads: FTypes, FDeclUses, FStores   Writes: FDeclUses</para>
@@ -395,14 +456,14 @@ type
     /// FStores[AStore].FindAllChildSymbols(AId).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4 (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperties (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember (DRagLint.Index.LibraryOracle.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Index.LibraryOracle.TLibraryOracle.Key</para>
     /// <para>Reads: FKids, FStores</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Key"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Kids(AStore: Integer; AId: Int64): TArray<TSymbol>;
@@ -412,35 +473,143 @@ type
     /// FStores[AStore].GetTransitiveAncestors(AId).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.CandProvesAbsent (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Collect (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.CandProvesAbsent (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Collect (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, DRagLint.Index.LibraryOracle.TLibraryOracle.Key</para>
     /// <para>Reads: FAncestors, FStores</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Key"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Ancestors(AStore: Integer; AId: Int64): TArray<TTypeAncestor>;
     /// <param name="ACand"><!-- drag-lint:auto type -->const TLibCand</param>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AHit"><!-- drag-lint:auto type -->out TSymbol</param>
-    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: True;
-    /// ImplicitRootMember(ACand, AName, AHit).</returns>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: DeclaringMember(ACand, AName,
+    /// AHit, HitStore).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBareRead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CandProvesAbsent (DRagLint.Index.LibraryOracle.pas) (+3 more)</para>
-    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors, DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember, DRagLint.Index.LibraryOracle.TLibraryOracle.Kids, SameText</para>
-    /// <para>Mutates: AHit (out)</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Kids"/>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindBareRead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CandProvesAbsent (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IndexDefaultTarget (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.RoutineResultText (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4</para>
+    /// <para>Overload 1 of 2</para>
+    /// <para>Directives: overload</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean;
+    function DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean; overload;
+    { 1.67 COND-ORACLE: DeclaringMember that also says WHICH store AHit is a row of (AHitStore) -- the chain
+      crosses into the overlay store at a project copy, so ACand.Store no longer names the hit's store. }
+    /// <summary><!-- drag-lint:auto sum -->1.67 COND-ORACLE: DeclaringMember that also
+    /// says WHICH store AHit is a row of (AHitStore) -- the chain crosses into the
+    /// overlay store at a project copy, so ACand.Store no longer names the hit's store.</summary>
+    /// <param name="ACand"><!-- drag-lint:auto type -->const TLibCand</param>
+    /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AHit"><!-- drag-lint:auto type -->out TSymbol</param>
+    /// <param name="AHitStore"><!-- drag-lint:auto type -->out Integer</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: True;
+    /// ImplicitRootMember(ACand, AName, AHit, AHitStore).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/3 (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.MemberOf (DRagLint.Index.LibraryOracle.pas) (+1 more)</para>
+    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember, DRagLint.Index.LibraryOracle.TLibraryOracle.Kids, DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks, SameText</para>
+    /// <para>Overload 2 of 2</para>
+    /// <para>Mutates: AHit (out), AHitStore (out)</para>
+    /// <para>Directives: overload</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Kids"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol;
+      out AHitStore: Integer): Boolean; overload;
+    { 1.67 COND-ORACLE: False for a row of a library file the project holds as a copy (the copy answers
+      instead), and for an overlay row of any file that is not a copy; True for everything when no copy exists. }
+    /// <summary><!-- drag-lint:auto sum -->1.67 COND-ORACLE: False for a row of a library
+    /// file the project holds as a copy (the copy answers instead), and for an overlay
+    /// row of any file that is not a copy; True for everything when no copy exists.</summary>
+    /// <param name="AStore"><!-- drag-lint:auto type -->Integer</param>
+    /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed:
+    /// FShadow.ContainsKey(LowerCase(FStores[AStore].GetFilePath(AFileId))) = (AStore =
+    /// FOverlay).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Collect (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CopyRows (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.HelperCands (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.LibraryOracle.TLibraryOracle.Key, LowerCase</para>
+    /// <para>Reads: FOverlay, FStores, FAdmits, FShadow</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Key"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function Admits(AStore: Integer; AFileId: Int64): Boolean;
+    { 1.67 COND-ORACLE: the overlay rows (the project's copy) of the type FStores[AStore] row ALibId declares --
+      same qualified name, in a copied file; [] when the project build of the unit does not declare it. }
+    /// <summary><!-- drag-lint:auto sum -->1.67 COND-ORACLE: the overlay rows (the
+    /// project's copy) of the type FStores[AStore] row ALibId declares -- same qualified
+    /// name, in a copied file; [] when the project build of the unit does not declare it.</summary>
+    /// <param name="AStore"><!-- drag-lint:auto type -->Integer</param>
+    /// <param name="ALibId"><!-- drag-lint:auto type -->Int64</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;TSymbol&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Collect (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.TLibraryOracle.Admits, DRagLint.Index.LibraryOracle.TLibraryOracle.Key, SameText</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 12 lines (full implementation)</para>
+    /// <para>Reads: FOverlay, FStores, FCopies</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Key"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function CopyRows(AStore: Integer; ALibId: Int64): TArray<TSymbol>;
+    { 1.67 COND-ORACLE: ACand as a candidate of the overlay store, built from CopyRows. }
+    /// <summary><!-- drag-lint:auto sum -->1.67 COND-ORACLE: ACand as a candidate of the
+    /// overlay store, built from CopyRows.</summary>
+    /// <param name="ARows"><!-- drag-lint:auto type -->const TArray&lt;TSymbol&gt;</param>
+    /// <returns><!-- drag-lint:auto -->TLibCand -- Observed: Default(TLibCand).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf</para>
+    /// <para>Reads: FOverlay</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.UnitStemOf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function CopyCand(const ARows: TArray<TSymbol>): TLibCand;
+    { 1.67 COND-ORACLE: records AHit as the last answer's project symbol when AStore is the overlay. }
+    /// <summary><!-- drag-lint:auto sum -->1.67 COND-ORACLE: records AHit as the last
+    /// answer's project symbol when AStore is the overlay.</summary>
+    /// <param name="AStore"><!-- drag-lint:auto type -->Integer</param>
+    /// <param name="AHit"><!-- drag-lint:auto type -->const TSymbol</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IndexDefaultTarget (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.MemberOf (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Reads: FOverlay   Writes: FLastLocalId</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    procedure NoteLocal(AStore: Integer; const AHit: TSymbol);
     /// <summary><!-- drag-lint:auto sum -->The last step of a class's chain, which no
     /// ancestor row records when the class has no written parent: TObject. Only for a
     /// class (an interface or record has no such root) and only when every written
@@ -448,21 +617,23 @@ type
     /// <param name="ACand"><!-- drag-lint:auto type -->const TLibCand</param>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AHit"><!-- drag-lint:auto type -->out TSymbol</param>
+    /// <param name="AHitStore"><!-- drag-lint:auto type -->out Integer</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4 (DRagLint.Index.LibraryOracle.pas)</para>
     /// <para>Calls: Default, DRagLint.Index.LibraryOracle.IsRootAncestorName, DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.Kids, SameText</para>
     /// <para>Reads: FTypes</para>
-    /// <para>Mutates: AHit (out)</para>
+    /// <para>Mutates: AHit (out), AHitStore (out)</para>
     /// <seealso cref="DRagLint.Index.LibraryOracle.IsRootAncestorName"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Kids"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function ImplicitRootMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean;
+    function ImplicitRootMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol;
+      out AHitStore: Integer): Boolean;
     /// <summary><!-- drag-lint:auto sum -->One target whichever candidate the type name
     /// means: every candidate is a class and each declares the member under the same
     /// qualified name. Only the candidates AUses can see are asked when any is visible (a
@@ -477,13 +648,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Bind (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember, DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf, SameText</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4, DRagLint.Index.LibraryOracle.TLibraryOracle.NoteLocal, DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf, SameText</para>
     /// <para>Reads: FTypes</para>
     /// <seealso cref="DRagLint.Index.LibraryOracle.NormalizeTypeLeaf"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.NoteLocal"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AgreedMember(const ATypeText, AMember: string; AKind: TExternalKind; const AUses: TArray<string>): string;
@@ -492,16 +663,17 @@ type
     /// <returns><!-- drag-lint:auto type -->TArray&lt;TLibCand&gt;</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.NamesVisibleType (DRagLint.Index.LibraryOracle.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.NamesVisibleType (DRagLint.Index.LibraryOracle.pas) (+3 more)</para>
     /// <para>Calls: DRagLint.Index.LibraryOracle.InUses</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Index.LibraryOracle.InUses"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>;
+    class function VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>; static;
     /// <summary><!-- drag-lint:auto sum -->How many qualified routines named AMember live
     /// in a unit the file uses whose name is AChain, written whole (`System.SysUtils`) or
     /// as the suffix InUses accepts (`SysUtils`).</summary>
@@ -518,9 +690,9 @@ type
     /// <para>Mutates: AQName (out)</para>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnitRoutine(const AChain, AMember: string; const AUses: TArray<string>; out AQName: string): Integer;
@@ -531,14 +703,15 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Bind (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead.Finish (DRagLint.Index.LibraryOracle.pas) ?</para>
-    /// <para>Calls: DRagLint.Index.LibraryOracle.MemberTypeText, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember, DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses, DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper, Trim</para>
-    /// <para>Mutates: AReason (out), ACand (var)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Bind (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead.Finish (DRagLint.Index.LibraryOracle.pas) ?, DRagLint.Index.LibraryOracle.TLibraryOracle.IndexDefaultTarget (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Index.LibraryOracle.MemberTypeText, DRagLint.Index.LibraryOracle.StepArrayDims, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4, DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperty, DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses, DRagLint.Index.LibraryOracle.TLibraryOracle.NamesOwnerGeneric, DRagLint.Index.LibraryOracle.TLibraryOracle.StepPending.Pick, PickTypeOrHelper, StartsText, Trim, TrimRight</para>
+    /// <para>Complexity: 22 (cyclomatic, outer body), 105 lines (full implementation)</para>
+    /// <para>Mutates: AReason (out)</para>
     /// <seealso cref="DRagLint.Index.LibraryOracle.MemberTypeText"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.StepArrayDims"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperty"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function StepPending(var ACand: TLibCand; const APending: string; const AHelperUses: TArray<string>;
@@ -546,19 +719,130 @@ type
     { 1.63 FOLD-RES F5: the `indexed default` property ACand or its nearest ancestor declares (what `X[i]` reads).
       1.65 EXT165-RES X4: an OVERLOADED default property (several rows of one name) answers only when every
       overload has the same type -- the oracle cannot tell which overload the site's index picks. }
-    function DefaultProperty(const ACand: TLibCand; out AHit: TSymbol): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->1.63 FOLD-RES F5: the `indexed default`
+    /// property ACand or its nearest ancestor declares (what `X[i]` reads). 1.65
+    /// EXT165-RES X4: an OVERLOADED default property (several rows of one name) answers
+    /// only when every overload has the same type -- the oracle cannot tell which
+    /// overload the site's index picks.</summary>
+    /// <param name="ACand"><!-- drag-lint:auto type -->const TLibCand</param>
+    /// <param name="AHit"><!-- drag-lint:auto type -->out TSymbol</param>
+    /// <param name="AHitStore"><!-- drag-lint:auto type -->out Integer</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: True.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.StepPending (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.MemberTypeText, DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperties, SameText</para>
+    /// <para>Mutates: AHit (out)</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.MemberTypeText"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperties"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function DefaultProperty(const ACand: TLibCand; out AHit: TSymbol; out AHitStore: Integer): Boolean;
     { 1.65 EXT165-RES X4: every `indexed default` property row of the nearest type in ACand's lookup order that
-      declares one ([] when none does); `indexed` and `default` are matched as WORDS, never inside `nodefault`. }
-    function DefaultProperties(const ACand: TLibCand): TArray<TSymbol>;
+      declares one ([] when none does); `indexed` and `default` are matched as WORDS, never inside `nodefault`.
+      1.67 COND-ORACLE: AStore = the store those rows belong to. }
+    /// <summary><!-- drag-lint:auto sum -->1.65 EXT165-RES X4: every `indexed default`
+    /// property row of the nearest type in ACand's lookup order that declares one ([]
+    /// when none does); `indexed` and `default` are matched as WORDS, never inside
+    /// `nodefault`. 1.67 COND-ORACLE: AStore = the store those rows belong to.</summary>
+    /// <param name="ACand"><!-- drag-lint:auto type -->const TLibCand</param>
+    /// <param name="AStore"><!-- drag-lint:auto type -->out Integer</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;TSymbol&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperty (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.IndexDefaultTarget (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.HasDirectiveWord, DRagLint.Index.LibraryOracle.TLibraryOracle.Kids, DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks</para>
+    /// <para>Mutates: AStore (out)</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.HasDirectiveWord"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Kids"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function DefaultProperties(const ACand: TLibCand; out AStore: Integer): TArray<TSymbol>;
     { 1.65 EXT165-RES X1: the qualified name of the default property an `index-access` ref (`L[0]`) reaches on the
       library type ATypeText after APending; '' (AReason no-member) for the OWN index of an indexed property
       (`L.Items[0]`), an array or string value, or no default property. Overloads share one qualified name. }
+    /// <summary><!-- drag-lint:auto sum -->1.65 EXT165-RES X1: the qualified name of the
+    /// default property an `index-access` ref (`L[0]`) reaches on the library type
+    /// ATypeText after APending; '' (AReason no-member) for the OWN index of an indexed
+    /// property (`L.Items[0]`), an array or string value, or no default property.
+    /// Overloads share one qualified name.</summary>
+    /// <param name="ATypeText"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="APending"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AUses"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
+    /// <param name="AReason"><!-- drag-lint:auto type -->out string</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: ''; Props[0].QualifiedName.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Bind (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: Copy, DRagLint.Index.LibraryOracle.ArrayElementText, DRagLint.Index.LibraryOracle.HasDirectiveWord, DRagLint.Index.LibraryOracle.MemberTypeText, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/3, DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperties, DRagLint.Index.LibraryOracle.TLibraryOracle.NoteLocal, DRagLint.Index.LibraryOracle.TLibraryOracle.PickType, DRagLint.Index.LibraryOracle.TLibraryOracle.StepPending, SameText</para>
+    /// <para>Complexity: 13 (cyclomatic, outer body), 29 lines (full implementation)</para>
+    /// <para>Mutates: AReason (out)</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.ArrayElementText"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.HasDirectiveWord"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.MemberTypeText"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperties"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function IndexDefaultTarget(const ATypeText, APending: string; const AUses: TArray<string>;
       out AReason: string): string;
-    { 1.63 FOLD-RES F5: ACand's rows, then every resolved ancestor -- the order a member is looked up in. }
-    function VisitIds(const ACand: TLibCand): TArray<Int64>;
+    { 1.63 FOLD-RES F5: ACand's rows, then every resolved ancestor -- the order a member is looked up in.
+      1.67 COND-ORACLE: with a project copy (SetShadow), an ancestor in a copied library file is replaced by
+      the copy's rows and the copy's OWN chain (other copies; a parent the project does not hold is looked up
+      in the library by name) -- what the library reaches through the shadowed ancestor is its build, not the
+      project's, and is dropped. ADepth bounds that recursion. }
+    /// <summary><!-- drag-lint:auto sum -->1.63 FOLD-RES F5: ACand's rows, then every
+    /// resolved ancestor -- the order a member is looked up in. 1.67 COND-ORACLE: with a
+    /// project copy (SetShadow), an ancestor in a copied library file is replaced by the
+    /// copy's rows and the copy's OWN chain (other copies; a parent the project does not
+    /// hold is looked up in the library by name) -- what the library reaches through the
+    /// shadowed ancestor is its build, not the project's, and is dropped. ADepth bounds
+    /// that recursion.</summary>
+    /// <param name="ACand"><!-- drag-lint:auto type -->const TLibCand</param>
+    /// <param name="ADepth"><!-- drag-lint:auto type -->Integer</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;TOracleLink&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4 (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.DefaultProperties (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.IsRootAncestorName, DRagLint.Index.LibraryOracle.TLibraryOracle.Admits, DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors, DRagLint.Index.LibraryOracle.TLibraryOracle.CopyCand, DRagLint.Index.LibraryOracle.TLibraryOracle.CopyRows, DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses, DRagLint.Index.LibraryOracle.TLibraryOracle.PickType, DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks, DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks.AddLink</para>
+    /// <para>Complexity: 20 (cyclomatic, outer body), 73 lines (full implementation)</para>
+    /// <para>Reads: FOverlay, FDeclUses   Writes: FDeclUses</para>
+    /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.IsRootAncestorName"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.CopyCand"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.CopyRows"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function VisitLinks(const ACand: TLibCand; ADepth: Integer): TArray<TOracleLink>;
     { 1.63 FOLD-RES F5: True when ATypeText names a generic parameter of the type declaring AMember (`TList<T>.Items: T`):
       the library declaration cannot say what T is at the site, so the step declines. }
+    /// <summary><!-- drag-lint:auto sum -->1.63 FOLD-RES F5: True when ATypeText names a
+    /// generic parameter of the type declaring AMember (`TList&lt;T&gt;.Items: T`): the
+    /// library declaration cannot say what T is at the site, so the step declines.</summary>
+    /// <param name="AStore"><!-- drag-lint:auto type -->Integer</param>
+    /// <param name="AMember"><!-- drag-lint:auto type -->const TSymbol</param>
+    /// <param name="ATypeText"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.StepPending (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, SameText, Trim</para>
+    /// <para>Reads: FStores</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function NamesOwnerGeneric(AStore: Integer; const AMember: TSymbol; const ATypeText: string): Boolean;
     /// <param name="ACand"><!-- drag-lint:auto type -->const TLibCand</param>
     /// <param name="AMember"><!-- drag-lint:auto type -->const string</param>
@@ -568,13 +852,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Bind (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead.Finish (DRagLint.Index.LibraryOracle.pas) ?</para>
-    /// <para>Calls: DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4, DRagLint.Index.LibraryOracle.TLibraryOracle.NoteLocal</para>
     /// <para>Mutates: AReason (out)</para>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.NoteLocal"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MemberOf(const ACand: TLibCand; const AMember: string; AKind: TExternalKind;
@@ -585,21 +869,21 @@ type
     /// <param name="AUsesUnits"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
     /// <param name="AOwnUses"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
     /// <param name="ACand"><!-- drag-lint:auto type -->out TLibCand</param>
-    /// <returns><!-- drag-lint:auto -->Integer -- Observed: 0; CountVisible(AOwnUses +
-    /// ['system', 'sysinit'], ACand); CountVisible(Visible, ACand).</returns>
+    /// <returns><!-- drag-lint:auto -->Integer -- Observed: 0; Decide(ExactTypes,
+    /// ExactNamed, ACand); Decide(Types, Named, ACand).</returns>
     /// <returns>How many visible declarations carry the name (ACand set only for exactly 1); 0
     /// also when a visible library TYPE has the name. AOwnUses decide first, as in BindBare.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindBareRead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.RoutineResultText (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel.CountVisible, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf, InUses</para>
+    /// <para>Calls: CountVisible, Default, DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel.Decide, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.SpelledAs, InUses, VisibleOf</para>
     /// <para>Reads: FTypes, FRoutines, FValues</para>
     /// <para>Mutates: ACand (out)</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel.CountVisible"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel.Decide"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.SpelledAs"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BareUnitLevel(const AName: string; const AUsesUnits, AOwnUses: TArray<string>; out ACand: TLibCand): Integer;
@@ -609,12 +893,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Bind (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.BindIntrinsic (DRagLint.Index.LibraryOracle.pas)</para>
-    /// <para>Reads: FStats   Writes: FLastKind</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 20 lines (full implementation)</para>
+    /// <para>Reads: FStats   Writes: FLastKind, FLastLocalId</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Count(const AResult, AReason: string): string;
@@ -624,25 +909,25 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.CallGraph.DoFindCallees (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create (DRagLint.Lint.OpaqueToAnalysis.pas)</para>
     /// <para>constructor</para>
-    /// <para>Writes: FStores, FTypes, FValues, FRoutines, FKids, FAncestors, FStems, FFileUses (+3 more)</para>
+    /// <para>Writes: FStores, FTypes, FValues, FRoutines, FKids, FAncestors, FStems, FFileUses (+7 more)</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStores: TArray<ISymbolStore>);
     /// <summary>Frees the caches; the stores are the caller's.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FAliases, FHelperTypes, FHelperMembers, FFileUses, FStems, FAncestors, FKids, FRoutines (+2 more)</para>
+    /// <para>Reads: FCopies, FAdmits, FShadow, FAliases, FHelperTypes, FHelperMembers, FFileUses, FStems (+5 more)</para>
     /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -668,14 +953,14 @@ type
     /// subscript reaches (IndexDefaultTarget).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.CallGraph.EmitExternalCallees (DRagLint.CLI.CallGraph.pas), DRagLint.Context.Bundler.OracleTarget (DRagLint.Context.Bundler.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember, DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare, DRagLint.Index.LibraryOracle.TLibraryOracle.Count, DRagLint.Index.LibraryOracle.TLibraryOracle.MemberOf, DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper, DRagLint.Index.LibraryOracle.TLibraryOracle.StepPending</para>
-    /// <para>Reads: FStores</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember, DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare, DRagLint.Index.LibraryOracle.TLibraryOracle.Count, DRagLint.Index.LibraryOracle.TLibraryOracle.IndexDefaultTarget, DRagLint.Index.LibraryOracle.TLibraryOracle.MemberOf, DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper, DRagLint.Index.LibraryOracle.TLibraryOracle.StepPending</para>
+    /// <para>Reads: FStores   Writes: FLastLocalId</para>
     /// <para>Mutates: AReason (out)</para>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Count"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.IndexDefaultTarget"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.MemberOf"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Bind(const ATypeText, APending, AMember: string; AKind: TExternalKind;
@@ -693,12 +978,12 @@ type
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: Copy, DRagLint.Index.LibraryOracle.IsIdent, DRagLint.Index.LibraryOracle.TLibraryOracle.Count, DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType, Pos, SameText</para>
     /// <para>Returns: ''; Count(INTRINSIC_DYNARRAY_CREATE, R_INTRINSIC)</para>
-    /// <para>Reads: FStores   Writes: FLastKind</para>
+    /// <para>Reads: FStores   Writes: FLastKind, FLastLocalId</para>
     /// <seealso cref="DRagLint.Index.LibraryOracle.IsIdent"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Count"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BindIntrinsic(const AReceiver, AMember: string; const AUsesUnits: TArray<string>): string;
@@ -708,12 +993,56 @@ type
     /// <param name="ATypeText">The declared type text, as written.</param>
     /// <param name="AUsesUnits">The calling file's used units.</param>
     /// <returns>True when every visible library alias of the name is one; False with no store open.</returns>
-    /// <remarks>No counter moves: the caller binds the site itself (EXTERNAL_KIND_INTRINSIC).</remarks>
+    /// <remarks>
+    /// No counter moves: the caller binds the site itself (EXTERNAL_KIND_INTRINSIC).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicText (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.InQualifier, DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType, DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType.IntrinsicSig, DRagLint.Index.LibraryOracle.TLibraryOracle.NamesVisibleType, DRagLint.Index.LibraryOracle.TLibraryOracle.VisibleOf, LowerCase, Trim</para>
+    /// <para>Reads: FStores, FAliases</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.NormalizeTypeLeaf"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.InQualifier"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType.IntrinsicSig"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function IsForInIntrinsicType(const ATypeText: string; const AUsesUnits: TArray<string>): Boolean;
     /// <summary>The kind of the last non-empty answer of Bind / BindHead / BindBare /
     /// BindIntrinsic: '' (a routine), EXTERNAL_KIND_INDIRECT or EXTERNAL_KIND_INTRINSIC.</summary>
     /// <remarks>Read it right after the call whose answer it describes; the next call resets it.</remarks>
     property LastKind: string read FLastKind;
+    /// <summary>1.67 COND-ORACLE (SPEC-COND-INDEX section 3, resolve pass): makes the library units
+    /// AProjectStore holds as COPIES (its project_copies rows: a library unit indexed with the
+    /// project's own defines) shadow the library's rows of the same files.</summary>
+    /// <param name="AProjectStore">The project index the resolve pass writes; the oracle does not
+    /// own it. nil, an index without the table or with no row: nothing changes.</param>
+    /// <remarks>
+    /// After it, no answer comes from a library file whose path (case-insensitive) is a copy:
+    /// a type, routine, value or helper of that file is replaced by the copy's row of the same
+    /// qualified name, and a library chain that reaches a copied ancestor continues with the
+    /// copy's own chain (LastLocalId names the project symbol that answered). A member only the
+    /// project build declares is found; one only the library build declares is not. The project
+    /// store joins FStores as an extra store that admits copied files only.
+    /// Call once, right after Create and before the first bind; a second call is ignored, and so
+    /// is a call on an oracle with no library store (Length(stores) = 0 stays "no-store").
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.CallGraph.DoFindCallees (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create (DRagLint.Lint.OpaqueToAnalysis.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies, DRagLint.Core.Interfaces.ISymbolStore.HasProjectCopies, LowerCase</para>
+    /// <para>Reads: FOverlay, FStores, FShadow   Writes: FOverlay, FStores</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.HasProjectCopies"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    procedure SetShadow(const AProjectStore: ISymbolStore);
+    /// <summary>1.67 COND-ORACLE: the PROJECT symbol id behind the last non-empty answer of Bind /
+    /// BindHead / BindBare when it came from a project copy (SetShadow); 0 otherwise.</summary>
+    /// <remarks>Read it right after the call whose answer it describes; each of those calls resets
+    /// it. The answer's qualified name is the copy's; a resolve pass that writes edges into the
+    /// project index binds this id instead of the name (TCallResolver.AdoptCopyAnswer).</remarks>
+    property LastLocalId: Int64 read FLastLocalId;
     /// <summary>Binds a receiver whose HEAD identifier no project rung typed: in Delphi's
     /// order, a member inherited by the enclosing class from AScopeType, a routine of a used
     /// unit the whole chain names (`System.SysUtils.DeleteFile`), a library type, a library
@@ -734,10 +1063,10 @@ type
     /// the type rung behaves as it always did. Several visible values decline.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.JudgeHead (DRagLint.Lint.OpaqueToAnalysis.pas)</para>
-    /// <para>Calls: DRagLint.Index.LibraryOracle.MemberTypeText, DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead.Finish, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.Count, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember, DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType, DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses, DRagLint.Index.LibraryOracle.TLibraryOracle.Pick, DRagLint.Index.LibraryOracle.TLibraryOracle.PickType, DRagLint.Index.LibraryOracle.TLibraryOracle.UnitRoutine (+6 more)</para>
+    /// <para>Calls: DRagLint.Index.LibraryOracle.MemberTypeText, DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead.Finish, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.Count, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4, DRagLint.Index.LibraryOracle.TLibraryOracle.IsDynArrayType, DRagLint.Index.LibraryOracle.TLibraryOracle.LibraryUses, DRagLint.Index.LibraryOracle.TLibraryOracle.Pick, DRagLint.Index.LibraryOracle.TLibraryOracle.PickType, DRagLint.Index.LibraryOracle.TLibraryOracle.UnitRoutine (+6 more)</para>
     /// <para>Returns: ''; Count('', R_NO_MEMBER); Count(Finish(C.Name), AReason); Count('', Why); Count(INTRINSIC_DYNARRAY_CREATE, R_INTRINSIC); Count('', R_NO_TYPE)</para>
-    /// <para>Complexity: 24 (cyclomatic, outer body), 86 lines (full implementation)</para>
-    /// <para>Reads: FStores, FValues, FTypes</para>
+    /// <para>Complexity: 24 (cyclomatic, outer body), 88 lines (full implementation)</para>
+    /// <para>Reads: FStores, FValues, FTypes   Writes: FLastLocalId</para>
     /// <para>Mutates: AReason (out), ATypeText (out)</para>
     /// <seealso cref="DRagLint.Index.LibraryOracle.MemberTypeText"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BindHead.Finish"/>
@@ -764,15 +1093,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Bind (DRagLint.Index.LibraryOracle.pas), DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.JudgeBare (DRagLint.Lint.OpaqueToAnalysis.pas)</para>
-    /// <para>Calls: Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare.CountVisible, DRagLint.Index.LibraryOracle.TLibraryOracle.Count, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember, DRagLint.Index.LibraryOracle.TLibraryOracle.PickType, InUses</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 43 lines (full implementation)</para>
-    /// <para>Reads: FStores</para>
+    /// <para>Calls: CountVisible, DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare.Decide, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.Count, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/4, DRagLint.Index.LibraryOracle.TLibraryOracle.NoteLocal, DRagLint.Index.LibraryOracle.TLibraryOracle.PickType, DRagLint.Index.LibraryOracle.TLibraryOracle.SpelledAs, InUses</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 59 lines (full implementation)</para>
+    /// <para>Reads: FStores, FRoutines   Writes: FLastLocalId</para>
     /// <para>Mutates: AReason (out)</para>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare.CountVisible"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare.Decide"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Count"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.PickType"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.NoteLocal"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BindBare(const AName: string; const AUsesUnits: TArray<string>; const AScopeType: string;
@@ -796,7 +1125,7 @@ type
     /// Enum values are not unit-level declarations and are not bound.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember, DRagLint.Index.LibraryOracle.TLibraryOracle.PickType, SameText</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/3, DRagLint.Index.LibraryOracle.TLibraryOracle.PickType, SameText</para>
     /// <para>Returns: ''; Hit.QualifiedName; C.QName</para>
     /// <para>Reads: FStores</para>
     /// <para>Mutates: AKind (out), ASignatures (out)</para>
@@ -804,11 +1133,46 @@ type
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.PickType"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BindBareRead(const AName: string; const AUsesUnits: TArray<string>; const AScopeType: string;
       out AKind: TSymbolKind; out ASignatures: TArray<string>; const AOwnUses: TArray<string> = nil): string;
+    /// <summary>1.67 EXT-CATCH TYU-1: the LIBRARY class, interface or record a type name written
+    /// in the project stands for (`Memo1: TMemo`).</summary>
+    /// <param name="AName">The type name as written: unqualified, without generic arguments.</param>
+    /// <param name="ASiteGeneric">1 when generic arguments follow the name at the site
+    /// (`TList&lt;Integer&gt;`), 0 when none do, -1 when the site text is not known. A generic
+    /// site names only a generic declaration, a bare site only a non-generic one.</param>
+    /// <param name="AUsesUnits">As for Bind; the System unit is always visible.</param>
+    /// <param name="ADeclUses">The uses visible at the site in source order (System, SysInit,
+    /// the interface uses, then the implementation uses written above it), lower-cased; nil =
+    /// not known.</param>
+    /// <returns>The qualified name; '' when no store is open, no declaration of the name is
+    /// visible, or several are and the tie rules of Pick do not split them.</returns>
+    /// <remarks>
+    /// Only a declaration in a unit the file can see counts: a library type of the name in a
+    /// unit it does not use, or in the implementation section of one it does (1.67 TYU1B), is
+    /// not what it names. Among several visible ones the file's own uses
+    /// decide (OwnUses), then the unit used LAST in ADeclUses wins, as the compiler does. A type
+    /// alias of a class, record or interface answers its target; an enum, set, pointer or simple
+    /// type is not answered. A project copy (SetShadow) takes part in the pick in place of the
+    /// library file it shadows; its qualified name is the library unit's. Never counted into
+    /// Stats.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.InUses, DRagLint.Index.LibraryOracle.TLibraryOracle.Cached, DRagLint.Index.LibraryOracle.TLibraryOracle.Pick, DRagLint.Index.LibraryOracle.TLibraryOracle.ScopeVisible, SameText, Trim</para>
+    /// <para>Returns: ''; C.QName</para>
+    /// <para>Reads: FStores, FTypes</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.InUses"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Pick"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.ScopeVisible"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function BindTypeName(const AName: string; ASiteGeneric: Integer;
+      const AUsesUnits, ADeclUses: TArray<string>): string;
     /// <summary>1.51.1 B06: the declared result type text of the ONE library unit-level
     /// FUNCTION a bare name stands for (`HiLibReg` in `HiLibReg.OpenKey`, `var R := HiLibReg`).</summary>
     /// <param name="AName">The function name as written, without arguments.</param>
@@ -824,7 +1188,7 @@ type
     /// name from the project file, so a type name two visible units declare stays undecided.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.MemberTypeText, DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember, DRagLint.Index.LibraryOracle.TLibraryOracle.PickType, SameText</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.LibraryOracle.MemberTypeText, DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel, DRagLint.Index.LibraryOracle.TLibraryOracle.DeclaringMember/3, DRagLint.Index.LibraryOracle.TLibraryOracle.PickType, SameText</para>
     /// <para>Returns: ''; Text</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 20 lines (full implementation)</para>
     /// <para>Reads: FStores</para>
@@ -860,8 +1224,8 @@ type
     /// <seealso cref="DRagLint.Index.LibraryOracle.NormalizeTypeLeaf"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Cached"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.CandProvesAbsent"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MemberProvablyAbsent(const ATypeText, AMember: string; const AProjectStore: ISymbolStore): Boolean;
@@ -897,15 +1261,15 @@ type
     /// <returns>Whether the compiler can reach AStem from AUses.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.Pick (DRagLint.Index.LibraryOracle.pas)</para>
+    /// <para>Called from: DRagLint.Index.LibraryOracle.TLibraryOracle.BindTypeName (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.Pick (DRagLint.Index.LibraryOracle.pas)</para>
     /// <para>Calls: Copy</para>
     /// <para>Returns: False</para>
     /// <para>Reads: FNamespaces</para>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Admits"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Ancestors"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Bind"/>
-    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ScopeVisible(const AStem: string; const AUses: TArray<string>): Boolean;  end;
@@ -917,7 +1281,7 @@ type
 /// name (`array of T`, `class of T`, a set, a procedural type).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TargetStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.ChainStep (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfFunctionResult/3 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfInheritedReceiver (DRagLint.Index.CallResolver.pas) (+9 more)</para>
+/// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.SharedResultOverload (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TargetStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.ChainStep (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfFunctionResult/3 (DRagLint.Index.CallResolver.pas) (+12 more)</para>
 /// <para>Calls: Copy, DRagLint.Index.LibraryOracle.IsIdent, Pos, Trim</para>
 /// <seealso cref="DRagLint.Index.LibraryOracle.IsIdent"/>
 /// <!-- drag-lint:auto END -->
@@ -930,7 +1294,7 @@ function NormalizeTypeLeaf(const ATypeText: string): string;
 /// its own floor list.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LibraryProvesAbsent (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.SurfaceComplete (DRagLint.Index.CallResolver.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CandProvesAbsent (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember (DRagLint.Index.LibraryOracle.pas)</para>
+/// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LibraryProvesAbsent (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.SurfaceComplete (DRagLint.Index.CallResolver.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.CandProvesAbsent (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.ImplicitRootMember (DRagLint.Index.LibraryOracle.pas), DRagLint.Index.LibraryOracle.TLibraryOracle.VisitLinks (DRagLint.Index.LibraryOracle.pas)</para>
 /// <para>Calls: Copy, LastDelimiter, LowerCase</para>
 /// <para>Returns: (N = 'tobject') or (N = 'iinterface') or (N = 'iunknown')</para>
 /// <!-- drag-lint:auto END -->
@@ -949,6 +1313,9 @@ const
   /// <summary>1.51.1 B04: refs.external_kind of a `read` ref that names a library routine as a
   /// VALUE (`@F`, a procedural argument): its identity, not a call.</summary>
   EXTERNAL_KIND_PROC_VALUE     = 'proc-value';
+  /// <summary>1.67 EXT-CATCH TYU-1: refs.external_kind of a `type_use` ref whose external_target
+  /// names the LIBRARY class, interface or record the written type name stands for.</summary>
+  EXTERNAL_KIND_TYPE           = 'type';
 
 implementation
 
@@ -972,6 +1339,8 @@ const
   R_LATE_BOUND= 'late-bound';  // D10: the routine is chosen at run time (an event property)
   { How deep IsDynArrayType follows an alias chain (`TBytes = TArray<Byte>` -> `array of T`). }
   MAX_ALIAS_HOPS = 3;
+  { 1.67 COND-ORACLE: how many library <-> copy store crossings VisitLinks follows in one chain. }
+  MAX_COPY_HOPS = 8;
 
 function IsIdent(const S: string): Boolean;
 begin
@@ -1150,10 +1519,17 @@ begin
   FHelperMembers:= TDictionary<string, string>.Create;
   FHelperTypes  := TDictionary<string, TArray<TLibCand>>.Create;
   FAliases      := TDictionary<string, TArray<TLibCand>>.Create;
+  FOverlay      := -1;
+  FShadow       := TDictionary<string, Boolean>.Create;
+  FAdmits       := TDictionary<string, Boolean>.Create;
+  FCopies       := TDictionary<string, TArray<TSymbol>>.Create;
 end;
 
 destructor TLibraryOracle.Destroy;
 begin
+  FCopies.Free;
+  FAdmits.Free;
+  FShadow.Free;
   FAliases.Free;
   FHelperTypes.Free;
   FHelperMembers.Free;
@@ -1167,9 +1543,64 @@ begin
   inherited Destroy;
 end;
 
-function TLibraryOracle.Key(AStore: Integer; AId: Int64): string;
+class function TLibraryOracle.Key(AStore: Integer; AId: Int64): string;  // dl:ok method-order@1cf2 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried from 1.66 (the line was only touched by LOOPZERO-DL); moving method bodies is a move-only refactor with a merge-conflict cost, out of scope for a lint pass
 begin
   Result:= IntToStr(AStore) + '#' + IntToStr(AId);
+end;
+
+procedure TLibraryOracle.SetShadow(const AProjectStore: ISymbolStore);
+begin
+  if (AProjectStore = nil) or (FOverlay >= 0) or (Length(FStores) = 0) or not AProjectStore.HasProjectCopies then Exit;
+  for var R: TProjectCopyRow in AProjectStore.GetProjectCopies do
+    if R.Path <> '' then FShadow.AddOrSetValue(LowerCase(R.Path), True);
+  if FShadow.Count = 0 then Exit;
+  FOverlay:= Length(FStores);
+  FStores := FStores + [AProjectStore];
+end;
+
+function TLibraryOracle.Admits(AStore: Integer; AFileId: Int64): Boolean;
+begin
+  if FOverlay < 0 then Exit(True);
+  if (AStore < 0) or (AStore > High(FStores)) then Exit(False);
+  var K: string:= Key(AStore, AFileId);
+  if FAdmits.TryGetValue(K, Result) then Exit;
+  { a copy is the overlay's to answer and never the library's; the overlay answers nothing else }
+  Result:= FShadow.ContainsKey(LowerCase(FStores[AStore].GetFilePath(AFileId))) = (AStore = FOverlay);
+  FAdmits.Add(K, Result);
+end;
+
+function TLibraryOracle.CopyRows(AStore: Integer; ALibId: Int64): TArray<TSymbol>;
+begin
+  Result:= [];
+  if (FOverlay < 0) or (AStore = FOverlay) or (AStore < 0) or (AStore > High(FStores)) then Exit;
+  var K: string:= Key(AStore, ALibId);
+  if FCopies.TryGetValue(K, Result) then Exit;
+  var S: TSymbol:= FStores[AStore].GetSymbolById(ALibId);
+  if S.Id > 0 then
+    for var P: TSymbol in FStores[FOverlay].FindSymbolsByNameAnyCase(S.Name) do { 1.67 STORE-CASE }
+      if (P.Kind in TYPE_KINDS) and SameText(P.QualifiedName, S.QualifiedName) and Admits(FOverlay, P.FileId) then
+        Result:= Result + [P];
+  FCopies.Add(K, Result);
+end;
+
+function TLibraryOracle.CopyCand(const ARows: TArray<TSymbol>): TLibCand;
+begin
+  Result:= Default(TLibCand);
+  if Length(ARows) = 0 then Exit;
+  Result.Store   := FOverlay;
+  Result.QName   := ARows[0].QualifiedName;
+  Result.Name    := ARows[0].Name;
+  Result.UnitStem:= UnitStemOf(FOverlay, ARows[0].FileId);
+  Result.FileId  := ARows[0].FileId;
+  Result.Kind    := ARows[0].Kind;
+  Result.Sig     := ARows[0].Signature;
+  Result.Spelling:= ARows[0].Name;
+  for var P: TSymbol in ARows do Result.Ids:= Result.Ids + [P.Id];
+end;
+
+procedure TLibraryOracle.NoteLocal(AStore: Integer; const AHit: TSymbol);
+begin
+  if (FOverlay >= 0) and (AStore = FOverlay) then FLastLocalId:= AHit.Id;
 end;
 
 function TLibraryOracle.UnitStemOf(AStore: Integer; AFileId: Int64): string;
@@ -1195,7 +1626,7 @@ function TLibraryOracle.Collect(const AName: string; AKinds: TOracleKindSet;
 var
   ByQName: TDictionary<string, Integer>;
 
-  procedure Add(AStore: Integer; const S: TSymbol);
+  procedure Add(AStore: Integer; const S: TSymbol; const ASpelling: string);
   var
     Ix: Integer;
   begin
@@ -1213,6 +1644,7 @@ var
     C.FileId  := S.FileId;
     C.Kind    := S.Kind;
     C.Sig     := S.Signature;
+    C.Spelling:= ASpelling;
     ByQName.Add(LowerCase(S.QualifiedName), Length(Result));
     Result:= Result + [C];
   end;
@@ -1224,12 +1656,18 @@ begin
     for var Si:= 0 to High(FStores) do
     begin
       if FStores[Si] = nil then Continue;
-      for var S: TSymbol in FStores[Si].FindSymbolsByExactName(AName) do
+      { 1.67 STORE-CASE: every spelling. The exact lookup retried NOCASE only on
+        zero rows, so a parameter `power` hid System.Math.Power from `power(...)`,
+        and the lower-cased cache key (Cached) then served that answer to every
+        other spelling in the run. }
+      for var S: TSymbol in FStores[Si].FindSymbolsByNameAnyCase(AName) do
       begin
         if not SameText(S.Name, AName) then Continue;
+        { 1.67 COND-ORACLE: a copied file answers from the overlay only (SetShadow). }
+        if not Admits(Si, S.FileId) then Continue;
         { Unit level only: a nested `TOuter.TDataSet` is not what `TDataSet` names. }
         if not SameText(S.QualifiedName, UnitStemOf(Si, S.FileId) + '.' + S.Name) then Continue;
-        if S.Kind in AKinds then Add(Si, S)
+        if S.Kind in AKinds then Add(Si, S, S.Name)
         else if AFollowAlias and (S.Kind = skTypeAlias) then
           for var A: TTypeAncestor in Ancestors(Si, S.Id) do
           begin
@@ -1238,7 +1676,10 @@ begin
             if (A.Ordinal = 0) and A.Resolved and (A.SymbolId > 0) then
             begin
               var T: TSymbol:= FStores[Si].GetSymbolById(A.SymbolId);
-              if T.Kind in AKinds then Add(Si, T);
+              if T.Kind not in AKinds then Break;
+              if Admits(Si, T.FileId) then Add(Si, T, S.Name) { spelled as the alias }
+              else
+                for var P: TSymbol in CopyRows(Si, T.Id) do Add(FOverlay, P, S.Name); { the target's copy }
             end;
             Break;
           end;
@@ -1258,11 +1699,27 @@ begin
   ACache.Add(K, Result);
 end;
 
+class function TLibraryOracle.SpelledAs(const ACands: TArray<TLibCand>; const ASpelling: string): TArray<TLibCand>;
+begin
+  Result:= [];
+  for var C: TLibCand in ACands do
+    if C.Spelling = ASpelling then Result:= Result + [C];
+end;
+
 function TLibraryOracle.Pick(const ACands: TArray<TLibCand>; const AUses: TArray<string>;
-  out ACand: TLibCand; out AReason: string; const ADeclUses: TArray<string>): Boolean;
+  out ACand: TLibCand; out AReason: string; const ADeclUses: TArray<string>; const ASpelling: string): Boolean;
 var
   Hits: Integer;
 begin
+  { 1.67 STORE-CASE: ACands holds every spelling of the name. The ones spelled as the site
+    spells it decide first -- the set, and so the answer, the exact-case lookup gave -- and the
+    other spellings take part only when those give none. }
+  if ASpelling <> '' then
+  begin
+    var Exact: TArray<TLibCand>:= SpelledAs(ACands, ASpelling);
+    if (Length(Exact) > 0) and (Length(Exact) < Length(ACands))
+       and Pick(Exact, AUses, ACand, AReason, ADeclUses) then Exit(True);
+  end;
   Result := False;
   AReason:= '';
   ACand  := Default(TLibCand);
@@ -1399,7 +1856,7 @@ begin
         Generic:= Generic + [C];
     if Length(Generic) > 0 then Cands:= Generic;
   end;
-  Result:= Pick(Cands, AUses, ACand, AReason, Decl);
+  Result:= Pick(Cands, AUses, ACand, AReason, Decl, Leaf);
 end;
 
 { E-RECV-UNDECIDABLE D08: True when ATypeText names a dynamic array type: `TArray<X>` (the
@@ -1421,7 +1878,7 @@ end;
 { The candidates a UNIT-QUALIFIED text can mean (`SysUtils.TBytes` -> System.SysUtils's, as
   Spring writes it): declared in a unit whose name is the qualifier or ends with `.qualifier`.
   An unqualified text keeps every candidate. }
-function TLibraryOracle.InQualifier(const AText: string; const ACands: TArray<TLibCand>): TArray<TLibCand>;
+class function TLibraryOracle.InQualifier(const AText: string; const ACands: TArray<TLibCand>): TArray<TLibCand>;
 begin
   var Plain: string:= AText;
   var Lt: Integer:= Pos('<', Plain);
@@ -1453,8 +1910,9 @@ function TLibraryOracle.BindIntrinsic(const AReceiver, AMember: string; const AU
 begin
   var Lt: Integer:= Pos('<', AReceiver);
   var GenericHead: Boolean:= (Lt > 1) and AReceiver.EndsWith('>') and IsIdent(Copy(AReceiver, 1, Lt - 1));
-  Result   := '';
-  FLastKind:= '';
+  Result      := '';
+  FLastKind   := '';
+  FLastLocalId:= 0;
   if (Length(FStores) > 0) and SameText(AMember, 'Create') and GenericHead
      and IsDynArrayType(AReceiver, AUsesUnits + [IMPLICIT_ROOT_UNIT, 'sysinit'], 0) then
     Result:= Count(INTRINSIC_DYNARRAY_CREATE, R_INTRINSIC);
@@ -1503,7 +1961,7 @@ begin
     for var H: THelperEdge in FStores[Si].FindHelpersOfType(ALeaf) do
     begin
       var S: TSymbol:= FStores[Si].GetSymbolById(H.HelperSymbolId);
-      if S.Id <= 0 then Continue;
+      if (S.Id <= 0) or not Admits(Si, S.FileId) then Continue;
       var C: TLibCand:= Default(TLibCand);
       C.Store   := Si;
       C.Ids     := [S.Id];
@@ -1567,34 +2025,113 @@ begin
   FAncestors.Add(K, Result);
 end;
 
-function TLibraryOracle.VisitIds(const ACand: TLibCand): TArray<Int64>;
+function TLibraryOracle.VisitLinks(const ACand: TLibCand; ADepth: Integer): TArray<TOracleLink>;
+
+  procedure AddLink(AStore: Integer; AId: Int64);
+  var
+    L: TOracleLink;
+  begin
+    L.Store:= AStore;
+    L.Id   := AId;
+    Result := Result + [L];
+  end;
+
+var
+  Beyond: TDictionary<Int64, Boolean>;
 begin
-  Result:= ACand.Ids;
-  for var Id: Int64 in ACand.Ids do
-    for var A: TTypeAncestor in Ancestors(ACand.Store, Id) do
-      if A.Resolved and (A.SymbolId > 0) then Result:= Result + [A.SymbolId];
+  Result:= [];
+  for var Id: Int64 in ACand.Ids do AddLink(ACand.Store, Id);
+  if FOverlay < 0 then
+  begin
+    { No project copy: the store's own transitive chain, as before 1.67. }
+    for var Id: Int64 in ACand.Ids do
+      for var A: TTypeAncestor in Ancestors(ACand.Store, Id) do
+        if A.Resolved and (A.SymbolId > 0) then AddLink(ACand.Store, A.SymbolId);
+    Exit;
+  end;
+  if ADepth > MAX_COPY_HOPS then Exit;
+  if ACand.Store = FOverlay then
+  begin
+    { The copy's own chain: its resolved ancestors that are copies too, then a parent the project does
+      not hold, named from the copy's uses, looked up in the library (a root name is ImplicitRootMember's). }
+    for var Id: Int64 in ACand.Ids do
+      for var A: TTypeAncestor in Ancestors(FOverlay, Id) do
+        if A.Resolved and (A.SymbolId > 0) then
+        begin
+          if Admits(FOverlay, A.FileId) then AddLink(FOverlay, A.SymbolId);
+        end
+        else if not IsRootAncestorName(A.Name) then
+        begin
+          var Parent: TLibCand;
+          var Why   : string;
+          var Decl  : TArray<string>:= FDeclUses; { PickType consumes DeclUses: it belongs to the receiver's pick }
+          FDeclUses:= nil;
+          try
+            if PickType(A.Name, LibraryUses(FOverlay, ACand.FileId) + [IMPLICIT_ROOT_UNIT, 'sysinit'], Parent, Why) then
+              Result:= Result + VisitLinks(Parent, ADepth + 1);
+          finally
+            FDeclUses:= Decl;
+          end;
+        end;
+    Exit;
+  end;
+  { A library type: its chain up to an ancestor in a copied file, which the copy (and the copy's chain)
+    replaces; what the library reaches THROUGH that ancestor is the library build's chain, dropped. }
+  Beyond:= TDictionary<Int64, Boolean>.Create;
+  try
+    for var Id: Int64 in ACand.Ids do
+      for var A: TTypeAncestor in Ancestors(ACand.Store, Id) do
+        if A.Resolved and (A.SymbolId > 0) and not Admits(ACand.Store, A.FileId) then
+          for var B: TTypeAncestor in Ancestors(ACand.Store, A.SymbolId) do
+            if B.SymbolId > 0 then Beyond.AddOrSetValue(B.SymbolId, True);
+    for var Id: Int64 in ACand.Ids do
+      for var A: TTypeAncestor in Ancestors(ACand.Store, Id) do
+      begin
+        if not A.Resolved or (A.SymbolId <= 0) or Beyond.ContainsKey(A.SymbolId) then Continue;
+        if Admits(ACand.Store, A.FileId) then AddLink(ACand.Store, A.SymbolId)
+        else
+        begin
+          var Rows: TArray<TSymbol>:= CopyRows(ACand.Store, A.SymbolId);
+          if Length(Rows) > 0 then Result:= Result + VisitLinks(CopyCand(Rows), ADepth + 1);
+        end;
+      end;
+  finally
+    Beyond.Free;
+  end;
 end;
 
 function TLibraryOracle.DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean;
+var
+  HitStore: Integer;
 begin
-  AHit := Default(TSymbol);
-  for var Id: Int64 in VisitIds(ACand) do
-    for var S: TSymbol in Kids(ACand.Store, Id) do
+  Result:= DeclaringMember(ACand, AName, AHit, HitStore);
+end;
+
+function TLibraryOracle.DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol;
+  out AHitStore: Integer): Boolean;
+begin
+  AHit     := Default(TSymbol);
+  AHitStore:= ACand.Store;
+  for var L: TOracleLink in VisitLinks(ACand, 0) do
+    for var S: TSymbol in Kids(L.Store, L.Id) do
       if SameText(S.Name, AName) and (S.Kind <> skParam) then
       begin
-        AHit:= S;
+        AHit     := S;
+        AHitStore:= L.Store;
         Exit(True);
       end;
-  Result:= ImplicitRootMember(ACand, AName, AHit);
+  Result:= ImplicitRootMember(ACand, AName, AHit, AHitStore);
 end;
 
 { The last step of a class's chain, which no ancestor row records when the class has no
   written parent: TObject. Only for a class (an interface or record has no such root) and
   only when every written ancestor resolved: an unknown parent may redeclare the member. }
-function TLibraryOracle.ImplicitRootMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean;
+function TLibraryOracle.ImplicitRootMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol;
+  out AHitStore: Integer): Boolean;
 begin
-  Result:= False;
-  AHit  := Default(TSymbol);
+  Result   := False;
+  AHit     := Default(TSymbol);
+  AHitStore:= ACand.Store;
   if ACand.Kind <> skClass then Exit;
   for var Id: Int64 in ACand.Ids do
     for var A: TTypeAncestor in Ancestors(ACand.Store, Id) do
@@ -1605,7 +2142,8 @@ begin
         for var S: TSymbol in Kids(T.Store, Id) do
           if SameText(S.Name, AName) and (S.Kind <> skParam) then
           begin
-            AHit:= S;
+            AHit     := S;
+            AHitStore:= T.Store;
             Exit(True);
           end;
 end;
@@ -1618,7 +2156,8 @@ end;
 function TLibraryOracle.AgreedMember(const ATypeText, AMember: string; AKind: TExternalKind;
   const AUses: TArray<string>): string;
 var
-  Hit: TSymbol;
+  Hit     : TSymbol;
+  HitStore: Integer;
 begin
   Result:= '';
   var Cands: TArray<TLibCand>:= Cached(FTypes, NormalizeTypeLeaf(ATypeText), TYPE_KINDS, True);
@@ -1626,14 +2165,15 @@ begin
   if Length(Seen) > 0 then Cands:= Seen;
   for var C: TLibCand in Cands do
   begin
-    if (C.Kind <> skClass) or not DeclaringMember(C, AMember, Hit)
+    if (C.Kind <> skClass) or not DeclaringMember(C, AMember, Hit, HitStore)
        or (Hit.Kind not in (if AKind = ekMemberAccess then OK_ACCESS else OK_CALL)) then Exit('');
     if (Result <> '') and not SameText(Result, Hit.QualifiedName) then Exit('');
     Result:= Hit.QualifiedName;
+    NoteLocal(HitStore, Hit);
   end;
 end;
 
-function TLibraryOracle.VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>;
+class function TLibraryOracle.VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>;
 begin
   Result:= [];
   for var C: TLibCand in ACands do
@@ -1689,8 +2229,9 @@ begin
   for var TypeName: string in Chain do
   begin
     if (AProjectStore <> nil) and HelpersDeclare(AProjectStore, 'project', TypeName, AMember) then Exit(False);
-    for var Si:= 0 to High(FStores) do
-      if (FStores[Si] <> nil) and HelpersDeclare(FStores[Si], IntToStr(Si), TypeName, AMember) then Exit(False);
+    for var Si:= 0 to High(FStores) do  { the overlay is the project store: AProjectStore answers for it }
+      if (Si <> FOverlay) and (FStores[Si] <> nil) and HelpersDeclare(FStores[Si], IntToStr(Si), TypeName, AMember) then
+        Exit(False);
   end;
   Result:= True;
 end;
@@ -1713,8 +2254,9 @@ const
   MARK_CLOSE = ']';
   INDEXED_DIRECTIVE = 'indexed';
 var
-  Hit : TSymbol ;
-  Next: TLibCand;
+  Hit     : TSymbol ;
+  HitStore: Integer ; { 1.67 COND-ORACLE: Hit's store -- the overlay when the chain reached a copy }
+  Next    : TLibCand;
 
   { The type text in hand becomes the candidate: the text is named in Uses (the unit that wrote it). }
   function Pick(const AText: string; const AUses: TArray<string>): Boolean;
@@ -1748,21 +2290,23 @@ begin
     var Text    : string:= '';
     var TextUses: TArray<string>:= nil;
     var TextHit : TSymbol:= Default(TSymbol); { the member whose declaration wrote Text }
+    var TextStore: Integer:= ACand.Store;     { TextHit's store }
     var OwnIndex: Boolean:= False;
     if Name <> '' then
     begin
-      if not DeclaringMember(ACand, Name, Hit) or (Hit.Kind not in STEP_KINDS) or Name.Contains('[') then
+      if not DeclaringMember(ACand, Name, Hit, HitStore) or (Hit.Kind not in STEP_KINDS) or Name.Contains('[') then
       begin
         AReason:= R_NO_MEMBER;
         Exit(False);
       end;
       { The member's type is named in ITS declaring unit: prefer that unit, then
         what that unit uses -- never the project file's uses. }
-      Text    := MemberTypeText(Hit);
-      TextUses:= LibraryUses(ACand.Store, Hit.FileId);
-      TextHit := Hit;
+      Text     := MemberTypeText(Hit);
+      TextUses := LibraryUses(HitStore, Hit.FileId);
+      TextHit  := Hit;
+      TextStore:= HitStore;
       OwnIndex:= (Hit.Kind = skProperty) and StartsText(INDEXED_DIRECTIVE, Hit.Directives);
-      if NamesOwnerGeneric(ACand.Store, Hit, Text) then
+      if NamesOwnerGeneric(HitStore, Hit, Text) then
       begin
         AReason:= R_NO_MEMBER;
         Exit(False);
@@ -1785,7 +2329,7 @@ begin
       begin
         if StepArrayDims(Text, Left) then
         begin
-          if NamesOwnerGeneric(ACand.Store, TextHit, Text) then { TArray<T> of a generic type: T is unknown here }
+          if NamesOwnerGeneric(TextStore, TextHit, Text) then { TArray<T> of a generic type: T is unknown here }
           begin
             AReason:= R_NO_MEMBER;
             Exit(False);
@@ -1793,14 +2337,15 @@ begin
           Continue;
         end;
         if (Text <> '') and not Pick(Text, TextUses) then Exit(False);
-        if not DefaultProperty(ACand, Hit) or NamesOwnerGeneric(ACand.Store, Hit, MemberTypeText(Hit)) then
+        if not DefaultProperty(ACand, Hit, HitStore) or NamesOwnerGeneric(HitStore, Hit, MemberTypeText(Hit)) then
         begin
           AReason:= R_NO_MEMBER;
           Exit(False);
         end;
-        Text    := MemberTypeText(Hit);
-        TextUses:= LibraryUses(ACand.Store, Hit.FileId);
-        TextHit := Hit;
+        Text     := MemberTypeText(Hit);
+        TextUses := LibraryUses(HitStore, Hit.FileId);
+        TextHit  := Hit;
+        TextStore:= HitStore;
         Left    := 0; { a default property's own index takes the whole group }
       end;
     end;
@@ -1809,10 +2354,10 @@ begin
   Result:= True;
 end;
 
-function TLibraryOracle.DefaultProperty(const ACand: TLibCand; out AHit: TSymbol): Boolean;
+function TLibraryOracle.DefaultProperty(const ACand: TLibCand; out AHit: TSymbol; out AHitStore: Integer): Boolean;
 begin
   AHit := Default(TSymbol);
-  var Props: TArray<TSymbol>:= DefaultProperties(ACand);
+  var Props: TArray<TSymbol>:= DefaultProperties(ACand, AHitStore);
   if Length(Props) = 0 then Exit(False);
   for var P: TSymbol in Props do
     if not SameText(MemberTypeText(P), MemberTypeText(Props[0])) then Exit(False);
@@ -1820,16 +2365,21 @@ begin
   Result:= True;
 end;
 
-function TLibraryOracle.DefaultProperties(const ACand: TLibCand): TArray<TSymbol>;
+function TLibraryOracle.DefaultProperties(const ACand: TLibCand; out AStore: Integer): TArray<TSymbol>;
 begin
   Result:= [];
-  for var Id: Int64 in VisitIds(ACand) do
+  AStore:= ACand.Store;
+  for var L: TOracleLink in VisitLinks(ACand, 0) do
   begin
-    for var S: TSymbol in Kids(ACand.Store, Id) do
+    for var S: TSymbol in Kids(L.Store, L.Id) do
       if (S.Kind = skProperty) and HasDirectiveWord(S.Directives, PROPERTY_INDEXED_DIRECTIVE)
          and HasDirectiveWord(S.Directives, PROPERTY_DEFAULT_DIRECTIVE) then
         Result:= Result + [S];
-    if Length(Result) > 0 then Exit;
+    if Length(Result) > 0 then
+    begin
+      AStore:= L.Store;
+      Exit;
+    end;
   end;
 end;
 
@@ -1853,13 +2403,15 @@ begin
     if OwnIndex or (ArrayElementText(MemberTypeText(Hit)) <> '') then Exit;
   end;
   if not StepPending(C, Last, AUses, AReason) then Exit;
-  var Props: TArray<TSymbol>:= DefaultProperties(C);
+  var PropStore: Integer;
+  var Props: TArray<TSymbol>:= DefaultProperties(C, PropStore);
   AReason:= R_NO_MEMBER;
   if Length(Props) = 0 then Exit;
   for var P: TSymbol in Props do
     if not SameText(P.QualifiedName, Props[0].QualifiedName) then Exit;
   AReason:= '';
   Result := Props[0].QualifiedName;
+  NoteLocal(PropStore, Props[0]);
 end;
 
 function TLibraryOracle.NamesOwnerGeneric(AStore: Integer; const AMember: TSymbol; const ATypeText: string): Boolean;
@@ -1878,17 +2430,23 @@ end;
 function TLibraryOracle.MemberOf(const ACand: TLibCand; const AMember: string; AKind: TExternalKind;
   out AReason: string): string;
 var
-  Hit: TSymbol;
+  Hit     : TSymbol;
+  HitStore: Integer;
 begin
   AReason:= '';
-  if DeclaringMember(ACand, AMember, Hit) then
+  if DeclaringMember(ACand, AMember, Hit, HitStore) then
   begin
-    if Hit.Kind in (if AKind = ekMemberAccess then OK_ACCESS else OK_CALL) then Exit(Hit.QualifiedName);
+    if Hit.Kind in (if AKind = ekMemberAccess then OK_ACCESS else OK_CALL) then
+    begin
+      NoteLocal(HitStore, Hit);
+      Exit(Hit.QualifiedName);
+    end;
     { D10: a call through a property or field -- an event; what runs is decided at run time,
       so the answer is the PROPERTY, marked late-bound (never a routine). }
     if (AKind = ekCall) and (Hit.Kind in [skProperty, skField]) then
     begin
       AReason:= R_LATE_BOUND;
+      NoteLocal(HitStore, Hit);
       Exit(Hit.QualifiedName);
     end;
   end;
@@ -1900,6 +2458,7 @@ function TLibraryOracle.Count(const AResult, AReason: string): string;
 begin
   Result   := AResult;
   FLastKind:= '';
+  if AResult = '' then FLastLocalId:= 0; { 1.67 COND-ORACLE: no answer, no project symbol }
   if (AResult <> '') and (AReason = R_LATE_BOUND) then
   begin
     Inc(FStats.LateBound);
@@ -1923,8 +2482,9 @@ var
   C: TLibCand;
 begin
   if AKind = ekBareCall then Exit(BindBare(AMember, AUsesUnits, '', AReason));
-  Result := '';
-  AReason:= '';
+  Result      := '';
+  AReason     := '';
+  FLastLocalId:= 0;
   if Length(FStores) = 0 then AReason:= R_NO_STORE
   else if AMember = REF_NAME_INDEX_ACCESS then
     Result:= IndexDefaultTarget(ATypeText, APending, AUsesUnits + ['system', 'sysinit'], AReason)
@@ -1949,6 +2509,7 @@ var
   Visible   : TArray<string>;
   C      : TLibCand;
   Hit    : TSymbol;
+  HitStore: Integer;
   Why    : string;
 
   function Finish(const AText: string): string;
@@ -1958,9 +2519,10 @@ var
   end;
 
 begin
-  Result   := '';
-  AReason  := '';
-  ATypeText:= '';
+  Result      := '';
+  AReason     := '';
+  ATypeText   := '';
+  FLastLocalId:= 0;
   if Length(FStores) = 0 then Exit(Count('', R_NO_STORE));
   Segs   := AChain.Split(['.']);
   Head   := Trim(Segs[0]);
@@ -1970,11 +2532,11 @@ begin
        nearer than any type or global of the name. An undecidable scope type
        (absent / ambiguous) is passed over -- a project class's library parent
        that no store holds cannot be asked. }
-  if (AScopeType <> '') and PickType(AScopeType, Visible, C, Why) and DeclaringMember(C, Head, Hit) then
+  if (AScopeType <> '') and PickType(AScopeType, Visible, C, Why) and DeclaringMember(C, Head, Hit, HitStore) then
   begin
     if Hit.Kind not in STEP_KINDS then Exit(Count('', R_NO_MEMBER));
     var Step: TLibCand;
-    if not PickType(MemberTypeText(Hit), LibraryUses(C.Store, Hit.FileId), Step, Why) then
+    if not PickType(MemberTypeText(Hit), LibraryUses(HitStore, Hit.FileId), Step, Why) then
       Exit(Count('', R_NO_MEMBER));
     C:= Step;
     Exit(Count(Finish(C.Name), AReason));
@@ -2002,7 +2564,7 @@ begin
   if Length(Values) > 0 then
   begin
     var V: TLibCand;
-    if not Pick(Values, Visible, V, Why) then Exit(Count('', R_AMBIGUOUS));
+    if not Pick(Values, Visible, V, Why, nil, Head) then Exit(Count('', R_AMBIGUOUS));
     if not PickType(Trim(V.Sig), LibraryUses(V.Store, V.FileId), C, Why) then
       Exit(Count('', Why));
     Exit(Count(Finish(C.Name), AReason));
@@ -2034,12 +2596,13 @@ var
   Hit : TSymbol ;
   Why : string  ;
   Hits: Integer ;
+  HitStore: Integer;
 
-  function CountVisible(const AVisible: TArray<string>; out AQName: string): Integer;
+  function CountVisible(const ACands: TArray<TLibCand>; const AVisible: TArray<string>; out AQName: string): Integer;
   begin
     Result:= 0;
     AQName:= '';
-    for var R: TLibCand in Cached(FRoutines, AName, ROUTINE_KINDS, False) do
+    for var R: TLibCand in ACands do
       if InUses(R.UnitStem, AVisible) then
       begin
         Inc(Result);
@@ -2047,22 +2610,37 @@ var
       end;
   end;
 
+  { The file's own uses decide first (AOwnUses); the program-wide set only when they name no
+    such routine. }
+  function Decide(const ACands: TArray<TLibCand>; const AVisible: TArray<string>; out AQName: string): Integer;
+  begin
+    Result:= 0;
+    AQName:= '';
+    if AOwnUses <> nil then Result:= CountVisible(ACands, AOwnUses + ['system', 'sysinit'], AQName);
+    if Result = 0 then Result:= CountVisible(ACands, AVisible, AQName);
+  end;
+
 begin
-  Result := '';
-  AReason:= '';
+  Result      := '';
+  AReason     := '';
+  FLastLocalId:= 0;
   if Length(FStores) = 0 then Exit(Count('', R_NO_STORE));
   var Visible: TArray<string>:= AUsesUnits + ['system', 'sysinit'];
-  if (AScopeType <> '') and PickType(AScopeType, Visible, C, Why) and DeclaringMember(C, AName, Hit) then
+  if (AScopeType <> '') and PickType(AScopeType, Visible, C, Why) and DeclaringMember(C, AName, Hit, HitStore) then
   begin
-    if Hit.Kind in OK_CALL then Exit(Count(Hit.QualifiedName, ''));
-    Exit(Count('', R_NO_MEMBER));
+    if Hit.Kind not in OK_CALL then Exit(Count('', R_NO_MEMBER));
+    NoteLocal(HitStore, Hit);
+    Exit(Count(Hit.QualifiedName, ''));
   end;
   { A free routine: its unit must be one the file uses (System always is);
-    exactly one such qualified name, or nothing. The file's own uses decide first
-    (AOwnUses); the program-wide set only when they name no such routine. }
+    exactly one such qualified name, or nothing. 1.67 STORE-CASE: the routines spelled as the
+    site spells the name decide first -- the answer the exact-case lookup gave -- and every
+    spelling only when they give none (`power(...)` -> System.Math.Power). }
+  var All  : TArray<TLibCand>:= Cached(FRoutines, AName, ROUTINE_KINDS, False);
+  var Exact: TArray<TLibCand>:= SpelledAs(All, AName);
   Hits:= 0;
-  if AOwnUses <> nil then Hits:= CountVisible(AOwnUses + ['system', 'sysinit'], Result);
-  if Hits = 0 then Hits:= CountVisible(Visible, Result);
+  if Length(Exact) > 0 then Hits:= Decide(Exact, Visible, Result);
+  if (Hits <> 1) and (Length(Exact) < Length(All)) then Hits:= Decide(All, Visible, Result);
   if Hits > 1 then
   begin
     Result := '';
@@ -2075,13 +2653,13 @@ end;
 function TLibraryOracle.BareUnitLevel(const AName: string; const AUsesUnits, AOwnUses: TArray<string>;
   out ACand: TLibCand): Integer;
 var
-  Named: TArray<TLibCand>;
+  Visible: TArray<string>;
 
-  function CountVisible(const AVisible: TArray<string>; out AHit: TLibCand): Integer;
+  function CountVisible(const ANamed: TArray<TLibCand>; const AVisible: TArray<string>; out AHit: TLibCand): Integer;
   begin
     Result:= 0;
     AHit  := Default(TLibCand);
-    for var C: TLibCand in Named do
+    for var C: TLibCand in ANamed do
       if InUses(C.UnitStem, AVisible) then
       begin
         Inc(Result);
@@ -2089,15 +2667,30 @@ var
       end;
   end;
 
+  function Decide(const ATypes, ANamed: TArray<TLibCand>; out AHit: TLibCand): Integer;
+  begin
+    Result:= 0;
+    AHit  := Default(TLibCand);
+    { A visible TYPE of the name: the name stands for the type, which is not bound here. }
+    if Length(VisibleOf(ATypes, Visible)) > 0 then Exit;
+    if AOwnUses <> nil then Result:= CountVisible(ANamed, AOwnUses + ['system', 'sysinit'], AHit);
+    if Result = 0 then Result:= CountVisible(ANamed, Visible, AHit);
+  end;
+
 begin
-  ACand:= Default(TLibCand);
-  var Visible: TArray<string>:= AUsesUnits + ['system', 'sysinit'];
-  { A visible TYPE of the name: the name stands for the type, which is not bound here. }
-  if Length(VisibleOf(Cached(FTypes, AName, TYPE_KINDS, True), Visible)) > 0 then Exit(0);
-  Named := Cached(FRoutines, AName, ROUTINE_KINDS, False) + Cached(FValues, AName, VALUE_KINDS, False);
+  ACand  := Default(TLibCand);
+  Visible:= AUsesUnits + ['system', 'sysinit'];
+  var Types: TArray<TLibCand>:= Cached(FTypes, AName, TYPE_KINDS, True);
+  var Named: TArray<TLibCand>:= Cached(FRoutines, AName, ROUTINE_KINDS, False) + Cached(FValues, AName, VALUE_KINDS, False);
+  { 1.67 STORE-CASE: the declarations spelled as the site spells the name decide first -- the
+    answer the exact-case lookup gave (`IDYES` stays Winapi.Windows.IDYES beside
+    System.UITypes.idYes) -- and every spelling only when they give none. }
+  var ExactTypes: TArray<TLibCand>:= SpelledAs(Types, AName);
+  var ExactNamed: TArray<TLibCand>:= SpelledAs(Named, AName);
+  var ExactCount: Integer:= Length(ExactTypes) + Length(ExactNamed);
   Result:= 0;
-  if AOwnUses <> nil then Result:= CountVisible(AOwnUses + ['system', 'sysinit'], ACand);
-  if Result = 0 then Result:= CountVisible(Visible, ACand);
+  if ExactCount > 0 then Result:= Decide(ExactTypes, ExactNamed, ACand);
+  if (Result <> 1) and (ExactCount < Length(Types) + Length(Named)) then Result:= Decide(Types, Named, ACand);
   if Result <> 1 then ACand:= Default(TLibCand);
 end;
 
@@ -2135,6 +2728,28 @@ begin
   end;
   if Length(ASignatures) = 0 then ASignatures:= Bodies;
   Result:= C.QName;end;
+
+function TLibraryOracle.BindTypeName(const AName: string; ASiteGeneric: Integer;
+  const AUsesUnits, ADeclUses: TArray<string>): string;
+var
+  C  : TLibCand;
+  Why: string  ;
+begin
+  Result:= '';
+  if Length(FStores) = 0 then Exit;
+  var Visible: TArray<string>:= AUsesUnits + ['system', 'sysinit'];
+  var Cands  : TArray<TLibCand>:= [];
+  for var K: TLibCand in Cached(FTypes, AName, TYPE_KINDS, True) do
+  begin
+    if not (InUses(K.UnitStem, Visible) and ScopeVisible(K.UnitStem, Visible)) then Continue;
+    var Decl: TSymbol:= FStores[K.Store].GetSymbolById(K.Ids[0]);
+    { 1.67 TYU1B: a type of another unit's implementation section is visible to no other unit. }
+    if SameText(Decl.Section, 'implementation') then Continue;
+    var IsGeneric: Boolean:= Trim(Decl.GenericParams) <> '';
+    if (ASiteGeneric < 0) or (IsGeneric = (ASiteGeneric = 1)) then Cands:= Cands + [K];
+  end;
+  if Pick(Cands, Visible, C, Why, ADeclUses, AName) then Result:= C.QName;
+end;
 
 function TLibraryOracle.RoutineResultText(const AName: string; const AUsesUnits: TArray<string>;
   const AScopeType: string; const AOwnUses: TArray<string>): string;

@@ -1,0 +1,7 @@
+program LintNote;
+
+uses
+  UNote in 'UNote.pas';
+
+begin
+end.

@@ -37,8 +37,7 @@
 [CmdletBinding()]
 param(
   [string]$Exe     = '',
-  [string]$WorkDir = "$env:TEMP\drag-lint-prop-access-extract-$PID",
-  [string]$Python  = 'C:\Python314\python.exe'
+  [string]$WorkDir = "$env:TEMP\drag-lint-prop-access-extract-$PID"
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
@@ -106,25 +105,13 @@ Check 'index exits 0' ($indexExit -eq 0) "exit=$indexExit; $($indexOut | Select-
 # --- 1. Stored prop_access straight from the DB (extraction seam). ----------------
 Write-Host ''
 Write-Host 'stored prop_access (direct DB read)' -ForegroundColor Cyan
-$chk = Join-Path $WorkDir 'check.py'
-Write-Ascii $chk @'
-import sqlite3, sys
-c = sqlite3.connect("file:" + sys.argv[1] + "?mode=ro", uri=True)
-def pa(qname):
-    r = c.execute("SELECT prop_access FROM symbols WHERE qualified_name=? AND kind='property'", (qname,)).fetchone()
-    if r is None:
-        return "MISSING"
-    return "NULL" if r[0] is None else r[0]
-for q in ("PropAccFix.TAccBase.RO","PropAccFix.TAccBase.RW","PropAccFix.TAccBase.WO",
-          "PropAccFix.TAccSub.RO","PropAccFix.TAccSubW.RO"):
-    print(q, pa(q))
-c.close()
-'@
-# The historical default, else the first python on PATH (backlog #30: a fixed
-# C:\Python314 made this runner fail or skip on any other machine).
-if (-not (Test-Path $Python)) { $pyCmd = Get-Command python -ErrorAction SilentlyContinue | Select-Object -First 1; if ($pyCmd) { $Python = $pyCmd.Source } }
-if (-not (Test-Path $Python)) { Write-Host "SKIP: no python found ($Python, nor on PATH) -- the DB rows cannot be read" -ForegroundColor Yellow; exit 77 }
-$rows = & $Python $chk $db
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+$rows = foreach ($q in 'PropAccFix.TAccBase.RO', 'PropAccFix.TAccBase.RW', 'PropAccFix.TAccBase.WO', 'PropAccFix.TAccSub.RO', 'PropAccFix.TAccSubW.RO') {
+  $r = @([DlSqlite]::Query($db, "SELECT prop_access FROM symbols WHERE qualified_name='$q' AND kind='property'"))
+  $v = if ($r.Count -eq 0) { 'MISSING' } elseif ($null -eq $r[0][0]) { 'NULL' } else { [string]$r[0][0] }
+  "$q $v"
+}
 $pa = @{}
 foreach ($line in $rows) {
   $parts = $line -split '\s+'

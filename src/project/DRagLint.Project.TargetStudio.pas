@@ -59,7 +59,7 @@ type
     /// <returns>The caller owns it.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas) (+5 more)</para>
     /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.CreateForStudio</para>
     /// <para>Returns: TProjectResolver.CreateForStudio(UsedBds)</para>
     /// <para>Reads: UsedBds</para>
@@ -107,7 +107,7 @@ procedure SetRunTargetCompilerArg(const pTargetArg: string);
 /// project has no target, so nothing was not honoured. Reads the .dproj and the
 /// registry; never raises for a missing file.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), DRagLint.CLI.SectionTargetStudio (DRagLint.CLI.pas) (+4 more)</para>
+/// <para>Called from: DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), DRagLint.CLI.SectionTargetStudio (DRagLint.CLI.pas) (+5 more)</para>
 /// <para>Calls: Default, DRagLint.Lint.TargetCompiler.CompilerDisplayName, DRagLint.Lint.TargetCompiler.ResolveTargetCompiler, DRagLint.Project.Resolver.IsBdsStudioInstalled, DRagLint.Project.TargetStudio.BdsKeyOfCompilerVersion, ExtractFileExt, Format, SameText</para>
 /// <para>Returns: Default(TTargetStudio)</para>
 /// <seealso cref="DRagLint.Lint.TargetCompiler.CompilerDisplayName"/>
@@ -128,6 +128,7 @@ function ResolveTargetStudio(const pProjectFile: string): TTargetStudio;
 /// where the walk met it, and Result.SearchPaths ends with the tail.</returns>
 /// <exception cref="Exception">As TClosureResolver.Resolve when the project file
 /// does not exist.</exception>
+/// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->via DRagLint.Index.Closure.TClosureResolver.Resolve: Project file not found: %s</exception>
 /// <remarks>
 /// Sets pTail on pClosure, replacing any earlier tail. Writes nothing to disk.
 /// <!-- drag-lint:auto BEGIN -->

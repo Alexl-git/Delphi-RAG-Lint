@@ -9,6 +9,12 @@ interface
 
 type
   /// <summary>One item of the select list.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadSql.pas) ?, DRagLint.FieldRepo.DfmReadSql.ReadColumnRef (DRagLint.FieldRepo.DfmReadSql.pas) ?, DRagLint.FieldRepo.DfmReadSql.ReadItem (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.V154.SCHEMA.Support.IsListed (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.UnknownInSql (DRagLint.V154.SCHEMA.Support.pas) ? (+3 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadSql, DRagLint.FieldRepo.DfmWritePlan, DRagLint.V154.SCHEMA.Support</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrSqlItem = record
     /// <summary>The name the dataset's field gets: the alias, else the column; '' when the item has none.</summary>
     OutName: string;
@@ -23,6 +29,12 @@ type
   end;
 
   /// <summary>A table of the FROM clause.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.DfmReadPlan.InFromOrder (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlaceSeveral (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadSql.ReadTable (DRagLint.FieldRepo.DfmReadSql.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmReadSql</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrSqlTable = record
     /// <summary>Clean upper-case table name (CleanTableName).</summary>
     Name: string;
@@ -32,6 +44,12 @@ type
 
   /// <summary>One equality `A.X = B.Y` between two different entries of the FROM clause: a JOIN's ON condition, or a
   /// WHERE equality (design 2026-11-26-cross-table-fields-design.md 3.2 rule 2).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.DatasetGraph (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadSql.AddEqualities (DRagLint.FieldRepo.DfmReadSql.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmReadSql</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrSqlJoin = record
     /// <summary>Clean table name, the qualifier as written (alias or table) and the upper-case column of the left side.</summary>
     LeftTable: string;
@@ -46,6 +64,12 @@ type
   end;
 
   /// <summary>What a SELECT reads.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas) ?, declaration (DRagLint.FieldRepo.DfmReadSql.pas) ?, declaration (DRagLint.V154.SqlText.pas) ?, DRagLint.FieldRepo.DfmReadSql.ReadFrom (DRagLint.FieldRepo.DfmReadSql.pas) ?, DRagLint.FieldRepo.DfmReadSql.ReadSelectSource (DRagLint.FieldRepo.DfmReadSql.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmReadSql, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.LookupSource, DRagLint.V154.SqlText</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrSqlSource = record
     /// <summary>Tables of the FROM clause in order; empty when Reason is set.</summary>
     Tables: TArray<TDfmrSqlTable>;
@@ -64,6 +88,19 @@ type
 /// <returns>The source; Reason is set for an empty text, a non-SELECT, UNION, WITH, a derived table, a macro in front of
 /// the WHERE clause. A column repeated without an alias names the field `NAME_1`, `NAME_2`, ... in list order (OutName),
 /// as BDE and FireDAC name it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.SourceOf (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.Handlers.FieldsOf (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.LookupSource.SourceOfDataset (DRagLint.FieldRepo.LookupSource.pas), DRagLint.V154.SqlText.ReadSqlText (DRagLint.V154.SqlText.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.FieldRepo.DfmReadSql.AddEqualities, DRagLint.FieldRepo.DfmReadSql.FindAtDepthZero, DRagLint.FieldRepo.DfmReadSql.HasMacro, DRagLint.FieldRepo.DfmReadSql.IsKeyword, DRagLint.FieldRepo.DfmReadSql.IsSymbol, DRagLint.FieldRepo.DfmReadSql.NameRepeats, DRagLint.FieldRepo.DfmReadSql.ReadFrom, DRagLint.FieldRepo.DfmReadSql.ReadItem, DRagLint.FieldRepo.DfmReadSql.SelectListStart, DRagLint.FieldRepo.DfmReadSql.SplitItems, DRagLint.FieldRepo.DfmReadSql.Tokenize</para>
+/// <para>Returns: Default(TDfmrSqlSource)</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 47 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.AddEqualities"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.FindAtDepthZero"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.HasMacro"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.IsKeyword"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.IsSymbol"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadSelectSource(const pSql: string): TDfmrSqlSource;
 
 type
@@ -72,6 +109,11 @@ type
   /// <param name="pColumn">Upper-case column name.</param>
   /// <param name="pKnown">Receives False when there are no schema facts for the table at all.</param>
   /// <returns>True when the facts list the column.</returns>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas), declaration (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn/7 (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.FieldRepo.DfmReadSql.UniqueHolder (DRagLint.FieldRepo.DfmReadSql.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDfmrColumnCheck = reference to function(const pTable, pColumn: string; out pKnown: Boolean): Boolean;
 
 /// <summary>Finds the table column a dataset field comes from, without schema facts.</summary>
@@ -82,6 +124,16 @@ type
 /// <param name="pColumn">Receives the column, upper case.</param>
 /// <param name="pReason">Receives why the field has no column ('' when found).</param>
 /// <returns>As the overload with a nil column check.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.FieldSource (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.ResultName (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.Handlers.FieldsOf (DRagLint.FieldRepo.Handlers.pas), DRagLint.V154.SCHEMA.Support.ColumnOfField (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.UnknownInSql (DRagLint.V154.SCHEMA.Support.pas) (+1 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn/7</para>
+/// <para>Returns: SqlFieldColumn(pSource, pField, pOrigin, nil, pTable, pColumn, pReason)</para>
+/// <para>Overload 1 of 2</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SqlFieldColumn(const pSource: TDfmrSqlSource; const pField, pOrigin: string;
   out pTable, pColumn, pReason: string): Boolean; overload;
 
@@ -99,12 +151,34 @@ function SqlFieldColumn(const pSource: TDfmrSqlSource; const pField, pOrigin: st
 /// <returns>True when exactly one table column is stated. False with `conflict: ...` when the select list and the
 /// Origin name different columns, with `... is in N tables of the FROM` when an unqualified name is in several tables:
 /// never a pick.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.FieldSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn/6 (DRagLint.FieldRepo.DfmReadSql.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadSql.AddTable, DRagLint.FieldRepo.DfmReadSql.FromTables, DRagLint.FieldRepo.DfmReadSql.OriginColumn, DRagLint.FieldRepo.DfmReadSql.TableOfQualifier, DRagLint.FieldRepo.DfmReadSql.UniqueHolder, Format, MatchText, SameText, UpperCase</para>
+/// <para>Returns: False; True; pTable &lt;&gt; ''</para>
+/// <para>Overload 2 of 2</para>
+/// <para>Complexity: 25 (cyclomatic, outer body), 69 lines (full implementation)</para>
+/// <para>Mutates: pTable (out), pColumn (out), pReason (out)</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.AddTable"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.FromTables"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.OriginColumn"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.TableOfQualifier"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadSql.UniqueHolder"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SqlFieldColumn(const pSource: TDfmrSqlSource; const pField, pOrigin: string; const pColumns: TDfmrColumnCheck;
   out pTable, pColumn, pReason: string): Boolean; overload;
 
 /// <summary>Upper-case table name without quotes, BDE alias, folder and Paradox / dBase extension.</summary>
 /// <param name="pName">`TOOLS.DB`, `:MIC:Tools.db`, `"Tools"`, `C:\data\Tools.DB`.</param>
 /// <returns>`TOOLS`.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadSql.FromEntry (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.FieldRepo.DfmReadSql.ReadTable (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.FieldRepo.DfmReadSql.TableOfQualifier (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.FieldRepo.DfmWritePlan.SourceOf (DRagLint.FieldRepo.DfmWritePlan.pas) (+4 more)</para>
+/// <para>Calls: MatchText, Trim, UpperCase</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CleanTableName(const pName: string): string;
 
 implementation

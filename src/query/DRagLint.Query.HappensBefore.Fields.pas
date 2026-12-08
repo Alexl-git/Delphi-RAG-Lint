@@ -180,9 +180,9 @@ type
     function MarksOf(pId: Int64): TArray<THbSite>;
     function QueriesOf(pId: Int64): TArray<THbSite>;
     function Solve(pId: Int64): THbRoutineState;
-    function DoneAt(const pState: THbRoutineState; pLine, pCol: Integer): Boolean;
+    class function DoneAt(const pState: THbRoutineState; pLine, pCol: Integer): Boolean; static;
     procedure ComputeMustF;
-    function IsMethodKind(const pKind: string): Boolean;
+    class function IsMethodKind(const pKind: string): Boolean; static;
     function IsCtorOf(pId: Int64; pFamilyOnly: Boolean): Boolean;
     function CtorsOf(pClassId: Int64): TArray<Int64>;
     function MethodHop(pId: Int64; pLine, pCol: Integer; const pNote: string): THbHop;
@@ -365,7 +365,7 @@ begin
     FAncestors.Add(A);
 end;
 
-function TFieldSolver.IsMethodKind(const pKind: string): Boolean;
+class function TFieldSolver.IsMethodKind(const pKind: string): Boolean;
 begin
   Result:= (pKind = KIND_CTOR) or (pKind = KIND_DTOR) or (pKind = 'method') or (pKind = 'procedure') or
     (pKind = 'function');
@@ -471,7 +471,7 @@ begin
     'COALESCE((SELECT LOWER(rv.name_text) FROM ref_receivers rr JOIN refs rv ON rv.id = rr.receiver_ref_id ' +
     'WHERE rr.ref_id = r.id ORDER BY rv.id LIMIT 1), '''') AS rcv, ' +
     '(SELECT COUNT(*) FROM ref_receivers rr WHERE rr.ref_id = r.id) AS nrcv ' +
-    'FROM refs r JOIN call_edges c ON c.ref_id = r.id JOIN files f ON f.id = r.file_id WHERE ' + pWhere +
+    'FROM refs r JOIN call_edges c ON c.ref_id = r.id JOIN files f ON f.id = r.file_id WHERE (' + pWhere + ') AND ' + FIndex.CallsOnlySql('c') +
     ' ORDER BY f.path, r.start_line, r.start_col, r.id');
   try
     for var Row in R do
@@ -590,7 +590,7 @@ begin
   if FMustFinal then FStates.Add(pId, Result);
 end;
 
-function TFieldSolver.DoneAt(const pState: THbRoutineState; pLine, pCol: Integer): Boolean;
+class function TFieldSolver.DoneAt(const pState: THbRoutineState; pLine, pCol: Integer): Boolean;
 begin
   Result:= False;
   for var Q in pState.Queries do

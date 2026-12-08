@@ -70,7 +70,7 @@ Write-Host '== query --name-like: substring search over symbol names ==' -Foregr
 
 if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FATAL: engine not found at $Exe" -ForegroundColor Red; exit 1 }
 $Exe = (Resolve-Path $Exe).Path
-if (-not (Test-Path -LiteralPath $DbFile)) { Write-Host "SKIP: no self-index at $DbFile" -ForegroundColor Yellow; exit 0 }
+if (-not (Test-Path -LiteralPath $DbFile)) { Write-Host "FAIL: no self-index at $DbFile (index it: drag-lint index --project src\cli\drag-lint.dproj --db <that path>); a silent SKIP hid this in lane worktrees" -ForegroundColor Red; exit 1 }
 $DbFile = (Resolve-Path $DbFile).Path
 
 $errFile = Join-Path ([IO.Path]::GetTempPath()) ("draglint-namelike-" + [Guid]::NewGuid().ToString('N') + ".txt")

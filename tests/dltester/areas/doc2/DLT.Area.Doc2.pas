@@ -26,6 +26,7 @@ uses
   DLT.Doc2.P3Ui,  // dl:ok unused-unit-in-uses@76de -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Doc2.ParamNoDescription,  // dl:ok unused-unit-in-uses@d78e -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Doc2.PhantomCall,  // dl:ok unused-unit-in-uses@e16c -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Doc2.ReapCrossProject,  // dl:ok unused-unit-in-uses@082c -- REVIEWED 2026-12-04 DOC-REAP-FIX: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Doc2.RecursionSeealso,  // dl:ok unused-unit-in-uses@b393 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Doc2.Seealso,  // dl:ok unused-unit-in-uses@d832 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Doc2.Since,  // dl:ok unused-unit-in-uses@e945 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)

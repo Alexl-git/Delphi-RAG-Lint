@@ -12,7 +12,7 @@
     {
       "type": "cli",
       "verb": "shared-unit",
-      "usage": "drag-lint shared-unit --in <file.pas> [--add-project <name>] [--apply] [--json] (read/extend the dl:shared marker; dry-run without --apply)",
+      "usage": "drag-lint shared-unit --in <file.pas> [--add-project <name> ...] [--apply] [--json] (read/extend the dl:shared marker; dry-run without --apply)",
       "flags": [
         {
           "name": "--in",
@@ -30,7 +30,7 @@
         }
       ],
       "helpOrder": 20,
-      "help": ["  drag-lint shared-unit        --in <file.pas> [--add-project <name>] [--apply] [--json]   (read/extend the dl:shared marker; dry-run without --apply)"]
+      "help": ["  drag-lint shared-unit        --in <file.pas> [--add-project <name> ...] [--apply] [--json]   (read/extend the dl:shared marker; dry-run without --apply)"]
     }
   ],
   "audience": "both",

@@ -1,0 +1,25 @@
+# FP-F1 (1.67 MEASURE-ON): default-encoding-io misses (22 FP of 26 samples).
+# tfile-text-api-defaults-utf8 (14 FP): TFile.ReadAllText / ReadAllLines / WriteAllText /
+# AppendAllText without an encoding are UTF-8 (read: BOM, else UTF-8, ANSI only when the
+# bytes are not valid UTF-8 -- RTL System.IOUtils DoReadAllText / GetEncoding).
+!default-encoding-io 24
+!default-encoding-io 25
+!default-encoding-io 26
+!default-encoding-io 27
+!default-encoding-io 28
+# explicit-encoding-via-call (6 FP): the encoding slot is filled by a call or a variable.
+!default-encoding-io 33
+!default-encoding-io 34
+# own-helper-named-readalltext (1 FP): an unqualified call is this unit's helper, never TFile's.
+!default-encoding-io 41
+# streamwriter-defaults-utf8 (re-measure, 1 FP): TStreamReader / TStreamWriter.Create default to
+# UTF-8 in every overload without an encoding (RTL System.Classes) -- none of them is locale ANSI.
+!default-encoding-io 49
+!default-encoding-io 50
+!default-encoding-io 68
+!default-encoding-io 69
+# own-helper-named-loadfromfile (re-measure, 1 FP): a call on a TYPE name is a class method of
+# that type, never TStrings.LoadFromFile (an instance method).
+!default-encoding-io 59
+# positive control: TStrings.LoadFromFile with no encoding (BOM, else the locale ANSI default)
+default-encoding-io 67

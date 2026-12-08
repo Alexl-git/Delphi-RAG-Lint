@@ -47,7 +47,7 @@
         }
       ],
       "helpOrder": 40,
-      "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen"]
+      "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67)."]
     }
   ],
   "audience": "both",
@@ -66,9 +66,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-21",
+    "date": "2026-12-05",
     "by": "ENGINE",
-    "build": "1.52.2-alpha",
-    "surfaceHash": "30066e3560381b5f69f5b39ce4a8422d082ef51f66ddd3f15a12a4718b8aca22"
+    "build": "1.66.0-alpha",
+    "surfaceHash": "74763653143d43ea25c679bb113ea6f144c9ee8165708732decf806d2090dec9"
   }
 }

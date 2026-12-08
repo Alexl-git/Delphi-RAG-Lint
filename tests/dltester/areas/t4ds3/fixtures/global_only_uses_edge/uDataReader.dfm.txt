@@ -1,0 +1,4 @@
+object frmDataReader: TfrmDataReader
+  Caption = 'Data'
+  DataSource = dmData.qryThing
+end

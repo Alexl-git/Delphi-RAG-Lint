@@ -1,0 +1,10 @@
+unit uProse;
+interface
+function Note: string;
+implementation
+function Note: string;
+begin
+  // GetTickCount wraps after 49.7 days -- prose, not code.
+  Result := 'call GetTickCount for a coarse timer';
+end;
+end.

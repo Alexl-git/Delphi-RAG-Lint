@@ -1,0 +1,26 @@
+DTEST4D slice 6 (1.69) -- DLTester twins, area t4ds6, 217 tests (19 runners: 17 twinned, 1 PARTIAL, 1 skipped, 0 RUNNER-RED, 0 untwinned)
+run_usages_access_tag.ps1 -> DLT.T4ds6.UsagesAccessTag   (4 tests; twin (4 tests, 1:1))   AGREE
+run_usages_field_access.ps1 -> DLT.T4ds6.UsagesFieldAccess   (12 tests; twin (12 tests, 1:1; the runner check 1 loops over two sites))   AGREE
+run_usages_no_db_guard.ps1 -> DLT.T4ds6.UsagesNoDbGuard   (8 tests; twin (8 tests, 1:1; hermetic engine, private bare copy with and without drag-lint.json))   AGREE
+run_usages_rw.ps1 -> DLT.T4ds6.UsagesRw   (41 tests; twin (41 tests, 1:1; fixtures uProps / uUser / uArgs extracted verbatim from the runner here-strings))   AGREE
+run_v151_THR-A_queue_nil_dpk.ps1 -> DLT.T4ds6.V151ThrAQueueNilDpk   (3 tests; twin (3 tests, 1:1; runner prints one PASS line for its 3 checks))   AGREE
+run_v151_TYP_unrelated_class_cast.ps1 -> DLT.T4ds6.V151TypUnrelatedClassCast   (6 tests; twin (6 tests, 1:1; HIT / OK marker lines 16 17 18 19 of the fixture))   AGREE
+run_v1511_RES_function_result_receiver.ps1 -> DLT.T4ds6.V1511ResFunctionResultReceiver   (8 tests; twin (8 tests, 1:1; fixture tests\autotest\fixtures\v1511-RES, scratch library index))   AGREE
+run_v1511_RES_library_reads.ps1 -> DLT.T4ds6.V1511ResLibraryReads   (6 tests; twin (6 tests, 1:1; scratch library index))   AGREE
+run_v1511_RES_parenless_library_call.ps1 -> DLT.T4ds6.V1511ResParenlessLibraryCall   (8 tests; twin (8 tests, 1:1; DRAGLINT_LIBRARY_EFFECTS cleared around the build, restored))   AGREE
+run_v152_DFMBIND.ps1 -> DLT.T4ds6.V152Dfmbind   (5 tests; twin (5 tests, 1:1; one form + unit per scratch sub-folder))   AGREE
+run_v152_DOCPOL.ps1 -> DLT.T4ds6.V152Docpol   (8 tests; twin (8 tests, 1:1))   AGREE
+run_v152_EXPLAIN.ps1 -> DLT.T4ds6.V152Explain   (23 tests; twin (23 tests, 1:1; the runner query --concept block runs only with -DbPath and the battery passes none: SKIP-ONLY, not twinned; --rules-dir = this tree rules folder))   AGREE
+run_v152_GENPAIMPL_cli.ps1 -> DLT.T4ds6.V152GenpaimplCli   (22 tests; PARTIAL (22 of 31 runner checks: golden, print x6, plan x3, json x4, query / table / flags x6, binary-dfm, missing-dfm; NOT twinned: apply x6 and rollback x3 (the compile gate builds the fixture with dcc64) -- handed to 4E/4F: dcc))   AGREE on the twinned arms (runner full run 31/31 incl. the compile gate)
+run_v152_HBHOVER.ps1 -> DLT.T4ds6.V152Hbhover   (23 tests; twin (23 tests, 1:1; DRAGLINT_HOVER_SETBY_* set around single spawned calls; generated 120-routine chain for C5))   AGREE
+run_v152_MARK_remeasured.ps1 -> DLT.T4ds6.V152MarkRemeasured   (8 tests; twin (8 tests, 1:1; DRAGLINT_TEST_METRIC_ALGO_BUMP set around single spawned calls))   AGREE
+run_v152_PROJ2.ps1 -> DLT.T4ds6.V152Proj2   (13 tests; twin (13 tests, 1:1; hermetic engine))   AGREE
+run_v152_RTTI5.ps1 -> DLT.T4ds6.V152Rtti5   (9 tests; twin (9 tests, 1:1; hermetic engine, repository root as working directory))   AGREE
+run_v1523_IDXRANGE-TP.ps1 -> DLT.T4ds6.V1523IdxrangeTp   (10 tests; twin (10 tests, 1:1))   AGREE
+RUNNER-RED: none.
+UNTWINNED: none (the one skipped runner is in skipped.lst).
+SKIPPED: run_v1511_lint_phase_budget.ps1 -- needs DL_V1511_DB (a big project index; without it the runner prints SKIP and exits 77) -- handed to 4E/4F: realdb. Redesign: index a copy of src\storage\DRagLint.Storage.SQLite.pas into a scratch DB inside the twin and apply the 15 s / 60 s phase budget to that.
+Shared: DLT.T4ds6.Common (TT46: Fix, Parse, Ix / IxMust, Usages, RowAt, BuildRes / ResRefs / ResSel / ResOne for the v1511-RES fixture). Also reused: DLT.T3s1.Common TT3, DLT.T4ds3.Common TT43 (env-scoped spawn), DLT.TwinKit, DLT.T2c4.Common.
+PARTIAL: V152GenpaimplCli -- 9 runner checks not twinned (apply x6, rollback x3; dcc compile gate).
+SKIP-ONLY: run_v152_EXPLAIN query --concept block (needs -DbPath; the runner itself prints SKIP without it).
+RUNNER DEFECTS (for COLLECTOR): run_v151_THR-A_queue_nil_dpk.ps1, run_v1523_IDXRANGE-TP.ps1 and run_v1511_lint_phase_budget.ps1 default -Exe to the deployed third_party\dll-win64 engine (repo-relative); run_v152_DFMBIND / DOCPOL / GENPAIMPL_cli / HBHOVER / PROJ2 / RTTI5 default -Exe to src\cli\Win64\Debug rather than lib\RunnerDefaultExe.ps1; run_v152_EXPLAIN.ps1 makes its scratch files with GetTempFileName in the shared TEMP; run_v151_THR-A_queue_nil_dpk.ps1 prints one PASS line for its 3 checks (no per-check lines).

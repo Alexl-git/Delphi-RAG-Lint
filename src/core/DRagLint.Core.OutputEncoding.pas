@@ -163,7 +163,7 @@ function OutputEncodingOnCommandLine(out pEncoding: TOutputEncoding; out pValue:
 /// and characters were lost so far in this run, a "lossy_output":N member is added
 /// as its first member.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree.EmitRendering (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.EmitFindingsDoc (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree.EmitRendering (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.EmitFindingsDoc (DRagLint.CLI.pas) (+12 more)</para>
 /// <para>Calls: Copy, DRagLint.Core.OutputEncoding.EncodeForOutput, IntToStr</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.OutputEncoding.EncodeForOutput"/>
@@ -177,7 +177,7 @@ procedure WriteOutputFile(const pPath, pText: string);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.OutputEncoding.WarnLossyOnce (DRagLint.Core.OutputEncoding.pas)</para>
-/// <para>Returns: GLossy</para>
+/// <para>Returns: if GEncoding = oeAscii then GLossy</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -452,7 +452,7 @@ end;
 
 function LossyOutputCount: Integer;
 begin
-  if GEncoding = oeAscii then Result:= GLossy else Result:= 0;
+  Result:= if GEncoding = oeAscii then GLossy else 0;
 end;
 
 function LossyOutputWarning(pCount: Integer): string;

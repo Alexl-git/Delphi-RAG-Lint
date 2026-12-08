@@ -1,0 +1,8 @@
+# v167 TAILS167B B4: FKind (Result.FKind in TDataModuleModel.Build) and FName (Result.FName in the plain
+# function BuildNamed) are written; so is TOtherReport.FOther (Result.FOther in BuildOther and in Inner).
+!referenced-never-set 13
+!referenced-never-set 14
+!referenced-never-set 22
+# positive controls: FNever is never written; TDataModuleReport.FOther only shares a name with TOtherReport.FOther.
+referenced-never-set 15
+referenced-never-set 16

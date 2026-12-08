@@ -1,0 +1,44 @@
+{
+  "id": "v167-rc-f3",
+  "title": "Declaration-section tidy-ups with a gated --fix",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.67.0-alpha",
+  "summary": "Four OFF declaration-section hints (consecutive / empty sections, legacy initialization, uses order) with compile-gated lint --fix",
+  "intro": "Four structure / modernize hints (1.67 RC-F3) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only.",
+  "wikiPage": "v167-rc-f3",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule consecutive-declaration-section"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule empty-declaration-section"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule legacy-initialization-section"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule uses-not-alphabetical"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --fix --fix-rule <id> --apply"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-05",
+    "by": "alexanderl",
+    "build": "1.66.0-alpha"
+  }
+}

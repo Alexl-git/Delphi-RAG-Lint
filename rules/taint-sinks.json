@@ -108,6 +108,26 @@
     {"id": "log-log4d-info", "rule": "taint-log", "name": "Info", "kind": "call", "args": [0], "type": "TLogLogger", "cwe": "CWE-117"},
     {"id": "log-log4d-warn", "rule": "taint-log", "name": "Warn", "kind": "call", "args": [0], "type": "TLogLogger", "cwe": "CWE-117"},
     {"id": "log-log4d-error", "rule": "taint-log", "name": "Error", "kind": "call", "args": [0], "type": "TLogLogger", "cwe": "CWE-117"},
-    {"id": "log-log4d-debug", "rule": "taint-log", "name": "Debug", "kind": "call", "args": [0], "type": "TLogLogger", "cwe": "CWE-117"}
+    {"id": "log-log4d-debug", "rule": "taint-log", "name": "Debug", "kind": "call", "args": [0], "type": "TLogLogger", "cwe": "CWE-117"},
+    {"id": "fmt-format", "rule": "taint-format-string", "name": "Format", "kind": "call", "args": [0], "cwe": "CWE-134"},
+    {"id": "fmt-wideformat", "rule": "taint-format-string", "name": "WideFormat", "kind": "call", "args": [0], "cwe": "CWE-134"},
+    {"id": "fmt-fmtstr", "rule": "taint-format-string", "name": "FmtStr", "kind": "call", "args": [1], "cwe": "CWE-134"},
+    {"id": "fmt-strfmt", "rule": "taint-format-string", "name": "StrFmt", "kind": "call", "args": [1], "cwe": "CWE-134"},
+    {"id": "fmt-strlfmt", "rule": "taint-format-string", "name": "StrLFmt", "kind": "call", "args": [2], "cwe": "CWE-134"},
+    {"id": "fmt-formatbuf", "rule": "taint-format-string", "name": "FormatBuf", "kind": "call", "args": [2], "cwe": "CWE-134"},
+    {"id": "fmt-stringbuilder-appendformat", "rule": "taint-format-string", "name": "AppendFormat", "kind": "call", "args": [0], "type": "TStringBuilder", "cwe": "CWE-134"},
+    {"id": "fmt-exception-createfmt", "rule": "taint-format-string", "name": "CreateFmt", "kind": "call", "args": [0], "type": "Exception", "cwe": "CWE-134"},
+    {"id": "fmt-stringhelper-format", "rule": "taint-format-string", "name": "Format", "kind": "call", "args": [0], "type": "TStringHelper", "cwe": "CWE-134"},
+    {"id": "redirect-webresponse-sendredirect", "rule": "taint-open-redirect", "name": "SendRedirect", "kind": "call", "args": [0], "type": "TWebResponse", "cwe": "CWE-601"},
+    {"id": "redirect-webresponse-location", "rule": "taint-open-redirect", "name": "Location", "kind": "write", "args": [], "type": "TWebResponse", "cwe": "CWE-601"},
+    {"id": "redirect-idhttp-redirect", "rule": "taint-open-redirect", "name": "Redirect", "kind": "call", "args": [0], "type": "TIdHTTPResponseInfo", "cwe": "CWE-601"},
+    {"id": "redirect-idhttp-location", "rule": "taint-open-redirect", "name": "Location", "kind": "write", "args": [], "type": "TIdHTTPResponseInfo", "cwe": "CWE-601"},
+    {"id": "regex-tregex-create", "rule": "taint-regex-injection", "name": "Create", "kind": "call", "args": [0], "type": "TRegEx", "cwe": "CWE-1333"},
+    {"id": "regex-tregex-ismatch", "rule": "taint-regex-injection", "name": "IsMatch", "kind": "call", "args": [1], "receiver_suffix": "TRegEx", "type": "TRegEx", "cwe": "CWE-1333"},
+    {"id": "regex-tregex-match", "rule": "taint-regex-injection", "name": "Match", "kind": "call", "args": [1], "receiver_suffix": "TRegEx", "type": "TRegEx", "cwe": "CWE-1333"},
+    {"id": "regex-tregex-matches", "rule": "taint-regex-injection", "name": "Matches", "kind": "call", "args": [1], "receiver_suffix": "TRegEx", "type": "TRegEx", "cwe": "CWE-1333"},
+    {"id": "regex-tregex-replace", "rule": "taint-regex-injection", "name": "Replace", "kind": "call", "args": [1], "receiver_suffix": "TRegEx", "type": "TRegEx", "cwe": "CWE-1333"},
+    {"id": "regex-tregex-split", "rule": "taint-regex-injection", "name": "Split", "kind": "call", "args": [1], "receiver_suffix": "TRegEx", "type": "TRegEx", "cwe": "CWE-1333"},
+    {"id": "regex-perlregex-regex", "rule": "taint-regex-injection", "name": "RegEx", "kind": "write", "args": [], "type": "TPerlRegEx", "cwe": "CWE-1333"}
   ]
 }

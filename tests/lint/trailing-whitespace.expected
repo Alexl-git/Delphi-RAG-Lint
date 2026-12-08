@@ -1,0 +1,11 @@
+# Fire: 13 two spaces, 14 comment + space, 19 TAB, 20 a blank-only line. Silent: 15, 16 the '''-string opener, 17 its content
+# line (data), 18 its closer, 21 a blank inside a string literal.
+trailing-whitespace 13
+trailing-whitespace 14
+trailing-whitespace 19
+trailing-whitespace 20
+!trailing-whitespace 15
+!trailing-whitespace 16
+!trailing-whitespace 17
+!trailing-whitespace 18
+!trailing-whitespace 21

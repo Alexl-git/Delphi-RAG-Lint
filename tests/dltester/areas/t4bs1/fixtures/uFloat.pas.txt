@@ -1,0 +1,23 @@
+unit uFloat;
+
+interface
+
+implementation
+
+var
+  QLimitA : double = 0.1 ;
+  QLimitB : double = 0.01;
+  GReal: Double;
+  GInt : Integer;
+
+procedure Go;
+begin
+  GReal:= 0.01;
+  GReal:= 1.5e3;
+  GReal:= 3.14159;
+  GInt := 12345;
+  GInt := $DEADBEEF;
+  GReal:= 12345.5;
+end;
+
+end.

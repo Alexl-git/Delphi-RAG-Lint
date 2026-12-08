@@ -11,7 +11,7 @@ param(
 # H01-AUTOWRAP (v152 DDFIX5): the work dir is removed in the finally below; DL_KEEP_WORKDIR=1 keeps it.
 . (Join-Path $PSScriptRoot 'lib\WorkDirCleanup.ps1')
 try {
-if (-not $Exe) { $Exe = (Join-Path $PSScriptRoot '..\..\third_party\dll-win64\drag-lint.exe') }
+if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.67 L2 T-04: DRAGLINT_EXE (a lane's private engine) first, never a bare dll-win64 default
 $ErrorActionPreference = 'Stop'
 $script:Failed = $false
 function Check([string]$Name, [bool]$Ok, [string]$Detail='') {
@@ -28,7 +28,11 @@ $bytes = [byte[]](0xEF,0xBB,0xBF) + $lines + [byte[]](0xE9) + [Text.Encoding]::A
 [IO.File]::WriteAllBytes($f, $bytes)
 $out = (& { $ErrorActionPreference = 'Continue'; & $Exe lint $f @DbArgs 2>&1 | ForEach-Object { "$_" } } | Out-String)
 $code = $LASTEXITCODE
-Check 'no FATAL / EEncodingError' (($out -notmatch 'FATAL') -and ($out -notmatch 'EEncodingError')) ($out.Substring(0,[Math]::Min(120,$out.Length)))
+# 1.67 FIXWAVE F8: the engine's stderr NOTE legitimately names EEncodingError; only the FATAL shape fails (the class at a line start, or the word FATAL)
+$FatalRx = '(?im)^\s*(EEncodingError\b|.*\bFATAL\b)'
+Check 'no FATAL / EEncodingError (fatal shape)' ($out -notmatch $FatalRx) ($out.Substring(0,[Math]::Min(120,$out.Length)))
+Check 'control: the fatal shape is detected, the NOTE shape is not' (('FATAL: x' -match $FatalRx) -and ("Unhandled
+EEncodingError: bad" -match $FatalRx) -and -not ("note: invalid byte (EEncodingError avoided)" -match $FatalRx))
 Check 'exit code 0 or 1' (($code -eq 0) -or ($code -eq 1)) "exit=$code"
 if ($script:Failed) { Write-Host 'FAILED'; exit 1 }
 Write-Host 'PASSED'; exit 0

@@ -1,0 +1,21 @@
+unit uPlainSibling;
+
+interface
+
+implementation
+
+type
+  TOther = class
+    Beta: Integer;
+  end;
+
+var
+  R, S: TOther;
+
+procedure PlainOne;
+begin
+  with R, S do
+    Beta:= 1;
+end;
+
+end.

@@ -83,8 +83,8 @@ type
   /// <summary>What one freshness sweep found.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.TAskRun.CheckFreshness (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.Producer.Delphi.Freshness (DRagLint.Charts.Producer.Delphi.pas) ?, DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), DRagLint.Index.Freshness.ProbeIndexFreshness (DRagLint.Index.Freshness.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.Charts.AskVerb, DRagLint.Charts.Producer.Delphi, DRagLint.CLI.Common, DRagLint.Index.Freshness, DRagLint.MCP.Server</para>
+  /// <para>Used by: DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.TAskRun.CheckFreshness (DRagLint.Charts.AskVerb.pas) ?, DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.EndCliRunState (DRagLint.CLI.Common.pas), DRagLint.Index.Freshness.ProbeIndexFreshness (DRagLint.Index.Freshness.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.Charts.AskVerb, DRagLint.Charts.Producer.Delphi, DRagLint.CLI, DRagLint.CLI.Common, DRagLint.Index.Freshness, DRagLint.MCP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFreshnessReport = record
@@ -103,6 +103,10 @@ type
     Examples: TArray<string>;
     /// <summary>Populated only for fvUnknown: why no verdict was reached.</summary>
     Reason  : string;
+    /// <summary>schema_meta scan_type of the index ('project' for an
+    /// index --project DB, '' or 'folder' otherwise); FreshnessNote picks the
+    /// repair command from it.</summary>
+    ScanType: string;
   end;
 
 /// <summary>Compare every file row's recorded mtime against the filesystem.</summary>
@@ -115,7 +119,7 @@ type
 /// counts as Missing, on the principle that a freshness check must not be able
 /// to break the command it is advising.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Compare.IndexFactFor (DRagLint.Charts.Compare.pas), DRagLint.Charts.Producer.Delphi.Freshness (DRagLint.Charts.Producer.Delphi.pas), DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas) (+4 more)</para>
+/// <para>Called from: DRagLint.Charts.AskVerb.ProbeDb (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Compare.IndexFactFor (DRagLint.Charts.Compare.pas), DRagLint.CLI.Common.AddStalenessPairs (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas) (+5 more)</para>
 /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Index.Freshness.StampState</para>
 /// <para>Returns: Default(TFreshnessReport)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps"/>
@@ -132,6 +136,11 @@ function ProbeIndexFreshness(const AStore: ISymbolStore;
 /// <param name="ADbPath">Database path, named so the reader knows which index.</param>
 /// <returns>Empty for fvFresh and for fvUnknown -- see the remarks.</returns>
 /// <remarks>
+/// The repair names the form that is right for the DB (1.67 M-02): a PROJECT
+/// index (AReport.ScanType = 'project') is refreshed with
+/// `index --project <file.dproj> --db`, never `index <dir> --db` -- the folder
+/// form widens a project DB and index refuses it; any other index keeps the
+/// folder form. Same rule as DRagLint.CLI.Common.IndexRemedyFor.
 /// fvUnknown returns EMPTY on purpose, and that is the one place this
 /// unit bends the "never fold UNKNOWN into FRESH" rule: every index built before
 /// the stamp existed is fvUnknown, so speaking would put a line on every command
@@ -186,6 +195,12 @@ begin
   Result:= if DiskUnix <> AStamp.MTimeUnix then ssChanged else ssSame;
 end; // function
 
+const
+  { schema_meta scan_type key / value, as DRagLint.CLI.Common SCAN_TYPE_KEY /
+    SCAN_TYPE_PROJECT write them (an index unit cannot use the CLI unit). }
+  FRESH_SCAN_TYPE_KEY     = 'scan_type';
+  FRESH_SCAN_TYPE_PROJECT = 'project';
+
 function ChangedFilePaths(const AStore: ISymbolStore): TArray<string>;
 var
   S: TFileStamp;
@@ -211,6 +226,7 @@ begin
     Result.Reason := 'no store';
     Exit;
   end;
+  Result.ScanType := AStore.GetMetaValue(FRESH_SCAN_TYPE_KEY);
 
   { The DB-level stamp is asked FIRST and is not merely informational: without
     it there is no evidence the index was ever completed by an engine that knew
@@ -262,8 +278,7 @@ begin
     end;
   end;
 
-  if Result.Changed > 0 then Result.Verdict := fvStale
-  else Result.Verdict := fvFresh;
+  Result.Verdict := if Result.Changed > 0 then fvStale else fvFresh;
 end;
 
 function FreshnessNote(const AReport: TFreshnessReport; const ADbPath: string): string;
@@ -280,10 +295,13 @@ begin
     warning that does not say what to do about it gets read once and then
     ignored. The repair is the incremental form on purpose: the ruling is
     "refresh, do not full-reindex". }
+  var Remedy: string := if SameText(AReport.ScanType, FRESH_SCAN_TYPE_PROJECT)
+    then 'this is a PROJECT index, so refresh it with: drag-lint index --project <file.dproj> --db '
+    else 'refresh with: drag-lint index <dir> --db ';
   Result := Format(
     'drag-lint: note: %d of %d indexed file(s) changed since this index was built%s.' +
-    ' Answers may be stale -- refresh with: drag-lint index <dir> --db %s',
-    [AReport.Changed, AReport.Checked, Extra, ADbPath]);
+    ' Answers may be stale -- %s%s',
+    [AReport.Changed, AReport.Checked, Extra, Remedy, ADbPath]);
 end;
 
 end.

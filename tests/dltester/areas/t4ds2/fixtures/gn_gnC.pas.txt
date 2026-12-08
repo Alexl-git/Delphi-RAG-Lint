@@ -1,0 +1,24 @@
+unit gnC;
+
+interface
+
+uses gnA, gnB;
+
+type
+  TWithArgs = class(TObjectList<TPlain>)
+  end;
+  TNoArgs = class(TObjectList)
+  end;
+  TFromPair = class
+    FP: TPair<string, Integer>;
+  end;
+  TRepoOfPlain = class(TRepo<TPlain>)
+  end;
+  TImportOfTwo = class(TImport<IUnknown, IUnknown>)
+  end;
+  TWrongArity = class(TImport<IUnknown>)
+  end;
+
+implementation
+
+end.

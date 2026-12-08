@@ -232,8 +232,22 @@ param(
   [switch]$SkipPrepare,
 
   # Previous-release engine for old-vs-new runners (see Resolve-OldEngine). Default: newest frozen C:\TEMP\rel-*.
-  [string]$OldExe = ''
+  [string]$OldExe = '',
+
+  # 1.67 TWINVERIFY: opt-in. A file of runner paths (one per line, absolute or repo-relative, '#' comments) whose
+  # Delphi twin was proven GREEN beside a GREEN runner on the same engine (VERIFIED.txt). Those runners are left
+  # out and the count is printed; the DLTester run covers them. Default '' = unchanged. A missing file = exit 2.
+  # Guard: tests\autotest\run_battery_skipverified_guard.ps1.
+  [string]$SkipVerified = ''
 )
+# 1.67 INT: the engine's last Graphviz step is %ProgramFiles%\Graphviz\bin\dot.exe (no developer path in the exe, TAILS167 R11).
+# The dev machines keep dot.exe under C:\Projects\GraphWiz: hand it to the engine (and every child it spawns) through
+# DRAGLINT_DOT when the caller set none. Without dot.exe the graph twins report SKIP with the reason, not FAIL.
+if (-not $env:DRAGLINT_DOT) {
+  $devDot = @('C:\Projects\GraphWiz\dot.exe') + @(Get-ChildItem 'C:\Projects\GraphWiz' -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'bin\dot.exe' }) |
+    Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+  if ($devDot) { $env:DRAGLINT_DOT = $devDot; Write-Host "NOTE: DRAGLINT_DOT unset -- using the dev Graphviz $devDot" }
+}
 
 # Guards run under pwsh 7: Windows PowerShell 5 dies on the engine's stderr banner (NativeCommandError under
 # ErrorActionPreference Stop, set by ~1000 runners). Refuse up front, not a wall of false FAILs (GD 148).
@@ -248,6 +262,7 @@ $ErrorActionPreference = 'Continue'
 # ---------------------------------------------------------------------------
 $DefaultExclusions = [ordered]@{
   'tests/run_battery.ps1' = 'this driver itself -- it is named run_*.ps1 and would recurse into itself forever'
+  'tests/autotest/run_pipemod_conformance.ps1' = 'parametrised per-kind suite: -Kind is mandatory (fake|csv|firebird|paradox|excel), run by hand or from the DLTester pipemod twin, never bare'
 }
 
 $repoRoot  = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -363,6 +378,29 @@ $kept        = @($allRunners | Where-Object { -not (MatchesAny (RelPath $_.FullN
 if ($Include.Count -gt 0) {
   $kept = @($kept | Where-Object { MatchesAny (RelPath $_.FullName) $Include })
 }
+$skipVerifiedLines = @()
+if ($SkipVerified) {
+  if (-not (Test-Path -LiteralPath $SkipVerified -PathType Leaf)) {
+    Write-Host ("  ERROR: -SkipVerified file not found: {0}" -f $SkipVerified) -ForegroundColor Red
+    exit 2
+  }
+  $verified = @{}
+  foreach ($l in [IO.File]::ReadAllLines((Resolve-Path -LiteralPath $SkipVerified).Path)) {
+    $t = $l.Trim().Replace('\', '/')
+    if ($t -eq '' -or $t.StartsWith('#')) { continue }
+    $i = $t.ToLowerInvariant().IndexOf('tests/')
+    if ($i -gt 0 -and $t[$i - 1] -ne '/') { $i = $t.ToLowerInvariant().IndexOf('/tests/') + 1 }
+    if ($i -ge 0) { $verified[$t.Substring($i).ToLowerInvariant()] = $false }
+  }
+  $before = $kept.Count
+  $kept = @($kept | Where-Object {
+    $k = (RelPath $_.FullName).ToLowerInvariant()
+    if ($verified.ContainsKey($k)) { $verified[$k] = $true; $false } else { $true } })
+  $notFound = @($verified.Keys | Where-Object { -not $verified[$_] }).Count
+  $skipVerifiedLines = @(
+    ("  -SkipVerified {0} : skipped {1} runner(s) proven by their Delphi twin" -f $SkipVerified, ($before - $kept.Count)),
+    ("  -SkipVerified listed runners not found in this selection : {0}" -f $notFound))
+}
 
 # --- WHICH TREE is this? (register K41) ------------------------------------
 # The denominator below is a property of THIS tree. Print the tree beside it so a
@@ -469,6 +507,7 @@ if ($Include.Count -gt 0) {
   Write-Host ("  -Include filter                                  : {0}" -f ($Include -join ', ')) -ForegroundColor Yellow
   Write-Host ('  SUBSET RUN -- this is NOT the full battery.') -ForegroundColor Yellow
 }
+foreach ($l in $skipVerifiedLines) { Write-Host $l -ForegroundColor Yellow }
 Write-Host ("  runners to execute                               : {0}" -f $kept.Count) -ForegroundColor Cyan
 Write-Host ("  per-runner timeout                               : {0}s" -f $TimeoutSec)
 
@@ -664,9 +703,11 @@ $effectiveTimeout = $(if ($Jobs -gt 1) { $TimeoutSec * 2 } else { $TimeoutSec })
 # 1.52.3 INT-FINAL (2026-11-22): run_lint_tests took 1135 s standalone at INT-W2b and 1423 s standalone
 # (458/0) on the merged INT-FINAL build -- TIMEOUT at 1200 both in the -Jobs 4 battery and serially;
 # floor raised to 2100 (~1.5x the measured standalone time).
-$RunnerBudgetSec = @{ 'run_doctests_v021.ps1' = 3000; 'run_lint_tests.ps1' = 2100; 'run_fix_fixtures.ps1' = 1200; 'run_docregions_equivalence.ps1' = 2400; 'run_featuregen_tests.ps1' = 1500 }
+$RunnerBudgetSec = @{ 'run_doctests_v021.ps1' = 3000; 'run_lint_tests.ps1' = 2100; 'run_fix_fixtures.ps1' = 1200; 'run_docregions_equivalence.ps1' = 2400; 'run_featuregen_tests.ps1' = 1500; 'run_dltester.ps1' = 2400; 'run_pipemod_paradox.ps1' = 1800 }
 # run_featuregen_tests (v164 BATTFIX): builds FeatureGenTests + harvests the live plugin index; 794 s in the 1.63 INT
 # battery (-Jobs, budget 1200) and 918 s on 2026-11-29 -> TIMEOUT at the serial 600 s default in 1.64 INT; floor 1500 s.
+# run_pipemod_paradox (v167 COLLECTOR): C-MEM alone generates the 2,000,000-row table in 579 s (INT battery, serial), so the 600 s default timed out before the later steps; floor 1800 s.
+# run_dltester (v167 TAILS167 R7): DLTester1 is 9082 tests, ~43 min serial; the runner shards it by category, 4 processes at once -> floor 2400 s.
 # run_docregions_equivalence: 14 engine runs per project over a copy of a real DB; measured standalone 2026-11-16
 # 627 s for TableTools370P ALONE (DataCopy + YADF took the first ~550 s of the 600 s default) -> floor 2400 s.
 

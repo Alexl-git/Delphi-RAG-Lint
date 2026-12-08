@@ -57,7 +57,7 @@ uses
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: Copy, Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.OpenWritableStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.DoPropTree.KindLabel (+13 more)</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 27 (cyclomatic, outer body), 182 lines (full implementation)</para>
+/// <para>Complexity: 27 (cyclomatic, outer body), 193 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
@@ -98,7 +98,7 @@ function DoPropTree(const AArgs: TArgs): Integer;
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: ConvertClassIn, Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.AmbiguousArgMessage, DRagLint.CLI.Convert.DoConvertValidate.ClassFor, DRagLint.CLI.Convert.DoConvertValidate.RuleSummary, DRagLint.CLI.Convert.QualifyConvertArg, DRagLint.Convert.Apply.MigrateRuleRefusal, DRagLint.Convert.Rules.ConversionRuleWarnings (+10 more)</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 23 (cyclomatic, outer body), 222 lines (full implementation)</para>
+/// <para>Complexity: 23 (cyclomatic, outer body), 225 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
@@ -127,7 +127,7 @@ function DoConvertValidate(const AArgs: TArgs): Integer;
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.AmbiguousArgMessage, DRagLint.CLI.Convert.ConvertClassIn, DRagLint.CLI.Convert.DoConvertReemit.ArrJson, DRagLint.CLI.Convert.QualifyConvertArg, DRagLint.CLI.Convert.UnreachableJson, DRagLint.Convert.CastLib.ParseCastLib (+7 more)</para>
 /// <para>Returns: 2; 1</para>
-/// <para>Complexity: 15 (cyclomatic, outer body), 175 lines (full implementation)</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 184 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
@@ -209,8 +209,8 @@ function DoConvertReemit(const AArgs: TArgs): Integer;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: Copy, Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.DoConvertScaffold.FromCandidates, DRagLint.CLI.Convert.DoConvertScaffold.IsValidTarget, DRagLint.CLI.Convert.DoConvertScaffold.LeafLower (+17 more)</para>
-/// <para>Returns: 2; 0</para>
-/// <para>Complexity: 30 (cyclomatic, outer body), 289 lines (full implementation)</para>
+/// <para>Returns: 2; 1; 0</para>
+/// <para>Complexity: 30 (cyclomatic, outer body), 312 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>

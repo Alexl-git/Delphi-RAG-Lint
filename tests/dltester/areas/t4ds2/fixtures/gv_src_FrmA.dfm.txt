@@ -1,0 +1,14 @@
+object FrmA: TFrmA
+  Left = 0
+  Top = 0
+  Caption = 'A'
+  object Panel1: TPanel
+    Left = 8
+    object Btn1: TabcToggleBtn
+      Left = 8
+      Top = 8
+      NumGlyphs = 4
+      Picture.Data = $(ConvertTo-DfmHex $pay4)
+    end
+  end
+end

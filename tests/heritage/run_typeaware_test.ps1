@@ -6,7 +6,7 @@
 #   - freeandnil-on-interface is SUPPRESSED on an I-prefixed CLASS (heuristic FPs)
 $ErrorActionPreference = 'Stop'
 $dir = $PSScriptRoot
-$exe = Join-Path $dir '..\..\third_party\dll-win64\drag-lint.exe'
+$exe = if ($env:DRAGLINT_EXE -and (Test-Path -LiteralPath $env:DRAGLINT_EXE)) { $env:DRAGLINT_EXE } else { Join-Path $dir '..\..\third_party\dll-win64\drag-lint.exe' }
 $pas = Join-Path $dir 'typeaware\tc_store.pas'
 $db  = Join-Path $env:TEMP ('typeaware-test-{0}.sqlite' -f $PID)
 

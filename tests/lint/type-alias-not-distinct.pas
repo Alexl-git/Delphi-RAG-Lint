@@ -1,0 +1,23 @@
+unit TypeAliasNotDistinct;
+
+interface
+
+uses
+  System.Generics.Collections;
+
+type
+  TFoo = class
+  end;
+
+  TA = TFoo;  // HIT
+  TB = Vcl.Forms.TForm;  // HIT
+  TC = type TFoo;  // MISS
+  TID = Integer;  // MISS
+  TName = System.string;  // MISS
+  TIntList = TList<Integer>;  // MISS
+  TFooClass = class of TFoo;  // MISS
+  TFooPtr = ^TFoo;  // MISS
+
+implementation
+
+end.

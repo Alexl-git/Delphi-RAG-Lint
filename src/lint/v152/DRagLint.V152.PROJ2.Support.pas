@@ -32,7 +32,8 @@ const
 /// form: a unit with an indexed sibling .dfm / .fmx form is exempt only when something opens it,
 /// i.e. the program code names it (covered above) or another .pas names one of its classes in a
 /// string literal (FindClass / GetClass('TName')). A .dpk lists package members by design and is
-/// never a source of candidates. Read-only; stateless.
+/// never a source of candidates; nor is its listing (1.68: unit_uses section 'package') a use of
+/// them. Read-only; stateless.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.PROJ2.TV152PROJ2Rules.CheckProject (DRagLint.V152.PROJ2.pas)</para>
 /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetUnitScopeEdges, DRagLint.V152.PROJ2.Support.ClassNamedElsewhere, DRagLint.V152.PROJ2.Support.IsExt, DRagLint.V152.PROJ2.Support.LoadPaths, DRagLint.V152.PROJ2.Support.MakeFinding, DRagLint.V152.PROJ2.Support.RegistersInContainer, DRagLint.V152.PROJ2.Support.SiblingFormPath, ExtractFileName</para>
@@ -145,6 +146,20 @@ begin
     end;
 end;
 
+{ NOISEFIX-167: True when a symbol of the file carries a DUnitX [TestFixture] attribute
+  (short or dotted spelling, with or without the Attribute suffix). }
+function HasTestFixtureAttribute(const AStore: ISymbolStore; const AFileId: Int64): Boolean;
+begin
+  Result:= False;
+  if not AStore.HasAttributes then Exit;
+  for var Atr: TAttributeRow in AStore.GetAttributes(AFileId) do
+  begin
+    var AName: string:= Copy(Atr.Name, LastDelimiter('.', Atr.Name) + 1, MaxInt);
+    if SameText(AName, 'TestFixture') or SameText(AName, 'TestFixtureAttribute') then
+      Exit(True);
+  end;
+end;
+
 function MakeFinding(const APath: string; ALine: Integer; const AUnit, AProgram: string; AIsForm: Boolean): TLintFinding;
 begin
   Result:= Default(TLintFinding);
@@ -196,7 +211,10 @@ begin
         end;
         Listed.Add(Edge.TargetFileId);
       end
-      else
+      { 1.68 READ168 (GitHub #28): a .dpk's `contains` entries are unit_uses rows of section 'package'
+        since 1.68 -- a project-file LISTING like the .dpr's, not a use: a unit only a package lists is
+        still "used by no unit". (Only a .dpk writes that section; GetUnitScopeEdges carries no section.) }
+      else if not IsExt(FromPath, '.dpk') then
         Users.AddOrSetValue(Edge.TargetFileId, True);
     end;
 
@@ -228,6 +246,10 @@ begin
               skInitialization: HasInit:= True;
               skClass         : Classes.Add(Sym.Name);
             end;
+          { NOISEFIX-167: a [TestFixture] class is found by DUnitX through RTTI once the unit
+            is linked -- the .dpr listing IS its use (DL noise audit 12/12 FP, e.g.
+            tests\charts\ChartsTests.ProducerDelphi.pas). }
+          if HasTestFixtureAttribute(AStore, UnitId) then Continue;
           if FormPath = '' then
           begin
             if HasInit or RegistersInContainer(AStore, UnitId, Classes) then Continue;

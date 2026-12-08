@@ -177,6 +177,7 @@ implementation
 
 uses
   System.IOUtils
+  , DRagLint.Core.Encoding
   , DRagLint.Index.Glob
   ;
 
@@ -230,7 +231,10 @@ begin
   GlobSyntax:= not AIsHg;
   Lines:= TStringList.Create;
   try
-    Lines.LoadFromFile(APath);
+    { 1.67 OD-3: BOM first, else UTF-8, else ANSI (Windows-1252) on invalid UTF-8 -- the indexer's
+      own rule (EnsureUtf8Bytes). LoadFromFile read a BOM-less UTF-8 file as ANSI, so a rule naming a
+      non-ASCII folder never matched (run_v167_IGNORE_UTF8 U1). }
+    Lines.Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(APath)));
     for Line in Lines do
     begin
       // Trim leading/trailing whitespace.
@@ -306,7 +310,6 @@ end;
 function TIgnoreStack.IsIgnored(const APath: string; AIsDir: Boolean): Boolean;
 var
   LayerIdx: Integer;
-  RuleIdx : Integer;
   Layer   : TLayer ;
   Rule    : TRule  ;
   Base    : string ;
@@ -322,9 +325,9 @@ begin
   for LayerIdx:= 0 to FLayers.Count - 1 do
   begin
     Layer:= FLayers[LayerIdx];
-    for RuleIdx:= 0 to Layer.Count - 1 do
+    for var LItem in Layer do
     begin
-      Rule:= Layer[RuleIdx];
+      Rule:= LItem;
       // Dir-only rules do not apply to plain files.
       if Rule.DirOnly and not AIsDir then Continue;
       // Match: try base name first; if pattern contains a separator also try

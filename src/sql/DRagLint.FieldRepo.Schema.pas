@@ -23,8 +23,9 @@ const
   /// five columns: DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES and DL_FIELDS_INFO.UNBOUND_KIND; version 7 (1.61,
   /// Field Repository slice 2) the table DL_GRID_CONTAINERS and seven columns: DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE /
   /// FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT; version 8 (1.63, contract C3,
-  /// REPO_SCHEMA_VERSION_REGEN) the regeneration facts: four tables and the columns RepoTablesFor lists.</summary>
-  REPO_SCHEMA_VERSION = 8;
+  /// REPO_SCHEMA_VERSION_REGEN) the regeneration facts: four tables and the columns RepoTablesFor lists; version 9 (1.67,
+  /// TT-1, REPO_SCHEMA_VERSION_HOMES) the table DL_DATASET_HOMES.</summary>
+  REPO_SCHEMA_VERSION = 9;
   /// <summary>Oldest schema version OpenRepository still accepts (1 = the 1.52 five-table layout).</summary>
   REPO_SCHEMA_MIN_VERSION = 1;
   /// <summary>First schema version with the four schema-5 columns (DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME /
@@ -180,9 +181,32 @@ const
   REPO_RANGE_RAISE = 'raise';  // dl:ok unused-global@f9cc -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
   REPO_RANGE_FALLBACK = 'fallback';  // dl:ok unused-global@631f -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
   REPO_RANGE_REPORT = 'report';  // dl:ok unused-global@f63b -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
+  /// <summary>Schema 9 (1.67, TT-1, spec SPEC-TT-R1-dfm-fields Q1 A): DL_DATASET_HOMES. A reader compares
+  /// RepoSchemaVersion with it before it names that table; a 8 file migrates by CREATE TABLE only.</summary>
+  REPO_SCHEMA_VERSION_HOMES = 9;
+  /// <summary>Name of the dataset home table (schema 9): one row per dataset that has no Firebird table (a memory
+  /// table, a TTable / TQuery with no TableName and no SQL). Its fields are DL_FIELDS_INFO rows whose TABLE_NAME is the
+  /// HOME_NAME '@' + form + '.' + dataset (DRagLint.FieldRepo.Kinds.IsDatasetHome).</summary>
+  REPO_TABLE_DATASET_HOMES = 'DL_DATASET_HOMES';
+  /// <summary>DL_DATASET_HOMES columns: the key, the DFM root name, the dataset component, its class, the DFM path
+  /// relative to the project folder, the dataset its one CopyDataSet / AttachedTo link names (NULL = none) and the
+  /// FieldDefs lines of a memory table as the DFM has them (NULL = none streamed).</summary>
+  REPO_COL_HOME_NAME = 'HOME_NAME';
+  REPO_COL_FORM_NAME = 'FORM_NAME';
+  REPO_COL_DATASET_NAME = 'DATASET_NAME';
+  REPO_COL_DATASET_CLASS = 'DATASET_CLASS';
+  REPO_COL_DFM_PATH = 'DFM_PATH';
+  REPO_COL_LINKED_FROM = 'LINKED_FROM';
+  REPO_COL_FIELD_DEFS = 'FIELD_DEFS';
 
 type
   /// <summary>Number of rows each data step of a migration changes.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Schema.pas) ?, DRagLint.FieldRepo.Migrate.MigrateRepository (DRagLint.FieldRepo.Migrate.pas) ?, DRagLint.FieldRepo.Schema.CountRepoRowChanges (DRagLint.FieldRepo.Schema.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Migrate, DRagLint.FieldRepo.Schema</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRepoRowChanges = record
     /// <summary>ISCALCULATED rows whose FIELD_KIND is NULL or 1.</summary>
     CalcRows: Integer;
@@ -195,8 +219,8 @@ type
   /// <summary>Base class of every repository error (missing / existing file, unknown table).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.FbImport.ImportFromFirebird (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.FbImport.ImportTableFromDataSet (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.Schema.CreateRepository (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.Schema.OpenRepository (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.Schema.RepoRowCount (DRagLint.FieldRepo.Schema.pas) (+9 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.FbImport, DRagLint.FieldRepo.Schema, DRagLint.FieldRepo.SchemaSeed, DRagLint.FieldRepo.TextBackup</para>
+  /// <para>Used by: DRagLint.CLI.RepoBackup.RequiredFormat (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoBackup.RunRepoFormatBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoBackup.RunRepoFormatRestore (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoCalcGen.RunOptions (DRagLint.CLI.RepoCalcGen.pas), DRagLint.CLI.RepoDfmWrite.RunOptionsOnRepo (DRagLint.CLI.RepoDfmWrite.pas) (+40 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.CLI.RepoBackup, DRagLint.CLI.RepoCalcGen, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoHandlers, DRagLint.CLI.RepoLookup, DRagLint.CLI.RepoLookupLayer, DRagLint.FieldRepo.ConstMark, DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.DfmReadPlan (+8 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   ERepoError = class(Exception);
@@ -214,7 +238,7 @@ type
   /// <summary>Column kind; selects the SQLite declaration and the FireDAC TField class.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.Schema.Col (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.TextBackup.ParamFieldType (DRagLint.FieldRepo.TextBackup.pas)</para>
+  /// <para>Used by: DRagLint.FieldRepo.ConstDataModule.CopyField (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstDataModule.FieldTypeOf (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstDataModule.FieldTypeText (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.EmptyValue (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstGen.PasType (DRagLint.FieldRepo.ConstGen.pas) (+6 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRepoColKind = (rckString, rckInteger, rckSmallint, rckBoolean, rckText, rckByte);
@@ -222,8 +246,8 @@ type
   /// <summary>One column of a repository table (design section 4).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.Schema.pas) ?, DRagLint.FieldRepo.FbImport.CheckSourceColumns (DRagLint.FieldRepo.FbImport.pas) ?, DRagLint.FieldRepo.Schema.Col (DRagLint.FieldRepo.Schema.pas) ?, DRagLint.FieldRepo.Schema.Str (DRagLint.FieldRepo.Schema.pas) ?, DRagLint.FieldRepo.Schema.TRepoTable.FindColumn (DRagLint.FieldRepo.Schema.pas) (+17 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.FbImport, DRagLint.FieldRepo.Schema, DRagLint.FieldRepo.SchemaSeed, DRagLint.FieldRepo.TextBackup</para>
+  /// <para>Used by: DRagLint.FieldRepo.ConstDataModule.EmitTableObject (DRagLint.FieldRepo.ConstDataModule.pas) ?, DRagLint.FieldRepo.ConstDataModule.LoadTable (DRagLint.FieldRepo.ConstDataModule.pas) ?, DRagLint.FieldRepo.ConstGen.OrderBy (DRagLint.FieldRepo.ConstGen.pas) ?, DRagLint.FieldRepo.FbImport.TargetFibVersionColumn (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.Schema.TRepoTable.FindColumn (DRagLint.FieldRepo.Schema.pas) (+43 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.ConstDataModule, DRagLint.FieldRepo.ConstGen, DRagLint.FieldRepo.ConstMark, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.FbImport, DRagLint.FieldRepo.FibConsumer, DRagLint.FieldRepo.Migrate, DRagLint.FieldRepo.Schema, DRagLint.FieldRepo.SchemaSeed, DRagLint.FieldRepo.SqlBackup, DRagLint.FieldRepo.TextBackup</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRepoColumn = record
@@ -244,8 +268,8 @@ type
   /// <summary>One repository table: name, Firebird source name and ordered columns.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.FbImport.pas) ?, DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas) ?, DRagLint.CLI.Repo.RepoInfo (DRagLint.CLI.Repo.pas) ?, DRagLint.FieldRepo.FbImport.CheckSourceColumns (DRagLint.FieldRepo.FbImport.pas) ?, DRagLint.FieldRepo.Schema.FindRepoTable (DRagLint.FieldRepo.Schema.pas) (+29 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.FbImport, DRagLint.FieldRepo.Schema, DRagLint.FieldRepo.SchemaSeed, DRagLint.FieldRepo.TextBackup</para>
+  /// <para>Used by: DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas) ?, DRagLint.CLI.Repo.RepoInfo (DRagLint.CLI.Repo.pas) ?, DRagLint.FieldRepo.ConstMark.FindTable (DRagLint.FieldRepo.ConstMark.pas), DRagLint.FieldRepo.Migrate.FindTable (DRagLint.FieldRepo.Migrate.pas), DRagLint.FieldRepo.Schema.FindRepoTable (DRagLint.FieldRepo.Schema.pas) (+90 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.ConstDataModule, DRagLint.FieldRepo.ConstGen, DRagLint.FieldRepo.ConstMark, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.FbImport, DRagLint.FieldRepo.FibConsumer, DRagLint.FieldRepo.Migrate, DRagLint.FieldRepo.Schema, DRagLint.FieldRepo.SchemaSeed, DRagLint.FieldRepo.SqlBackup, DRagLint.FieldRepo.TextBackup</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRepoTable = record
@@ -259,7 +283,7 @@ type
     /// <returns>The primary-key columns, ordered by PkOrder.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.Schema.RepoTableDdl (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.TextBackup.OrderByClause (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.RecordHeader (DRagLint.FieldRepo.TextBackup.pas), DRagLint.FieldRepo.TextBackup.TBackupParser.ParseRecord (DRagLint.FieldRepo.TextBackup.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.ConstGen.OrderBy (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.FibConsumer.ConstFinder (DRagLint.FieldRepo.FibConsumer.pas), DRagLint.FieldRepo.FibConsumer.DfmLocator (DRagLint.FieldRepo.FibConsumer.pas), DRagLint.FieldRepo.Schema.RepoTableDdl (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.SqlBackup.OrderBy (DRagLint.FieldRepo.SqlBackup.pas) (+3 more)</para>
     /// <para>Returns: List.ToArray</para>
     /// <para>Reads: Columns</para>
     /// <seealso cref="DRagLint.FieldRepo.Schema.TRepoTable.FindColumn"/>
@@ -272,7 +296,7 @@ type
     /// <returns>True when the column exists.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.FbImport.CheckSourceColumns (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.Schema.ValidateColumns (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.LoadColumnLimits (DRagLint.FieldRepo.SchemaSeed.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.GridRowBlock (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.NewRowBlock (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TFieldFacts.Add (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.FbImport.CheckSourceColumns (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.FbImport.TargetFibVersionColumn (DRagLint.FieldRepo.FbImport.pas) (+5 more)</para>
     /// <para>Calls: Default, SameText</para>
     /// <para>Returns: False; True</para>
     /// <para>Reads: Columns</para>
@@ -286,17 +310,12 @@ type
 /// <summary>The five repository tables in the fixed order DL_META, DL_FIELDS_INFO,
 /// DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES.</summary>
 /// <returns>A fresh array of table descriptions.</returns>
+/// <exception cref="ERepoError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Schema.RepoTablesFor: Unknown repository schema version %d</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Repo.RepoInfo (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.Schema.CreateRepository (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.Schema.FindRepoTable (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.Schema.RepoIsEmpty (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.Schema.ValidateRepository (DRagLint.FieldRepo.Schema.pas) (+2 more)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.DatasetsInfoTable, DRagLint.FieldRepo.Schema.EnumValuesTable, DRagLint.FieldRepo.Schema.ErrorMessagesTable, DRagLint.FieldRepo.Schema.FieldsInfoTable, DRagLint.FieldRepo.Schema.MetaTable</para>
-/// <para>Returns: [MetaTable, FieldsInfoTable, DatasetsInfoTable, EnumValuesTable, ErrorMessagesTable]</para>
-/// <para>Effect-free (proven)</para>
-/// <seealso cref="DRagLint.FieldRepo.Schema.DatasetsInfoTable"/>
-/// <seealso cref="DRagLint.FieldRepo.Schema.EnumValuesTable"/>
-/// <seealso cref="DRagLint.FieldRepo.Schema.ErrorMessagesTable"/>
-/// <seealso cref="DRagLint.FieldRepo.Schema.FieldsInfoTable"/>
-/// <seealso cref="DRagLint.FieldRepo.Schema.MetaTable"/>
+/// <para>Calls: DRagLint.FieldRepo.Schema.RepoTablesFor</para>
+/// <para>Returns: RepoTablesFor(REPO_SCHEMA_VERSION)</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoTablesFor"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RepoTables: TArray<TRepoTable>;  // dl:ok unused-public-symbol@15fa -- REVIEWED 2026-11-22 FR-SCHEMA: public API of the schema-in-repository feature: used by the CLI / tests / lane FR-LINT, outside this project index
@@ -315,11 +334,28 @@ function RepoTables: TArray<TRepoTable>;  // dl:ok unused-public-symbol@15fa -- 
 /// <param name="pVersion">1 to 8.</param>
 /// <returns>A fresh array of table descriptions.</returns>
 /// <exception cref="ERepoError">The version is outside REPO_SCHEMA_MIN_VERSION..REPO_SCHEMA_VERSION_REGEN.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RepoInfo (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.ConstGen.SelectConstTables (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstMark.CheckTables (DRagLint.FieldRepo.ConstMark.pas), DRagLint.FieldRepo.FbImport.ImportSourceDataSet (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.FbImport.TargetFibVersionColumn (DRagLint.FieldRepo.FbImport.pas) (+15 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.ConstraintColumnsTable, DRagLint.FieldRepo.Schema.ConstraintsTable, DRagLint.FieldRepo.Schema.DatasetHomesTable, DRagLint.FieldRepo.Schema.DatasetsInfoTable, DRagLint.FieldRepo.Schema.DomainsTable, DRagLint.FieldRepo.Schema.EnumTypesTable, DRagLint.FieldRepo.Schema.EnumValuesTable, DRagLint.FieldRepo.Schema.ErrorMessagesTable, DRagLint.FieldRepo.Schema.ExceptionsTable, DRagLint.FieldRepo.Schema.FieldInputsTable (+11 more)</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.ConstraintColumnsTable"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.ConstraintsTable"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.DatasetHomesTable"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.DatasetsInfoTable"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.DomainsTable"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RepoTablesFor(pVersion: Integer): TArray<TRepoTable>;
 
 /// <summary>Reads PRAGMA user_version of an open repository connection.</summary>
 /// <param name="pConnection">A connected SQLite connection.</param>
 /// <returns>The schema version stored in the file.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.RepoInfo (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.Check.CheckRepository (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.ConstGen.SelectConstTables (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstMark.CheckTables (DRagLint.FieldRepo.ConstMark.pas), DRagLint.FieldRepo.DatasetHome.FindDatasetHome (DRagLint.FieldRepo.DatasetHome.pas) (+36 more)</para>
+/// <para>Returns: pConnection.ExecSQLScalar('PRAGMA user_version')</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RepoSchemaVersion(pConnection: TFDConnection): Integer;
 
 /// <summary>Looks a repository table up by name, case-insensitively.</summary>
@@ -328,11 +364,10 @@ function RepoSchemaVersion(pConnection: TFDConnection): Integer;
 /// <returns>True when the table exists.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.FbImport.ImportFromFirebird (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.Schema.RepoRowCount (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.LoadColumnLimits (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.FieldRepo.TextBackup.TBackupParser.ParseRecord (DRagLint.FieldRepo.TextBackup.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.Schema.RepoTables, SameText</para>
+/// <para>Called from: DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.DfmReadPlan.GridRowBlock (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.NewRowBlock (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TFieldFacts.Add (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.FbImport.ImportFromFirebird (DRagLint.FieldRepo.FbImport.pas) (+4 more)</para>
+/// <para>Calls: Default, SameText</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pTable (out)</para>
-/// <seealso cref="DRagLint.FieldRepo.Schema.RepoTables"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindRepoTable(const pName: string; out pTable: TRepoTable): Boolean;
@@ -343,7 +378,7 @@ function FindRepoTable(const pName: string; out pTable: TRepoTable): Boolean;
 /// <returns>The identifier in double quotes, embedded quotes doubled.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.FbImport.ImportFromFirebird (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.FbImport.ImportOneTable (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.FbImport.InsertSql (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.Schema.ColumnDdl (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.Schema.GetRepoMeta (DRagLint.FieldRepo.Schema.pas) (+11 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.Check.CheckEventColumn (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.ConstGen.NewConstQuery (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstGen.OrderBy (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.DfmWritePlan.TableText (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.FbImport.ImportFromFirebird (DRagLint.FieldRepo.FbImport.pas) (+25 more)</para>
 /// <para>Returns: '"' + pName.Replace('"', '""') + '"'</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -356,7 +391,7 @@ function QuoteRepoIdent(const pName: string): string;
 /// <returns>The DDL text.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.Schema.CreateRepository (DRagLint.FieldRepo.Schema.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.Migrate.ApplyMigration (DRagLint.FieldRepo.Migrate.pas), DRagLint.FieldRepo.Schema.CreateRepository (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.SqlBackup.BackupRepositorySql (DRagLint.FieldRepo.SqlBackup.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.Schema.ColumnDdl, DRagLint.FieldRepo.Schema.QuoteRepoIdent, DRagLint.FieldRepo.Schema.TRepoTable.PkColumns</para>
 /// <para>Returns: 'CREATE TABLE ' + QuoteRepoIdent(pTable.Name) + ' (' + sLineBreak + '  '</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.ColumnDdl"/>
@@ -370,6 +405,14 @@ function RepoTableDdl(const pTable: TRepoTable): string;
 /// <param name="pCol">The column.</param>
 /// <param name="pInlinePk">True to append an inline PRIMARY KEY (single-column keys only).</param>
 /// <returns>E.g. "DOMAIN_NAME" VARCHAR(68) CHECK (length("DOMAIN_NAME") &lt;= 68).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Migrate.ApplyMigration (DRagLint.FieldRepo.Migrate.pas), DRagLint.FieldRepo.Schema.RepoTableDdl (DRagLint.FieldRepo.Schema.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.QuoteRepoIdent, IntToStr</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 24 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.QuoteRepoIdent"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ColumnDdl(const pCol: TRepoColumn; pInlinePk: Boolean): string;
 
 /// <summary>Default repository path of a project: the project folder, then
@@ -394,7 +437,7 @@ function DefaultRepoPath(const pProjectFile: string): string;
 /// Sets application_id and user_version, journal_mode=DELETE, creates the tables
 /// in one transaction and writes DL_META.schema_version.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Repo.OpenOrCreateRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoInit (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoRestore (DRagLint.CLI.Repo.pas), DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas)</para>
+/// <para>Called from: DRagLint.CLI.Repo.OpenOrCreateRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoInit (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoRestore (DRagLint.CLI.Repo.pas), DRagLint.CLI.RepoBackup.RestoreSqlInto (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.Schema.NewConnection, DRagLint.FieldRepo.Schema.RepoTableDdl, DRagLint.FieldRepo.Schema.RepoTablesFor, DRagLint.FieldRepo.Schema.SetRepoMeta, ExpandFileName, ExtractFilePath, IntToStr</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Touches: file system</para>
@@ -417,7 +460,7 @@ procedure CreateRepository(const pFileName: string; pVersion: Integer = REPO_SCH
 /// <exception cref="ERepoSchemaError">The file is not a repository of this version.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Repo.OpenOrCreateRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoBackup (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoInfo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoRestore (DRagLint.CLI.Repo.pas), DRagLint.CLI.RepoConstGen.CheckUnitFile (DRagLint.CLI.RepoConstGen.pas) (+6 more)</para>
+/// <para>Called from: DRagLint.CLI.Repo.OpenOrCreateRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoBackup (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoInfo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoRestore (DRagLint.CLI.Repo.pas), DRagLint.CLI.RepoAlter.ReadRepository (DRagLint.CLI.RepoAlter.pas) (+28 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.Schema.NewConnection, DRagLint.FieldRepo.Schema.ValidateRepository</para>
 /// <para>Returns: NewConnection(pFileName, if pReadOnly then 'ReadOnly' else 'ReadWrite')</para>
 /// <para>Catches: Exception (re-raise)</para>
@@ -431,11 +474,12 @@ function OpenRepository(const pFileName: string; pReadOnly: Boolean): TFDConnect
 /// <summary>Checks application_id, user_version, every table and every column.</summary>
 /// <param name="pConnection">A connected SQLite connection.</param>
 /// <exception cref="ERepoSchemaError">Names the first mismatch found.</exception>
+/// <exception cref="ERepoError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.Schema.RepoTablesFor: Unknown repository schema version %d</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Schema.OpenRepository (DRagLint.FieldRepo.Schema.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.RepoTables, DRagLint.FieldRepo.Schema.ValidateColumns</para>
-/// <seealso cref="DRagLint.FieldRepo.Schema.RepoTables"/>
+/// <para>Calls: DRagLint.FieldRepo.Schema.RepoTablesFor, DRagLint.FieldRepo.Schema.ValidateColumns</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoTablesFor"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.ValidateColumns"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -448,7 +492,7 @@ procedure ValidateRepository(pConnection: TFDConnection);  // dl:ok unused-publi
 /// <exception cref="ERepoError">The table is not a repository table.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoInfo (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.ConstGen.CountConstRows (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstMark.ConstTableMarks (DRagLint.FieldRepo.ConstMark.pas), DRagLint.FieldRepo.Schema.RepoIsEmpty (DRagLint.FieldRepo.Schema.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.RepoInfo (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.ConstGen.CountConstRows (DRagLint.FieldRepo.ConstGen.pas), DRagLint.FieldRepo.ConstMark.ConstTableMarks (DRagLint.FieldRepo.ConstMark.pas), DRagLint.FieldRepo.Schema.RepoIsEmpty (DRagLint.FieldRepo.Schema.pas) (+2 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.Schema.FindRepoTable, DRagLint.FieldRepo.Schema.QuoteRepoIdent</para>
 /// <para>Returns: pConnection.ExecSQLScalar('SELECT COUNT(*) FROM ' + QuoteRepoIdent(Tab.Name))</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.FindRepoTable"/>
@@ -482,7 +526,7 @@ function RepoIsEmpty(pConnection: TFDConnection): Boolean;
 /// <remarks>
 /// A read-only connection raises the driver's exception.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Repo.RepoSeed (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.FbImport.ImportFromFirebird (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.Schema.CreateRepository (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.Execute (DRagLint.FieldRepo.SchemaSeed.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.FbImport.ImportFromFirebird (DRagLint.FieldRepo.FbImport.pas), DRagLint.FieldRepo.Schema.CreateRepository (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.Schema.MigrateRepoRows (DRagLint.FieldRepo.Schema.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply (DRagLint.FieldRepo.SchemaSeed.pas) (+2 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.Schema.QuoteRepoIdent</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.QuoteRepoIdent"/>
 /// <!-- drag-lint:auto END -->
@@ -495,6 +539,7 @@ procedure SetRepoMeta(pConnection: TFDConnection; const pKey, pValue: string);
 /// <returns>The value, or '' when the key is absent.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Check.CheckFacts (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel (DRagLint.FieldRepo.RegenRepoRead.pas), DRagLint.FieldRepo.SchemaFacts.HasSchema (DRagLint.FieldRepo.SchemaFacts.pas), DRagLint.FieldRepo.SchemaFacts.SchemaInfo (DRagLint.FieldRepo.SchemaFacts.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.Schema.QuoteRepoIdent</para>
 /// <para>Returns: if Q.Eof then ''</para>
 /// <seealso cref="DRagLint.FieldRepo.Schema.QuoteRepoIdent"/>
@@ -506,6 +551,15 @@ function GetRepoMeta(pConnection: TFDConnection; const pKey: string): string;
 /// <param name="pConnection">Open repository connection.</param>
 /// <param name="pFrom">Schema version the rows were written with.</param>
 /// <returns>The counts; a step that schema does not need counts 0.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Migrate.MigrateRepository (DRagLint.FieldRepo.Migrate.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Schema.CountEvents, DRagLint.FieldRepo.Schema.CountRows</para>
+/// <para>Returns: Default(TRepoRowChanges)</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.CountEvents"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.CountRows"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CountRepoRowChanges(pConnection: TFDConnection; pFrom: Integer): TRepoRowChanges;
 
 /// <summary>Brings rows of an older schema to schema pTo: FIELD_KIND 2 for ISCALCULATED rows (from schema 1),
@@ -515,7 +569,15 @@ function CountRepoRowChanges(pConnection: TFDConnection; pFrom: Integer): TRepoR
 /// <param name="pFrom">Schema version the rows were written with, below pTo.</param>
 /// <param name="pTo">The file's schema: REPO_SCHEMA_VERSION for a migration, the target file's own schema for a restore
 /// (an old backup restored into an older, non-current file is still migrated up to that file's schema).</param>
-/// <remarks>Runs in the caller's transaction, for a migrated file and for an older text backup that is restored.</remarks>
+/// <remarks>
+/// Runs in the caller's transaction, for a migrated file and for an older text backup that is restored.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Migrate.ApplyMigration (DRagLint.FieldRepo.Migrate.pas), DRagLint.FieldRepo.SqlBackup.RestoreRepositorySql (DRagLint.FieldRepo.SqlBackup.pas), DRagLint.FieldRepo.TextBackup.RestoreRepositoryFromStrings (DRagLint.FieldRepo.TextBackup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Schema.MoveEvents, DRagLint.FieldRepo.Schema.SetRepoMeta, IntToStr</para>
+/// <seealso cref="DRagLint.FieldRepo.Schema.MoveEvents"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.SetRepoMeta"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure MigrateRepoRows(pConnection: TFDConnection; pFrom: Integer; pTo: Integer = REPO_SCHEMA_VERSION);
 
 implementation
@@ -557,11 +619,11 @@ const
   ENUM_CODE_LEN = 20;
   ENUM_POLICY_LEN = 20;
   { Tables a seed or an import of the field registry never writes. }
-  SIDE_TABLES: array[0..15] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
+  SIDE_TABLES: array[0..16] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
     REPO_TABLE_DOMAINS, REPO_TABLE_CONSTRAINTS, REPO_TABLE_CONSTRAINT_COLUMNS, REPO_TABLE_GENERATORS,
     REPO_TABLE_GRID_COLUMNS, REPO_TABLE_RELATIONS, REPO_TABLE_RELATION_COLUMNS, REPO_TABLE_FIELD_INPUTS,
     REPO_TABLE_GRID_CONTAINERS, REPO_TABLE_TABLES_INFO, REPO_TABLE_INDICES, REPO_TABLE_INDEX_SEGMENTS,
-    REPO_TABLE_ENUM_TYPES);
+    REPO_TABLE_ENUM_TYPES, REPO_TABLE_DATASET_HOMES);
   META_SCHEMA_VERSION = 'schema_version';
   WHERE_CALC = ' WHERE "ISCALCULATED" = 1 AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1)';
   WHERE_ALIGNMENT = ' WHERE "ALIGNMENT" = -2';
@@ -821,6 +883,19 @@ begin
     Txt('DOCUMENTATION')]);
 end;
 
+{ Schema 9 (TT-1): a dataset with no Firebird table; HOME_NAME is the TABLE_NAME of its DL_FIELDS_INFO rows. }
+function DatasetHomesTable: TRepoTable;
+begin
+  Result := MakeTable(REPO_TABLE_DATASET_HOMES, '', [
+    Str(REPO_COL_HOME_NAME, TABLE_NAME_LEN, True, 1),
+    Str(REPO_COL_FORM_NAME, COMPONENT_NAME_LEN, True),
+    Str(REPO_COL_DATASET_NAME, COMPONENT_NAME_LEN, True),
+    Str(REPO_COL_DATASET_CLASS, COMPONENT_NAME_LEN),
+    Txt(REPO_COL_DFM_PATH),
+    Str(REPO_COL_LINKED_FROM, COMPONENT_NAME_LEN),
+    Txt(REPO_COL_FIELD_DEFS)]);
+end;
+
 function LayoutEventsTable: TRepoTable;
 begin
   Result := MakeTable(REPO_TABLE_LAYOUT_EVENTS, '', [
@@ -920,7 +995,7 @@ end;
 
 function RepoTablesFor(pVersion: Integer): TArray<TRepoTable>;
 begin
-  if (pVersion < REPO_SCHEMA_MIN_VERSION) or (pVersion > REPO_SCHEMA_VERSION_REGEN) then
+  if (pVersion < REPO_SCHEMA_MIN_VERSION) or (pVersion > REPO_SCHEMA_VERSION) then
     raise ERepoError.CreateFmt('Unknown repository schema version %d', [pVersion]);
   Result := [MetaTable, FieldsInfoTable(pVersion), DatasetsInfoTable(pVersion), EnumValuesTable(pVersion),
     ErrorMessagesTable(pVersion)];
@@ -935,6 +1010,8 @@ begin
     Result := Result + [GridContainersTable];
   if pVersion >= REPO_SCHEMA_VERSION_REGEN then
     Result := Result + [TablesInfoTable, IndicesTable, IndexSegmentsTable, EnumTypesTable];
+  if pVersion >= REPO_SCHEMA_VERSION_HOMES then
+    Result := Result + [DatasetHomesTable];
 end;
 
 function RepoTables: TArray<TRepoTable>;

@@ -1,3 +1,4 @@
+#requires -Version 7
 <#
   run_control_channel_guard.ps1 -- the maintenance control channel
   (docs\PLAN-maintenance-shutdown-channel.md, session 93 W3).
@@ -143,13 +144,13 @@ $script:WaitScale = 3
 # GUARD-FLAKY (1.41): a fixed allowance still lost to a 100%-CPU box. With -Progress (a scriptblock returning any
 # value, e.g. the engine's CPU ticks or its stderr length) the allowance is an IDLE window: the clock restarts every
 # time the value changes, so a slow-but-working engine is never cut off, while a stalled one still fails after
-# $Ms idle. Hard cap 10 min so a runaway cannot hang the battery.
-function WaitUntil([scriptblock]$Pred, [int]$Ms, [scriptblock]$Progress = $null) {
+# $Ms idle. Hard cap 10 min (-CapMs overrides, e.g. B3 on a loaded box) so a runaway cannot hang the battery.
+function WaitUntil([scriptblock]$Pred, [int]$Ms, [scriptblock]$Progress = $null, [int]$CapMs = 600000) {
   $Ms = $Ms * $script:WaitScale
   $sw = [System.Diagnostics.Stopwatch]::StartNew()
   $total = [System.Diagnostics.Stopwatch]::StartNew()
   $last = if ($Progress) { "$(& $Progress)" } else { '' }
-  while ($sw.ElapsedMilliseconds -lt $Ms -and $total.ElapsedMilliseconds -lt 600000) {
+  while ($sw.ElapsedMilliseconds -lt $Ms -and $total.ElapsedMilliseconds -lt $CapMs) {
     if (& $Pred) { return $true }
     Start-Sleep -Milliseconds 40
     if ($Progress) { $now = "$(& $Progress)"; if ($now -ne $last) { $last = $now; $sw.Restart() } }
@@ -425,10 +426,11 @@ if ($leafBz -ne '') { try { $rb = Send-Ctl $leafBz "shutdown`t1" 10000 } catch {
 $busyMs = $sw.ElapsedMilliseconds
 Check 'B1 reply is busy<TAB>pid<TAB>textDocument/didOpen' ($rb -eq "busy`t$($Bz.P.Id)`ttextDocument/didOpen") "got [$rb] after $busyMs ms"
 Check 'B2 engine B still running after the refusal' (-not $Bz.P.HasExited) ''
-$diagDone = WaitUntil { (OutText $Bz) -match 'publishDiagnostics.*BigUnit' } 120000 { EngineProgress $Bz }
+$diagDone = WaitUntil { (OutText $Bz) -match 'publishDiagnostics.*BigUnit' } 120000 { EngineProgress $Bz } 1800000   # 1.67 L2 T-03: 30 min hard cap (10 min flaked on a loaded box)
 Check 'B3 engine B finished the request it was busy with (diagnostics published)' $diagDone ''
 Check 'B4 db md5 unchanged after the refusal' ((Md5 $c4) -eq $md5c4) ''
-Check 'B5 stderr records the refusal with the reason' ((ErrText $Bz) -match 'control channel:.*REFUSED.*textDocument/didOpen') ''
+# 1.67 L2 T-03: stderr is harvested by ReadAsync tasks (Pump), so wait for the line instead of a single look.
+Check 'B5 stderr records the refusal with the reason' (WaitUntil { (ErrText $Bz) -match 'control channel:.*REFUSED.*textDocument/didOpen' } 5000 { EngineProgress $Bz }) ''
 
 # ---- F1: --force with a compliant engine takes the graceful path -------------
 Write-Host ''
@@ -474,7 +476,15 @@ if ($leafHz -ne '') { try { $rh = Send-Ctl $leafHz "shutdown`t5000" 10000 } catc
 $hangMs = $sw.ElapsedMilliseconds
 Check 'H1 reply is busy<TAB>pid<TAB>stand-down started but not finished' ($rh -eq "busy`t$($Hz.P.Id)`tstand-down started but not finished") "got [$rh] after $hangMs ms"
 Check 'H2 the reply came after the grace and before the hang ended (1500 <= ms < 7000)' (($hangMs -ge 1500) -and ($hangMs -lt 7000)) "$hangMs ms"
-Check 'H3 stderr audits the unfinished stand-down' ((ErrText $Hz) -match 'control channel:.*read cancelled but the host has not closed its stores') ''
+# REDFIX-167 (1.67): the engine writes this audit line to stderr BEFORE it sends the busy reply (Audit, then Reply), but
+# this guard reads stderr through ReadAsync tasks that Pump only harvests once they have completed -- a single look
+# right after the reply could run before the pending read was handed the bytes (INT-167 saw H3 red twice while the
+# audit log file held the line for both engines, and H-S3 read the same line 6 s later). The line MUST come: wait for it.
+$auditRx = 'control channel:.*read cancelled but the host has not closed its stores'
+$h3First = (ErrText $Hz) -match $auditRx
+$h3Sw = [System.Diagnostics.Stopwatch]::StartNew()
+$h3 = WaitUntil { (ErrText $Hz) -match $auditRx } 5000 { EngineProgress $Hz }
+Check 'H3 stderr audits the unfinished stand-down' $h3 "first look: $h3First; seen after $($h3Sw.ElapsedMilliseconds) ms"
 Check 'H4 engine H still exits once its store close returns' (WaitUntil { $Hz.P.HasExited } 30000 { EngineProgress $Hz }) ''
 
 Write-Host ''
@@ -493,7 +503,7 @@ Check 'H-S1 reply is the busy "not finished" answer' ($rs -match '^busy\t' -and 
 $null = WaitUntil { $Hs.P.HasExited } 30000 { EngineProgress $Hs }
 $hsMs = $sw.ElapsedMilliseconds
 Check 'H-S2 engine HS exited promptly after its 3 s store close (< 8500 ms from the request; measured 6.1 s fixed, 11.2 s with the 5 s reply join)' ($Hs.P.HasExited -and ($hsMs -lt 8500)) "$hsMs ms"
-Check 'H-S3 the audit names the grace in ms, not 0 s' ((ErrText $Hs) -match 'not closed its stores after 500 ms') ''
+Check 'H-S3 the audit names the grace in ms, not 0 s' (WaitUntil { (ErrText $Hs) -match 'not closed its stores after 500 ms' } 5000 { EngineProgress $Hs }) ''
 
 Write-Host ''
 Write-Host 'H-P: POSITIVE CONTROL -- same seams, hang shorter than the grace -> exiting (the FDone path)' -ForegroundColor Cyan
@@ -511,6 +521,10 @@ $hpMs = $sw.ElapsedMilliseconds
 Check 'H-P1 reply is exiting<TAB>pid...' ($rp -match ('^exiting\t' + $Hp.P.Id + '\b')) "got [$rp] after $hpMs ms"
 Check 'H-P2 the hang seam is live: the reply waited for it (>= 1000 ms)' ($hpMs -ge 1000) "$hpMs ms"
 Check 'H-P3 engine HP exited 0' ((WaitUntil { $Hp.P.HasExited } 15000 { EngineProgress $Hp }) -and ($Hp.P.ExitCode -eq 0)) ''
+# REDFIX-167: H3 now WAITS for its line, so prove the wait cannot pass on any stderr: HP took the exiting path, and
+# once its stderr is drained to the end (the pump saw EOF) the H3 pattern finds nothing there.
+$hpDrained = WaitUntil { Pump $Hp; $null -eq $Hp.ErrTask } 5000
+Check 'H-P4 NEGATIVE CONTROL for H3: the exiting path writes no unfinished-stand-down audit (stderr drained)' ($hpDrained -and -not ((ErrText $Hp) -match $auditRx)) "drained=$hpDrained"
 # ---- W (DEC-13): the long one-shot verbs (index, lint-all) listen and stand down cleanly ----
 Write-Host ''
 Write-Host 'W: index and lint-all open the control channel; shutdown stops them between files, cleanly, resumably' -ForegroundColor Cyan

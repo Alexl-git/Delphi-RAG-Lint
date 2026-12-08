@@ -335,15 +335,9 @@ Copy-Item $db $dbPristine -Force
 # the stage's memos in the pristine copy: it then stands for an index written
 # before that stage existed (or a row the stage could not fill), which is
 # exactly the DB a proptree write-back still changes.
-$script:PyClear = Join-Path $WorkDir 'clear_memos.py'
-Write-Ascii $script:PyClear @'
-import sqlite3, sys
-con = sqlite3.connect(sys.argv[1])
-n = con.execute("UPDATE symbols SET signature='' WHERE kind='property' "
-                "AND COALESCE(prop_access,'')='' AND signature LIKE ':%'").rowcount
-con.commit(); con.close(); print(n)
-'@
-$clearedMemos = [int]((python $script:PyClear $dbPristine) -join '').Trim()
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+$clearedMemos = [int][DlSqlite]::ExecChanges($dbPristine, "UPDATE symbols SET signature='' WHERE kind='property' AND COALESCE(prop_access,'')='' AND signature LIKE ':%'")
 Check 'pristine copy: the prop-types memos were cleared (the probe has rows to write)' ($clearedMemos -gt 0) "cleared=$clearedMemos"
 
 function Get-Tree([string]$Database, [string]$QName) {
@@ -382,19 +376,11 @@ if ($null -ne $align) {
 $dbw = Join-Path $WorkDir 'bridge_wb.sqlite'
 Copy-Item $db $dbw -Force
 
-$script:PyAny = Join-Path $WorkDir 'read_sig.py'
-Write-Ascii $script:PyAny @'
-import sqlite3, sys
-con = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True); c = con.cursor()
-r = c.execute(
-    "SELECT signature FROM symbols WHERE name='Align' AND kind='property' "
-    "AND parent_id IN (SELECT id FROM symbols WHERE name=? AND kind='class')",
-    (sys.argv[2],)
-).fetchone()
-print('' if r is None else (r[0] or ''))
-con.close()
-'@
-function Get-Sig([string]$Database,[string]$Cls){ return (python $script:PyAny $Database $Cls).Trim() }
+function Get-Sig([string]$Database,[string]$Cls){
+  $r = @([DlSqlite]::Query($Database, "SELECT signature FROM symbols WHERE name='Align' AND kind='property' AND parent_id IN (SELECT id FROM symbols WHERE name='$($Cls.Replace("'", "''"))' AND kind='class')"))
+  if ($r.Count -eq 0 -or $null -eq $r[0][0]) { return '' }
+  return "$($r[0][0])".Trim()
+}
 
 # Query the leaf once (auto write-back default) -> resolves + persists + propagates.
 $null = Get-Tree $dbw 'CxKit.TcxButton'
@@ -460,22 +446,19 @@ Check "POSITIVE CONTROL: the same query WITHOUT the flag DOES change the DB (pro
 Write-Host ''
 Write-Host 'type_ancestors: TCustomControl ancestor edges (ambiguous Vcl-vs-FMX, both directions)' -ForegroundColor Cyan
 
-$script:PyAncestor = Join-Path $WorkDir 'read_ancestor.py'
-Write-Ascii $script:PyAncestor @'
-import sqlite3, sys
-con = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True); c = con.cursor()
-r = c.execute(
-    "SELECT ta.ancestor_kind, ta.ancestor_symbol_id, f.path "
-    "FROM type_ancestors ta "
-    "JOIN symbols s ON s.id = ta.symbol_id AND s.kind='class' AND s.name=? "
-    "LEFT JOIN files f ON f.id = ta.ancestor_file_id "
-    "WHERE ta.ancestor_name=? ORDER BY ta.ordinal LIMIT 1",
-    (sys.argv[2], sys.argv[3])
-).fetchone()
-print('NOROW' if r is None else "%s|%s|%s" % (r[0] or '', 'NULL' if r[1] is None else r[1], r[2] or 'NULL'))
-con.close()
-'@
-function Get-AncestorEdge([string]$Database,[string]$Cls,[string]$Anc){ return (python $script:PyAncestor $Database $Cls $Anc).Trim() }
+function Get-AncestorEdge([string]$Database,[string]$Cls,[string]$Anc){
+  $q = "SELECT ta.ancestor_kind, ta.ancestor_symbol_id, f.path FROM type_ancestors ta " +
+       "JOIN symbols s ON s.id = ta.symbol_id AND s.kind='class' AND s.name='$($Cls.Replace("'", "''"))' " +
+       "LEFT JOIN files f ON f.id = ta.ancestor_file_id " +
+       "WHERE ta.ancestor_name='$($Anc.Replace("'", "''"))' ORDER BY ta.ordinal LIMIT 1"
+  $r = @([DlSqlite]::Query($Database, $q))
+  if ($r.Count -eq 0) { return 'NOROW' }
+  $row = $r[0]
+  $k = if ($null -eq $row[0]) { '' } else { "$($row[0])" }
+  $sid = if ($null -eq $row[1]) { 'NULL' } else { "$($row[1])" }
+  $p = if ($null -eq $row[2] -or "$($row[2])" -eq '') { 'NULL' } else { "$($row[2])" }
+  return "$k|$sid|$p"
+}
 
 # --- 3a. Vcl.ExtCtrls.TPanel -> TCustomControl: must resolve into Vcl.WinControls. --
 $edgeVcl = Get-AncestorEdge $db 'TPanel' 'TCustomControl'

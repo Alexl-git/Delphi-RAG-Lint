@@ -1,0 +1,6 @@
+unit uDupACopy;
+interface
+const
+  CCopyOnly = 42;
+implementation
+end.

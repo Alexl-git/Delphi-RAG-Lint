@@ -21,13 +21,14 @@
   Usage: pwsh -File tests\autotest\run_check_init_events.ps1 [-Exe <drag-lint.exe>]
   Exit 0 = PASS, 1 = FAIL, 2 = could not run (harness did not compile).
 #>
-param([string]$Exe = "third_party\dll-win64\drag-lint.exe")
+param([string]$Exe = '')
 # H01-AUTOWRAP (v152 DDFIX5): the work dir is removed in the finally below; DL_KEEP_WORKDIR=1 keeps it.
 . (Join-Path $PSScriptRoot 'lib\WorkDirCleanup.ps1')
 try {
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 Set-Location $repo
+if (-not $Exe) { $Exe = $(if (Test-Path -LiteralPath "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe") { "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" } else { Write-Warning 'build output src\cli\Win64\Debug\drag-lint.exe missing: falling back to the deployed third_party\dll-win64 engine'; "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }) }
 $exePath = (Resolve-Path $Exe).Path
 $work = Join-Path C:\TEMP "draglint_hbev_$PID"
 $script:pass = 0

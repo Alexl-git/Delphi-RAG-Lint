@@ -55,7 +55,7 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas)</para>
+  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas)</para>
   /// <para>Used in units: DRagLint.CLI</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -210,7 +210,7 @@ begin
     while I <= N do
     begin
       C:= AText[I];
-      if I < N then C2:= AText[I + 1] else C2:= #0;
+      C2:= if I < N then AText[I + 1] else #0;
 
       if InLineCmt then
       begin
@@ -544,7 +544,7 @@ begin
     begin
       Name:= M.Groups[1].Value;
       ComputeLineCol(Raw, M.Index, Line, Col);
-      Idx:= State.AddSymbol(skSqlTrigger, Name, Name, -1, Line, Col, Line, Col + Length(Name));
+      State.AddSymbol(skSqlTrigger, Name, Name, -1, Line, Col, Line, Col + Length(Name));
       State.AddRef('sql_table_ref', M.Groups[2].Value, Line, Col, Line, Col + M.Length);
       M:= M.NextMatch;
     end;

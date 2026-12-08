@@ -48,8 +48,8 @@ function DoPurgeLocals(const AArgs: TArgs): Integer;
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.Format.Yadf.TYadfFormatter.Format, FileExists, Trim, Writeln</para>
-/// <para>Returns: 1; 0</para>
-/// <para>Complexity: 16 (cyclomatic, outer body), 48 lines (full implementation)</para>
+/// <para>Returns: 2; 1; 0</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 56 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

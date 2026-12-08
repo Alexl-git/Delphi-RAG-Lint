@@ -9,13 +9,13 @@ drag-lint lint <unit.pas> --rule <id>                      per-file rules
 drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (and every per-file rule over the project)
 ```
 
-## Research rules -- all OFF
+## Research rules -- OFF (raise-in-except-without-inner ON since 1.67)
 
 | rule | category | severity | CWE | what it reports |
 |---|---|---|---|---|
 | `hardcoded-crypto-key` | security | warning | CWE-321 | a literal or const-literal key: HMAC key argument (THashSHA2 / MD5 / SHA1.GetHMAC), TDCP_* Init / InitStr, TIdHMAC*.Key := |
 | `raise-in-except-without-inner` | bug-patterns | hint | - | `raise <ctor>(.. E.Message ..)` inside `on E: T do` that drops E (use Exception.RaiseOuterException) |
-| `regex-redos-literal` | security | warning | CWE-1333 | a literal TRegEx / TPerlRegEx pattern with a nested unbounded quantifier `(a+)+` or a repeated duplicate alternative `(a\|a)*` |
+| `regex-redos-literal` | security | warning | CWE-1333 | a literal TRegEx / TPerlRegEx pattern whose unbounded group can split the same text into iterations two ways -- an inner repetition that can also take the rest of the body and the next iteration's start `(a+)+`, `(\w+\s?)*`, `((a+)a)+` -- or a repeated duplicate alternative `(a\|a)*`. A group fenced by a character its repetitions cannot take, `(\.\w+)*`, is linear and silent (1.67) |
 | `double-checked-locking` | bug-patterns | warning | CWE-609 | `if F = nil then <lock>; if F = nil then F := ..Create` on a field / global (CompareExchange and [volatile] exempt) |
 | `stream-position-not-reset` | bug-patterns | warning | - | a local TMemoryStream / TStringStream / TBytesStream written and then read without Position := / Seek / Clear |
 | `task-captures-modified-local` | bug-patterns | warning | CWE-362 | an anonymous method given to TTask / TThread.Queue / TParallel.For uses a local that is assigned after the dispatch |
@@ -31,9 +31,9 @@ risky fixer (`lint --fix --fix-rule stream-position-not-reset`).
 |---|---|---|---|---|---|
 | `di-per-thread-in-task` | dependency-injection | warning | ON | project | a Resolve of a singleton-per-thread interface inside a TTask.Run / Future / CreateAnonymousThread / TParallel.For closure |
 | `di-registered-never-resolved` | dependency-injection | hint | OFF | project | a registration nothing resolves or injects (silent with a generic Resolve&lt;I&gt;) |
-| `nested-try-depth` | complexity | hint | OFF | file | the 4th nested try |
+| `nested-try-depth` | complexity | hint | ON | file | the 4th nested try |
 | `unused-label` | dead-code | hint | ON | file | a label no goto jumps to |
-| `negated-condition-with-else` | style | hint | OFF | file | `if not X then A else B` with one plain negation and a non-if else |
+| `negated-condition-with-else` | style | hint | ON | file | `if not X then A else B` with one plain negation and a non-if else |
 | `rsa-key-too-short` | security | warning | ON | file | an RSA key size below 2048 (CWE-326) |
 | `fixed-cipher-iv` | security | warning | ON | file | a constant initialisation vector (CWE-329) |
 | `cookie-without-secure` | security | warning | ON | file | a cookie created without Secure / HttpOnly (CWE-614, CWE-1004) |

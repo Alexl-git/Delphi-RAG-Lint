@@ -20,9 +20,21 @@ uses
 
 type
   /// <summary>Raised when a selection does not belong to the plan, or the unit changed after the plan was made.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoCalcGen.RunOptions (DRagLint.CLI.RepoCalcGen.pas), DRagLint.FieldRepo.CalcGen.CalcGenTextFor (DRagLint.FieldRepo.CalcGen.pas), DRagLint.FieldRepo.CalcGen.SelectCalcGen (DRagLint.FieldRepo.CalcGen.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoCalcGen, DRagLint.FieldRepo.CalcGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ECalcGenError = class(Exception);
 
   /// <summary>The plan of one `repo gen-calc` run: one form unit.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoCalcGen.ChosenIds (DRagLint.CLI.RepoCalcGen.pas) ?, DRagLint.CLI.RepoCalcGen.PrintResult (DRagLint.CLI.RepoCalcGen.pas) ?, DRagLint.CLI.RepoCalcGen.RunOptions (DRagLint.CLI.RepoCalcGen.pas) ?, DRagLint.CLI.RepoCalcGen.WriteUnit (DRagLint.CLI.RepoCalcGen.pas) ?, DRagLint.FieldRepo.CalcGen.PlanCalcGen (DRagLint.FieldRepo.CalcGen.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoCalcGen, DRagLint.FieldRepo.CalcGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TCalcGenPlan = record
     /// <summary>16 hex digits over the DFM, the unit and the plan; what `# plan ID` of a --select file names.</summary>
     PlanId: string;
@@ -44,12 +56,29 @@ type
 /// <exception cref="EDfmReadError">The DFM cannot be read.</exception>
 /// <exception cref="EDlfrError">The unit does not exist or is not ASCII.</exception>
 /// <exception cref="ERepoError">The repository is schema 1 or 2.</exception>
-/// <remarks>Region rules: Handlers.PlanVolatileCalc.</remarks>
+/// <remarks>
+/// Region rules: Handlers.PlanVolatileCalc.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoCalcGen.RunOptions (DRagLint.CLI.RepoCalcGen.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.CalcGen.BytesHash, DRagLint.FieldRepo.CalcGen.RenderCalcGenJson, DRagLint.FieldRepo.Handlers.PlanVolatileCalc, ExpandFileName</para>
+/// <para>Returns: Default(TCalcGenPlan)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.CalcGen.BytesHash"/>
+/// <seealso cref="DRagLint.FieldRepo.CalcGen.RenderCalcGenJson"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.PlanVolatileCalc"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanCalcGen(pRepo: TFDConnection; const pDfm, pUnit, pDataset: string): TCalcGenPlan;
 
 /// <summary>The ids `--apply` writes: every change.</summary>
 /// <param name="pPlan">The plan.</param>
 /// <returns>1..n.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoCalcGen.ChosenIds (DRagLint.CLI.RepoCalcGen.pas)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CalcGenDefaultIds(const pPlan: TCalcGenPlan): TArray<Integer>;
 
 /// <summary>Resolves the lines of a `--select` file against a plan.</summary>
@@ -58,7 +87,14 @@ function CalcGenDefaultIds(const pPlan: TCalcGenPlan): TArray<Integer>;
 /// <returns>The chosen ids in id order.</returns>
 /// <exception cref="ECalcGenError">A `# plan` line names another plan.</exception>
 /// <exception cref="EFrChangeSetError">An unknown id or a line that is neither an id nor `all`.</exception>
-/// <remarks>The caller checks that the file holds a `# plan` line at all.</remarks>
+/// <remarks>
+/// The caller checks that the file holds a `# plan` line at all.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoCalcGen.ChosenIds (DRagLint.CLI.RepoCalcGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, SameText, Trim</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.SelectChanges"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SelectCalcGen(const pPlan: TCalcGenPlan; const pLines: TArray<string>): TArray<Integer>;
 
 /// <summary>The unit text with the chosen changes only.</summary>
@@ -68,6 +104,14 @@ function SelectCalcGen(const pPlan: TCalcGenPlan; const pLines: TArray<string>):
 /// <returns>Plan.NewText when every change is chosen, Plan.OldText when none is; else the text of a new plan limited to
 /// the datasets of the chosen regions.</returns>
 /// <exception cref="ECalcGenError">An id the plan does not have, or the unit changed after the plan was made.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoCalcGen.WriteUnit (DRagLint.CLI.RepoCalcGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Handlers.PlanVolatileCalc, LeftStr</para>
+/// <para>Returns: pPlan.Plan.OldText; pPlan.Plan.NewText; VPart.NewText</para>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.PlanVolatileCalc"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CalcGenTextFor(pRepo: TFDConnection; const pPlan: TCalcGenPlan; const pIds: TArray<Integer>): string;
 
 /// <summary>The plan as text.</summary>
@@ -75,17 +119,44 @@ function CalcGenTextFor(pRepo: TFDConnection; const pPlan: TCalcGenPlan; const p
 /// <returns>`# plan ID`; `gen-calc UNIT (DFM): N changes, U unchanged, S skipped, R refused`; per item
 /// `[id] insert|update REGION (HANDLER)` for a change, else `  unchanged|skipped|REFUSED REGION (TARGET): reason`; each
 /// note as `    note: ...`.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoCalcGen.PrintResult (DRagLint.CLI.RepoCalcGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.CalcGen.CalcGenRefused, DRagLint.FieldRepo.CalcGen.ChangeIdOf, DRagLint.FieldRepo.CalcGen.CountState, Format</para>
+/// <seealso cref="DRagLint.FieldRepo.CalcGen.CalcGenRefused"/>
+/// <seealso cref="DRagLint.FieldRepo.CalcGen.ChangeIdOf"/>
+/// <seealso cref="DRagLint.FieldRepo.CalcGen.CountState"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderCalcGenText(const pPlan: TCalcGenPlan): TArray<string>;
 
 /// <summary>The plan as one JSON object.</summary>
 /// <param name="pPlan">The plan.</param>
 /// <returns>`{"verb":"gen-calc","plan","dfm","unit","changes","refused","regions":[{"id","region","target","state",
 /// "reason","notes"}]}`; id 0 = not a change; state = unchanged, inserted, updated, skipped or refused.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoCalcGen.PrintResult (DRagLint.CLI.RepoCalcGen.pas), DRagLint.FieldRepo.CalcGen.PlanCalcGen (DRagLint.FieldRepo.CalcGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.CalcGen.CalcGenRefused, DRagLint.FieldRepo.CalcGen.ChangeIdOf</para>
+/// <para>Returns: VRoot.ToJSON</para>
+/// <seealso cref="DRagLint.FieldRepo.CalcGen.CalcGenRefused"/>
+/// <seealso cref="DRagLint.FieldRepo.CalcGen.ChangeIdOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderCalcGenJson(const pPlan: TCalcGenPlan): string;
 
 /// <summary>Number of refused regions of a plan.</summary>
 /// <param name="pPlan">The plan.</param>
 /// <returns>Items in state fhsRefused.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoCalcGen.RunOptions (DRagLint.CLI.RepoCalcGen.pas), DRagLint.FieldRepo.CalcGen.RenderCalcGenJson (DRagLint.FieldRepo.CalcGen.pas), DRagLint.FieldRepo.CalcGen.RenderCalcGenText (DRagLint.FieldRepo.CalcGen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.CalcGen.CountState</para>
+/// <para>Returns: CountState(pPlan, fhsRefused)</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="DRagLint.FieldRepo.CalcGen.CountState"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CalcGenRefused(const pPlan: TCalcGenPlan): Integer;
 
 implementation

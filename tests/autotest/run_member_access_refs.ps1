@@ -54,7 +54,7 @@
   Task 2 ships, whatever the gate actually produces for 'Method' becomes
   the documented, accepted behavior -- not re-litigated here.
 
-  ASSERTIONS (direct refs-table queries via python's sqlite3 module -- same
+  ASSERTIONS (direct refs-table queries via the engine's sqlite3.dll -- same
   pattern as run_self_field_refs.ps1 / run_bare_rhs_refs.ps1):
     POSITIVE (FAIL today -- this is the RED):
       (a) refs has >=1 row kind='member-access', name_text='Prop' whose
@@ -161,26 +161,14 @@ $indexOut = & { $ErrorActionPreference = 'Continue'; & $Exe index $work --db $db
 $indexExit = $LASTEXITCODE
 Check 'index exits 0' ($indexExit -eq 0) "exit=$indexExit; $($indexOut -join ' | ')"
 
-# --- direct refs-table assertions via python's sqlite3 module ---
-$py = Join-Path $WorkDir 'refquery.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-name = sys.argv[2]
-kind = sys.argv[3]
-cur = c.execute(
-    "SELECT name_text, kind, start_line, start_col FROM refs WHERE name_text = ? AND kind = ? ORDER BY start_line",
-    (name, kind)
-)
-cols = [d[0] for d in cur.description]
-rows = [dict(zip(cols, r)) for r in cur.fetchall()]
-print(json.dumps(rows))
-c.close()
-'@ | Set-Content $py -Encoding ascii
+# --- direct refs-table assertions via the engine's sqlite3.dll (tests\DlSqlite.ps1) ---
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 
 function Get-Refs([string]$Name, [string]$Kind) {
-  $raw = (python $py $db $Name $Kind) -join "`n"
-  return ($raw | ConvertFrom-Json | ForEach-Object { $_ })
+  $q = "SELECT name_text, kind, start_line, start_col FROM refs WHERE name_text = '$($Name.Replace("'", "''"))' AND kind = '$($Kind.Replace("'", "''"))' ORDER BY start_line"
+  return @([DlSqlite]::Query($db, $q) | ForEach-Object {
+    [pscustomobject]@{ name_text = $_[0]; kind = $_[1]; start_line = $_[2]; start_col = $_[3] } })
 }
 
 Write-Host ''
@@ -242,18 +230,8 @@ if (-not (Test-Path $floodSrc)) {
   $floodIndexExit = $LASTEXITCODE
   Check 'flood-check index exits 0' ($floodIndexExit -eq 0) "exit=$floodIndexExit; $($floodIndexOut -join ' | ')"
 
-  $pyKind = Join-Path $WorkDir 'refkindcounts.py'
-  @'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-cur = c.execute("SELECT kind, COUNT(*) FROM refs GROUP BY kind ORDER BY COUNT(*) DESC")
-rows = [{"kind": r[0], "count": r[1]} for r in cur.fetchall()]
-print(json.dumps(rows))
-c.close()
-'@ | Set-Content $pyKind -Encoding ascii
-
-  $kindCountsRaw = (python $pyKind $floodDb) -join "`n"
-  $kindCounts = $kindCountsRaw | ConvertFrom-Json | ForEach-Object { $_ }
+  $kindCounts = @([DlSqlite]::Query($floodDb, 'SELECT kind, COUNT(*) FROM refs GROUP BY kind ORDER BY COUNT(*) DESC') |
+    ForEach-Object { [pscustomobject]@{ kind = $_[0]; count = $_[1] } })
   $kindMap = @{}
   foreach ($row in $kindCounts) { $kindMap[$row.kind] = $row.count }
 
@@ -282,17 +260,8 @@ c.close()
   # Spot-check: member-access rows should correspond 1:1 to concrete
   # `ident.Member` sites in the source (e.g. Z.X / Z.Y complex-field access),
   # not some multiplied/duplicated emission per site.
-  $pySample = Join-Path $WorkDir 'refmasample.py'
-  @'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-cur = c.execute("SELECT name_text, start_line, start_col FROM refs WHERE kind='member-access' ORDER BY start_line LIMIT 10")
-rows = [{"name_text": r[0], "start_line": r[1], "start_col": r[2]} for r in cur.fetchall()]
-print(json.dumps(rows))
-c.close()
-'@ | Set-Content $pySample -Encoding ascii
-  $maSampleRaw = (python $pySample $floodDb) -join "`n"
-  $maSample = $maSampleRaw | ConvertFrom-Json | ForEach-Object { $_ }
+  $maSample = @([DlSqlite]::Query($floodDb, "SELECT name_text, start_line, start_col FROM refs WHERE kind='member-access' ORDER BY start_line LIMIT 10") |
+    ForEach-Object { [pscustomobject]@{ name_text = $_[0]; start_line = $_[1]; start_col = $_[2] } })
   Write-Host ("  member-access sample (first 10, for manual spot-check against ap.pas source): " + ($maSample | ConvertTo-Json -Compress)) -ForegroundColor Cyan
   Check 'flood-check: member-access sample rows carry a non-empty member name_text' `
     (@($maSample | Where-Object { [string]::IsNullOrEmpty($_.name_text) }).Count -eq 0) `

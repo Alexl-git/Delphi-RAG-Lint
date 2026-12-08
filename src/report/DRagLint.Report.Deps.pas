@@ -80,7 +80,7 @@ type
   /// and how many distinct project units depend on at least one of them.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Report.Deps.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.CLI.UsesReport.DoDepsReport.RenderJson (DRagLint.CLI.UsesReport.pas), DRagLint.CLI.UsesReport.DoDepsReport.RenderText (DRagLint.CLI.UsesReport.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Report.Deps.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.CLI.UsesReport.DoDepsReport.RenderJson (DRagLint.CLI.UsesReport.pas), DRagLint.CLI.UsesReport.DoDepsReport.RenderText (DRagLint.CLI.UsesReport.pas), DRagLint.Report.Deps.BuildDepsReport (DRagLint.Report.Deps.pas)</para>
   /// <para>Used in units: DRagLint.Charts.Q.Architecture, DRagLint.CLI.UsesReport, DRagLint.Report.Deps</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -151,12 +151,12 @@ type
 /// path contains '\embarcadero\', '\program files', or '\dcc\'). The canonical
 /// project-vs-library path test; shared with find-unit.</summary>
 /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
-/// <returns><!-- drag-lint:auto -->Boolean -- Observed: (Pos('\embarcadero\', L) &gt; 0)
-/// or (Pos('\program files', L) &gt; 0) or (Pos('\dcc\', L) &gt; 0).</returns>
+/// <returns><!-- drag-lint:auto -->Boolean -- Observed: (L.Contains('\embarcadero\')) or
+/// (L.Contains('\program files')) or (L.Contains('\dcc\')).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.Deps.BuildDepsReport (DRagLint.Report.Deps.pas), DRagLint.Report.Deps.NoteEdgeIfExternal (DRagLint.Report.Deps.pas), DRagLint.Report.Deps.WalkBfs (DRagLint.Report.Deps.pas)</para>
-/// <para>Calls: LowerCase, Pos</para>
+/// <para>Calls: LowerCase</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsLibraryPath(const APath: string): Boolean;
@@ -172,7 +172,7 @@ function IsLibraryPath(const APath: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.Deps.NoteEdgeIfExternal (DRagLint.Report.Deps.pas)</para>
-/// <para>Calls: DRagLint.Report.Deps.ClassifyByName, LowerCase, Pos</para>
+/// <para>Calls: DRagLint.Report.Deps.ClassifyByName, LowerCase</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 17 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Report.Deps.ClassifyByName"/>
 /// <!-- drag-lint:auto END -->

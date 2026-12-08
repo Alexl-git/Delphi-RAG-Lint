@@ -25,7 +25,8 @@ function Write-Ascii([string]$Path,[string]$Body){ [IO.File]::WriteAllText($Path
 if (-not $Exe) { . (Join-Path $PSScriptRoot 'lib\FreshEngineExe.ps1'); $Exe = Get-FreshEngineExe }
 $exeSrc = (Resolve-Path $Exe).Path; $exeSrcDir = Split-Path -Parent $exeSrc
 $fixDir = (Resolve-Path (Join-Path $PSScriptRoot '..\callresolve\fixtures\xtyped')).Path
-$py = (Get-Command python -ErrorAction Stop).Source
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path $exeSrcDir 'sqlite3.dll')
 $root = Join-Path C:\TEMP "draglint_libready_$PID"
 try {
   if (Test-Path $root) { [IO.Directory]::Delete($root, $true) }
@@ -48,23 +49,19 @@ try {
   ] }
 }
 "@
-  # python edits a COPY of the library: stale / rebuilding / schema / never-completed
-  $mut = Join-Path $root 'mut.py'
-  Write-Ascii $mut @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1]); mode = sys.argv[2]
-if mode == 'rebuilding':
-    c.execute("insert or replace into schema_meta(key,value) values('rebuild_in_progress','1')")
-elif mode == 'stale':
-    fp = c.execute("select value from schema_meta where key='indexer_fingerprint'").fetchone()[0]
-    limbs = fp.split(';'); limbs[0] = 'v=0.0.1'
-    c.execute("update schema_meta set value=? where key='indexer_fingerprint'", (';'.join(limbs),))
-elif mode == 'schema':
-    c.execute("update schema_meta set value='1' where key='schema_version'")
-elif mode == 'never':
-    c.execute("delete from schema_meta where key in ('indexer_fingerprint','indexed_at_unix')")
-c.commit(); c.close()
-'@
+  # the library COPY is edited here: stale / rebuilding / schema / never-completed
+  function Set-LibMode([string]$Db, [string]$Mode) {
+    switch ($Mode) {
+      'rebuilding' { [void][DlSqlite]::Exec($Db, "insert or replace into schema_meta(key,value) values('rebuild_in_progress','1')") }
+      'stale' {
+        $fp = [string][DlSqlite]::Scalar($Db, "select value from schema_meta where key='indexer_fingerprint'")
+        $limbs = $fp.Split(';'); $limbs[0] = 'v=0.0.1'
+        [void][DlSqlite]::Exec($Db, "update schema_meta set value='" + (($limbs -join ';').Replace("'", "''")) + "' where key='indexer_fingerprint'")
+      }
+      'schema' { [void][DlSqlite]::Exec($Db, "update schema_meta set value='1' where key='schema_version'") }
+      'never'  { [void][DlSqlite]::Exec($Db, "delete from schema_meta where key in ('indexer_fingerprint','indexed_at_unix')") }
+    }
+  }
   $libDb  = Join-Path $out 'library-Win64.sqlite'
   $good   = Join-Path $root 'library-good.sqlite'
   $projDb = Join-Path $out 'projon.sqlite'
@@ -77,7 +74,7 @@ c.commit(); c.close()
   function Fresh([string]$Mode) {
     foreach ($f in $libDb,"$libDb-wal","$libDb-shm",$projDb,"$projDb-wal","$projDb-shm") { if (Test-Path $f) { [IO.File]::Delete($f) } }
     if ($Mode -ne 'missing') { Copy-Item $good $libDb -Force }
-    if ($Mode -in 'rebuilding','stale','schema','never') { & $py -I $mut $libDb $Mode | Out-Null }
+    if ($Mode -in 'rebuilding','stale','schema','never') { Set-LibMode $libDb $Mode }
   }
   Push-Location C:\TEMP
   try {

@@ -135,10 +135,9 @@ type
 /// (X.pas)` is ONE entry.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.ProjectTags.ParseFactLine (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.BlockCarriesTags (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.BlockHoldsUnvouchable (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.KeepUsedInClassesText (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas) (+6 more)</para>
-/// <para>Calls: Copy, DRagLint.Doc.ProjectTags.CollapseBlanks, DRagLint.Doc.ProjectTags.SplitEntries.AddTok, Trim</para>
-/// <para>Returns: L.ToArray</para>
-/// <seealso cref="DRagLint.Doc.ProjectTags.CollapseBlanks"/>
-/// <seealso cref="DRagLint.Doc.ProjectTags.SplitEntries.AddTok"/>
+/// <para>Calls: DRagLint.Doc.ProjectTags.SplitTopLevel</para>
+/// <para>Returns: SplitTopLevel(AContent, TAG_OPEN, TAG_CLOSE)</para>
+/// <seealso cref="DRagLint.Doc.ProjectTags.SplitTopLevel"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SplitEntries(const AContent: string): TArray<string>;
@@ -147,9 +146,16 @@ function SplitEntries(const AContent: string): TArray<string>;
 /// <param name="AContent">The text after the label, XML-escaped or not, e.g.
 /// `[A,B]IFoo (transient), IPair&lt;string, Integer&gt; (singleton)`.</param>
 /// <returns>The trimmed, non-empty entries, in order, spelled as given.</returns>
-/// <remarks>Unlike SplitEntries a comma inside `&lt;...&gt;` or `(...)` is not a
+/// <remarks>
+/// Unlike SplitEntries a comma inside `&lt;...&gt;` or `(...)` is not a
 /// separator: an entry is an interface TYPE, which may be a generic of several
-/// arguments.</remarks>
+/// arguments.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Doc.ProjectTags.ParseFactLine (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedWiring.FileNamesOtherProject (DRagLint.Doc.SharedWiring.pas), DRagLint.Doc.SharedWiring.ReconcileWiring (DRagLint.Doc.SharedWiring.pas)</para>
+/// <para>Calls: DRagLint.Doc.ProjectTags.SplitTopLevel</para>
+/// <seealso cref="DRagLint.Doc.ProjectTags.SplitTopLevel"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SplitWiringEntries(const AContent: string): TArray<string>;
 
 /// <summary>Splits `[A,B]rest` into its tags and the bare entry.</summary>
@@ -160,7 +166,7 @@ function SplitWiringEntries(const AContent: string): TArray<string>;
 /// An untagged entry -- every entry written before tags existed --
 /// yields no tags and itself.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.ProjectTags.AnyTagged (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.BareEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.ListTags (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.EntryNorm (DRagLint.Doc.SharedFacts.pas) (+5 more)</para>
+/// <para>Called from: DRagLint.Doc.ProjectTags.AnyTagged (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.BareEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.ListTags (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.EntryNorm (DRagLint.Doc.SharedFacts.pas) (+6 more)</para>
 /// <para>Calls: Copy, Pos, Trim</para>
 /// <para>Mutates: ATags (out), ABare (out)</para>
 /// <!-- drag-lint:auto END -->
@@ -198,7 +204,7 @@ function HasTag(const ATags: TArray<string>; const AName: string): Boolean;
 /// <returns>The remaining tags, in order.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.StripOwnTag (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries (DRagLint.Doc.SharedFacts.pas)</para>
+/// <para>Called from: DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.StripOwnTag (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedWiring.MergedEntries (DRagLint.Doc.SharedWiring.pas)</para>
 /// <para>Calls: SameText</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -212,7 +218,7 @@ function WithoutTag(const ATags: TArray<string>; const AName: string): TArray<st
 /// ABare unchanged when there is no tag.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.EntryNorm (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.StripOwnTag (DRagLint.Doc.SharedFacts.pas)</para>
+/// <para>Called from: DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.EntryNorm (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.StripOwnTag (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedWiring.MergedEntries (DRagLint.Doc.SharedWiring.pas)</para>
 /// <para>Calls: CompareText, DRagLint.Doc.ProjectTags.HasTag</para>
 /// <para>Returns: TAG_OPEN + string.Join(',', L.ToArray) + TAG_CLOSE + ABare</para>
 /// <seealso cref="DRagLint.Doc.ProjectTags.HasTag"/>
@@ -225,7 +231,7 @@ function FormatTagged(const ATags: TArray<string>; const ABare: string): string;
 /// <returns>True on the first tagged entry.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.ProjectTags.FenceCarriesTags (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.BlockCarriesTags (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas)</para>
+/// <para>Called from: DRagLint.Doc.ProjectTags.FenceCarriesTags (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.BlockCarriesTags (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedWiring.FileNamesOtherProject (DRagLint.Doc.SharedWiring.pas), DRagLint.Doc.SharedWiring.ReconcileWiring (DRagLint.Doc.SharedWiring.pas)</para>
 /// <para>Calls: DRagLint.Doc.ProjectTags.SplitTagged</para>
 /// <para>Returns: False</para>
 /// <seealso cref="DRagLint.Doc.ProjectTags.SplitTagged"/>
@@ -330,7 +336,7 @@ function ListTags(const AText: string): TArray<string>;
 /// label and is passed over. 'Used in:' and the via prefix differ at their 9th character, so no
 /// two labels start at one position.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.ProjectTags.ParseFactLine (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.InboundLabelsInText (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.MergedFactLine (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.ParseBlock (DRagLint.Doc.SharedFacts.pas)</para>
+/// <para>Called from: DRagLint.Doc.ProjectTags.FindTaggedLabel (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.InboundLabelsInText (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.MergedFactLine (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.ParseBlock (DRagLint.Doc.SharedFacts.pas)</para>
 /// <para>Calls: DRagLint.Doc.ProjectTags.ViaLabelAt, PosEx</para>
 /// <para>Returns: 0; P; ViaAt</para>
 /// <para>Mutates: ALabel (out)</para>

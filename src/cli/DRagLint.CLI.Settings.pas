@@ -18,12 +18,35 @@ uses
 /// <param name="pInFile">--in / --file value, or ''.</param>
 /// <param name="pJson">True = one JSON object on stdout.</param>
 /// <returns>0 done; 1 nothing to do (set to the stored value, unset of an absent key); 2 usage error, unknown key, bad value, malformed file, no project.</returns>
-/// <remarks>The key and value words and --local are taken from ParamStr after the sub-verb. Messages go to stderr; --json also writes {"ok":false,"error":...} to stdout.</remarks>
+/// <remarks>
+/// The key and value words and --local are taken from ParamStr after the sub-verb. Messages go to stderr; --json also writes {"ok":false,"error":...} to stdout.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.Settings.DoGet, DRagLint.CLI.Settings.DoList, DRagLint.CLI.Settings.FailWith, DRagLint.CLI.Settings.ReadTail, DRagLint.CLI.Settings.ReportEdit, DRagLint.CLI.Settings.Usage, DRagLint.Project.Settings.TProjectSettings.Create, DRagLint.Project.Settings.TProjectSettings.ResolveAnchor, DRagLint.Project.Settings.TProjectSettings.SetValue, DRagLint.Project.Settings.TProjectSettings.Unset, SameText</para>
+/// <para>Returns: DoList(Store, pJson); DoGet(Store, Tail.Words[0], pJson); ReportEdit(Store, 'set', Tail.Words[0], Tail.Local, Changed, pJson); ReportEdit(Store, 'unset', Tail.Words[0], Tail.Local, Changed, pJson); FailWith(E.Message, pJson)</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 35 lines (full implementation)</para>
+/// <para>Catches: ESettingsError (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.Settings.DoGet"/>
+/// <seealso cref="DRagLint.CLI.Settings.DoList"/>
+/// <seealso cref="DRagLint.CLI.Settings.FailWith"/>
+/// <seealso cref="DRagLint.CLI.Settings.ReadTail"/>
+/// <seealso cref="DRagLint.CLI.Settings.ReportEdit"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunSettingsVerb(const pSub, pProject, pDb, pInFile: string; pJson: Boolean): Integer;
 
 /// <summary>Opens the settings of pAnchor for a read-only consumer (the lint path).</summary>
 /// <param name="pAnchor">Project folder, or '' for none.</param>
 /// <returns>The store, or nil when pAnchor is '' or a settings file is malformed (one stderr warning line naming the file); the caller frees it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Project.Settings.TProjectSettings.Create, Writeln</para>
+/// <para>Returns: nil; TProjectSettings.Create(pAnchor)</para>
+/// <para>Catches: ESettingsError (swallowed)</para>
+/// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LoadSettingsOrWarn(const pAnchor: string): TProjectSettings;
 
 implementation

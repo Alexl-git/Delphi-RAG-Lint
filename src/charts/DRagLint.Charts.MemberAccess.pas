@@ -130,8 +130,8 @@ type
     FSel             : TMemberSelection;
     FUnitName        : string;
     FMode            : string;
-    FShowWrite       : Boolean;  // dl:ok referenced-never-set@37b2 -- REVIEWED 2026-10-17: linter FP -- CollectMemberAccess assigns it through Result.F... in the same unit (logged to draglint-gaps.log)
-    FShowRead        : Boolean;  // dl:ok referenced-never-set@f4ff -- REVIEWED 2026-10-17: linter FP -- CollectMemberAccess assigns it through Result.F... in the same unit (logged to draglint-gaps.log)
+    FShowWrite       : Boolean;
+    FShowRead        : Boolean;
     FTotalWrites     : Integer;
     FTotalReads      : Integer;
     FDistinctRoutines: Integer;
@@ -142,12 +142,11 @@ type
     FRTop            : TRanked<TRoutineHits>;
     FMismatches      : TArray<string>;
     FCrossCheck      : string;
-    FWU              : TUnreportedAccess;  // dl:ok referenced-never-set@aee1 -- REVIEWED 2026-10-17: linter FP -- CollectMemberAccess assigns it through Result.F... in the same unit (logged to draglint-gaps.log)
-    FRU              : TUnreportedAccess;  // dl:ok referenced-never-set@46b0 -- REVIEWED 2026-10-17: linter FP -- CollectMemberAccess assigns it through Result.F... in the same unit (logged to draglint-gaps.log)
+    FWU              : TUnreportedAccess;
+    FRU              : TUnreportedAccess;
     FBacking         : TArray<TBackingAccessor>;
     FSites           : TObjectDictionary<string, TList<TSiteAnchor>>;
   public
-    /// <summary><!-- drag-lint:auto sum -->---- TMemberAccessData ----</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.MemberAccess.CollectMemberAccess (DRagLint.Charts.MemberAccess.pas)</para>

@@ -11,6 +11,11 @@
   "surfaces": [
     {
       "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --enable ui-call-reachable-in-console-or-service"
+    },
+    {
+      "type": "cli",
       "verb": "lint",
       "example": "drag-lint lint <unit.pas> --rule tls-verification-disabled"
     },

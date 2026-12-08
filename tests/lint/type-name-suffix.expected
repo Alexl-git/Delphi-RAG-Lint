@@ -1,0 +1,19 @@
+# type-name-suffix (1.67 RC-P): attribute classes / helpers without the conventional suffix fire (FIRE lines);
+# the suffixed forms (any case), a non-attribute parent, a generic list of attributes, a second (interface)
+# parent, a metaclass and a forward declaration stay silent (every other type line).
+!type-name-suffix 13
+type-name-suffix 17
+type-name-suffix 21
+type-name-suffix 25
+type-name-suffix 29
+!type-name-suffix 33
+type-name-suffix 37
+!type-name-suffix 40
+!type-name-suffix 43
+!type-name-suffix 47
+!type-name-suffix 51
+!type-name-suffix 55
+!type-name-suffix 58
+!type-name-suffix 62
+!type-name-suffix 65
+!type-name-suffix 67

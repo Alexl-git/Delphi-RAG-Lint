@@ -6,10 +6,10 @@ unit DRagLint.Index.Manifest;
 /// Config discovery:
 ///   1. Global config: &lt;EngineDir&gt;\drag-lint.json (beside the EXE).
 ///   2. Local override: .drag-lint.json found by walking AStartDir up to the root.
-/// Merge rules: local scalars override global ONLY when they are present in the
-/// local file; local GlobalExclude is APPENDED to (not replacing) the global list;
-/// a local section with the same Name replaces the matching global section; new
-/// local sections are appended.
+/// Merge rules: local settings / docs scalars override global ONLY when they are
+/// present in the local file. The "indexes" block (outDir, exclude, sections) is
+/// never merged (1.67 MANIFEST-SAFE): a local file that declares one replaces the
+/// global block whole; a local file without one leaves the global block as it is.
 /// All .pas source: strict 7-bit ASCII, CRLF line endings, no BOM.
 /// </remarks>
 
@@ -56,6 +56,11 @@ type
     /// SKIP warning. 0 is normalised to 2048 (the safe default).
     /// Override via CLI: --max-file-kb N (0 = unlimited).</summary>
     MaxParseFileKB: Integer;
+    /// <summary>1.67 COND-SEL: settings.conditionalCopies -- 'auto' lets
+    /// `index --project` copy a library unit into the project index when the
+    /// project's defines select different code in it; 'off' never copies. ''
+    /// (key absent) = the engine default (DRagLint.Project.CondSelect).</summary>
+    ConditionalCopies: string;
     /// <summary>Returns a record with all fields set to their documented defaults.</summary>
     /// <returns><!-- drag-lint:auto -->TIndexSettings -- Observed:
     /// Default(TIndexSettings).</returns>
@@ -141,19 +146,23 @@ type
   /// <param name="skComplexityMin"><!-- drag-lint:auto --></param>
   /// <param name="skDialogRoutines">docs.dialog_routines was present (an explicit [] counts as present -- it is the off switch).</param>
   /// <param name="skMaxHandles">docs.max_handles was present.</param>
+  /// <param name="skConditionalCopies"><!-- drag-lint:auto --></param>
+  /// <param name="skIndexes">The "indexes" block was present (1.67 MANIFEST-SAFE: a local file
+  /// that has one replaces the global indexes block WHOLE in TManifestIO.Load).</param>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.Manifest.pas), DRagLint.CLI.DoSelfTestManifestMerge (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseText (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseTextEx (DRagLint.Index.Manifest.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Index.Manifest.pas), DRagLint.CLI.DoManifest (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseText (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseTextEx (DRagLint.Index.Manifest.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TSettingsKeySet = set of ( skCurrentProjectsIndexing, skDefaultPlatform, skSizeGuardMB, skEnginePath, skMaxJobs, skMaxParseFileKB, skMaxReturnCases, skMaxCallers, skAccessorTrivialMaxLines, skComplexityMin, skDialogRoutines, skMaxHandles );
+  TSettingsKeySet = set of ( skCurrentProjectsIndexing, skDefaultPlatform, skSizeGuardMB, skEnginePath, skMaxJobs, skMaxParseFileKB, skMaxReturnCases, skMaxCallers, skAccessorTrivialMaxLines, skComplexityMin, skDialogRoutines, skMaxHandles, skConditionalCopies, skIndexes );
 
   /// <summary>Describes one named index section within the manifest.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [dclDragLintWizard,drag-lint]declaration (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.DetectPlatformFromDproj (DRagLint.CLI.ConsumerDbs.pas) ?, [drag-lint]DRagLint.CLI.DoSelfTestManifestSaveAtomic (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestSectionDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LibraryDbForPlatform (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ManifestLibraryIncludeRoots (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestSectionLibraryResolve (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveIndexDb (DRagLint.CLI.pas), [drag-lint]DRagLint.Index.Coverage.ComputeCoverage (DRagLint.Index.Coverage.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ExpandSectionDb (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ParseSection (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ResolveFolderDb (DRagLint.Index.Manifest.pas),
-  /// [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ResolveProjectDb (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.SectionProjectFile (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TIndexManifest.FindSection (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.ToJson (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Validate (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.Plan.BuildFilter (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Index.Plan.ClassifyMode (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Index.Plan.ResolveRoots (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.OwnerOf (DRagLint.Refactor.MultiProjectRename.pas)</para>
-  /// <para>Used in units: Config.IndexesFrame, [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.ConsumerDbs, [drag-lint]DRagLint.Index.Coverage, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest, [drag-lint]DRagLint.Index.Plan, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
+  /// <para>Used by: [dclDragLintWizard,drag-lint]declaration (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.DetectPlatformFromDproj (DRagLint.CLI.ConsumerDbs.pas) ?, [drag-lint]DRagLint.CLI.DoSelfTestManifestSaveAtomic (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestSectionDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LibraryDbForPlatform (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ManifestLibraryIncludeRoots (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestSectionLibraryResolve (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveIndexDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Sbom.DefaultLibraryDb (DRagLint.CLI.Sbom.pas) ?, [drag-lint]DRagLint.Index.Coverage.ComputeCoverage (DRagLint.Index.Coverage.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ExpandSectionDb (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ParseSection (DRagLint.Index.Manifest.pas),
+  /// [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ResolveFolderDb (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ResolveProjectDb (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.SectionProjectFile (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TIndexManifest.FindSection (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.ToJson (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Validate (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.Plan.BuildFilter (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Index.Plan.ClassifyMode (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Index.Plan.ResolveRoots (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Lint.SchemaRules.ProjectOfIndex (DRagLint.Lint.SchemaRules.pas) ?,
+  /// [drag-lint]DRagLint.Refactor.MultiProjectRename.OwnerOf (DRagLint.Refactor.MultiProjectRename.pas)</para>
+  /// <para>Used in units: Config.IndexesFrame, [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.ConsumerDbs, [drag-lint]DRagLint.CLI.Sbom, [drag-lint]DRagLint.Index.Coverage, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest, [drag-lint]DRagLint.Index.Plan, [drag-lint]DRagLint.Lint.SchemaRules, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TIndexSection = record
@@ -187,19 +196,25 @@ type
     /// unless the manifest opts in. Ignored for library sections (a library never resolves
     /// against itself).</summary>
     LibraryResolve: Boolean;
+    /// <summary>Manifest key "studio" (COND-LIBVER): the BDS key ('23.0') of the RAD Studio
+    /// a library section targets; '' = the default Studio. Names the {compiler} label of
+    /// the section's db template (23.0 -> D12). Ignored by non-library sections.</summary>
+    Studio: string;
   end; // record
 
   /// <summary>Complete parsed and merged manifest for a drag-lint installation.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Common.pas) ?, [drag-lint]declaration (DRagLint.CLI.ConsumerDbs.pas) ?, [drag-lint]declaration (DRagLint.Index.Coverage.pas), [drag-lint]declaration (DRagLint.Index.DbSelect.pas), [dclDragLintWizard,drag-lint]declaration (DRagLint.Index.Manifest.pas), [drag-lint]declaration (DRagLint.Index.Plan.pas), [drag-lint]declaration (DRagLint.Project.DefineProfile.pas), [drag-lint]declaration (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Common.LibrarySectionDbs (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.Common.ResolveOwnProjectDb (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.ConsumerDbs.DetectPlatformFromDproj (DRagLint.CLI.ConsumerDbs.pas) ?, [drag-lint]DRagLint.CLI.ConsumerDbs.LoadManifestForProject (DRagLint.CLI.ConsumerDbs.pas) ?, [drag-lint]DRagLint.CLI.ConsumerDbs.ReadPlatformFor (DRagLint.CLI.ConsumerDbs.pas) ?,
-  /// [drag-lint]DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas) ?, [drag-lint]DRagLint.CLI.ContextDefaultLibraryDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestDbSelect (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestManifestMerge (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestManifestSaveAtomic (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestSectionDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LibraryDbForPlatform (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LibrarySectionRoots (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LoadDocAccessorMaxLines (DRagLint.CLI.pas),
-  /// [drag-lint]DRagLint.CLI.LoadDocMaxCallers (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocMaxReturnCases (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadManifestNameToDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ManifestLibraryIncludeRoots (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestProjectFileForDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestSectionLibraryResolve (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestToJson (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestWriteRefused (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas) ?, [drag-lint]DRagLint.CLI.MissingDbBuildCommand (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.PlanToJson (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveCompileCheckDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveFrameworkContextDb (DRagLint.CLI.pas),
-  /// [drag-lint]DRagLint.CLI.ResolveIndexDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveProjectWriteDbIn (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveReadDbsForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas), [drag-lint]DRagLint.Index.Coverage.ComputeCoverage (DRagLint.Index.Coverage.pas) ?, [drag-lint]DRagLint.Index.DbSelect.TDbSelect.Resolve (DRagLint.Index.DbSelect.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ExpandSectionDb (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.LoadDocComplexityMin (DRagLint.Index.Manifest.pas),
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Common.pas) ?, [drag-lint]declaration (DRagLint.CLI.ConsumerDbs.pas) ?, [drag-lint]declaration (DRagLint.Index.Coverage.pas), [drag-lint]declaration (DRagLint.Index.DbSelect.pas), [dclDragLintWizard,drag-lint]declaration (DRagLint.Index.Manifest.pas), [drag-lint]declaration (DRagLint.Index.Plan.pas), [drag-lint]declaration (DRagLint.Project.DefineProfile.pas), [drag-lint]declaration (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Common.LibrarySectionDbs (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.Common.ResolveOwnProjectDb (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.ConsumerDbs.DetectPlatformFromDproj (DRagLint.CLI.ConsumerDbs.pas) ?, [drag-lint]DRagLint.CLI.ConsumerDbs.LoadManifestForProject (DRagLint.CLI.ConsumerDbs.pas) ?, DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas) ?,
+  /// [drag-lint]DRagLint.CLI.ConsumerDbs.ReadPlatformFor (DRagLint.CLI.ConsumerDbs.pas) ?, [drag-lint]DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas) ?, [drag-lint]DRagLint.CLI.ContextDefaultLibraryDb (DRagLint.CLI.pas) ?, DRagLint.CLI.DataModule.ResolveDb (DRagLint.CLI.DataModule.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestDbSelect (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestManifestMerge (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestManifestMerge.SectionNames (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoSelfTestManifestSaveAtomic (DRagLint.CLI.pas),
+  /// [drag-lint]DRagLint.CLI.DoSelfTestSectionDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LibraryDbForPlatform (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LibrarySectionRoots (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LoadDocAccessorMaxLines (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocMaxCallers (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocMaxReturnCases (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadManifestNameToDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ManifestLibraryIncludeRoots (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestProjectFileForDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestSectionLibraryResolve (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestToJson (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestWriteRefused (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas) ?, [drag-lint]DRagLint.CLI.MissingDbBuildCommand (DRagLint.CLI.pas) ?,
+  /// [drag-lint]DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.PlanToJson (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RepoEnumCand.ResolveDbs (DRagLint.CLI.RepoEnumCand.pas) ?, [drag-lint]DRagLint.CLI.RepoEnumGen.ResolveDbs (DRagLint.CLI.RepoEnumGen.pas) ?, [drag-lint]DRagLint.CLI.RepoFib.ResolveFibDb (DRagLint.CLI.RepoFib.pas) ?, [drag-lint]DRagLint.CLI.RepoFieldUsage.ResolveUsageDb (DRagLint.CLI.RepoFieldUsage.pas) ?, [drag-lint]DRagLint.CLI.ResolveCompileCheckDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveFrameworkContextDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveIndexDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveProjectWriteDbIn (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveReadDbsForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Sbom.DefaultLibraryDb (DRagLint.CLI.Sbom.pas) ?,
+  /// [drag-lint]DRagLint.CLI.Sbom.Execute (DRagLint.CLI.Sbom.pas) ?, [drag-lint]DRagLint.CLI.Sbom.LoadLibraries (DRagLint.CLI.Sbom.pas) ?, [drag-lint]DRagLint.CLI.Sbom.LoadManifest (DRagLint.CLI.Sbom.pas), [drag-lint]DRagLint.CLI.Sbom.ResolveProjectIndex (DRagLint.CLI.Sbom.pas) ?, [drag-lint]DRagLint.CLI.Site.ResolveDb (DRagLint.CLI.Site.pas), [drag-lint]DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas), [drag-lint]DRagLint.Index.Coverage.ComputeCoverage (DRagLint.Index.Coverage.pas) ?, [drag-lint]DRagLint.Index.DbSelect.TDbSelect.Resolve (DRagLint.Index.DbSelect.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ExpandSectionDb (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.LoadDocComplexityMin (DRagLint.Index.Manifest.pas),
   /// [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.LoadDocHandlesOptions (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.MergeEdits (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ResolveFolderDb (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ResolveProjectDb (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ResolveReadDbs (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.SectionProjectFile (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Load.MergeSections (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.ParseText (DRagLint.Index.Manifest.pas),
-  /// [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.ParseTextEx (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Save (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.SaveEdits (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.ToJson (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Validate (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas), [drag-lint]DRagLint.Index.Plan.BuildFilter (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas) ?, [drag-lint]DRagLint.LSP.Server.PrivateEngineOutDir (DRagLint.LSP.Server.pas) ?, [dclDragLintWizard]DragLint.Plugin.DbResolver.ManifestDbForFile (DragLint.Plugin.DbResolver.pas) ?,
-  /// [dclDragLintWizard]DragLint.Plugin.DbResolver.ManifestDbForProject (DragLint.Plugin.DbResolver.pas) ?, [dclDragLintWizard]DragLint.Plugin.DbResolver.ManifestReadDbs (DragLint.Plugin.DbResolver.pas) ?, [dclDragLintWizard]DragLint.Plugin.DbResolver.TryLoadManifest (DragLint.Plugin.DbResolver.pas), [drag-lint]DRagLint.Project.DefineProfile.DprojForFileWith (DRagLint.Project.DefineProfile.pas), [drag-lint]DRagLint.Project.DefineProfile.LoadManifestSafe (DRagLint.Project.DefineProfile.pas), [drag-lint]DRagLint.Query.UsageScope.GroupMemberDb (DRagLint.Query.UsageScope.pas) ?, [drag-lint]DRagLint.Query.UsageScope.UsageScopeDbs (DRagLint.Query.UsageScope.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.OwnerOf (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas)</para>
-  /// <para>Used in units: Config.MainForm, [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.Common, [drag-lint]DRagLint.CLI.ConsumerDbs, [drag-lint]DRagLint.CLI.MigrateDbs, [drag-lint]DRagLint.CLI.Wiring, [drag-lint]DRagLint.Index.Coverage, [drag-lint]DRagLint.Index.DbSelect, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest, [drag-lint]DRagLint.Index.ManifestWrite, [drag-lint]DRagLint.Index.Plan, [drag-lint]DRagLint.LSP.Server, [dclDragLintWizard]DragLint.Plugin.DbResolver, [drag-lint]DRagLint.Project.DefineProfile, [drag-lint]DRagLint.Query.UsageScope, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
+  /// [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.ParseTextEx (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Save (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.SaveEdits (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.ToJson (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Validate (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas), [drag-lint]DRagLint.Index.Plan.BuildFilter (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas) ?, [drag-lint]DRagLint.Lint.SchemaRules.ProjectOfIndex (DRagLint.Lint.SchemaRules.pas) ?, [drag-lint]DRagLint.LSP.Server.PrivateEngineOutDir (DRagLint.LSP.Server.pas) ?,
+  /// [dclDragLintWizard]DragLint.Plugin.DbResolver.ManifestDbForFile (DragLint.Plugin.DbResolver.pas) ?, [dclDragLintWizard]DragLint.Plugin.DbResolver.ManifestDbForProject (DragLint.Plugin.DbResolver.pas) ?, [dclDragLintWizard]DragLint.Plugin.DbResolver.ManifestReadDbs (DragLint.Plugin.DbResolver.pas) ?, [dclDragLintWizard]DragLint.Plugin.DbResolver.TryLoadManifest (DragLint.Plugin.DbResolver.pas), [drag-lint]DRagLint.Project.DefineProfile.DprojForFileWith (DRagLint.Project.DefineProfile.pas), [drag-lint]DRagLint.Project.DefineProfile.LoadManifestSafe (DRagLint.Project.DefineProfile.pas), [drag-lint]DRagLint.Query.UsageScope.GroupMemberDb (DRagLint.Query.UsageScope.pas) ?, [drag-lint]DRagLint.Query.UsageScope.UsageScopeDbs (DRagLint.Query.UsageScope.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.OwnerOf (DRagLint.Refactor.MultiProjectRename.pas),
+  /// [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas)</para>
+  /// <para>Used in units: Config.MainForm, [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.Common, [drag-lint]DRagLint.CLI.ConsumerDbs, DRagLint.CLI.DataModule, [drag-lint]DRagLint.CLI.MigrateDbs, [drag-lint]DRagLint.CLI.RepoEnumCand, [drag-lint]DRagLint.CLI.RepoEnumGen, [drag-lint]DRagLint.CLI.RepoFib, [drag-lint]DRagLint.CLI.RepoFieldUsage, [drag-lint]DRagLint.CLI.Sbom, [drag-lint]DRagLint.CLI.Site, [drag-lint]DRagLint.CLI.Wiring, [drag-lint]DRagLint.Index.Coverage, [drag-lint]DRagLint.Index.DbSelect, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest, [drag-lint]DRagLint.Index.ManifestWrite, [drag-lint]DRagLint.Index.Plan, [drag-lint]DRagLint.Lint.SchemaRules, [drag-lint]DRagLint.LSP.Server, [dclDragLintWizard]DragLint.Plugin.DbResolver, [drag-lint]DRagLint.Project.DefineProfile, [drag-lint]DRagLint.Query.UsageScope, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TIndexManifest = record
@@ -249,25 +264,16 @@ type
   /// TManifestIO.ParseText / ParseTextEx; TManifestIO.Load catches it and
   /// records it in TIndexManifest.LoadError.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [dclDragLintWizard]DRagLint.Index.Manifest.GetTyped (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.MergeEdits (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.ParseManifestRoot (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TManifestIO.ParseTextEx (DRagLint.Index.Manifest.pas)</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LoadConfigDefaults (DRagLint.CLI.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.GetTyped (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.MergeEdits (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ParseManifestRoot (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.ParseTextEx (DRagLint.Index.Manifest.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Index.Manifest</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EManifestError = class(Exception);
 
-  /// <summary>Load, parse, validate and save drag-lint index manifests.</summary>
-  /// <remarks>
-  /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ContextDefaultLibraryDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoImpactAllProjects (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoMigrateDbs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoQuery (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestDbSelect (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestManifestMerge (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestManifestSaveAtomic (DRagLint.CLI.pas),
-  /// [drag-lint]DRagLint.CLI.DoUnwith (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocAccessorMaxLines (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocMaxCallers (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocMaxReturnCases (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadManifestForProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadSiblingNameToDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestDefaultPlatform (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestProjectFileForDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestToJson (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveCompileCheckDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveFrameworkContextDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveLibraryDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveProjectWriteDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveReadDbsForFile (DRagLint.CLI.pas),
-  /// [drag-lint]DRagLint.CLI.Run (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.SplitConsumerDbs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.Index.Manifest.LoadDocComplexityMin (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.Manifest.LoadDocHandlesOptions (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.Manifest.MergeEdits (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas), [drag-lint]DRagLint.LSP.Server.PrivateEngineOutDir (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.Project.DefineProfile.LoadManifestSafe (DRagLint.Project.DefineProfile.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas)</para>
-  /// <para>Used in units: Config.MainForm, [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Index.Manifest, [drag-lint]DRagLint.Index.ManifestWrite, [drag-lint]DRagLint.LSP.Server, DragLint.Plugin.DbResolver, [drag-lint]DRagLint.Project.DefineProfile, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
-  /// <!-- drag-lint:auto END -->
-  /// </remarks>
   /// <summary>Which rung of the engine-level manifest lookup answered.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TInstalledLayout.OriginName (DRagLint.Index.Manifest.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Index.Manifest.pas), DRagLint.CLI.DoManifest (DRagLint.CLI.pas), DRagLint.Index.Manifest.TInstalledLayout.OriginName (DRagLint.Index.Manifest.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TManifestOrigin = (moExplicit, moAppData, moExeDir);
@@ -276,8 +282,8 @@ type
   /// because both ask <see cref="TInstalledLayout.ManifestLocation"/>.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [dclDragLintWizard]declaration (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard]declaration (DragLint.Plugin.ManifestPaths.pas) ?, DRagLint.CLI.DoManifest (DRagLint.CLI.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard]DRagLint.Index.Manifest.TInstalledLayout.ResolveManifest (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DragLint.Plugin.DbResolver.TryLoadManifest (DragLint.Plugin.DbResolver.pas) ?, [dclDragLintWizard]DragLint.Plugin.ManifestPaths.PluginManifestIn (DragLint.Plugin.ManifestPaths.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, [dclDragLintWizard]DRagLint.Index.Manifest, [dclDragLintWizard]DragLint.Plugin.DbResolver, [dclDragLintWizard]DragLint.Plugin.ManifestPaths, DRagLint.V152.ATLA.Support</para>
+  /// <para>Used by: [dclDragLintWizard,drag-lint]declaration (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard]declaration (DragLint.Plugin.ManifestPaths.pas) ?, [drag-lint]DRagLint.CLI.DoManifest (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation (DRagLint.Index.Manifest.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TInstalledLayout.ResolveManifest (DRagLint.Index.Manifest.pas), DRagLint.PipeMod.Registry.PmEngineManifestPath (DRagLint.PipeMod.Registry.pas) ?, [dclDragLintWizard]DragLint.Plugin.DbResolver.TryLoadManifest (DragLint.Plugin.DbResolver.pas) ?, [dclDragLintWizard]DragLint.Plugin.ManifestPaths.PluginManifestIn (DragLint.Plugin.ManifestPaths.pas) ?, [drag-lint]DRagLint.V152.ATLA.Support.TAtlaChecks.LoadContractGlobs (DRagLint.V152.ATLA.Support.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest, DRagLint.PipeMod.Registry, [dclDragLintWizard]DragLint.Plugin.DbResolver, [dclDragLintWizard]DragLint.Plugin.ManifestPaths, [drag-lint]DRagLint.V152.ATLA.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TManifestLocation = record
@@ -300,8 +306,9 @@ type
   /// (DRAGLINT_MANIFEST, set by --manifest) is honoured in BOTH layouts: an explicit request
   /// that was silently ignored would load the real manifest, the failure it exists to stop.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ApplyManifestSwitch (DRagLint.CLI.pas), DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), DRagLint.CLI.DoManifest (DRagLint.CLI.pas), DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TManifestIO.ParseTextEx (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DragLint.Plugin.ManifestPaths.PluginLibraryOutDir (DragLint.Plugin.ManifestPaths.pas), [dclDragLintWizard]DragLint.Plugin.ManifestPaths.PluginManifestIn (DragLint.Plugin.ManifestPaths.pas), [dclDragLintWizard]DragLint.Plugin.ManifestPaths.PluginManifestWriteTarget (DragLint.Plugin.ManifestPaths.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.MigrateDbs, [dclDragLintWizard]DRagLint.Index.Manifest, DRagLint.Index.ManifestWrite, [dclDragLintWizard]DragLint.Plugin.ManifestPaths, DRagLint.V152.ATLA.Support</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.ApplyManifestSwitch (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoManifest (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestManifestMerge (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.Manifest.TManifestIO.NoManifestNote (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.ParseTextEx (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.ManifestWrite.FindManifestCopies (DRagLint.Index.ManifestWrite.pas),
+  /// [drag-lint]DRagLint.Index.ManifestWrite.MigrateExeManifest (DRagLint.Index.ManifestWrite.pas), [drag-lint]DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas), DRagLint.PipeMod.Registry.PmEngineManifestPath (DRagLint.PipeMod.Registry.pas), [dclDragLintWizard]DragLint.Plugin.ManifestPaths.PluginLibraryOutDir (DragLint.Plugin.ManifestPaths.pas), [dclDragLintWizard]DragLint.Plugin.ManifestPaths.PluginManifestIn (DragLint.Plugin.ManifestPaths.pas), [dclDragLintWizard]DragLint.Plugin.ManifestPaths.PluginManifestWriteTarget (DragLint.Plugin.ManifestPaths.pas), [drag-lint]DRagLint.V152.ATLA.Support.TAtlaChecks.LoadContractGlobs (DRagLint.V152.ATLA.Support.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.MigrateDbs, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest, [drag-lint]DRagLint.Index.ManifestWrite, DRagLint.PipeMod.Registry, [dclDragLintWizard]DragLint.Plugin.ManifestPaths, [drag-lint]DRagLint.V152.ATLA.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TInstalledLayout = class
@@ -325,7 +332,8 @@ type
       /// v1 included: False.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoManifest (DRagLint.CLI.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TInstalledLayout.DefaultOutDir (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TInstalledLayout.ExpandOutDir (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TInstalledLayout.LibraryDir (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TInstalledLayout.LogDir (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TInstalledLayout.WriteTarget (DRagLint.Index.Manifest.pas)</para>
+      /// <para>Called from: [drag-lint]DRagLint.CLI.DoManifest (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TInstalledLayout.DefaultOutDir (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TInstalledLayout.ExpandOutDir (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TInstalledLayout.LibraryDir (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TInstalledLayout.LogDir (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TInstalledLayout.WriteTarget (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.Manifest.TManifestIO.NoManifestNote (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.ManifestWrite.MigrateExeManifest (DRagLint.Index.ManifestWrite.pas),
+      /// [drag-lint]DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas)</para>
       /// <para>Calls: GetEnvironmentVariable, SameText</para>
       /// <para>Returns: if Value = '' then DEFAULT_LAYOUT_V2</para>
       /// <para>Directives: static</para>
@@ -368,7 +376,8 @@ type
       /// <returns>The manifest TManifestIO.Load reads and the writers rewrite.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), DRagLint.CLI.DoManifest (DRagLint.CLI.pas), DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TInstalledLayout.WriteTarget (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DragLint.Plugin.ManifestPaths.PluginManifestIn (DragLint.Plugin.ManifestPaths.pas)</para>
+      /// <para>Called from: [drag-lint]DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoManifest (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TInstalledLayout.WriteTarget (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.Manifest.TManifestIO.NoManifestNote (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.ManifestWrite.FindManifestCopies (DRagLint.Index.ManifestWrite.pas), DRagLint.PipeMod.Registry.PmEngineManifestPath (DRagLint.PipeMod.Registry.pas), [dclDragLintWizard]DragLint.Plugin.ManifestPaths.PluginManifestIn (DragLint.Plugin.ManifestPaths.pas),
+      /// [drag-lint]DRagLint.V152.ATLA.Support.TAtlaChecks.LoadContractGlobs (DRagLint.V152.ATLA.Support.pas)</para>
       /// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.Enabled, DRagLint.Index.Manifest.TInstalledLayout.ResolveManifest, GetEnvironmentVariable</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.Enabled"/>
@@ -424,7 +433,7 @@ type
       /// <returns>The path (it need not exist); '' when pAppDataRoot is ''.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Index.Manifest.TInstalledLayout.DefaultOutDir (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TInstalledLayout.WriteTarget (DRagLint.Index.Manifest.pas), DRagLint.Index.ManifestWrite.MigrateExeManifest (DRagLint.Index.ManifestWrite.pas), DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas)</para>
+      /// <para>Called from: DRagLint.Index.Manifest.TInstalledLayout.DefaultOutDir (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TInstalledLayout.WriteTarget (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.NoManifestNote (DRagLint.Index.Manifest.pas), DRagLint.Index.ManifestWrite.MigrateExeManifest (DRagLint.Index.ManifestWrite.pas), DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas)</para>
       /// <para>Returns: if pAppDataRoot = '' then ''</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
@@ -444,7 +453,7 @@ type
       /// <returns>Full path of the file to write; it need not exist.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas), [dclDragLintWizard]DragLint.Plugin.ManifestPaths.PluginManifestWriteTarget (DragLint.Plugin.ManifestPaths.pas)</para>
+      /// <para>Called from: [drag-lint]DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas), [dclDragLintWizard]DragLint.Plugin.ManifestPaths.PluginManifestWriteTarget (DragLint.Plugin.ManifestPaths.pas)</para>
       /// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor, DRagLint.Index.Manifest.TInstalledLayout.Enabled, DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, GetEnvironmentVariable</para>
       /// <para>Returns: Located.Path; Roaming</para>
       /// <para>Directives: static</para>
@@ -517,10 +526,15 @@ type
       class function OriginName(pOrigin: TManifestOrigin): string; static;
   end;
 
+  /// <summary>Load, parse, validate and save drag-lint index manifests.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), DRagLint.CLI.Common.SplitConsumerDbs (DRagLint.CLI.Common.pas), DRagLint.CLI.ConsumerDbs.LoadManifestForProject (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ContextDefaultLibraryDb (DRagLint.CLI.pas), DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), [dclDragLintWizard]DRagLint.Index.Manifest.LoadDocComplexityMin (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.LoadDocHandlesOptions (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.MergeEdits (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DragLint.Plugin.DbResolver.TryLoadManifest (DragLint.Plugin.DbResolver.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.Common, DRagLint.CLI.ConsumerDbs, DRagLint.CLI.MigrateDbs, DRagLint.CLI.Wiring, [dclDragLintWizard]DRagLint.Index.Manifest, DRagLint.Index.ManifestWrite, DRagLint.LSP.Server, [dclDragLintWizard]DragLint.Plugin.DbResolver, DRagLint.Project.DefineProfile, DRagLint.Query.UsageScope, DRagLint.Refactor.MultiProjectRename</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Common.SplitConsumerDbs (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.ConfigAnchor.NoteNoLintConfig (DRagLint.CLI.ConfigAnchor.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.LoadManifestForProject (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.ContextDefaultLibraryDb (DRagLint.CLI.pas), DRagLint.CLI.DataModule.ResolveDb (DRagLint.CLI.DataModule.pas), [drag-lint]DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), DRagLint.CLI.DoManifest (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoQuery (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas),
+  /// [drag-lint]DRagLint.CLI.DoSelfTestDbSelect (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestManifestMerge (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestManifestSaveAtomic (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoUnwith (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadConfigDefaults (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocAccessorMaxLines (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocMaxCallers (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocMaxReturnCases (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadManifestNameToDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestDefaultPlatform (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestLibraryDbs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestProjectFileForDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestToJson (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), [drag-lint]DRagLint.CLI.OwnFilterLibraryScope (DRagLint.CLI.pas),
+  /// [drag-lint]DRagLint.CLI.ParseArgs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveCompileCheckDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveFrameworkContextDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveProjectWriteDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveReadDbsForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Sbom.LoadManifest (DRagLint.CLI.Sbom.pas), [drag-lint]DRagLint.CLI.Site.ResolveDb (DRagLint.CLI.Site.pas), [drag-lint]DRagLint.CLI.UnitNotInDprLibraryRoots (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas),
+  /// [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.LoadDocComplexityMin (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.LoadDocHandlesOptions (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.MergeEdits (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas), [drag-lint]DRagLint.Lint.SchemaRules.ProjectOfIndex (DRagLint.Lint.SchemaRules.pas), [drag-lint]DRagLint.LSP.Server.MarkerlessDprojPlatform (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.PrivateEngineOutDir (DRagLint.LSP.Server.pas), [dclDragLintWizard]DragLint.Plugin.DbResolver.TryLoadManifest (DragLint.Plugin.DbResolver.pas), [drag-lint]DRagLint.Project.DefineProfile.LoadManifestSafe (DRagLint.Project.DefineProfile.pas), [drag-lint]DRagLint.Query.UsageScope.UsageScopeDbs (DRagLint.Query.UsageScope.pas),
+  /// [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.Common, [drag-lint]DRagLint.CLI.ConfigAnchor, [drag-lint]DRagLint.CLI.ConsumerDbs, DRagLint.CLI.DataModule, [drag-lint]DRagLint.CLI.MigrateDbs, [drag-lint]DRagLint.CLI.Sbom, [drag-lint]DRagLint.CLI.Site, [drag-lint]DRagLint.CLI.Wiring, [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest, [drag-lint]DRagLint.Index.ManifestWrite, [drag-lint]DRagLint.Lint.SchemaRules, [drag-lint]DRagLint.LSP.Server, [dclDragLintWizard]DragLint.Plugin.DbResolver, [drag-lint]DRagLint.Project.DefineProfile, [drag-lint]DRagLint.Query.UsageScope, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TManifestIO = class
@@ -537,8 +551,23 @@ type
       /// <returns>'' when a global manifest (DRAGLINT_MANIFEST, %APPDATA%, exe-side) exists or a
       /// .drag-lint.json is found walking up from AStartDir (unless ignoreLocalConfig); otherwise
       /// a 'drag-lint: warning: no drag-lint.json found ...' line naming those paths.</returns>
-      /// <remarks>Without a manifest the run has no library index, so every rule that needs
-      /// library types reports nothing, silently (backlog 2026-11-19). Touches: file system.</remarks>
+      /// <remarks>
+      /// Without a manifest the run has no library index, so every rule that needs
+      /// library types reports nothing, silently (backlog 2026-11-19). Touches: file system.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas)</para>
+      /// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor, DRagLint.Index.Manifest.TInstalledLayout.Enabled, DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig, GetEnvironmentVariable, SameText</para>
+      /// <para>Returns: ''</para>
+      /// <para>Complexity: 11 (cyclomatic, outer body), 27 lines (full implementation)</para>
+      /// <para>Touches: file system</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.AppDataManifestFor"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.Enabled"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class function NoManifestNote(const AEngineDir, AStartDir: string): string; static;
 
       /// <summary>True when the engine-side manifest (the one TInstalledLayout.ManifestLocation
@@ -552,7 +581,7 @@ type
       /// to merge C:\Projects\.drag-lint.json (a "db" key there became an explicit --db). The key
       /// is opt-in, so a deployed engine behaves exactly as before. Touches: file system.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.LoadConfigDefaults (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas)</para>
+      /// <para>Called from: DRagLint.CLI.DoManifest (DRagLint.CLI.pas), DRagLint.CLI.LoadConfigDefaults (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.LocalConfigPath (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.NoManifestNote (DRagLint.Index.Manifest.pas)</para>
       /// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, TJSONBool, TJSONObject</para>
       /// <para>Returns: False; (JKey is TJSONBool) and TJSONBool(JKey).AsBoolean</para>
       /// <para>Catches: Exception (swallowed)</para>
@@ -560,17 +589,54 @@ type
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation"/>
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.LocalConfigPath"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.NoManifestNote"/>
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ParseText"/>
-      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ParseTextEx"/>
-      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Save"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function IgnoresLocalConfig(const AEngineDir: string): Boolean; static;
 
-      /// <summary>Load and merge: reads the global config beside AEngineDir, then
-      /// walks AStartDir up to the root looking for .drag-lint.json and merges it
-      /// (local scalars override global when present; local GlobalExclude appends to global;
-      /// same-name sections replace; new sections append).</summary>
+      const
+        /// <summary>File name of the local config found by walking up from the start folder.</summary>
+        LOCAL_CONFIG_NAME = '.drag-lint.json';
+        /// <summary>Environment variable that silences Load's "local file replaces the manifest"
+        /// note. index --all --jobs sets it before spawning its workers, so the note prints once,
+        /// in the parent, not once per worker.</summary>
+        SHADOW_NOTED_ENV = 'DRAGLINT_SHADOW_NOTED';
+
+      /// <summary>The local .drag-lint.json Load would read: the first one found walking up from
+      /// AStartDir to the drive root.</summary>
+      /// <param name="AEngineDir">Directory containing the drag-lint EXE (asked for ignoreLocalConfig).</param>
+      /// <param name="AStartDir">Directory the upward walk starts from.</param>
+      /// <returns>Full path of that file; '' when none exists or the engine-side manifest sets
+      /// settings.ignoreLocalConfig.</returns>
+      /// <remarks>
+      /// Read-only. Shared by Load and manifest where, so both name the same file.
+      /// Touches: file system.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.CLI.DoManifest (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas)</para>
+      /// <para>Calls: DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig</para>
+      /// <para>Returns: ''</para>
+      /// <para>Touches: file system</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.NoManifestNote"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ParseText"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ParseTextEx"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
+      class function LocalConfigPath(const AEngineDir, AStartDir: string): string; static;
+
+      /// <summary>Load: reads the global config (TInstalledLayout.ManifestLocation: explicit,
+      /// then %APPDATA% under layout v2, then beside AEngineDir), then walks AStartDir up to the
+      /// root for .drag-lint.json. Local settings / docs keys override the global ones key by
+      /// key; the "indexes" block (outDir, exclude, sections) is NEVER merged: a local file that
+      /// declares one replaces the global block whole and Load says so once on stderr (console
+      /// only, naming both files); a local file without one leaves the global block.
+      /// Precedence of the indexes block, highest first: a local .drag-lint.json that declares
+      /// "indexes" &gt; explicit (DRAGLINT_MANIFEST / --manifest) &gt; %APPDATA%\drag-lint\drag-lint.json
+      /// (DRAGLINT_LAYOUT=v2 and the file exists) &gt; drag-lint.json beside the exe.</summary>
       /// <param name="AEngineDir">Directory containing the drag-lint EXE (global config source).</param>
       /// <param name="AStartDir">Directory to begin the upward local-config search.</param>
       /// <returns>Merged TIndexManifest. RootDir is set to the local config dir if found,
@@ -580,18 +646,20 @@ type
       /// <para>Load does not raise on a bad file: a READ verb may carry on with
       /// what parsed. A WRITE verb must refuse when LoadError is not ''.</para>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.Common.SplitConsumerDbs (DRagLint.CLI.Common.pas), DRagLint.CLI.ConsumerDbs.LoadManifestForProject (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ContextDefaultLibraryDb (DRagLint.CLI.pas), DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [dclDragLintWizard]DRagLint.Index.Manifest.LoadDocComplexityMin (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.LoadDocHandlesOptions (DRagLint.Index.Manifest.pas)</para>
-      /// <para>Calls: Default, DRagLint.Index.Manifest.TDocSettings.Defaults, DRagLint.Index.Manifest.TIndexSettings.Defaults, DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig, DRagLint.Index.Manifest.TManifestIO.Load.MergeSections, DRagLint.Index.Manifest.TManifestIO.Load.NoteLoadError, DRagLint.Index.Manifest.TManifestIO.ParseText, DRagLint.Index.Manifest.TManifestIO.ParseTextEx, FirstLoadWarning, SameText, Writeln</para>
+      /// <para>Called from: [drag-lint]DRagLint.CLI.Common.SplitConsumerDbs (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.LoadManifestForProject (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.ContextDefaultLibraryDb (DRagLint.CLI.pas), DRagLint.CLI.DataModule.ResolveDb (DRagLint.CLI.DataModule.pas), [drag-lint]DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoQuery (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestManifestMerge (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoUnwith (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocAccessorMaxLines (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadDocMaxCallers (DRagLint.CLI.pas),
+      /// [drag-lint]DRagLint.CLI.LoadDocMaxReturnCases (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadManifestNameToDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestDefaultPlatform (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestLibraryDbs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestProjectFileForDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.OwnFilterLibraryScope (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveFrameworkContextDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveProjectWriteDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveReadDbsForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Sbom.LoadManifest (DRagLint.CLI.Sbom.pas), [drag-lint]DRagLint.CLI.Site.ResolveDb (DRagLint.CLI.Site.pas), [drag-lint]DRagLint.CLI.UnitNotInDprLibraryRoots (DRagLint.CLI.pas),
+      /// [drag-lint]DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.LoadDocComplexityMin (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.LoadDocHandlesOptions (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas), [drag-lint]DRagLint.Lint.SchemaRules.ProjectOfIndex (DRagLint.Lint.SchemaRules.pas), [drag-lint]DRagLint.LSP.Server.MarkerlessDprojPlatform (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.Project.DefineProfile.LoadManifestSafe (DRagLint.Project.DefineProfile.pas), [drag-lint]DRagLint.Query.UsageScope.UsageScopeDbs (DRagLint.Query.UsageScope.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas)</para>
+      /// <para>Calls: Default, DRagLint.Index.Manifest.FirstLoadWarning, DRagLint.Index.Manifest.TDocSettings.Defaults, DRagLint.Index.Manifest.TIndexSettings.Defaults, DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, DRagLint.Index.Manifest.TManifestIO.Load.NoteLoadError, DRagLint.Index.Manifest.TManifestIO.LocalConfigPath, DRagLint.Index.Manifest.TManifestIO.NoManifestNote, DRagLint.Index.Manifest.TManifestIO.ParseText, DRagLint.Index.Manifest.TManifestIO.ParseTextEx, GetEnvironmentVariable, Writeln</para>
       /// <para>Returns: Default(TIndexManifest); GlobalManifest; LocalManifest</para>
-      /// <para>Complexity: 28 (cyclomatic, outer body), 148 lines (full implementation)</para>
+      /// <para>Complexity: 29 (cyclomatic, outer body), 118 lines (full implementation)</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Index.Manifest.FirstLoadWarning"/>
       /// <seealso cref="DRagLint.Index.Manifest.TDocSettings.Defaults"/>
       /// <seealso cref="DRagLint.Index.Manifest.TIndexSettings.Defaults"/>
       /// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation"/>
-      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig"/>
-      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load.MergeSections"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load.NoteLoadError"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Load(const AEngineDir, AStartDir: string): TIndexManifest; static;
@@ -604,7 +672,8 @@ type
       /// the wrong JSON type; the message names the key path.</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), [dclDragLintWizard]DRagLint.Index.Manifest.MergeEdits (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DragLint.Plugin.DbResolver.TryLoadManifest (DragLint.Plugin.DbResolver.pas)</para>
+      /// <para>Called from: [drag-lint]DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestDbSelect (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestManifestMerge (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadManifestNameToDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), [drag-lint]DRagLint.CLI.ResolveCompileCheckDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.MergeEdits (DRagLint.Index.Manifest.pas),
+      /// [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.LSP.Server.PrivateEngineOutDir (DRagLint.LSP.Server.pas), [dclDragLintWizard]DragLint.Plugin.DbResolver.TryLoadManifest (DragLint.Plugin.DbResolver.pas)</para>
       /// <para>Calls: DRagLint.Index.Manifest.TManifestIO.ParseTextEx</para>
       /// <para>Returns: ParseTextEx(AJson, ARootDir, Keys)</para>
       /// <para>Pure</para>
@@ -612,8 +681,8 @@ type
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ParseTextEx"/>
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig"/>
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load"/>
-      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Save"/>
-      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.SaveEdits"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.LocalConfigPath"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.NoManifestNote"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ParseText(const AJson, ARootDir: string): TIndexManifest; static;
@@ -628,10 +697,10 @@ type
       /// the wrong JSON type: '&lt;key path&gt;: expected &lt;type&gt;, got &lt;type&gt;'.</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoSelfTestManifestMerge (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseText (DRagLint.Index.Manifest.pas)</para>
-      /// <para>Calls: Default, DRagLint.Index.Manifest.GetManifestArray, DRagLint.Index.Manifest.GetManifestNumber, DRagLint.Index.Manifest.GetManifestObject, DRagLint.Index.Manifest.JsonStrArr, DRagLint.Index.Manifest.JsonTypeName, DRagLint.Index.Manifest.ParseManifestRoot, DRagLint.Index.Manifest.ParseProjectsIndexing, DRagLint.Index.Manifest.ParseSection, DRagLint.Index.Manifest.TDocSettings.Defaults (+8 more)</para>
+      /// <para>Called from: DRagLint.CLI.DoManifest (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseText (DRagLint.Index.Manifest.pas)</para>
+      /// <para>Calls: Default, DRagLint.Index.Manifest.GetManifestArray, DRagLint.Index.Manifest.GetManifestNumber, DRagLint.Index.Manifest.GetManifestObject, DRagLint.Index.Manifest.JsonStrArr, DRagLint.Index.Manifest.JsonTypeName, DRagLint.Index.Manifest.ParseManifestRoot, DRagLint.Index.Manifest.ParseProjectsIndexing, DRagLint.Index.Manifest.ParseSection, DRagLint.Index.Manifest.TDocSettings.Defaults (+9 more)</para>
       /// <para>Returns: Default(TIndexManifest)</para>
-      /// <para>Complexity: 31 (cyclomatic, outer body), 163 lines (full implementation)</para>
+      /// <para>Complexity: 33 (cyclomatic, outer body), 172 lines (full implementation)</para>
       /// <para>Mutates: ASettingsKeys (out)</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.Manifest.GetManifestArray"/>
@@ -653,15 +722,15 @@ type
       /// <para>Called from: DRagLint.CLI.ManifestToJson (DRagLint.CLI.pas), DRagLint.Index.Manifest.MergeEdits (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.Save (DRagLint.Index.Manifest.pas)</para>
       /// <para>Calls: DRagLint.Index.Manifest.ProjectsIndexingToStr</para>
       /// <para>Returns: TJSONObject.Create</para>
-      /// <para>Complexity: 13 (cyclomatic, outer body), 107 lines (full implementation)</para>
+      /// <para>Complexity: 15 (cyclomatic, outer body), 111 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.Manifest.ProjectsIndexingToStr"/>
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig"/>
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load"/>
-      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ParseText"/>
-      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ParseTextEx"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.LocalConfigPath"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.NoManifestNote"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ToJson(const AManifest: TIndexManifest): TJSONObject; static;
@@ -686,7 +755,7 @@ type
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ToJson"/>
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig"/>
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load"/>
-      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ParseText"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.LocalConfigPath"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure Save(const AManifest: TIndexManifest; const APath: string); static;
@@ -718,7 +787,7 @@ type
       /// <seealso cref="DRagLint.Index.Manifest.MergeEdits"/>
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig"/>
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load"/>
-      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ParseText"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.LocalConfigPath"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure SaveEdits(const AOriginalText: string; const AEdited: TIndexManifest; const APath: string); static;
@@ -738,14 +807,13 @@ type
       /// <seealso cref="DRagLint.Index.Manifest.TIndexManifest.FindSection"/>
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig"/>
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load"/>
-      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ParseText"/>
-      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ParseTextEx"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.LocalConfigPath"/>
+      /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.NoManifestNote"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Validate(const AManifest: TIndexManifest): string; static;
   end;
 
-type
   /// <summary>Outcome of resolving a PROJECT FILE to the manifest section that
   /// owns it.</summary>
   /// <remarks>
@@ -795,7 +863,7 @@ type
 /// data loss once the caller passes --rebuild, which clears the whole DB.
 /// Pure: no file system access, no globals. Safe to call from any thread.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Common.ResolveOwnProjectDb (DRagLint.CLI.Common.pas), DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), DRagLint.CLI.ResolveFrameworkContextDb (DRagLint.CLI.pas), DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas), [dclDragLintWizard]DRagLint.Index.Manifest.ResolveReadDbs (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DragLint.Plugin.DbResolver.ManifestDbForProject (DragLint.Plugin.DbResolver.pas)</para>
+/// <para>Called from: [drag-lint]DRagLint.CLI.Common.ResolveOwnProjectDb (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveFrameworkContextDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ResolveReadDbs (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas), [dclDragLintWizard]DragLint.Plugin.DbResolver.ManifestDbForProject (DragLint.Plugin.DbResolver.pas), [drag-lint]DRagLint.Query.UsageScope.GroupMemberDb (DRagLint.Query.UsageScope.pas)</para>
 /// <para>Calls: DRagLint.Index.Manifest.ExpandSectionDb, DRagLint.Index.Manifest.NormalizeProjectPath, ExtractFileExt, SameText</para>
 /// <para>Returns: pdmNone; pdmUnique</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 44 lines (full implementation)</para>
@@ -819,7 +887,7 @@ function ResolveProjectDb(const AManifest: TIndexManifest; const AProjectFile: s
 /// Handles relative paths, empty paths (defaults), and environment variable expansion.
 /// Used by DB selection logic to match resolved DBs back to manifest sections.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoSelfTestSectionDb (DRagLint.CLI.pas), DRagLint.CLI.LibraryDbForPlatform (DRagLint.CLI.pas), DRagLint.CLI.ManifestProjectFileForDb (DRagLint.CLI.pas), DRagLint.CLI.ManifestSectionLibraryResolve (DRagLint.CLI.pas), DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), [dclDragLintWizard]DRagLint.Index.Manifest.ResolveFolderDb (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DRagLint.Index.Manifest.ResolveProjectDb (DRagLint.Index.Manifest.pas)</para>
+/// <para>Called from: [drag-lint]DRagLint.CLI.DoSelfTestSectionDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LibraryDbForPlatform (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestProjectFileForDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestSectionLibraryResolve (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), [drag-lint]DRagLint.CLI.Sbom.DefaultLibraryDb (DRagLint.CLI.Sbom.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ResolveFolderDb (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.ResolveProjectDb (DRagLint.Index.Manifest.pas), [drag-lint]DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas), [drag-lint]DRagLint.Lint.SchemaRules.ProjectOfIndex (DRagLint.Lint.SchemaRules.pas), [drag-lint]DRagLint.Project.DefineProfile.DprojForFileWith (DRagLint.Project.DefineProfile.pas)</para>
 /// <para>Calls: DRagLint.Index.Manifest.SectionProjectFile, ExpandFileName, ExtractFilePath</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Index.Manifest.SectionProjectFile"/>
@@ -837,7 +905,7 @@ function ExpandSectionDb(const AManifest: TIndexManifest; const ASection: TIndex
 /// project indexes that project's compile closure, so a second project target
 /// would be a second section -- which is how the manifest already models it.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ManifestProjectFileForDb (DRagLint.CLI.pas), DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), DRagLint.Index.Manifest.ExpandSectionDb (DRagLint.Index.Manifest.pas), DRagLint.Project.DefineProfile.DprojForFileWith (DRagLint.Project.DefineProfile.pas), DRagLint.Refactor.MultiProjectRename.OwnerOf (DRagLint.Refactor.MultiProjectRename.pas)</para>
+/// <para>Called from: DRagLint.CLI.ManifestProjectFileForDb (DRagLint.CLI.pas), DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), DRagLint.Index.Manifest.ExpandSectionDb (DRagLint.Index.Manifest.pas), DRagLint.Lint.SchemaRules.ProjectOfIndex (DRagLint.Lint.SchemaRules.pas), DRagLint.Project.DefineProfile.DprojForFileWith (DRagLint.Project.DefineProfile.pas) (+1 more)</para>
 /// <para>Calls: ExpandFileName, ExtractFileExt, LowerCase</para>
 /// <para>Touches: file system</para>
 /// <!-- drag-lint:auto END -->
@@ -898,7 +966,7 @@ function ResolveFolderDb(const AManifest: TIndexManifest; const AFilePath: strin
 /// right at a fraction of the cost.
 /// Pure: no file system access. Safe to call from any thread.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas), [dclDragLintWizard]DragLint.Plugin.DbResolver.ManifestReadDbs (DragLint.Plugin.DbResolver.pas)</para>
+/// <para>Called from: [drag-lint]DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas), [dclDragLintWizard]DragLint.Plugin.DbResolver.ManifestReadDbs (DragLint.Plugin.DbResolver.pas)</para>
 /// <para>Calls: DRagLint.Index.Manifest.ResolveFolderDb, DRagLint.Index.Manifest.ResolveProjectDb, SameText</para>
 /// <seealso cref="DRagLint.Index.Manifest.ResolveFolderDb"/>
 /// <seealso cref="DRagLint.Index.Manifest.ResolveProjectDb"/>
@@ -981,7 +1049,7 @@ function OrderDbsByMembership(const ACandidates: TArray<string>;
 /// out over a manifest problem.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoDocument (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentProject (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.DoDocument (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentProject (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas) (+3 more)</para>
 /// <para>Calls: DRagLint.Index.Manifest.TManifestIO.Load, ExtractFilePath, ParamStr</para>
 /// <para>Returns: DocManifest.Docs.ComplexityMin; 10</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -1001,7 +1069,7 @@ function LoadDocComplexityMin: Integer;
 /// errors out over a manifest problem.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DocRenderOptionsFor (DRagLint.CLI.pas), DRagLint.CLI.DoDocument (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentProject (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.DocRenderOptionsFor (DRagLint.CLI.pas), DRagLint.CLI.DoDocument (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentProject (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas) (+3 more)</para>
 /// <para>Calls: DRagLint.Core.Model.TDocHandlesOptions.Defaults, DRagLint.Index.Manifest.TManifestIO.Load, ExtractFilePath, ParamStr</para>
 /// <para>Returns: TDocHandlesOptions.Defaults; DocManifest.Docs.Handles</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -1285,6 +1353,9 @@ begin
 
   B:= GetManifestBool(AObj, 'libraryResolve', APath);
   if B <> nil then Result.LibraryResolve:= B.AsBoolean;
+
+  V:= AObj.GetValue('studio');
+  if V <> nil then Result.Studio:= V.Value;
 end; // function
 
 { ---------------------------------------------------------------------- }
@@ -1416,6 +1487,14 @@ begin
         Result.Settings.MaxParseFileKB:= KB;
         Include(ASettingsKeys, skMaxParseFileKB);
       end;
+
+      { 1.67 COND-SEL: 'auto' / 'off'; the CLI says so when a value is neither. }
+      V:= JSettings.GetValue('conditionalCopies');
+      if (V <> nil) and (Trim(V.Value) <> '') then
+      begin
+        Result.Settings.ConditionalCopies:= LowerCase(Trim(V.Value));
+        Include(ASettingsKeys, skConditionalCopies);
+      end;
     end; // if
 
     { -- docs block -- }
@@ -1483,6 +1562,7 @@ begin
     JIndexes:= GetManifestObject(Root, 'indexes', '');
     if JIndexes <> nil then
     begin
+      Include(ASettingsKeys, skIndexes);
       V:= JIndexes.GetValue('outDir');
       if (V <> nil) and (V.Value <> '') then Result.OutDir:= TInstalledLayout.ExpandOutDir(V.Value);
 
@@ -1661,6 +1741,24 @@ begin
   end;
 end;
 
+class function TManifestIO.LocalConfigPath(const AEngineDir, AStartDir: string): string;
+var
+  Dir   : string;
+  Parent: string;
+begin
+  Result:= '';
+  if IgnoresLocalConfig(AEngineDir) then Exit;
+  Dir:= TPath.GetFullPath(AStartDir);
+  while Dir <> '' do
+  begin
+    var Candidate:= TPath.Combine(Dir, LOCAL_CONFIG_NAME);
+    if TFile.Exists(Candidate) then Exit(Candidate);
+    Parent:= TPath.GetDirectoryName(Dir);
+    if (Parent = '') or (Parent = Dir) then Break;
+    Dir:= Parent;
+  end;
+end;
+
 class function TManifestIO.Load(const AEngineDir, AStartDir: string): TIndexManifest;
 var
   GlobalPath    : string         ;
@@ -1671,8 +1769,6 @@ var
   Content       : string         ;
   HaveGlobal    : Boolean        ;
   HaveLocal     : Boolean        ;
-  Dir           : string         ;
-  Parent        : string         ;
   Errors        : string         ;
 
   { A bad file is WARNED about (a read verb carries on with what parsed) and
@@ -1684,30 +1780,6 @@ var
     if Errors <> '' then Errors:= Errors + '; ';
     Errors:= Errors + APath + ': ' + AMessage;
   end;
-
-  procedure MergeSections(var ADest: TIndexManifest; const ASrc: TIndexManifest);
-  var
-    K       : Integer;
-    L       : Integer;
-    MatchIdx: Integer;
-  begin
-    for K:= 0 to High(ASrc.Sections) do
-    begin
-      MatchIdx:= -1;
-      for L:= 0 to High(ADest.Sections) do
-        if SameText(ADest.Sections[L].Name, ASrc.Sections[K].Name) then
-        begin
-          MatchIdx:= L;
-          Break;
-        end;
-      if MatchIdx >= 0 then ADest.Sections[MatchIdx]:= ASrc.Sections[K]
-      else
-      begin
-        SetLength(ADest.Sections, Length(ADest.Sections) + 1);
-        ADest.Sections[High(ADest.Sections)]:= ASrc.Sections[K];
-      end;
-    end; // for
-  end; // procedure
 
 begin
   Result:= Default(TIndexManifest);
@@ -1734,20 +1806,7 @@ begin
     NoteLoadError(GlobalPath, 'the explicit manifest (' + TInstalledLayout.MANIFEST_ENV + ' or --manifest) does not exist');
 
   { Try local: walk AStartDir .. root for .drag-lint.json }
-  LocalPath:= '';
-  Dir:= if IgnoresLocalConfig(AEngineDir) then '' else TPath.GetFullPath(AStartDir);
-  while Dir <> '' do
-  begin
-    var Candidate:= TPath.Combine(Dir, '.drag-lint.json');
-    if TFile.Exists(Candidate) then
-    begin
-      LocalPath:= Candidate;
-      Break;
-    end;
-    Parent:= TPath.GetDirectoryName(Dir);
-    if (Parent = '') or (Parent = Dir) then Break;
-    Dir:= Parent;
-  end;
+  LocalPath:= LocalConfigPath(AEngineDir, AStartDir);
 
   if LocalPath <> '' then
   begin
@@ -1762,17 +1821,23 @@ begin
 
   if HaveGlobal and HaveLocal then
   begin
-    { Merge: start from global, override with local scalars only when present,
-      append local GlobalExclude (additive), then sections }
+    { 1.67 MANIFEST-SAFE (owner ruling 2026-12-06): the "indexes" block -- outDir, exclude,
+      sections -- comes from ONE file, never a merge. A local file that declares "indexes"
+      replaces the global block whole; a local file without one (CLI defaults only, e.g.
+      C:\Projects\.drag-lint.json) leaves the global block as it is. Settings / docs below
+      keep their designed per-key override. Incident 2026-12-05: a fixture's local sections
+      were appended to the 39 real ones and `index --all` re-indexed real DBs. }
     Result:= GlobalManifest;
-    if LocalManifest.OutDir <> '' then Result.OutDir:= LocalManifest.OutDir;
-    { GlobalExclude: APPEND local to global (additive -- local excludes do not
-      replace global ones; both apply after merge) }
-    if Length(LocalManifest.GlobalExclude) > 0 then
+    if skIndexes in LocalKeys then
     begin
-      var OldLen:= Length(Result.GlobalExclude);
-      SetLength(Result.GlobalExclude, OldLen + Length(LocalManifest.GlobalExclude));
-      for var K:= 0 to High(LocalManifest.GlobalExclude) do Result.GlobalExclude[OldLen + K]:= LocalManifest.GlobalExclude[K];
+      Result.OutDir       := LocalManifest.OutDir;
+      Result.GlobalExclude:= LocalManifest.GlobalExclude;
+      Result.Sections     := LocalManifest.Sections;
+      { Once per process tree: index --all --jobs sets SHADOW_NOTED_ENV before it spawns its
+        workers, which reload this same pair of files. }
+      if IsConsole and (GetEnvironmentVariable(SHADOW_NOTED_ENV) = '') and FirstLoadWarning('shadow:' + LocalPath) then
+        Writeln(ErrOutput, 'drag-lint: note: ', LocalPath, ' replaces ', GlobalPath,
+          ' (its "indexes" block wins whole: only its sections are used, none are merged)');
     end;
     { Settings: local scalars override ONLY when the key was present in the local file }
     if skDefaultPlatform         in LocalKeys then Result.Settings.DefaultPlatform        := LocalManifest.Settings.DefaultPlatform;
@@ -1781,6 +1846,7 @@ begin
     if skMaxJobs                 in LocalKeys then Result.Settings.MaxJobs                := LocalManifest.Settings.MaxJobs;
     if skCurrentProjectsIndexing in LocalKeys then Result.Settings.CurrentProjectsIndexing:= LocalManifest.Settings.CurrentProjectsIndexing;
     if skMaxParseFileKB          in LocalKeys then Result.Settings.MaxParseFileKB         := LocalManifest.Settings.MaxParseFileKB;
+    if skConditionalCopies       in LocalKeys then Result.Settings.ConditionalCopies      := LocalManifest.Settings.ConditionalCopies;
     // Docs.* merges PER FIELD (like every Settings.* line above), not as one
     // whole-record copy: a local .drag-lint.json that overrides ONLY
     // max_callers (say) must not silently reset max_return_cases back to
@@ -1792,7 +1858,6 @@ begin
     if skDialogRoutines          in LocalKeys then Result.Docs.Handles.DialogRoutines    := LocalManifest.Docs.Handles.DialogRoutines;
     if skMaxHandles              in LocalKeys then Result.Docs.Handles.MaxHandles        := LocalManifest.Docs.Handles.MaxHandles;
     Result.RootDir:= LocalManifest.RootDir;
-    MergeSections(Result, LocalManifest);
   end // if
   else if HaveLocal  then Result:= LocalManifest
   else if HaveGlobal then Result:= GlobalManifest
@@ -1942,6 +2007,9 @@ begin
   JSettings.AddPair('enginePath', AManifest.Settings.EnginePath);
   JSettings.AddPair('maxJobs'       , TJSONNumber.Create(AManifest.Settings.MaxJobs       ));
   JSettings.AddPair('maxParseFileKB', TJSONNumber.Create(AManifest.Settings.MaxParseFileKB));
+  { 1.67 COND-SEL: written only when set, so a save does not pin today's default into the file. }
+  if AManifest.Settings.ConditionalCopies <> '' then
+    JSettings.AddPair('conditionalCopies', AManifest.Settings.ConditionalCopies);
 
   { docs }
   var JDocs:= TJSONObject.Create;
@@ -2023,6 +2091,7 @@ begin
 
     JSecObj.AddPair('sqlOnlyMS', TJSONBool.Create(Sec.SqlOnlyMS));
     if Sec.LibraryResolve then JSecObj.AddPair('libraryResolve', TJSONBool.Create(True));
+    if Sec.Studio <> '' then JSecObj.AddPair('studio', Sec.Studio);
   end; // for
 end; // function
 

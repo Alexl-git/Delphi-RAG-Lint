@@ -18,7 +18,9 @@ $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 if ($Engine -eq '') { $Engine = Join-Path $repo 'src\cli\Win64\Debug\drag-lint.exe' }
 if ($ControlExe -ne '') { $Engine = $ControlExe }
+$OwnScratch = ($Scratch -eq '')
 if ($Scratch -eq '') { $Scratch = Join-Path ([IO.Path]::GetTempPath()) "wal_batch_guard_$PID" }
+try {
 $src = Join-Path $Scratch 'src'
 [void][IO.Directory]::CreateDirectory($src)
 $db = Join-Path $Scratch 'g.sqlite'
@@ -64,3 +66,6 @@ Check 'F still three files' ((Get-FileCount) -eq 3)
 "run_wal_batch_threshold_guard: $passes passed, $fails failed"
 if ($fails -gt 0) { exit 1 }
 exit 0
+} finally {
+  if ($OwnScratch) { try { [IO.Directory]::Delete($Scratch, $true) } catch { $null = $_ } }   # leftovers: wal_batch_guard_<pid>
+}

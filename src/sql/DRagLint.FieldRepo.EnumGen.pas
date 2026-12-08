@@ -34,6 +34,11 @@ const
 
 type
   /// <summary>Kind of the stored codes.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumGen.pas), DRagLint.FieldRepo.EnumGen.CodeIdent (DRagLint.FieldRepo.EnumGen.pas), DRagLint.FieldRepo.EnumGen.OrdinalOf (DRagLint.FieldRepo.EnumGen.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumGenKind = (
     /// <summary>One-character text codes; ordinal = Ord(char).</summary>
     egText,
@@ -42,6 +47,11 @@ type
   );
 
   /// <summary>Why a member exists.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumGen.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumGenMemberKind = (
     /// <summary>A stored code of the candidate.</summary>
     gmCode,
@@ -52,6 +62,12 @@ type
   );
 
   /// <summary>One member of a planned enum.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumGen.pas) ?, DRagLint.FieldRepo.EnumAlter.BuildColumn (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumGen.BuildMembers (DRagLint.FieldRepo.EnumGen.pas), DRagLint.FieldRepo.EnumGen.SetOfValid (DRagLint.FieldRepo.EnumGen.pas) ?, DRagLint.FieldRepo.EnumGen.TEnumGenSpec.CodeCount (DRagLint.FieldRepo.EnumGen.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumAlter, DRagLint.FieldRepo.EnumGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumGenMember = record
     /// <summary>Delphi identifier, unique case-insensitively within the unit.</summary>
     Name: string;
@@ -66,6 +82,12 @@ type
   end;
 
   /// <summary>One enum the generator will emit.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumGen.pas) ?, DRagLint.FieldRepo.EnumAlter.BuildColumn (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.FindSpec (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumGen.BuildMembers (DRagLint.FieldRepo.EnumGen.pas) ?, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan (DRagLint.FieldRepo.EnumGen.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumAlter, DRagLint.FieldRepo.EnumGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumGenSpec = record
     /// <summary>The candidate identity (FIELD:STATUS ...).</summary>
     Identity: string;
@@ -84,12 +106,36 @@ type
     /// <summary>The name prefix of the members (the type name without its leading T).</summary>
     Prefix: string;
     /// <summary>The number of members with Kind gmCode.</summary>
+    /// <returns><!-- drag-lint:auto type -->Integer</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EnumGen.EmitEnumDecl (DRagLint.FieldRepo.EnumGen.pas), DRagLint.FieldRepo.EnumGen.EmitTestsFor (DRagLint.FieldRepo.EnumGen.pas), DRagLint.FieldRepo.EnumGen.TEnumGen.Summary (DRagLint.FieldRepo.EnumGen.pas)</para>
+    /// <para>Reads: Members</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGenSpec.MaxOrdinal"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function CodeCount: Integer;
     /// <summary>The highest ordinal.</summary>
+    /// <returns><!-- drag-lint:auto -->Integer -- Observed: Length(Members) - 1.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EnumGen.EmitEnumDecl (DRagLint.FieldRepo.EnumGen.pas), DRagLint.FieldRepo.EnumGen.EmitTestsFor (DRagLint.FieldRepo.EnumGen.pas), DRagLint.FieldRepo.EnumGen.TEnumGen.Summary (DRagLint.FieldRepo.EnumGen.pas)</para>
+    /// <para>Reads: Members</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGenSpec.CodeCount"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function MaxOrdinal: Integer;
   end;
 
   /// <summary>A candidate the generator did not turn into an enum, and why.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EnumGen.pas), DRagLint.FieldRepo.EnumAlter.SkipReason (DRagLint.FieldRepo.EnumAlter.pas), DRagLint.FieldRepo.EnumGen.TEnumGen.Plan.Skip (DRagLint.FieldRepo.EnumGen.pas), DRagLint.FieldRepo.EnumGen.TEnumGen.Summary (DRagLint.FieldRepo.EnumGen.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumAlter, DRagLint.FieldRepo.EnumGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumGenSkip = record
     /// <summary>The candidate identity.</summary>
     Identity: string;
@@ -98,6 +144,12 @@ type
   end;
 
   /// <summary>The result of planning a JSON.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoEnumGen.RunRepoEnumGenVerb (DRagLint.CLI.RepoEnumGen.pas) ?, DRagLint.FieldRepo.EnumAlter.BuildColumn (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.FindSpec (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumAlter.SkipReason (DRagLint.FieldRepo.EnumAlter.pas) ?, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan (DRagLint.FieldRepo.EnumGen.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoEnumGen, DRagLint.FieldRepo.EnumAlter, DRagLint.FieldRepo.EnumGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumGenPlan = record
     /// <summary>Enums to generate.</summary>
     Specs: TArray<TEnumGenSpec>;
@@ -106,12 +158,31 @@ type
   end;
 
   /// <summary>E4: plans and prints generated enum units.</summary>
-  /// <remarks>Stateless; class methods only; thread-safe.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only; thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoEnumGen.LegacyTypeNames.Add (DRagLint.CLI.RepoEnumGen.pas), DRagLint.CLI.RepoEnumGen.RunRepoEnumGenVerb (DRagLint.CLI.RepoEnumGen.pas), DRagLint.FieldRepo.EnumAlter.TEnumAlter.Plan (DRagLint.FieldRepo.EnumAlter.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoEnumGen, DRagLint.FieldRepo.EnumAlter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEnumGen = class
   public
     /// <summary>The type names a legacy source declares as an enum or extends with a record helper.</summary>
     /// <param name="pSource">Delphi source text.</param>
     /// <returns>Type names (T..., original case), first-seen order, no duplicates.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoEnumGen.LegacyTypeNames.Add (DRagLint.CLI.RepoEnumGen.pas)</para>
+    /// <para>Calls: Contains, DRagLint.FieldRepo.EnumGen.TEnumGen.ScanTypeNames.AddName</para>
+    /// <para>Returns: nil</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.ScanTypeNames.AddName"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.Plan"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.RangeExcName"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ScanTypeNames(const pSource: string): TArray<string>; static;
     /// <summary>Turns the candidates of an enum-candidates/1 JSON into enum specs.</summary>
     /// <param name="pJson">The JSON text (the ToJson output).</param>
@@ -119,28 +190,99 @@ type
     /// <returns>The specs to generate and the candidates skipped with a reason. Low-confidence candidates are
     /// skipped; a candidate whose codes cannot be a byte enum is skipped with the reason.</returns>
     /// <exception cref="EEnumGenError">Raised when pJson is not an enum-candidates/1 document.</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoEnumGen.RunRepoEnumGenVerb (DRagLint.CLI.RepoEnumGen.pas), DRagLint.FieldRepo.EnumAlter.TEnumAlter.Plan (DRagLint.FieldRepo.EnumAlter.pas)</para>
+    /// <para>Calls: Copy, Default, DRagLint.FieldRepo.EnumGen.BuildMembers, DRagLint.FieldRepo.EnumGen.CaptionOf, DRagLint.FieldRepo.EnumGen.Contains, DRagLint.FieldRepo.EnumGen.DeriveTypeName, DRagLint.FieldRepo.EnumGen.JsonStr, DRagLint.FieldRepo.EnumGen.JsonStrings, DRagLint.FieldRepo.EnumGen.OrdinalOf, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan.Skip, TJSONObject</para>
+    /// <para>Returns: Default(TEnumGenPlan)</para>
+    /// <para>Complexity: 20 (cyclomatic, outer body), 101 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.BuildMembers"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.CaptionOf"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.Contains"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.DeriveTypeName"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.JsonStr"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Plan(const pJson: string; const pExistingTypes: TArray<string>): TEnumGenPlan; static;
     /// <summary>The name of the range exception a generated unit declares: E + the unit name (dots dropped) + EnumRange.</summary>
     /// <param name="pUnitName">The unit name of the generated enum unit.</param>
     /// <returns>The class name; unique per generated unit, so two generated units in one uses list never share or hide each other's exception.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests (DRagLint.FieldRepo.EnumGen.pas), DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit (DRagLint.FieldRepo.EnumGen.pas)</para>
+    /// <para>Returns: 'E' + pUnitName.Replace('.', '') + 'EnumRange'</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.Plan"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.ScanTypeNames"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.Summary"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function RangeExcName(const pUnitName: string): string; static;
     /// <summary>The generated unit: the exception class (RangeExcName), then per spec the enum and its record helper.</summary>
     /// <param name="pUnitName">The unit name (its file name without .pas).</param>
     /// <param name="pSpecs">The enums, from Plan.</param>
     /// <returns>Delphi source, 7-bit ASCII, CRLF line ends.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoEnumGen.RunRepoEnumGenVerb (DRagLint.CLI.RepoEnumGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumGen.EmitEnumDecl, DRagLint.FieldRepo.EnumGen.EmitHelperDecl, DRagLint.FieldRepo.EnumGen.EmitHelperImpl, DRagLint.FieldRepo.EnumGen.Line, DRagLint.FieldRepo.EnumGen.TEnumGen.RangeExcName</para>
+    /// <para>Returns: LBuf.ToString</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.EmitEnumDecl"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.EmitHelperDecl"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.EmitHelperImpl"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.Line"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.RangeExcName"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function GenerateUnit(const pUnitName: string; const pSpecs: TArray<TEnumGenSpec>): string; static;
     /// <summary>The DUnitX unit: per enum a fixture with byte, text, filler, range and TComponent stream tests.</summary>
     /// <param name="pUnitName">The unit name of the generated enum unit (the tests unit is pUnitName + 'Tests').</param>
     /// <param name="pSpecs">The enums, from Plan.</param>
     /// <returns>Delphi source, 7-bit ASCII, CRLF line ends.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoEnumGen.RunRepoEnumGenVerb (DRagLint.CLI.RepoEnumGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumGen.EmitTestsFor, DRagLint.FieldRepo.EnumGen.Line, DRagLint.FieldRepo.EnumGen.TEnumGen.RangeExcName</para>
+    /// <para>Returns: LBuf.ToString</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.EmitTestsFor"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.Line"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.RangeExcName"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.Plan"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function GenerateTests(const pUnitName: string; const pSpecs: TArray<TEnumGenSpec>): string; static;
     /// <summary>A text summary of a plan: one line per enum and per skip, then the out-of-set database values.</summary>
     /// <param name="pPlan">From Plan.</param>
     /// <returns>Lines ending in CRLF.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoEnumGen.RunRepoEnumGenVerb (DRagLint.CLI.RepoEnumGen.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumGen.Line, DRagLint.FieldRepo.EnumGen.TEnumGenSpec.CodeCount, DRagLint.FieldRepo.EnumGen.TEnumGenSpec.MaxOrdinal, IntToStr</para>
+    /// <para>Returns: LBuf.ToString</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.Line"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGenSpec.CodeCount"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGenSpec.MaxOrdinal"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests"/>
+    /// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Summary(const pPlan: TEnumGenPlan): string; static;
   end;
 
   /// <summary>Raised by Plan for an input that is not an enum-candidates/1 document.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.EnumGen.TEnumGen.Plan (DRagLint.FieldRepo.EnumGen.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.EnumGen</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EEnumGenError = class(Exception);
 
 implementation

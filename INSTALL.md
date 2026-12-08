@@ -47,6 +47,8 @@ Contents:
    rules\                        external lint rules (*.scm + *.json)  <-- REQUIRED for linting
      builtin-symbols.txt
      README.md                   the rule list with one-line descriptions
+   modules\                      dl-data-firebird.exe, dl-data-csv.exe (64-bit data modules, 1.67 experimental)
+     x86\dl-data-paradox.exe     32-bit Paradox data module (needs an installed BDE)
    ConvRulesEditor.exe           visual component-conversion rule editor (win64 archive ONLY)
    casts.castlib                 class + enum casts (convert-apply --castlib; also read by the editor)
    convrules\                    starter conversion rule books (sample, BDE-to-FireDAC, vendor\)
@@ -341,8 +343,8 @@ or more rule ids it silences only those. Applies to both `.scm` and built-in rul
 
 ## 4. What it checks
 
-This release ships **557 rules** (418 enabled by default, 147 with an auto-fix)
-across 23 categories: exceptions, control-flow
+This release ships **603 rules** (473 enabled by default, 160 with an auto-fix)
+across 22 categories: exceptions, control-flow
 / dead code, expression bugs, resource/lifetime, naming, and security (SQL
 injection, hardcoded credentials). Run `drag-lint rules` for the full,
 always-current catalog. The list with one-line descriptions is also in

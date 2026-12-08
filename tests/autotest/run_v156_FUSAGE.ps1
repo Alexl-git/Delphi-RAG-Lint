@@ -49,16 +49,18 @@ function Seed-Code([string]$Db, [string[]]$Names) {
   $raw = & { $ErrorActionPreference = 'Continue'; & $Exe sql --query 'SELECT COUNT(*) FROM ds_field_accesses' --db $Db --json 2>$null }
   if ($LASTEXITCODE -eq 0 -and $raw) { $have = [int]((($raw -join "`n") | ConvertFrom-Json | ForEach-Object { $_ }).rows[0][0]) }
   if ($have -gt 0) { Write-Host "  code rows: $have emitted by the engine (no seed)"; return }
-  $py = Join-Path $OutDir 'seed.py'
-  $lines = @('import sqlite3, sys', 'c = sqlite3.connect(sys.argv[1])',
-    "f = c.execute(`"select id from files where path like '%Unit1.pas'`").fetchone()[0]",
-    "s = c.execute('select id from symbols where file_id=? limit 1', (f,)).fetchone()[0]",
-    'for i, n in enumerate(sys.argv[2:]):',
-    "    c.execute('insert into ds_field_accesses values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', (f, s, i, 'read', 10 + i, 3, 'FieldByName', 'pQuery', n, n, 'literal', n, 'AsInteger', '', '', -1, '', 0, 0, 0, 0, 10 + i, 3))",
-    'c.commit()')
-  [IO.File]::WriteAllText($py, (($lines -join "`n") + "`n"), [Text.Encoding]::ASCII)
-  & { $ErrorActionPreference = 'Continue'; & python -I $py $Db @Names *> (Join-Path $OutDir 'seed.log') }
-  if ($LASTEXITCODE -ne 0) { Write-Host "FUSAGE: FAIL -- seeding code rows failed (see seed.log)" -ForegroundColor Red; exit 1 }
+  . (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+  Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+  $f = [DlSqlite]::Scalar($Db, "select id from files where path like '%Unit1.pas'")
+  $s = [DlSqlite]::Scalar($Db, "select id from symbols where file_id=$f limit 1")
+  $rc = 0
+  for ($i = 0; $i -lt $Names.Count; $i++) {
+    $n = "'" + $Names[$i].Replace("'", "''") + "'"
+    $ln = 10 + $i
+    $rc = [DlSqlite]::Exec($Db, "insert into ds_field_accesses values ($f, $s, $i, 'read', $ln, 3, 'FieldByName', 'pQuery', $n, $n, 'literal', $n, 'AsInteger', '', '', -1, '', 0, 0, 0, 0, $ln, 3)")
+    if ($rc -ne 0) { break }
+  }
+  if ($rc -ne 0) { Write-Host "FUSAGE: FAIL -- seeding code rows failed (sqlite rc=$rc)" -ForegroundColor Red; exit 1 }
 }
 function Run-Usage([string[]]$UsageArgs) {
   $out = & { $ErrorActionPreference = 'Continue'; & $Exe repo field-usage @UsageArgs 2>$null }

@@ -34,13 +34,21 @@ const
   /// <summary>Per-rule, per-file runtime budget in milliseconds when the config has no
   /// "rule_time_budget_ms" key (PLAN 1.52 D9; lane BUDGET enforces it).</summary>
   DEFAULT_RULE_TIME_BUDGET_MS = 2000;
+  /// <summary>String option "header" (INBOX-151 #18): the file-header template text, or the path
+  /// of a template file (relative to the config file's folder). Absent or empty: file-header
+  /// falls back to drag-lint-header.txt found from the unit's folder upwards.</summary>
+  STROPT_HEADER = 'header';
+  /// <summary>Prefix that marks a "disallowed"."names" entry as a form-file property policy
+  /// (disallowed-dfm-property). Kept as the fallback of the dedicated key
+  /// "disallowed"."dfm_properties" (INBOX-151 #3).</summary>
+  DFM_POLICY_PREFIX = 'dfm:';
 
 type
   /// <summary>Raised by TLintConfig.Load when a config key is present but malformed
   /// (v1: only the "disallowed" block is validated this strictly).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.ApplyConfigObject (DRagLint.Lint.Config.pas), [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject (DRagLint.Lint.Config.pas), [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject.ApplyEntries (DRagLint.Lint.Config.pas), [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.ApplyV152Keys (DRagLint.Lint.Config.pas), [drag-lint]DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas), [drag-lint]DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas), [drag-lint]DRagLint.Lint.TaintRules.ParseObject (DRagLint.Lint.TaintRules.pas)</para>
+  /// <para>Used by: [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.ApplyConfigObject (DRagLint.Lint.Config.pas), [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject (DRagLint.Lint.Config.pas), [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject.ApplyEntries (DRagLint.Lint.Config.pas), [drag-lint]DRagLint.Lint.Config.TLintConfig.ApplyStringOptions (DRagLint.Lint.Config.pas), [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.ApplyV152Keys (DRagLint.Lint.Config.pas), [drag-lint]DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas), [drag-lint]DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas), [drag-lint]DRagLint.Lint.TaintRules.ParseObject (DRagLint.Lint.TaintRules.pas)</para>
   /// <para>Used in units: DRagLint.Lint.Config, DRagLint.Lint.TaintRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -52,7 +60,7 @@ type
   /// Plain value record. Name may be dotted (TFile.Delete); matching is
   /// case-insensitive and textual (see TDisallowedChecker).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [dclDragLintWizard,drag-lint]declaration (DRagLint.Lint.Config.pas) ?, [drag-lint]DRagLint.Diagnostics.DisallowedChecks.MakeFinding (DRagLint.Diagnostics.DisallowedChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.DisallowedChecks.ScanKind (DRagLint.Diagnostics.DisallowedChecks.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject.ApplyEntries (DRagLint.Lint.Config.pas), [drag-lint]DRagLint.V151.DFMB.Support.CheckDisallowed (DRagLint.V151.DFMB.Support.pas) ?</para>
+  /// <para>Used by: [dclDragLintWizard,drag-lint]declaration (DRagLint.Lint.Config.pas) ?, [drag-lint]DRagLint.Diagnostics.DisallowedChecks.MakeFinding (DRagLint.Diagnostics.DisallowedChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.DisallowedChecks.ScanKind (DRagLint.Diagnostics.DisallowedChecks.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject.ApplyEntries (DRagLint.Lint.Config.pas), [drag-lint]DRagLint.Lint.Config.TLintConfig.DfmPolicyEntries (DRagLint.Lint.Config.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.CheckDisallowed (DRagLint.V151.DFMB.Support.pas) ?</para>
   /// <para>Used in units: [drag-lint]DRagLint.Diagnostics.DisallowedChecks, [dclDragLintWizard,drag-lint]DRagLint.Lint.Config, [drag-lint]DRagLint.V151.DFMB.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -74,8 +82,8 @@ type
   /// names no "enabled" key (then Enabled is meaningless). Written by `rules disable` /
   /// `rules enable` (DRagLint.CLI.RuleScope) and the IDE's Disable rule command.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [dclDragLintWizard]declaration (DRagLint.Lint.Config.pas) ?, [dclDragLintWizard]declaration (DragLint.Plugin.PlugUiCore.pas) ?, [dclDragLintWizard]DRagLint.Lint.Config.TLintConfig.ApplyV152Keys (DRagLint.Lint.Config.pas), [dclDragLintWizard]DRagLint.Lint.Config.TLintConfig.FindRuleOverride (DRagLint.Lint.Config.pas), [dclDragLintWizard]DRagLint.Lint.Config.TLintConfig.IsRuleExcludedInUnit (DRagLint.Lint.Config.pas) ?, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.Save (DragLint.Plugin.LintOptionsFrame.pas) ?, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TOverridesDialog.Fill (DragLint.Plugin.LintOptionsFrame.pas) ?, [dclDragLintWizard]DragLint.Plugin.PlugUiCore.RuleOverrideCaption (DragLint.Plugin.PlugUiCore.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, [dclDragLintWizard]DRagLint.Lint.Config, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame, [dclDragLintWizard]DragLint.Plugin.PlugUiCore</para>
+  /// <para>Used by: [dclDragLintWizard,drag-lint]declaration (DRagLint.Lint.Config.pas) ?, [dclDragLintWizard]declaration (DragLint.Plugin.PlugUiCore.pas) ?, [drag-lint]DRagLint.CLI.DoRules (DRagLint.CLI.pas) ?, [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.ApplyV152Keys (DRagLint.Lint.Config.pas), [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.FindRuleOverride (DRagLint.Lint.Config.pas), [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.IsRuleExcludedInUnit (DRagLint.Lint.Config.pas) ?, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.Save (DragLint.Plugin.LintOptionsFrame.pas) ?, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TOverridesDialog.Fill (DragLint.Plugin.LintOptionsFrame.pas) ?, [dclDragLintWizard]DragLint.Plugin.PlugUiCore.RuleOverrideCaption (DragLint.Plugin.PlugUiCore.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [dclDragLintWizard,drag-lint]DRagLint.Lint.Config, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame, [dclDragLintWizard]DragLint.Plugin.PlugUiCore</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRuleOverride = record
@@ -129,7 +137,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TNamingConfig</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.Config.TLintConfig.Load (DRagLint.Lint.Config.pas), DragLint.Plugin.Cmd.FindUsagesScope.BaseRow (DragLint.Plugin.Cmd.FindUsagesScope.pas) ?, DragLint.Plugin.Editor.FetchHoverModel (DragLint.Plugin.Editor.pas) ?, DragLint.Plugin.Editor.ParseHoverBundleReply (DragLint.Plugin.Editor.pas) ?, DragLint.Plugin.Editor.ParseHoverModelJson (DragLint.Plugin.Editor.pas) ? (+12 more)</para>
+    /// <para>Called from: DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.LocationOf (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndex (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.CLI.VerifyIndex.RunVerifyIndexVerb (DRagLint.CLI.VerifyIndex.pas) ?, DRagLint.Lint.Config.TLintConfig.Load (DRagLint.Lint.Config.pas) (+404 more)</para>
     /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <!-- drag-lint:auto END -->
@@ -146,15 +154,16 @@ type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: [drag-lint]declaration (DRagLint.Diagnostics.BoundsNilChecks.pas) ?, [drag-lint]declaration (DRagLint.Diagnostics.ConcurrencyChecks.pas) ?, [drag-lint]declaration (DRagLint.Diagnostics.ControlFlowChecks.pas) ?, [drag-lint]declaration (DRagLint.Diagnostics.DeclChecks.pas) ?, [drag-lint]declaration (DRagLint.Diagnostics.DeclParityChecks.pas) ?, [drag-lint]declaration (DRagLint.Diagnostics.DisallowedChecks.pas) ?, [drag-lint]declaration (DRagLint.Diagnostics.ExceptionThreadChecks.pas) ?, [drag-lint]declaration (DRagLint.Diagnostics.ExprChecks.pas) ?, [drag-lint]declaration (DRagLint.Diagnostics.ModernizeChecks.pas) ?, [drag-lint]declaration (DRagLint.Diagnostics.OwnershipChecks.pas) ?, [drag-lint]declaration (DRagLint.Diagnostics.ParityExtChecks.pas) ?, [drag-lint]declaration (DRagLint.Diagnostics.PpChecks.pas) ?, [drag-lint]declaration (DRagLint.Diagnostics.SizeChecks.pas) ?, [drag-lint]declaration (DRagLint.Lint.ClassMetrics.pas),
-  /// [dclDragLintWizard,drag-lint]declaration (DRagLint.Lint.Config.pas), [dclDragLintWizard]declaration (DRagLint.Lint.ConfigWriter.pas) ?, [dclDragLintWizard]declaration (DragLint.Plugin.LintOptionsFrame.pas) ?, [drag-lint]declaration (DRagLint.V151.Api.pas) ?, [drag-lint]declaration (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]declaration (DRagLint.V152.DEFAULTS.pas) ?, [drag-lint]DRagLint.CLI.ApplyComplianceProfile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DocExcludePredicate (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoRules (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DropUnitExcludedFindings (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas),
-  /// [drag-lint]DRagLint.CLI.RoutineMetricFindings (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RuleKeptByRun (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check (DRagLint.Diagnostics.BoundsNilChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check (DRagLint.Diagnostics.ConcurrencyChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.ControlFlowChecks.TControlFlowChecker.Check (DRagLint.Diagnostics.ControlFlowChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.DeclChecks.TDeclChecker.Check (DRagLint.Diagnostics.DeclChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check (DRagLint.Diagnostics.DeclParityChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.DisallowedChecks.MakeFinding (DRagLint.Diagnostics.DisallowedChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.DisallowedChecks.ScanKind (DRagLint.Diagnostics.DisallowedChecks.pas),
-  /// [drag-lint]DRagLint.Diagnostics.DisallowedChecks.TDisallowedChecker.Check (DRagLint.Diagnostics.DisallowedChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check (DRagLint.Diagnostics.ExceptionThreadChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.ExprChecks.TExprChecker.Check (DRagLint.Diagnostics.ExprChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check (DRagLint.Diagnostics.ModernizeChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.OwnershipChecks.TOwnershipChecker.Check (DRagLint.Diagnostics.OwnershipChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.ParityExtChecks.TParityExtChecker.Check (DRagLint.Diagnostics.ParityExtChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.PpChecks.TPpChecker.Check (DRagLint.Diagnostics.PpChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.SizeChecks.TSizeChecker.Check (DRagLint.Diagnostics.SizeChecks.pas) ?,
-  /// [drag-lint]DRagLint.Lint.ClassMetrics.TClassMetrics.Run (DRagLint.Lint.ClassMetrics.pas), [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.Load (DRagLint.Lint.Config.pas), [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.BuildOwnedObject (DRagLint.Lint.ConfigWriter.pas) ?, [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.LoadOrDefault (DRagLint.Lint.ConfigWriter.pas), [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.SaveToFile (DRagLint.Lint.ConfigWriter.pas) ?, [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.SaveToProfile (DRagLint.Lint.ConfigWriter.pas) ?, [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.SetRuleDisabled (DRagLint.Lint.ConfigWriter.pas) ?, [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.SetRuleEnabled (DRagLint.Lint.ConfigWriter.pas) ?, [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.SetSeverity (DRagLint.Lint.ConfigWriter.pas) ?,
-  /// [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.SetThreshold (DRagLint.Lint.ConfigWriter.pas) ?, [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.ToJson (DRagLint.Lint.ConfigWriter.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.LintConfigTargetCompiler (DRagLint.LSP.Completion.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.GetNamingString (DragLint.Plugin.LintOptionsFrame.pas) ?, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.LoadParamInitText (DragLint.Plugin.LintOptionsFrame.pas) ?, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.SetNamingString (DragLint.Plugin.LintOptionsFrame.pas) ?, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.Create (DragLint.Plugin.LintOptionsFrame.pas),
-  /// [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.ProfileSelected (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.ReloadCatalogAndConfig (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.Save (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.ShowCatalog (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TOverridesDialog.RevertClick (DragLint.Plugin.LintOptionsFrame.pas), [drag-lint]DRagLint.V151.Api.TV151FileCtx.Make (DRagLint.V151.Api.pas) ?, [drag-lint]DRagLint.V151.Api.TV151ProjectCtx.Make (DRagLint.V151.Api.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.CheckCircular (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.CheckDisallowed (DRagLint.V151.DFMB.Support.pas),
-  /// [drag-lint]DRagLint.V151.DFMB.Support.CheckDupBinding (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.CheckMasterFields (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.CheckRequired (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.CheckTypeMismatch (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.NewFinding (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.TDfmBChecker.Run (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]DRagLint.V152.DEFAULTS.V152FormObjectExemptList (DRagLint.V152.DEFAULTS.pas) ?</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Diagnostics.BoundsNilChecks, [drag-lint]DRagLint.Diagnostics.ConcurrencyChecks, [drag-lint]DRagLint.Diagnostics.ControlFlowChecks, [drag-lint]DRagLint.Diagnostics.DeclChecks, [drag-lint]DRagLint.Diagnostics.DeclParityChecks, [drag-lint]DRagLint.Diagnostics.DisallowedChecks, [drag-lint]DRagLint.Diagnostics.ExceptionThreadChecks, [drag-lint]DRagLint.Diagnostics.ExprChecks, [drag-lint]DRagLint.Diagnostics.ModernizeChecks, [drag-lint]DRagLint.Diagnostics.OwnershipChecks, [drag-lint]DRagLint.Diagnostics.ParityExtChecks, [drag-lint]DRagLint.Diagnostics.PpChecks, [drag-lint]DRagLint.Diagnostics.SizeChecks, [drag-lint]DRagLint.Lint.ClassMetrics, [dclDragLintWizard,drag-lint]DRagLint.Lint.Config, [dclDragLintWizard]DRagLint.Lint.ConfigWriter, [drag-lint]DRagLint.LSP.Completion, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame, [drag-lint]DRagLint.V151.Api, [drag-lint]DRagLint.V151.DFMB.Support,
-  /// [drag-lint]DRagLint.V152.DEFAULTS</para>
+  /// [dclDragLintWizard,drag-lint]declaration (DRagLint.Lint.Config.pas), [dclDragLintWizard]declaration (DRagLint.Lint.ConfigWriter.pas) ?, [drag-lint]declaration (DRagLint.Lint.OwnFilter.pas) ?, [dclDragLintWizard]declaration (DragLint.Plugin.LintOptionsFrame.pas) ?, [drag-lint]declaration (DRagLint.V151.Api.pas) ?, [drag-lint]declaration (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]declaration (DRagLint.V152.DEFAULTS.pas) ?, [drag-lint]declaration (DRagLint.V156.THR.Support.pas) ?, [drag-lint]DRagLint.CLI.ApplyComplianceProfile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DocExcludePredicate (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoRules (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DropUnitExcludedFindings (DRagLint.CLI.pas) ?,
+  /// [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LintFileOptIn (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ProjectRulesNotRun (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RoutineMetricFindings (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RuleKeptByRun (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check (DRagLint.Diagnostics.BoundsNilChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check (DRagLint.Diagnostics.ConcurrencyChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.ControlFlowChecks.TControlFlowChecker.Check (DRagLint.Diagnostics.ControlFlowChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.DeclChecks.TDeclChecker.Check (DRagLint.Diagnostics.DeclChecks.pas) ?,
+  /// [drag-lint]DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check (DRagLint.Diagnostics.DeclParityChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.DisallowedChecks.MakeFinding (DRagLint.Diagnostics.DisallowedChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.DisallowedChecks.ScanKind (DRagLint.Diagnostics.DisallowedChecks.pas), [drag-lint]DRagLint.Diagnostics.DisallowedChecks.TDisallowedChecker.Check (DRagLint.Diagnostics.DisallowedChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check (DRagLint.Diagnostics.ExceptionThreadChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.ExprChecks.TExprChecker.Check (DRagLint.Diagnostics.ExprChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check (DRagLint.Diagnostics.ModernizeChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.OwnershipChecks.TOwnershipChecker.Check (DRagLint.Diagnostics.OwnershipChecks.pas) ?,
+  /// [drag-lint]DRagLint.Diagnostics.ParityExtChecks.TParityExtChecker.Check (DRagLint.Diagnostics.ParityExtChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.PpChecks.TPpChecker.Check (DRagLint.Diagnostics.PpChecks.pas) ?, [drag-lint]DRagLint.Diagnostics.SizeChecks.TSizeChecker.Check (DRagLint.Diagnostics.SizeChecks.pas) ?, [drag-lint]DRagLint.Lint.ClassMetrics.TClassMetrics.Run (DRagLint.Lint.ClassMetrics.pas), [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.Load (DRagLint.Lint.Config.pas), [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.BuildOwnedObject (DRagLint.Lint.ConfigWriter.pas) ?, [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.LoadOrDefault (DRagLint.Lint.ConfigWriter.pas), [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.SaveToFile (DRagLint.Lint.ConfigWriter.pas) ?, [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.SaveToProfile (DRagLint.Lint.ConfigWriter.pas) ?,
+  /// [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.SetRuleDisabled (DRagLint.Lint.ConfigWriter.pas) ?, [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.SetRuleEnabled (DRagLint.Lint.ConfigWriter.pas) ?, [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.SetSeverity (DRagLint.Lint.ConfigWriter.pas) ?, [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.SetThreshold (DRagLint.Lint.ConfigWriter.pas) ?, [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.ToJson (DRagLint.Lint.ConfigWriter.pas) ?, [drag-lint]DRagLint.Lint.OwnFilter.TOwnFilter.Classify (DRagLint.Lint.OwnFilter.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.LintConfigTargetCompiler (DRagLint.LSP.Completion.pas),
+  /// [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.GetNamingString (DragLint.Plugin.LintOptionsFrame.pas) ?, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.LoadParamInitText (DragLint.Plugin.LintOptionsFrame.pas) ?, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.SetNamingString (DragLint.Plugin.LintOptionsFrame.pas) ?, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.Create (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.ProfileSelected (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.ReloadCatalogAndConfig (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.Save (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.ShowCatalog (DragLint.Plugin.LintOptionsFrame.pas),
+  /// [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TOverridesDialog.RevertClick (DragLint.Plugin.LintOptionsFrame.pas), [drag-lint]DRagLint.V151.Api.TV151FileCtx.Make (DRagLint.V151.Api.pas) ?, [drag-lint]DRagLint.V151.Api.TV151ProjectCtx.Make (DRagLint.V151.Api.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.CheckCircular (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.CheckDisallowed (DRagLint.V151.DFMB.Support.pas), [drag-lint]DRagLint.V151.DFMB.Support.CheckDupBinding (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.CheckMasterFields (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.CheckRequired (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.CheckTypeMismatch (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.NewFinding (DRagLint.V151.DFMB.Support.pas) ?, [drag-lint]DRagLint.V151.DFMB.Support.TDfmBChecker.Run (DRagLint.V151.DFMB.Support.pas) ?,
+  /// [drag-lint]DRagLint.V152.DEFAULTS.V152FormObjectExemptList (DRagLint.V152.DEFAULTS.pas) ?, [drag-lint]DRagLint.V154.DFM.PolicyNamesProp (DRagLint.V154.DFM.pas) ?, [drag-lint]DRagLint.V156.THR.Support.LockOrderInversions (DRagLint.V156.THR.Support.pas) ?, [drag-lint]DRagLint.V156.THR.Support.TLockOrderRun.Run (DRagLint.V156.THR.Support.pas) ?, [drag-lint]DRagLint.V167.RCG4.NewFinding (DRagLint.V167.RCG4.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Diagnostics.BoundsNilChecks, [drag-lint]DRagLint.Diagnostics.ConcurrencyChecks, [drag-lint]DRagLint.Diagnostics.ControlFlowChecks, [drag-lint]DRagLint.Diagnostics.DeclChecks, [drag-lint]DRagLint.Diagnostics.DeclParityChecks, [drag-lint]DRagLint.Diagnostics.DisallowedChecks, [drag-lint]DRagLint.Diagnostics.ExceptionThreadChecks, [drag-lint]DRagLint.Diagnostics.ExprChecks, [drag-lint]DRagLint.Diagnostics.ModernizeChecks, [drag-lint]DRagLint.Diagnostics.OwnershipChecks, [drag-lint]DRagLint.Diagnostics.ParityExtChecks, [drag-lint]DRagLint.Diagnostics.PpChecks, [drag-lint]DRagLint.Diagnostics.SizeChecks, [drag-lint]DRagLint.Lint.ClassMetrics, [dclDragLintWizard,drag-lint]DRagLint.Lint.Config, [dclDragLintWizard]DRagLint.Lint.ConfigWriter, [drag-lint]DRagLint.Lint.OwnFilter, [drag-lint]DRagLint.LSP.Completion, [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame, [drag-lint]DRagLint.V151.Api,
+  /// [drag-lint]DRagLint.V151.DFMB.Support, [drag-lint]DRagLint.V152.DEFAULTS, [drag-lint]DRagLint.V154.DFM, [drag-lint]DRagLint.V156.THR.Support, [drag-lint]DRagLint.V167.RCG4</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TLintConfig = record
@@ -182,12 +191,30 @@ type
       tests\autotest\run_encoding_guard.ps1 already exempts the same directory
       for the same stated reason; lint did not, and the two should agree. }
     FExcludePaths: TArray<string> ;
+    FStrNames    : TArray<string> ; // parallel arrays: string option name -> value (INBOX-151 #18)
+    FStrValues   : TArray<string> ;
+    /// <summary>Reads the top-level string options (STRING_OPTION_KEYS) of AObj; a key that is
+    /// present replaces the value held, so a profile overrides the top level.</summary>
+    /// <param name="AObj">Top-level or profile object.</param>
+    /// <exception cref="ELintConfigError">A string option is neither a string nor an array of strings.</exception>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Lint.Config.TLintConfig.ApplyConfigObject (DRagLint.Lint.Config.pas)</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.SetStringOption</para>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.SetStringOption"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddAutoFix"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddDisabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddEnabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyConfigObject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    procedure ApplyStringOptions(const AObj: TJSONObject);
     /// <param name="AArr"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
     /// <param name="AId"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.Config.TLintConfig.IsAutoFix (DRagLint.Lint.Config.pas), DRagLint.Lint.Config.TLintConfig.IsAutoFixOff (DRagLint.Lint.Config.pas), DRagLint.Lint.Config.TLintConfig.ShouldKeep (DRagLint.Lint.Config.pas), DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.UpdateCountsLabel (DragLint.Plugin.LintOptionsFrame.pas) ?</para>
+    /// <para>Called from: DRagLint.CLI.ErrorSignatures (DRagLint.CLI.pas) ?, DRagLint.Lint.Config.TLintConfig.HasStringOption (DRagLint.Lint.Config.pas), DRagLint.Lint.Config.TLintConfig.IsAutoFix (DRagLint.Lint.Config.pas), DRagLint.Lint.Config.TLintConfig.IsAutoFixOff (DRagLint.Lint.Config.pas), DRagLint.Lint.Config.TLintConfig.ShouldKeep (DRagLint.Lint.Config.pas) (+32 more)</para>
     /// <para>Calls: SameText, Trim</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
@@ -206,8 +233,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.Config.TLintConfig.ApplyConfigObject (DRagLint.Lint.Config.pas)</para>
-    /// <para>Calls: SameText, StrToIntDef</para>
-    /// <para>Complexity: 16 (cyclomatic, outer body), 37 lines (full implementation)</para>
+    /// <para>Calls: LowerCase, SameText, StrToIntDef, Trim</para>
+    /// <para>Complexity: 24 (cyclomatic, outer body), 61 lines (full implementation)</para>
     /// <para>Reads: Naming</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddAutoFix"/>
@@ -224,18 +251,18 @@ type
     /// appended (top-level base semantics).</summary>
     /// <param name="AObj"><!-- drag-lint:auto type -->const TJSONObject</param>
     /// <param name="AReplace"><!-- drag-lint:auto type -->Boolean</param>
-    /// <exception cref="ELintConfigError"><!-- drag-lint:auto exc -->config: "disallowed" must be an object with methods/types/names lists; config: params.index-possibly-out-of-range.exception_class must be a Pascal class name; via DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject: config: disallowed.%s must be an array of objects; via DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject: config: disallowed.%s[%d] must be an object with "name"; via DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject: config: disallowed.%s[%d] needs a non-empty string "name" (+5 more)</exception>
+    /// <exception cref="ELintConfigError"><!-- drag-lint:auto exc -->config: "disallowed" must be an object with methods/types/names/dfm_properties lists; config: params.index-possibly-out-of-range.exception_class must be a Pascal class name; via DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject: config: disallowed.%s must be an array of objects; via DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject: config: disallowed.%s[%d] "%s" must be Class.Property or Class.Property=Value; via DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject: config: disallowed.%s[%d] must be an object with "name" (+7 more)</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.Config.TLintConfig.Load (DRagLint.Lint.Config.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ApplyConfigObject.ApplyList, DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject, DRagLint.Lint.Config.TLintConfig.ApplyNamingObject, DRagLint.Lint.Config.TLintConfig.ApplyV152Keys, DRagLint.Lint.Config.TLintConfig.SetSeverityPair, IsValidIdent, SameText, StrToIntDef, Trim</para>
-    /// <para>Complexity: 20 (cyclomatic, outer body), 101 lines (full implementation)</para>
-    /// <para>Reads: FDisabled, FEnabled, FAutoFix, FAutoFixOff, FExcludePaths, IfdefAllow, PlatformDivergentAllow, FThreshNames (+2 more)   Writes: TargetCompiler, FThreshValues, FThreshNames, IndexGuardExceptionClass, TaintJson, ExceptionsUnit, ExceptionsRoot</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ApplyConfigObject.ApplyList, DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject, DRagLint.Lint.Config.TLintConfig.ApplyNamingObject, DRagLint.Lint.Config.TLintConfig.ApplyStringOptions, DRagLint.Lint.Config.TLintConfig.ApplyV152Keys, DRagLint.Lint.Config.TLintConfig.SetSeverityPair, IsValidIdent, SameText, StrToIntDef, Trim</para>
+    /// <para>Complexity: 20 (cyclomatic, outer body), 103 lines (full implementation)</para>
+    /// <para>Reads: FDisabled, FEnabled, FAutoFix, FAutoFixOff, FExcludePaths, IfdefAllow, PlatformDivergentAllow, VendoredFolders (+5 more)   Writes: TargetCompiler, FThreshValues, FThreshNames, IndexGuardExceptionClass, TaintJson, ExceptionsUnit, ExceptionsRoot</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyConfigObject.ApplyList"/>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject"/>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyNamingObject"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyStringOptions"/>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyV152Keys"/>
-    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.SetSeverityPair"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ApplyConfigObject(const AObj: TJSONObject; AReplace: Boolean);
@@ -247,8 +274,8 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.Config.TLintConfig.ApplyConfigObject (DRagLint.Lint.Config.pas)</para>
     /// <para>Calls: Default, StrToIntDef, Trim</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 51 lines (full implementation)</para>
-    /// <para>Reads: FOvEnabled, FOvDisabled, RuleOverrides, FormObjectExemptClasses   Writes: FOvEnabled, FOvDisabled, RuleOverrides, FormObjectExemptClasses, FormObjectNoDefaultList, RuleTimeBudgetSet, RuleTimeBudgetRaw</para>
+    /// <para>Complexity: 22 (cyclomatic, outer body), 62 lines (full implementation)</para>
+    /// <para>Reads: FOvEnabled, FOvDisabled, RuleOverrides, FormObjectExemptClasses   Writes: FOvEnabled, FOvDisabled, RuleOverrides, FormObjectExemptClasses, FormObjectNoDefaultList, SchemaLocalNamingMatch, RuleTimeBudgetSet, RuleTimeBudgetRaw</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddAutoFix"/>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddDisabled"/>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddEnabled"/>
@@ -257,15 +284,17 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ApplyV152Keys(const AObj: TJSONObject);
-    /// <summary>Parses the "disallowed" block into DisallowedMethods / Types / Names.</summary>
+    /// <summary>Parses the "disallowed" block into DisallowedMethods / Types / Names /
+    /// DfmProperties.</summary>
     /// <param name="ABlock">The "disallowed" JSON object.</param>
     /// <param name="AReplace">True for a profile (lists replaced), False to append.</param>
     /// <exception cref="ELintConfigError">Block, list or entry is malformed.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.Config.TLintConfig.ApplyConfigObject (DRagLint.Lint.Config.pas)</para>
-    /// <para>Calls: Default, DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject.ApplyEntries, SameText, Trim</para>
-    /// <para>Reads: DisallowedMethods, DisallowedTypes, DisallowedNames</para>
+    /// <para>Calls: Copy, Default, DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject.ApplyEntries, Pos, SameText, StartsText, Trim</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 79 lines (full implementation)</para>
+    /// <para>Reads: DisallowedMethods, DisallowedTypes, DisallowedNames, DisallowedDfmProperties   Writes: DisallowedDfmProperties</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject.ApplyEntries"/>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddAutoFix"/>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddDisabled"/>
@@ -282,6 +311,15 @@ type
     DisallowedTypes: TArray<TDisallowedEntry>;
     /// <summary>Entries of "disallowed"."names" (disallowed-name rule).</summary>
     DisallowedNames: TArray<TDisallowedEntry>;
+    /// <summary>Entries of "disallowed"."dfm_properties" (disallowed-dfm-property, INBOX-151 #3):
+    /// Name is Class.Property or Class.Property=Value ('*' = any class), without the 'dfm:'
+    /// prefix (a prefix written there is stripped on load).</summary>
+    /// <remarks>Read the form policy through DfmPolicyEntries, which adds the 'dfm:' entries of
+    /// DisallowedNames (the older spelling, kept as the fallback).</remarks>
+    DisallowedDfmProperties: TArray<TDisallowedEntry>;
+    /// <summary>Folder of the loaded config file, with a trailing path delimiter; empty for an
+    /// unloaded (default) config. Relative paths in string options resolve against it.</summary>
+    ConfigDir: string;
     /// <summary>Naming conventions parsed from the "naming" block; always
     /// populated with TNamingConfig.Default when no block is present.</summary>
     Naming: TNamingConfig;
@@ -408,6 +446,18 @@ type
     function FormObjectUseDefaultList: Boolean;
     /// <summary>REVFIX-162A S2: the "ide_required_units" prefixes THIS config gives.</summary>
     /// <returns>Lower-case, trimmed prefixes; the built-in pair cx, dx when the key is absent or empty.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
+    /// <para>Calls: LowerCase, Trim</para>
+    /// <para>Reads: IdeRequiredUnits</para>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddAutoFix"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddDisabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddEnabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyConfigObject"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function EffectiveIdeRequiredUnits: TArray<string>;
     /// <summary>Unit-scope "Disable rule" (PLAN 1.52 D1): is ARuleId silenced in this unit?</summary>
     /// <param name="ARuleId">Rule id of the finding (case-insensitive).</param>
@@ -434,7 +484,7 @@ type
     /// <returns>True when the config has an entry for ARuleId.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.Save (DragLint.Plugin.LintOptionsFrame.pas)</para>
+    /// <para>Called from: [drag-lint]DRagLint.CLI.DoRules (DRagLint.CLI.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.Save (DragLint.Plugin.LintOptionsFrame.pas)</para>
     /// <para>Calls: Default, SameText</para>
     /// <para>Returns: True; False</para>
     /// <para>Reads: RuleOverrides</para>
@@ -455,7 +505,7 @@ type
     /// <returns>False for an empty list or empty path.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Diagnostics.DisallowedChecks.ScanKind (DRagLint.Diagnostics.DisallowedChecks.pas), DRagLint.Lint.Config.TLintConfig.IsPathExcluded (DRagLint.Lint.Config.pas), DRagLint.V151.DFMB.Support.CheckDisallowed (DRagLint.V151.DFMB.Support.pas)</para>
+    /// <para>Called from: DRagLint.Diagnostics.DisallowedChecks.ScanKind (DRagLint.Diagnostics.DisallowedChecks.pas), DRagLint.Lint.Config.TLintConfig.IsPathExcluded (DRagLint.Lint.Config.pas), DRagLint.Lint.OwnFilter.TOwnFilter.Classify (DRagLint.Lint.OwnFilter.pas), DRagLint.V151.DFMB.Support.CheckDisallowed (DRagLint.V151.DFMB.Support.pas)</para>
     /// <para>Calls: LowerCase, MatchesMask, StringReplace</para>
     /// <para>Returns: False; True</para>
     /// <para>Directives: static</para>
@@ -476,12 +526,12 @@ type
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AProfile"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->TLintConfig -- Observed: Default(TLintConfig).</returns>
-    /// <exception cref="ELintConfigError"><!-- drag-lint:auto exc -->via DRagLint.Lint.Config.TLintConfig.ApplyConfigObject: config: "disallowed" must be an object with methods/types/names lists; via DRagLint.Lint.Config.TLintConfig.ApplyConfigObject: config: params.index-possibly-out-of-range.exception_class must be a Pascal class name</exception>
+    /// <exception cref="ELintConfigError"><!-- drag-lint:auto exc -->via DRagLint.Lint.Config.TLintConfig.ApplyConfigObject: config: "disallowed" must be an object with methods/types/names/dfm_properties lists; via DRagLint.Lint.Config.TLintConfig.ApplyConfigObject: config: params.index-possibly-out-of-range.exception_class must be a Pascal class name</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: [drag-lint]DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas), [dclDragLintWizard]DRagLint.Lint.ConfigWriter.TLintConfigWriter.LoadOrDefault (DRagLint.Lint.ConfigWriter.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.LintConfigTargetCompiler (DRagLint.LSP.Completion.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.Create (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.ProfileSelected (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.ReloadCatalogAndConfig (DragLint.Plugin.LintOptionsFrame.pas),
     /// [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.Save (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.ShowCatalog (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TOverridesDialog.RevertClick (DragLint.Plugin.LintOptionsFrame.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ApplyConfigObject, DRagLint.Lint.Config.TNamingConfig.Default</para>
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ApplyConfigObject, DRagLint.Lint.Config.TNamingConfig.Default, ExpandFileName, ExtractFilePath</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyConfigObject"/>
@@ -498,7 +548,7 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: ADefault.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyComplianceProfile (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Diagnostics.DisallowedChecks.MakeFinding (DRagLint.Diagnostics.DisallowedChecks.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas)</para>
+    /// <para>Called from: DRagLint.CLI.ApplyComplianceProfile (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Diagnostics.DisallowedChecks.MakeFinding (DRagLint.Diagnostics.DisallowedChecks.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas) (+5 more)</para>
     /// <para>Calls: SameText</para>
     /// <para>Reads: FSevNames, FSevValues</para>
     /// <para>Pure</para>
@@ -517,7 +567,8 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: True.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RuleKeptByRun (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.IsEnabled (DRagLint.Lint.Config.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics.KeepRule (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.RenderCatalogCore (DragLint.Plugin.LintOptionsFrame.pas), [drag-lint]DRagLint.V152.RTTI5.TV152RTTI5Rules.CheckFile (DRagLint.V152.RTTI5.pas)</para>
+    /// <para>Called from: [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LintFileOptIn (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ProjectRulesNotRun (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RuleKeptByRun (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Lint.Config.TLintConfig.IsEnabled (DRagLint.Lint.Config.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics.KeepRule (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.RenderCatalogCore (DragLint.Plugin.LintOptionsFrame.pas), [drag-lint]DRagLint.V151.Api.TV151ProjectCtx.Wants (DRagLint.V151.Api.pas),
+    /// [drag-lint]DRagLint.V152.RTTI5.TV152RTTI5Rules.CheckFile (DRagLint.V152.RTTI5.pas), [drag-lint]DRagLint.V154.FLOW.TV154FLOWRules.CheckFile.Wanted (DRagLint.V154.FLOW.pas), [drag-lint]DRagLint.V156.MEMB.TV156MEMBRules.CheckFile.Wanted (DRagLint.V156.MEMB.pas), [drag-lint]DRagLint.V156.OOB2.TV156OOB2Rules.CheckFile (DRagLint.V156.OOB2.pas), [drag-lint]DRagLint.V164.REPO.Dfm.TV164REPODfmRules.CheckProject (DRagLint.V164.REPO.Dfm.pas), [drag-lint]DRagLint.V164.REPO.Lookup.RuleRuns (DRagLint.V164.REPO.Lookup.pas)</para>
     /// <para>Calls: DRagLint.Lint.Config.TLintConfig.Contains</para>
     /// <para>Reads: FDisabled, FOvDisabled, FEnabled, FOvEnabled</para>
     /// <para>Pure</para>
@@ -529,12 +580,20 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ShouldKeep(const ARuleId: string; ADefaultDisabled: Boolean): Boolean;
+    /// <summary>Every rule id this configuration switches off explicitly: the
+    /// top-level "disabled" list (with --disable) plus the rule_overrides
+    /// entries that disable. ShouldKeep is False for each of them whatever the
+    /// rule's default.</summary>
+    /// <returns>The ids, possibly with duplicates; empty when none.</returns>
+    /// <remarks>DISABLEFIX-167: lets a lint run skip the work for these ids
+    /// (TLinter.DisabledRuleIds) instead of filtering its output only.</remarks>
+    function ExplicitlyDisabledIds: TArray<string>;
     /// <summary>Convenience: ShouldKeep(ARuleId, False).</summary>
     /// <param name="ARuleId"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: ShouldKeep(ARuleId, False).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V152.ATLB.TV152ATLBRules.CheckFile (DRagLint.V152.ATLB.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
+    /// <para>Called from: DRagLint.V152.ATLB.TV152ATLBRules.CheckFile (DRagLint.V152.ATLB.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas), DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas), DRagLint.V156.G32.TV156G32Rules.CheckFile (DRagLint.V156.G32.pas), DRagLint.V156.OOB1.TV156OOB1Rules.CheckFile (DRagLint.V156.OOB1.pas) (+26 more)</para>
     /// <para>Calls: DRagLint.Lint.Config.TLintConfig.ShouldKeep</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ShouldKeep"/>
@@ -594,7 +653,7 @@ type
     /// <returns><!-- drag-lint:auto -->Integer -- Observed: ADefault.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RoutineMetricFindings (DRagLint.CLI.pas), [drag-lint]DRagLint.Diagnostics.SizeChecks.TSizeChecker.Check (DRagLint.Diagnostics.SizeChecks.pas), [drag-lint]DRagLint.Lint.ClassMetrics.TClassMetrics.Run (DRagLint.Lint.ClassMetrics.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.RenderCatalogCore (DragLint.Plugin.LintOptionsFrame.pas)</para>
+    /// <para>Called from: [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RoutineMetricFindings (DRagLint.CLI.pas), [drag-lint]DRagLint.Diagnostics.SizeChecks.TSizeChecker.Check (DRagLint.Diagnostics.SizeChecks.pas), [drag-lint]DRagLint.Lint.ClassMetrics.TClassMetrics.Run (DRagLint.Lint.ClassMetrics.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.RenderCatalogCore (DragLint.Plugin.LintOptionsFrame.pas), [drag-lint]DRagLint.V154.SQL.TV154SQLRules.CheckFile (DRagLint.V154.SQL.pas), [drag-lint]DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas), [drag-lint]DRagLint.V167.RCF2.TV167RCF2Rules.CheckRawBytes (DRagLint.V167.RCF2.pas), [drag-lint]DRagLint.V167.RCG1.TV167RCG1Rules.CheckFile (DRagLint.V167.RCG1.pas)</para>
     /// <para>Calls: SameText</para>
     /// <para>Reads: FThreshNames, FThreshValues</para>
     /// <para>Pure</para>
@@ -606,6 +665,74 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ThresholdFor(const AName: string; ADefault: Integer): Integer;
+    /// <summary>The value of a string option (INBOX-151 #18), else ADefault.</summary>
+    /// <param name="AName">Option name, case-insensitive (e.g. STROPT_HEADER).</param>
+    /// <param name="ADefault">Returned when the config does not set the option.</param>
+    /// <returns>The configured text (an array value is joined with sLineBreak), else ADefault.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
+    /// <para>Calls: SameText</para>
+    /// <para>Returns: ADefault</para>
+    /// <para>Reads: FStrNames, FStrValues</para>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddAutoFix"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddDisabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddEnabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyConfigObject"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function StringOption(const AName, ADefault: string): string;
+    /// <summary>True when the config sets the string option AName (even to '').</summary>
+    /// <param name="AName">Option name, case-insensitive.</param>
+    /// <returns>True when the top level or the applied profile names the key.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.Lint.Config.TLintConfig.Contains</para>
+    /// <para>Returns: Contains(FStrNames, AName)</para>
+    /// <para>Reads: FStrNames</para>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.Contains"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddAutoFix"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddDisabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddEnabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyConfigObject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function HasStringOption(const AName: string): Boolean;
+    /// <summary>Sets or replaces the string option AName.</summary>
+    /// <param name="AName">Option name; the case of the first write is kept.</param>
+    /// <param name="AValue">The text; may be empty.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Lint.Config.TLintConfig.ApplyStringOptions (DRagLint.Lint.Config.pas)</para>
+    /// <para>Calls: SameText</para>
+    /// <para>Reads: FStrNames, FStrValues   Writes: FStrValues, FStrNames</para>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddAutoFix"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddDisabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddEnabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyConfigObject"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    procedure SetStringOption(const AName, AValue: string);
+    /// <summary>The form-file property policy of disallowed-dfm-property: every
+    /// "dfm_properties" entry, then every "names" entry that starts with 'dfm:' (prefix removed).</summary>
+    /// <returns>Entries whose Name is Class.Property[=Value]; empty when neither key has one.</returns>
+    /// <remarks>
+    /// Both spellings are honoured on purpose: the dedicated key is the documented one,
+    /// the 'dfm:' prefix keeps every existing config working (owner, INBOX-151 #3).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.DFMB.Support.CheckDisallowed (DRagLint.V151.DFMB.Support.pas), DRagLint.V154.DFM.PolicyNamesProp (DRagLint.V154.DFM.pas)</para>
+    /// <para>Calls: Copy, StartsText, Trim</para>
+    /// <para>Reads: DisallowedDfmProperties, DisallowedNames</para>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddAutoFix"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddDisabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddEnabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyConfigObject"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function DfmPolicyEntries: TArray<TDisallowedEntry>;
     /// <summary>Appends ids to the effective enabled set (for --enable).</summary>
     /// <param name="AIds"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
     /// <remarks>
@@ -638,6 +765,17 @@ type
     procedure AddDisabled(const AIds: TArray<string>);
     /// <summary>Applies the per-project settings the lint path reads (spec 2026-11-20-settings-store-design section 7).</summary>
     /// <param name="pTaintEnvSource">taint.envSource; False appends a taint "disable" of getenvironmentvariable (union with the config's own taint lists).</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+    /// <para>Reads: TaintJson   Writes: TaintJson</para>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddAutoFix"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddDisabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.AddEnabled"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyConfigObject"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplyDisallowedObject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure ApplyProjectSettings(pTaintEnvSource: Boolean);
     /// <summary>Appends ids to the effective auto-fix set.</summary>
     /// <param name="AIds"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
@@ -941,15 +1079,15 @@ function TypePrefixGapMessage(const AAncestor, AClassName: string): string;
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.NamingFix.NamingCandidates (DRagLint.Refactor.NamingFix.pas)</para>
-/// <para>Calls: Pos</para>
-/// <para>Returns: Pos(TYPE_PREFIX_GAP_MARK, AMessage) &gt; 0</para>
-/// <para>Effect-free (proven)</para>
+/// <para>Returns: AMessage.Contains(TYPE_PREFIX_GAP_MARK)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsTypePrefixGapMessage(const AMessage: string): Boolean;
 
 implementation
 
+uses
+  System.StrUtils; { DfmPolicyEntries' StartsText }
 
 const
   TYPE_PREFIX_MSG_MARK = ' should start with the "';
@@ -1127,17 +1265,37 @@ procedure TLintConfig.ApplyDisallowedObject(const ABlock: TJSONObject; AReplace:
     end;
   end;
 
+const
+  KEY_DFM_PROPS = 'dfm_properties';
 var
   Pair: TJSONPair;
 begin
   for Pair in ABlock do
     if not (SameText(Pair.JsonString.Value, 'methods') or SameText(Pair.JsonString.Value, 'types')
-      or SameText(Pair.JsonString.Value, 'names')) then
-      raise ELintConfigError.CreateFmt('config: unknown key disallowed.%s (expected methods, types or names)',
-        [Pair.JsonString.Value]);
+      or SameText(Pair.JsonString.Value, 'names') or SameText(Pair.JsonString.Value, KEY_DFM_PROPS)) then
+      raise ELintConfigError.CreateFmt('config: unknown key disallowed.%s (expected methods, types, names or %s)',
+        [Pair.JsonString.Value, KEY_DFM_PROPS]);
   ApplyEntries('methods', DisallowedMethods);
   ApplyEntries('types', DisallowedTypes);
   ApplyEntries('names', DisallowedNames);
+  if ABlock.GetValue(KEY_DFM_PROPS) = nil then Exit;
+  { INBOX-151 #3: the dedicated key of disallowed-dfm-property. The name is the 'dfm:' body
+    (a prefix written here anyway is dropped); a name the rule could never match is an error
+    here, where the 'dfm:' spelling skips it silently. }
+  var Before: Integer:= if AReplace then 0 else Length(DisallowedDfmProperties);
+  ApplyEntries(KEY_DFM_PROPS, DisallowedDfmProperties);
+  for var I: Integer:= Before to High(DisallowedDfmProperties) do
+  begin
+    var Body: string:= DisallowedDfmProperties[I].Name;
+    if StartsText(DFM_POLICY_PREFIX, Body) then Body:= Trim(Copy(Body, Length(DFM_POLICY_PREFIX) + 1, MaxInt));
+    DisallowedDfmProperties[I].Name:= Body;
+    var Eq: Integer:= Pos('=', Body);
+    var Target: string:= if Eq > 0 then Trim(Copy(Body, 1, Eq - 1)) else Body;
+    var Dot: Integer:= Pos('.', Target);
+    if (Dot <= 1) or (Dot >= Length(Target)) then
+      raise ELintConfigError.CreateFmt('config: disallowed.%s[%d] "%s" must be Class.Property or Class.Property=Value',
+        [KEY_DFM_PROPS, I - Before, Body]);
+  end;
 end;
 
 procedure TLintConfig.ApplyConfigObject(const AObj: TJSONObject; AReplace: Boolean);
@@ -1169,6 +1327,7 @@ begin
   ApplyList('ide_required_units', IdeRequiredUnits); { v162 FP-WITH2.1b; per config since REVFIX-162A S2 }
   { two-way modernize (1.38): a scalar, so a profile simply overrides it }
   if AObj.GetValue('target_compiler') <> nil then TargetCompiler:= Trim(AObj.GetValue('target_compiler').Value);
+  ApplyStringOptions(AObj); { INBOX-151 #18: "header" and later string keys; scalars, so a profile overrides }
   if AObj.GetValue('severity') is TJSONObject then
   begin
     { profile semantics: update-or-add each severity key; base keys not
@@ -1212,7 +1371,7 @@ begin
   if AObj.GetValue('disallowed') <> nil then
   begin
     if (AObj.GetValue('disallowed') is not TJSONObject) then
-      raise ELintConfigError.Create('config: "disallowed" must be an object with methods/types/names lists');
+      raise ELintConfigError.Create('config: "disallowed" must be an object with methods/types/names/dfm_properties lists');
     ApplyDisallowedObject(AObj.GetValue('disallowed') as TJSONObject, AReplace);
   end;
   if AObj.GetValue('naming') is TJSONObject then
@@ -1362,6 +1521,7 @@ begin
   Result:= Default(TLintConfig);
   Result.Naming:= TNamingConfig.Default;
   if (APath = '') or (not TFile.Exists(APath)) then Exit;
+  Result.ConfigDir:= ExtractFilePath(ExpandFileName(APath));
   RawText:= TFile.ReadAllText(APath, TEncoding.UTF8);
   RootVal:= TJSONObject.ParseJSONValue(RawText);
   if (RootVal is not TJSONObject) then begin RootVal.Free;
@@ -1397,6 +1557,11 @@ begin
   if Contains(FDisabled, ARuleId) or Contains(FOvDisabled, ARuleId) then Exit(False);
   if ADefaultDisabled and (not Contains(FEnabled, ARuleId)) and (not Contains(FOvEnabled, ARuleId)) then Exit(False);
   Result:= True;
+end;
+
+function TLintConfig.ExplicitlyDisabledIds: TArray<string>;
+begin
+  Result:= FDisabled + FOvDisabled;
 end;
 
 function TLintConfig.IsEnabled(const ARuleId: string): Boolean;
@@ -1437,6 +1602,69 @@ begin
   for i:= 0 to High(FThreshNames) do
     if SameText(FThreshNames[i], AName) then Exit(FThreshValues[i]);
   Result:= ADefault;
+end;
+
+function TLintConfig.StringOption(const AName, ADefault: string): string;
+begin
+  Result:= ADefault;
+  for var I: Integer:= 0 to High(FStrNames) do
+    if SameText(FStrNames[I], AName) then Exit(FStrValues[I]);
+end;
+
+function TLintConfig.HasStringOption(const AName: string): Boolean;
+begin
+  Result:= Contains(FStrNames, AName);
+end;
+
+procedure TLintConfig.SetStringOption(const AName, AValue: string);
+begin
+  for var I: Integer:= 0 to High(FStrNames) do
+    if SameText(FStrNames[I], AName) then
+    begin
+      FStrValues[I]:= AValue;
+      Exit;
+    end;
+  FStrNames := FStrNames  + [AName ];
+  FStrValues:= FStrValues + [AValue];
+end;
+
+function TLintConfig.DfmPolicyEntries: TArray<TDisallowedEntry>;
+begin
+  Result:= Copy(DisallowedDfmProperties);
+  for var E: TDisallowedEntry in DisallowedNames do
+    if StartsText(DFM_POLICY_PREFIX, E.Name) then
+    begin
+      var Body: TDisallowedEntry:= E;
+      Body.Name:= Trim(Copy(E.Name, Length(DFM_POLICY_PREFIX) + 1, MaxInt));
+      Result:= Result + [Body];
+    end;
+end;
+
+procedure TLintConfig.ApplyStringOptions(const AObj: TJSONObject);
+const
+  { the top-level keys read as string options; one row per option }
+  STRING_OPTION_KEYS: array[0..0] of string = (STROPT_HEADER);
+begin
+  for var Key: string in STRING_OPTION_KEYS do
+  begin
+    var V: TJSONValue:= AObj.GetValue(Key);
+    if V = nil then Continue;
+    if V is TJSONString then
+      SetStringOption(Key, V.Value)
+    else if V is TJSONArray then
+    begin
+      var Lines: TArray<string>:= nil;
+      for var Item: TJSONValue in (V as TJSONArray) do
+      begin
+        if (Item is not TJSONString) then
+          raise ELintConfigError.CreateFmt('config: "%s" must be a string or an array of strings', [Key]);
+        Lines:= Lines + [Item.Value];
+      end;
+      SetStringOption(Key, string.Join(sLineBreak, Lines));
+    end
+    else
+      raise ELintConfigError.CreateFmt('config: "%s" must be a string or an array of strings', [Key]);
+  end;
 end;
 
 procedure TLintConfig.AddEnabled(const AIds: TArray<string>);

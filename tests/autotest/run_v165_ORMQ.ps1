@@ -18,7 +18,7 @@ $ErrorActionPreference = 'Stop'
 $work = Join-Path $env:TEMP "drag-lint-v165-ormq-$PID"
 New-Item -ItemType Directory -Path $work -Force | Out-Null
 $script:fail = 0
-function Check($ok, $what) { if ($ok) { Write-Host "  ok   $what" } else { Write-Host "  FAIL $what" -ForegroundColor Red; $script:fail++ } }
+function Check($ok, $what) { if ($ok) { Write-Host "  PASS $what" } else { Write-Host "  FAIL $what" -ForegroundColor Red; $script:fail++ } }
 function Run([string[]]$CliArgs) {
   $out = & { $ErrorActionPreference = 'Continue'; & $Exe @CliArgs 2>$null | ForEach-Object { "$_" } }
   $script:code = $LASTEXITCODE

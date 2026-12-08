@@ -349,6 +349,12 @@ const
     '})();' + VIEWER_LF;
 type
   /// <summary>One draglint:// link of a chart, as the viewer's recentre and the host see it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Charts.Viewer.pas) ?, DRagLint.Charts.Viewer.ResolveViewerNodes (DRagLint.Charts.Viewer.pas) ?, DRagLint.Charts.Viewer.SvgLinkNodes (DRagLint.Charts.Viewer.pas), DRagLint.Charts.Viewer.ViewerNodesJson (DRagLint.Charts.Viewer.pas) ?</para>
+  /// <para>Used in units: DRagLint.Charts.Viewer</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TViewerNode = record
     /// <summary>The SVG id of the link's group (Graphviz a_...), else 'link' + its ordinal.</summary>
     Id: string;
@@ -367,8 +373,14 @@ type
 /// <summary>The draglint:// links of an SVG, in document order, unresolved.</summary>
 /// <param name="pSvg">The SVG text.</param>
 /// <returns>One node per link (Id, FileName, Line set); QName, Kind and Question empty.</returns>
-/// <remarks>The count equals the page's draglint link count (the viewer pairs nodes[i] with the
-/// i-th link).</remarks>
+/// <remarks>
+/// The count equals the page's draglint link count (the viewer pairs nodes[i] with the
+/// i-th link).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
+/// <para>Calls: Default, IntToStr, StrToIntDef</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SvgLinkNodes(const pSvg: string): TArray<TViewerNode>;
 
 /// <summary>The question a recentre on a symbol of kind pKind asks.</summary>
@@ -377,6 +389,14 @@ function SvgLinkNodes(const pSvg: string): TArray<TViewerNode>;
 /// <param name="pTargetKind">The index kind of the bundle's target; '' when the index has none.</param>
 /// <returns>pQuestion when both kinds are of one family (routine, type, data, unit); else the
 /// family's default (butterfly, class-diagram, who-writes, deps); '' for an unknown kind.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Viewer.ResolveViewerNodes (DRagLint.Charts.Viewer.pas)</para>
+/// <para>Calls: DRagLint.Charts.Viewer.Family</para>
+/// <para>Returns: Family(pKind); pQuestion</para>
+/// <seealso cref="DRagLint.Charts.Viewer.Family"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RecentreQuestion(const pKind, pQuestion, pTargetKind: string): string;  // dl:ok unused-public-symbol@ca0d -- REVIEWED 2026-11-29 G77-S1: public for tests\charts\ChartsTests.Viewer (the test project is not in the CLI index)
 
 /// <summary>Fills QName, Kind and Question of every node from an index.</summary>
@@ -384,10 +404,21 @@ function RecentreQuestion(const pKind, pQuestion, pTargetKind: string): string; 
 /// <param name="pDb">The index to read (read-only).</param>
 /// <param name="pQuestion">The bundle's question.</param>
 /// <param name="pTarget">The bundle's target qualified name.</param>
-/// <remarks>A link resolves to the symbol declared on its line, else the innermost routine whose
+/// <exception cref="ESchemaUnreadable"><!-- drag-lint:auto exc -->via DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable: :</exception>
+/// <remarks>
+/// A link resolves to the symbol declared on its line, else the innermost routine whose
 /// body holds it, else the innermost symbol whose declaration spans it. A node that resolves to
 /// nothing keeps QName '' and has no recentre. Raises what the store raises for an unreadable
-/// index; the caller decides.</remarks>
+/// index; the caller decides.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
+/// <para>Calls: DRagLint.Charts.Viewer.KindList, DRagLint.Charts.Viewer.RecentreQuestion, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, Format</para>
+/// <seealso cref="DRagLint.Charts.Viewer.KindList"/>
+/// <seealso cref="DRagLint.Charts.Viewer.RecentreQuestion"/>
+/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable"/>
+/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure ResolveViewerNodes(var pNodes: TArray<TViewerNode>; const pDb, pQuestion, pTarget: string);
 
 /// <summary>The nodes as a JSON array, one node per line.</summary>
@@ -395,6 +426,14 @@ procedure ResolveViewerNodes(var pNodes: TArray<TViewerNode>; const pDb, pQuesti
 /// <param name="pIndent">Prefix of each node line.</param>
 /// <param name="pLf">Line end between nodes.</param>
 /// <returns>'[]' for no nodes; '&lt;' is written as \u003c so the text can sit in a script element.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
+/// <para>Calls: DRagLint.Charts.Question.PsJsonString</para>
+/// <para>Returns: '[]'; SB.ToString.Replace('&lt;', '\u003c')</para>
+/// <seealso cref="DRagLint.Charts.Question.PsJsonString"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ViewerNodesJson(const pNodes: TArray<TViewerNode>; const pIndent, pLf: string): string;
 
 implementation

@@ -1,0 +1,41 @@
+unit uSqlFmt;
+
+interface
+
+implementation
+
+uses System.SysUtils;
+
+procedure ExecSQL(const ASQL: string);
+begin
+end;
+
+procedure Mangle(var S: string);
+begin
+end;
+
+procedure FpFormatArrayArg(AFldrId, AOpId: Int64);
+var
+  F: string;
+begin
+  F:= IntToStr(AFldrId);
+  ExecSQL('DELETE FROM MSCLIST WHERE FLDRID=' + F);
+  ExecSQL(Format('UPDATE OPERAT SET COPARAMSET=%d WHERE FLDRID=%s', [AOpId, F]));
+end;
+
+procedure TpFormatThenBare(AFldrId: Int64);
+var
+  F: string;
+begin
+  F:= IntToStr(AFldrId);
+  ExecSQL(Format('UPDATE OPERAT SET X=1 WHERE FLDRID=%s', [F]));
+  Mangle(F);
+  ExecSQL('DELETE FROM MSCLIST WHERE FLDRID=' + F); // TP
+end;
+
+procedure TpParameterSplice(const AName: string);
+begin
+  ExecSQL('DELETE FROM MSCLIST WHERE NAME = ' + AName); // TP
+end;
+
+end.

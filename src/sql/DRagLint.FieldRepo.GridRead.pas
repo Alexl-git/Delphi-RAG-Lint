@@ -17,12 +17,24 @@ uses
 type
   /// <summary>Raised when the form cannot be read for a grid read: the view named by --from is missing, is not a
   /// TcxGridDBTableView or TDBGrid, or belongs to a frame instance.</summary>
-  /// <remarks>A DFM the parser cannot read raises EDfmWriteError (DRagLint.FieldRepo.DfmWrite) instead.</remarks>
+  /// <remarks>
+  /// A DFM the parser cannot read raises EDfmWriteError (DRagLint.FieldRepo.DfmWrite) instead.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.GridRead.CheckNamedView (DRagLint.FieldRepo.GridRead.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.GridRead</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFrGridReadError = class(Exception);
 
   /// <summary>One grid view (or TDBGrid) of a form with the columns read from it.</summary>
-  /// <remarks>A value type. Columns[i].Column.FormName / ViewName are the form and view names; ColumnIndex is the
-  /// 0-based DFM order; Column.TableName is TableName.</remarks>
+  /// <remarks>
+  /// A value type. Columns[i].Column.FormName / ViewName are the form and view names; ColumnIndex is the
+  /// 0-based DFM order; Column.TableName is TableName.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridRead.pas) ?, DRagLint.CLI.RepoGridRead.PrintText (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.CLI.RepoGridRead.ViewsJson (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.CLI.RepoGridWrite.ResolvedTable (DRagLint.CLI.RepoGridWrite.pas) ?, DRagLint.FieldRepo.GridRead.ViewOfObject (DRagLint.FieldRepo.GridRead.pas) (+17 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrGridReadView = record
     /// <summary>Component name of the view (TDBGrid: the grid).</summary>
     ViewName: string;
@@ -48,6 +60,12 @@ type
   end;
 
   /// <summary>What a grid read found in one DFM.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridRead.pas) ?, declaration (DRagLint.FieldRepo.GridReadPlan.pas) ?, DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.CLI.RepoGridRead.ViewsJson (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.FieldRepo.GridRead.ReadGridForm (DRagLint.FieldRepo.GridRead.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrGridReadForm = record
     /// <summary>Absolute path of the DFM.</summary>
     DfmFile: string;
@@ -94,12 +112,31 @@ type
 /// <exception cref="EFrGridReadError">pViewName is not in the DFM, is not a view of the four classes, or is in a frame
 /// instance.</exception>
 /// <exception cref="EDfmWriteError">The DFM is not a text DFM the parser reads.</exception>
-/// <remarks>Pure: reads no file and no repository. Thread-safe (no shared state).</remarks>
+/// <remarks>
+/// Pure: reads no file and no repository. Thread-safe (no shared state).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridWrite.ResolvedTable (DRagLint.CLI.RepoGridWrite.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.GridRead.CheckNamedView, DRagLint.FieldRepo.GridRead.InFrameInstance, DRagLint.FieldRepo.GridRead.IsOtherViewClass, DRagLint.FieldRepo.GridRead.IsSliceClass, DRagLint.FieldRepo.GridRead.ViewOfObject</para>
+/// <para>Returns: Default(TFrGridReadForm)</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject"/>
+/// <seealso cref="DRagLint.FieldRepo.GridRead.CheckNamedView"/>
+/// <seealso cref="DRagLint.FieldRepo.GridRead.InFrameInstance"/>
+/// <seealso cref="DRagLint.FieldRepo.GridRead.IsOtherViewClass"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadGridForm(const pDfmBytes: TBytes; const pDfmFile, pViewName: string): TFrGridReadForm;
 
 /// <summary>The unbound kind a column's events imply (Q160-6 A).</summary>
 /// <param name="pEvents">The column's events.</param>
 /// <returns>fukGraphic when an event is OnCustomDrawCell, else fukText.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridRead.ClassifyColumn (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridReadPlan.RefineColumn (DRagLint.FieldRepo.GridReadPlan.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: fukGraphic; fukText</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function UnboundKindOfEvents(const pEvents: TArray<TFrColumnEvent>): TFrUnboundKind;
 
 implementation

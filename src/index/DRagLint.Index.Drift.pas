@@ -61,7 +61,7 @@ function AnalyzeLibraryDrift(const ADbPath: string; const ACurrentRoots: TArray<
 /// <para>Calls: DRagLint.Core.Indexer.DirPrunedByFilter, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.Drift.DirHasSource, DRagLint.Index.Drift.NormPath, DRagLint.Index.Drift.NormRoot, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable</para>
 /// <para>Returns: nil; Missing</para>
 /// <para>Overload 2 of 2</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 78 lines (full implementation)</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 77 lines (full implementation)</para>
 /// <para>Mutates: AExcluded (out)</para>
 /// <para>Directives: overload</para>
 /// <seealso cref="DRagLint.Core.Indexer.DirPrunedByFilter"/>
@@ -234,8 +234,7 @@ begin
   begin
     for R:= 0 to High(NormRoots) do
     begin
-      if not Covered[R] then
-        if AllPaths[P].StartsWith(NormRoots[R]) then Covered[R]:= True;
+      if (not Covered[R]) and (AllPaths[P].StartsWith(NormRoots[R])) then Covered[R]:= True;
     end;
   end;
 

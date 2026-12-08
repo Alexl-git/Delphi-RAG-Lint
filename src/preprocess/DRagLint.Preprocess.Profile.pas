@@ -38,12 +38,7 @@ const
 
 /// <summary>The Delphi 13 target platform names PlatformBuiltins knows.</summary>
 /// <returns>The platform names, Win32 and Win64 first.</returns>
-/// <remarks>
-/// Pure. Lets a caller walk every platform table.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LibraryReady.CanonicalPlatform (DRagLint.CLI.LibraryReady.pas), DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.IsCompilerPredefined (DRagLint.Lint.IfdefUndefined.pas)</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
+/// <remarks>Pure. Lets a caller walk every platform table.</remarks>
 function KnownPlatforms: TArray<string>;
 
 /// <summary>extractor 1.27.0 (PR #8): the compiler version the built-ins describe --
@@ -55,7 +50,7 @@ function KnownPlatforms: TArray<string>;
 /// 5, which has no such constant but defines VER130).</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyPreprocessCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.ApplySectionCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.ApplyPreprocessCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.ApplySectionCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SetTargetCompilerVersion(AVersion: Integer);
@@ -224,7 +219,7 @@ function DprojConfigNames(const AContent: string): TArray<string>;
 /// <remarks>
 /// Pure: reads only AContent. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Preprocess.Profile.DprojEffectiveDefines (DRagLint.Preprocess.Profile.pas), DRagLint.Preprocess.Profile.DprojEffectiveSwitches (DRagLint.Preprocess.Profile.pas), DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas)</para>
+/// <para>Called from: DRagLint.Preprocess.Profile.DprojEffectiveDefines (DRagLint.Preprocess.Profile.pas), DRagLint.Preprocess.Profile.DprojEffectiveSwitches (DRagLint.Preprocess.Profile.pas), DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas), DRagLint.V151.APP.Support.DprojConsoleTarget (DRagLint.V151.APP.Support.pas)</para>
 /// <para>Calls: DRagLint.Preprocess.Profile.ConfigChain</para>
 /// <seealso cref="DRagLint.Preprocess.Profile.ConfigChain"/>
 /// <!-- drag-lint:auto END -->
@@ -351,7 +346,6 @@ const
   // <Platform value="Win64">True</Platform> in the BorlandProject section.
   PLATFORM_ENABLED_PATTERN = '<Platform\s+value="([^"]+)"\s*>\s*True\s*</Platform>';
 
-const
   // BDS numbering ran 13 behind CompilerVersion (BDS 20.0 = 10.3 = 33) up to
   // BDS 23.0 (Delphi 12, 36); Delphi 13 jumped both to 37.
   // D6 (14) introduced CONDITIONALEXPRESSIONS and MSWINDOWS: below it the Delphi 13
@@ -469,10 +463,7 @@ end;
 // config name the .dproj itself does not declare (see ConfigChain).
 function CfgAliasFor(const AConfig: string): string;
 begin
-  if SameText(AConfig, 'Debug') then
-    Result := 'Cfg_1'
-  else
-    Result := 'Cfg_2';
+  Result := if SameText(AConfig, 'Debug') then 'Cfg_1' else 'Cfg_2';
 end;
 
 // The platform suffix RAD Studio uses in its per-platform group aliases
@@ -482,11 +473,7 @@ function PlatformGroupSuffix(const APlatform: string): string;
 begin
   // Every platform with built-ins above has its own group suffix (Base_Linux64);
   // anything else keeps the Win64 default.
-  if MatchText(APlatform, ['Win32', 'Win64x', 'Linux64', 'OSX64', 'OSXARM64',
-    'Android', 'Android64', 'iOSDevice64', 'iOSSimARM64']) then
-    Result := APlatform
-  else
-    Result := 'Win64';
+  Result := if MatchText(APlatform, ['Win32', 'Win64x', 'Linux64', 'OSX64', 'OSXARM64', 'Android', 'Android64', 'iOSDevice64', 'iOSSimARM64']) then APlatform else 'Win64';
 end;
 
 // Find the DCC_Define of the first PropertyGroup whose Condition contains

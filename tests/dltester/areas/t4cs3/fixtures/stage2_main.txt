@@ -1,0 +1,94 @@
+unit uStage2;
+
+interface
+
+procedure FiresVarOut;
+procedure FiresFuncResultBare;
+procedure FiresFuncResultParens;
+procedure SilentFromEnvironment;
+procedure SilentValueParam;
+procedure SilentThirdParty;
+procedure SilentAmbiguous;
+
+implementation
+
+uses
+  System.IOUtils, System.SysUtils, uAmbigA, uAmbigB;
+
+procedure BuildPath(var A: string);
+begin
+  A := 'C:\data\' + 'out.txt';
+end;
+
+function DefaultPath: string;
+begin
+  Result := 'C:\data\default.txt';
+end;
+
+function FromConfig: string;
+begin
+  Result := GetEnvironmentVariable('OUTDIR') + '\x.txt';
+end;
+
+procedure TakesByValue(A: string);
+begin
+  A := 'C:\data\ignored.txt';
+end;
+
+procedure FiresVarOut;
+var
+  FN: string;
+begin
+  BuildPath(FN);
+  TFile.WriteAllText(FN, 'x');
+end;
+
+procedure FiresFuncResultBare;
+var
+  FN: string;
+begin
+  FN := DefaultPath;
+  TFile.WriteAllText(FN, 'x');
+end;
+
+procedure FiresFuncResultParens;
+var
+  FN: string;
+begin
+  FN := DefaultPath();
+  TFile.WriteAllText(FN, 'x');
+end;
+
+procedure SilentFromEnvironment;
+var
+  FN: string;
+begin
+  FN := FromConfig;
+  TFile.WriteAllText(FN, 'x');
+end;
+
+procedure SilentValueParam;
+var
+  FN: string;
+begin
+  TakesByValue(FN);
+  TFile.WriteAllText(FN, 'x');
+end;
+
+procedure SilentThirdParty;
+var
+  FN: string;
+begin
+  NoBodyAnywhere(FN);
+  TFile.WriteAllText(FN, 'x');
+end;
+
+procedure SilentAmbiguous;
+var
+  FN: string;
+begin
+  FN := AmbiguousPath;
+  TFile.WriteAllText(FN, 'x');
+end;
+
+end.

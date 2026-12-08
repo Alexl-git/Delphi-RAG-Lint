@@ -1,0 +1,17 @@
+unit uMixedB;
+interface
+uses System.Classes;
+type
+  TFixStyleM = class(TComponent)
+  end;
+  TFixQueryM = class(TDataSet)
+  end;
+  TdmMixed = class(TDataModule)
+    styOther: TFixStyleM;
+    qryOther: TFixQueryM;
+  end;
+var
+  dmMixed  : TdmMixed;
+  gMixOnly : Boolean;
+implementation
+end.

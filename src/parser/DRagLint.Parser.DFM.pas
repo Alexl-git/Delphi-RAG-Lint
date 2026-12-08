@@ -15,8 +15,8 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.Convert.UsesReconcile.ReindexText (DRagLint.Convert.UsesReconcile.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.UsesReconcile</para>
+  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.UsesReconcile, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.Handlers, DRagLint.V154.SCHEMA.Support, DRagLint.V154.SqlText</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDFMParser = class(TInterfacedObject, IParser)
@@ -26,7 +26,7 @@ type
       /// <summary><!-- drag-lint:auto sum -->TDFMParser</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.Convert.UsesReconcile.ReindexText (DRagLint.Convert.UsesReconcile.pas)</para>
+      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.IndexDictionary (DRagLint.CLI.pas), DRagLint.CLI.OutlineFreshParse (DRagLint.CLI.pas) (+5 more)</para>
       /// <para>Calls: DRagLint.Parser.DFM.tree_sitter_dfm</para>
       /// <para>constructor</para>
       /// <para>Writes: FLanguage</para>
@@ -70,12 +70,19 @@ type
       /// WHOLE name. Up to 1.48 the grammar was ASCII-only and the symbol was stored as
       /// its ASCII prefix (`btn`); invalid UTF-8 handed in raw still truncates there,
       /// because tree-sitter decodes it as U+FFFD, not a letter.</param>
-      /// <param name="AFilePath"><!-- drag-lint:auto type -->const string</param>
+      /// <param name="AFilePath">The .dfm's path, for diagnostics and (1.68 EXT168-GH22DFMEV) its sibling
+      /// unit ChangeFileExt(AFilePath, '.pas'): an `event-binding` ref is written for an event-named
+      /// property (last dotted segment On* / Before* / After*) and for any other property whose bare
+      /// identifier value names a method the root class (or a same-unit ancestor) implements in that
+      /// unit (`Tick = tmrTick`); never for `DataSet = cds` / `Color = clBtnFace`. The unit is read as
+      /// text when the .dfm is parsed, so a handler renamed later binds again only on the .dfm's next
+      /// re-parse.</param>
       /// <returns>Symbol names / qualified names / signatures are the identifier text
       /// decoded from the UTF-8 node span (NodeText); columns are CHARACTER (UTF-16) columns since 1.52 BK-COLS2.</returns>
       /// <exception cref="ETreeSitterException"><!-- drag-lint:auto exc -->via TreeSitter.TTSParser.SetLanguage: Failed to set parser language to 0x%p</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.FieldRepo.DfmRead.LoadRows (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.Handlers.DfmRows (DRagLint.FieldRepo.Handlers.pas), DRagLint.V154.SCHEMA.Support.ReadForm (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SqlText.ReadDfm (DRagLint.V154.SqlText.pas)</para>
       /// <para>Calls: Default, DRagLint.Parser.DFM.CollectParseErrors, DRagLint.Parser.DFM.IsBinaryDfmBytes, DRagLint.Parser.DFM.ParseDfmSource, DRagLint.Parser.DFM.TDfmState.Create, DRagLint.Parser.DFM.WalkObject, DRagLint.Parser.DfmNav.DfmNavLinesFromBytes, DRagLint.Parser.DfmNav.ScanDfmNav, TreeSitter.TTSNodeHelper.HasError, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSParser.Create, TreeSitter.TTSParser.SetLanguage, TreeSitter.TTSTree.RootNode</para>
       /// <para>Returns: Default(TParseResult)</para>
       /// <para>Implements: DRagLint.Core.Interfaces.IParser.Parse</para>
@@ -110,6 +117,13 @@ type
     /// `inherited` / `inline` -> 'TfrmMain'); every handler in a DFM, child components' included, is a
     /// method of this class or of one of its ancestors. '' when the root block has no class.</summary>
     RootClass  : string;
+    /// <summary>1.68 EXT168-GH22DFMEV (GitHub #22): False = the property's LAST dotted segment starts with
+    /// On / Before / After (`OnClick`, `BeforeOpen`, `Properties.OnChange`), a binding by its name alone.
+    /// True = any other property whose value is a bare identifier (`Tick = tmrTick`, but also
+    /// `DataSet = cds`, `Color = clBtnFace`): a binding ONLY when HandlerName names a method of the DFM
+    /// root class or of a same-unit ancestor, which the consumer must confirm (Doc.SymbolFacts
+    /// AnalyzeDfmEvent: a routine of the file named HandlerName whose class DfmHandlerClass picks).</summary>
+    ByValue    : Boolean;
   end;
 
 /// <returns><!-- drag-lint:auto type -->PTSLanguage</returns>
@@ -139,8 +153,10 @@ external 'tree-sitter-dfm';
 /// a BOM-less ANSI .dfm is no longer truncated (150 DF2). Already-UTF-8 input is
 /// an identity passthrough. The binary-DFM guard below checks the FIRST BYTE of
 /// exactly what it is given, BEFORE any transcoding.</param>
-/// <returns>One TDfmEventBinding per On*-property bound to a bare
-/// method-name identifier, in document order. Empty for a binary DFM (first
+/// <returns>One TDfmEventBinding per property bound to an identifier, in document order:
+/// an event-named property (last dotted segment On* / Before* / After*, ByValue False) with any
+/// identifier value, and (1.68 EXT168-GH22DFMEV) every other property whose value is a BARE
+/// identifier, ByValue True -- a candidate the caller confirms against the root class's methods. Empty for a binary DFM (first
 /// byte $FF -- the text-DFM grammar cannot parse it; mirrors TDFMParser.
 /// Parse's own guard) or a DFM with no event bindings at all.</returns>
 /// <exception cref="ETreeSitterException"><!-- drag-lint:auto exc -->via TreeSitter.TTSParser.SetLanguage: Failed to set parser language to 0x%p</exception>
@@ -200,7 +216,9 @@ function ExtractDfmPropertyRowsFromBytes(const ASource: TBytes): TArray<TDfmProp
 implementation
 
 uses
-  DRagLint.Core.Encoding { 150 DF2: EnsureUtf8Bytes in ExtractDfmEventBindings }
+  System.IOUtils           { 1.68 EXT168-GH22DFMEV: TFile in DfmRootMethodNames }
+  , System.RegularExpressions { 1.68 EXT168-GH22DFMEV: the sibling unit's implementation headers }
+  , DRagLint.Core.Encoding { 150 DF2: EnsureUtf8Bytes in ExtractDfmEventBindings }
   , DRagLint.Parser.DfmNav { 150 Y2: ScanDfmNav in TDFMParser.Parse }
   ;
 
@@ -290,6 +308,13 @@ type
     // 151 Y2: dfm_properties rows; nil (not collected) unless
     // ExtractDfmPropertyRowsFromBytes creates it, so TDFMParser.Parse costs nothing more.
     DfmProps     : TList<TDfmPropertyRow>    ;
+    // 1.68 EXT168-GH22DFMEV layer 2: the sibling .pas TDFMParser.Parse reads the root class's
+    // method names from ('' = none: ExtractDfmEventBindings, whose caller confirms ByValue
+    // bindings itself), the root object's class, and those names (lowercased; nil until the
+    // first ByValue candidate asks -- RootMethodsHas).
+    PasPath      : string                    ;
+    RootClass    : string                    ;
+    RootMethods  : THashSet<string>          ;
     constructor Create(const ASource: TBytes);
     destructor Destroy; override;
     function Emit(AKind: TSymbolKind; const AName, AQualifiedName, ASignature: string; AParentSymbolIdx: Integer; const ARangeNode: TTSNode): Integer;
@@ -315,6 +340,7 @@ begin
   EventBindings.Free;
   DfmObjects.Free;
   DfmProps.Free;
+  RootMethods.Free;
   inherited;
 end;
 
@@ -576,6 +602,79 @@ begin
     EmitDfmItems(AState, AValue, AObjOrd, Idx, ADepth + 1);
 end;
 
+{ 1.68 EXT168-GH22DFMEV layer 1 (GitHub #22): an event-named DFM property -- its LAST dotted segment
+  starts with On, Before or After (`OnClick`, `BeforeOpen`, `AfterScroll`, `Properties.OnChange`):
+  the TControl / TDataSet / TField / TApplicationEvents shapes. Case-sensitive, as the `On` test it
+  replaces (which looked at the first two characters of the WHOLE dotted name, so every
+  `Properties.OnChange` of a cx editor was missed). }
+function IsDfmEventPropName(const APropName: string): Boolean;
+const
+  EVENT_PREFIXES: array[0..2] of string = ('On', 'Before', 'After');
+begin
+  var Last:= Copy(APropName, LastDelimiter('.', APropName) + 1, MaxInt);
+  for var P in EVENT_PREFIXES do
+    if Last.StartsWith(P) then Exit(True);
+  Result:= False;
+end;
+
+{ 1.68 EXT168-GH22DFMEV layer 2: the lowercased names of the methods the DFM root class ARootClass,
+  or an ancestor of it declared in the same unit, IMPLEMENTS in the sibling unit APasPath -- a text
+  scan of the implementation headers (`procedure TForm1.tmrTick(`), not a parse: the .dfm is parsed
+  on its own and the unit's symbols are not available here. The ancestor chain follows
+  `TX = class(TY` headers of the same file and stops at the first class the file does not declare.
+  Empty when the unit is missing or unreadable (absence over a wrong binding). Caller owns the set. }
+function DfmRootMethodNames(const APasPath, ARootClass: string): THashSet<string>;
+const
+  MAX_CHAIN  = 64; { cycle guard for a malformed heritage loop }
+  RX_HERITAGE = '(?im)\b([A-Za-z_]\w*)[ \t]*=[ \t]*class[ \t]*\([ \t]*([A-Za-z_][\w.]*)';
+  RX_IMPL     = '(?im)^[ \t]*(?:class[ \t]+)?(?:procedure|function|constructor|destructor)[ \t]+([A-Za-z_]\w*)[ \t]*\.[ \t]*([A-Za-z_]\w*)';
+var
+  Text : string;
+  Anc  : TDictionary<string, string>;
+  Chain: THashSet<string>;
+  M    : TMatch;
+  C    : string;
+begin
+  Result:= THashSet<string>.Create;
+  if (APasPath = '') or (ARootClass = '') or not FileExists(APasPath) then Exit;
+  try
+    Text:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(APasPath)));
+  except  // dl:ok try-except-swallowed@7e54 -- REVIEWED 2026-12-04 EXT168-PARSE: an unreadable sibling unit (locked / vanished between FileExists and the read) means no layer-2 bindings for this .dfm -- absence over a wrong fact; raising would drop the whole .dfm from the index
+    on EInOutError do Exit;
+    on EFileStreamError do Exit;
+  end;
+  Anc  := TDictionary<string, string>.Create;
+  Chain:= THashSet<string>.Create;
+  try
+    for M in TRegEx.Matches(Text, RX_HERITAGE) do
+    begin
+      C:= LowerCase(M.Groups[1].Value);
+      if not Anc.ContainsKey(C) then Anc.Add(C, LowerCase(Copy(M.Groups[2].Value, LastDelimiter('.', M.Groups[2].Value) + 1, MaxInt)));
+    end;
+    C:= LowerCase(ARootClass);
+    while (C <> '') and not Chain.Contains(C) and (Chain.Count < MAX_CHAIN) do
+    begin
+      Chain.Add(C);
+      if not Anc.TryGetValue(C, C) then Break;
+    end;
+    for M in TRegEx.Matches(Text, RX_IMPL) do
+      if Chain.Contains(LowerCase(M.Groups[1].Value)) then Result.Add(LowerCase(M.Groups[2].Value));
+  finally
+    Chain.Free;
+    Anc.Free;
+  end;
+end;
+
+{ 1.68 EXT168-GH22DFMEV layer 2: True when AName (a bare identifier value) names a method of the root
+  class -- see DfmRootMethodNames; the set is read once per .dfm, on the first ByValue candidate.
+  Always False without a sibling unit (AState.PasPath = ''). }
+function DfmRootMethodsHas(const AState: TDfmState; const AName: string): Boolean;
+begin
+  if AState.PasPath = '' then Exit(False);
+  if AState.RootMethods = nil then AState.RootMethods:= DfmRootMethodNames(AState.PasPath, AState.RootClass);
+  Result:= AState.RootMethods.Contains(LowerCase(AName));
+end;
+
 procedure WalkProperty(const ANode: TTSNode; const AState: TDfmState; const AObjectName: string; AObjOrd: Integer);
 var
   NameNode   : TTSNode;
@@ -592,9 +691,13 @@ begin
   PropName:= NodeText(NameNode, AState.Source);
   if PropName = '' then Exit;
   if AState.DfmProps <> nil then EmitDfmPropValue(AState, ANode, PropName, ValueNode, AObjOrd, -1, 0); { 151 Y2 }
-  // Event bindings: property names starting with "On" whose value is an
-  // identifier_value (a method name).
-  if not ValueNode.IsNull and (Copy(PropName, 1, 2) = 'On') and (ValueNode.NodeType = 'identifier_value') then
+  // Event bindings: an identifier_value (a method name) on an event-named property
+  // (1.68 EXT168-GH22DFMEV layer 1: last dotted segment On* / Before* / After*), or on
+  // any other property when the value names a method of the root class (layer 2: the
+  // event-binding ref only when the sibling unit confirms it; the EventBindings triple
+  // as a ByValue candidate, which its consumer confirms -- see TDfmEventBinding.ByValue).
+  var IsEventName:= IsDfmEventPropName(PropName);
+  if not ValueNode.IsNull and (ValueNode.NodeType = 'identifier_value') then
   begin
     HandlerName:= '';
     for i:= 0 to ValueNode.NamedChildCount - 1 do
@@ -606,19 +709,22 @@ begin
         Break;
       end;
     end;
+    var ByValue:= not IsEventName;
+    if ByValue and HandlerName.Contains('.') then HandlerName:= ''; { `DataSource = DM.ds1`: never a method of the root }
     if HandlerName <> '' then
     begin
-      AState.EmitRef('event-binding', HandlerName, ValueNode);
+      if (not ByValue) or DfmRootMethodsHas(AState, HandlerName) then AState.EmitRef('event-binding', HandlerName, ValueNode);
       // ADP2 T6: also record the full (object, event-property, handler)
       // triple -- the EmitRef call above stores ONLY the handler name (the
       // pre-existing 'event-binding' reference, kept as-is for its existing
       // consumers, e.g. FindEventHandlersForForm/DRagLint.Wiring), which
       // cannot answer "which control/property is THIS handler wired to".
       // See ExtractDfmEventBindings' header comment.
-      var EB: TDfmEventBinding;
+      var EB:= Default(TDfmEventBinding);
       EB.ObjectName := AObjectName;
       EB.EventProp  := PropName;
       EB.HandlerName:= HandlerName;
+      EB.ByValue    := ByValue;
       AState.EventBindings.Add(EB);
     end;
   end;
@@ -707,6 +813,7 @@ begin
   QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + ObjName else ObjName;
   Signature:= ObjClass;
   Kind:= if AIsRoot then skForm else skComponent;
+  if AIsRoot and (AState.RootClass = '') then AState.RootClass:= ObjClass; { 1.68 EXT168-GH22DFMEV layer 2 }
   Idx:= AState.Emit(Kind, ObjName, QName, Signature, AParentSymbolIdx, ANode);
   EmitDfmObject(AState, ANode, ObjName, ObjClass, AParentQualifiedName, QName, Idx); { 149 EX2 (F5) }
   ObjOrd:= AState.DfmObjects.Count - 1; { 151 Y2: this block's dfm_objects ordinal, before the children add theirs }
@@ -923,6 +1030,7 @@ begin
     Parser.Language:= FLanguage;
     Tree:= ParseDfmSource(Parser, Source);
     State:= TDfmState.Create(Source);
+    if AFilePath <> '' then State.PasPath:= ChangeFileExt(AFilePath, '.pas'); { 1.68 EXT168-GH22DFMEV layer 2 }
     Root:= Tree.RootNode;
     if Root.HasError then CollectParseErrors(Root, Source, AFilePath, Result.Diagnostics, MaxParseDiagnostics, 0);
     // source_file -> [object ...]. Top-level objects are forms.

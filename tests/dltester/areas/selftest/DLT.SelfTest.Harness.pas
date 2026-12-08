@@ -94,7 +94,8 @@ begin
   var Dir: string:= TDLWorkDir.New('with space');
   try
     var Pas: string:= TPath.Combine(Dir, 'Tiny.pas');
-    TDLWorkDir.WriteAsciiCrlf(Pas, 'unit Tiny;'#10'interface'#10'implementation'#10'end.'#10);
+    TDLWorkDir.WriteAsciiCrlf(Pas, 'unit Tiny;'#10#10'interface'#10#10'/// <summary>Two.</summary>'#10'function Two: Integer;'#10#10 +
+      'implementation'#10#10'function Two: Integer;'#10'begin'#10'  Result:= 2;'#10'end;'#10#10'end.'#10);
     var R: TDLRunResult:= TDLEngine.Run(['lint', Pas, '--json'], Dir);
     Assert.AreEqual(0, R.ExitCode, 'lint of a clean unit under a path with a space; stderr=' + R.StdErr);
     Assert.StartsWith('[', R.StdOut.Trim, 'a JSON array on stdout');

@@ -173,9 +173,9 @@ type
   strict private
     FParsedFile: TThrbFile;
     FCtx : TV151FileCtx;
-    function EnclosingScope(const ANode: TTSNode): TTSNode;
+    class function EnclosingScope(const ANode: TTSNode): TTSNode; static;
     function ShadowedLocally(const ANode: TTSNode; const AName: string): Boolean;
-    function InsideWith(const ANode, AStop: TTSNode): Boolean;
+    class function InsideWith(const ANode, AStop: TTSNode): Boolean; static;
     procedure WalkWrites(const ANode: TTSNode; const ADeclared: TList<string>; const AWithStop: TTSNode);
     procedure CheckParallelBody(const ALambda: TTSNode; AKind: TThrbLambdaKind);
     procedure WalkIncrements(const ANode: TTSNode; const AClass: string);
@@ -210,7 +210,7 @@ begin
 end;
 
 { The nearest enclosing defProc or lambda of ANode (not ANode itself). }
-function TThrbRun.EnclosingScope(const ANode: TTSNode): TTSNode;
+class function TThrbRun.EnclosingScope(const ANode: TTSNode): TTSNode;
 begin
   Result:= ANode.Parent;
   while (not Result.IsNull) and (Result.NodeType <> 'defProc') and (Result.NodeType <> 'lambda') do
@@ -239,7 +239,7 @@ begin
   end;
 end;
 
-function TThrbRun.InsideWith(const ANode, AStop: TTSNode): Boolean;
+class function TThrbRun.InsideWith(const ANode, AStop: TTSNode): Boolean;
 var
   Anc: TTSNode;
 begin

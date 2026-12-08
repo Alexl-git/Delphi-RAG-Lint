@@ -50,6 +50,8 @@ function Check($n, $ok, $d = '') {
 
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path $Exe).Path
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 $work = Join-Path $WorkDir 'fixture'
@@ -141,15 +143,11 @@ if (($null -ne $plain) -and ($null -ne $strong)) {
 # --- nothing was dropped that this suite forgot to name -----------------------
 Write-Host ''
 Write-Host 'total count -- catches a shape this suite does not list' -ForegroundColor Cyan
-$script:PySql = Join-Path $WorkDir 'sql.py'
-Write-Ascii $script:PySql @'
-import sqlite3, sys
-con = sqlite3.connect("file:%s?mode=ro" % sys.argv[1].replace("\\", "/"), uri=True)
-print("\n".join("|".join("" if v is None else str(v) for v in r)
-                for r in con.execute(sys.argv[2]).fetchall()))
-con.close()
-'@
-function Sql([string]$Q) { return ((python $script:PySql $db $Q) -join "`n").Trim() }
+# Probe rows as '|'-joined text lines (NULL = empty), read-only.
+function Get-SqlLines([string]$Q) {
+  foreach ($row in [DlSqlite]::Query($db, $Q)) { (@($row | ForEach-Object { if ($null -eq $_) { '' } else { "$_" } })) -join '|' }
+}
+function Sql([string]$Q) { return (@(Get-SqlLines $Q) -join "`n").Trim() }
 
 # 10 declarations, of which TEnum contributes 2 enum-value symbols, + 1 unit = 13.
 $total = Sql "SELECT COUNT(*) FROM symbols"

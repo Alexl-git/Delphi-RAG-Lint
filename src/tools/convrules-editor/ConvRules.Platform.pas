@@ -71,8 +71,10 @@ function ParsePlatform(const AText: string; ADefault: TConvPlatform): TConvPlatf
 function PlatformToStr(APlatform: TConvPlatform): string;
 
 /// <summary>The library-index DB paths a platform selects, each under ALibDir.
-/// cpWin32 -> [ALibDir\library-Win32.sqlite]; cpWin64 -> [...library-Win64...];
-/// cpBoth -> [Win32, Win64] in that order. Pure: does not check existence.</summary>
+/// cpWin32 -> [ALibDir\library-Win32-D13.sqlite]; cpWin64 -> [...library-Win64-D13...];
+/// cpBoth -> [Win32, Win64] in that order. Each entry is the -D13 name when that file
+/// exists, else the legacy library-<P>.sqlite (COND-LIBVER); only existence of the
+/// -D13 file is probed, the returned path itself may be absent.</summary>
 /// <param name="APlatform"><!-- drag-lint:auto type -->TConvPlatform</param>
 /// <param name="ALibDir"><!-- drag-lint:auto type -->const string</param>
 /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed:
@@ -118,13 +120,20 @@ begin
   end;
 end;
 
+{ COND-LIBVER: library-<P>-D13.sqlite when it exists, else the legacy library-<P>.sqlite. }
+function LibDbFor(const ALibDir, APlat: string): string;
+begin
+  Result:= TPath.Combine(ALibDir, 'library-' + APlat + '-D13.sqlite');
+  if not TFile.Exists(Result) then Result:= TPath.Combine(ALibDir, 'library-' + APlat + '.sqlite');
+end;
+
 function LibDbsFor(APlatform: TConvPlatform; const ALibDir: string): TArray<string>;
 begin
   case APlatform of
-    cpWin32: Result:= [TPath.Combine(ALibDir, 'library-Win32.sqlite')];
-    cpWin64: Result:= [TPath.Combine(ALibDir, 'library-Win64.sqlite')];
+    cpWin32: Result:= [LibDbFor(ALibDir, 'Win32')];
+    cpWin64: Result:= [LibDbFor(ALibDir, 'Win64')];
     else
-      Result:= [TPath.Combine(ALibDir, 'library-Win32.sqlite'), TPath.Combine(ALibDir, 'library-Win64.sqlite')];
+      Result:= [LibDbFor(ALibDir, 'Win32'), LibDbFor(ALibDir, 'Win64')];
   end;
 end;
 

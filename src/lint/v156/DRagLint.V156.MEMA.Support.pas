@@ -30,13 +30,24 @@ uses
 
 type
   /// <summary>What the lane knows about a type name.</summary>
-  /// <remarks>mtkUnknown = declared nowhere the run can see, or declared with two different kinds.</remarks>
+  /// <remarks>
+  /// mtkUnknown = declared nowhere the run can see, or declared with two different kinds.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectTypeDecls (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.Create (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.DeclKind (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.StoreKind (DRagLint.V156.MEMA.Support.pas) (+1 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TMemaTypeKind = (mtkUnknown, mtkClass, mtkInterface, mtkRecord, mtkOther);
 
   /// <summary>One run of container-items-leak over one parsed file.</summary>
-  /// <remarks>Create, Run once, Free. Not thread-safe; the owner is TV156MEMARules.CheckFile.
+  /// <remarks>
+  /// Create, Run once, Free. Not thread-safe; the owner is TV156MEMARules.CheckFile.
   /// The stores may be nil: a type the file does not declare is unknown then, and an unknown type
-  /// never reports.</remarks>
+  /// never reports.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V156.MEMA.TV156MEMARules.CheckFile (DRagLint.V156.MEMA.pas)</para>
+  /// <para>Used in units: DRagLint.V156.MEMA</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TMemaRun = class  // dl:ok god-class@e76b, high-response@e76b -- REVIEWED 2026-11-26 v156 MEM-A: one walker per file run; the classifiers share its tree helpers and the per-candidate state, splitting it would only pass that state around
   strict private
     FFile     : string;
@@ -57,38 +68,552 @@ type
     FHasAdd   : Boolean;
     FFirstAdd : TTSNode;
     FItemText : string;
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: '';
+    /// TEncoding.UTF8.GetString(FSrc, S, L).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FreshItem (DRagLint.V156.MEMA.Support.pas) (+4 more)</para>
+    /// <para>Calls: Integer, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Reads: FSrc</para>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.EndByte"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function NodeStr(const N: TTSNode): string;
+    /// <summary><!-- drag-lint:auto sum -->The node's text without white space, case
+    /// kept.</summary>
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: B.ToString.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FreshItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FreshLocal.Scan (DRagLint.V156.MEMA.Support.pas) ?, DRagLint.V156.MEMA.Support.TMemaRun.LowerText (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: CharInSet, DRagLint.V156.MEMA.Support.TMemaRun.NodeStr</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.NodeStr"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Squeezed(const N: TTSNode): string;
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: LowerCase(Squeezed(N)).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyValue (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectTypeDecls (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.Squeezed, LowerCase</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.Squeezed"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function LowerText(const N: TTSNode): string;
-    function IsIdent(const N: TTSNode): Boolean;
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: (not N.IsNull) and
+    /// (N.NodeType = 'identifier').</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals (DRagLint.V156.MEMA.Support.pas) (+4 more)</para>
+    /// <para>Calls: TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class function IsIdent(const N: TTSNode): Boolean; static;
+    /// <summary><!-- drag-lint:auto sum -->The first identifier at or under N, in source
+    /// order; null when there is none.</summary>
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->TTSNode -- Observed: N;
+    /// FirstIdent(N.NamedChild(I)); Default(TTSNode).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FirstIdent (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: Default, DRagLint.V156.MEMA.Support.TMemaRun.FirstIdent, DRagLint.V156.MEMA.Support.TMemaRun.IsIdent, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
+    /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.IsIdent"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FirstIdent(const N: TTSNode): TTSNode;
-    function SameNode(const A, B: TTSNode): Boolean;
-    function IsRoutineNode(const N: TTSNode): Boolean;
-    function CallArgs(const ACall: TTSNode): TArray<TTSNode>;
+    /// <param name="A"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="B"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto type -->Boolean</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyAlias (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember (DRagLint.V156.MEMA.Support.pas) (+1 more)</para>
+    /// <para>Calls: TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.EndByte"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.StartByte"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class function SameNode(const A, B: TTSNode): Boolean; static;
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: MatchStr(N.NodeType,
+    /// ROUTINE_NODES).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: MatchStr, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class function IsRoutineNode(const N: TTSNode): Boolean; static;
+    /// <param name="ACall"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;TTSNode&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsExtra, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsExtra"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class function CallArgs(const ACall: TTSNode): TArray<TTSNode>; static;
+    /// <param name="AAssign"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->TTSNode -- Observed: L; Default(TTSNode);
+    /// L.NamedChild(I).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FreshLocal.Scan (DRagLint.V156.MEMA.Support.pas) ?</para>
+    /// <para>Calls: Default, DRagLint.V156.MEMA.Support.TMemaRun.IsIdent, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.IsIdent"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AssignTarget(const AAssign: TTSNode): TTSNode;
-    function DeclKind(const ADecl: TTSNode): TMemaTypeKind;
-    function StoreKind(const AStore: ISymbolStore; const AName: string): TMemaTypeKind;
+    /// <summary><!-- drag-lint:auto sum -->type knowledge</summary>
+    /// <param name="ADecl"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->TMemaTypeKind -- Observed: mtkOther; mtkInterface;
+    /// mtkRecord; mtkClass.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.CollectTypeDecls (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: TreeSitter.TTSNodeHelper.Child, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.ChildCount, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 19 lines (full implementation)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.Child"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildCount"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class function DeclKind(const ADecl: TTSNode): TMemaTypeKind; static;
+    /// <summary><!-- drag-lint:auto sum -->The kind every type row of that name agrees
+    /// on; mtkUnknown when there is none or they disagree.</summary>
+    /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
+    /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TMemaTypeKind -- Observed: mtkUnknown; One.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.KindOf (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class function StoreKind(const AStore: ISymbolStore; const AName: string): TMemaTypeKind; static;
+    /// <summary><!-- drag-lint:auto sum -->ATypeName: a type as written, white space
+    /// removed; a unit prefix and generic arguments are dropped.</summary>
+    /// <param name="ATypeName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TMemaTypeKind -- Observed: StoreKind(FStore,
+    /// Name); StoreKind(FLib, Name).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ElementMayLeak (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FreshClassCreate (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: Copy, DRagLint.V156.MEMA.Support.TMemaRun.StoreKind, LastDelimiter, LowerCase, Pos</para>
+    /// <para>Reads: FTypeDecls, FKindCache, FStore, FLib</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.StoreKind"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function KindOf(const ATypeName: string): TMemaTypeKind;
-    function SplitCreate(const AText: string; out AHead, AArgs: string): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->AText = &lt;head&gt;.Create or
+    /// &lt;head&gt;.Create(&lt;args&gt;), the .Create outside every bracket.</summary>
+    /// <param name="AText"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AHead"><!-- drag-lint:auto type -->out string</param>
+    /// <param name="AArgs"><!-- drag-lint:auto type -->out string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; AHead &lt;&gt; ''.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ContainerElement (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FreshClassCreate (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: CharInSet, Copy, EndsStr, LowerCase, StartsStr</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 26 lines (full implementation)</para>
+    /// <para>Mutates: AHead (out), AArgs (out)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CheckRoutine"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    class function SplitCreate(const AText: string; out AHead, AArgs: string): Boolean; static;
+    /// <summary><!-- drag-lint:auto sum -->ACreateText creates a container that does not
+    /// own its items; AElem = its element type as written ('' for a non-generic
+    /// container).</summary>
+    /// <param name="ACreateText"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="AElem"><!-- drag-lint:auto type -->out string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: Copy, DRagLint.V156.MEMA.Support.TMemaRun.SplitCreate, EndsStr, LastDelimiter, LowerCase, MatchStr, Pos</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 35 lines (full implementation)</para>
+    /// <para>Mutates: AElem (out)</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.SplitCreate"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ContainerElement(const ACreateText: string; out AElem: string): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->AText = TFoo.Create / TFoo.Create(..) of a
+    /// type KNOWN to be a class, with no owner argument.</summary>
+    /// <param name="AText"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; not (MatchStr(First,
+    /// OWNER_ARGS) or EndsStr(OWNER_SUFFIX, First)).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.FreshItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FreshLocal.Scan (DRagLint.V156.MEMA.Support.pas) ?</para>
+    /// <para>Calls: Copy, DRagLint.V156.MEMA.Support.TMemaRun.KindOf, DRagLint.V156.MEMA.Support.TMemaRun.SplitCreate, EndsStr, LowerCase, MatchStr, Pos</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.KindOf"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.SplitCreate"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FreshClassCreate(const AText: string): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->A local of the routine that is assigned at
+    /// least once and only ever a fresh class instance.</summary>
+    /// <param name="ALowerName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: Seen and not Other.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.FreshItem (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: AssignTarget, DRagLint.V156.MEMA.Support.TMemaRun.FreshLocal.Scan, FreshClassCreate, IsIdent, LowerCase, NodeStr, Squeezed</para>
+    /// <para>Reads: FRoutine</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.FreshLocal.Scan"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FreshLocal(const ALowerName: string): Boolean;
+    /// <param name="AArg"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: (Name &lt;&gt; FName) and
+    /// FLocals.ContainsKey(Name) and FreshLocal(Name); FreshClassCreate(Squeezed(AArg)).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.AddAlias, DRagLint.V156.MEMA.Support.TMemaRun.FreshClassCreate, DRagLint.V156.MEMA.Support.TMemaRun.FreshLocal, DRagLint.V156.MEMA.Support.TMemaRun.IsIdent, DRagLint.V156.MEMA.Support.TMemaRun.NodeStr, DRagLint.V156.MEMA.Support.TMemaRun.Squeezed, LowerCase</para>
+    /// <para>Reads: FName, FLocals</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.FreshClassCreate"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.FreshLocal"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.IsIdent"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.NodeStr"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FreshItem(const AArg: TTSNode): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->False when the element type cannot leak: an
+    /// interface (counted), a record, or -- undeclared anywhere the run sees -- a name
+    /// that follows the interface convention (I + capital).</summary>
+    /// <param name="AElem"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: True; False; not
+    /// ((Length(Name) &gt; 1) and (Name[1] = 'I') and CharInSet(Name[2], ['A'..'Z'])).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: CharInSet, Copy, DRagLint.V156.MEMA.Support.TMemaRun.KindOf, LastDelimiter</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.KindOf"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ElementMayLeak(const AElem: string): Boolean;
+    /// <param name="ALowerName"><!-- drag-lint:auto type -->const string</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FreshItem (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Reads: FName, FAliases   Writes: FChanged</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CheckRoutine"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyAlias"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure AddAlias(const ALowerName: string);
+    /// <summary><!-- drag-lint:auto sum -->Every type declaration of the file, any scope;
+    /// a name declared twice with two kinds is unknown.</summary>
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.CollectTypeDecls (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.Run (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: Copy, DRagLint.V156.MEMA.Support.TMemaRun.CollectTypeDecls, DRagLint.V156.MEMA.Support.TMemaRun.DeclKind, DRagLint.V156.MEMA.Support.TMemaRun.LowerText, Pos, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Reads: FTypeDecls</para>
+    /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.DeclKind"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.LowerText"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure CollectTypeDecls(const N: TTSNode);
+    /// <summary><!-- drag-lint:auto sum -->per routine</summary>
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="ATop"><!-- drag-lint:auto type -->Boolean</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.CheckRoutine (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals, DRagLint.V156.MEMA.Support.TMemaRun.IsIdent, DRagLint.V156.MEMA.Support.TMemaRun.IsRoutineNode, DRagLint.V156.MEMA.Support.TMemaRun.NodeStr, LowerCase, MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Reads: FLocals</para>
+    /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.IsIdent"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.IsRoutineNode"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.NodeStr"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure CollectLocals(const N: TTSNode; ATop: Boolean);
+    /// <summary><!-- drag-lint:auto sum -->Locals of the routine that are assigned a
+    /// non-owning container, in source order.</summary>
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="ATop"><!-- drag-lint:auto type -->Boolean</param>
+    /// <param name="ANames"><!-- drag-lint:auto type -->const TList&lt;string&gt;</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.CheckRoutine (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget, DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates, DRagLint.V156.MEMA.Support.TMemaRun.ContainerElement, DRagLint.V156.MEMA.Support.TMemaRun.ElementMayLeak, DRagLint.V156.MEMA.Support.TMemaRun.IsIdent, DRagLint.V156.MEMA.Support.TMemaRun.IsRoutineNode, DRagLint.V156.MEMA.Support.TMemaRun.NodeStr, DRagLint.V156.MEMA.Support.TMemaRun.Squeezed, LowerCase, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 22 lines (full implementation)</para>
+    /// <para>Reads: FLocals</para>
+    /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ContainerElement"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ElementMayLeak"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.IsIdent"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.IsRoutineNode"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure CollectCandidates(const N: TTSNode; ATop: Boolean; const ANames: TList<string>);
+    /// <summary><!-- drag-lint:auto sum -->AExpr is an item of the container (X[I],
+    /// X.First, a local that holds one, a cast of one): decide from where it stands
+    /// whether the routine frees it or hands it on.</summary>
+    /// <param name="AExpr"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyAlias (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.AddAlias, DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall, DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget, DRagLint.V156.MEMA.Support.TMemaRun.IsIdent, DRagLint.V156.MEMA.Support.TMemaRun.KindOf, DRagLint.V156.MEMA.Support.TMemaRun.LowerText, DRagLint.V156.MEMA.Support.TMemaRun.NodeStr, DRagLint.V156.MEMA.Support.TMemaRun.SameNode, LowerCase, MatchStr (+6 more)</para>
+    /// <para>Complexity: 25 (cyclomatic, outer body), 56 lines (full implementation)</para>
+    /// <para>Reads: FName, FLocals   Writes: FEscaped</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.IsIdent"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.KindOf"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure ClassifyItem(const AExpr: TTSNode);
+    /// <summary><!-- drag-lint:auto sum -->N = one use of the container's name.</summary>
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.WalkUses (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.AddAlias, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyValue, DRagLint.V156.MEMA.Support.TMemaRun.FirstIdent, DRagLint.V156.MEMA.Support.TMemaRun.IsIdent, DRagLint.V156.MEMA.Support.TMemaRun.NodeStr, DRagLint.V156.MEMA.Support.TMemaRun.SameNode, LowerCase, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 28 lines (full implementation)</para>
+    /// <para>Writes: FAssigns, FEscaped</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyValue"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.FirstIdent"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure ClassifyContainer(const N: TTSNode);
+    /// <summary><!-- drag-lint:auto sum -->N = the container's name used as a value:
+    /// assigned, passed, returned, captured by "with".</summary>
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall, DRagLint.V156.MEMA.Support.TMemaRun.LowerText, MatchStr, StartsStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Writes: FEscaped</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.LowerText"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure ClassifyValue(const N: TTSNode);
+    /// <summary><!-- drag-lint:auto sum -->ADot = X.Member with the container X as the
+    /// receiver.</summary>
+    /// <param name="ADot"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.CallArgs, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem, DRagLint.V156.MEMA.Support.TMemaRun.FreshItem, DRagLint.V156.MEMA.Support.TMemaRun.LowerText, DRagLint.V156.MEMA.Support.TMemaRun.SameNode, DRagLint.V156.MEMA.Support.TMemaRun.Squeezed, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 34 lines (full implementation)</para>
+    /// <para>Reads: FHasAdd   Writes: FHasAdd, FFirstAdd, FItemText, FEscaped</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.FreshItem"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.LowerText"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.SameNode"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure ClassifyMember(const ADot: TTSNode);
+    /// <summary><!-- drag-lint:auto sum -->AArgs is the argument list of a call; ACall =
+    /// that call.</summary>
+    /// <param name="AArgs"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="ACall"><!-- drag-lint:auto type -->out TTSNode</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: (not ACall.IsNull) and
+    /// (ACall.NodeType = NODE_CALL) and SameNode(ACall.ChildByField(FIELD_ARGS), AArgs).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyValue (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.SameNode, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Mutates: ACall (out)</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.SameNode"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.Parent"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ArgsOfCall(const AArgs: TTSNode; out ACall: TTSNode): Boolean;
+    /// <summary><!-- drag-lint:auto sum -->N = one use of a local that holds an item.</summary>
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.WalkUses (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem, DRagLint.V156.MEMA.Support.TMemaRun.SameNode, MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.SameNode"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure ClassifyAlias(const N: TTSNode);
+    /// <summary><!-- drag-lint:auto sum -->Every use of the container and of the item
+    /// locals in the routine, nested routines included.</summary>
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.JudgeCandidate (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.WalkUses (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyAlias, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer, DRagLint.V156.MEMA.Support.TMemaRun.IsIdent, DRagLint.V156.MEMA.Support.TMemaRun.NodeStr, DRagLint.V156.MEMA.Support.TMemaRun.SameNode, DRagLint.V156.MEMA.Support.TMemaRun.WalkUses, LowerCase, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 21 lines (full implementation)</para>
+    /// <para>Reads: FEscaped, FName, FAliases</para>
+    /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.IsIdent"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.NodeStr"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.SameNode"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure WalkUses(const N: TTSNode);
+    /// <param name="ALowerName"><!-- drag-lint:auto type -->const string</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.CheckRoutine (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.Emit, DRagLint.V156.MEMA.Support.TMemaRun.NodeStr, DRagLint.V156.MEMA.Support.TMemaRun.WalkUses, Format, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Reads: FAliases, FRoutine, FEscaped, FChanged, FHasAdd, FAssigns, FFirstAdd, FItemText   Writes: FName, FChanged, FEscaped, FHasAdd, FAssigns</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.Emit"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.NodeStr"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.WalkUses"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure JudgeCandidate(const ALowerName: string);
+    /// <param name="ADef"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.Visit (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates, DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals, DRagLint.V156.MEMA.Support.TMemaRun.JudgeCandidate</para>
+    /// <para>Reads: FLocals   Writes: FRoutine</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.JudgeCandidate"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure CheckRoutine(const ADef: TTSNode);
+    /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.Run (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.Visit (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.CheckRoutine, DRagLint.V156.MEMA.Support.TMemaRun.Visit, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CheckRoutine"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Visit(const N: TTSNode);
+    /// <param name="ASite"><!-- drag-lint:auto type -->const TTSNode</param>
+    /// <param name="AMsg"><!-- drag-lint:auto type -->const string</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.JudgeCandidate (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, Integer, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.StartPoint</para>
+    /// <para>Reads: FFile, FFindings</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.EndPoint"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.StartPoint"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure Emit(const ASite: TTSNode; const AMsg: string);
   public
     /// <summary>Binds the run to one file.</summary>
@@ -96,12 +621,48 @@ type
     /// <param name="ASrc">The file's bytes, the ones the tree was parsed from.</param>
     /// <param name="AStore">Project index or nil.</param>
     /// <param name="ALib">Library index or nil.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.MEMA.TV156MEMARules.CheckFile (DRagLint.V156.MEMA.pas)</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FFile, FSrc, FStore, FLib, FFindings, FTypeDecls, FKindCache, FLocals (+1 more)</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CheckRoutine"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const AFile: string; const ASrc: TBytes; const AStore, ALib: ISymbolStore);
     /// <summary>Frees the run's lists.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FAliases, FLocals, FKindCache, FTypeDecls, FFindings</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CheckRoutine"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>Checks every routine of the tree.</summary>
     /// <param name="ARoot">Root node of the file's parse tree.</param>
     /// <returns>One finding per leaking container, at its first fresh addition; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.V156.MEMA.TV156MEMARules.CheckFile (DRagLint.V156.MEMA.pas)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.CollectTypeDecls, DRagLint.V156.MEMA.Support.TMemaRun.Visit</para>
+    /// <para>Returns: FFindings.ToArray</para>
+    /// <para>Reads: FFindings</para>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CollectTypeDecls"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.Visit"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Run(const ARoot: TTSNode): TArray<TLintFinding>;
   end;
 
@@ -219,7 +780,7 @@ begin
   Result:= LowerCase(Squeezed(N));
 end;
 
-function TMemaRun.IsIdent(const N: TTSNode): Boolean;
+class function TMemaRun.IsIdent(const N: TTSNode): Boolean;
 begin
   Result:= (not N.IsNull) and (N.NodeType = 'identifier');
 end;
@@ -239,18 +800,18 @@ begin
   Result:= Default(TTSNode);
 end;
 
-function TMemaRun.SameNode(const A, B: TTSNode): Boolean;
+class function TMemaRun.SameNode(const A, B: TTSNode): Boolean;
 begin
   Result:= (not A.IsNull) and (not B.IsNull) and (A.StartByte = B.StartByte) and (A.EndByte = B.EndByte) and
     (A.NodeType = B.NodeType);
 end;
 
-function TMemaRun.IsRoutineNode(const N: TTSNode): Boolean;
+class function TMemaRun.IsRoutineNode(const N: TTSNode): Boolean;
 begin
   Result:= MatchStr(N.NodeType, ROUTINE_NODES);
 end;
 
-function TMemaRun.CallArgs(const ACall: TTSNode): TArray<TTSNode>;
+class function TMemaRun.CallArgs(const ACall: TTSNode): TArray<TTSNode>;
 var
   A: TTSNode;
   I: Integer;
@@ -300,7 +861,7 @@ end;
 
 { type knowledge }
 
-function TMemaRun.DeclKind(const ADecl: TTSNode): TMemaTypeKind;
+class function TMemaRun.DeclKind(const ADecl: TTSNode): TMemaTypeKind;
 var
   T, Inner: TTSNode;
   I       : Integer;
@@ -350,7 +911,7 @@ begin
 end;
 
 { The kind every type row of that name agrees on; mtkUnknown when there is none or they disagree. }
-function TMemaRun.StoreKind(const AStore: ISymbolStore; const AName: string): TMemaTypeKind;
+class function TMemaRun.StoreKind(const AStore: ISymbolStore; const AName: string): TMemaTypeKind;
 var
   S   : TSymbol;
   One : TMemaTypeKind;
@@ -401,7 +962,7 @@ end;
 { text shapes }
 
 { AText = <head>.Create or <head>.Create(<args>), the .Create outside every bracket. }
-function TMemaRun.SplitCreate(const AText: string; out AHead, AArgs: string): Boolean;
+class function TMemaRun.SplitCreate(const AText: string; out AHead, AArgs: string): Boolean;
 var
   I, Depth: Integer;
   Low, Tail: string;

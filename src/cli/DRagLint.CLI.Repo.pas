@@ -25,6 +25,7 @@ interface
 /// <param name="pJson">--json (or --format json); honoured by `repo info`.</param>
 /// <returns>0 = success; 1 = failure or usage error (check-const: stale); 2 = schema drift (import-fb), a
 /// malformed input file (restore, gen-memtable) or bad arguments (gen-const, check-const).</returns>
+/// <exception cref="EFrBackupError"><!-- drag-lint:auto exc -->via DRagLint.CLI.RepoBackup.RunRepoDbBackup</exception>
 /// <remarks>
 /// The repository path: --repo wins; else the project's `fieldRepository` key
 /// (`_D-RAG\drag-lint-project.json`, relative to the project folder) -- one repository per
@@ -34,13 +35,15 @@ interface
 /// FRAME contract). seed-fb and refresh-schema are DRY RUNS unless --apply or --select is given (DRagLint.CLI.RepoSchema). Never prints a connection string or password. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Repo.DispatchRepo, DRagLint.CLI.Repo.IsImplementedSub, DRagLint.CLI.Repo.PrintError, DRagLint.CLI.RepoParamArray.RunGenParamArray, SameText, Writeln</para>
-/// <para>Returns: EXIT_FAIL; DispatchRepo(pSub, pRepo, pProject, pConnection, pInFile, pOutFile, pReplace, pJson); EXIT_FORMAT; if (E is ERepoError) and E.Message.Contains('does not match') then EXIT_FORMAT</para>
+/// <para>Calls: DRagLint.CLI.Repo.DispatchRepo, DRagLint.CLI.Repo.IsImplementedSub, DRagLint.CLI.Repo.PrintError, DRagLint.CLI.Repo.ResolveRepoPath, DRagLint.CLI.RepoAlter.IsAlterToBytetag, DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag, DRagLint.CLI.RepoBackup.IsRepoDbBackup, DRagLint.CLI.RepoBackup.RunRepoDbBackup, DRagLint.CLI.RepoEnumCand.IsRepoEnumCandSub, DRagLint.CLI.RepoEnumCand.RunRepoEnumCandVerb (+16 more)</para>
+/// <para>Returns: if ResolveRepoPath(pRepo, pProject, P) then OrmRunDefaultDir(P); EXIT_FAIL; DispatchRepo(pSub, pRepo, pProject, pConnection, pInFile, pOutFile, pReplace, pJson); EXIT_FORMAT; if (E is ERepoError) and E.Message.Contains('does not match') then EXIT_FORMAT</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 39 lines (full implementation)</para>
 /// <para>Catches: ERepoBackupFormatError (swallowed); Exception (swallowed)</para>
 /// <seealso cref="DRagLint.CLI.Repo.DispatchRepo"/>
 /// <seealso cref="DRagLint.CLI.Repo.IsImplementedSub"/>
 /// <seealso cref="DRagLint.CLI.Repo.PrintError"/>
-/// <seealso cref="DRagLint.CLI.RepoParamArray.RunGenParamArray"/>
+/// <seealso cref="DRagLint.CLI.Repo.ResolveRepoPath"/>
+/// <seealso cref="DRagLint.CLI.RepoAlter.IsAlterToBytetag"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRepoVerb(const pSub, pRepo, pProject, pConnection, pInFile, pOutFile: string;
@@ -342,8 +345,9 @@ begin
     RemoveFile(Work);
     FileVersion:= BackupFileVersion(ExpandFileName(pInFile)); { a missing repository gets the backup's own schema version }
     { FR-BUGS B3: a schema-7 backup is restored INTO the current schema (the rows are migrated by the restore); older
-      backups keep their own schema as before (the FR3 reader fixtures of schema 4 and 6 depend on it) }
-    CreateRepository(Work, if (FileVersion = 0) or (FileVersion >= REPO_SCHEMA_VERSION - 1) then REPO_SCHEMA_VERSION else FileVersion);
+      backups keep their own schema as before (the FR3 reader fixtures of schema 4 and 6 depend on it). 1.67 TT-1: a
+      schema-8 text backup too (schema 9 only adds an empty table); a schema-8 FILE is made from a `--format sql` backup }
+    CreateRepository(Work, if (FileVersion = 0) or (FileVersion >= REPO_SCHEMA_VERSION_SLICE2) then REPO_SCHEMA_VERSION else FileVersion);
   end;
   try
     Conn:= OpenRepository(Work, False);

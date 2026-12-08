@@ -18,7 +18,8 @@
     V6  (lane EXT-B1F) a source of DECLARED scalar type -- a field, a unit variable, the result of a
         function the unit declares -- keeps its pre-1.56 row (val_class '') and gains a value row of
         the declared class: (a) GLastTotal := FTotal, (b) IntToStr(FQty), (c) SetQty(Twice(pCount)),
-        (d) a paren-less method call (the result is a source, not only the object); a scalar unit
+        (d) a paren-less method call (the result is a source, not only the object; since 1.67
+        EXT-PARAMCHAIN the member of the parameter pOrder also has its class-less ref row); a scalar unit
         variable types what is written to it. NEGATIVE: a string pair gains nothing. A field name that
         two classes of the unit declare with different types takes the class of its OWN class
         (fix lane FIXR-B, REV-1 #6: the lookup is by declaring scope; run_v156_FIXRB.ps1 section C).
@@ -145,7 +146,10 @@ try {
   $t = @((Of 'Report') | Where-Object { $_.dst_kind -eq 'global' -and $_.dst_name -eq 'GLastTotal' -and $_.dst_line -eq $M.'M-F-NOPAREN' })
   Check '(d) GLastTotal := pOrder.Total: POSITIVE CONTROL -- the pre-1.56 object row is kept' (Has $t { $_.src_kind -eq 'param' -and $_.src_index -eq 0 -and $_.val_class -eq '' })
   Check '(d) GLastTotal := pOrder.Total: the source is the method result (ref Total), val_class currency' (Has $t { $_.src_kind -eq 'ref' -and $_.src_name -eq 'Total' -and $_.src_line -eq $M.'M-F-NOPAREN' -and $_.val_class -eq 'currency' }) "rows=$(($t | ForEach-Object { $_.src_kind + ':' + $_.src_name + ':' + $_.val_class }) -join ',')"
-  Check 'NEGATIVE: (d) no class-less ref row is invented for the paren-less call' (-not (Has $t { $_.src_kind -eq 'ref' -and $_.val_class -eq '' }))
+  # 1.67 EXT-PARAMCHAIN changed this contract on purpose: a member of a PARAMETER-rooted chain is a 'ref' source
+  # of its own, class-less like on a field-rooted chain (run_v167_EXT_PARAMCHAIN.ps1). Before it: no class-less row.
+  $cl = @($t | Where-Object { $_.src_kind -eq 'ref' -and $_.val_class -eq '' })
+  Check '(d) GLastTotal := pOrder.Total: exactly one class-less ref row, the parameter-rooted member Total (1.67 EXT-PARAMCHAIN)' (($cl.Count -eq 1) -and ($cl[0].src_name -eq 'Total') -and ($cl[0].src_line -eq $M.'M-F-NOPAREN')) "rows=$(($cl | ForEach-Object { $_.src_name + '@' + $_.src_line }) -join ',')"
   $t = @((Of 'Untyped') | Where-Object { $_.dst_kind -eq 'global' -and $_.dst_line -eq $M.'M-F-DST' -and $_.src_kind -eq 'param' -and $_.src_index -eq 0 })
   Check 'Untyped: a Currency unit variable types what is written to it (param row, val_class currency)' ((Has $t { $_.val_class -eq '' }) -and (Has $t { $_.val_class -eq 'currency' })) "classes=[$(($t | ForEach-Object { $_.val_class }) -join ',')]"
   $t = @((Of 'Ambiguous') | Where-Object { $_.dst_line -eq $M.'M-F-AMBIG' })

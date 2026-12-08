@@ -23,9 +23,21 @@ uses
 
 type
   /// <summary>Raised when the --before / --after paths cannot be paired (missing, or a file against a folder).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoPreserve.RunRepoPreserveVerb (DRagLint.CLI.RepoPreserve.pas) ?, DRagLint.FieldRepo.OrmPreserve.PreserveInputsFromPaths (DRagLint.FieldRepo.OrmPreserve.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoPreserve, DRagLint.FieldRepo.OrmPreserve</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EOrmPreserveError = class(Exception);
 
   /// <summary>One unit to compare: its text before and after the run.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmPreserve.pas) ?, DRagLint.CLI.RepoPreserve.Verify (DRagLint.CLI.RepoPreserve.pas) ?, DRagLint.FieldRepo.OrmPreserve.PreserveInputsFromPaths (DRagLint.FieldRepo.OrmPreserve.pas), DRagLint.FieldRepo.OrmPreserve.VerifyPreserve (DRagLint.FieldRepo.OrmPreserve.pas) ?, DRagLint.FieldRepo.OrmRun.OrmRunPreserveInputs (DRagLint.FieldRepo.OrmRun.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoPreserve, DRagLint.FieldRepo.OrmPreserve, DRagLint.FieldRepo.OrmRun</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmPreserveInput = record
     /// <summary>The name reported for the unit (file name in folder mode, full path in run mode).</summary>
     Name: string;
@@ -40,9 +52,20 @@ type
   end;
 
   /// <summary>What verify-preserve found for one unit.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmPreserve.pas), DRagLint.FieldRepo.OrmPreserve.ReportPreserve (DRagLint.FieldRepo.OrmPreserve.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmPreserveStatus = (opsCompared, opsMissing, opsNew);
 
   /// <summary>The verify-preserve result of one unit.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.OrmPreserve.pas) ?, DRagLint.FieldRepo.OrmPreserve.ComparePreserve (DRagLint.FieldRepo.OrmPreserve.pas), DRagLint.FieldRepo.OrmPreserve.ReportPreserve (DRagLint.FieldRepo.OrmPreserve.pas) ?, DRagLint.FieldRepo.OrmPreserve.UsesNote (DRagLint.FieldRepo.OrmPreserve.pas) ?, DRagLint.FieldRepo.OrmPreserve.VerifyPreserve (DRagLint.FieldRepo.OrmPreserve.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.OrmPreserve</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TOrmPreserveResult = record
     /// <summary>TOrmPreserveInput.Name.</summary>
     Name: string;
@@ -68,11 +91,26 @@ type
 /// <returns>One input per file name on either side, sorted by name; a name only on the after side is new, one only on
 /// the before side is missing.</returns>
 /// <exception cref="EOrmPreserveError">A path does not exist, or one is a file and the other a folder.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoPreserve.Verify (DRagLint.CLI.RepoPreserve.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.OrmPreserve.ReadUnit, ExtractFileName</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmPreserve.ReadUnit"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PreserveInputsFromPaths(const pBefore, pAfter: string): TArray<TOrmPreserveInput>;
 
 /// <summary>Runs ComparePreserve on every input that exists on both sides.</summary>
 /// <param name="pInputs">The units.</param>
 /// <returns>One result per input, in input order.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoPreserve.Verify (DRagLint.CLI.RepoPreserve.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.OrmPreserve.ComparePreserve</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmPreserve.ComparePreserve"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function VerifyPreserve(const pInputs: TArray<TOrmPreserveInput>): TArray<TOrmPreserveResult>;
 
 /// <summary>Prints the verify-preserve results.</summary>
@@ -81,9 +119,19 @@ function VerifyPreserve(const pInputs: TArray<TOrmPreserveInput>): TArray<TOrmPr
 /// uses_added, uses_removed, samples), summary (units, outside_changed, failing, missing, new).</param>
 /// <param name="pOut">Receives the output; not cleared.</param>
 /// <returns>0 when no unit changed outside its regions and none is missing; 1 otherwise.</returns>
-/// <remarks>Text: per unit 'unit &lt;name&gt; outside_changed=&lt;n&gt;[ first_after_line=&lt;k&gt;][ uses +A,-B]' and
+/// <remarks>
+/// Text: per unit 'unit &lt;name&gt; outside_changed=&lt;n&gt;[ first_after_line=&lt;k&gt;][ uses +A,-B]' and
 /// its samples indented, 'missing &lt;name&gt; ...', 'new &lt;name&gt; ...', then 'repo verify-preserve: &lt;u&gt;
-/// unit(s), &lt;n&gt; outside the regions changed, &lt;f&gt; failing, &lt;m&gt; missing, &lt;k&gt; new'.</remarks>
+/// unit(s), &lt;n&gt; outside the regions changed, &lt;f&gt; failing, &lt;m&gt; missing, &lt;k&gt; new'.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoPreserve.Verify (DRagLint.CLI.RepoPreserve.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmPreserve.JsonStrings, DRagLint.FieldRepo.OrmPreserve.UsesNote, Format</para>
+/// <para>Returns: if (VFailing = 0) and (VMissing = 0) then EXIT_PRESERVED</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 71 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmPreserve.JsonStrings"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmPreserve.UsesNote"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReportPreserve(const pResults: TArray<TOrmPreserveResult>; pJson: Boolean; pOut: TStrings): Integer;
 
 implementation

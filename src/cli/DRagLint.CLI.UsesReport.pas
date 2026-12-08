@@ -16,9 +16,9 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: CharInSet, ComputeStem, Copy, CsvEscape, Delete, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.UsesReport.DoUsesReport.EmitCsvHeader, DRagLint.CLI.UsesReport.DoUsesReport.IsSourceCandidate, DRagLint.CLI.UsesReport.DoUsesReport.LoadFilesAndEdges, DRagLint.CLI.UsesReport.DoUsesReport.OpenStores (+17 more)</para>
+/// <para>Calls: CharInSet, ComputeStem, Copy, CsvEscape, Delete, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.UsesReport.DoUsesReport.EmitCsvHeader, DRagLint.CLI.UsesReport.DoUsesReport.IsSourceCandidate, DRagLint.CLI.UsesReport.DoUsesReport.LoadFilesAndEdges, DRagLint.CLI.UsesReport.DoUsesReport.OpenStores (+16 more)</para>
 /// <para>Returns: 0; 2</para>
-/// <para>Complexity: 16 (cyclomatic, outer body), 350 lines (full implementation)</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 383 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.UsesReport.DoUsesReport.EmitCsvHeader"/>
 /// <seealso cref="DRagLint.CLI.UsesReport.DoUsesReport.IsSourceCandidate"/>
@@ -37,11 +37,11 @@ function DoUsesReport(const AArgs: TArgs): Integer;
 /// explicit --db refuses the run (exit 2); a stale manifest-resolved one is
 /// skipped. Never migrates -- a report is a read.</summary>
 /// <param name="AArgs"><!-- drag-lint:auto type -->const TArgs</param>
-/// <returns><!-- drag-lint:auto -->Integer -- Observed: 0.</returns>
+/// <returns><!-- drag-lint:auto -->Integer -- Observed: 0; 2.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: AddStalenessPairs, CsvEscape, DepsGroupStr, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.UsesReport.DoDepsReport.OpenStores, DRagLint.CLI.UsesReport.DoDepsReport.RenderCsv, DRagLint.CLI.UsesReport.DoDepsReport.RenderJson, DRagLint.CLI.UsesReport.DoDepsReport.RenderText, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Report.Deps.BuildDepsReport (+10 more)</para>
+/// <para>Calls: AddStalenessPairs, CsvEscape, DepsGroupStr, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.UsesReport.DoDepsReport.OpenStores, DRagLint.CLI.UsesReport.DoDepsReport.RenderCsv, DRagLint.CLI.UsesReport.DoDepsReport.RenderJson, DRagLint.CLI.UsesReport.DoDepsReport.RenderText, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Report.Deps.BuildDepsReport (+9 more)</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.UsesReport.DoDepsReport.OpenStores"/>
 /// <seealso cref="DRagLint.CLI.UsesReport.DoDepsReport.RenderCsv"/>
@@ -113,7 +113,6 @@ var
   procedure OpenStores;
   var
     DbList: TArray<string>;
-    i     : Integer       ;
     Path  : string        ;
   begin
     if Length(AArgs.DbPaths) > 0 then DbList:= AArgs.DbPaths
@@ -125,9 +124,9 @@ var
       Exit;
     end;
     SetLength(Stores, 0);
-    for i:= 0 to High(DbList) do
+    for var LItem in DbList do
     begin
-      Path:= DbList[i];
+      Path:= LItem;
       if not TFile.Exists(Path) then
       begin
         Writeln(ErrOutput, 'uses-report: db not found, skipping: ', Path);
@@ -469,7 +468,6 @@ var
   procedure OpenStores;  // dl:ok duplicate-code@732e -- REVIEWED 2026-11-22 SLZ-S02: duplicate-code measured (205 tokens), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
   var
     DbList: TArray<string>;
-    i     : Integer       ;
     Path  : string        ;
   begin
     if Length(AArgs.DbPaths) > 0 then DbList:= AArgs.DbPaths
@@ -481,9 +479,9 @@ var
       Exit;
     end;
     SetLength(Stores, 0);
-    for i:= 0 to High(DbList) do
+    for var LItem in DbList do
     begin
-      Path:= DbList[i];
+      Path:= LItem;
       if not TFile.Exists(Path) then
       begin
         Writeln(ErrOutput, 'deps-report: db not found, skipping: ', Path);

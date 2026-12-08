@@ -12,6 +12,13 @@ interface
 /// <param name="pDbPath">--db value, or ''.</param>
 /// <param name="pFile">The file the run is about (any of its names), or ''.</param>
 /// <returns>pDbPath, or '' when a file names the run (the file is the more specific anchor).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+/// <para>Returns: if pFile = '' then pDbPath</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DbWhenNoFile(const pDbPath, pFile: string): string;
 
 /// <summary>The project-settings folder of a run: the one already resolved, else that of the project
@@ -19,6 +26,15 @@ function DbWhenNoFile(const pDbPath, pFile: string): string;
 /// <param name="pAnchor">The folder already resolved, or ''.</param>
 /// <param name="pDbPath">The anchoring index, or ''.</param>
 /// <returns>The folder, or ''.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.ConfigAnchor.IndexedProjectFile, DRagLint.Project.Settings.TProjectSettings.ResolveAnchor</para>
+/// <para>Returns: pAnchor; TProjectSettings.ResolveAnchor('', IndexedProjectFile(pDbPath), '', '')</para>
+/// <seealso cref="DRagLint.CLI.ConfigAnchor.IndexedProjectFile"/>
+/// <seealso cref="DRagLint.Project.Settings.TProjectSettings.ResolveAnchor"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SettingsAnchorOr(const pAnchor, pDbPath: string): string;
 
 /// <summary>The lint config of a run: the one already found, else the nearest drag-lint-lint.json at or
@@ -27,19 +43,46 @@ function SettingsAnchorOr(const pAnchor, pDbPath: string): string;
 /// <param name="pProject">--project value; '' = the project pDbPath was indexed from.</param>
 /// <param name="pDbPath">The anchoring index, or '' (then pPath is the answer).</param>
 /// <returns>The config path, or '' when there is none.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.ConfigAnchor.IndexedProjectFile, DRagLint.CLI.RuleScope.FindConfigAbove, ExtractFilePath, StringReplace</para>
+/// <para>Returns: if ProjectFile = '' then ''</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.ConfigAnchor.IndexedProjectFile"/>
+/// <seealso cref="DRagLint.CLI.RuleScope.FindConfigAbove"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ConfigPathOr(const pPath, pProject, pDbPath: string): string;
 
 /// <summary>The project source file (.dpr / .dpk / .lpr) an index was built from.</summary>
 /// <param name="pDbPath">The index.</param>
 /// <returns>The file, or '' when pDbPath is not a project index, cannot be opened, names no single
 /// project file, or that file is not on this machine.</returns>
-/// <remarks>Opens the index once per pDbPath (the answer is cached). Not thread-safe.</remarks>
+/// <remarks>
+/// Opens the index once per pDbPath (the answer is cached). Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.ConfigAnchor.ConfigPathOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.LintAnchorDir (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.ConfigAnchor.LoadIndexFacts</para>
+/// <para>Returns: GProjectFile</para>
+/// <seealso cref="DRagLint.CLI.ConfigAnchor.LoadIndexFacts"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IndexedProjectFile(const pDbPath: string): string;
 
 /// <summary>The nearest drag-lint-lint.json at or above an anchor (in each folder, then in its
 /// _D-RAG).</summary>
 /// <param name="pAnchor">A file or a folder; '/' is read as '\'; '' answers ''.</param>
 /// <returns>The config path, or '' when there is none up to the drive root.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.RuleScope.FindConfigAbove, ExtractFilePath, StringReplace</para>
+/// <para>Returns: FindConfigAbove(if TDirectory.Exists(Full) then Full else ExtractFilePath(Full))</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.RuleScope.FindConfigAbove"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ConfigAboveAnchor(const pAnchor: string): string;
 
 /// <summary>Says on stderr, once per process, that the rulings of an index's project could not be
@@ -47,9 +90,17 @@ function ConfigAboveAnchor(const pAnchor: string): string;
 /// <param name="pPath">The config found, or ''.</param>
 /// <param name="pProject">--project value, or ''.</param>
 /// <param name="pDbPath">The anchoring index, or ''.</param>
-/// <remarks>Silent with a config or a --project, for a folder-scan index, for a project that is here but
+/// <remarks>
+/// Silent with a config or a --project, for a folder-scan index, for a project that is here but
 /// has no config, and under --quiet / --json / --format sarif (TManifestIO.QuietNoManifest). Not
-/// thread-safe.</remarks>
+/// thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.ConfigAnchor.LoadIndexFacts, ExcludeTrailingPathDelimiter, ExtractFilePath, Format, Writeln</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.ConfigAnchor.LoadIndexFacts"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure NoteNoLintConfig(const pPath, pProject, pDbPath: string);
 
 implementation

@@ -76,6 +76,8 @@
     {"name": "HTMLEscape", "sanitizes": ["html"]},
     {"name": "HTTPEncode", "sanitizes": ["html", "log"]},
     {"name": "Web.HTTPApp.HTTPEncode", "sanitizes": ["html", "log"]},
-    {"name": "System.NetEncoding.TURLEncoding.Encode", "sanitizes": ["html", "log"]}
+    {"name": "System.NetEncoding.TURLEncoding.Encode", "sanitizes": ["html", "log"]},
+    {"name": "System.RegularExpressions.TRegEx.Escape", "sanitizes": ["regex"]},
+    {"name": "System.RegularExpressions.Core.TPerlRegEx.EscapeRegExChars", "sanitizes": ["regex"]}
   ]
 }

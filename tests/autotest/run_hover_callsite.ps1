@@ -27,8 +27,7 @@
 [CmdletBinding()]
 param(
     [string] $Exe = '',
-    [string] $WorkDir = "$env:TEMP\drag-lint-hover-callsite-$PID",
-    [string] $Py = "C:\Python314\python.exe"
+    [string] $WorkDir = "$env:TEMP\drag-lint-hover-callsite-$PID"
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
@@ -44,7 +43,6 @@ function Check([string]$Name, [bool]$Ok, [string]$Detail='') {
 }
 
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
-if (-not (Test-Path $Py))  { $Py = 'python' }  # fall back to PATH
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 
@@ -100,24 +98,20 @@ $uri = 'file:///' + ($src -replace '\\','/')
 $inFile  = "$WorkDir\frames.bin"
 $outFile = "$WorkDir\out.txt"
 $errFile = "$WorkDir\err.txt"
-$pyGen = @"
-import sys, json
-def frame(m):
-    b = json.dumps(m, separators=(',',':')).encode('utf-8')
-    return ('Content-Length: %d\r\n\r\n' % len(b)).encode('utf-8') + b
-uri = r'''$uri'''
-msgs = [
-    {'jsonrpc':'2.0','id':1,'method':'initialize','params':{'capabilities':{}}},
-    {'jsonrpc':'2.0','id':2,'method':'textDocument/hover','params':{
-        'textDocument':{'uri':uri}, 'position':{'line':32,'character':19}}},
-    {'jsonrpc':'2.0','method':'exit'},
-]
-with open(r'''$inFile''','wb') as f:
-    for m in msgs: f.write(frame(m))
-"@
-$pyFile = "$WorkDir\gen.py"
-$pyGen | Set-Content $pyFile -Encoding ascii
-& $Py $pyFile
+$msgs = @(
+  [ordered]@{ jsonrpc = '2.0'; id = 1; method = 'initialize'; params = [ordered]@{ capabilities = [ordered]@{} } },
+  [ordered]@{ jsonrpc = '2.0'; id = 2; method = 'textDocument/hover'; params = [ordered]@{
+      textDocument = [ordered]@{ uri = $uri }; position = [ordered]@{ line = 32; character = 19 } } },
+  [ordered]@{ jsonrpc = '2.0'; method = 'exit' }
+)
+$fs = [IO.File]::Create($inFile)
+try {
+  foreach ($m in $msgs) {
+    $b = [Text.Encoding]::UTF8.GetBytes(($m | ConvertTo-Json -Compress -Depth 8))
+    $h = [Text.Encoding]::UTF8.GetBytes("Content-Length: $($b.Length)`r`n`r`n")
+    $fs.Write($h, 0, $h.Length); $fs.Write($b, 0, $b.Length)
+  }
+} finally { $fs.Dispose() }
 Check 'lsp frames generated' (Test-Path $inFile)
 
 Start-Process -FilePath $Exe -ArgumentList @('lsp','--db',$db) `

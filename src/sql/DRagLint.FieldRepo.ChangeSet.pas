@@ -11,15 +11,37 @@ uses
 
 type
   /// <summary>Raised by the --select file parser (unknown id, blocked change named explicitly, bad line).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoDfmWrite.CheckPlanLine (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoEventGen.ChosenIds (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoGridCopy.CheckPlanLine (DRagLint.CLI.RepoGridCopy.pas), DRagLint.CLI.RepoGridWrite.ChosenIds (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.ChangeSet.SelectChanges (DRagLint.FieldRepo.ChangeSet.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoCalcGen, DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoEventGen, DRagLint.CLI.RepoGridCopy, DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoGridWrite, DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.ChangeSet, DRagLint.FieldRepo.GridReadPlan</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFrChangeSetError = class(Exception);
 
   /// <summary>What a change does to its target.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas), declaration (DRagLint.FieldRepo.CalcGen.pas), declaration (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.NewChange (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterReport.JsonChange (DRagLint.FieldRepo.AlterReport.pas) (+18 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrChangeOp = (fcoInsert, fcoUpdate, fcoDelete);
 
   /// <summary>Which way a sync flows; there is NO default direction (FU-3).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.ChangeSet.FrDirectionName (DRagLint.FieldRepo.ChangeSet.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrDirection = (fdDbToRepo, fdRepoToDb, fdDfmToRepo, fdRepoToDfm);  // dl:ok unused-enum-value@e430 -- REVIEWED 2026-11-23: the complete direction set of the spec (FU-3, no default direction); FrDirectionName maps all four through DIR_NAMES and tests/fieldrepo/ModelTests.dpr S2c names them; only fdDbToRepo has a producer so far
 
   /// <summary>One proposed change.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.CalcGen.PlanCalcGen (DRagLint.FieldRepo.CalcGen.pas), DRagLint.FieldRepo.ChangeSet.FindChange (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddGridChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddRowChange (DRagLint.FieldRepo.DfmReadPlan.pas) (+64 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterApply, DRagLint.FieldRepo.CalcGen, DRagLint.FieldRepo.ChangeSet, DRagLint.FieldRepo.DfmReadPlan (+6 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrChange = record
     /// <summary>1-based, stable within one change set; what --select names.</summary>
     Id: Integer;
@@ -40,6 +62,12 @@ type
   end;
 
   /// <summary>A direction plus its changes.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoDfm.ChosenChanges (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoSchema.ChosenChanges (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.Plan (DRagLint.FieldRepo.SchemaSeed.pas) (+22 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.CalcGen, DRagLint.FieldRepo.ChangeSet, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridReadPlan, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.SchemaSeed</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrChangeSet = record
     /// <summary>The required direction.</summary>
     Direction: TFrDirection;
@@ -50,6 +78,13 @@ type
 /// <summary>Command-line name of a direction: db-to-repo, repo-to-db, dfm-to-repo, repo-to-dfm.</summary>
 /// <param name="pDirection">The direction.</param>
 /// <returns>The name used in the header line and the JSON.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.ArgsProblem (DRagLint.CLI.RepoAlter.pas), DRagLint.CLI.RepoDfm.ReadOptions (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.ReadOptions (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.FieldRepo.AlterReport.RenderAlterJson (DRagLint.FieldRepo.AlterReport.pas), DRagLint.FieldRepo.ChangeSet.RenderChangeSetJson (DRagLint.FieldRepo.ChangeSet.pas) (+1 more)</para>
+/// <para>Returns: DIR_NAMES[pDirection]</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrDirectionName(pDirection: TFrDirection): string;  // dl:ok unused-public-symbol@43ca -- REVIEWED 2026-11-23: public API of the change-set model: tests/fieldrepo/ModelTests.dpr S2c calls it; outside this project index
 
 /// <summary>Renders a change set as ASCII text.</summary>
@@ -58,11 +93,30 @@ function FrDirectionName(pDirection: TFrDirection): string;  // dl:ok unused-pub
 /// `[id] op target prop: old -> new` (`[id] op target: old -> new` when Prop is empty) followed, for a blocked
 /// change, by `  BLOCKED: reason`, for an unchecked unblocked one by `  (unchecked)`. The header ends `, U unchecked`
 /// (U = not checked and not blocked). Non-ASCII, control characters and backslash in values are escaped.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoDfm.PrintText (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.PrintText (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoGridRead.PrintText (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.AlterReport.RenderAlterText (DRagLint.FieldRepo.AlterReport.pas) (+3 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.BlockedCount, DRagLint.FieldRepo.ChangeSet.EscapeValue, DRagLint.FieldRepo.ChangeSet.FrDirectionName, DRagLint.FieldRepo.ChangeSet.UncheckedCount, Format</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.BlockedCount"/>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.EscapeValue"/>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.FrDirectionName"/>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.UncheckedCount"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderChangeSetText(const pSet: TFrChangeSet): TArray<string>;
 
 /// <summary>Renders a change set as JSON mirroring the record.</summary>
 /// <param name="pSet">The change set.</param>
 /// <returns>`{"direction","count","blocked","changes":[{"id","op","target","prop","old","new","checked","blocked"}]}`.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoDfm.PrintJson (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.PrintJson (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoGridRead.PrintJson (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanId (DRagLint.FieldRepo.DfmWritePlan.pas) (+3 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.BlockedCount, DRagLint.FieldRepo.ChangeSet.FrDirectionName</para>
+/// <para>Returns: VRoot.ToJSON</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.BlockedCount"/>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.FrDirectionName"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderChangeSetJson(const pSet: TFrChangeSet): string;
 
 /// <summary>Resolves a `--select` file against a change set.</summary>
@@ -71,12 +125,28 @@ function RenderChangeSetJson(const pSet: TFrChangeSet): string;
 /// <returns>The selected changes in id order, without duplicates. `all` selects every change that is not blocked.</returns>
 /// <exception cref="EFrChangeSetError">An unknown id, a line that is not an id or `all`, or a blocked change named
 /// by id (nothing is selected then; the caller applies nothing).</exception>
-/// <remarks>A blocked change is never selected by `all`. Without `--apply` the caller writes nothing anyway.</remarks>
+/// <remarks>
+/// A blocked change is never selected by `all`. Without `--apply` the caller writes nothing anyway.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoDfm.ChosenChanges (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.ChosenChanges (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoSchema.ChosenChanges (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.AlterApply.SelectAlterIds (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.CalcGen.SelectCalcGen (DRagLint.FieldRepo.CalcGen.pas) (+4 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.FindChange, SameText, Trim, TryStrToInt</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 37 lines (full implementation)</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.FindChange"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SelectChanges(const pSet: TFrChangeSet; const pLines: TArray<string>): TArray<TFrChange>;
 
 /// <summary>The itemised log line of an applied change (FU-9).</summary>
 /// <param name="pChange">The applied change.</param>
 /// <returns>`replacing &lt;old&gt; with &lt;new&gt;` (ASCII-escaped like the text rendering).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.ApplyDfmRead (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.ApplyDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply (DRagLint.FieldRepo.SchemaSeed.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.EscapeValue</para>
+/// <para>Returns: 'replacing ' + EscapeValue(pChange.OldValue) + ' with ' + EscapeValue(pChange.NewValue)</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.EscapeValue"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ApplyLogLine(const pChange: TFrChange): string;
 
 implementation

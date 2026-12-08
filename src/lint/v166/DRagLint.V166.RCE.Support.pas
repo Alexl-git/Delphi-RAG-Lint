@@ -16,6 +16,12 @@ uses
 
 type
   /// <summary>A 1-based inclusive character range of a text.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V166.RCE.Support.pas), declaration (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE.Support.RceArgs (DRagLint.V166.RCE.Support.pas), DRagLint.V166.RCE.Support.RceCopy (DRagLint.V166.RCE.Support.pas), DRagLint.V166.RCE1.TRce1Run.CheckKeyArg (DRagLint.V166.RCE1.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.V166.RCE.Support, DRagLint.V166.RCE1, DRagLint.V166.RCE2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRceSpan = record
     /// <summary>First character (1-based).</summary>
     First: Integer;
@@ -24,6 +30,12 @@ type
   end;
 
   /// <summary>One routine of a unit: its header, its declarations and its body, raw and masked.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V166.RCE.Support.pas) ?, declaration (DRagLint.V166.RCE1.pas) ?, DRagLint.V166.RCE.Support.RceLine (DRagLint.V166.RCE.Support.pas) ?, DRagLint.V166.RCE.Support.RceRoutines (DRagLint.V166.RCE.Support.pas), DRagLint.V166.RCE1.TRce1Run.Report (DRagLint.V166.RCE1.pas) ? (+23 more)</para>
+  /// <para>Used in units: DRagLint.V166.RCE.Support, DRagLint.V166.RCE1, DRagLint.V166.RCE2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRceRoutine = record
     /// <summary>Header text (the routine's name and parameters).</summary>
     Header: string;
@@ -38,6 +50,12 @@ type
   end;
 
   /// <summary>One object of a .dfm: name, class, parent and the properties written directly on it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V166.RCE.Support.pas) ?, DRagLint.V166.RCE.Support.TRceDfm.Create (DRagLint.V166.RCE.Support.pas) ?, DRagLint.V166.RCE.Support.TRceDfm.LoadBeside (DRagLint.V166.RCE.Support.pas), DRagLint.V166.RCE2.TRce2Run.CheckCalcRoutine (DRagLint.V166.RCE2.pas) ?</para>
+  /// <para>Used in units: DRagLint.V166.RCE.Support, DRagLint.V166.RCE2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRceDfmObj = class
   public
     /// <summary>Component name.</summary>
@@ -49,29 +67,93 @@ type
     /// <summary>Property values by lower-case dotted name (Properties.OnChange); strings keep their quotes.</summary>
     Props: TDictionary<string, string>;  // dl:ok public-field@a9f1 -- REVIEWED 2026-12-03 v166 RC-E: passive parse-result holder, no invariant to protect
     /// <summary>Constructor: an empty object description.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V166.RCE.Support.TRceDfm.LoadBeside (DRagLint.V166.RCE.Support.pas)</para>
+    /// <para>constructor</para>
+    /// <para>Writes: Props</para>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfmObj.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create;
     /// <summary>Frees the property table.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: Props</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfmObj.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
   end;
 
   /// <summary>A text-format .dfm read as a flat object list (no binary .dfm, no inherited-form merge).</summary>
-  /// <remarks>Owns its objects. Not thread-safe.</remarks>
+  /// <remarks>
+  /// Owns its objects. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V166.RCE.Support.pas) ?, declaration (DRagLint.V166.RCE2.pas) ?, DRagLint.V166.RCE.Support.TRceDfm.LoadBeside (DRagLint.V166.RCE.Support.pas), DRagLint.V166.RCE2.TRce2Run.CheckCalcRoutine (DRagLint.V166.RCE2.pas) ?, DRagLint.V166.RCE2.TRce2Run.Run (DRagLint.V166.RCE2.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.V166.RCE.Support, DRagLint.V166.RCE2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRceDfm = class
   public
     /// <summary>Every object in file order, the root first.</summary>
     Objs: TObjectList<TRceDfmObj>;  // dl:ok public-field@dfbe -- REVIEWED 2026-12-03 v166 RC-E: passive parse-result holder, no invariant to protect
     /// <summary>Constructor: an empty list.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V166.RCE.Support.TRceDfm.LoadBeside (DRagLint.V166.RCE.Support.pas)</para>
+    /// <para>constructor</para>
+    /// <para>Writes: Objs</para>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Destroy"/>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Handler"/>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.LoadBeside"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create;
     /// <summary>Frees the objects.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: Objs</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Create"/>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Handler"/>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.LoadBeside"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>Reads the .dfm that sits next to a unit.</summary>
     /// <param name="AUnitPath">Path of the .pas.</param>
     /// <returns>The parsed form, or nil when there is no text-format .dfm beside the unit. The caller frees it.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V166.RCE2.TRce2Run.Run (DRagLint.V166.RCE2.pas)</para>
+    /// <para>Calls: ChangeFileExt, DRagLint.V166.RCE.Support.TRceDfm.Create, DRagLint.V166.RCE.Support.TRceDfmObj.Create, FileExists, LowerCase, SameText, Trim</para>
+    /// <para>Returns: nil; LDfm</para>
+    /// <para>Complexity: 26 (cyclomatic, outer body), 76 lines (full implementation)</para>
+    /// <para>Touches: file system</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Create"/>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfmObj.Create"/>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Destroy"/>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Handler"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function LoadBeside(const AUnitPath: string): TRceDfm; static;
     /// <summary>Finds a handler name bound to an event of an object.</summary>
     /// <param name="AIndex">Object index.</param>
     /// <param name="AEvent">Lower-case dotted property name, e.g. oncalcfields.</param>
     /// <returns>The handler name, '' when the event is not bound.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V166.RCE2.TRce2Run.CheckCalc (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.CheckChange (DRagLint.V166.RCE2.pas)</para>
+    /// <para>Returns: ''; LValue</para>
+    /// <para>Reads: Objs</para>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Create"/>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.Destroy"/>
+    /// <seealso cref="DRagLint.V166.RCE.Support.TRceDfm.LoadBeside"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Handler(AIndex: Integer; const AEvent: string): string;
   end;
 
@@ -79,12 +161,30 @@ type
 /// <param name="ASrc">The bytes the tree was parsed from.</param>
 /// <param name="ARoot">Root of the parse tree.</param>
 /// <returns>The routines; empty when none.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V166.RCE1.TRce1Checks.Check (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Checks.Check (DRagLint.V166.RCE2.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpText, DRagLint.V165.RCA.MaskCode, Integer, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartPoint</para>
+/// <para>Returns: LOut.ToArray</para>
+/// <seealso cref="DRagLint.V151.CMP.Support.CmpCollect"/>
+/// <seealso cref="DRagLint.V151.CMP.Support.CmpText"/>
+/// <seealso cref="DRagLint.V165.RCA.MaskCode"/>
+/// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
+/// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RceRoutines(const ASrc: TBytes; const ARoot: TTSNode): TArray<TRceRoutine>;
 
 /// <summary>Source line of an offset in a routine's body.</summary>
 /// <param name="ARoutine">The routine.</param>
 /// <param name="AOffset">1-based offset into ARoutine.Body.</param>
 /// <returns>The 1-based source line.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V166.RCE1.TRce1Run.Report (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.CheckCapture (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.Report (DRagLint.V166.RCE2.pas)</para>
+/// <para>Calls: Min</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RceLine(const ARoutine: TRceRoutine; AOffset: Integer): Integer;
 
 /// <summary>Builds a finding on one line.</summary>
@@ -94,12 +194,27 @@ function RceLine(const ARoutine: TRceRoutine; AOffset: Integer): Integer;
 /// <param name="AMsg">Message.</param>
 /// <param name="ALine">1-based line.</param>
 /// <returns>The finding (column 1).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V166.RCE1.TRce1Run.Report (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.Report (DRagLint.V166.RCE2.pas)</para>
+/// <para>Calls: Default</para>
+/// <para>Returns: Default(TLintFinding)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RceFinding(const AFile, ARule, ASeverity, AMsg: string; ALine: Integer): TLintFinding;
 
 /// <summary>Index of the bracket that closes the one at AOpen.</summary>
 /// <param name="AMasked">Masked text.</param>
 /// <param name="AOpen">1-based index of a ( or [.</param>
 /// <returns>The closing index; 0 when unbalanced.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V166.RCE1.TRce1Run.CheckCrypto (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE1.TRce1Run.CheckRegex (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.CheckCaptures (DRagLint.V166.RCE2.pas)</para>
+/// <para>Calls: CharInSet</para>
+/// <para>Returns: 0</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RceClose(const AMasked: string; AOpen: Integer): Integer;
 
 /// <summary>Splits the text between two brackets at the top-level commas.</summary>
@@ -107,36 +222,80 @@ function RceClose(const AMasked: string; AOpen: Integer): Integer;
 /// <param name="AOpen">Index of the opening bracket.</param>
 /// <param name="AClose">Index of the closing bracket.</param>
 /// <returns>One trimmed span per argument.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V166.RCE1.TRce1Run.CheckCrypto (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE1.TRce1Run.CheckRegex (DRagLint.V166.RCE1.pas)</para>
+/// <para>Calls: CharInSet</para>
+/// <para>Returns: LOut.ToArray</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 26 lines (full implementation)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RceArgs(const AMasked: string; AOpen, AClose: Integer): TArray<TRceSpan>;
 
 /// <summary>Last character of the statement that starts at AStart.</summary>
 /// <param name="AMasked">Masked text.</param>
 /// <param name="AStart">1-based index of the statement's first character.</param>
 /// <returns>Index of the last character of the statement (the one before its ; or closing end).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V166.RCE1.TRce1Run.CheckCrypto (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE1.TRce1Run.CheckRaise (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE1.TRce1Run.CheckRegex (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.LoopSpans (DRagLint.V166.RCE2.pas)</para>
+/// <para>Calls: Copy, DRagLint.V166.RCE.Support.IsOpener, LowerCase, SameText</para>
+/// <para>Returns: Length(AMasked); M.Index - 1</para>
+/// <para>Complexity: 23 (cyclomatic, outer body), 43 lines (full implementation)</para>
+/// <seealso cref="DRagLint.V166.RCE.Support.IsOpener"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RceStmtEnd(const AMasked: string; AStart: Integer): Integer;
 
 /// <summary>The chain of statement lists that encloses an offset.</summary>
 /// <param name="AMasked">Masked text.</param>
 /// <param name="AOffset">1-based offset.</param>
 /// <returns>Ids joined as "0/3/7/"; a text whose path starts with another's is in the same list or nested below it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V166.RCE2.TRce2Run.CheckStream (DRagLint.V166.RCE2.pas)</para>
+/// <para>Calls: IntToStr, LowerCase</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 39 lines (full implementation)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RcePath(const AMasked: string; AOffset: Integer): string;
 
 /// <summary>The type text a name is declared with in a piece of declaration text.</summary>
 /// <param name="ADecl">Declaration text (a routine's Decl, or a whole masked unit).</param>
 /// <param name="AName">The identifier.</param>
 /// <returns>The type name; '' when not declared there.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V166.RCE1.TRce1Run.TypeOf (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE2.TRce2Run.CheckCapture (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.CheckDcl (DRagLint.V166.RCE2.pas)</para>
+/// <para>Returns: ''; M.Groups[1].Value</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RceDeclType(const ADecl, AName: string): string;
 
 /// <summary>Text of a capture group that may not have taken part in the match.</summary>
 /// <param name="AMatch">The match.</param>
 /// <param name="AIndex">Group number (1-based).</param>
 /// <returns>The group's text; '' when the group did not match (Delphi's group list stops at the last matched group).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V166.RCE2.TRce2Run.CheckChangeRoutine (DRagLint.V166.RCE2.pas), DRagLint.V166.RCE2.TRce2Run.CheckDcl (DRagLint.V166.RCE2.pas)</para>
+/// <para>Returns: ''; AMatch.Groups[AIndex].Value</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RceGroup(const AMatch: TMatch; AIndex: Integer): string;
 
 /// <summary>Copies a span out of a text.</summary>
 /// <param name="AText">The text.</param>
 /// <param name="ASpan">The 1-based inclusive span.</param>
 /// <returns>The characters of the span.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V166.RCE1.TRce1Run.CheckKeyArg (DRagLint.V166.RCE1.pas), DRagLint.V166.RCE1.TRce1Run.CheckRegexArg (DRagLint.V166.RCE1.pas)</para>
+/// <para>Calls: Copy</para>
+/// <para>Returns: Copy(AText, ASpan.First, ASpan.Last - ASpan.First + 1)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RceCopy(const AText: string; const ASpan: TRceSpan): string;
 
 implementation
@@ -318,7 +477,7 @@ begin
           LKinds.Delete(LKinds.Count - 1);
         end;
       end
-      else if (LTok = 'except') or (LTok = 'finally') or ((LTok = 'else') and (LKinds[LKinds.Count - 1] = 'case')) then
+      else if (LTok = 'except') or (LTok = 'finally') or ((LTok = 'else') and (LKinds.Last = 'case')) then
       begin
         LStack[LStack.Count - 1] := LNext;
         Inc(LNext);
@@ -437,8 +596,8 @@ begin
           begin
             var LVal: string := Trim(MP.Groups[2].Value);
             var LKey: string := LowerCase(MP.Groups[1].Value);
-            if (LStack.Count > 0) and (LStack[LStack.Count - 1] >= 0) then
-              LDfm.Objs[LStack[LStack.Count - 1]].Props.AddOrSetValue(LKey, LVal);
+            if (LStack.Count > 0) and (LStack.Last >= 0) then
+              LDfm.Objs[LStack.Last].Props.AddOrSetValue(LKey, LVal);
             var LCloser: Char := #0;
             if (LVal <> '') and (LVal[1] = '(') then LCloser := ')'
             else if (LVal <> '') and (LVal[1] = '{') then LCloser := '}';

@@ -22,6 +22,7 @@ run_typeaware_test.ps1 -> DLT.Fix.TypeAware
 run_typecat_test.ps1 -> DLT.Fix.TypeCat
 run_virtctor_test.ps1 -> DLT.Fix.VirtCtor
 run_v167_AUTOFIX_FIX_dcc.ps1 -> DLT.Fix.V167AutofixDcc
+run_v167_RCF2.ps1 -> DLT.Fix.V167Rcf2
 
 SKIPPED
 run_buildlocal_tests.ps1: wrapper -- builds and runs the standalone BuildLocalTests.dpr (an existing unit-test exe)

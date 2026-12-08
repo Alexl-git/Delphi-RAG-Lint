@@ -1,2 +1,4 @@
-# global var FormFoo matches class TFormFoo -- must fire at the var declaration line
-global-form-variable 10
+# NOISEFIX-167: FormFoo: TFormFoo is the IDE-generated variable named by the .dfm root line
+# (object FormFoo: TFormFoo) -- the designer's auto-create idiom, now exempt. The positive
+# control (a second global of the form type) is global-form-variable-nonform.pas line 14.
+!global-form-variable 10

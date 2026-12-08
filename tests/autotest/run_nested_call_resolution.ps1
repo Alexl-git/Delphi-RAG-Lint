@@ -50,8 +50,7 @@
   the guard this comment asked for is in place. The positive half, that the ref
   binds the ancestor's method, is tests\autotest\run_parser_norefs.ps1 i6.
 
-  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. Needs python on PATH for the sqlite
-  read-back (same as run_helper_edges.ps1).
+  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. The sqlite read-back uses tests\DlSqlite.ps1.
 #>
 [CmdletBinding()]
 param([string]$Exe = '')
@@ -206,26 +205,16 @@ end.
 
 $db = Join-Path $scratch 'nestcall.sqlite'
 
-$py = Join-Path $scratch 'edges.py'
-@'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-rows = c.execute(
-  "SELECT src.qualified_name, tgt.qualified_name, ce.confidence "
-  "FROM call_edges ce "
-  "JOIN refs r      ON r.id   = ce.ref_id "
-  "JOIN symbols src ON src.id = r.enclosing_symbol_id "
-  "JOIN symbols tgt ON tgt.id = ce.target_symbol_id").fetchall()
-for a, b, conf in sorted(rows):
-    print("%s|%s|%s" % (a, b, conf))
-'@ | Set-Content $py -Encoding ascii
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
+$edgeSql = 'SELECT src.qualified_name, tgt.qualified_name, ce.confidence FROM call_edges ce JOIN refs r ON r.id = ce.ref_id JOIN symbols src ON src.id = r.enclosing_symbol_id JOIN symbols tgt ON tgt.id = ce.target_symbol_id'
 
 Push-Location C:\TEMP
 try {
   & { $ErrorActionPreference = 'Continue'; & $exePath index $scratch --db $db --quiet 2>$null } | Out-Null
   Check 'index exits 0' ($LASTEXITCODE -eq 0)
 
-  $edges = @(python $py $db)
+  $edges = @([DlSqlite]::Query($db, $edgeSql) | ForEach-Object { "$($_[0])|$($_[1])|$($_[2])" } | Sort-Object -CaseSensitive)
   Write-Host ("  edges: " + ($edges -join '  ')) -ForegroundColor DarkGray
   function HasEdge([string]$src, [string]$tgt) {
     return [bool](@($edges | Where-Object { $_ -like "$src|$tgt|*" }).Count -ge 1)

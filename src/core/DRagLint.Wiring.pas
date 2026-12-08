@@ -19,11 +19,21 @@ uses
 /// <param name="ARefs">Reference rows; only rows with SymbolId = 0 and Kind 'event-binding' are tested, all others pass through.</param>
 /// <param name="AOwnerClass">The class whose handler is queried (bare name, e.g. TFormA); '' keeps every row.</param>
 /// <returns>ARefs without the bindings of foreign forms.</returns>
-/// <remarks>GitHub #15 / #21: an unbound binding (`OnShow = FormShow`) names the handler only; the method it reaches
+/// <remarks>
+/// GitHub #15 / #21: an unbound binding (`OnShow = FormShow`) names the handler only; the method it reaches
 /// belongs to the DFM's ROOT object class. A binding is kept when that root class is AOwnerClass or descends from it,
 /// or when the index cannot tell (no root row, root class not indexed); it is dropped when the root class is a known
 /// class that is not a descendant. Shared by `context` (Context.Bundler) and `wiring` / get_wiring so the verbs stay
-/// in step. Pinned by run_v152_GH15.ps1 and run_v1523_GH21.ps1. A descendant that redeclares the handler is kept.</remarks>
+/// in step. Pinned by run_v152_GH15.ps1 and run_v1523_GH21.ps1. A descendant that redeclares the handler is kept.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Context.Bundler.TContextBundler.Build (DRagLint.Context.Bundler.pas), DRagLint.Wiring.FormEventHandlers (DRagLint.Wiring.pas)</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetDfmObjects, DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf, SameText</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 41 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetDfmObjects"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DropForeignFormBindings(const AStore: ISymbolStore; const ARefs: TArray<TReference>;
   const AOwnerClass: string): TArray<TReference>;
 
@@ -31,7 +41,16 @@ function DropForeignFormBindings(const AStore: ISymbolStore; const ARefs: TArray
 /// <param name="AStore">Open symbol store.</param>
 /// <param name="AQName">Qualified or bare form class name (Unit.TForm).</param>
 /// <returns>FindEventHandlersForForm(AQName) passed through DropForeignFormBindings with the class's leaf name.</returns>
-/// <remarks>GitHub #21. Used by BuildWiringJson and the CLI text `wiring`.</remarks>
+/// <remarks>
+/// GitHub #21. Used by BuildWiringJson and the CLI text `wiring`.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Wiring.DoWiring (DRagLint.CLI.Wiring.pas), DRagLint.Site.Model.TSiteLoader.ReadWiring (DRagLint.Site.Model.pas), DRagLint.Wiring.BuildWiringJson (DRagLint.Wiring.pas)</para>
+/// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.FindEventHandlersForForm, DRagLint.Wiring.DropForeignFormBindings, LastDelimiter</para>
+/// <para>Returns: DropForeignFormBindings(AStore, AStore.FindEventHandlersForForm(AQName), Leaf)</para>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindEventHandlersForForm"/>
+/// <seealso cref="DRagLint.Wiring.DropForeignFormBindings"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FormEventHandlers(const AStore: ISymbolStore; const AQName: string): TArray<TReference>;
 
 /// <summary>The transitive callers of ASyms over the RESOLVED caller rows, level by level.</summary>
@@ -41,11 +60,20 @@ function FormEventHandlers(const AStore: ISymbolStore; const AQName: string): TA
 /// <param name="ALevels">One TImpactLevel per depth that found callers; empty for a member nobody reaches.</param>
 /// <returns>False when ASyms holds no routine, property or field (the caller keeps the by-name walk for a type
 /// or variable).</returns>
-/// <remarks>GitHub #14 / #20: the rows `find-callers --resolved` prints; a caller counts once, at the first level
+/// <remarks>
+/// GitHub #14 / #20: the rows `find-callers --resolved` prints; a caller counts once, at the first level
 /// that reaches it; a site with no enclosing routine counts per file and is not walked on. Shared by the CLI
 /// `impact` and the MCP get_impact. GitHub #23: a property / field seeds the walk with its bound member
 /// accesses, so a same-named member reached through an unresolved type is not a caller (pinned by
-/// tests\autotest\run_v166_GH23.ps1).</remarks>
+/// tests\autotest\run_v166_GH23.ps1).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Wiring.ResolvedImpactLevels (DRagLint.CLI.Wiring.pas), DRagLint.Wiring.ImpactLevelsForQName (DRagLint.Wiring.pas)</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, FreeAndNil, IntToStr, LowerCase</para>
+/// <para>Returns: Length(Frontier) &gt; 0</para>
+/// <para>Mutates: ALevels (out)</para>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function WalkResolvedImpact(const AStore: ISymbolStore; const ASyms: TArray<TSymbol>; ADepth: Integer;
   out ALevels: TArray<TImpactLevel>): Boolean;
 
@@ -55,7 +83,19 @@ function WalkResolvedImpact(const AStore: ISymbolStore; const ASyms: TArray<TSym
 /// <param name="ADepth">Maximum depth.</param>
 /// <param name="ALevels">The levels.</param>
 /// <returns>False when AQName names no symbol in the database (the caller reports an error).</returns>
-/// <remarks>GitHub #20 / #23: resolved walk for routines, properties and fields, by-name walk (FindTransitiveCallers) for a type or variable.</remarks>
+/// <remarks>
+/// GitHub #20 / #23: resolved walk for routines, properties and fields, by-name walk (FindTransitiveCallers) for a type or variable.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+/// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers, DRagLint.Wiring.WalkResolvedImpact, LastDelimiter</para>
+/// <para>Returns: Length(Syms) &gt; 0</para>
+/// <para>Mutates: ALevels (out)</para>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers"/>
+/// <seealso cref="DRagLint.Wiring.WalkResolvedImpact"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ImpactLevelsForQName(const AStore: ISymbolStore; const AQName: string; ADepth: Integer;
   out ALevels: TArray<TImpactLevel>): Boolean;
 
@@ -68,14 +108,14 @@ function ImpactLevelsForQName(const AStore: ISymbolStore; const AQName: string; 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Wiring.DoWiring (DRagLint.CLI.Wiring.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDiResolveSites, DRagLint.Core.Interfaces.ISymbolStore.FindEventHandlersForForm, DRagLint.Core.Interfaces.ISymbolStore.FindImplementationsOf, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDiResolveSites, DRagLint.Core.Interfaces.ISymbolStore.FindImplementationsOf, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Wiring.FormEventHandlers</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDiResolveSites"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindEventHandlersForForm"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindImplementationsOf"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+/// <seealso cref="DRagLint.Wiring.FormEventHandlers"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildWiringJson(const AQName: string;

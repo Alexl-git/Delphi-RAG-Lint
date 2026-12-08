@@ -1,0 +1,23 @@
+unit uCtorReader;
+interface
+uses uGlobalsB;
+type
+  TLocalThing = class
+  public
+    constructor Create;
+  end;
+procedure DoWork;
+implementation
+constructor TLocalThing.Create;
+begin
+end;
+procedure DoWork;
+var
+  L: TLocalThing;
+begin
+  if gOnlyLink then
+    Exit;
+  L:= TLocalThing.Create;
+  L.Free;
+end;
+end.

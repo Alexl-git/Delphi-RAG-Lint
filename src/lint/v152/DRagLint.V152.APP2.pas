@@ -33,13 +33,13 @@ type
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Host</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Host"/>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
     /// <seealso cref="DRagLint.V152.APP2.TV152APP2Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V152.APP2.TV152APP2Rules.CheckFile"/>
     /// <seealso cref="DRagLint.V152.APP2.TV152APP2Rules.CheckProject"/>
-    /// <seealso cref="DRagLint.V152.APP2.TV152APP2Rules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -100,7 +100,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
     /// <para>Calls: DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V152.APP2.Support.TApp2CrossUnit.Run</para>
-    /// <para>Returns: nil; TApp2CrossUnit.Run(ACtx.FilePaths, ACtx.ProjectPath)</para>
+    /// <para>Returns: nil; TApp2CrossUnit.Run(ACtx.FilePaths, ACtx.ProjectPath, ACtx.ProgramHasConsole, ACtx.Store, Host, Reach)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Wants"/>
     /// <seealso cref="DRagLint.V152.APP2.Support.TApp2CrossUnit.Run"/>
@@ -121,6 +121,10 @@ uses
 class procedure TV152APP2Rules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Host(APP2_RULE_UI_CALL));
+  // 1.67 IB-D (INBOX-151 #1): OFF by default until a measurement says ON
+  ADecls.Add(V151Rule(APP2_RULE_UI_REACH, 'bug-patterns', 'warning',
+    'Dialog reachable from a console program or a Windows service through other units ' +
+    '(index walk: interface / virtual dispatch, any depth, initialization sections)', False));
 end;
 
 class function TV152APP2Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@9953 -- REVIEWED 2026-11-17 v152 FRAME: fixed TV151 frame hook signature; the lane stub has no rule yet (the owning lane drops this marker once it reads the parameter)
@@ -139,9 +143,21 @@ begin
 end;
 
 class function TV152APP2Rules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
+var
+  Host, Reach: Boolean;
+  Whole: TV151ProjectCtx;
 begin
   Result:= nil;
-  if ACtx.Wants(APP2_RULE_UI_CALL) then Result:= TApp2CrossUnit.Run(ACtx.FilePaths, ACtx.ProjectPath, ACtx.ProgramHasConsole, ACtx.Store);
+  Host:= ACtx.Wants(APP2_RULE_UI_CALL);
+  Reach:= ACtx.Wants(APP2_RULE_UI_REACH);
+  { 1.67 IB-D: the reach rule skips the host's sites whenever the host rule is on for the run (config,
+    --enable / --disable), whatever --rule narrows THIS pass to -- a comma --rule calls once per id. The host
+    findings computed for that are dropped by the dispatcher's --rule narrowing when this pass is reach-only. }
+  Whole:= ACtx;
+  Whole.NarrowRule:= '';
+  if Reach and not Host then Host:= Whole.Wants(APP2_RULE_UI_CALL);
+  if Host or Reach then
+    Result:= TApp2CrossUnit.Run(ACtx.FilePaths, ACtx.ProjectPath, ACtx.ProgramHasConsole, ACtx.Store, Host, Reach);
 end;
 
 end.

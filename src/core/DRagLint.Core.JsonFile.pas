@@ -55,7 +55,7 @@ uses
 /// Not thread-safe against concurrent writers of the same path; the
 /// swap is atomic, so the loser simply overwrites rather than interleaving.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: [dclDragLintWizard,drag-lint]DRagLint.Core.ContextDefaults.MergeLibraryDefault (DRagLint.Core.ContextDefaults.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Save (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.SaveEdits (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.DeleteNamingPreset (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.WriteNamingPreset (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.OptionsFrames.TDLLinterOptionsFrame.WriteMaxReturnCases (DragLint.Plugin.OptionsFrames.pas), [drag-lint]DRagLint.Project.ContextFile.SaveProjectContext (DRagLint.Project.ContextFile.pas)</para>
+/// <para>Called from: [dclDragLintWizard,drag-lint]DRagLint.Core.ContextDefaults.MergeLibraryDefault (DRagLint.Core.ContextDefaults.pas), [drag-lint]DRagLint.FieldRepo.BackupManifest.WriteManifest (DRagLint.FieldRepo.BackupManifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.Save (DRagLint.Index.Manifest.pas), [dclDragLintWizard,drag-lint]DRagLint.Index.Manifest.TManifestIO.SaveEdits (DRagLint.Index.Manifest.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.DeleteNamingPreset (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.WriteNamingPreset (DragLint.Plugin.LintOptionsFrame.pas), [dclDragLintWizard]DragLint.Plugin.OptionsFrames.TDLLinterOptionsFrame.WriteMaxReturnCases (DragLint.Plugin.OptionsFrames.pas), [drag-lint]DRagLint.Project.ContextFile.SaveProjectContext (DRagLint.Project.ContextFile.pas)</para>
 /// <para>Calls: MoveFileEx, PChar</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Touches: file system</para>
@@ -120,7 +120,7 @@ begin
                       MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
       RaiseLastOSError;
   except
-    if TFile.Exists(TmpPath) then TFile.Delete(TmpPath);
+    if TFile.Exists(TmpPath) then TFile.Delete(TmpPath);  // dl:ok stat-gated-destructive@5d5d -- v167 LOOPZERO-DL: failure-path cleanup of OUR temp file before re-raise: a failed stat leaves a stray .tmp, it never deletes user data
     raise;
   end; // try
 end;

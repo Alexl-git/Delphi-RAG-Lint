@@ -101,7 +101,7 @@ function RemeasuredHintText(const ARuleId: string; AVerdict: TMarkerVerdict;
 /// this unit never calls it back. Pure apart from the
 /// DRAGLINT_TEST_METRIC_ALGO_BUMP test hook (environment read).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), DRagLint.Lint.RuleCatalog.MarkerExpectedHash (DRagLint.Lint.RuleCatalog.pas), DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions (DRagLint.LSP.Completion.pas)</para>
+/// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.DoAllow (DRagLint.CLI.pas), DRagLint.CLI.RuleScope.MarkedLine (DRagLint.CLI.RuleScope.pas), DRagLint.FieldRepo.LookupSource.ReviewOf (DRagLint.FieldRepo.LookupSource.pas), DRagLint.LSP.Completion.TLspCompletion.BuildCodeActions (DRagLint.LSP.Completion.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Lint.MarkerHash.BodyPart, DRagLint.Lint.MarkerHash.CurrentMetric, DRagLint.Lint.MarkerHash.LegacyExpectedHash, DRagLint.Lint.MarkerHash.MetricAlgoVersion, DRagLint.Lint.MarkerHash.MetricPart, DRagLint.Lint.MarkerHash.RoutineBodyHash, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow, DRagLint.Lint.RuleCatalog.DocCommentMarkerLine, DRagLint.Lint.RuleCatalog.IsRoutineMetricRule</para>
 /// <para>Returns: LegacyExpectedHash(ALines, ARuleId, AStartLine, AMetric)</para>
 /// <seealso cref="DRagLint.Lint.MarkerHash.BodyPart"/>
@@ -129,14 +129,14 @@ function ExpectedHash(const ALines: TArray<string>; const ARuleId: string;
 /// ExpectedHash would reject every legacy marker. Pure apart from the test hook.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.LSP.Completion.VerifiedMarkerHash (DRagLint.LSP.Completion.pas)</para>
-/// <para>Calls: Copy, DRagLint.Lint.MarkerHash.BodyPart, DRagLint.Lint.MarkerHash.CurrentMetric, DRagLint.Lint.MarkerHash.LegacyExpectedHash, DRagLint.Lint.MarkerHash.MetricAlgoVersion, DRagLint.Lint.MarkerHash.MetricPart, DRagLint.Lint.MarkerHash.RoutineBodyHash, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow, DRagLint.Lint.RuleCatalog.DocCommentMarkerLine, DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, LowerCase</para>
+/// <para>Calls: Copy, DRagLint.Lint.MarkerHash.BodyPart, DRagLint.Lint.MarkerHash.CurrentMetric, DRagLint.Lint.MarkerHash.LegacyExpectedHash, DRagLint.Lint.MarkerHash.LegacyRecordedHigher, DRagLint.Lint.MarkerHash.MetricAlgoVersion, DRagLint.Lint.MarkerHash.MetricPart, DRagLint.Lint.MarkerHash.RoutineBodyHash, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow, DRagLint.Lint.RuleCatalog.DocCommentMarkerLine, DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, LowerCase</para>
 /// <para>Returns: if IsRoutineMetricRule(ARuleId) then mvLegacy else mvVerified; mvStale</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 23 lines (full implementation)</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 24 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Lint.MarkerHash.BodyPart"/>
 /// <seealso cref="DRagLint.Lint.MarkerHash.CurrentMetric"/>
 /// <seealso cref="DRagLint.Lint.MarkerHash.LegacyExpectedHash"/>
+/// <seealso cref="DRagLint.Lint.MarkerHash.LegacyRecordedHigher"/>
 /// <seealso cref="DRagLint.Lint.MarkerHash.MetricAlgoVersion"/>
-/// <seealso cref="DRagLint.Lint.MarkerHash.MetricPart"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MarkerVerdict(const ALines: TArray<string>; const ARuleId, AMarkerHash: string;

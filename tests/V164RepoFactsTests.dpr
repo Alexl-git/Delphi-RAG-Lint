@@ -3,7 +3,7 @@ program V164RepoFactsTests;
 { 1.64 lane R0 REPO-FACTS: a thin console front for DRagLint.V164.RepoFacts, so the runner
   tests\autotest\run_v164_R0_repofacts.ps1 can ask the reader on a fixture, and the fixture builder of the field-repo
   rule lanes (R1, R2, R3) can make a repository without Python or a database.
-    V164RepoFactsTests build-repo <repo> <spec>       creates <repo> (schema 8) and inserts the rows of <spec>:
+    V164RepoFactsTests build-repo <repo> <spec>       creates <repo> (the current schema, 9 since 1.67) and inserts the rows of <spec>:
                                                      one row per line `TABLE|COL=VALUE|COL=VALUE ...`, '#' = comment
     V164RepoFactsTests facts <repo>                  prints what LoadLintRepoFacts read (lines below)
     V164RepoFactsTests excepted <repo> <rule> <dataset-key> <table> <field>   prints excepted|kept

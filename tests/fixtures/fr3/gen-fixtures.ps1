@@ -210,7 +210,7 @@ function Describe($v, $table, $form, $view, $kinds) {
     $out += , ([ordered]@{ field = $f['FIELD_NAME']; order = $order; kind = $kind; offer = $(if ($kind -eq 'unbound') { 'unchecked' } else { 'checked' })
         type = $type; size = $size; precision = $prec; scale = $scale; attrs = $attrs; source = $src })
   }
-  [ordered]@{ verb = 'describe'; repo = '<REPO>'; schema = $(if ($v -eq 7) { 8 } else { $v }); table = $table; form = $(if ($form) { $form } else { $null }); view = $(if ($view) { $view } else { $null }); fields = $out; remarks = $remarks }
+  [ordered]@{ verb = 'describe'; repo = '<REPO>'; schema = $(if ($v -eq 7) { 9 } else { $v }); table = $table; form = $(if ($form) { $form } else { $null }); view = $(if ($view) { $view } else { $null }); fields = $out; remarks = $remarks }
 }
 
 # ---------- compact JSON writer (fixed key order, 7-bit ASCII) ----------

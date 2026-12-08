@@ -18,9 +18,21 @@ uses
 
 type
   /// <summary>Raised for a refused connection or an unusable plan directory.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoRegen.RunRepoRegenVerify (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenVerifyFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ERgVerifyError = class(Exception);
 
   /// <summary>The outcome of RunRegenVerify.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenBuildFb.pas) ?, declaration (DRagLint.FieldRepo.RegenVerifyFb.pas) ?, DRagLint.CLI.RepoRegen.PrintVerify (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenVerify (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenBuildFb, DRagLint.FieldRepo.RegenVerifyFb</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRgVerifyResult = record
     /// <summary>The plan hash plan.json records.</summary>
     PlanHash: string;
@@ -36,7 +48,20 @@ type
 /// <param name="pTables">The tables to count and digest, each with the columns to hash (sorted by name) and its key
 /// columns (empty = hash as a multiset).</param>
 /// <returns>Schema, procedural extract, table data, sequence values, inactive key indices.</returns>
-/// <remarks>A table that does not exist is left out of Data (verify reports it).</remarks>
+/// <remarks>
+/// A table that does not exist is left out of Data (verify reports it).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.RegenProcFb.ReadProceduralObjects, DRagLint.FieldRepo.RegenVerifyFb.FirstColumn, DRagLint.FieldRepo.RegenVerifyFb.ReadSchema, DRagLint.FieldRepo.RegenVerifyFb.SequenceValues, DRagLint.FieldRepo.RegenVerifyFb.StartSnapshot, DRagLint.FieldRepo.RegenVerifyFb.TableData, DRagLint.FieldRepo.RegenVerifyFb.TableExists</para>
+/// <para>Returns: Default(TRgDbFacts)</para>
+/// <para>Transaction: rolls back</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProcFb.ReadProceduralObjects"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.FirstColumn"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.ReadSchema"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.SequenceValues"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.StartSnapshot"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadDbFacts(pConnection: TFDConnection; const pTables: TArray<TArray<TArray<string>>>): TRgDbFacts;
 
 /// <summary>What regen-plan reads from a source database: its live schema, its procedural extract and the row count
@@ -45,17 +70,44 @@ function ReadDbFacts(pConnection: TFDConnection; const pTables: TArray<TArray<TA
 /// <param name="pModel">The live schema model.</param>
 /// <param name="pExtract">The procedural extract (DRagLint.FieldRepo.RegenProcFb.ReadProceduralObjects).</param>
 /// <param name="pCounts">COUNT(*) of every persistent table.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.ReadSource (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.ReadSource (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenPlan.RgTableCount, DRagLint.FieldRepo.RegenProc.QuoteName, DRagLint.FieldRepo.RegenProcFb.ReadProceduralObjects, DRagLint.FieldRepo.RegenVerifyFb.NewQuery, DRagLint.FieldRepo.RegenVerifyFb.ReadSchema, DRagLint.FieldRepo.RegenVerifyFb.StartSnapshot</para>
+/// <para>Mutates: pModel (out), pExtract (out), pCounts (out)</para>
+/// <para>Transaction: rolls back</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.RgTableCount"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProc.QuoteName"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenProcFb.ReadProceduralObjects"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.NewQuery"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.ReadSchema"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure ReadSourceForPlan(pConnection: TFDConnection; out pModel: TFbSchemaModel; out pExtract: TRgExtract;
   out pCounts: TArray<TRgTableCount>);
 
-/// <summary>repo regen-verify: checks a regenerated target against its plan and its source.</summary>/// <param name="pPlanDir">The plan directory regen-plan wrote.</param>
+/// <param name="pPlanDir"><!-- drag-lint:auto type -->const string</param>
 /// <param name="pSourceConnection">FireDAC string of the source; DRagLint.Sql.FbConnString rules apply.</param>
 /// <param name="pTargetConnection">FireDAC string of the target; the same rules apply.</param>
 /// <returns>The findings.</returns>
 /// <exception cref="ERgVerifyError">The plan directory does not match its plan hash (edited or stale), or source and
 /// target name the same database.</exception>
 /// <exception cref="EFbConnStringError">A connection string is refused.</exception>
-/// <remarks>Read only on both databases. Not thread-safe.</remarks>
+/// <exception cref="EJSONException"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.RegenVerify.ParseLoadMap: 30-load.json is not a JSON object</exception>
+/// <summary>repo regen-verify: checks a regenerated target against its plan and its source.</summary>/// <param name="pPlanDir">The plan directory regen-plan wrote.</param>
+/// <remarks>
+/// Read only on both databases. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenVerify (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.RegenBuildFb.TBuild.Run (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.FbImport.OpenSourceConnection, DRagLint.FieldRepo.RegenPlan.CheckPlanDir, DRagLint.FieldRepo.RegenVerify.ParseLoadMap, DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan, DRagLint.FieldRepo.RegenVerifyFb.DigestSpecs, DRagLint.FieldRepo.RegenVerifyFb.ReadDbFacts, DRagLint.FieldRepo.RegenVerifyFb.ReadPlanText, DRagLint.FieldRepo.RegenVerifyFb.ReadSchema, DRagLint.Sql.FbConnString.RequireFbConnectionSafe, ExpandFileName, SameText</para>
+/// <para>Returns: Default(TRgVerifyResult)</para>
+/// <seealso cref="DRagLint.FieldRepo.FbImport.OpenSourceConnection"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenPlan.CheckPlanDir"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerify.ParseLoadMap"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.DigestSpecs"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRegenVerify(const pPlanDir, pSourceConnection, pTargetConnection: string): TRgVerifyResult;
 
 implementation

@@ -18,77 +18,258 @@ const
 
 type
   /// <summary>Raised when a table is vetoed or a hook is not registered.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.SchemaHook.ApplySchemaHook (DRagLint.FieldRepo.SchemaHook.pas), DRagLint.FieldRepo.SchemaHook.SchemaHook (DRagLint.FieldRepo.SchemaHook.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.SchemaHook</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFrSchemaHookError = class(Exception);
 
   /// <summary>Site-specific rules of a per-table ALTER.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaHook.pas), DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.SchemaHook.ApplySchemaHook (DRagLint.FieldRepo.SchemaHook.pas), DRagLint.FieldRepo.SchemaHook.RegisterSchemaHook (DRagLint.FieldRepo.SchemaHook.pas), DRagLint.FieldRepo.SchemaHook.SchemaHook (DRagLint.FieldRepo.SchemaHook.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.FieldRepo.SchemaHook</para>
+  /// <para>Implemented by: TFrSchemaHook, TFrSchemaHookMicronite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IFrSchemaHook = interface
     ['{5F9B6E6C-3B8E-45B0-9C0A-6C2D1A1B5E03}']
     /// <summary>The hook's name.</summary>
     /// <returns>What --hook takes.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.SchemaHook.ApplySchemaHook (DRagLint.FieldRepo.SchemaHook.pas), DRagLint.FieldRepo.SchemaHook.RegisterSchemaHook (DRagLint.FieldRepo.SchemaHook.pas), DRagLint.FieldRepo.SchemaHook.SchemaHook (DRagLint.FieldRepo.SchemaHook.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.AfterStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BeforeStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BlockReason"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Notes"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.TableVeto"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Name: string;
     /// <summary>Refuses a whole table.</summary>
     /// <param name="pTable">Table name.</param>
     /// <returns>The reason; '' = allowed.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.SchemaHook.ApplySchemaHook (DRagLint.FieldRepo.SchemaHook.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.AfterStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BeforeStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BlockReason"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Notes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function TableVeto(const pTable: string): string;
     /// <summary>Refuses one change.</summary>
     /// <param name="pChange">The planned change.</param>
     /// <returns>The reason; '' = allowed.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.SchemaHook.ApplySchemaHook (DRagLint.FieldRepo.SchemaHook.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.AfterStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BeforeStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Notes"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.TableVeto"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function BlockReason(const pChange: TFrAlterChange): string;
     /// <summary>Remarks for the person who applies the plan.</summary>
     /// <param name="pPlan">The plan.</param>
     /// <returns>One line each.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.SchemaHook.ApplySchemaHook (DRagLint.FieldRepo.SchemaHook.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.AfterStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BeforeStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BlockReason"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.TableVeto"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Notes(const pPlan: TFrAlterPlan): TArray<string>;
     /// <summary>Statements run, in their own transaction, before the first group.</summary>
     /// <param name="pPlan">The plan.</param>
     /// <param name="pDialect">SQL text generator.</param>
     /// <returns>The statements.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.SchemaHook.ApplySchemaHook (DRagLint.FieldRepo.SchemaHook.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.AfterStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BlockReason"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Notes"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.TableVeto"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function BeforeStatements(const pPlan: TFrAlterPlan; const pDialect: IFrDbDialect): TArray<string>;
     /// <summary>Statements run, in their own transaction, after the last group.</summary>
     /// <param name="pPlan">The plan.</param>
     /// <param name="pDialect">SQL text generator.</param>
     /// <returns>The statements.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.SchemaHook.ApplySchemaHook (DRagLint.FieldRepo.SchemaHook.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BeforeStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BlockReason"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Notes"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.TableVeto"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AfterStatements(const pPlan: TFrAlterPlan; const pDialect: IFrDbDialect): TArray<string>;
   end;
 
   /// <summary>The do-nothing hook; a site hook overrides what it needs.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaHookMicronite.pas) ?, DRagLint.FieldRepo.SchemaHook.initialization (DRagLint.FieldRepo.SchemaHook.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.SchemaHook, DRagLint.FieldRepo.SchemaHookMicronite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrSchemaHook = class(TInterfacedObject, IFrSchemaHook)
   public
     /// <summary>See IFrSchemaHook.</summary>
     /// <returns>HOOK_GENERIC.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Returns: HOOK_GENERIC</para>
+    /// <para>Overridden by: DRagLint.FieldRepo.SchemaHookMicronite.TFrSchemaHookMicronite.Name</para>
+    /// <para>Implements: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name</para>
+    /// <para>virtual</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: virtual</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.AfterStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.BeforeStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.BlockReason"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.Notes"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.TableVeto"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Name: string; virtual;
     /// <summary>See IFrSchemaHook.</summary>
     /// <param name="pTable">Table name.</param>
     /// <returns>'' (allowed).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Returns: ''</para>
+    /// <para>Overridden by: DRagLint.FieldRepo.SchemaHookMicronite.TFrSchemaHookMicronite.TableVeto</para>
+    /// <para>Implements: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.TableVeto</para>
+    /// <para>virtual</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: virtual</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.AfterStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.BeforeStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.BlockReason"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.Name"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.Notes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function TableVeto(const pTable: string): string; virtual;
     /// <summary>See IFrSchemaHook.</summary>
     /// <param name="pChange">The planned change.</param>
     /// <returns>'' (allowed).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Returns: ''</para>
+    /// <para>Implements: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BlockReason</para>
+    /// <para>virtual</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: virtual</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.AfterStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.BeforeStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.Name"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.Notes"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.TableVeto"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function BlockReason(const pChange: TFrAlterChange): string; virtual;
     /// <summary>See IFrSchemaHook.</summary>
     /// <param name="pPlan">The plan.</param>
     /// <returns>Nothing.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Returns: nil</para>
+    /// <para>Overridden by: DRagLint.FieldRepo.SchemaHookMicronite.TFrSchemaHookMicronite.Notes</para>
+    /// <para>Implements: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Notes</para>
+    /// <para>virtual</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: virtual</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.AfterStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.BeforeStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.BlockReason"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.Name"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.TableVeto"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Notes(const pPlan: TFrAlterPlan): TArray<string>; virtual;
     /// <summary>See IFrSchemaHook.</summary>
     /// <param name="pPlan">The plan.</param>
     /// <param name="pDialect">SQL text generator.</param>
     /// <returns>Nothing.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Returns: nil</para>
+    /// <para>Implements: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BeforeStatements</para>
+    /// <para>virtual</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: virtual</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.AfterStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.BlockReason"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.Name"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.Notes"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.TableVeto"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function BeforeStatements(const pPlan: TFrAlterPlan; const pDialect: IFrDbDialect): TArray<string>; virtual;
     /// <summary>See IFrSchemaHook.</summary>
     /// <param name="pPlan">The plan.</param>
     /// <param name="pDialect">SQL text generator.</param>
     /// <returns>Nothing.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Returns: nil</para>
+    /// <para>Implements: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.AfterStatements</para>
+    /// <para>virtual</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: virtual</para>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.BeforeStatements"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.BlockReason"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.Name"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.Notes"/>
+    /// <seealso cref="DRagLint.FieldRepo.SchemaHook.TFrSchemaHook.TableVeto"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function AfterStatements(const pPlan: TFrAlterPlan; const pDialect: IFrDbDialect): TArray<string>; virtual;
   end;
 
 /// <summary>Registers (or replaces) a hook.</summary>
 /// <param name="pHook">The hook; stateless, shared.</param>
-/// <remarks>Not thread-safe: call from unit initialization.</remarks>
+/// <remarks>
+/// Not thread-safe: call from unit initialization.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.SchemaHook.initialization (DRagLint.FieldRepo.SchemaHook.pas), DRagLint.FieldRepo.SchemaHookMicronite.initialization (DRagLint.FieldRepo.SchemaHookMicronite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name, SameText</para>
+/// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure RegisterSchemaHook(const pHook: IFrSchemaHook);
 
 /// <summary>Finds a hook by name (case-insensitive).</summary>
 /// <param name="pName">The name; '' = HOOK_GENERIC.</param>
 /// <returns>The hook.</returns>
 /// <exception cref="EFrSchemaHookError">No such hook; the message lists the registered names.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name, SameText</para>
+/// <para>Returns: VHook</para>
+/// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SchemaHook(const pName: string): IFrSchemaHook;
 
 /// <summary>Lets a hook look at a plan: blocks changes, adds notes and statements.</summary>
@@ -96,6 +277,17 @@ function SchemaHook(const pName: string): IFrSchemaHook;
 /// <param name="pDialect">SQL text generator.</param>
 /// <param name="pPlan">The plan, changed in place.</param>
 /// <exception cref="EFrSchemaHookError">The hook vetoes the table.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.AfterStatements, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BeforeStatements, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BlockReason, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Notes, DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.TableVeto</para>
+/// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.AfterStatements"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BeforeStatements"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.BlockReason"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Name"/>
+/// <seealso cref="DRagLint.FieldRepo.SchemaHook.IFrSchemaHook.Notes"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure ApplySchemaHook(const pHook: IFrSchemaHook; const pDialect: IFrDbDialect; var pPlan: TFrAlterPlan);
 
 implementation

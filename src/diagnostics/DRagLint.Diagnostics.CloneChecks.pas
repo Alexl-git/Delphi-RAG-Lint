@@ -319,7 +319,7 @@ var
   {$OVERFLOWCHECKS OFF} { rolling hash relies on natural UInt64 wraparound (mod 2^64) }  // dl:ok checks-disabled-directive@25bd -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   procedure Match;  // dl:ok cyclomatic-complexity@3d23 -- REVIEWED 2026-11-21 SLZ-S04: measured 41 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
-    N, i, Start, a, b, p, q, L, MaxBucket, CvA, CvB, k: Integer;
+    N, i, Start, a, b, p, q, L, MaxBucket, CvA, CvB, k, PMax: Integer;
     CodeEnd, CodeSemi: Integer; { interned codes of `end` / `;`; 0 (matches no token) when absent }
     NextBar  : TArray<Integer>;
     Base, PowW, h: UInt64;
@@ -365,20 +365,29 @@ var
         end;
       end;
 
-      MaxBucket := 400; { perf guard; log when skipped so it is not a silent cap }  // dl:ok large-magic-number@2bf5, magic-literal@2bf5 -- REVIEWED 2026-11-21 SLZ-S04: literal 400,2,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+      MaxBucket := 400; { perf guard: above it a bucket is streamed against its first window }  // dl:ok large-magic-number@2bf5, magic-literal@2bf5 -- REVIEWED 2026-11-21 SLZ-S04: literal 400,2,2026,11,21; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
       for Lst in Buckets.Values do
       begin
         if Lst.Count < 2 then Continue;
-        if Lst.Count > MaxBucket then
-        begin
-          Writeln(ErrOutput, Format('duplicate-code: skipped a %d-window hash bucket (> %d cap)', [Lst.Count, MaxBucket]));
-          Continue;
-        end;
-        for p := 0 to Lst.Count - 2 do
+        { NOISEFIX-167: a bucket over the cap is no longer SKIPPED -- that dropped the biggest
+          clone families of a corpus without a finding (noise audit: a 785- and a 2548-window
+          bucket on ORM3). It is streamed in linear time instead: every window is paired with
+          the bucket's FIRST window only (n-1 pairs, not n^2/2); the extension and the
+          coverage pass below then report each family as it would have been. }
+        PMax := Lst.Count - 2;
+        if Lst.Count > MaxBucket then PMax := 0;
+        for p := 0 to PMax do
           for q := p + 1 to Lst.Count - 1 do
           begin
             a := Lst[p];
             b := Lst[q];
+            { REDFIX2-167: a streamed bucket skips a window that overlaps the bucket's previous
+              window (Lst is ascending). Such a window is a shifted copy inside one self-similar
+              run (`X := X + n;` x 7500); pairing every one with the first window extended each
+              pair across the whole run -- O(run^2) per file (10k-line LSP open 171 s, 1.66 26 s).
+              The run's FIRST window still pairs with the anchor, so a family of distinct copies
+              is reported as before. }
+            if (Lst.Count > MaxBucket) and (b - Lst[q - 1] < W) then Continue;
             if not TokensEqual(a, b, W) then Continue; { hash-collision guard }
             { left-maximal: skip if this is a right-shift of a longer aligned match }
             if (a > 0) and (b > 0)

@@ -36,7 +36,7 @@
   a MATCH against string_fts itself, NOT through `query --text`: the CLI joins
   the match back to string_literals, so it cannot see a stranded entry.
 
-  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. Needs `python` on PATH.
+  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. SQLite reads/writes go through tests\DlSqlite.ps1.
 #>
 [CmdletBinding()]
 param([string]$Exe = '')
@@ -226,71 +226,35 @@ end.
 # Content snapshot: one line per indexed file, lowercased path + its symbol
 # count. That is the whole comparable surface of an index for this purpose --
 # which files, and how much was extracted from each.
-$snapPy = Join-Path $scratch 'snap.py'
-@'
-import sqlite3, sys, os
-db = sys.argv[1]
-if not os.path.exists(db):
-    print('MISSING-DB')
-    sys.exit(0)
-c = sqlite3.connect(db)
-try:
-    rows = c.execute(
-        "SELECT LOWER(f.path), COUNT(s.id) FROM files f "
-        "LEFT JOIN symbols s ON s.file_id = f.id "
-        "GROUP BY f.id ORDER BY LOWER(f.path)").fetchall()
-    print(';'.join('%s=%d' % (r[0], r[1]) for r in rows))
-except sqlite3.Error as e:
-    print('ERROR:' + str(e))
-c.close()
-'@ | Set-Content $snapPy -Encoding ascii
-
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
+function Snap([string]$Db) {
+  if (-not (Test-Path -LiteralPath $Db)) { return 'MISSING-DB' }
+  try {
+    $rows = [DlSqlite]::Query($Db, 'SELECT LOWER(f.path), COUNT(s.id) FROM files f LEFT JOIN symbols s ON s.file_id = f.id GROUP BY f.id ORDER BY LOWER(f.path)')
+    return (($rows | ForEach-Object { '{0}={1}' -f $_[0], $_[1] }) -join ';')
+  } catch { return 'ERROR:' + $_.Exception.Message }
+}
 # schema_meta sentinel: proves --rebuild deletes ROWS, not the FILE. A dropped
 # and recreated database would take this row with it.
-$metaPy = Join-Path $scratch 'meta.py'
-@'
-import sqlite3, sys, os
-db, mode = sys.argv[1], sys.argv[2]
-if not os.path.exists(db):
-    print('MISSING-DB')
-    sys.exit(0)
-c = sqlite3.connect(db)
-try:
-    if mode == 'set':
-        c.execute("INSERT OR REPLACE INTO schema_meta(key, value) VALUES "
-                  "('rebuild_sentinel', 'survives-a-rebuild')")
-        c.commit()
-        print('SET')
-    else:
-        r = c.execute("SELECT value FROM schema_meta WHERE key = 'rebuild_sentinel'").fetchone()
-        print(r[0] if r else 'GONE')
-except sqlite3.Error as e:
-    print('ERROR:' + str(e))
-c.close()
-'@ | Set-Content $metaPy -Encoding ascii
-
+function Sentinel([string]$Db, [string]$Mode) {
+  if (-not (Test-Path -LiteralPath $Db)) { return 'MISSING-DB' }
+  try {
+    if ($Mode -eq 'set') {
+      [void][DlSqlite]::Exec($Db, "INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('rebuild_sentinel', 'survives-a-rebuild')")
+      return 'SET'
+    }
+    $r = [DlSqlite]::Scalar($Db, "SELECT value FROM schema_meta WHERE key = 'rebuild_sentinel'")
+    return $(if ($null -ne $r) { [string]$r } else { 'GONE' })
+  } catch { return 'ERROR:' + $_.Exception.Message }
+}
 # FTS5 shadow-table probe. MATCH reads the fts index itself, so it still sees
 # entries whose string_literals row has been deleted -- exactly the stranded
 # state a cascade-only delete leaves behind.
-$ftsPy = Join-Path $scratch 'fts.py'
-@'
-import sqlite3, sys, os
-db, term = sys.argv[1], sys.argv[2]
-if not os.path.exists(db):
-    print('MISSING-DB')
-    sys.exit(0)
-c = sqlite3.connect(db)
-try:
-    n = c.execute("SELECT COUNT(*) FROM string_fts WHERE string_fts MATCH ?", (term,)).fetchone()[0]
-    print(n)
-except sqlite3.Error as e:
-    print('NOFTS:' + str(e))
-c.close()
-'@ | Set-Content $ftsPy -Encoding ascii
-
-function Snap([string]$Db)      { return ((& python $snapPy $Db) -join '') }
-function Sentinel([string]$Db, [string]$Mode) { return ((& python $metaPy $Db $Mode) -join '') }
-function FtsHits([string]$Db, [string]$Term)  { return ((& python $ftsPy $Db $Term) -join '') }
+function FtsHits([string]$Db, [string]$Term) {
+  if (-not (Test-Path -LiteralPath $Db)) { return 'MISSING-DB' }
+  try { return [string][DlSqlite]::Scalar($Db, "SELECT COUNT(*) FROM string_fts WHERE string_fts MATCH '$($Term.Replace("'", "''"))'") }
+  catch { return 'NOFTS:' + $_.Exception.Message }
+}
 # A snapshot only counts as CONTENT when it is neither empty nor one of the
 # probe's own error markers -- 'MISSING-DB' compares equal to 'MISSING-DB', and
 # a convergence assertion that passes because BOTH runs failed is worthless.
@@ -391,7 +355,7 @@ try {
   # 3d. the FTS5 shadow tables went with it
   $ftsAfter = FtsHits $dbPol 'zzqqoutsidermarker'
   if ($ftsBefore -like 'NOFTS*') {
-    Write-Host "  (skip 3d: this python sqlite3 has no FTS5 -- $ftsBefore)" -ForegroundColor Yellow
+    Write-Host "  (skip 3d: this sqlite3 has no FTS5 -- $ftsBefore)" -ForegroundColor Yellow
   } else {
     Check '3d. the marker WAS in the fts index before the rebuild' ([int]$ftsBefore -gt 0) `
       "hits=$ftsBefore -- a zero here would make the next assertion vacuous"

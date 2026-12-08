@@ -20,20 +20,43 @@ const
 /// <summary>ambiguous-unit-reference of one project.</summary>
 /// <param name="ACtx">The project; Store is not nil.</param>
 /// <returns>One finding per (unit, name) at the first bare reference; nil when none.</returns>
-/// <remarks>Only the directly used PROJECT units are compared (a library unit is not in the project index).
+/// <remarks>
+/// Only the directly used PROJECT units are compared (a library unit is not in the project index).
 /// A name is left alone when the using unit declares it too, when the reference is qualified or bound to a local
 /// or member, when the declarations are an overload set with differing signatures, or when they are identical
 /// type aliases. A reference inside a method is judged only when no class, in the project or the library, has a
-/// member of that name (an inherited member would win over both units).</remarks>
+/// member of that name (an inherited member would win over both units).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V156.OOA1.TV156OOA1Rules.CheckProject (DRagLint.V156.OOA1.pas)</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V156.OOA1.Support.HasMemberNamed, DRagLint.V156.OOA1.Support.IsBenignGroup, DRagLint.V156.OOA1.Support.MakeFinding, DRagLint.V156.OOA1.Support.MemberAccessPositions, DRagLint.V156.OOA1.Support.PositionKey, DRagLint.V156.OOA1.Support.UnitLevelDecls, Format, IfThen, MatchStr</para>
+/// <para>Returns: nil; Found.ToArray</para>
+/// <para>Complexity: 30 (cyclomatic, outer body), 119 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
+/// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Wants"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckAmbiguousUnitReference(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 
 /// <summary>assignment-narrows of one unit.</summary>
 /// <param name="ACtx">The file; Store must hold ref_types for it (index 1.44 or later), else nil.</param>
 /// <returns>One finding per narrowing assignment; nil when none.</returns>
-/// <remarks>Judged only when both sides are a plain name, a member name or a call of one, both types are integer
+/// <remarks>
+/// Judged only when both sides are a plain name, a member name or a call of one, both types are integer
 /// types of known width and the right is wider. Silent for a constant, an explicit cast, a masked or computed
 /// value, an overloaded routine, anything inside `with`, and a line that already carries an imported compiler
-/// finding.</remarks>
+/// finding.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V156.OOA1.TV156OOA1Rules.CheckFile (DRagLint.V156.OOA1.pas)</para>
+/// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V156.OOA1.Support.TNarrowScan.Create, DRagLint.V156.OOA1.Support.TNarrowScan.Run</para>
+/// <para>Returns: nil; Scan.Run</para>
+/// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+/// <seealso cref="DRagLint.V156.OOA1.Support.TNarrowScan.Create"/>
+/// <seealso cref="DRagLint.V156.OOA1.Support.TNarrowScan.Run"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckAssignmentNarrows(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 
 implementation
@@ -369,7 +392,7 @@ type
     FCompilerLines: TDictionary<Integer, Boolean>;
     FWithDepth: Integer;
     function Text(const ANode: TTSNode): string;
-    function NameNode(const ANode: TTSNode; AAllowCall: Boolean): TTSNode;
+    class function NameNode(const ANode: TTSNode; AAllowCall: Boolean): TTSNode; static;
     function NameType(const AName: TTSNode; out AWidth: Integer; out ALeaf: string): Boolean;
     function SourceIsPlainValue(const AName: TTSNode): Boolean;
     procedure CheckAssign(const ANode: TTSNode);
@@ -406,7 +429,7 @@ begin
 end;
 
 { The identifier that names the value: the name itself, the member after a dot, or the callee of a call. }
-function TNarrowScan.NameNode(const ANode: TTSNode; AAllowCall: Boolean): TTSNode;
+class function TNarrowScan.NameNode(const ANode: TTSNode; AAllowCall: Boolean): TTSNode;  // dl:ok boolean-flag-parameter@dd23 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried mode switch: one body, two call-site shapes; splitting it would duplicate the body and change the signature its callers share, out of scope for a lint pass
 begin
   Result:= Default(TTSNode);
   var N: TTSNode:= ANode;

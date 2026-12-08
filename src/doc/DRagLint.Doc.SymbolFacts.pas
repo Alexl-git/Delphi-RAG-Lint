@@ -380,7 +380,7 @@ function IsReferenceTypeName(const AStore: ISymbolStore; const ATypeName: string
 /// ClearDocFactsMemos does, so every caller of that clears these too. Not
 /// thread-safe: the doc-facts path runs on one thread.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.Facts.ClearDocFactsMemos (DRagLint.Doc.Facts.pas)</para>
+/// <para>Called from: DRagLint.Doc.Facts.ClearMemoTables (DRagLint.Doc.Facts.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ClearCoveredByMemos;
@@ -442,7 +442,7 @@ function MemoResolvedCallers(const AStore: ISymbolStore; ASymbolId: Int64): TArr
 /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
 /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDiBindingsForImpl, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Doc.SymbolFacts.ComputeWiring.AddDatasetLinks, Format, Trim</para>
 /// <para>Returns: ''; string.Join('; ', Entries.ToStringArray)</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 71 lines (full implementation)</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 71 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDiBindingsForImpl"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
@@ -561,7 +561,7 @@ type
       /// unanimity + object-type-gate ruleset.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: Default, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Diagnostics.AstChecks.TAstChecker.CyclomaticOf, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Doc.SymbolFacts.AnalyzeDfmEvent, DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams, DRagLint.Doc.SymbolFacts.AnalyzeReadsWrites, DRagLint.Doc.SymbolFacts.AnalyzeReturnsOwner, DRagLint.Doc.SymbolFacts.AnalyzeSqlTables, DRagLint.Doc.SymbolFacts.AnalyzeTouches (+7 more)</para>
+      /// <para>Calls: Default, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Diagnostics.AstChecks.TAstChecker.CyclomaticOf, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Doc.SymbolFacts.AnalyzeDfmEvent, DRagLint.Doc.SymbolFacts.AnalyzeMustWrites, DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams, DRagLint.Doc.SymbolFacts.AnalyzeReadsWrites, DRagLint.Doc.SymbolFacts.AnalyzeReturnsOwner, DRagLint.Doc.SymbolFacts.AnalyzeSqlTables (+9 more)</para>
       /// <para>Returns: Default(TSymbolFacts)</para>
       /// <para>Pure</para>
       /// <para>Mutates: AAst (out)</para>
@@ -570,7 +570,7 @@ type
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CyclomaticOf"/>
       /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
       /// <seealso cref="DRagLint.Doc.SymbolFacts.AnalyzeDfmEvent"/>
-      /// <seealso cref="DRagLint.Doc.SymbolFacts.AnalyzeMutatesParams"/>
+      /// <seealso cref="DRagLint.Doc.SymbolFacts.AnalyzeMustWrites"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; const AStore: ISymbolStore;
@@ -590,6 +590,36 @@ type
 /// </remarks>
 procedure ResetSymbolFactsFileCaches;
 
+const
+  /// <summary>1.67 L6-SQLJOIN: string_literals.kind of a row that holds the JOINED
+  /// text of one SQL build (see HarvestJoinedSqlTexts). Its source is 'pas'.</summary>
+  SQL_JOINED_LITERAL_KIND = 'sql-joined';
+
+/// <summary>1.67 L6-SQLJOIN: the JOINED text of every SQL statement a file builds
+/// over several statements or several concatenated literals, as extra
+/// string_literals rows, so `query --text` finds a phrase that spans them.</summary>
+/// <param name="ARoot">Root of the file's tree-sitter parse; a null node yields
+/// no rows.</param>
+/// <param name="ASrc">The byte buffer ARoot was parsed from (UTF-8).</param>
+/// <returns>One row per joined segment of 2+ non-blank literal fragments,
+/// kind SQL_JOINED_LITERAL_KIND, source 'pas', ordered by start position. Text
+/// has every whitespace run collapsed to one space and is trimmed; the span
+/// runs from the first fragment's start to the last fragment's end.</returns>
+/// <remarks>
+/// What is joined, per statement list: consecutive `<recv>.Add(arg)` on one
+/// SQL-text receiver (the D18 rule of WalkSqlAddRuns: SQL, CommandText,
+/// SelectSQL ..., keyed per receiver so interleaved queries stay apart; a bare
+/// Add inside a SQL-text `with`), each Add adding one space; an assignment to
+/// `<recv>.Text` or to the receiver itself, which starts that receiver's run
+/// anew (a later Add continues it); and the '+' operands of each such argument.
+/// Any other statement (Clear, Open, ExecSQL, an if ...) ends every open run; a
+/// comment or directive does not. A dynamic operand (variable, call, number)
+/// ends the current segment and starts a new one: nothing is glued across it.
+/// A single literal is never repeated here -- it keeps its own 'literal' row.
+/// Pure function of the tree; thread-safe.
+/// </remarks>
+function HarvestJoinedSqlTexts(const ARoot: TTSNode; const ASrc: TBytes): TArray<TStringLiteral>;
+
 implementation
 
 uses
@@ -603,6 +633,7 @@ uses
   , DRagLint.Parser.DFM                { ADP2 T6: TDfmEventBinding/ExtractDfmEventBindings -- the paired-.dfm event-wiring extractor }
   , System.Diagnostics                { TStopwatch -- DRAGLINT_PROFILE per-analysis split of the indexer's facts phase }
   , System.Generics.Defaults          { 1.56 B5: TComparer -- must-writes in first-write order }
+  , DRagLint.Core.Encoding            { 1.67 L6-SQLJOIN: Utf8ByteColToCharCol -- joined rows store character columns }
   ;
 
 { v0.85 PERF -- memoize FindAllChildSymbols(ParentId).
@@ -2254,6 +2285,17 @@ end;
 // same-file ancestor declaring the method). Before 1.65 two different classes
 // in the same unit sharing a method name both read back the same wiring
 // (INBOX-dfm-event-by-method-name: TOther.FormCreate got frmFocus.OnCreate).
+// 1.68 EXT168-GH22DFMEV (GitHub #22): the map also holds the .dfm's ByValue
+// candidates (`Tick = tmrTick`, `DataSet = cds`, `Color = clBtnFace` -- any
+// property whose bare identifier value MIGHT name a handler, see
+// TDfmEventBinding.ByValue) and the event-named properties without the On
+// prefix or behind a dot (`BeforeOpen`, `Properties.OnChange`). The class check
+// below IS the layer-2 confirmation: a wire reaches ASym only when ASym, a
+// routine of this file named like the value, belongs to the class DfmHandlerClass
+// picks (the root class or the nearest same-file ancestor declaring it), so a
+// component (`cds`) or a constant (`clBtnFace`) -- never a routine of that
+// class -- gets no fact. The text stays '<object>.<full dotted property>'
+// (`ed1.Properties.OnChange`, `tmr.Tick`).
 function AnalyzeDfmEvent(const ASym: TSymbol; const AFilePath: string; const AFileSymbols: TArray<TSymbol>): string;
 var
   DfmPath: string;
@@ -2450,9 +2492,7 @@ var Saved: Integer; Word1: string;
 begin
   Result:= ScanSqlIdent(S, APos);
   if Result = '' then
-  begin
     Exit;
-  end;
   Saved:= APos;
   Word1:= ScanSqlIdent(S, APos);
   if Word1 = '' then
@@ -3325,6 +3365,210 @@ begin
     WalkSqlAddRuns(N.NamedChild(I), ASrc, WithKey, AReads, AWrites);
 end;
 
+// 1.67 L6-SQLJOIN: when AStmt (one named child of a statement list) assigns a
+// SQL-text receiver -- `<recv>.Text := <arg>`, a bare `Text := <arg>` inside a
+// SQL-text with (AWithKey), or `<recv> := <arg>` (ADO's string CommandText) --
+// returns the receiver's run key (SqlTextReceiverKey) and sets AArg to the
+// right-hand side; otherwise returns '' and leaves AArg untouched.
+function SqlTextAssignKey(const AStmt: TTSNode; const ASrc: TBytes; const AWithKey: string; var AArg: TTSNode): string;
+var
+  Asg, Lhs, Rhs: TTSNode;
+begin
+  Result:= '';
+  Asg:= AStmt;
+  if (Asg.NodeType = 'statement') and (Asg.NamedChildCount = 1) then Asg:= Asg.NamedChild(0);
+  if Asg.NodeType <> 'assignment' then Exit;
+  Lhs:= Asg.ChildByField('lhs');
+  Rhs:= Asg.ChildByField('rhs');
+  if Lhs.IsNull or Rhs.IsNull then Exit;
+  if (Lhs.NodeType = 'exprDot') and SameText(Trim(FieldNodeStr(Lhs.ChildByField('rhs'), ASrc)), 'Text') then
+    Result:= SqlTextReceiverKey(Lhs.ChildByField('lhs'), ASrc)
+  else if (Lhs.NodeType = 'identifier') and SameText(Trim(FieldNodeStr(Lhs, ASrc)), 'Text') then
+    Result:= AWithKey
+  else
+    Result:= SqlTextReceiverKey(Lhs, ASrc);
+  if Result <> '' then AArg:= Rhs;
+end;
+
+type
+  // One joined segment of a SQL build (see HarvestJoinedSqlTexts).
+  TSqlJoinSeg = record
+    Text     : string ;
+    Frags    : Integer; // non-blank literal fragments so far
+    StartLine: Integer;
+    StartCol : Integer;
+    EndLine  : Integer;
+    EndCol   : Integer;
+  end;
+
+// Every whitespace run (blank, tab, CR, LF) of AText as one space, trimmed.
+function CollapseSqlWhitespace(const AText: string): string;
+var
+  SB     : TStringBuilder;
+  InSpace: Boolean;
+begin
+  SB:= TStringBuilder.Create(Length(AText));
+  try
+    InSpace:= False;
+    for var Ch in AText do
+      if CharInSet(Ch, [' ', #9, #10, #13]) then InSpace:= True
+      else
+      begin
+        if InSpace and (SB.Length > 0) then SB.Append(' ');
+        InSpace:= False;
+        SB.Append(Ch);
+      end;
+    Result:= SB.ToString;
+  finally
+    SB.Free;
+  end;
+end;
+
+// Adds ASeg to AAcc as a 'sql-joined' row when it joined 2+ fragments, then empties ASeg.
+procedure EmitSqlJoinSeg(AAcc: TList<TStringLiteral>; var ASeg: TSqlJoinSeg);
+var
+  Lit: TStringLiteral;
+begin
+  if ASeg.Frags >= 2 then
+  begin
+    Lit:= Default(TStringLiteral);
+    Lit.Source   := 'pas';
+    Lit.Kind     := SQL_JOINED_LITERAL_KIND;
+    Lit.Text     := CollapseSqlWhitespace(ASeg.Text);
+    Lit.StartLine:= ASeg.StartLine;
+    Lit.StartCol := ASeg.StartCol;
+    Lit.EndLine  := ASeg.EndLine;
+    Lit.EndCol   := ASeg.EndCol;
+    AAcc.Add(Lit);
+  end;
+  ASeg:= Default(TSqlJoinSeg);
+end;
+
+function HarvestJoinedSqlTexts(const ARoot: TTSNode; const ASrc: TBytes): TArray<TStringLiteral>;
+var
+  Acc: TList<TStringLiteral>;
+
+  // Appends the '+' operands of N to ASeg, left to right; a dynamic operand
+  // closes ASeg (EmitSqlJoinSeg) so nothing is glued across it.
+  procedure AddOperand(const N: TTSNode; var ASeg: TSqlJoinSeg);
+  var
+    Dec: string;
+  begin
+    if N.IsNull then
+      EmitSqlJoinSeg(Acc, ASeg)
+    else if (N.NodeType = 'literalString') or (N.NodeType = 'literalChar') then
+    begin
+      Dec:= DecodeSqlLiteral(FieldNodeStr(N, ASrc));
+      if Trim(Dec) <> '' then // #13#10 alone is glue, not a fragment
+      begin
+        if ASeg.Frags = 0 then
+        begin
+          ASeg.StartLine:= Integer(N.StartPoint.Row) + 1;
+          ASeg.StartCol := Utf8ByteColToCharCol(ASrc, N.StartByte, N.StartPoint.Column) + 1;
+        end;
+        Inc(ASeg.Frags);
+        ASeg.EndLine:= Integer(N.EndPoint.Row) + 1;
+        ASeg.EndCol := Utf8ByteColToCharCol(ASrc, N.EndByte, N.EndPoint.Column) + 1;
+      end;
+      ASeg.Text:= ASeg.Text + Dec;
+    end
+    else if N.NodeType = 'exprParens' then
+    begin
+      if N.NamedChildCount >= 1 then AddOperand(N.NamedChild(0), ASeg) else EmitSqlJoinSeg(Acc, ASeg);
+    end
+    else if IsPlusBinary(N, ASrc) then
+    begin
+      AddOperand(N.ChildByField('lhs'), ASeg);
+      AddOperand(N.ChildByField('rhs'), ASeg);
+    end
+    else if (N.NodeType = 'identifier') and SameText(Trim(FieldNodeStr(N, ASrc)), 'sLineBreak') then
+      ASeg.Text:= ASeg.Text + ' '
+    else
+      EmitSqlJoinSeg(Acc, ASeg); // a variable, call, number, other operator: dynamic
+  end;
+
+  // Emits every open run of ARuns (EmitSqlJoinSeg), then empties it. A nil ARuns is a no-op.
+  procedure FlushRuns(ARuns: TDictionary<string, TSqlJoinSeg>);
+  var
+    Seg: TSqlJoinSeg;
+  begin
+    if ARuns = nil then Exit;
+    for var P in ARuns do
+    begin
+      Seg:= P.Value;
+      EmitSqlJoinSeg(Acc, Seg);
+    end;
+    ARuns.Clear;
+  end;
+
+  // One statement list per level, as WalkSqlAddRuns: runs per receiver key.
+  procedure Walk(const N: TTSNode; const AWithKey: string);
+  var
+    Runs        : TDictionary<string, TSqlJoinSeg>;
+    Seg         : TSqlJoinSeg;
+    C, Arg      : TTSNode;
+    Key, WithKey: string ;
+    I           : Integer;
+    Consumed    : TArray<Boolean>; // children handled here: never walked again
+  begin
+    if N.IsNull then Exit;
+    WithKey:= if N.NodeType = 'with' then SqlWithKey(N, ASrc) else AWithKey;
+    Runs:= nil;
+    SetLength(Consumed, N.NamedChildCount);
+    try
+      for I:= 0 to N.NamedChildCount - 1 do
+      begin
+        C:= N.NamedChild(I);
+        if (C.NodeType = 'comment') or StartsText('pp', C.NodeType) then Continue; // transparent
+        Arg:= C;
+        Key:= SqlAddRunKey(C, ASrc, WithKey, Arg);
+        if Key <> '' then
+        begin
+          Consumed[I]:= True;
+          if Runs = nil then Runs:= TDictionary<string, TSqlJoinSeg>.Create;
+          if Runs.TryGetValue(Key, Seg) then Seg.Text:= Seg.Text + ' ' // the line break Add inserts
+          else Seg:= Default(TSqlJoinSeg);
+          AddOperand(Arg, Seg);
+          Runs.AddOrSetValue(Key, Seg);
+          Continue;
+        end;
+        Key:= SqlTextAssignKey(C, ASrc, WithKey, Arg);
+        FlushRuns(Runs); // any other statement ends every open run
+        if Key <> '' then // `<recv>.Text := ..` starts the receiver's run anew
+        begin
+          Consumed[I]:= True;
+          if Runs = nil then Runs:= TDictionary<string, TSqlJoinSeg>.Create;
+          Seg:= Default(TSqlJoinSeg);
+          AddOperand(Arg, Seg);
+          Runs.AddOrSetValue(Key, Seg);
+        end;
+      end;
+      FlushRuns(Runs);
+    finally
+      Runs.Free;
+    end;
+    for I:= 0 to N.NamedChildCount - 1 do
+      if not Consumed[I] then Walk(N.NamedChild(I), WithKey);
+  end;
+
+begin
+  Acc:= TList<TStringLiteral>.Create;
+  try
+    Walk(ARoot, '');
+    // Dictionary order is not source order: sort, so the rows are deterministic.
+    Acc.Sort(TComparer<TStringLiteral>.Construct(
+      function(const L, R: TStringLiteral): Integer
+      begin
+        Result:= L.StartLine - R.StartLine;
+        if Result = 0 then Result:= L.StartCol - R.StartCol;
+        if Result = 0 then Result:= CompareStr(L.Text, R.Text);
+      end));
+    Result:= Acc.ToArray;
+  finally
+    Acc.Free;
+  end;
+end;
+
 // ADP2 T7: fills ASqlReadsCsv/ASqlWritesCsv (capped, display-ready CSV
 // strings -- the SAME JoinCappedDisplay format ReadsFields/WritesFields/
 // CoveredBy already use) for one routine: table names mined from SQL
@@ -3812,7 +4056,6 @@ var
   Fields     : TDictionary<string, string>;
   Verdict    : string              ;
   Cat        : string              ;
-  I          : Integer             ;
 begin
   Result:= '';
   if ABody.IsNull then Exit;
@@ -3855,9 +4098,9 @@ begin
     // 'new' site + one 'borrowed' site), omits the fact entirely -- never
     // guessed.
     Verdict:= '';
-    for I:= 0 to Sites.Count - 1 do
+    for var LItem in Sites do
     begin
-      Cat:= ClassifyReturnSite(Sites[I], ASrc, Vars, Fields);
+      Cat:= ClassifyReturnSite(LItem, ASrc, Vars, Fields);
       if Cat = 'unknown' then Exit;
       if Verdict = '' then Verdict:= Cat
       else if Verdict <> Cat then Exit;
@@ -3955,7 +4198,7 @@ begin
     Writeln(ErrOutput, Format('  %-16s %8.2f s', [FP_NAMES[K], GFactsProf[K] / TStopwatch.Frequency]));
 end;
 
-class function TSymbolFactsAnalyzer.Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; const AStore: ISymbolStore;
+class function TSymbolFactsAnalyzer.Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; const AStore: ISymbolStore;  // dl:ok unused-parameter@6d83 -- v167 LOOPZERO-DL: reserved by the documented public contract (see the ABody param doc: a later fact group reads the body); callers already pass it
   out AAst: TSymbolFactsAst; const AFileSymbols: TArray<TSymbol>): TSymbolFacts;
 var
   Mark : Int64           ;
@@ -4308,7 +4551,8 @@ begin
 
   Entries:= TStringList.Create;
   try
-    Entries.Duplicates:= dupIgnore; // the same registration can be reachable twice
+    { the same registration can be reachable twice: dropped below with IndexOf, because
+      Duplicates only acts on a SORTED list and this one keeps registration order }
     // --- DI: what is this type registered as? -------------------------------
     TypeName:= '';
     OwnerId := 0;
@@ -4330,10 +4574,9 @@ begin
       for B in AStore.FindDiBindingsForImpl(TypeName) do
         if Trim(B.InterfaceName) <> '' then
         begin
-          if Trim(B.Lifetime) <> '' then
-            Entries.Add(Format('di:%s (%s)', [B.InterfaceName, B.Lifetime]))
-          else
-            Entries.Add(Format('di:%s', [B.InterfaceName]));
+          var Entry: string:= if Trim(B.Lifetime) <> '' then Format('di:%s (%s)', [B.InterfaceName, B.Lifetime])
+                               else Format('di:%s', [B.InterfaceName]);
+          if Entries.IndexOf(Entry) < 0 then Entries.Add(Entry);
         end;
 
     // --- ORM: which relation does this symbol read/write? -------------------

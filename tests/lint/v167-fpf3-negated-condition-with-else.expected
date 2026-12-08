@@ -1,0 +1,9 @@
+# FP-F3 1.67: else-if chain links and the Assign idiom silent (MISS); a standalone if-not-else reports (HIT); generated from the markers
+!negated-condition-with-else 24
+!negated-condition-with-else 32
+!negated-condition-with-else 46
+!negated-condition-with-else 52
+negated-condition-with-else 58
+# re-sample NOISE x7: an if header that is one variant of a conditional-compilation pair ({$ELSE} if not X / {$IFDEF} if X) is silent
+!negated-condition-with-else 65
+!negated-condition-with-else 73

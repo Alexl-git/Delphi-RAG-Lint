@@ -12,7 +12,7 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Find Usages...",
-      "steps": ["Needs an index of the project", "Put the editor caret on the symbol", "drag-lint > Find Usages..."]
+      "steps": ["Needs an index of the project", "Put the editor caret on the symbol", "drag-lint > Find Usages...", "A component bound from .dfm files shows a DFM bindings (N) group (DataSet = dmMain.qryCust; 1.67)"]
     },
     {
       "type": "ide-menu",
@@ -79,9 +79,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-18",
+    "date": "2026-12-05",
     "by": "ENGINE",
-    "build": "1.51.1-alpha",
-    "surfaceHash": "8e6042913e725f2729344084e87784ac244f370736b7796af7a18f9a0c2d31fd"
+    "build": "1.66.0-alpha",
+    "surfaceHash": "57934ddff809b5c2e038b059713ed9049df520ff836fa5b209ce15e80de620d1"
   }
 }

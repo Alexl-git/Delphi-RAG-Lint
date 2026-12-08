@@ -1,0 +1,6 @@
+# NOISEFIX-167: a class declared in the IMPLEMENTATION section is unit-private -- no
+# caller outside the unit can touch its fields, so a public field there breaks no
+# encapsulation (test holders, internal accumulator DTOs). Positive control: the
+# interface-section class (line 8) still fires.
+public-field 8
+!public-field 16

@@ -309,7 +309,7 @@ type
     function NamesClash(var pPlan: THubGroupPlan): Boolean;
     procedure PlanFormType(var pPlan: THubGroupPlan);
     function SurfaceUsesList(const pHubText: string): string;
-    function BuildSurfaceText(const pPlan: THubGroupPlan; const pUses: string): string;
+    class function BuildSurfaceText(const pPlan: THubGroupPlan; const pUses: string): string; static;
     function BuildHubText(var pPlan: THubGroupPlan; const pHubText: string): Boolean;
     function PlanSpoke(const pPlan: THubGroupPlan; const pStem: string): THubSpoke;
     procedure RewriteReceivers(const pPlan: THubGroupPlan; var pSpoke: THubSpoke; const pText: string);
@@ -317,8 +317,8 @@ type
     function RoutineOf(const pName: string): THubRoutine;
     procedure PlanRoutines(var pPlan: THubGroupPlan);
     procedure InvertCalls(const pPlan: THubGroupPlan; var pSpoke: THubSpoke);
-    procedure FinishSpoke(const pPlan: THubGroupPlan; var pSpoke: THubSpoke);
-    function AddRoutineAssigns(var pPlan: THubGroupPlan): Boolean;
+    class procedure FinishSpoke(const pPlan: THubGroupPlan; var pSpoke: THubSpoke); static;
+    class function AddRoutineAssigns(var pPlan: THubGroupPlan): Boolean; static;
     procedure Predict(var pPlan: THubGroupPlan);
   public
     constructor Create(const pStore, pLibrary: ISymbolStore; const pGraph: TCycleGraph);
@@ -844,7 +844,7 @@ begin
   end;
 end;
 
-function THubSurfacePlanner.BuildSurfaceText(const pPlan: THubGroupPlan; const pUses: string): string;
+class function THubSurfacePlanner.BuildSurfaceText(const pPlan: THubGroupPlan; const pUses: string): string;
 var
   L: TList<string>;
 begin
@@ -1221,7 +1221,7 @@ begin
 end;
 
 { the spoke's uses entry of the hub: the surface unit replaces it, or joins it while a keeper is left }
-procedure THubSurfacePlanner.FinishSpoke(const pPlan: THubGroupPlan; var pSpoke: THubSpoke);
+class procedure THubSurfacePlanner.FinishSpoke(const pPlan: THubGroupPlan; var pSpoke: THubSpoke);
 var
   Entry, EntryLen: Integer;
 begin
@@ -1374,7 +1374,7 @@ end;
 
 { P3: the hub assigns every inverted routine's pointer in its initialization section (created before
   `finalization` / the unit's `end.` when it has none) }
-function THubSurfacePlanner.AddRoutineAssigns(var pPlan: THubGroupPlan): Boolean;
+class function THubSurfacePlanner.AddRoutineAssigns(var pPlan: THubGroupPlan): Boolean;
 var
   Lines  : TList<string>;
   Assigns: TList<string>;

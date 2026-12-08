@@ -48,7 +48,7 @@ type
   /// filter by "any method-shaped kind" / "any type-defining kind" in one test.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LexicalScopeDeclaresValue (DRagLint.Index.CallResolver.pas) (+9 more)</para>
+  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LexicalScopeDeclaresValue (DRagLint.Index.CallResolver.pas) (+11 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSymbolKindSet = set of TSymbolKind;
@@ -79,7 +79,8 @@ type
     NotCallable: Int64;
     /// <summary>Declined: the site takes the routine as a VALUE -- `@F`, or the
     /// whole right side of an assignment / a whole argument whose declared type
-    /// is procedural.</summary>
+    /// is procedural. 1.68 (GH24ADDR): a CERTAIN one is not declined any more -- it earns a
+    /// call_edges row of kind 'address' -- and is still counted here.</summary>
     ProcValue  : Int64;
     /// <summary>Declined: the enclosing routine contains a `with`, whose
     /// subject may supply the name.</summary>
@@ -190,7 +191,7 @@ type
   /// rungs would have made, so its declines are as important to see as its
   /// bindings. Files counts the sources parsed for their with statements.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.InlineInitHeadIsValue (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.VariableArgShape (DRagLint.Index.CallResolver.pas) ? (+4 more)</para>
+  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.InlineInitHeadIsValue (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.VariableArgShape (DRagLint.Index.CallResolver.pas) ? (+6 more)</para>
   /// <para>Used in units: DRagLint.Index.CallResolver</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -441,7 +442,7 @@ type
   /// receiver is a plain identifier chain: the chain itself, for the library
   /// oracle to read as a type, a global or a unit-qualified type.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Index.CallResolver.TCallResolver.ResolveDeclaredMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfInheritedReceiver (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas) (+11 more)</para>
+  /// <para>Used by: DRagLint.Index.CallResolver.TCallResolver.ResolveDeclaredMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfInheritedReceiver (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas) (+13 more)</para>
   /// <para>Used in units: DRagLint.Index.CallResolver</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -471,7 +472,7 @@ type
   /// qualified name. Via names where the type came from: decl, result, member,
   /// cast, ctor, inline; literal is reserved (no rung types a literal yet).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.RefElementType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TargetStaticType (DRagLint.Index.CallResolver.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.RefElementType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefSubscriptType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TargetStaticType (DRagLint.Index.CallResolver.pas) (+2 more)</para>
   /// <para>Used in units: DRagLint.Index.CallResolver, DRagLint.Storage.SQLite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -529,7 +530,7 @@ type
   /// Not thread-safe; single owning thread only. Holds the ISymbolStore
   /// for the resolver's lifetime -- the store must outlive the resolver.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveEnumValueRefs (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveMemberReadRefs (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveParenlessCallRefs (DRagLint.Storage.SQLite.pas) ? (+8 more)</para>
+  /// <para>Used by: declaration (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveEnumValueRefs (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveMemberReadRefs (DRagLint.Storage.SQLite.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveParenlessCallRefs (DRagLint.Storage.SQLite.pas) ? (+10 more)</para>
   /// <para>Used in units: DRagLint.Storage.SQLite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -592,7 +593,7 @@ type
     /// routine's first line, which the pre-merge "any `with` above" scan read,
     /// went with that scan: the with scope is WithScopeAt's, per position.)
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.ResolveWriteRef (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.WriteScopeOf (DRagLint.Index.CallResolver.pas) (+1 more)</para>
+    /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget/6 (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget/7 (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.WriteScopeOf (DRagLint.Index.CallResolver.pas) (+2 more)</para>
     /// <para>Used in units: DRagLint.Index.CallResolver</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
@@ -637,6 +638,8 @@ type
     // FEnumStats.Bound because a unit var/const is not an enum value -- the
     // calls stage reconciles each against what it wrote.
     FUnitValueBound  : Int64;
+    // 1.68 EXT168-GH24ADDR: edges this resolver returned with EdgeKind 'address' (see AddressEdges).
+    FAddressEdges    : Int64;
     // E-RENAME-RESIDUE (1.52): the default property TypeOfSelectorChain's LAST '[' selector took, and
     // the type it was looked up on; 0 when that selector was not a default-property step. Read by
     // ResolveIndexAccess right after the call, reset per selector.
@@ -749,6 +752,10 @@ type
       file (ref id -> stored row), loaded on that file's first rung-5 miss; FKeptFileId names it. }
     FKeptRefs  : TDictionary<Int64, TReference>;
     FKeptFileId: Int64;
+    { 1.67 COPYBIND-167: files.id of every COND-SEL project copy (project_copies). A copy of a library
+      unit is the LIBRARY's declaration: its types never count as the project's own (ProjectDeclaresTypeName;
+      1.67 TYU1B: ProjectDeclaresTypeAtSite for the library type-use stream). Read once at construction. }
+    FCopyFiles: TDictionary<Int64, Boolean>;
 
     /// <summary>1.52 EXTR: a call ref no store can bind this run keeps the library binding an earlier
     /// run wrote (refs.external_target / external_kind, and receiver_type_text when the stored row
@@ -771,6 +778,34 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure KeepStoredExternal(const ACallRef: TReference; var AEdge: TCallEdge);
+    /// <summary>1.67 COND-ORACLE (SPEC-COND-INDEX section 3): when the library oracle's last answer
+    /// came from a PROJECT COPY of a library unit (TLibraryOracle.LastLocalId), binds the edge to
+    /// this index's symbol the way rungs 3 / 3b bind a member of a project type, instead of
+    /// writing the library name onto refs.external_target.</summary>
+    /// <param name="ARef">The site; its Kind and NameText pick the rung.</param>
+    /// <param name="AArgCount">The site's argument count (ResolveOne); -1 where none is counted.</param>
+    /// <param name="AArgsKnown">False where the arguments were not counted.</param>
+    /// <param name="AEdge">The edge whose ExternalTarget the oracle just filled; replaced by a
+    /// project binding, or left as it is.</param>
+    /// <remarks>
+    /// Only a plain answer (LastKind '') whose symbol is a member of a project class / record /
+    /// interface is taken: the member is looked up again on that owner (LookupMethodOnType /
+    /// LookupMemberOnType), so overloads, confidence, an address-taken procedure and a
+    /// property's accessor come out exactly as for a receiver typed in the project. Anything
+    /// else keeps the name. A no-op when the project has no project_copies row.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.IsAddressTakenProcedure, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.CallResolver.TCallResolver.MemberAccessMode, DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor, DRagLint.Index.CallResolver.TCallResolver.SymbolById, SameText</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 48 lines (full implementation)</para>
+    /// <para>Reads: FOracle   Writes: FAddressEdges</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.IsAddressTakenProcedure"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.MemberAccessMode"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    procedure AdoptCopyAnswer(const ARef: TReference; AArgCount: Integer; AArgsKnown: Boolean; var AEdge: TCallEdge);
 
     /// <summary>The type a bare type name at ARef names, by Delphi's scope order;
     /// the shared lookup behind ResolveTypeUse and ResolveEnumCast.</summary>
@@ -783,18 +818,21 @@ type
     /// Counts nothing: each public caller keeps its own counters.
     /// 149 RB2 item 5: two or more used-unit types of the name are decided by Delphi's uses
     /// order (UsesOrderPick) at the ref's line, else 'ambiguous'.
+    /// 1.67 PTR167: at a bare site (no `&lt;` after the name) of a System built-in name (`P: Pointer`)
+    /// a GENERIC type of that name (Spring4D's `Pointer&lt;T&gt;`) is no candidate at any step; with
+    /// nothing else the use answers 0 / 'not-found', like the built-in.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumCast (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveExceptionType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveTypeRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveTypeUse (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: ChildrenOf, Copy, Default, DRagLint.Index.CallResolver.NamesGenericParam, DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind (+16 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveAttribute (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumCast (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveExceptionType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveTypeRead (DRagLint.Index.CallResolver.pas) (+1 more)</para>
+    /// <para>Calls: ChildrenOf, Copy, Default, DRagLint.Index.CallResolver.IsSystemBuiltinTypeName, DRagLint.Index.CallResolver.NamesGenericParam, DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.CopyArityMismatch (+20 more)</para>
     /// <para>Returns: 0; UnitQualifiedType(Rcv); FindChildOfKind(Cur.Id, ARef.NameText, TYPE_LIKE, False).Id; FindChildOfKind(Anc.SymbolId, ARef.NameText, TYPE_LIKE, False).Id; S.Id; UsesOrderPick(Ids, ARef.FileId, ARef.StartLine)</para>
-    /// <para>Complexity: 43 (cyclomatic, outer body), 176 lines (full implementation)</para>
-    /// <para>Reads: FIncHost, FNameToCands</para>
+    /// <para>Complexity: 53 (cyclomatic, outer body), 198 lines (full implementation)</para>
+    /// <para>Reads: FNameToCands, FIncHost, FCopyFiles</para>
     /// <para>Mutates: AReason (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.IsSystemBuiltinTypeName"/>
     /// <seealso cref="DRagLint.Index.CallResolver.NamesGenericParam"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BareReadSite"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CandInScope"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LookupTypeName(const ARef: TReference; out AReason: string): Int64;
@@ -839,7 +877,7 @@ type
     /// <returns>'|' when nothing is declared or the text cannot be read.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ValueDeclaredText (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse.DeclaredInScope (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ValueDeclaredText (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.CodeTokens, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TCallResolver.LocalDeclNamesOf.IsDeclMark, DRagLint.Index.CallResolver.TCallResolver.LocalDeclNamesOf.IsName, DRagLint.Index.CallResolver.TCallResolver.SymbolById, IsIdentStart, Min, Pos</para>
     /// <para>Complexity: 23 (cyclomatic, outer body), 71 lines (full implementation)</para>
     /// <para>Reads: FLocalDecls</para>
@@ -861,23 +899,55 @@ type
     /// before the site (an anonymous method's var section can follow it). For an INLINE `var` it is True only when the declaration lies
     /// at or before the site and the block it sits in -- a `for var` loop's body,
     /// else the enclosing begin/try/case/repeat block -- has not closed before
-    /// the site. False when the text cannot be read.</returns>
+    /// the site, and (1.67 EXT-CATCH UBA-1) the site is not inside the declaration itself
+    /// (its initializer up to the `;`, a `for var` header up to the `do`). False when the
+    /// text cannot be read.</returns>
     /// <remarks>
     /// Text-based, conservative: a block shape it does not model reads
     /// as closed, which only declines.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.OuterLocalInScopeAt (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: CharInSet, Copy, DRagLint.Index.CallResolver.CodeTokens, DRagLint.Index.CallResolver.InlineScopeOpen, DRagLint.Index.CallResolver.InlineVarAt, DRagLint.Index.CallResolver.PosAtOrBefore, DRagLint.Index.CallResolver.TCallResolver.LinesOf, SameText</para>
-    /// <para>Returns: (ADecl.StartLine &lt; ALine) or ((ADecl.StartLine = ALine) and (ADecl.StartCol &lt;= ACol)); InlineScopeOpen(CodeTokens(Lines, ADecl.StartLine, ADecl.StartCol, ALine, ACol), IsFor); PosAtOrBefore(ALine, ACol, ADecl.EndLine, ADecl.EndCol)</para>
-    /// <para>Complexity: 13 (cyclomatic, outer body), 20 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.OuterLocalInScopeAt (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers/5</para>
+    /// <para>Returns: LocalScopeCovers(ADecl, AFileId, ALine, ACol, Pending)</para>
+    /// <para>Overload 1 of 2</para>
+    /// <para>Directives: overload</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function LocalScopeCovers(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer): Boolean; overload;
+    /// <summary>1.67 EXT-CATCH UBA-1: LocalScopeCovers, also telling WHY an inline `var` does not
+    /// cover the site.</summary>
+    /// <param name="ADecl">As for the other overload.</param>
+    /// <param name="AFileId">As for the other overload.</param>
+    /// <param name="ALine">As for the other overload.</param>
+    /// <param name="ACol">As for the other overload.</param>
+    /// <param name="APending">OUT: True when ADecl is an inline `var` and the site lies inside
+    /// its own declaration -- after its name, before the `;` that ends `var X := expr` or the `do`
+    /// of a `for var` header. dcc reads a name there in the scope outside the new local
+    /// (`var Syn:= Lines(SYN)` reads the constant SYN), so the caller looks further out.</param>
+    /// <returns>As for the other overload; always False when APending is True.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers/4 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget/7 (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: CharInSet, Copy, DRagLint.Index.CallResolver.CodeTokens, DRagLint.Index.CallResolver.InlineDeclOpen, DRagLint.Index.CallResolver.InlineScopeOpen, DRagLint.Index.CallResolver.InlineVarAt, DRagLint.Index.CallResolver.PosAtOrBefore, DRagLint.Index.CallResolver.TCallResolver.LinesOf, SameText</para>
+    /// <para>Returns: (ADecl.StartLine &lt; ALine) or ((ADecl.StartLine = ALine) and (ADecl.StartCol &lt;= ACol)); not APending and InlineScopeOpen(Toks, IsFor); PosAtOrBefore(ALine, ACol, ADecl.EndLine, ADecl.EndCol)</para>
+    /// <para>Overload 2 of 2</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 28 lines (full implementation)</para>
+    /// <para>Mutates: APending (out)</para>
+    /// <para>Directives: overload</para>
     /// <seealso cref="DRagLint.Index.CallResolver.CodeTokens"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.InlineDeclOpen"/>
     /// <seealso cref="DRagLint.Index.CallResolver.InlineScopeOpen"/>
     /// <seealso cref="DRagLint.Index.CallResolver.InlineVarAt"/>
     /// <seealso cref="DRagLint.Index.CallResolver.PosAtOrBefore"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LinesOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function LocalScopeCovers(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer): Boolean;
+    function LocalScopeCovers(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer;
+      out APending: Boolean): Boolean; overload;
     /// <summary>Review 2026-10-23 (W5-res2): the local or parameter named AName
     /// of ARef's enclosing routine that ARef's site sees -- the nearest
     /// declaration at or before the site whose block covers it, the rule
@@ -894,8 +964,8 @@ type
     /// ADeclared with a zero-Id result is 'ambiguous': the caller
     /// declines, and the name still shadows fields, unit values and types.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitHeadIsValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName/3 (DRagLint.Index.CallResolver.pas) (+3 more)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.InsertNearestFirst, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers, DRagLint.Index.CallResolver.TCallResolver.OuterLocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, SameText</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicTarget (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitHeadIsValue (DRagLint.Index.CallResolver.pas) (+5 more)</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.InsertNearestFirst, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers/4, DRagLint.Index.CallResolver.TCallResolver.OuterLocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, SameText</para>
     /// <para>Returns: Default(TSymbol); OuterLocalInScopeAt(ARef, AName)</para>
     /// <para>Mutates: ADeclared (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.InsertNearestFirst"/>
@@ -918,7 +988,7 @@ type
     /// tests\callresolve\run_nested_outer_local_bind.ps1.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.InsertNearestFirst, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers, DRagLint.Index.CallResolver.TCallResolver.SymbolById, SameText</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.InsertNearestFirst, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers/4, DRagLint.Index.CallResolver.TCallResolver.SymbolById, SameText</para>
     /// <para>Returns: Default(TSymbol)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.InsertNearestFirst"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
@@ -944,7 +1014,7 @@ type
     /// tests\callresolve\run_inline_var_ctor_bind.ps1 and run_forin_element_bind.ps1. Memoised per
     /// declaration.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TargetStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName/3 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeHead (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ValueDeclaredText (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TargetStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName/3 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ValueDeclaredText (DRagLint.Index.CallResolver.pas) (+1 more)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType</para>
     /// <para>Returns: ADecl.Signature; DecideInlineInitType(ADecl)</para>
     /// <para>Reads: FInlineInitTypes   Writes: FInlineInitTypes</para>
@@ -962,10 +1032,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LocalTypeText (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: CharInSet, Copy, Default, DRagLint.Index.CallResolver.InlineVarAt, DRagLint.Index.CallResolver.IsIdentChain, DRagLint.Index.CallResolver.ParseAsInit, DRagLint.Index.CallResolver.ParseForInIdent, DRagLint.Index.CallResolver.ParseIndexInit, DRagLint.Index.CallResolver.ParseInlineInit, DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (+18 more)</para>
+    /// <para>Calls: CharInSet, Copy, Default, DRagLint.Index.CallResolver.InlineVarAt, DRagLint.Index.CallResolver.IsIdentChain, DRagLint.Index.CallResolver.ParseAsInit, DRagLint.Index.CallResolver.ParseForInIdent, DRagLint.Index.CallResolver.ParseIndexInit, DRagLint.Index.CallResolver.ParseInlineInit, DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (+19 more)</para>
     /// <para>Returns: ''; ValueElementTypeText(Site, Collection, True); CollectionElementOfText(Text, FromFile, FromScope, ADecl.FileId, ADecl.ParentId); DefType; if TypeTextSameAt(CastType, ADecl.FileId, ADecl.ParentId, ADecl.FileId, ADecl.ParentId) then CastType else ''; ValueElementTypeText(Site, Subscripted, False); LibraryFunctionResultText(Site, Lone); InlineInitMemberType(TypeId, Init.TypeText, Init.Member, ADecl.FileId); Init.TypeText; InlineInitCallType(Site, Init.Head, Init.Call); Text; LibraryFunctionResultText(Site, Init.Head)</para>
     /// <para>Complexity: 41 (cyclomatic, outer body), 95 lines (full implementation)</para>
-    /// <para>Reads: FNameToRoutines, FNameToCands</para>
+    /// <para>Reads: FNameToRoutines</para>
     /// <seealso cref="DRagLint.Index.CallResolver.InlineVarAt"/>
     /// <seealso cref="DRagLint.Index.CallResolver.IsIdentChain"/>
     /// <seealso cref="DRagLint.Index.CallResolver.ParseAsInit"/>
@@ -1129,24 +1199,129 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ValueElementTypeText(const ASite: TReference; const AName: string; AIterating: Boolean): string;
+    /// <summary>1.67 COPYBIND-167: True when the project declares a type named ALc ITSELF -- a type
+    /// candidate (FNameToCands) in a file that is not a COND-SEL project copy.</summary>
+    /// <param name="ALc">The lower-cased simple type name.</param>
+    /// <returns>False when no candidate carries the name, or when every one lives in a project copy.</returns>
+    /// <remarks>
+    /// The library collection recognizers (LibraryListElementText, LibraryIndexedElementText)
+    /// decline a name the project declares, so a project's own TList is never read as the library's.
+    /// A project copy of the library unit (System.Generics.Collections, Spring.Collections, or
+    /// System.Classes with its non-generic TList) IS the library's declaration: before this, a copy made
+    /// every `List[i].Member` through TList / TDictionary decline (YADF: 241 refs bound -> unbound).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryListElementText (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Returns: False</para>
+    /// <para>Reads: FNameToCands, FCopyFiles</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function ProjectDeclaresTypeName(const ALc: string): Boolean;
+    /// <summary>1.67 COPYBIND-167: drops from AMatches[AFrom..] every routine declared in a COND-SEL
+    /// project copy, when at least one candidate there is declared OUTSIDE the copies.</summary>
+    /// <param name="AMatches">The routine candidates of one bare name; edited in place.</param>
+    /// <param name="AFrom">The first entry the calling rung added; earlier entries are left alone.</param>
+    /// <remarks>
+    /// Before 1.67 a library routine was never a candidate (the library answers only through
+    /// the oracle), so a project routine named like an RTL one (BASICSF.BoolToStr beside
+    /// System.SysUtils.BoolToStr) was the one answer; a copy keeps that answer instead of making the
+    /// call ambiguous (M2022: 14 refs bound -> unbound). A routine only a copy declares stays: that is
+    /// the binding the copy adds. A no-op without project copies.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitLevelRoutine (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Reads: FCopyFiles</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    procedure DropCopiesBesideOwn(AMatches: TList<TSymbol>; AFrom: Integer);
+    /// <summary>1.67 COPYBIND-167: True when ACand is declared in a COND-SEL project copy and its
+    /// genericity contradicts the site's -- a generic text (`TArray&lt;X&gt;`) never names a non-generic
+    /// type, a bare one never a generic type.</summary>
+    /// <param name="ACand">A type candidate of the site's name (FNameToCands).</param>
+    /// <param name="ASiteGeneric">1 the site's text is generic, 0 bare, -1 unknown (never a mismatch).</param>
+    /// <returns>True for a copy candidate the site cannot name.</returns>
+    /// <remarks>
+    /// Before 1.67 a library type was never a candidate, so such a text stayed typed by text
+    /// only. A copy of System.Generics.Collections adds its static class TArray, a copy of System.Classes
+    /// the non-generic TList: without this every `TArray&lt;X&gt;` bound to the static class (YADF: 1,186
+    /// ref types) and `TList&lt;X&gt;.Create` to System.Classes.TList. Non-copy candidates keep the
+    /// existing rules.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.SymbolById, Trim</para>
+    /// <para>Returns: (Trim(SymbolById(ACand.Id).GenericParams) &lt;&gt; '') &lt;&gt; (ASiteGeneric = 1)</para>
+    /// <para>Reads: FCopyFiles</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function CopyArityMismatch(const ACand: TSymbol; ASiteGeneric: Integer): Boolean;
+    /// <summary>1.67 COPYBIND-167: the first method named AName on ATypeId's chain when EVERY such method
+    /// declares one and the same return type, else 0.</summary>
+    /// <param name="ATypeId">The owner type (a COND-SEL copy type at the one caller).</param>
+    /// <param name="AName">The method name.</param>
+    /// <returns>A method id whose return type stands for the whole overload set, or 0.</returns>
+    /// <remarks>
+    /// TypeOfCallChain asks it only for a copy type: before 1.67 the library oracle stepped such
+    /// a chain by name, whatever overload was meant (TStringBuilder.Append(..).Append).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.ChainStep (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain, DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, LowerCase</para>
+    /// <para>Returns: 0; Matches[0].Id</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.SignatureReturnType"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.NormalizeTypeLeaf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function SharedResultOverload(ATypeId: Int64; const AName: string): Int64;
+    /// <summary>1.67 COPYBIND-167: the `indexed default` property on ATypeId's chain (the type, then its
+    /// resolved ancestors, nearest first), or 0.</summary>
+    /// <param name="ATypeId">A class / record / interface id.</param>
+    /// <returns>The property id, or 0.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveIndexAccess (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.DefaultIndexedProperty.OwnDefault, SameText</para>
+    /// <para>Returns: OwnDefault(ATypeId); OwnDefault(A.SymbolId)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DefaultIndexedProperty.OwnDefault"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function DefaultIndexedProperty(ATypeId: Int64): Int64;
     /// <summary>1.43 (recv2): T of a library list written `TList&lt;T&gt;`, read by its name.</summary>
     /// <param name="AText">The type text, generic arguments included.</param>
     /// <param name="AFileId">The file AText is written in.</param>
     /// <returns>The one type argument of TList or TObjectList in a unit using
     /// System.Generics.Collections, or of IList or IReadOnlyList in a unit using Spring.Collections,
-    /// when no project type carries the name; else ''. These four enumerate and subscript to T.</returns>
+    /// when the project declares no type of the name itself (ProjectDeclaresTypeName: a COND-SEL
+    /// project copy does not count); else ''. These four enumerate and subscript to T.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, LowerCase, Trim</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeName, LowerCase, Trim</para>
     /// <para>Returns: ''; Trim(Arg)</para>
     /// <para>Complexity: 16 (cyclomatic, outer body), 21 lines (full implementation)</para>
-    /// <para>Reads: FNameToCands</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeName"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LibraryListElementText(const AText: string; AFileId: Int64): string;
@@ -1156,19 +1331,18 @@ type
     /// <param name="AText">The collection's type text, as declared.</param>
     /// <param name="AFileId">The unit that wrote AText: its uses clause must name the collection's unit.</param>
     /// <returns>The element text as written, or '' when AText is no such collection or the project
-    /// declares a type of that name.</returns>
+    /// declares a type of that name itself (ProjectDeclaresTypeName: a project copy does not count).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.ApplySelector (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.DefaultElement (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.ValueElementTypeText (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.LibraryListElementText, LowerCase, Trim</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.OwnTypeIndexedElement (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.ApplySelector (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.DefaultElement (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.ValueElementTypeText (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.LibraryListElementText, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeName, LowerCase, Trim</para>
     /// <para>Returns: LibraryListElementText(AText, AFileId); Trim(AText.Substring(Comma + 1, Length(AText) - Comma - 2))</para>
     /// <para>Complexity: 20 (cyclomatic, outer body), 28 lines (full implementation)</para>
-    /// <para>Reads: FNameToCands</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LibraryListElementText"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeName"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LibraryIndexedElementText(const AText: string; AFileId: Int64): string;
@@ -1187,16 +1361,15 @@ type
     /// the ancestors).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ValueElementTypeText (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Index.CallResolver.IsPlainTypeRef, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.ScopeNamesGeneric, DRagLint.Index.CallResolver.TCallResolver.SymbolById, LowerCase, SameText, Trim</para>
-    /// <para>Returns: ''; Args[I]; PropType</para>
-    /// <para>Complexity: 27 (cyclomatic, outer body), 67 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.ApplySelector (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.ValueElementTypeText (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.IsPlainTypeRef, DRagLint.Index.CallResolver.SplitTypeArgList, DRagLint.Index.CallResolver.TCallResolver.OwnTypeIndexedElement, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.ScopeNamesGeneric, DRagLint.Index.CallResolver.TCallResolver.SymbolById, LowerCase, Trim</para>
+    /// <para>Returns: ''; OwnTypeIndexedElement(SymbolById(ResolveTypeNameToSymbol(Head, ADeclFile, Open &gt; 0)), Args, ADeclFile, ADeclScope, AFile, AScope)</para>
     /// <para>Mutates: AFile (out), AScope (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.IsPlainTypeRef"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.SplitTypeArgList"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.OwnTypeIndexedElement"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ScopeNamesGeneric"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function OwnIndexedElementText(const AText: string; ADeclFile, ADeclScope: Int64; out AFile, AScope: Int64): string;
@@ -1215,8 +1388,22 @@ type
     /// an arity differs, a heritage edge mixes passed-through parameters with written types
     /// (`class(TBase&lt;T, TFoo&gt;)`), an edge argument wraps a parameter (`TList&lt;T&gt;`), or the chain is longer
     /// than MAX_ANCESTOR_HOPS.</returns>
-    /// <remarks>Only the FIRST heritage entry (the class parent) is climbed; interfaces are not searched
-    /// for a default property.</remarks>
+    /// <remarks>
+    /// Only the FIRST heritage entry (the class parent) is climbed; interfaces are not searched
+    /// for a default property.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.OwnIndexedElementText (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Index.CallResolver.SplitTypeArgList, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TypeTextNamesParam, SameText, Trim</para>
+    /// <para>Returns: ''; Args[I]; PropType; Element</para>
+    /// <para>Complexity: 27 (cyclomatic, outer body), 98 lines (full implementation)</para>
+    /// <para>Mutates: AFile (out), AScope (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.SplitTypeArgList"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function OwnTypeIndexedElement(const AOwner: TSymbol; const AArgs: TArray<string>; AArgFile, AArgScope: Int64;
       out AFile, AScope: Int64): string;
     /// <summary>1.43 (recv2): the element type of a collection type written AText.</summary>
@@ -1373,6 +1560,30 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProjectDeclaresBare(const ASite: TReference; const AName: string): Boolean;
+    /// <summary>1.67 TYU1B: ProjectDeclaresBare for the library TYPE-use stream: True when a
+    /// declaration of this index keeps ASite's type name from a library target.</summary>
+    /// <param name="ASite">A `type_use` ref; NameText, FileId and EnclosingSymbolId set.</param>
+    /// <returns>True when a type, an UNSCOPED enum value, a unit-level value or routine of the
+    /// project spells the name, or the enclosing routine / class chain declares it.</returns>
+    /// <remarks>
+    /// Two kinds of declaration do not count, unlike ProjectDeclaresBare: a value of a
+    /// SCOPEDENUMS enum (reachable only as Enum.Value, UnitScopeWriteTarget's E14 rule), and a
+    /// declaration in a project COPY of a library unit (FCopyFiles) unless the site is in that
+    /// unit -- a copy is library code, which TLibraryOracle.BindTypeName judges by visibility
+    /// through the copy overlay. Storage's LIBTYPE universe leaves out the same two kinds.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite.AnyCounts, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite.Counts, DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName, LowerCase</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 28 lines (full implementation)</para>
+    /// <para>Reads: FNameToCands, FNameToUnitValues, FNameToRoutines, FNameToEnumValues</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite.AnyCounts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite.Counts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.RoutineDeclaresName"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function ProjectDeclaresTypeAtSite(const ASite: TReference): Boolean;
     /// <summary>1.51.1 B06: the result type name of the LIBRARY unit-level function the bare name
     /// AName stands for at ASite (`HiLibReg` in `HiLibReg.OpenKey`, `HiLibReg().OpenKey`,
     /// `var R := HiLibReg`).</summary>
@@ -1383,7 +1594,7 @@ type
     /// exactly one function (TLibraryOracle.RoutineResultText), or the result type is generic.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeCallHead (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.FileOwnUses, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.LibraryScopeType, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresBare, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith, DRagLint.Index.LibraryOracle.NormalizeTypeLeaf, DRagLint.Index.LibraryOracle.TLibraryOracle.RoutineResultText, IsValidIdent</para>
     /// <para>Returns: ''; NormalizeTypeLeaf(Text)</para>
     /// <para>Reads: FExtraStores, FWith, FOracle</para>
@@ -1513,7 +1724,7 @@ type
     /// <returns>Default(TSymbol) when the file has no symbols.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse.DeclaredInScope (DRagLint.Index.CallResolver.pas) ?</para>
     /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.FileTypesOf, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
     /// <para>Returns: Default(TSymbol); S; Root</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileTypesOf"/>
@@ -1588,7 +1799,7 @@ type
     /// v151 INC (OQ18), its host unit's (RefUnitFile maps the ref side) -- for a multi-host
     /// include only during the per-host pass (FCurHost).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitBareResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupUnitLevelRoutine (DRagLint.Index.CallResolver.pas) (+8 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitBareResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas) (+10 more)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.RefUnitFile, DRagLint.Index.CallResolver.TCallResolver.UnitFileOfDecl</para>
     /// <para>Returns: (ADeclFileId = ARefFileId) or (UnitFileOfDecl(ADeclFileId) = RefUnitFile(ARefFileId))</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.RefUnitFile"/>
@@ -1642,7 +1853,7 @@ type
     /// of one define context of its include (1.52 EXTINC: resolved under that context's hosts only).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead (DRagLint.Index.CallResolver.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveEnumValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead (DRagLint.Index.CallResolver.pas) (+5 more)</para>
     /// <para>Returns: (FCurHost.IncFileId = 0) and (FIncHosts.Count &gt; 0) and FIncHosts.TryGetValue(ARef.FileId, L)</para>
     /// <para>Reads: FCurHost, FIncHosts, FRefHosts</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
@@ -1763,7 +1974,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AcrossHostsCall(const ACallRef: TReference): TCallEdge;
@@ -1833,6 +2044,9 @@ type
     /// section of the type text is not known, so a split across sections still answers 0).</summary>
     /// <param name="ATypeText"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ADeclFileId"><!-- drag-lint:auto type -->Int64</param>
+    /// <param name="AGenericHead">True when the caller stripped the type arguments of a generic text
+    /// (`TList&lt;X&gt;` passed as `TList`): the bare text then names the generic, and the 1.67 PTR167
+    /// built-in rule below does not apply. Default False: ATypeText is the text as written.</param>
     /// <returns><!-- drag-lint:auto -->Int64 -- Observed: 0; Cands[InScopeIdx].Id;
     /// Cands[0].Id; FullDeclOverForward(Cands, ADeclFileId, False, LtPos &gt; 0);
     /// FullDeclOverForward(Cands, ADeclFileId, True, LtPos &gt; 0);
@@ -1841,20 +2055,24 @@ type
     /// 149-RB1: a forward declaration (`TH = class;`: no heritage, no members, a
     /// later same-kind candidate in the same file) is not a second candidate --
     /// FullDeclOverForward answers the full declaration before the shadowing tie-break.
+    /// 1.67 PTR167: a bare text (no `&lt;`, AGenericHead False) that names a System built-in type
+    /// (IsSystemBuiltinTypeName: Pointer, Integer, Cardinal, ...) never answers a GENERIC type of that
+    /// name -- Spring4D's `Pointer&lt;T&gt;` is not the built-in Pointer; Delphi tells them apart by arity.
+    /// With no non-generic candidate left the text answers 0, like any built-in.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitMemberResultText (DRagLint.Index.CallResolver.pas) (+18 more)</para>
-    /// <para>Calls: ChangeFileExt, ChildrenOf, Copy, Default, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol.FullDeclOverForward, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol.PickShadowingType, EndsText (+6 more)</para>
-    /// <para>Complexity: 14 (cyclomatic, outer body), 156 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias (DRagLint.Index.CallResolver.pas) (+22 more)</para>
+    /// <para>Calls: ChangeFileExt, ChildrenOf, Copy, Default, DRagLint.Index.CallResolver.IsSystemBuiltinTypeName, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.CopyArityMismatch, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol.FullDeclOverForward (+8 more)</para>
+    /// <para>Complexity: 24 (cyclomatic, outer body), 188 lines (full implementation)</para>
     /// <para>Reads: FNameToCands</para>
     /// <para>Pure</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.IsSystemBuiltinTypeName"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CandInScope"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CopyArityMismatch"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProfBegin"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProfEnd"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol.FullDeclOverForward"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol.PickShadowingType"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64): Int64;
+    function ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean = False): Int64;
     /// <summary>B9 F1: the static type a reference to ATarget has. Memoised on the
     /// target. Via = '' when it has none (a procedure, a type name).</summary>
     /// <param name="ATarget">The symbol the reference is bound to.</param>
@@ -1888,11 +2106,11 @@ type
     /// <returns>The qualified name of the library member, or ''.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveDeclaredMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Index.CallResolver.TCallResolver.BindExternally.ScopeType, DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.FileOwnUses, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.FirstUnresolvedAncestorName, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.ProfBegin (+11 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveDeclaredMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveIndexAccess (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Index.CallResolver.TCallResolver.BindExternally.ScopeType, DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.FileOwnUses, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.FirstUnresolvedAncestorName, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.ProfBegin (+12 more)</para>
     /// <para>Returns: ''; FOracle.BindBare(ACallRef.NameText, FileUsesUnits(ACallRef.FileId), ScopeType, Reason, FileOwnUses(ACallRef.FileId)); FOracle.Bind(Anc, AText.Pending, ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), Reason); FOracle.Bind(AText.Text + AText.Args, AText.Pending, ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), Reason); FOracle.BindIntrinsic(AReceiver, ACallRef.NameText, FileUsesUnits(ACallRef.FileId))</para>
-    /// <para>Complexity: 33 (cyclomatic, outer body), 108 lines (full implementation)</para>
-    /// <para>Reads: FNameToRoutines, FOracle, FDeclFileUses, FStore, FNameToCands, FNameToUnitValues</para>
+    /// <para>Complexity: 41 (cyclomatic, outer body), 118 lines (full implementation)</para>
+    /// <para>Reads: FNameToRoutines, FOracle, FCopyFiles, FDeclFileUses, FStore, FNameToUnitValues</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BindExternally.ScopeType"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName"/>
@@ -1943,12 +2161,26 @@ type
     /// <param name="ARcvType">What TypeReceiver reached for ARcv (its Text is the iterable's type).</param>
     /// <returns>INTRINSIC_FORIN_GET_ENUMERATOR / _MOVE_NEXT / _CURRENT, or '' -- a class, record or
     /// interface iterable, an untyped one, REF_RECEIVER_TOO_LONG, or DRAGLINT_FORIN_INTRINSIC_OFF=1.</returns>
-    /// <remarks>Called only after every project rung declined, so a project GetEnumerator (a record
+    /// <remarks>
+    /// Called only after every project rung declined, so a project GetEnumerator (a record
     /// helper for string, say) still wins. The declared type comes from the local / parameter the
     /// iterable names, else from ARcvType.Text, else (G79, 1.61) from the signature of a field of
     /// the enclosing class chain -- the only place an anonymous `array of X` type is written down;
     /// a project type alias is followed (ForInIntrinsicText),
-    /// a library one is asked of the oracle (IsForInIntrinsicType).</remarks>
+    /// a library one is asked of the oracle (IsForInIntrinsicType).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Core.Model.IsForInImplicitSite/4, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicText, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, IsValidIdent, SameText</para>
+    /// <para>Returns: ''; INTRINSIC_FORIN_GET_ENUMERATOR; INTRINSIC_FORIN_MOVE_NEXT; INTRINSIC_FORIN_CURRENT</para>
+    /// <para>Complexity: 20 (cyclomatic, outer body), 34 lines (full implementation)</para>
+    /// <para>Reads: FForInIntrinsicOff</para>
+    /// <seealso cref="DRagLint.Core.Model.IsForInImplicitSite"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicText"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LinesOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ForInIntrinsicTarget(const ARef: TReference; const ARcv: string; const ARcvType: TRcvTypeText): string;
     /// <summary>1.61 EXT item 11: is ATypeText (a declared type as written) one the compiler
     /// enumerates itself -- `array ...`, `set of ...`, `TArray&lt;T&gt;`, a string type -- following
@@ -1957,6 +2189,20 @@ type
     /// <param name="AFileId">The file whose scope names the type.</param>
     /// <param name="ADepth">Alias hops so far; callers pass 0.</param>
     /// <returns>True for an intrinsic iterable; False for a class / record / interface or unknown.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicTarget (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicText (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: Copy, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicText, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType, LowerCase, Trim</para>
+    /// <para>Returns: (Sym.Kind = skTypeAlias) and ForInIntrinsicText(Sym.Signature, Sym.FileId, ADepth + 1); FOracle.IsForInIntrinsicType(Trim(ATypeText), FileUsesUnits(AFileId))</para>
+    /// <para>Reads: FOracle</para>
+    /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.IsForInIntrinsicType"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ForInIntrinsicText(const ATypeText: string; AFileId: Int64; ADepth: Integer): Boolean;
     /// <summary>Item 4: the name of the FIRST ancestor of ATypeId (transitive,
     /// breadth-first) this index could not resolve -- a class-position (ordinal
@@ -1995,22 +2241,6 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ChainDeclaresName(ATypeId: Int64; const AName: string): Boolean;
-    /// <summary>Item 4: lower-cased unit names AFileId uses (both sections)
-    /// plus the uses of every .dpr in the index; cached per file.</summary>
-    /// <param name="AFileId">The referencing file.</param>
-    /// <returns>The names, lower-cased.</returns>
-    /// <remarks>
-    /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryListElementText (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, ExtractFileExt, LowerCase, SameText</para>
-    /// <para>Reads: FFileUses, FDprLoaded, FStore, FDprUses   Writes: FDprLoaded, FDprUses</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddVisibleUnitRoutines"/>
-    /// <!-- drag-lint:auto END -->
-    /// </remarks>
     /// <summary>150 INT: the unit scope names (DCC_Namespace) of one project file -- the stored
     /// project_settings fact, or the .dproj text when the index has no such rows.</summary>
     /// <param name="AProjectFileId">files.id of the .dpr / .dpk.</param>
@@ -2034,7 +2264,7 @@ type
     /// <returns>The names; empty when the file uses nothing.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveDeclaredMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveDeclaredMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveIndexAccess (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead (DRagLint.Index.CallResolver.pas) (+2 more)</para>
     /// <para>Calls: Copy, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits</para>
     /// <para>Returns: Copy(AllUses, Length(FDprUses), MaxInt)</para>
     /// <para>Reads: FDprUses</para>
@@ -2046,11 +2276,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FileOwnUses(AFileId: Int64): TArray<string>;
-    /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
-    /// <returns><!-- drag-lint:auto type -->TArray&lt;string&gt;</returns>
+    /// <summary>Item 4: lower-cased unit names AFileId uses (both sections)
+    /// plus the uses of every .dpr in the index; cached per file.</summary>
+    /// <param name="AFileId">The referencing file.</param>
+    /// <returns>The names, lower-cased.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FileOwnUses (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryListElementText (DRagLint.Index.CallResolver.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FileOwnUses (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryFunctionResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LibraryIndexedElementText (DRagLint.Index.CallResolver.pas) (+3 more)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd, DRagLint.Index.CallResolver.TCallResolver.ProjectNamespaces, ExtractFileExt, LowerCase, SameText</para>
     /// <para>Reads: FFileUses, FDprLoaded, FStore, FDprUses, FOracle   Writes: FDprLoaded, FDprUses</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
@@ -2067,7 +2299,7 @@ type
     /// TList&lt;TSymbol&gt;.Create.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.IsOneLineForward (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LevelMemberKind (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LexicalScopeDeclaresValue (DRagLint.Index.CallResolver.pas) (+13 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.IsOneLineForward (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LevelMemberKind (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LexicalParenlessLookup (DRagLint.Index.CallResolver.pas) (+16 more)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols</para>
     /// <para>Reads: FChildCache, FStore</para>
     /// <para>Pure</para>
@@ -2084,7 +2316,7 @@ type
     /// <returns><!-- drag-lint:auto -->TStringList -- Observed: TStringList.Create.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareReadSite (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FileIsStaleProbe (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InsideAnonymousMethod (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.IsAddressTakenProcedure (DRagLint.Index.CallResolver.pas) (+8 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareReadSite (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FileIsStaleProbe (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ForInIntrinsicTarget (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InsideAnonymousMethod (DRagLint.Index.CallResolver.pas) (+10 more)</para>
     /// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Index.CallResolver.TCallResolver.ProfBegin, DRagLint.Index.CallResolver.TCallResolver.ProfEnd</para>
     /// <para>Reads: FLineCache, FStore, FStaleFiles</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -2109,7 +2341,7 @@ type
     /// FStaleFiles.ContainsKey(AFileId).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareReadSite (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FileIsStaleProbe (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareReadSite (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DecideInlineInitType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FileIsStaleProbe (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefSubscriptType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor (DRagLint.Index.CallResolver.pas) (+3 more)</para>
     /// <para>Reads: FStaleFiles</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
@@ -2141,7 +2373,7 @@ type
     /// <returns><!-- drag-lint:auto -->TSymbol -- Observed: Default(TSymbol); S.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.IncludeMethodOwner (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType (DRagLint.Index.CallResolver.pas) (+9 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.IncludeMethodOwner (DRagLint.Index.CallResolver.pas) (+11 more)</para>
     /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.IsOneLineForward, SameText</para>
     /// <para>Pure</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 21 lines (full implementation)</para>
@@ -2201,6 +2433,7 @@ type
     /// <para>Calls: ContainsText, DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest.FitsSite, DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest.Shadowed, InRange, ParamListKey, ParamShapeKey, SameText, SignatureArityRange</para>
     /// <para>Returns: False; True</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 64 lines (full implementation)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest.FitsSite"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest.Shadowed"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
@@ -2208,8 +2441,8 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function NarrowToNearest(AMatches: TList<TSymbol>; AFrom, AArgCount: Integer;
-      AArgsKnown: Boolean): Boolean;
+    class function NarrowToNearest(AMatches: TList<TSymbol>; AFrom, AArgCount: Integer;
+      AArgsKnown: Boolean): Boolean; static;
     /// <summary>Choose one target from a set of same-named candidates, narrowing
     /// by argument count when the set is an overload set. Sets AConfidence
     /// ('certain' | 'ambiguous') and returns the chosen symbol id, or 0 when
@@ -2220,7 +2453,8 @@ type
     /// <param name="AArgsKnown">False when the call site could not be read, in
     /// which case arity is not consulted and the first candidate answers.</param>
     /// <param name="AConfidence"><!-- drag-lint:auto type -->out string</param>
-    /// <returns><!-- drag-lint:auto -->Int64 -- Observed: 0; AMatches[0].Id; Fit[0].Id.</returns>
+    /// <returns><!-- drag-lint:auto -->Int64 -- Observed: 0; AMatches[0].Id; Fit[0].Id;
+    /// if Fit.Count &gt; 1 then Fit[0].Id.</returns>
     /// <remarks>
     /// Arity NARROWS an existing name match and never widens one: when
     /// it cannot decide -- several candidates of one arity, or none that fits --
@@ -2285,14 +2519,14 @@ type
     /// arity decides nothing. Call after SiteArgShapes has read the site.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.NarrowByArgShapes (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.ParamTypeKey, DRagLint.Index.CallResolver.ParamTypeOfKey, DRagLint.Index.CallResolver.SignatureArityRange</para>
-    /// <para>Complexity: 18 (cyclomatic, outer body), 44 lines (full implementation)</para>
-    /// <para>Reads: FSiteShapesState, FSiteArgTypes</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.ParamTypeKey, DRagLint.Index.CallResolver.ParamTypeOfKey, DRagLint.Index.CallResolver.SignatureArityRange, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TypeKeyLeaf</para>
+    /// <para>Complexity: 27 (cyclomatic, outer body), 67 lines (full implementation)</para>
+    /// <para>Reads: FSiteShapesState, FSiteArgTypes, FSiteArgTypeIds</para>
     /// <seealso cref="DRagLint.Index.CallResolver.ParamTypeKey"/>
     /// <seealso cref="DRagLint.Index.CallResolver.ParamTypeOfKey"/>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureArityRange"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TypeKeyLeaf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure NarrowByExactArgTypes(AFit: TList<TSymbol>; AArgCount: Integer);
@@ -2305,14 +2539,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.NarrowByArgShapes (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Analysis.Purity.LexCallArguments, DRagLint.Index.CallResolver.ArgShapeOfText, DRagLint.Index.CallResolver.IsPlainIdent, DRagLint.Index.CallResolver.TCallResolver.VariableArgShape, Min, SameText</para>
+    /// <para>Calls: Copy, DRagLint.Analysis.Purity.LexCallArguments, DRagLint.Index.CallResolver.ArgShapeOfText, DRagLint.Index.CallResolver.IsDesignatorArg, DRagLint.Index.CallResolver.TCallResolver.VariableArgShape, Min, SameText</para>
     /// <para>Returns: (FSiteShapesState = 1) and (Length(FSiteShapes) = AArgCount)</para>
-    /// <para>Complexity: 18 (cyclomatic, outer body), 35 lines (full implementation)</para>
-    /// <para>Reads: FSiteLines, FSiteArgCount, FSiteShapesState, FSiteRef, FSiteShapes, FSiteArgTypes   Writes: FSiteShapesState, FSiteShapes, FSiteArgTypes</para>
+    /// <para>Complexity: 18 (cyclomatic, outer body), 37 lines (full implementation)</para>
+    /// <para>Reads: FSiteLines, FSiteArgCount, FSiteShapesState, FSiteRef, FSiteShapes, FSiteArgTypes, FSiteArgTypeIds   Writes: FSiteShapesState, FSiteShapes, FSiteArgTypes, FSiteArgTypeIds</para>
     /// <para>Mutates: AShapes (out)</para>
     /// <seealso cref="DRagLint.Analysis.Purity.LexCallArguments"/>
     /// <seealso cref="DRagLint.Index.CallResolver.ArgShapeOfText"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.IsPlainIdent"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.IsDesignatorArg"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.VariableArgShape"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <!-- drag-lint:auto END -->
@@ -2336,13 +2570,13 @@ type
     /// run's statistics are not inflated by these probes.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.SiteArgShapes (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.ParamFamily, DRagLint.Index.CallResolver.TCallResolver.TypeReceiver/3, LowerCase, SameText, StringReplace</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.ParamFamily, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore, LowerCase, SameText, StringReplace</para>
     /// <para>Returns: asUnknown; asIntVar; asFloatVar; asStrVar; asCharVar; asBoolVar</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 22 lines (full implementation)</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 31 lines (full implementation)</para>
     /// <para>Reads: FWith, FSiteRef</para>
-    /// <para>Mutates: ATypeKey (out)</para>
+    /// <para>Mutates: ATypeKey (out), ATypeId (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.ParamFamily"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeReceiver"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
@@ -2380,7 +2614,7 @@ type
     /// interface method and never an implementor. Pinned by
     /// tests\callresolve\run_interface_dispatch_bind.ps1.</para>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupLibraryTypeHelper (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfInheritedReceiver (DRagLint.Index.CallResolver.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.LookupLibraryTypeHelper (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas) (+5 more)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.IsImplementedInterface, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType.AddHelperMethods, DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest, DRagLint.Index.CallResolver.TCallResolver.PickFromMatches, SameText</para>
     /// <para>Complexity: 22 (cyclomatic, outer body), 114 lines (full implementation)</para>
     /// <para>Mutates: AConfidence (out)</para>
@@ -2407,7 +2641,7 @@ type
     /// declaration -- the nearest declaration is the one the source names. No
     /// arity to pick by, so no ambiguity: the first hit is the answer.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitMemberType (DRagLint.Index.CallResolver.pas) (+6 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas) (+9 more)</para>
     /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
@@ -2481,7 +2715,7 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: ''; 'read'; 'write'.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.IsIdentPart, DRagLint.Index.CallResolver.TCallResolver.LinesOf, Max</para>
     /// <para>Complexity: 18 (cyclomatic, outer body), 41 lines (full implementation)</para>
     /// <para>Pure</para>
@@ -2503,7 +2737,7 @@ type
     /// function / constructor / destructor, or the text around the ref is anything else.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: Copy, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TCallResolver.SymbolById, EndsText, StartsText, TrimLeft, TrimRight</para>
     /// <para>Returns: False; (After = '') or After.StartsWith(';') or StartsText('end', After) or StartsText('else', After)</para>
     /// <para>Complexity: 20 (cyclomatic, outer body), 36 lines (full implementation)</para>
@@ -2515,6 +2749,74 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsAddressTakenProcedure(const ARef: TReference; ATargetId: Int64): Boolean;
+    /// <summary>1.68 EXT168-PROCVAR: binds a `call` ref to the SLOT it calls through -- a local, parameter,
+    /// field, property or own-unit var / typed const whose declared type is procedural
+    /// (`vF(1)`, `pF(2)`, `FOnPing(Self)`, `pT[0].GetVal(1)`).</summary>
+    /// <param name="ACallRef">A ref of kind 'call' that no routine rung bound.</param>
+    /// <param name="AReceiver">The receiver text ('' for a bare call, 'Self', or a value chain).</param>
+    /// <param name="ATypeId">The type the receiver typed to (0 when unknown); read only when
+    /// AReceiver is not ''.</param>
+    /// <param name="AEdge">The edge being built; on True its TargetSymbolId is the slot,
+    /// Confidence 'certain', ValueOnly True, and ReceiverTypeSymbolId 0 for a bare call (the
+    /// implicit Self is not a receiver the source wrote). Untouched on False.</param>
+    /// <returns>True when the slot was found and AEdge bound; False for not a call ref, no slot of
+    /// the name in the nearest scope, a slot whose type is not procedural (or cannot be resolved
+    /// in this index), a local declared but not covering the site, or two own-unit values of the
+    /// name.</returns>
+    /// <remarks>
+    /// Scope order is the compiler's for a bare name -- a covering local / parameter,
+    /// then a field / property of the enclosing class chain, then a var / typed const of the own
+    /// unit. A used unit's interface var is NOT taken: it competes with every routine of the name
+    /// the other used units (the library) export, by uses-clause order, which is not modelled; the
+    /// indirect-call pass keeps its own by-name match for it. The identity only (ValueOnly): a
+    /// call_edges row targets a routine, never a variable.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.IsProceduralTypeText, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.LocalTypeText, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, LowerCase, SameText</para>
+    /// <para>Returns: False; True</para>
+    /// <para>Complexity: 16 (cyclomatic, outer body), 42 lines (full implementation)</para>
+    /// <para>Reads: FNameToUnitValues</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.IsProceduralTypeText"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LocalTypeText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function BindProceduralSlot(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;
+      var AEdge: TCallEdge): Boolean;
+    /// <summary>1.68: the type symbol a DECLARATION's type text names, read with the declaration
+    /// in hand -- ResolveTypeNameToSymbol plus two answers a name lookup cannot give.
+    /// EXT168-ANONREC: an inline `record ... end` (also packed / bitpacked) on a var, field or
+    /// local has no type symbol; its fields hang under the declaration itself, so the declaration
+    /// IS the type (`GVar.GI`, `Holder.FData.DA`). EXT168-OVLOCAL: a type declared in the routine
+    /// that declares ADecl (or a routine it is nested in) is the nearest scope -- two overloads'
+    /// local types share one qualified name, so a lookup by name alone sees two and declines.</summary>
+    /// <param name="ATypeText">The declared type text of ADecl (its signature / LocalTypeText).</param>
+    /// <param name="ADecl">The local / parameter / field / property / var symbol the text belongs to.</param>
+    /// <param name="AFileId">The file the text is read in (ResolveTypeNameToSymbol's scope).</param>
+    /// <returns>ADecl.Id for an inline record text whose fields the index hangs under ADecl; the
+    /// routine-local type's id when the text is one plain identifier a routine on ADecl's chain
+    /// declares; otherwise ResolveTypeNameToSymbol(ATypeText, AFileId), unchanged.</returns>
+    /// <remarks>
+    /// An inline record whose fields are NOT under ADecl (an index parsed before 1.68)
+    /// falls through unchanged (0). A parameter's type is read at the routine HEADER, before the
+    /// routine's own type section, so for a parameter the walk starts at the routine's parent;
+    /// the walk never starts for a class / record member or a unit-level value (their parent is
+    /// not a routine).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.ChainStep (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.TypeOfMember (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName/3 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: Copy, DRagLint.Index.CallResolver.IsIdentPart, DRagLint.Index.CallResolver.IsIdentStart, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById, LowerCase, StartsStr, Trim, TrimLeft</para>
+    /// <para>Returns: ResolveTypeNameToSymbol(ATypeText, AFileId)</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 39 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.IsIdentPart"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.IsIdentStart"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function DeclaredTypeId(const ATypeText: string; const ADecl: TSymbol; AFileId: Int64): Int64;
     /// <summary>The one child of AParentId named AName (of a kind in AKinds)
     /// that a property accessor clause can mean. One candidate, or several
     /// with one signature, is that candidate (first-match, as before). An
@@ -2568,7 +2870,7 @@ type
     /// climb against a corrupt heritage cycle; callers leave it 0.</para>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveIndexAccess (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveWriteEdge (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveIndexAccess (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas) (+1 more)</para>
     /// <para>Calls: Default, DRagLint.Index.CallResolver.AccessorIdentAfter, DRagLint.Index.CallResolver.PropertyHasOwnType, DRagLint.Index.CallResolver.PropertyIndexArity, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.FileIsStale, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TCallResolver.PickAccessor, DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor, Min</para>
     /// <para>Complexity: 23 (cyclomatic, outer body), 52 lines (full implementation)</para>
     /// <para>Pure</para>
@@ -2645,15 +2947,15 @@ type
     /// WRONG edges when the yield was first estimated without one.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.PickFromMatches, LowerCase, SameText</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.DropCopiesBesideOwn, DRagLint.Index.CallResolver.TCallResolver.PickFromMatches, LowerCase, SameText</para>
     /// <para>Returns: 0; PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence)</para>
     /// <para>Reads: FNameToRoutines</para>
     /// <para>Mutates: AConfidence (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CandInScope"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DropCopiesBesideOwn"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.PickFromMatches"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LookupUnitLevelRoutine(ACallFileId: Int64; const AName: string;
@@ -2689,7 +2991,7 @@ type
     /// <returns>The receiver type id, or 0.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefElementType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.InlineInitCallType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefElementType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.RefSubscriptType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveIndexAccess (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas) (+2 more)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore</para>
     /// <para>Returns: DerefPointerAlias(TypeReceiverCore(ACallRef, AReceiverExpr, AText))</para>
     /// <para>Overload 2 of 2</para>
@@ -2712,9 +3014,9 @@ type
     /// <returns>The receiver type id, or 0 when no rung can type it.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiver/2 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiver/3 (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Index.CallResolver.CastHeadReadsAsType, DRagLint.Index.CallResolver.ConstTypeText, DRagLint.Index.CallResolver.IsIdentChain, DRagLint.Index.CallResolver.IsIdentPart, DRagLint.Index.CallResolver.IsIdentStart, DRagLint.Index.CallResolver.SignatureArityRange, DRagLint.Index.CallResolver.SplitGenericTypeReceiver, DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (+24 more)</para>
-    /// <para>Returns: 0; TypeOfOrdinaryName(ACallRef, AReceiverExpr, MainText); TypeOfInheritedReceiver(ACallRef, AReceiverExpr, AText); TypeReceiverThroughWith(ACallRef, AReceiverExpr, WithHandled); Encl.ParentId; ResolveTypeNameToSymbol(CastType, ACallRef.FileId); TypeOfFunctionResult(ACallRef, CastType, AText.Text); TypeOfCallChain(ACallRef, AReceiverExpr, ChainHandled, AText); TypeOfSelectorChain(ACallRef, AReceiverExpr, AText); ResolveTypeNameToSymbol(GenBase, ACallRef.FileId); ChainType; if StopIx &gt; 1 then 0; KeepArgs(ResolveTypeNameToSymbol(LocalType, ACallRef.FileId), LocalType, Member); KeepArgs(ResolveTypeNameToSymbol(ConstType, ACallRef.FileId), ConstType, Member); KeepArgs(ResolveTypeNameToSymbol(Member.Signature, ACallRef.FileId), Member.Signature, Member); KeepArgs(TypeOfOrdinaryName(ACallRef, AReceiverExpr, OrdText), OrdText, Default(TSymbol)); TypeOfFunctionResult(ACallRef, AReceiverExpr, FnText)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.RefStaticType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiver/2 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiver/3 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.VariableArgShape (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Index.CallResolver.CastHeadReadsAsType, DRagLint.Index.CallResolver.ConstTypeText, DRagLint.Index.CallResolver.IsIdentChain, DRagLint.Index.CallResolver.IsIdentPart, DRagLint.Index.CallResolver.IsIdentStart, DRagLint.Index.CallResolver.SignatureArityRange, DRagLint.Index.CallResolver.SplitGenericTypeReceiver, DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (+25 more)</para>
+    /// <para>Returns: 0; TypeOfOrdinaryName(ACallRef, AReceiverExpr, MainText); TypeOfInheritedReceiver(ACallRef, AReceiverExpr, AText); TypeReceiverThroughWith(ACallRef, AReceiverExpr, WithHandled); Encl.ParentId; ResolveTypeNameToSymbol(CastType, ACallRef.FileId); TypeOfFunctionResult(ACallRef, CastType, AText.Text); TypeOfCallChain(ACallRef, AReceiverExpr, ChainHandled, AText); TypeOfSelectorChain(ACallRef, AReceiverExpr, AText); ResolveTypeNameToSymbol(GenBase + GenArgs, ACallRef.FileId); ChainType; if StopIx &gt; 1 then 0; KeepArgs(DeclaredTypeId(LocalType, Member, ACallRef.FileId), LocalType, Member); KeepArgs(ResolveTypeNameToSymbol(ConstType, ACallRef.FileId), ConstType, Member); KeepArgs(DeclaredTypeId(Member.Signature, Member, ACallRef.FileId), Member.Signature, Member); KeepArgs(TypeOfOrdinaryName(ACallRef, AReceiverExpr, OrdText), OrdText, Default(TSymbol)); TypeOfFunctionResult(ACallRef, AReceiverExpr, FnText)</para>
     /// <para>Complexity: 78 (cyclomatic, outer body), 379 lines (full implementation)</para>
     /// <para>Mutates: AText (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.CastHeadReadsAsType"/>
@@ -2767,9 +3069,9 @@ type
     /// that name.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveIndexAccess (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: AncestorsOf, ArrayElementTypeText, ChainSegmentValue, ChildrenOf, Copy, Default, DefaultElement, DerefPointerAlias, DRagLint.Index.CallResolver.SplitSelectorSegment, DRagLint.Index.CallResolver.SplitTopLevelDots (+26 more)</para>
+    /// <para>Calls: AncestorsOf, ArrayElementTypeText, CastHeadReadsAsType, ChainSegmentValue, CharInSet, ChildrenOf, Copy, Default, DefaultElement, DerefPointerAlias (+34 more)</para>
     /// <para>Returns: if Ok then CurrentTypeId</para>
-    /// <para>Complexity: 20 (cyclomatic, outer body), 260 lines (full implementation)</para>
+    /// <para>Complexity: 23 (cyclomatic, outer body), 328 lines (full implementation)</para>
     /// <para>Writes: FIndexDefaultProp</para>
     /// <para>Mutates: AText (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.SplitSelectorSegment"/>
@@ -2800,15 +3102,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: Copy, Default, DerefPointerAlias, DRagLint.Index.CallResolver.SplitChainSegments, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.ChainStep, DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.Join, DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.SegName, DRagLint.Index.CallResolver.TCallResolver.TypeReceiver/3, IsIdentPart (+8 more)</para>
+    /// <para>Calls: Copy, DeclaredTypeId, Default, DerefPointerAlias, DRagLint.Index.CallResolver.SplitChainSegments, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.ChainStep, DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.Join, DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.PendName, DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.SegName (+13 more)</para>
     /// <para>Returns: 0; ChainStep(OwnerType, Segs[High(Segs)], AText.Text)</para>
-    /// <para>Complexity: 13 (cyclomatic, outer body), 106 lines (full implementation)</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 124 lines (full implementation)</para>
     /// <para>Mutates: AText (out), AHandled (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.SplitChainSegments"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.ChainStep"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.Join"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.SegName"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfCallChain.PendName"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeOfCallChain(const ACallRef: TReference; const AReceiverExpr: string; out AHandled: Boolean;
@@ -2850,7 +3152,7 @@ type
     /// <returns>True on the first hit; False when AClassId is 0.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InitBareResultText (DRagLint.Index.CallResolver.pas) (+13 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AssignedTypeText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates (DRagLint.Index.CallResolver.pas) (+16 more)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
     /// <para>Returns: False</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 46 lines (full implementation)</para>
@@ -2872,10 +3174,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.QualifiedValueTarget (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.StripUnitQualifiers (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.UnshadowedUnitFile (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase</para>
     /// <para>Returns: 0; Found</para>
     /// <para>Reads: FStore</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
@@ -2954,7 +3256,7 @@ type
     /// <param name="AMatches">Appended to; never cleared.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitMemberType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.MemberResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.InlineInitMemberType (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.MemberResultText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead (DRagLint.Index.CallResolver.pas) (+1 more)</para>
     /// <para>Calls: ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain.AddFrom, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.IsImplementedInterface, DRagLint.Index.CallResolver.TCallResolver.NarrowToNearest, SameText</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain.AddFrom"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
@@ -3035,13 +3337,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, SameText</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.DropCopiesBesideOwn, SameText</para>
     /// <para>Reads: FNameToRoutines</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CandInScope"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DropCopiesBesideOwn"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AddVisibleUnitRoutines(ARefFileId: Int64; const ALc: string; AMatches: TList<TSymbol>);
@@ -3073,7 +3375,7 @@ type
     /// <returns>The row; Default(TSymbol) when there is none.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DerefPointerAlias (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares (DRagLint.Index.CallResolver.pas) (+53 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainSegmentValue (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CollectionElementOfText (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CopyArityMismatch (DRagLint.Index.CallResolver.pas) (+64 more)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Index.CallResolver.TCallResolver.IncludeMethodOwner</para>
     /// <para>Returns: FStore.GetSymbolById(AId)</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 22 lines (full implementation)</para>
@@ -3091,7 +3393,7 @@ type
     /// <returns>The store's GetTransitiveAncestors answer, unchanged.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.FirstUnresolvedAncestorName (DRagLint.Index.CallResolver.pas) (+14 more)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ChainDeclaresName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ClassChainParenlessLookup (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.DefaultIndexedProperty (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares (DRagLint.Index.CallResolver.pas) (+16 more)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors</para>
     /// <para>Returns: FStore.GetTransitiveAncestors(ATypeId)</para>
     /// <para>Reads: FRows, FStore</para>
@@ -3161,13 +3463,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfBareName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfInheritedReceiver (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeReceiverThroughWith (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.WithEntityType (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.IsParenlessCallable, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.IsParenlessCallable, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
     /// <para>Returns: 0; ResolveTypeNameToSymbol(SignatureReturnType(R.Signature), R.FileId)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.IsParenlessCallable"/>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureReturnType"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupMethodOnType"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeOfMember(ATypeId: Int64; const AName: string): Int64;
@@ -3223,8 +3525,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName/2 (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain.TypeHead (DRagLint.Index.CallResolver.pas) ?, DRagLint.Index.CallResolver.TCallResolver.TypeReceiverCore (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.ConstTypeText, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.LocalTypeText, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TypedUnitValue, LowerCase, SameText, Trim</para>
-    /// <para>Returns: ResolveTypeNameToSymbol(AName, ARef.FileId); ResolveTypeNameToSymbol(ATypeText, M.FileId); 0</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.ConstTypeText, DRagLint.Index.CallResolver.TCallResolver.CandInScope, DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId, DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt, DRagLint.Index.CallResolver.TCallResolver.LocalTypeText, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TypedUnitValue, LowerCase, SameText, Trim</para>
+    /// <para>Returns: ResolveTypeNameToSymbol(AName, ARef.FileId); DeclaredTypeId(ATypeText, M, M.FileId); 0</para>
     /// <para>Overload 2 of 2</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 44 lines (full implementation)</para>
     /// <para>Reads: FNameToUnitValues</para>
@@ -3232,9 +3534,9 @@ type
     /// <para>Directives: overload</para>
     /// <seealso cref="DRagLint.Index.CallResolver.ConstTypeText"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.CandInScope"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclaredTypeId"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DeclInRefUnit"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LocalInScopeAt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeOfOrdinaryName(const ARef: TReference; const AName: string; out ATypeText: string): Int64; overload;
@@ -3494,6 +3796,36 @@ type
     /// </remarks>
     function BareCallInNearScopes(const ACallRef: TReference; AArgCount: Integer;
       AArgsKnown: Boolean; var AEdge: TCallEdge): Boolean;
+    /// <summary>1.68 EXT168-PARSE2 (P2-2): the ROUTINE-LOCAL type a bare one-argument call
+    /// `PLocBytes(@X)` names -- a hard cast to a type the enclosing routine (or a routine it is
+    /// nested in) declares, the MStreams.pas `PDoubleBytes(AMemory).B[8]` shape.</summary>
+    /// <param name="ACallRef">The bare call ref; EnclosingSymbolId and NameText are consulted.</param>
+    /// <returns>The local type's symbol id; 0 when no routine on the lexical chain declares the
+    /// name as a type.</returns>
+    /// <remarks>
+    /// The NEAREST routine level that declares the name decides, as the compiler's scoping does:
+    /// a type there (record, type alias / pointer / array, interface, class -- RefStaticType's cast kinds)
+    /// answers it; any other declaration of the name there (a local, a parameter, a const, a
+    /// nested routine, an enum, a class reference) answers 0, and so do two type declarations of the name in one
+    /// routine (conditional twins: absence beats a guess). The walk climbs only while the parent
+    /// is itself a routine -- a class, record or unit ends it (unit-level types are not this
+    /// rung's). Enums are left to the enum-cast stream, which clears and rebinds every call ref
+    /// bound to an enum. ResolveOne runs this after BareCallInNearScopes, so a with member or a
+    /// nested routine of the name has already won.
+    /// Not thread-safe: the pass's one resolver, one thread.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.SymbolById, SameText</para>
+    /// <para>Returns: 0</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 30 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function LocalCastTypeAt(const ACallRef: TReference): Int64;
     /// <summary>True when ATypeText names a PROCEDURAL type: written inline
     /// (`function: Integer`, `reference to ...`, `TFunc&lt;...&gt;`), or a type
     /// alias in this index whose declaration is one.</summary>
@@ -3502,7 +3834,7 @@ type
     /// <returns>True for a procedural type; False for any other or unknown type.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ParenlessIsProcValue (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.CalleeTakesProcedural (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ParenlessIsProcValue (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.IsProceduralText, DRagLint.Index.CallResolver.TCallResolver.ResolveTypeNameToSymbol, DRagLint.Index.CallResolver.TCallResolver.SymbolById, Trim</para>
     /// <para>Returns: IsProceduralText(ATypeText); (S.Kind = skTypeAlias) and IsProceduralText(S.Signature)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.IsProceduralText"/>
@@ -3597,7 +3929,7 @@ type
     /// than Self (a member-access the main stream owns).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareMemberRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse (DRagLint.Index.CallResolver.pas) (+1 more)</para>
     /// <para>Calls: DRagLint.Index.CallResolver.ExtractReceiverExpr, DRagLint.Index.CallResolver.TCallResolver.FileIsStale, DRagLint.Index.CallResolver.TCallResolver.LinesOf, SameText</para>
     /// <para>Returns: ''; 'unreadable'; 'qualified'</para>
     /// <para>Mutates: AReceiver (out), ALines (out)</para>
@@ -3794,12 +4126,43 @@ type
     /// of the name (`for var i` twice). The NEAREST one at or before the site
     /// whose scope covers it answers (LocalScopeCovers); when none covers it
     /// the level declines 'ambiguous' rather than fall back to the first.
+    /// 1.67 EXT-CATCH UBA-1: unless the site lies inside the declaration of every one of them
+    /// (inline `var X := ...X...`, a `for var` header): the level is looked past.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveWriteRef (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.InsertNearestFirst, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers, LowerCase, Pos, SameText</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveWriteRef (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget/7</para>
+    /// <para>Returns: ScopeWriteTarget(AScope, AName, AFileId, ALine, ACol, AReason, Pending)</para>
+    /// <para>Overload 1 of 2</para>
+    /// <para>Directives: overload</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function ScopeWriteTarget(const AScope: TWriteScope; const AName: string;
+      AFileId: Int64; ALine, ACol: Integer; out AReason: string): Int64; overload;
+    /// <summary>1.67 EXT-CATCH UBA-1: ScopeWriteTarget, also naming the levels it looked past.</summary>
+    /// <param name="AScope">As for the other overload.</param>
+    /// <param name="AName">As for the other overload.</param>
+    /// <param name="AFileId">As for the other overload.</param>
+    /// <param name="ALine">As for the other overload.</param>
+    /// <param name="ACol">As for the other overload.</param>
+    /// <param name="AReason">As for the other overload.</param>
+    /// <param name="APendingLevels">OUT: the lexical levels whose only value declarations of the
+    /// name are inline `var`s the site lies inside of (LocalScopeCovers' APending): such a level
+    /// does not declare the name at the site, so the walk goes on outwards.</param>
+    /// <returns>As for the other overload.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget/6 (DRagLint.Index.CallResolver.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.InsertNearestFirst, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind, DRagLint.Index.CallResolver.TCallResolver.LocalScopeCovers/5, LowerCase, Pos, SameText</para>
     /// <para>Returns: 0</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 58 lines (full implementation)</para>
-    /// <para>Mutates: AReason (out)</para>
+    /// <para>Overload 2 of 2</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 72 lines (full implementation)</para>
+    /// <para>Mutates: AReason (out), APendingLevels (out)</para>
+    /// <para>Directives: overload</para>
     /// <seealso cref="DRagLint.Index.CallResolver.InsertNearestFirst"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FindChildOfKind"/>
@@ -3808,7 +4171,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ScopeWriteTarget(const AScope: TWriteScope; const AName: string;
-      AFileId: Int64; ALine, ACol: Integer; out AReason: string): Int64;
+      AFileId: Int64; ALine, ACol: Integer; out AReason: string; out APendingLevels: TArray<Int64>): Int64; overload;
     /// <summary>The unit rung of a bare write: the unit-level var/const named
     /// ALc declared in ARefFileId itself or, when it declares nothing of that
     /// name, in the interface of a unit it uses.</summary>
@@ -3888,21 +4251,21 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.TCallResolver.BuildMaps, DRagLint.Index.LibraryOracle.TLibraryOracle.Create, GetEnvironmentVariable</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies, DRagLint.Core.Interfaces.ISymbolStore.HasProjectCopies, DRagLint.Index.CallResolver.TCallResolver.BuildMaps, DRagLint.Index.LibraryOracle.TLibraryOracle.Create, DRagLint.Index.LibraryOracle.TLibraryOracle.SetShadow, GetEnvironmentVariable</para>
     /// <para>constructor</para>
-    /// <para>Reads: FWith, FRows   Writes: FProfileOn, FStore, FExtraStores, FNameToCands, FNameToRoutines, FNameToEnumValues, FNameToUnitValues, FEnumStats (+27 more)</para>
+    /// <para>Reads: FWith, FRows, FOracle, FCopyFiles   Writes: FProfileOn, FForInIntrinsicOff, FStore, FExtraStores, FNameToCands, FNameToRoutines, FNameToEnumValues, FNameToUnitValues (+29 more)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.HasProjectCopies"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BuildMaps"/>
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.Create"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
+    /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.SetShadow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AStore: ISymbolStore;
       const AExtraStores: TArray<ISymbolStore> = nil);
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FKeptRefs, FLibTypeHelpers, FFileUses, FDeclFileUses, FOracle, FRows, FWith, FLineCache (+18 more)   Writes: FStore</para>
+    /// <para>Reads: FKeptRefs, FLibTypeHelpers, FFileUses, FDeclFileUses, FOracle, FRows, FWith, FLineCache (+19 more)   Writes: FStore</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
@@ -3924,16 +4287,16 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveOneWithReason (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.CountCallArgs, DRagLint.Index.CallResolver.ExtractReceiverExpr, DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall, DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes, DRagLint.Index.CallResolver.TCallResolver.BindExternally, DRagLint.Index.CallResolver.TCallResolver.FileIsStale, DRagLint.Index.CallResolver.TCallResolver.FileOwnUses, DRagLint.Index.CallResolver.TCallResolver.IsAddressTakenProcedure, DRagLint.Index.CallResolver.TCallResolver.KeepStoredExternal (+17 more)</para>
-    /// <para>Complexity: 53 (cyclomatic, outer body), 308 lines (full implementation)</para>
-    /// <para>Reads: FReceiverStats, FUnitValueBound, FOracle   Writes: FSiteLines, FSiteShapesState, FSiteRef, FSiteArgCount</para>
+    /// <para>Calls: Default, DRagLint.Core.Model.IsForInImplicitSite/4, DRagLint.Index.CallResolver.CountCallArgs, DRagLint.Index.CallResolver.DotQualifiedName, DRagLint.Index.CallResolver.ExtractReceiverExpr, DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall, DRagLint.Index.CallResolver.TCallResolver.AdoptCopyAnswer, DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes, DRagLint.Index.CallResolver.TCallResolver.BindExternally, DRagLint.Index.CallResolver.TCallResolver.BindProceduralSlot (+23 more)</para>
+    /// <para>Complexity: 70 (cyclomatic, outer body), 363 lines (full implementation)</para>
+    /// <para>Reads: FReceiverStats, FUnitValueBound, FOracle   Writes: FSiteLines, FSiteShapesState, FSiteRef, FSiteArgCount, FAddressEdges</para>
     /// <para>Pure</para>
     /// <para>Recursive</para>
+    /// <seealso cref="DRagLint.Core.Model.IsForInImplicitSite"/>
     /// <seealso cref="DRagLint.Index.CallResolver.CountCallArgs"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.DotQualifiedName"/>
     /// <seealso cref="DRagLint.Index.CallResolver.ExtractReceiverExpr"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BareCallInNearScopes"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BindExternally"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveOne(const ACallRef: TReference): TCallEdge;
@@ -3944,7 +4307,7 @@ type
     /// (TSQLiteSymbolStore.ResolveLibraryReadRefs) is expected to leave its stored rows alone.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.KeepStoredExternal (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveLibraryReadRefs (DRagLint.Storage.SQLite.pas)</para>
+    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.KeepStoredExternal (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveLibraryReadRefs (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveLibraryTypeUseRefs (DRagLint.Storage.SQLite.pas)</para>
     /// <para>Returns: Length(FExtraStores) &gt; 0</para>
     /// <para>Reads: FExtraStores</para>
     /// <para>Effect-free (proven)</para>
@@ -4034,14 +4397,14 @@ type
     /// accessor is a method -- exactly what a named `Bag.Items[0]` earns.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: CharInSet, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain, Max, SameText</para>
-    /// <para>Complexity: 22 (cyclomatic, outer body), 56 lines (full implementation)</para>
-    /// <para>Reads: FIndexDefaultProp, FIndexDefaultOwner   Writes: FIndexDefaultProp, FIndexDefaultOwner</para>
+    /// <para>Calls: CharInSet, DRagLint.Index.CallResolver.TCallResolver.AncestorsOf, DRagLint.Index.CallResolver.TCallResolver.BindExternally, DRagLint.Index.CallResolver.TCallResolver.ChildrenOf, DRagLint.Index.CallResolver.TCallResolver.DefaultIndexedProperty, DRagLint.Index.CallResolver.TCallResolver.FileOwnUses, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.TypeOfSelectorChain, DRagLint.Index.CallResolver.TCallResolver.TypeReceiver/3, Max, SameText</para>
+    /// <para>Complexity: 29 (cyclomatic, outer body), 90 lines (full implementation)</para>
+    /// <para>Reads: FIndexDefaultProp, FWith, FCopyFiles, FOracle, FIndexDefaultOwner   Writes: FIndexDefaultProp, FIndexDefaultOwner</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AncestorsOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BindExternally"/>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ChildrenOf"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LinesOf"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ResolveAccessor"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.DefaultIndexedProperty"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileOwnUses"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ResolveIndexAccess(const ARef: TReference; var AEdge: TCallEdge);
@@ -4105,6 +4468,16 @@ type
     /// the calls stage counts it apart from property/field accesses.</remarks>
     property UnitValueBound: Int64 read FUnitValueBound;
 
+    /// <summary>1.68 EXT168-GH24ADDR (GitHub #24): edges returned with EdgeKind =
+    /// CALL_EDGE_KIND_ADDRESS so far -- the member-access address sites of ResolveOne (rung 3) plus
+    /// the certain procedure values of ResolveParenlessRead.</summary>
+    /// <remarks>Cumulative over the resolver's lifetime; one resolver serves one pass. An edge
+    /// returned is not yet an edge WRITTEN: the calls stage still applies its routine and
+    /// call-twin checks to a member-access edge. Read the counter before and after one call to
+    /// tell an address edge from a call edge, the way UnitValueBound is read. A ref of a code
+    /// include with several hosts is asked once per host, and counted each time.</remarks>
+    property AddressEdges: Int64 read FAddressEdges;
+
     /// <summary>Rung 3c declines of a `Unit.enumValue` whose receiver names
     /// exactly one unit but is claimed by something nearer -- a local, parameter
     /// or class member spelled like the unit, or a `with` target that owns or
@@ -4122,14 +4495,17 @@ type
     /// StartCol and EnclosingSymbolId are consulted.</param>
     /// <param name="AReason">OUT: '' when the ref bound; otherwise the decline
     /// reason -- 'unreadable' | 'qualified' | 'with-scope' | 'shadowed' |
-    /// 'not-found' | 'not-callable' | 'proc-value'.</param>
+    /// 'not-found' | 'not-callable' | 'proc-value'. Since 1.68 (GH24ADDR) a CERTAIN proc-value is returned as ''
+    /// with EdgeKind = CALL_EDGE_KIND_ADDRESS (still tallied as ProcValue).</param>
     /// <returns>An edge whose TargetSymbolId is the called routine and whose
     /// Confidence is 'certain' or 'ambiguous' (a duplicate set, the
     /// same policy as a `call` ref), or TargetSymbolId = 0 for every decline --
     /// EXCEPT 'proc-value' (1.42): when the name is a procedure VALUE and the
     /// nearest scope answers with one routine (certain), TargetSymbolId names it
     /// so the caller can bind the read's identity; it is NOT a call and the
-    /// caller must not write a call edge for it.</returns>
+    /// caller must not write a call edge for it. 1.68 (GH24ADDR): only an UNCERTAIN
+    /// proc-value still comes back as 'proc-value' (TargetSymbolId 0); a certain one
+    /// is AReason '' plus EdgeKind 'address' -- the caller writes it as an address edge.</returns>
     /// <remarks>
     /// The NEAREST declaration of the name decides, exactly as the compiler's
     /// scoping does: lexical scopes, then the enclosing class and its ancestors,
@@ -4156,9 +4532,10 @@ type
     /// Counted into ParenlessStats, one outcome per call.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveParenlessRead (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveParenlessCallRefs (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: Default, DRagLint.Index.CallResolver.IsParenlessCallable, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ParenlessIsProcValue, DRagLint.Index.CallResolver.TCallResolver.PickFromMatches, DRagLint.Index.CallResolver.TCallResolver.TallyParenless, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt</para>
+    /// <para>Calls: Default, DRagLint.Index.CallResolver.IsParenlessCallable, DRagLint.Index.CallResolver.SignatureReturnType, DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge, DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.FindParenlessCandidates, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ParenlessIsProcValue, DRagLint.Index.CallResolver.TCallResolver.PickFromMatches, DRagLint.Index.CallResolver.TCallResolver.TallyParenless, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt, SameText</para>
     /// <para>Returns: Default(TCallEdge)</para>
-    /// <para>Complexity: 25 (cyclomatic, outer body), 96 lines (full implementation)</para>
+    /// <para>Complexity: 28 (cyclomatic, outer body), 107 lines (full implementation)</para>
+    /// <para>Writes: FAddressEdges</para>
     /// <para>Mutates: AReason (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.IsParenlessCallable"/>
     /// <seealso cref="DRagLint.Index.CallResolver.SignatureReturnType"/>
@@ -4287,7 +4664,7 @@ type
     /// Counted into WriteStats, one outcome per call.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveWriteEdge (DRagLint.Index.CallResolver.pas), DRagLint.Index.CallResolver.TCallResolver.ResolveWriteRef (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.ExtractReceiverExpr, DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.FileIsStale, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget, DRagLint.Index.CallResolver.TCallResolver.TallyWrite, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt, DRagLint.Index.CallResolver.TCallResolver.WriteScopeOf, LowerCase, SameText</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.ExtractReceiverExpr, DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.FileIsStale, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TCallResolver.LookupMemberOnType, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget/6, DRagLint.Index.CallResolver.TCallResolver.TallyWrite, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt, DRagLint.Index.CallResolver.TCallResolver.WriteScopeOf, LowerCase, SameText</para>
     /// <para>Returns: 0; LookupMemberOnType(ClassId, ARef.NameText).Id; LookupMemberOnType(WType, ARef.NameText).Id; ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason); UnitScopeWriteTarget(ARef.FileId, LowerCase(ARef.NameText), AReason)</para>
     /// <para>Complexity: 20 (cyclomatic, outer body), 70 lines (full implementation)</para>
     /// <para>Writes: FWriteReceiver</para>
@@ -4393,9 +4770,9 @@ type
     /// refs.symbol_id and nothing else. Counted into ValueReadStats.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveBareValueRead (DRagLint.Index.CallResolver.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveValueReadRefs (DRagLint.Storage.SQLite.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.LocalDeclNamesOf, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt, DRagLint.Index.CallResolver.TCallResolver.WriteScopeOf, LowerCase, Pos, SameText</para>
-    /// <para>Returns: 0; ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason); UnitScopeWriteTarget(ARef.FileId, Lc, AReason)</para>
-    /// <para>Complexity: 27 (cyclomatic, outer body), 66 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.AcrossHosts, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.LocalDeclNamesOf, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ScopeWriteTarget/7, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.UnitScopeWriteTarget, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt, DRagLint.Index.CallResolver.TCallResolver.WriteScopeOf, LowerCase, SameText</para>
+    /// <para>Returns: 0; ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason, Pending); UnitScopeWriteTarget(ARef.FileId, Lc, AReason)</para>
+    /// <para>Complexity: 28 (cyclomatic, outer body), 70 lines (full implementation)</para>
     /// <para>Reads: FValueReadStats</para>
     /// <para>Mutates: AReason (out)</para>
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
@@ -4406,6 +4783,37 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveBareValueRead(const ARef: TReference; out AReason: string): Int64;
+    /// <summary>1.67 EXT-CATCH TYU-1: binds a `type_use` ref no project stream bound to the
+    /// LIBRARY class, interface or record its name stands for at the site.</summary>
+    /// <param name="ARef">A `type_use` ref; Id, FileId, NameText, EnclosingSymbolId, StartLine
+    /// and StartCol set.</param>
+    /// <param name="AExternalKind">OUT: EXTERNAL_KIND_TYPE for a bound ref, '' otherwise.</param>
+    /// <returns>The library qualified name for refs.external_target; '' when declined: no
+    /// library store, a ref inside an include with several hosts, a stale or unreadable site, a
+    /// qualified name (`Unit.TType`, `TOuter.TInner`), a project declaration of the name
+    /// (ProjectDeclaresTypeName -- 1.67 TYU1B: neither a scoped enum value nor a project copy's
+    /// declaration outside the site's unit counts), a generic parameter or a type an enclosing
+    /// routine or type declares itself, or no single visible library type
+    /// (TLibraryOracle.BindTypeName).</returns>
+    /// <remarks>
+    /// A tie is decided on the uses visible at the site -- System, SysInit, the interface
+    /// uses, then the implementation uses written above it -- the unit used last winning. A
+    /// library target has no call_edges row: the name on the ref is the target. Reads the
+    /// site's source line.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveLibraryTypeUseRefs (DRagLint.Storage.SQLite.pas)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Index.CallResolver.TCallResolver.BareReadSite, DRagLint.Index.CallResolver.TCallResolver.FileOwnUses, DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits, DRagLint.Index.CallResolver.TCallResolver.MultiHostRef, DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite, DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse.DeclaredInScope, DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse.SiteGeneric, DRagLint.Index.CallResolver.TCallResolver.ResolveLibraryTypeUse.UsesAtSite (+9 more)</para>
+    /// <para>Returns: ''; FOracle.BindTypeName(ARef.NameText, SiteGeneric, FileUsesUnits(ARef.FileId), UsesAtSite)</para>
+    /// <para>Reads: FExtraStores, FOracle</para>
+    /// <para>Mutates: AExternalKind (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.BareReadSite"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileOwnUses"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileUsesUnits"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.MultiHostRef"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.ProjectDeclaresTypeAtSite"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
+    function ResolveLibraryTypeUse(const ARef: TReference; out AExternalKind: string): string;
     /// <summary>1.51.1 B02 / B04: binds a bare `read` ref no project stream bound to the LIBRARY
     /// declaration its name stands for.</summary>
     /// <param name="ARef">A `read` ref with no receiver; Id, FileId, NameText, EnclosingSymbolId,
@@ -4507,6 +4915,19 @@ type
     /// column, no `[` after the name, a group that does not close on the line or holds a string
     /// literal or comment, an `inherited` receiver, a chain the resolver cannot type.
     /// Not thread-safe: the pass's one resolver, one thread. Leaves the with-scope counters alone.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveRefTypes (DRagLint.Storage.SQLite.pas)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Index.CallResolver.SubscriptGroupsText, DRagLint.Index.CallResolver.TCallResolver.FileIsStale, DRagLint.Index.CallResolver.TCallResolver.LinesOf, DRagLint.Index.CallResolver.TCallResolver.SymbolById, DRagLint.Index.CallResolver.TCallResolver.TypeReceiver/3, SameText</para>
+    /// <para>Returns: False; AType.TypeQName &lt;&gt; ''</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 24 lines (full implementation)</para>
+    /// <para>Reads: FWith</para>
+    /// <para>Mutates: AType (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.SubscriptGroupsText"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.FileIsStale"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LinesOf"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeReceiver"/>
+    /// <!-- drag-lint:auto END -->
     /// </remarks>
     function RefSubscriptType(const ARef: TReference; out AType: TRefStaticType): Boolean;
 
@@ -4583,6 +5004,18 @@ type
     /// span honoured): the name as written and the name + 'Attribute'. Only a class binds.
     /// Certain or nothing: one answer, or both lookups agreeing. Identity only, not counted
     /// into TypeUseStats.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveAttributeRefs (DRagLint.Storage.SQLite.pas)</para>
+    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.LookupTypeName, DRagLint.Index.CallResolver.TCallResolver.SymbolById</para>
+    /// <para>Returns: 0; if Suffixed &gt; 0 then Suffixed</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 27 lines (full implementation)</para>
+    /// <para>Mutates: AReason (out)</para>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.LookupTypeName"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.SymbolById"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
+    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
+    /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveAttribute(const ARef: TReference; out AReason: string): Int64;
 
@@ -4784,7 +5217,7 @@ type
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.ResolveOne (DRagLint.Index.CallResolver.pas)</para>
   /// <para>Calls: DRagLint.Index.CallResolver.CountCallArgs.Next, DRagLint.Index.CallResolver.IsIdentPart</para>
-  /// <para>Returns: 0; Commas + 1</para>
+  /// <para>Returns: 0; if SawArg then Commas + 1</para>
   /// <para>Complexity: 57 (cyclomatic, outer body), 152 lines (full implementation)</para>
   /// <para>Mutates: AKnown (out)</para>
   /// <seealso cref="DRagLint.Index.CallResolver.CountCallArgs.Next"/>
@@ -5293,7 +5726,7 @@ begin
           if Depth = 0 then
           begin
             AKnown:= True;
-            if SawArg then Result:= Commas + 1 else Result:= 0;
+            Result:= if SawArg then Commas + 1 else 0;
             Exit;
           end;
         end;
@@ -5389,11 +5822,11 @@ begin
     for G in Groups do
     begin
       if Trim(G) = '' then Continue;
-      HasDefault:= Pos('=', G) > 0;
+      HasDefault:= G.Contains('=');
       { Names are everything left of the first ':'. An untyped 'var X' group has
         no colon at all, in which case the whole group is names. }
       K:= Pos(':', G);
-      if K > 0 then Names:= Copy(G, 1, K - 1) else Names:= G;
+      Names:= if K > 0 then Copy(G, 1, K - 1) else G;
       Names:= Trim(Names);
       { Drop one leading parameter modifier. }
       for Part in TArray<string>.Create('const ', 'var ', 'out ') do
@@ -5454,6 +5887,7 @@ begin
   FFileTypes  := TDictionary<Int64, TArray<TSymbol>>.Create;
   FWriteStats := Default(TWriteResolveStats);
   FOracle    := TLibraryOracle.Create(AExtraStores);
+  FOracle.SetShadow(AStore); { 1.67 COND-ORACLE: this index's project copies shadow the library's files }
   FReceiverStats  := Default(TReceiverStats);
   FFileUses  := TDictionary<Int64, TArray<string>>.Create;
   FDeclFileUses:= TDictionary<Int64, TArray<TUnitUse>>.Create;
@@ -5462,6 +5896,10 @@ begin
   FLibTypeHelpers:= TDictionary<string, TArray<THelperEdge>>.Create;
   FKeptRefs  := TDictionary<Int64, TReference>.Create;
   FKeptFileId:= 0;
+  FCopyFiles := TDictionary<Int64, Boolean>.Create;
+  if (AStore <> nil) and AStore.HasProjectCopies then
+    for var Copied: TProjectCopyRow in AStore.GetProjectCopies do
+      if Copied.FileId > 0 then FCopyFiles.AddOrSetValue(Copied.FileId, True);
   BuildMaps;
 end;
 
@@ -5487,6 +5925,56 @@ begin
   AEdge.ExternalKind  := Stored.ExternalKind;
   if (AEdge.ReceiverTypeText = '') and (Stored.ReceiverTypeText <> '') then
     AEdge.ReceiverTypeText:= Stored.ReceiverTypeText;
+end;
+
+procedure TCallResolver.AdoptCopyAnswer(const ARef: TReference; AArgCount: Integer; AArgsKnown: Boolean;
+  var AEdge: TCallEdge);
+var
+  Conf: string;
+begin
+  if (AEdge.ExternalTarget = '') or (FOracle.LastLocalId <= 0) or (FOracle.LastKind <> '') then Exit;
+  var Hit: TSymbol:= SymbolById(FOracle.LastLocalId);
+  if (Hit.Id <= 0) or (Hit.ParentId <= 0) or (SymbolById(Hit.ParentId).Kind not in [skClass, skRecord, skInterface]) then
+    Exit;
+  var Owner : Int64  := Hit.ParentId;
+  var Target: Int64  := 0;
+  var Member: TSymbol:= Default(TSymbol);
+  if Hit.Kind in [skProperty, skField] then
+  begin
+    if SameText(ARef.Kind, 'member-access') then Member:= LookupMemberOnType(Owner, ARef.NameText);
+  end
+  else Target:= LookupMethodOnType(Owner, ARef.NameText, AArgCount, AArgsKnown, Conf);
+  if (Target <= 0) and (Member.Id <= 0) then Exit; { the project's own lookup declines: keep the copy's name }
+  AEdge.ExternalTarget:= '';
+  AEdge.ExternalKind  := '';
+  if Target > 0 then
+  begin
+    { rung 3, on the copy's declaring type }
+    AEdge.TargetSymbolId:= Target;
+    AEdge.Confidence    := Conf;
+    if SameText(ARef.Kind, 'member-access') and IsAddressTakenProcedure(ARef, Target) then
+      if SameText(Conf, 'certain') then
+      begin
+        AEdge.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
+        Inc(FAddressEdges);
+      end
+      else AEdge.ValueOnly:= True;
+    Exit;
+  end;
+  { rung 3b: a property or field, its mode and accessor }
+  AEdge.TargetSymbolId:= Member.Id;
+  AEdge.Confidence    := 'certain';
+  AEdge.MemberMode    := MemberAccessMode(ARef);
+  if AEdge.MemberMode = '' then AEdge.MemberMode:= 'read';
+  if Member.Kind = skProperty then
+  begin
+    var Acc: TSymbol:= ResolveAccessor(Member, AEdge.MemberMode);
+    if Acc.Id > 0 then
+    begin
+      AEdge.AccessorSymbolId:= Acc.Id;
+      AEdge.AccessorKind    := (if Acc.Kind = skField then 'field' else 'method');
+    end;
+  end;
 end;
 
 const
@@ -5554,6 +6042,7 @@ begin
   FNameToEnumValues.Free;
   FNameToRoutines.Free;
   FNameToCands.Free;
+  FCopyFiles.Free;
   FStore:= nil;
   inherited;
 end;
@@ -5721,7 +6210,7 @@ end;
 
 function TCallResolver.HostsOfRef(const ARef: TReference): TList<TIncludeHostRow>;
 begin
-  if not FRefHosts.TryGetValue(ARef.Id, Result) then Result:= FIncHosts[ARef.FileId];
+  if not FRefHosts.TryGetValue(ARef.Id, Result) then Result:= FIncHosts[ARef.FileId];  // dl:ok dictionary-get-without-check@bc87 -- v167 LOOPZERO-DL: HostsOfRef is reached only through the AcrossHosts* entries, each gated by MultiHostRef, whose TryGetValue on FIncHosts proved the key
 end;
 
 procedure TCallResolver.LoadIncVariantHosts;
@@ -5855,6 +6344,7 @@ begin
         Result.AccessorSymbolId    := 0;
         Result.AccessorKind        := '';
         Result.ValueOnly           := False;
+        Result.EdgeKind            := ''; { 1.68 GH24ADDR: no target, no kind }
         AReason:= 'include-hosts-disagree';
       end;
     end;
@@ -5913,7 +6403,23 @@ begin
   if FFileScope.TryGetValue(ADeclFile, L) then Result:= L.IndexOf(ACandFile) >= 0;
 end;
 
-function TCallResolver.ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64): Int64;
+{ 1.67 PTR167: True when ALowerName (lower case) is a type identifier System declares -- the built-in a bare text
+  names even where a project declares a GENERIC type of the same name (Spring4D's `Pointer<T>`). Not TArray: that
+  one IS a System generic. }
+function IsSystemBuiltinTypeName(const ALowerName: string): Boolean;
+const
+  SYSTEM_TYPES: array[0..59] of string = ('pointer', 'integer', 'cardinal', 'shortint', 'smallint', 'longint',
+    'int64', 'uint64', 'byte', 'word', 'longword', 'fixedint', 'fixeduint', 'nativeint', 'nativeuint', 'int8',
+    'int16', 'int32', 'uint8', 'uint16', 'uint32', 'intptr', 'uintptr', 'boolean', 'bytebool', 'wordbool',
+    'longbool', 'char', 'ansichar', 'widechar', 'ucs2char', 'ucs4char', 'string', 'ansistring', 'widestring',
+    'unicodestring', 'shortstring', 'rawbytestring', 'utf8string', 'real', 'real48', 'single', 'double',
+    'extended', 'currency', 'comp', 'variant', 'olevariant', 'pchar', 'pansichar', 'pwidechar', 'tobject',
+    'tclass', 'iinterface', 'iunknown', 'idispatch', 'tguid', 'tdatetime', 'hresult', 'text');
+begin
+  Result:= IndexStr(ALowerName, SYSTEM_TYPES) >= 0;
+end;
+
+function TCallResolver.ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean): Int64;  // dl:ok boolean-flag-parameter@eedf -- REVIEWED 2026-12-06 PTR167: AGenericHead tells a head the caller stripped from a generic text (OwnIndexedElementText, the generic-alias head in BindExternally) from a text as written -- the same site-genericity fact FullDeclOverForward / CopyArityMismatch take; a split would copy the 170-line resolution body or need the same flag inside
 var
   N    : string        ;
   Cands: TList<TSymbol>;
@@ -6045,6 +6551,35 @@ begin
   if DotPos >= 0 then N:= Trim(Copy(N, DotPos + 2, MaxInt));
   if N = '' then Exit;
   if not FNameToCands.TryGetValue(LowerCase(N), Cands) then Exit;
+  { 1.67 COPYBIND-167: a generic text never names a non-generic type of a COND-SEL copy (CopyArityMismatch).
+    Only a text WITH its arguments is known to be generic: a bare head (OwnIndexedElementText) is not judged. }
+  var Kept: TList<TSymbol>:= nil;
+  try
+  if LtPos > 0 then
+    for var C: TSymbol in Cands do
+      if CopyArityMismatch(C, 1) then
+      begin
+        Kept:= TList<TSymbol>.Create;
+        for var K: TSymbol in Cands do
+          if not CopyArityMismatch(K, 1) then Kept.Add(K);
+        Break;
+      end;
+  { 1.67 PTR167: a bare text naming a System built-in never names a generic of that name (Spring4D's Pointer<T>);
+    with no non-generic candidate left it declines like the built-in it is. }
+  if (LtPos = 0) and not AGenericHead and IsSystemBuiltinTypeName(LowerCase(N)) then
+    for var C: TSymbol in Cands do
+      if Trim(SymbolById(C.Id).GenericParams) <> '' then
+      begin
+        Kept:= TList<TSymbol>.Create;
+        for var K: TSymbol in Cands do
+          if Trim(SymbolById(K.Id).GenericParams) = '' then Kept.Add(K);
+        Break;
+      end;
+  if Kept <> nil then
+  begin
+    if Kept.Count = 0 then Exit;
+    Cands:= Kept;
+  end;
   InScopeIdx  := -1;
   InScopeCount:= 0;
   for ci:= 0 to Cands.Count - 1 do
@@ -6065,6 +6600,9 @@ begin
   begin
     Result:= FullDeclOverForward(Cands, ADeclFileId, True, LtPos > 0); // 149-RB1: a forward is not a second type
     if Result = 0 then Result:= PickShadowingType(Cands, ADeclFileId, Qual);
+  end;
+  finally
+    Kept.Free;
   end;
   finally
     ProfEnd(cpsResolveTypeNameToSymbol, PfMark);
@@ -6740,7 +7278,7 @@ begin
   Result:= if Types = '' then '' else Types + '|' + LowerCase(ParamListKey(Copy(ASignature, LastDelimiter(')', ASignature) + 1, MaxInt)));
 end;
 
-function TCallResolver.NarrowToNearest(AMatches: TList<TSymbol>; AFrom, AArgCount: Integer;
+class function TCallResolver.NarrowToNearest(AMatches: TList<TSymbol>; AFrom, AArgCount: Integer;
   AArgsKnown: Boolean): Boolean;
 
   // True when a NEARER declaration in AKept has S's parameter list: S is then
@@ -6857,7 +7395,7 @@ begin
     // it declined to parse) fall back to the pre-B1 answer exactly. Either way
     // the site still resolves and is still marked uncertain -- arity may improve
     // an answer, never remove one.
-    if Fit.Count > 1 then Result:= Fit[0].Id else Result:= AMatches[0].Id;
+    Result:= if Fit.Count > 1 then Fit[0].Id else AMatches[0].Id;
     AConfidence:= 'ambiguous';
   finally
     Fit.Free;
@@ -7026,7 +7564,7 @@ begin
         // B1's arity narrowing is the receiver-typed path's policy, earns its
         // keep on class overload sets, and has no measured case here. One edge,
         // marked uncertain, keeps this narrow until such a case turns up.
-        if Matches.Count = 1 then AConfidence:= 'certain' else AConfidence:= 'ambiguous';
+        AConfidence:= if Matches.Count = 1 then 'certain' else 'ambiguous';
         Exit;
       end;
 
@@ -7035,7 +7573,7 @@ begin
       Scope:= SymbolById(ScopeId);
       if (Scope.Id <= 0) or (Scope.ParentId <= 0) then Exit;
       Parent:= SymbolById(Scope.ParentId);
-      if (Parent.Id <= 0) or not (Parent.Kind in METHOD_KINDS) then Exit;
+      if (Parent.Id <= 0) or (Parent.Kind not in METHOD_KINDS) then Exit;
       ScopeId:= Parent.Id;
     end;
   finally
@@ -7074,6 +7612,7 @@ begin
     for S in Cands do
       if (S.FileId <> ACallFileId) and SameText(S.Section, 'interface')
          and CandInScope(ACallFileId, S.FileId) then Matches.Add(S);
+    DropCopiesBesideOwn(Matches, 0); { 1.67 COPYBIND-167: a project copy's routine never outbids the project's own }
     Result:= PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence);
   finally
     Matches.Free;
@@ -7132,7 +7671,7 @@ begin
     Scope:= SymbolById(ScopeId);
     if (Scope.Id <= 0) or (Scope.ParentId <= 0) then Exit;
     Parent:= SymbolById(Scope.ParentId);
-    if (Parent.Id <= 0) or not (Parent.Kind in METHOD_KINDS) then Exit;
+    if (Parent.Id <= 0) or (Parent.Kind not in METHOD_KINDS) then Exit;
     ScopeId:= Parent.Id;
   end;
 end;
@@ -7164,7 +7703,7 @@ begin
     if (Scope.Id <= 0) or (Scope.ParentId <= 0) then Exit;
     Parent:= SymbolById(Scope.ParentId);
     if Parent.Id <= 0 then Exit;
-    if not (Parent.Kind in METHOD_KINDS) then
+    if (Parent.Kind not in METHOD_KINDS) then
     begin
       if Parent.Kind in TYPE_KINDS then AClassId:= Parent.Id;
       Break;
@@ -7200,7 +7739,7 @@ begin
     without being split. Two units of one name is a decline, not a pick: the
     whole point of this rung is that the source qualified the value, and a
     receiver that names two units qualifies nothing. }
-  for S in FStore.FindSymbolsByExactName(AReceiver) do
+  for S in FStore.FindSymbolsByNameAnyCase(AReceiver) do { 1.67 STORE-CASE: `sysutils.X` names SysUtils }
     if S.Kind = skUnit then
     begin
       Inc(Hits);
@@ -7365,7 +7904,7 @@ function TCallResolver.ResolveEnumValueRead(const ARef: TReference; out AReason:
       Inc(Depth);
       Scope:= SymbolById(ScopeId);
       if (Scope.Id <= 0) or (Scope.ParentId <= 0) then Exit;
-      if not (SymbolById(Scope.ParentId).Kind in METHOD_KINDS) then Exit;
+      if (SymbolById(Scope.ParentId).Kind not in METHOD_KINDS) then Exit;
       ScopeId:= Scope.ParentId;
     end;
   end;
@@ -7592,8 +8131,7 @@ var
     Eq      : Integer;
   begin
     Colon:= Pos(':', AGroup);
-    if Colon > 0 then Count:= Length(SplitString(Copy(AGroup, 1, Colon - 1), ','))
-    else Count:= Length(SplitString(AGroup, ','));
+    Count:= if Colon > 0 then Length(SplitString(Copy(AGroup, 1, Colon - 1), ',')) else Length(SplitString(AGroup, ','));
     Result:= Remain < Count;
     if not Result then
     begin
@@ -7933,6 +8471,33 @@ begin
   end;
 end;
 
+{ 1.67 EXT-CATCH UBA-1: whether the site AToks end at -- the tokens from an inline declaration's
+  name up to a site -- still lies INSIDE that declaration, which AEndTok ends at bracket and block
+  depth 0: `;` for `var X := <expr>` (an anonymous method in the initializer keeps its own `;`),
+  `do` for a `for var X := A to B do` header. dcc reads a name there in the scope OUTSIDE the new
+  local (`var Syn:= Lines(SYN)` reads the constant SYN). No tokens = the name itself: False. }
+function InlineDeclOpen(const AToks: TArray<TCodeTok>; const AEndTok: string): Boolean;
+var
+  T    : string ;
+  Depth: Integer;
+  Paren: Integer;
+begin
+  Result:= Length(AToks) > 0;
+  Depth := 0;
+  Paren := 0;
+  for var K: Integer:= 0 to High(AToks) do
+  begin
+    T:= AToks[K].Text;
+    if (T = '(') or (T = '[') then Inc(Paren)
+    else if (T = ')') or (T = ']') then Dec(Paren)
+    else if Paren = 0 then
+    begin
+      Inc(Depth, BlockDelta(T));
+      if (Depth < 0) or ((Depth = 0) and (T = AEndTok)) then Exit(False);
+    end;
+  end;
+end;
+
 { Scans ABefore -- a line up to a read ref standing as a whole argument --
   right to left for the bracket that opens its argument list. AOpenCol receives
   that bracket's 1-based column and AArgIndex the ref's 0-based argument
@@ -8118,6 +8683,7 @@ begin
   { RUNG 2 -- the interface of a unit this file uses. }
   for S in Cands do
     if SameText(S.Section, 'interface') and CandInScope(ARefFileId, S.FileId) then AMatches.Add(S);
+  DropCopiesBesideOwn(AMatches, Before); { 1.67 COPYBIND-167: as LookupUnitLevelRoutine rung 2 }
 end;
 
 function TCallResolver.FindParenlessCandidates(const ARef: TReference; const AReceiver: string;
@@ -8312,7 +8878,6 @@ var
   InBrace: Boolean    ;
   InStar : Boolean    ;
   Found  : Boolean    ;
-  I      : Integer    ;
   Src    : TBytes     ;
   Parser : TTSParser  ;
   Tree   : TTSTree    ;
@@ -8326,8 +8891,8 @@ begin
   InBrace:= False;
   InStar := False;
   if Lines <> nil then
-    for I:= 0 to Lines.Count - 1 do
-      if LineHasWithKeyword(Lines[I], InBrace, InStar) then
+    for var LItem in Lines do
+      if LineHasWithKeyword(LItem, InBrace, InStar) then
       begin
         Found:= True;
         Break;
@@ -8395,7 +8960,7 @@ begin
   Result:= 0;
   if ATypeId <= 0 then Exit;
   M:= LookupMemberOnType(ATypeId, AName);
-  if M.Id > 0 then Exit(ResolveTypeNameToSymbol(M.Signature, M.FileId));
+  if M.Id > 0 then Exit(DeclaredTypeId(M.Signature, M, M.FileId)); { 1.68 ANONREC: an inline record member }
   { A zero-argument function member stands for its result: `with Obj.Current do`. }
   Target:= LookupMethodOnType(ATypeId, AName, 0, True, Conf);
   if (Target <= 0) or (Conf <> 'certain') then Exit;
@@ -8476,12 +9041,12 @@ begin
     covers nothing here types to nothing, and still shadows everything below. }
   M:= LocalInScopeAt(ARef, AName, Declared);
   ATypeText:= Trim(LocalTypeText(M));
-  if M.Id > 0 then Exit(ResolveTypeNameToSymbol(ATypeText, ARef.FileId));
+  if M.Id > 0 then Exit(DeclaredTypeId(ATypeText, M, ARef.FileId)); { 1.68 OVLOCAL: a routine-local type first }
   if Declared then Exit(0);
   EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
   M:= LookupMemberOnType(ClassId, AName);
   ATypeText:= Trim(M.Signature);
-  if M.Id > 0 then Exit(ResolveTypeNameToSymbol(M.Signature, M.FileId));
+  if M.Id > 0 then Exit(DeclaredTypeId(M.Signature, M, M.FileId)); { 1.68 ANONREC: an inline record member }
   { A unit-level var or typed const visible from here: exactly one, or nothing.
     E-PARSER-NOREFS: `COne.Alpha` on `COne: TPoint2 = (Alpha: 1)` had no receiver type, so the rename
     that the field name in the initializer now allows still refused on the read. }
@@ -8503,7 +9068,7 @@ begin
   else if Hits = 1 then
   begin
     ATypeText:= if M.Kind = skConstDecl then ConstTypeText(M.Signature) else Trim(M.Signature);
-    Result:= ResolveTypeNameToSymbol(ATypeText, M.FileId);
+    Result:= DeclaredTypeId(ATypeText, M, M.FileId); { 1.68 ANONREC: GVar: record ... end }
   end
   else Result:= 0;
 end;
@@ -8577,7 +9142,7 @@ begin
   end;
   for K:= 0 to High(E.Steps) do
     if T > 0 then T:= TypeOfMember(T, E.Steps[K]);
-  if (T > 0) and not (SymbolById(T).Kind in TYPE_KINDS) then T:= 0;
+  if (T > 0) and (SymbolById(T).Kind not in TYPE_KINDS) then T:= 0;
   AStmts[AStmt].Entities[AEnt].TypeId:= T;
   AStmts[AStmt].Entities[AEnt].State := 2;
   Result:= T;
@@ -8627,7 +9192,7 @@ begin
   Kids      := ChildrenOf(ALevelId);
   if Kids <> nil then
     for S in Kids do
-      if SameText(S.Name, AName) and not (S.Kind in [skLocalVar, skParam]) then
+      if SameText(S.Name, AName) and (S.Kind not in [skLocalVar, skParam]) then
       begin
         { A private or protected member of a type declared in ANOTHER unit is
           not in scope from here, so the name would fall through to an outer
@@ -9112,6 +9677,17 @@ begin
     Matches.Free;
   end;
   TallyParenless(AReason);
+  { 1.68 EXT168-GH24ADDR (GitHub #24): a CERTAIN procedure value is the routine's ADDRESS taken
+    (`R.OnPage := HandlePage`, `R.Attach(HandlePage)`, `@Helper`). It is still tallied as
+    'proc-value' above, and now earns a call_edges row of kind 'address': AReason '' is what makes
+    the parenless stream write it (UpsertCallEdge, which also writes refs.symbol_id for a certain
+    edge -- the identity the 1.42 bind wrote). }
+  if (AReason = 'proc-value') and (Result.TargetSymbolId > 0) and SameText(Result.Confidence, 'certain') then
+  begin
+    AReason        := '';
+    Result.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
+    Inc(FAddressEdges);
+  end;
 end;
 
 { D14 + D16a (2026-09-23, resolver 1.8.0-alpha): the bare member-read pass.
@@ -9176,7 +9752,7 @@ begin
     EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
     M:= NearestClassMember(ClassId, ARef.NameText);
     if M.Id <= 0 then AReason:= 'not-found'
-    else if not (M.Kind in [skProperty, skField]) then AReason:= 'hidden'
+    else if (M.Kind not in [skProperty, skField]) then AReason:= 'hidden'
     else WType:= ClassId;
   end;
   if AReason = '' then
@@ -9842,7 +10418,7 @@ var
       begin
         Found    := True;
         AStepText:= NormalizeTypeLeaf(Member.Signature);
-        Exit(DerefPointerAlias(ResolveTypeNameToSymbol(Member.Signature, Member.FileId)));
+        Exit(DerefPointerAlias(DeclaredTypeId(Member.Signature, Member, Member.FileId))); { 1.68 ANONREC }
       end;
     end
     else if not IsOneParenGroup(Args) then
@@ -9855,6 +10431,13 @@ var
       overload set or an override pair may disagree on the return type. }
     var Target: Int64:= LookupMethodOnType(AOwner, Name, 0, False, Conf);
     Found:= Target > 0;
+    { 1.67 COPYBIND-167: on a COND-SEL copy type (the library's, which the oracle stepped by name before 1.67)
+      an overload set whose members all return ONE type still types the step: `Sb.Append(x).Append(y)`. }
+    if (Target > 0) and (Conf <> 'certain') and FCopyFiles.ContainsKey(SymbolById(AOwner).FileId) then
+    begin
+      Target:= SharedResultOverload(AOwner, Name);
+      if Target > 0 then Conf:= 'certain';
+    end;
     if (Target <= 0) or (Conf <> 'certain') then Exit;
     var Method: TSymbol:= SymbolById(Target);
     var RetType: string:= SignatureReturnType(Method.Signature);
@@ -10115,7 +10698,7 @@ begin
   //     (ExtractReceiverExpr stopped at '^'). A chain this cannot read answers
   //     0 -- the same floor as before. Pinned by
   //     tests\callresolve\run_local_read_chain_bind.ps1.
-  if (Pos('[', AReceiverExpr) > 0) or (Pos('^', AReceiverExpr) > 0) then
+  if (AReceiverExpr.Contains('[')) or (AReceiverExpr.Contains('^')) then
     Exit(TypeOfSelectorChain(ACallRef, AReceiverExpr, AText));
 
   // --- Kind 14 (1.52 EXTR, 1512-RECV): a GENERIC TYPE receiver -- `TObjectList<TItem>.Create(True)`,
@@ -10129,7 +10712,7 @@ begin
   if SplitGenericTypeReceiver(AReceiverExpr, GenBase, GenArgs)
      and not SameText(NormalizeTypeLeaf(GenBase), 'TArray') then
   begin
-    Result:= ResolveTypeNameToSymbol(GenBase, ACallRef.FileId);
+    Result:= ResolveTypeNameToSymbol(GenBase + GenArgs, ACallRef.FileId); { 1.67 COPYBIND-167: with its arguments, so the GENERIC type answers (CopyArityMismatch) }
     AText.Text:= NormalizeTypeLeaf(GenBase);
     if Result = 0 then AText.Args:= GenArgs;
     Exit;
@@ -10151,7 +10734,7 @@ begin
   //     cannot silently bind. Only fires when EVERY segment is a plain
   //     identifier -- a real expression ('Arr[i].Foo', a cast) still falls
   //     through to the guard below, which is where it belongs.
-  if (Pos('.', AReceiverExpr) > 0) and IsIdentChain(AReceiverExpr.Split(['.'])) then
+  if (AReceiverExpr.Contains('.')) and IsIdentChain(AReceiverExpr.Split(['.'])) then
   begin
     var Segs: TArray<string>:= AReceiverExpr.Split(['.']);
     // --- Kind 10 (2026-10-23): a CHAINED VALUE receiver, 'R.Inner' in
@@ -10196,7 +10779,7 @@ begin
         CurText:= NormalizeTypeLeaf(SegMember.Signature);
         StopIx := SegIx + 1;
       end;
-      ChainType:= if SegMember.Id > 0 then DerefPointerAlias(ResolveTypeNameToSymbol(SegMember.Signature, SegFile)) else 0;
+      ChainType:= if SegMember.Id > 0 then DerefPointerAlias(DeclaredTypeId(SegMember.Signature, SegMember, SegFile)) else 0; { 1.68 ANONREC }
       Inc(SegIx);
     end;
     if ChainType > 0 then
@@ -10249,7 +10832,7 @@ begin
   begin
     var LocalType: string:= LocalTypeText(Member);
     AText.Text:= NormalizeTypeLeaf(LocalType);
-    Exit(KeepArgs(ResolveTypeNameToSymbol(LocalType, ACallRef.FileId), LocalType, Member));
+    Exit(KeepArgs(DeclaredTypeId(LocalType, Member, ACallRef.FileId), LocalType, Member)); { 1.68 OVLOCAL / ANONREC }
   end;
   if Declared then
     Exit; // a local/param of that name exists but none covers the site -> 0
@@ -10300,7 +10883,7 @@ begin
     if Member.Id > 0 then
     begin
       AText.Text:= NormalizeTypeLeaf(Member.Signature);
-      Exit(KeepArgs(ResolveTypeNameToSymbol(Member.Signature, ACallRef.FileId), Member.Signature, Member));
+      Exit(KeepArgs(DeclaredTypeId(Member.Signature, Member, ACallRef.FileId), Member.Signature, Member)); { 1.68 ANONREC }
     end;
   end;
 
@@ -10422,7 +11005,7 @@ var
 begin
   Result:= False;
   Sym:= SymbolById(ATargetId);
-  if not (Sym.Kind in [skProcedure, skMethod]) then Exit;
+  if (Sym.Kind not in [skProcedure, skMethod]) then Exit;
   { a function has a result type: ':' after the parameter list (or a bare ': T') }
   Sig:= Sym.Signature;
   Depth:= 0;
@@ -10445,6 +11028,91 @@ begin
   { right: the statement ends -- no argument list, no further member, no operator }
   After:= TrimLeft(Copy(Line, ARef.StartCol + Length(ARef.NameText), MaxInt));
   Result:= (After = '') or After.StartsWith(';') or StartsText('end', After) or StartsText('else', After);
+end;
+
+function TCallResolver.BindProceduralSlot(const ACallRef: TReference; const AReceiver: string;
+  ATypeId: Int64; var AEdge: TCallEdge): Boolean;
+var
+  Slot    : TSymbol       ;
+  Declared: Boolean       ;
+  ClassId : Int64         ;
+  Values  : TList<TSymbol>;
+  S       : TSymbol       ;
+begin
+  Result:= False;
+  if not SameText(ACallRef.Kind, REF_KIND_CALL) then Exit;
+  Slot:= Default(TSymbol);
+  if AReceiver = '' then
+  begin
+    { The nearest declaration of a bare name: a local / parameter covering the site (one declared
+      but not covering it still shadows -- decline), the enclosing class chain, the own unit. }
+    Slot:= LocalInScopeAt(ACallRef, ACallRef.NameText, Declared);
+    if Declared and (Slot.Id = 0) then Exit;
+    if Slot.Id = 0 then
+    begin
+      EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, '', ClassId);
+      if ClassId > 0 then Slot:= LookupMemberOnType(ClassId, ACallRef.NameText);
+    end;
+    if (Slot.Id = 0) and FNameToUnitValues.TryGetValue(LowerCase(ACallRef.NameText), Values) then
+      for S in Values do
+        if DeclInRefUnit(S.FileId, ACallRef.FileId) then
+        begin
+          if Slot.Id > 0 then Exit; { two own-unit values of the name: undecidable here }
+          Slot:= S;
+        end;
+  end
+  else if ATypeId > 0 then
+    Slot:= LookupMemberOnType(ATypeId, ACallRef.NameText);
+  if (Slot.Id > 0) and (Slot.Kind in [skLocalVar, skParam, skVarDecl, skConstDecl, skField, skProperty])
+     and IsProceduralTypeText(LocalTypeText(Slot), Slot.FileId) then
+  begin
+    AEdge.TargetSymbolId:= Slot.Id;
+    AEdge.Confidence    := 'certain';
+    AEdge.ValueOnly     := True;
+    if AReceiver = '' then AEdge.ReceiverTypeSymbolId:= 0;
+    Result:= True;
+  end;
+end;
+
+function TCallResolver.DeclaredTypeId(const ATypeText: string; const ADecl: TSymbol; AFileId: Int64): Int64;
+var
+  Name : string ;
+  Scope: TSymbol;
+  T    : TSymbol;
+  Depth: Integer;
+  Plain: Boolean;
+  I    : Integer;
+  Kids : TList<TSymbol>;
+begin
+  Name:= LowerCase(Trim(ATypeText));
+  if StartsStr('bitpacked ', Name) then Name:= TrimLeft(Copy(Name, Length('bitpacked ') + 1, MaxInt))
+  else if StartsStr('packed ', Name) then Name:= TrimLeft(Copy(Name, Length('packed ') + 1, MaxInt));
+  if (ADecl.Id > 0) and StartsStr('record', Name) and ((Length(Name) = Length('record'))
+     or not IsIdentPart(Name[Length('record') + 1])) then
+  begin
+    Kids:= ChildrenOf(ADecl.Id);
+    if Kids <> nil then
+      for T in Kids do
+        if T.Kind = skField then Exit(ADecl.Id); { EXT168-ANONREC: the declaration is the type }
+  end;
+  Name := Trim(ATypeText);
+  Plain:= (ADecl.Id > 0) and (Name <> '') and IsIdentStart(Name[1]);
+  for I:= 2 to Length(Name) do
+    Plain:= Plain and IsIdentPart(Name[I]);
+  if Plain then
+  begin
+    Scope:= SymbolById(ADecl.ParentId);
+    if ADecl.Kind = skParam then Scope:= SymbolById(Scope.ParentId);
+    Depth:= 0;
+    while (Scope.Id > 0) and (Scope.Kind in METHOD_KINDS) and (Depth < MAX_LEXICAL_DEPTH) do
+    begin
+      T:= FindChildOfKind(Scope.Id, Name, TYPE_KINDS + [skTypeAlias, skEnum]);
+      if T.Id > 0 then Exit(T.Id);
+      Scope:= SymbolById(Scope.ParentId);
+      Inc(Depth);
+    end;
+  end;
+  Result:= ResolveTypeNameToSymbol(ATypeText, AFileId);
 end;
 
 function TCallResolver.MemberAccessMode(const ARef: TReference): string;
@@ -10737,6 +11405,38 @@ begin
   end;
 end;
 
+function TCallResolver.LocalCastTypeAt(const ACallRef: TReference): Int64;
+const
+  LOCAL_CAST_KINDS: TSymbolKindSet = [skRecord, skTypeAlias, skInterface, skClass]; { RefStaticType's 'cast' kinds, minus skEnum }
+begin
+  Result:= 0;
+  var ScopeId: Int64  := ACallRef.EnclosingSymbolId;
+  var Depth  : Integer:= 0;
+  while (ScopeId > 0) and (Depth < MAX_LEXICAL_DEPTH) do
+  begin
+    Inc(Depth);
+    var Scope: TSymbol:= SymbolById(ScopeId);
+    if (Scope.Id <= 0) or (Scope.Kind not in METHOD_KINDS) then Exit;
+    var Hits  : Integer:= 0;
+    var Found : Int64  := 0;
+    var Others: Boolean:= False;
+    var Kids: TList<TSymbol>:= ChildrenOf(ScopeId);
+    if Kids <> nil then
+      for var S: TSymbol in Kids do
+        if SameText(S.Name, ACallRef.NameText) then
+          if S.Kind in LOCAL_CAST_KINDS then
+          begin
+            Inc(Hits);
+            Found:= S.Id;
+          end
+          else Others:= True;
+    { The nearest level that declares the name decides; a value, routine or enum there is not this rung's. }
+    if Others or (Hits > 1) then Exit;
+    if Hits = 1 then Exit(Found);
+    ScopeId:= Scope.ParentId;
+  end;
+end;
+
 { 2026-09-23 (resolver 1.8.0-alpha) -- ENG-16's rung 4b and D13's write pass.
 
   Both follow the posture of the enum and parenless passes above: an answer the
@@ -10783,7 +11483,7 @@ begin
     reads -- a local of an unindexed type reaches here with TypeId = 0 all the
     same, and binding its member to the unit's declaration would be a wrong fact. }
   First:= AReceiver;
-  if Pos('.', First) > 0 then First:= Copy(First, 1, Pos('.', First) - 1);
+  if First.Contains('.') then First:= Copy(First, 1, Pos('.', First) - 1);
   if LexicalScopeDeclaresValue(ARef.EnclosingSymbolId, First)
      or EnclosingClassChainDeclares(ARef.EnclosingSymbolId, First, ClassId) then Exit;
   { RB-4 (resolver 1.11.0-alpha): a UNIT-LEVEL var/const spelled like the unit
@@ -10937,14 +11637,25 @@ end;
 function TCallResolver.ScopeWriteTarget(const AScope: TWriteScope; const AName: string;
   AFileId: Int64; ALine, ACol: Integer; out AReason: string): Int64;
 var
+  Pending: TArray<Int64>;
+begin
+  Result:= ScopeWriteTarget(AScope, AName, AFileId, ALine, ACol, AReason, Pending);
+end;
+
+function TCallResolver.ScopeWriteTarget(const AScope: TWriteScope; const AName: string;  // dl:ok too-many-exit-points@cb80 -- REVIEWED 2026-12-05 (1.67 EXT-CATCH UBA-1): six exits, one per scope rung that answers or declines (value, ambiguous, routine, own-name, class member, class routine) -- the same six the routine had before the pending-level skip; a single exit would need a flag per rung
+  AFileId: Int64; ALine, ACol: Integer; out AReason: string; out APendingLevels: TArray<Int64>): Int64;
+var
   Kids   : TList<TSymbol>;
   S      : TSymbol       ;
   Id     : Int64         ;
   Routine: Boolean       ;
   Values : TArray<TSymbol>;
+  Pending: Boolean       ;
+  AllPend: Boolean       ;
 begin
-  Result := 0;
-  AReason:= '';
+  Result        := 0;
+  AReason       := '';
+  APendingLevels:= [];
   { 1. Lexical levels, innermost first; the first level that declares the name
     answers. A routine there is a nested routine's name -- not a variable. }
   for Id in AScope.Chain do
@@ -10963,10 +11674,21 @@ begin
       scope covers it -- two `for var i` loops declare two i's. }
     if Length(Values) > 0 then
     begin
+      AllPend:= True;
       for S in Values do
-        if LocalScopeCovers(S, AFileId, ALine, ACol) then Exit(S.Id);
-      AReason:= 'ambiguous';
-      Exit;
+      begin
+        if LocalScopeCovers(S, AFileId, ALine, ACol, Pending) then Exit(S.Id);
+        AllPend:= AllPend and Pending;
+      end;
+      { 1.67 EXT-CATCH UBA-1: the site is inside the declaration of every value of the name here
+        (`var Syn:= Lines(SYN)`): this level does not declare it yet -- look further out. }
+      if not (AllPend and not Routine) then
+      begin
+        AReason:= 'ambiguous';
+        Exit;
+      end;
+      APendingLevels:= APendingLevels + [Id];
+      Continue;
     end;
     if Routine then
     begin
@@ -11054,7 +11776,7 @@ begin
       AReason:= '';
       Exit(Found);
     end;
-    if Values = 0 then AReason:= 'routine' else AReason:= 'ambiguous';
+    AReason:= if Values = 0 then 'routine' else 'ambiguous';
     Exit;                                         { the nearest rung ANSWERS }
   end;
 end;
@@ -11194,9 +11916,18 @@ end;
 
 function TCallResolver.LocalScopeCovers(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer): Boolean;
 var
+  Pending: Boolean;
+begin
+  Result:= LocalScopeCovers(ADecl, AFileId, ALine, ACol, Pending);
+end;
+
+function TCallResolver.LocalScopeCovers(const ADecl: TSymbol; AFileId: Int64; ALine, ACol: Integer;
+  out APending: Boolean): Boolean;
+var
   Lines: TStringList;
   IsFor: Boolean    ;
 begin
+  APending:= False;
   if ADecl.Kind <> skLocalVar then Exit(True);
   Lines:= LinesOf(AFileId);
   if (Lines = nil) or (ADecl.StartLine < 1) or (ADecl.StartLine > Lines.Count) then Exit(False);
@@ -11204,7 +11935,13 @@ begin
     can follow it. A var-section variable then covers the rest of its routine. }
   Result:= (ADecl.StartLine < ALine) or ((ADecl.StartLine = ALine) and (ADecl.StartCol <= ACol));
   if Result and InlineVarAt(Lines, ADecl.StartLine, ADecl.StartCol, IsFor) then
-    Result:= InlineScopeOpen(CodeTokens(Lines, ADecl.StartLine, ADecl.StartCol, ALine, ACol), IsFor)
+  begin
+    { 1.67 EXT-CATCH UBA-1: inside its own declaration (initializer, for-var header) the new
+      local is not in scope yet. }
+    var Toks: TArray<TCodeTok>:= CodeTokens(Lines, ADecl.StartLine, ADecl.StartCol, ALine, ACol);
+    APending:= InlineDeclOpen(Toks, (if IsFor then 'do' else ';'));
+    Result  := not APending and InlineScopeOpen(Toks, IsFor);
+  end
   { Item 4 (extractor 1.27.0): `on E: T do` declares E for its handler clause
     only -- the local_var's range IS the clause, so a site past its end (a
     sibling handler's E, a routine-level E after the try) is not covered. }
@@ -11703,7 +12440,7 @@ begin
   var BadShape: Boolean:= (Open = 0) or ((Open > 0) and not Text.EndsWith('>'));
   if BadShape or not IsPlainTypeRef(Head) or Head.Contains('<') or ScopeNamesGeneric(ADeclScope, LowerCase(Head)) then Exit;
   var Args: TArray<string>:= if Open > 0 then SplitTypeArgList(Text.Substring(Open + 1, Length(Text) - Open - 2)) else nil;
-  Result:= OwnTypeIndexedElement(SymbolById(ResolveTypeNameToSymbol(Head, ADeclFile)), Args, ADeclFile, ADeclScope, AFile, AScope);
+  Result:= OwnTypeIndexedElement(SymbolById(ResolveTypeNameToSymbol(Head, ADeclFile, Open > 0)), Args, ADeclFile, ADeclScope, AFile, AScope);
 end;
 
 function TCallResolver.OwnTypeIndexedElement(const AOwner: TSymbol; const AArgs: TArray<string>; AArgFile, AArgScope: Int64;  // dl:ok too-many-exit-points@b695 -- REVIEWED 2026-11-20 EXT-RES-TAILS: each exit is one independent decline or one found element (own property, parameter argument, library ancestor); a found flag would only hide them
@@ -11806,6 +12543,71 @@ begin
   end;
 end;
 
+function TCallResolver.ProjectDeclaresTypeName(const ALc: string): Boolean;
+var
+  Cands: TList<TSymbol>;
+begin
+  Result:= False;
+  if not FNameToCands.TryGetValue(ALc, Cands) then Exit;
+  for var S: TSymbol in Cands do
+    if not FCopyFiles.ContainsKey(S.FileId) then Exit(True);
+end;
+
+procedure TCallResolver.DropCopiesBesideOwn(AMatches: TList<TSymbol>; AFrom: Integer);
+begin
+  if FCopyFiles.Count = 0 then Exit;
+  var HasOwn: Boolean:= False;
+  for var I: Integer:= AFrom to AMatches.Count - 1 do
+    HasOwn:= HasOwn or not FCopyFiles.ContainsKey(AMatches[I].FileId);
+  if not HasOwn then Exit;
+  for var I: Integer:= AMatches.Count - 1 downto AFrom do
+    if FCopyFiles.ContainsKey(AMatches[I].FileId) then AMatches.Delete(I);
+end;
+
+function TCallResolver.CopyArityMismatch(const ACand: TSymbol; ASiteGeneric: Integer): Boolean;
+begin
+  if (ASiteGeneric < 0) or not FCopyFiles.ContainsKey(ACand.FileId) then Exit(False);
+  Result:= (Trim(SymbolById(ACand.Id).GenericParams) <> '') <> (ASiteGeneric = 1);
+end;
+
+function TCallResolver.SharedResultOverload(ATypeId: Int64; const AName: string): Int64;
+var
+  Matches: TList<TSymbol>;
+begin
+  Result := 0;
+  Matches:= TList<TSymbol>.Create;
+  try
+    AddMethodsOnTypeChain(ATypeId, AName, Matches);
+    if Matches.Count = 0 then Exit;
+    var Ret: string:= LowerCase(NormalizeTypeLeaf(SignatureReturnType(Matches[0].Signature)));
+    if Ret = '' then Exit;
+    for var S: TSymbol in Matches do
+      if LowerCase(NormalizeTypeLeaf(SignatureReturnType(S.Signature))) <> Ret then Exit;
+    Result:= Matches[0].Id;
+  finally
+    Matches.Free;
+  end;
+end;
+
+function TCallResolver.DefaultIndexedProperty(ATypeId: Int64): Int64;
+
+  { the `indexed default` property AId itself declares, or 0 }
+  function OwnDefault(AId: Int64): Int64;
+  begin
+    Result:= 0;
+    var Kids: TList<TSymbol>:= ChildrenOf(AId);
+    if Kids = nil then Exit;
+    for var P: TSymbol in Kids do
+      if (P.Kind = skProperty) and SameText(P.Directives, PROPERTY_INDEXED_DIRECTIVE + ' ' + PROPERTY_DEFAULT_DIRECTIVE) then Exit(P.Id);
+  end;
+
+begin
+  if ATypeId <= 0 then Exit(0);
+  Result:= OwnDefault(ATypeId);
+  for var A: TTypeAncestor in AncestorsOf(ATypeId) do
+    if (Result = 0) and A.Resolved and (A.SymbolId > 0) then Result:= OwnDefault(A.SymbolId);
+end;
+
 function TCallResolver.LibraryListElementText(const AText: string; AFileId: Int64): string;
 var
   Depth: Integer;
@@ -11815,7 +12617,7 @@ begin
   if (Open <= 0) or not AText.EndsWith('>') then Exit;
   var Head: string:= LowerCase(AText.Substring(0, Open));
   var IsSystem: Boolean:= (Head = 'tlist') or (Head = 'tobjectlist');
-  if not (IsSystem or (Head = 'ilist') or (Head = 'ireadonlylist')) or FNameToCands.ContainsKey(Head) then Exit;
+  if not (IsSystem or (Head = 'ilist') or (Head = 'ireadonlylist')) or ProjectDeclaresTypeName(Head) then Exit;
   var UsesUnit: Boolean:= False;
   for var U: string in FileUsesUnits(AFileId) do
     UsesUnit:= UsesUnit or (if IsSystem then (U = 'system.generics.collections') or (U = 'generics.collections') else U = 'spring.collections');
@@ -11841,7 +12643,7 @@ begin
   var Head: string:= LowerCase(AText.Substring(0, Open));
   var IsSystem: Boolean:= (Head = 'tdictionary') or (Head = 'tobjectdictionary');
   { 149-RB1 (146 b3): Spring's IReadOnlyDictionary<K, V> subscripts to V like IDictionary. }
-  if not (IsSystem or (Head = 'idictionary') or (Head = 'ireadonlydictionary')) or FNameToCands.ContainsKey(Head) then Exit;
+  if not (IsSystem or (Head = 'idictionary') or (Head = 'ireadonlydictionary')) or ProjectDeclaresTypeName(Head) then Exit;
   var UsesUnit: Boolean:= False;
   for var U: string in FileUsesUnits(AFileId) do
     UsesUnit:= UsesUnit or (if IsSystem then (U = 'system.generics.collections') or (U = 'generics.collections') else U = 'spring.collections');
@@ -11997,7 +12799,7 @@ begin
   end;
 end;
 
-function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@352d, cyclomatic-complexity@3663 -- one Exit per initializer form (for-in, as, index, call), each a decision with its own result
+function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@230f, cyclomatic-complexity@9572 -- one Exit per initializer form (for-in, as, index, call), each a decision with its own result
 var
   Lines: TStringList;
   IsFor: Boolean    ;
@@ -12072,7 +12874,7 @@ begin
     { No type of the name here: a library class, recorded by NAME for the oracle. Only
       `Create`, the one member whose result is its own type without looking, and only a
       name that reads as a type: an inherited library value must not become a type name. }
-    else if (not FNameToCands.ContainsKey(LowerCase(Init.Leaf))) and SameText(Init.Member, 'Create')
+    else if (not ProjectDeclaresTypeName(LowerCase(Init.Leaf))) and SameText(Init.Member, 'Create') { 1.67 COPYBIND-167 }
        and (Length(Init.Leaf) >= 2) and (Init.Leaf[1] = 'T') and CharInSet(Init.Leaf[2], ['A'..'Z']) then
       Result:= Init.TypeText;
   end;
@@ -12453,6 +13255,7 @@ var
   Full : TSymbol         ;
   Count: Integer         ;
   Anc  : TTypeAncestor   ;
+  DropGen: Boolean       ;
 
   { 150-RS2 (7) / 150-RB2-d: ORM3 IuMicObject.pas declares `IDataService = interface;`, `IDataService<I> =
     interface;` and both full declarations -- four candidates of one name, so every use declined (443 of the
@@ -12461,11 +13264,10 @@ var
     cannot name: a site followed by `<` names a generic declaration, a bare site a non-generic one. Arity
     beyond generic-or-not is not split (a `<A>` / `<A,B>` pair stays a tie). Answers ACands unchanged when
     the site text cannot be read or the filter would leave nothing. }
-  function DropForwardsAndTwins(const ACands: TArray<Int64>; const ASite: TReference;
-    ASiteLines: TStringList): TArray<Int64>;
+  { The site's text: 1 the name is followed by `<` (a generic instantiation), 0 bare, -1 unreadable. }
+  function SiteGenericAt(const ASite: TReference; ASiteLines: TStringList): Integer;
   begin
-    Result:= [];
-    var SiteGeneric: Integer:= -1; // -1 unknown, 0 bare, 1 generic
+    Result:= -1;
     if (ASiteLines <> nil) and (ASite.StartLine >= 1) and (ASite.StartLine <= ASiteLines.Count) then
     begin
       var L: string:= ASiteLines[ASite.StartLine - 1];
@@ -12473,9 +13275,24 @@ var
       begin
         var P: Integer:= ASite.StartCol + Length(ASite.NameText);
         while (P <= Length(L)) and (L[P] = ' ') do Inc(P);
-        SiteGeneric:= if (P <= Length(L)) and (L[P] = '<') then 1 else 0;
+        Result:= if (P <= Length(L)) and (L[P] = '<') then 1 else 0;
       end;
     end;
+  end;
+
+  { 1.67 PTR167: the BARE site of a System built-in name (`P: Pointer`) never names a GENERIC type of that name
+    (Spring4D's Pointer<T>): DropGen is set for such a site, and the generic is no candidate at any step -- the use
+    stays 'not-found' like the built-in it is. }
+  function GenericTwinOfBuiltin(AId: Int64): Boolean;
+  begin
+    Result:= DropGen and (Trim(SymbolById(AId).GenericParams) <> '');
+  end;
+
+  function DropForwardsAndTwins(const ACands: TArray<Int64>; const ASite: TReference;
+    ASiteLines: TStringList): TArray<Int64>;
+  begin
+    Result:= [];
+    var SiteGeneric: Integer:= SiteGenericAt(ASite, ASiteLines); // -1 unknown, 0 bare, 1 generic
     for var Id: Int64 in ACands do
     begin
       var C: TSymbol:= SymbolById(Id);
@@ -12511,7 +13328,7 @@ var
       var OwnerId: Int64:= T.ParentId;
       var IncH: TIncludeHostRow;
       if (OwnerId <= 0) and FIncHost.TryGetValue(T.FileId, IncH) then OwnerId:= IncH.HostUnitId;  { 152c RINC }
-      if (T.Kind not in TYPE_LIKE) or (OwnerId <= 0) then Continue;
+      if (T.Kind not in TYPE_LIKE) or (OwnerId <= 0) or GenericTwinOfBuiltin(T.Id) then Continue;
       { v151 INC: a forward and the declaration that completes it are one type -- count the full one. }
       if (T.ParentId > 0) and IsOneLineForward(T) and (FindChildOfKind(T.ParentId, T.Name, [T.Kind]).Id <> T.Id) then Continue;
       var Owner: TSymbol:= SymbolById(OwnerId);
@@ -12531,6 +13348,8 @@ begin
   try
   Result := 0;
   AReason:= BareReadSite(ARef, Lines, Rcv);
+  DropGen:= FNameToCands.ContainsKey(LowerCase(ARef.NameText)) and IsSystemBuiltinTypeName(LowerCase(ARef.NameText))
+            and (SiteGenericAt(ARef, Lines) = 0); { 1.67 PTR167 }
   if (AReason = '') and (Rcv <> '') then AReason:= 'qualified';
   if (AReason = 'qualified') and (Rcv <> '') then
   begin
@@ -12563,8 +13382,8 @@ begin
             Result:= FindChildOfKind(Anc.SymbolId, ARef.NameText, TYPE_LIKE, False).Id;
             if Result > 0 then Break;
           end;
-      if Cur.ParentId <= 0 then Cur:= Default(TSymbol)
-      else Cur:= SymbolById(Cur.ParentId);
+      if (Result > 0) and GenericTwinOfBuiltin(Result) then Result:= 0; { 1.67 PTR167: look further out }
+      Cur:= if Cur.ParentId <= 0 then Default(TSymbol) else SymbolById(Cur.ParentId);
     end;
   end;
   { 1b. 152c RINC2: a top-level type of one of this unit's own code includes (either section) --
@@ -12573,7 +13392,8 @@ begin
   begin
     Count:= 0;
     for S in Cands do
-      if (S.FileId <> ARef.FileId) and DeclInRefUnit(S.FileId, ARef.FileId) and IsUnitLevelDecl(SymbolById(S.Id)) then
+      if (S.FileId <> ARef.FileId) and DeclInRefUnit(S.FileId, ARef.FileId) and IsUnitLevelDecl(SymbolById(S.Id))
+         and not GenericTwinOfBuiltin(S.Id) then
       begin
         Inc(Count);
         Result:= S.Id;
@@ -12584,9 +13404,12 @@ begin
   if (AReason = '') and (Result = 0) then
   begin
     Count:= 0;
+    { 1.67 COPYBIND-167: a COND-SEL copy's type the site's genericity cannot name is no candidate (CopyArityMismatch) }
+    var SiteG: Integer:= if FCopyFiles.Count > 0 then SiteGenericAt(ARef, Lines) else -1;
     if FNameToCands.TryGetValue(Lc, Cands) then
       for S in Cands do
-        if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) then
+        if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) and not CopyArityMismatch(S, SiteG)
+           and not GenericTwinOfBuiltin(S.Id) then
         begin
           Full:= SymbolById(S.Id);
           if SameText(Full.Section, 'interface') and IsUnitLevelDecl(Full) then
@@ -12600,7 +13423,8 @@ begin
     begin
       var Ids: TArray<Int64>:= [];
       for S in Cands do
-        if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) then
+        if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) and not CopyArityMismatch(S, SiteG)
+           and not GenericTwinOfBuiltin(S.Id) then
         begin
           Full:= SymbolById(S.Id);
           if SameText(Full.Section, 'interface') and IsUnitLevelDecl(Full) then Ids:= Ids + [S.Id];
@@ -12660,8 +13484,10 @@ var
   Id     : Int64          ;
   Lc     : string         ;
   Parent : Int64          ;
+  Pending: TArray<Int64>  ;
 begin
   if MultiHostRef(ARef) then Exit(AcrossHosts(ARef, ResolveBareValueRead, AReason)); { v151 INC (OQ18) }
+  Pending:= [];
   Result := 0;
   AReason:= BareReadSite(ARef, Lines, Rcv);
   if (AReason = '') and (Rcv <> '') then AReason:= 'qualified'
@@ -12675,10 +13501,10 @@ begin
   begin
     Scope := WriteScopeOf(ARef.EnclosingSymbolId);
     Lc    := LowerCase(ARef.NameText);
-    Result:= ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason);
+    Result:= ScopeWriteTarget(Scope, ARef.NameText, ARef.FileId, ARef.StartLine, ARef.StartCol, AReason, Pending);
     if (Result = 0) and (AReason = '') then
       Result:= UnitScopeWriteTarget(ARef.FileId, Lc, AReason);
-    if (Result > 0) and not (SymbolById(Result).Kind in VALUE_KINDS) then
+    if (Result > 0) and (SymbolById(Result).Kind not in VALUE_KINDS) then
     begin
       Result := 0;
       AReason:= 'member';
@@ -12694,7 +13520,9 @@ begin
       for Id in Scope.Chain do
       begin
         if Id = Parent then Break;
-        if Pos('|' + Lc + '|', LocalDeclNamesOf(Id, ARef.FileId)) > 0 then
+        { 1.67 EXT-CATCH UBA-1: the text of a level ScopeWriteTarget looked past declares the
+          name in the very declaration the read sits in -- the listed inline var, not yet in scope. }
+        if LocalDeclNamesOf(Id, ARef.FileId).Contains('|' + Lc + '|') and not TArray.Contains<Int64>(Pending, Id) then
         begin
           Result := 0;
           AReason:= 'unlisted';
@@ -12895,15 +13723,27 @@ begin
       var LibId  : Int64:= TypeReceiver(ARef, ARef.ReceiverText, LibText);
       FWith.Stats      := Saved;
       FIndexDefaultProp:= 0;
-      FOracle.OwnUses  := FileOwnUses(ARef.FileId);
-      try
-        AEdge.ExternalTarget:= BindExternally(ARef, ARef.ReceiverText, LibId, LibText);
-      finally
-        FOracle.OwnUses:= nil;
+      { 1.67 COPYBIND-167: a receiver of a COND-SEL copy type (`L[0]`, L: TList<TFoo> from a copied
+        System.Generics.Collections): its element is typed through the library collection rule, so no default
+        property was recorded -- the copy's own default property answers `[]` locally, as COND-ORACLE binds a
+        copy's members, instead of the shadowed library name nothing would answer any more. }
+      if (LibId > 0) and FCopyFiles.ContainsKey(SymbolById(LibId).FileId) then
+      begin
+        PropId:= DefaultIndexedProperty(LibId);
+        if PropId > 0 then FIndexDefaultOwner:= LibId;
       end;
-      if AEdge.ExternalTarget <> '' then AEdge.ExternalKind:= FOracle.LastKind;
+      if PropId <= 0 then
+      begin
+        FOracle.OwnUses:= FileOwnUses(ARef.FileId);
+        try
+          AEdge.ExternalTarget:= BindExternally(ARef, ARef.ReceiverText, LibId, LibText);
+        finally
+          FOracle.OwnUses:= nil;
+        end;
+        if AEdge.ExternalTarget <> '' then AEdge.ExternalKind:= FOracle.LastKind;
+      end;
     end;
-    Exit;
+    if PropId <= 0 then Exit;
   end;
   var Prop: TSymbol:= SymbolById(PropId);
   if Prop.Id <= 0 then Exit;
@@ -13077,6 +13917,22 @@ begin
       not pick. When the with scope decides (bound, or declined), nothing below
       may run for the call. }
     if BareCallInNearScopes(ACallRef, ArgCount, ArgsKnown, Result) then Exit;
+    { 1c'. 1.68 EXT168-PARSE2 (P2-2): `PLocBytes(@X)^` / `PDoubleBytes(AMemory).B[8]` (MStreams.pas) -- a
+      one-argument bare call naming a type the enclosing routine chain declares is a HARD CAST, not an
+      unbound call. Nothing nearer claimed the name (with scope, nested routine), and a routine-local
+      declaration is nearer than the class and the unit, so it is decided here: identity only (ValueOnly)
+      -- refs.symbol_id = the local type, no call_edges row; RefStaticType then types it 'cast'. }
+    if SameText(ACallRef.Kind, REF_KIND_CALL) and ArgsKnown and (ArgCount = 1) then
+    begin
+      Target:= LocalCastTypeAt(ACallRef);
+      if Target > 0 then
+      begin
+        Result.TargetSymbolId:= Target;
+        Result.Confidence    := 'certain';
+        Result.ValueOnly     := True;
+        Exit;
+      end;
+    end;
   end;
 
   // 2. type the receiver -> a class/interface/record symbol id.
@@ -13107,10 +13963,17 @@ begin
       Result.Confidence    := Conf;
       { 1.52 EXTGAPS (HBROOTS item 5): `H.OnEvt := H.Handler` names a PROCEDURE without calling
         it -- a procedure has no value, so as the whole right-hand side of `:=` it is its address
-        (an event binding). Identity only (ValueOnly): refs.symbol_id, no call edge. A function
-        stays a call (its value is the common reading). }
+        (an event binding). A function stays a call (its value is the common reading).
+        1.68 EXT168-GH24ADDR (GitHub #24): a CERTAIN address site earns a call_edges row of kind
+        'address' (the store writes refs.symbol_id with it, as the identity-only bind did);
+        an ambiguous one keeps the 1.52 identity-only bind (ValueOnly), no edge. }
       if SameText(ACallRef.Kind, 'member-access') and IsAddressTakenProcedure(ACallRef, Target) then
-        Result.ValueOnly:= True;
+        if SameText(Conf, 'certain') then
+        begin
+          Result.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
+          Inc(FAddressEdges);
+        end
+        else Result.ValueOnly:= True;
       Exit;
     end;
     { 3b. PROPERTY / FIELD (2026-09-16, property-refs-resolve). A member-access
@@ -13228,10 +14091,7 @@ begin
   // typing answered 0 (a receiver that TYPED is a value, and a routine missing
   // from its type must not be looked up in a unit instead) and unless the
   // receiver resolves to exactly one unit that nothing nearer shadows.
-  if Rcv = '' then
-    Target:= LookupUnitLevelRoutine(ACallRef.FileId, ACallRef.NameText, ArgCount, ArgsKnown, Conf)
-  else
-    Target:= LookupUnitQualifiedRoutine(ACallRef, Rcv, TypeId, ArgCount, ArgsKnown, Conf);
+  Target:= if Rcv = '' then LookupUnitLevelRoutine(ACallRef.FileId, ACallRef.NameText, ArgCount, ArgsKnown, Conf) else LookupUnitQualifiedRoutine(ACallRef, Rcv, TypeId, ArgCount, ArgsKnown, Conf);
   if Target > 0 then
   begin
     // ReceiverTypeSymbolId is CLEARED, matching the lexical rung above. For a
@@ -13260,6 +14120,15 @@ begin
       Exit;
     end;
   end;
+
+  { 4d. 1.68 EXT168-PROCVAR: a CALL through a procedure-typed SLOT -- `vF(1)` on a local,
+    `pF(2)` on a parameter, `FOnPing(Self)` on a field, `pT[0].GetVal(1)` on a record field, a
+    global of the own unit -- names that slot, and no routine rung above found a routine of the
+    name. The slot is nearer than anything a library declares, so this runs before rung 5. The
+    identity only (ValueOnly): refs.symbol_id = the slot, no call_edges row (a call edge targets a
+    routine; the routine bound INTO the slot is indirect_edges' job). }
+  if (Result.TargetSymbolId = 0) and BindProceduralSlot(ACallRef, Rcv, TypeId, Result) then Exit;
+
 
   // 5. v21 CROSS-DB, and it runs LAST for a reason: only a call this index could
   // not resolve locally is offered to another index. A local answer always wins,
@@ -13297,6 +14166,7 @@ begin
     end;
     if Result.ExternalTarget <> '' then Result.ExternalKind:= FOracle.LastKind // D08 / D10 mark
     else KeepStoredExternal(ACallRef, Result); { 1.52 EXTR: no library store -> keep, never clear }
+    AdoptCopyAnswer(ACallRef, ArgCount, ArgsKnown, Result); { 1.67 COND-ORACLE: an answer from a project copy is local }
     { BindHead typed a head the project could not: that text is the fact now. }
     if (Result.ReceiverTypeText = '') and (RcvType.Text <> '') then
       Result.ReceiverTypeText:= RcvType.Text;
@@ -13385,7 +14255,10 @@ begin
       A '.' in the text is a chain the ladder did not finish: no type. }
     if SameText(ARef.NameText, CTOR_NAME) and (AReceiverTypeText <> '') and not AReceiverTypeText.Contains('.') then
     begin
-      AType.TypeSymbolId:= if AReceiverTypeId > 0 then AReceiverTypeId else ResolveTypeNameToSymbol(AReceiverTypeText, ARef.FileId);
+      { 1.67 COPYBIND-167: `TList<X>.Create` keeps its type arguments, so the GENERIC TList answers, never a
+        non-generic type of the name (System.Classes.TList in a project copy). }
+      var CtorText: string:= if ARef.ReceiverText.StartsWith(AReceiverTypeText + '<', True) then ARef.ReceiverText else AReceiverTypeText;
+      AType.TypeSymbolId:= if AReceiverTypeId > 0 then AReceiverTypeId else ResolveTypeNameToSymbol(CtorText, ARef.FileId);
       AType.TypeQName   := if AType.TypeSymbolId > 0 then SymbolById(AType.TypeSymbolId).QualifiedName else AReceiverTypeText;
       AType.Via         := 'ctor';
     end;
@@ -13596,7 +14469,7 @@ end;
       procedural value) or the project declares a routine / class member of
       the name, BindBare -- the enclosing class's library ancestor,
       then a library routine of a used unit. }
-function TCallResolver.BindExternally(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;  // dl:ok too-many-exit-points@48d3, cyclomatic-complexity@3e6a -- REVIEWED 2026-12-02 (v163 INT2, after FOLD-RES F5 mark strip; first 2026-10-28 item 4, lane R4R): one exit per receiver shape -- bare, project type, by-name type, untyped head -- plus the declines that keep a library name from overriding the project's own declaration; each is a distinct outcome the comment above lists in order; complexity 35 is the same shape ladder (FOLD-RES F5 added the subscript-mark strip).
+function TCallResolver.BindExternally(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;  // dl:ok too-many-exit-points@48d3, cyclomatic-complexity@f69a -- REVIEWED 2026-12-02 (v163 INT2, after FOLD-RES F5 mark strip; first 2026-10-28 item 4, lane R4R): one exit per receiver shape -- bare, project type, by-name type, untyped head -- plus the declines that keep a library name from overriding the project's own declaration; each is a distinct outcome the comment above lists in order; complexity 35 is the same shape ladder (FOLD-RES F5 added the subscript-mark strip).
   var AText: TRcvTypeText): string;
 var
   Reason  : string;
@@ -13640,6 +14513,11 @@ begin
     ProjId:= if (ATypeId > 0) and (AText.Pending = '') then ATypeId else ResolveTypeNameToSymbol(AText.Text, ACallRef.FileId)
   else if ATypeId > 0 then
     ProjId:= ATypeId; // Self, a with target
+  { 1.67 COPYBIND-167: a type of a COND-SEL project copy is the LIBRARY's -- before 1.67 it was never a
+    project type here. When the project's own rungs could not answer a member of it, the oracle answers
+    from the copy (SetShadow) and AdoptCopyAnswer binds what it can, else the library name stays (Loader:
+    TStopwatch.StartNew / ElapsedMilliseconds; COND-ORACLE O3 / O4: a library routine typed by the copied class). }
+  if (ProjId > 0) and (AText.Text <> '') and FCopyFiles.ContainsKey(SymbolById(ProjId).FileId) then ProjId:= 0;
   if ProjId > 0 then
   begin
     var First: string:= if AText.Pending <> '' then AText.Pending.Split(['.'])[0] else ACallRef.NameText;
@@ -13655,8 +14533,11 @@ begin
     begin
       var Alias: TSymbol:= SymbolById(ProjId);
       var Lt: Integer:= Pos('<', Alias.Signature);
-      if (Alias.Kind = skTypeAlias) and (Lt > 1)
-         and (ResolveTypeNameToSymbol(Trim(Copy(Alias.Signature, 1, Lt - 1)), ACallRef.FileId) = 0) then
+      { 1.67 COPYBIND-167: a generic declared in a COND-SEL project COPY is still the library's -- the oracle
+        answers it from the copy (SetShadow) and AdoptCopyAnswer binds the member locally. }
+      var HeadId: Int64:= if (Alias.Kind = skTypeAlias) and (Lt > 1)
+                          then ResolveTypeNameToSymbol(Trim(Copy(Alias.Signature, 1, Lt - 1)), ACallRef.FileId, True) else -1;
+      if (HeadId = 0) or ((HeadId > 0) and FCopyFiles.ContainsKey(SymbolById(HeadId).FileId)) then
         Anc:= Trim(Alias.Signature);
     end;
     if (Anc = '') or ChainDeclaresName(ProjId, First) then Exit;
@@ -13699,7 +14580,7 @@ begin
     Exit;
   end;
   var HeadLc: string:= LowerCase(Trim(AText.Head.Split(['.'])[0]));
-  if FNameToCands.ContainsKey(HeadLc) or FNameToUnitValues.ContainsKey(HeadLc) then Exit;
+  if ProjectDeclaresTypeName(HeadLc) or FNameToUnitValues.ContainsKey(HeadLc) then Exit; { 1.67 COPYBIND-167: a copy's type is the library's }
   Result:= FOracle.BindHead(AText.Head, ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), ScopeType,
     Reason, HeadText);
   if HeadText <> '' then AText.Text:= HeadText;
@@ -13790,6 +14671,37 @@ begin
   if Result or (ASite.EnclosingSymbolId <= 0) then Exit;
   Result:= RoutineDeclaresName(ASite, AName)
     or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, AName, ClassId);
+end;
+
+{ 1.67 TYU1B. The contract lives on the declaration. }
+function TCallResolver.ProjectDeclaresTypeAtSite(const ASite: TReference): Boolean;
+
+  { A declaration counts unless a project copy holds it and the site is outside that unit. }
+  function Counts(ADeclFileId: Int64): Boolean;
+  begin
+    Result:= not FCopyFiles.ContainsKey(ADeclFileId) or DeclInRefUnit(ADeclFileId, ASite.FileId);
+  end;
+
+  function AnyCounts(AMap: TObjectDictionary<string, TList<TSymbol>>; const ALc: string): Boolean;
+  var
+    L: TList<TSymbol>;
+  begin
+    Result:= False;
+    if AMap.TryGetValue(ALc, L) then
+      for var S: TSymbol in L do Result:= Result or Counts(S.FileId);
+  end;
+
+var
+  E      : TList<TEnumValueDecl>;
+  ClassId: Int64                ;
+begin
+  var Lc: string:= LowerCase(ASite.NameText);
+  Result:= AnyCounts(FNameToCands, Lc) or AnyCounts(FNameToUnitValues, Lc) or AnyCounts(FNameToRoutines, Lc);
+  if not Result and FNameToEnumValues.TryGetValue(Lc, E) then
+    for var V: TEnumValueDecl in E do Result:= Result or (not V.Scoped and Counts(V.FileId));  { E14: a scoped value hides no bare name }
+  if Result or (ASite.EnclosingSymbolId <= 0) then Exit;
+  Result:= RoutineDeclaresName(ASite, ASite.NameText)
+    or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, ASite.NameText, ClassId);
 end;
 
 function TCallResolver.LibraryFunctionResultText(const ASite: TReference; const AName: string): string;
@@ -13885,6 +14797,77 @@ begin
   end
   else if AExternalKind = EXTERNAL_KIND_PARENLESS_CALL then Inc(FLibReadStats.Calls)
   else Inc(FLibReadStats.ProcValues);
+end;
+
+function TCallResolver.ResolveLibraryTypeUse(const ARef: TReference; out AExternalKind: string): string;
+const
+  LOCAL_TYPE_KINDS: TSymbolKindSet = [skClass, skInterface, skRecord, skTypeAlias, skEnum, skClassRef];
+var
+  Lines: TStringList;
+  Rcv  : string     ;
+
+  { LookupTypeName's first rung: a generic parameter, or a type an enclosing routine or type
+    declares itself (listed or only in its text), hides any library type of the name. }
+  function DeclaredInScope: Boolean;
+  begin
+    var Lc   : string := LowerCase(ARef.NameText);
+    var Cur  : TSymbol:= ScopeSymbolAt(ARef);
+    var Depth: Integer:= 0;
+    while (Cur.Id > 0) and (Depth < MAX_LEXICAL_DEPTH) do
+    begin
+      Inc(Depth);
+      if NamesGenericParam(Cur.GenericParams, Lc)
+         or ((Cur.Kind in METHOD_KINDS) and LocalDeclNamesOf(Cur.Id, ARef.FileId).Contains('|' + Lc + '|'))
+         or (FindChildOfKind(Cur.Id, ARef.NameText, LOCAL_TYPE_KINDS, False).Id > 0) then Exit(True);
+      Cur:= if Cur.ParentId <= 0 then Default(TSymbol) else SymbolById(Cur.ParentId);
+    end;
+    Result:= False;
+  end;
+
+  { 1 when generic arguments follow the name at the site, 0 when none do, -1 when the line
+    does not hold the name at the ref's column. }
+  function SiteGeneric: Integer;
+  begin
+    var L: string:= Lines[ARef.StartLine - 1];
+    if not SameText(Copy(L, ARef.StartCol, Length(ARef.NameText)), ARef.NameText) then Exit(-1);
+    var P: Integer:= ARef.StartCol + Length(ARef.NameText);
+    while (P <= Length(L)) and (L[P] = ' ') do Inc(P);
+    Result:= if (P <= Length(L)) and (L[P] = '<') then 1 else 0;
+  end;
+
+  { The uses visible at the site in source order: System, SysInit, the interface uses, then
+    the implementation uses written above it (BindExternally's declaration-site rule). }
+  function UsesAtSite: TArray<string>;
+  var
+    FileUses: TArray<TUnitUse>;
+  begin
+    Result:= ['system', 'sysinit'];
+    if not FDeclFileUses.TryGetValue(ARef.FileId, FileUses) then
+    begin
+      FileUses:= FStore.GetUnitUsesForFile(ARef.FileId);
+      FDeclFileUses.Add(ARef.FileId, FileUses);
+    end;
+    var Impl: TArray<string>:= [];
+    for var U: TUnitUse in FileUses do
+      if U.Section <> uusImplementation then Result:= Result + [LowerCase(U.UnitName)]
+      else if (U.OriginPath = '') and (U.StartLine < ARef.StartLine) then Impl:= Impl + [LowerCase(U.UnitName)];
+    Result:= Result + Impl;
+  end;
+
+begin
+  Result       := '';
+  AExternalKind:= '';
+  Lines        := nil;
+  var Open: Boolean:= (Length(FExtraStores) > 0) and not MultiHostRef(ARef) and IsValidIdent(ARef.NameText);
+  Open:= Open and (BareReadSite(ARef, Lines, Rcv) = '') and (Rcv = '');
+  if not Open or ProjectDeclaresTypeAtSite(ARef) or DeclaredInScope then Exit;
+  FOracle.OwnUses:= FileOwnUses(ARef.FileId); // a tie is re-decided on the file's own uses
+  try
+    Result:= FOracle.BindTypeName(ARef.NameText, SiteGeneric, FileUsesUnits(ARef.FileId), UsesAtSite);
+  finally
+    FOracle.OwnUses:= nil;
+  end;
+  if Result <> '' then AExternalKind:= EXTERNAL_KIND_TYPE;
 end;
 function TCallResolver.LookupLibraryTypeHelper(const ACallRef: TReference; const ATypeText: string;
   AArgCount: Integer; AArgsKnown: Boolean; out AConfidence: string): Int64;

@@ -10,7 +10,8 @@
   G1      a subrange-typed GLOBAL (`G: 0..CGlob`, no `type` wrapper node) reads its bound (extractor).
   L*      a classic LOCAL's set / subrange / array / string[N] type: bounds read, element + index types type_use;
           the inline `var` form stays at exactly one ref (the body walk already emits it).
-  N*      no stray symbols: an inline record / enum type of a local adds no symbol, `(N1)` is still an enum.
+  N*      no stray symbols: an inline record of a local adds only its members, hung under the local (1.68
+          EXT168-PARSE2: Proc.R.Inner), an enum type adds none, `(N1)` is still an enum.
 
   RED: grammar v1.4.14 fails P1 and T2-T11; the 1.42.0 extractor (any grammar) fails G1 and L1-L6.
 #>
@@ -106,15 +107,11 @@ $db  = Join-Path $WorkDir 'subr153.sqlite'
 $out = & { $ErrorActionPreference = 'Continue'; & $Exe index $WorkDir --db $db 2>&1 | ForEach-Object { "$_" } }
 $done = ($out | Where-Object { $_ -match '^Done\.' } | Select-Object -Last 1)
 
-$py = Join-Path $WorkDir 'dump.py'
-@"
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-print(json.dumps({
-  'refs': [{'l': r[0], 'c': r[1], 'k': r[2], 'n': r[3]} for r in c.execute('SELECT start_line, start_col, kind, name_text FROM refs')],
-  'syms': [{'l': r[0], 'k': r[1], 'n': r[2], 's': r[3], 'q': r[4]} for r in c.execute('SELECT start_line, kind, name, signature, qualified_name FROM symbols')]}))
-"@ | Set-Content $py -Encoding ascii
-$d = (& python -I $py $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $Exe) 'sqlite3.dll')
+$d = [pscustomobject]@{
+  refs = @([DlSqlite]::Query($db, 'SELECT start_line, start_col, kind, name_text FROM refs') | ForEach-Object { [pscustomobject]@{ l = $_[0]; c = $_[1]; k = $_[2]; n = $_[3] } })
+  syms = @([DlSqlite]::Query($db, 'SELECT start_line, kind, name, signature, qualified_name FROM symbols') | ForEach-Object { [pscustomobject]@{ l = $_[0]; k = $_[1]; n = $_[2]; s = $_[3]; q = $_[4] } })
+}
 
 Write-Host 'P -- the grammar parses every bound' -ForegroundColor Cyan
 Check 'P0 control: the fixture is indexed' (@($d.syms | Where-Object { $_.n -eq 'MAXCOLUMNCOUNT' }).Count -eq 1) "symbols=$(@($d.syms).Count)"
@@ -171,7 +168,8 @@ Refs L8 CCase
 Write-Host ''
 Write-Host 'N -- no stray symbols' -ForegroundColor Cyan
 $n1 = @($d.syms | Where-Object { $_.l -eq (LineOf N1) } | ForEach-Object { "$($_.k):$($_.n)" }) -join ' '
-Check 'N1 an inline record of a local adds no symbol' ($n1 -ceq 'local_var:R') "got '$n1'"
+$n1q = @($d.syms | Where-Object { $_.l -eq (LineOf N1) -and $_.k -eq 'field' } | ForEach-Object { $_.q })
+Check 'N1 an inline record of a local adds only its member, under the local (1.68 EXT168-PARSE2)' (($n1 -ceq 'local_var:R field:Inner') -and ($n1q.Count -eq 1) -and ($n1q[0] -like '*.R.Inner')) "got '$n1' q='$($n1q -join '|')'"
 $n2 = @($d.syms | Where-Object { $_.l -eq (LineOf N2) } | ForEach-Object { "$($_.k):$($_.n)" }) -join ' '
 Check 'N2 (N1) is still an enumeration' ($n2 -ceq 'enum:TOne enum_value:N1') "got '$n2'"
 

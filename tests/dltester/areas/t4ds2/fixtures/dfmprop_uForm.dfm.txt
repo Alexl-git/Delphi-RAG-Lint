@@ -1,0 +1,24 @@
+object MyForm: TMyForm
+  object Widget: TDerivedThing
+    Caption = 'inherited, must be SILENT'
+    Nonsense = 'declared nowhere, must FIRE'
+    Font.Height = -11
+  end
+  object Alien: TForeignThing
+    Whatever = 'ancestor unresolved, must be SILENT'
+  end
+  object Grid: TDerivedThing
+    Columns = <
+      item
+        ItemOnly = 'inside an item block, must be SILENT'
+      end>
+  end
+  object Framey: TShadowedFrame
+    Left = 0
+  end
+  object Streamy: TStreamer
+    Streamed = 'streamed by an inherited DefineProperties, must be SILENT'
+    Bogus = 'neither declared nor streamed, must FIRE'
+    Decoy = 'a literal in ANOTHER method, must FIRE'
+  end
+end

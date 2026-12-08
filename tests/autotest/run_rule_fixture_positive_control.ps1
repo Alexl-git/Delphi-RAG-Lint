@@ -47,10 +47,10 @@ $Allowlist = @(
     'doc-param-no-description', 'doc-param-not-in-signature', 'duplicate-global-decl',
     'empty-procedure-body', 'enum-bare-read-scoped', 'enum-helper-separate-units',
     'enum-ordinal-persisted', 'fan-in', 'fan-out', 'feature-envy',
-    'global-form-variable', 'global-only-uses-edge', 'god-class', 'goto-statement', 'high-coupling',
+    'global-only-uses-edge', 'god-class', 'goto-statement', 'high-coupling',
     'high-response', 'inline-assembly',
     'instability', 'interface-reference-cycle',
-    'layering-violation', 'line-too-long', 'local-field-prefix', 'low-cohesion', 'method-too-long',
+    'layering-violation', 'line-too-long', 'low-cohesion', 'method-too-long',
     'middle-man', 'missing-doc', 'nested-with', 'outputdebugstring', 'parser-error',
     'query-name-with-effect',
     'repeated-type-switch', 'review-marker-placeholder-hash',
@@ -85,6 +85,8 @@ $Allowlist += @('side-effect-in-short-circuit', 'property-getter-with-effect', '
 $Allowlist += @('ui-access-in-thread-typed')
 # quit-from-thread -> tests\lint-project\quit-from-thread\run_quit_from_thread.ps1 (same walk as ui-access-in-thread-typed, needs a library DB; 1.47 wave 148 lane PQ)
 $Allowlist += @('quit-from-thread')
+# ui-call-reachable-in-console-or-service -> DLTester area uireach (tests\dltester\areas\uireach, 27 tests: REACH / HOST / DIRECT hits + controls; lint-all-only index walk, 1.67 IB-D)
+$Allowlist += @('ui-call-reachable-in-console-or-service')
 # by-value-arg-before-assignment: folded into used-before-assignment in 1.52 EX1 (guard tests\autotest\run_v152_BK-OWNGATED.ps1); id removed.
 # The clippy-parity wave is fully fixtured (tests\lint) and integrated; the list is kept empty so a future wave can reuse it.
 $Pending = @()
@@ -180,6 +182,9 @@ $OwnRunner = @{
     'taint-deserialization' = 'tests\autotest\run_v156_TAINT1.ps1'
     'taint-html-output' = 'tests\autotest\run_v156_TAINT1.ps1'
     'taint-log' = 'tests\autotest\run_v156_TAINT1.ps1'
+    'taint-format-string' = 'tests\autotest\run_v167_RCG5.ps1'
+    'taint-open-redirect' = 'tests\autotest\run_v167_RCG5.ps1'
+    'taint-regex-injection' = 'tests\autotest\run_v167_RCG5.ps1'
     'variant-in-loop' = 'tests\autotest\run_v156_OOB2.ps1'
     'data-clump' = 'tests\autotest\run_q2rules.ps1'
     'speculative-generality' = 'tests\autotest\run_q2rules.ps1'
@@ -227,6 +232,13 @@ $OwnRunner = @{
     'nested-try-depth' = 'tests\autotest\run_v166_R4_rules.ps1'
     'rsa-key-too-short' = 'tests\autotest\run_v166_R4_rules.ps1'
     'unused-label' = 'tests\autotest\run_v166_R4_rules.ps1'
+    'class-too-large' = 'tests\autotest\run_v167_RCG1_rules.ps1'
+    'routine-nesting-depth' = 'tests\autotest\run_v167_RCG1_rules.ps1'
+    'directive-not-restored' = 'tests\autotest\run_v167_RCG2_rules.ps1'
+    'report-memory-leaks-in-release' = 'tests\autotest\run_v167_RCG2_rules.ps1'
+    'case-without-else' = 'tests\autotest\run_v167_RCG2_rules.ps1'
+    'consecutive-declaration-section' = 'tests\autotest\run_v167_RCF3.ps1'
+    'uses-not-alphabetical' = 'tests\autotest\run_v167_RCF3.ps1'
     'hardcoded-crypto-key' = 'tests\autotest\run_v166_RCE1.ps1'
     'raise-in-except-without-inner' = 'tests\autotest\run_v166_RCE1.ps1'
     'regex-redos-literal' = 'tests\autotest\run_v166_RCE1.ps1'
@@ -250,6 +262,18 @@ $OwnRunner = @{
     'catch-all-not-handled' = 'tests\autotest\run_v165_S2a_sonar2.ps1'
     'division-by-zero-flow' = 'tests\autotest\run_v165_S2b_divzflow.ps1'
     'variant-record-punning' = 'tests\autotest\run_v166_R5_variant_punning.ps1'
+    'dunitx-expected-exception-without-fail' = 'tests\autotest\run_v167_RCG3_rules.ps1'
+    'inline-declaration-captured-by-anonymous' = 'tests\autotest\run_v167_RCG3_rules.ps1'
+    'monitor-wait-not-in-loop' = 'tests\autotest\run_v167_RCG3_rules.ps1'
+    'raise-in-hash-or-tostring' = 'tests\autotest\run_v167_RCG3_rules.ps1'
+    'dfm-input-control-on-form-root' = 'tests\autotest\run_v167_RCG4_rules.ps1'
+    'explicit-default-property-reference' = 'tests\autotest\run_v167_RCG4_rules.ps1'
+    'unused-guard-interface' = 'tests\autotest\run_v167_RCG4_rules.ps1'
+    'dfm-component-unused' = 'tests\autotest\run_v167_RCG4_rules.ps1'
+    'datamodule-too-large' = 'tests\autotest\run_v167_DATAMOD2.ps1'
+    'datamodule-component-unused' = 'tests\autotest\run_v167_DATAMOD2.ps1'
+    'datamodule-ui-unit-in-uses' = 'tests\autotest\run_v167_DATAMOD2.ps1'
+    'dataset-shared-by-unrelated-forms' = 'tests\autotest\run_v167_DATAMOD2.ps1'
 }
 function HasOwnRunner([string]$Id, [hashtable]$Map = $OwnRunner) {
   if (-not $Map.ContainsKey($Id)) { return $false }

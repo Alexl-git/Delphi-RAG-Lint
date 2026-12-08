@@ -1,0 +1,18 @@
+unit UsesBtn;
+
+interface
+
+uses
+  Abcbtn;
+
+procedure Touch(B: TabcToggleBtn);
+
+implementation
+
+procedure Touch(B: TabcToggleBtn);
+begin
+  B.Picture.Assign(nil);
+  B.Picture := nil;
+end;
+
+end.

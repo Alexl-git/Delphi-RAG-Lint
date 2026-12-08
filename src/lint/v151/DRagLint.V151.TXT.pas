@@ -82,15 +82,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.TXT.Support.TxtCheckHeader, DRagLint.V151.TXT.Support.TxtIsBinaryDfm, DRagLint.V151.TXT.Support.TxtSanitizeUtf8, DRagLint.V151.TXT.Support.TxtScanChars, DRagLint.V151.TXT.Support.TxtScanText, ExtractFileExt, SameText</para>
+    /// <para>Calls: Copy, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Lint.Config.TLintConfig.StringOption, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.TXT.Support.TxtCheckHeader, DRagLint.V151.TXT.Support.TxtIsBinaryDfm, DRagLint.V151.TXT.Support.TxtSanitizeUtf8, DRagLint.V151.TXT.Support.TxtScanChars, DRagLint.V151.TXT.Support.TxtScanText, ExtractFileExt, SameText</para>
     /// <para>Returns: nil; Found.ToArray</para>
     /// <para>Complexity: 17 (cyclomatic, outer body), 35 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.StringOption"/>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
     /// <seealso cref="DRagLint.V151.TXT.Support.TxtCheckHeader"/>
     /// <seealso cref="DRagLint.V151.TXT.Support.TxtIsBinaryDfm"/>
-    /// <seealso cref="DRagLint.V151.TXT.Support.TxtSanitizeUtf8"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
@@ -118,6 +118,7 @@ uses
   System.Classes
   , System.IOUtils
   , DRagLint.Core.Encoding
+  , DRagLint.Lint.Config { STROPT_HEADER }
   , DRagLint.V151.TXT.Support
   ;
 
@@ -135,7 +136,7 @@ begin
   ADecls.Add(V151Rule('todo-comment', 'other', 'hint',
     'Comment starts with an open-work marker (TODO, FIXME)', False));
   ADecls.Add(V151Rule('file-header', 'policy', 'hint',
-    'File does not start with the header from drag-lint-header.txt', False));
+    'File does not start with the configured header (lint config key header, else drag-lint-header.txt)', False));
   ADecls.Add(V151Rule('hardcoded-string', 'other', 'hint',
     'String literal with text for people in a statement: use a resourcestring', False));
 end;
@@ -179,7 +180,7 @@ begin
       if ACtx.Wants('todo-comment') or ACtx.Wants('hardcoded-string') then
         TxtScanText(Src, AFilePath, ACtx.Wants('todo-comment'), ACtx.Wants('hardcoded-string'), Found);
       if ACtx.Wants('file-header') then
-        TxtCheckHeader(Src, AFilePath, Found);
+        TxtCheckHeader(Src, AFilePath, ACtx.Cfg.StringOption(STROPT_HEADER, ''), ACtx.Cfg.ConfigDir, Found);
     end;
     Result:= Found.ToArray;
   finally

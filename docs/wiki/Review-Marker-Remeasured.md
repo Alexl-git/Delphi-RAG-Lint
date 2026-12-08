@@ -1,7 +1,12 @@
 # review-marker-remeasured
 
-A hint (default ON, severity `hint`, group review-markers, since 1.52.0-alpha) on a `dl:ok`
+A hint (default OFF since 1.67, severity `hint`, group review-markers, since 1.52.0-alpha) on a `dl:ok`
 marker that still suppresses its finding but was not stamped under the current hash.
+
+Since 1.67 it is housekeeping, not a finding: a default run prints ONE stderr line instead,
+`` drag-lint: note: N dl:ok marker(s) are still valid but stamped under an older hash -- re-stamp them with `allow`, or list them with --enable review-marker-remeasured. ``
+Pass `--enable review-marker-remeasured`
+(or narrow the run with `--rule <the marker's rule>`) to list each marker as before.
 
 ## When it fires
 

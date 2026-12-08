@@ -1,0 +1,8 @@
+{
+  "id": "dpr-declares-routine",
+  "category": "structure",
+  "severity": "hint",
+  "enabled": true,
+  "message": "A routine is declared in the program file; move it to a unit.",
+  "warn_capture": "warn"
+}

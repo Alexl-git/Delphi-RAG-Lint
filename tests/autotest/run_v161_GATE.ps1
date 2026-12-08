@@ -82,8 +82,9 @@ function Invoke-ParkedShutdown([string]$Tag, [hashtable]$P, [string[]]$VerbArgs)
 
 try {
   Write-Host 'S1: control channel admits lint --fix (source check)'
+# 1.67 TAILS167B appended 'data' after 'lint --fix': the name may sit anywhere in the list, not only last.
   $cc = [IO.File]::ReadAllText("$PSScriptRoot\..\..\src\core\DRagLint.Core.ControlChannel.pas")
-  Check "S1 ControlChannelEnabledFor names 'lint --fix'" ($cc -match "(?s)function ControlChannelEnabledFor\(.*?MatchText\(ACommand, \[[^\]]*'lint --fix'\]\)")
+  Check "S1 ControlChannelEnabledFor names 'lint --fix'" ($cc -match "(?s)function ControlChannelEnabledFor\(.*?MatchText\(ACommand, \[[^\]]*'lint --fix'[^\]]*\]\)")
 
   if (Test-Path $Rsvars) {
     Write-Host 'P1: positive control -- extract-method (B21) on the same harness'

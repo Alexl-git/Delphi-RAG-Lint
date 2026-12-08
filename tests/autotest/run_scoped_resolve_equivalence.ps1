@@ -178,30 +178,16 @@ $dbWhole  = Join-Path $scratch 'whole.sqlite'
 
 # Dump both the resolved edges and every persisted receiver, keyed so that
 # re-issued symbol ids cannot register as a difference.
-$py = Join-Path $scratch 'dump.py'
-Write-Ascii $py @'
-import sqlite3, sys
-db = sys.argv[1]
-c = sqlite3.connect(db)
-rows = c.execute("""
-    SELECT f.path, r.start_line, r.start_col, r.name_text,
-           COALESCE(r.receiver_text,'<NULL>'), COALESCE(r.external_target,'<NULL>')
-    FROM refs r JOIN files f ON f.id = r.file_id
-    ORDER BY f.path, r.start_line, r.start_col, r.name_text""").fetchall()
-for x in rows:
-    print('REF|' + '|'.join(str(i) for i in x))
-edges = c.execute("""
-    SELECT f.path, r.start_line, r.start_col, r.name_text,
-           COALESCE(s.qualified_name,'?'), COALESCE(e.confidence,'')
-    FROM call_edges e
-    JOIN refs r ON r.id = e.ref_id
-    JOIN files f ON f.id = r.file_id
-    LEFT JOIN symbols s ON s.id = e.target_symbol_id
-    ORDER BY f.path, r.start_line, r.start_col""").fetchall()
-for x in edges:
-    print('EDGE|' + '|'.join(str(i) for i in x))
-'@
-
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
+function Get-Dump([string]$Db) {
+  $sb = [System.Text.StringBuilder]::new()
+  $refSql = "SELECT f.path, r.start_line, r.start_col, r.name_text, COALESCE(r.receiver_text,'<NULL>'), COALESCE(r.external_target,'<NULL>') FROM refs r JOIN files f ON f.id = r.file_id ORDER BY f.path, r.start_line, r.start_col, r.name_text"
+  foreach ($x in [DlSqlite]::Query($Db, $refSql)) { [void]$sb.Append('REF|' + ((@($x) | ForEach-Object { "$_" }) -join '|') + "`n") }
+  $edgeSql = "SELECT f.path, r.start_line, r.start_col, r.name_text, COALESCE(s.qualified_name,'?'), COALESCE(e.confidence,'') FROM call_edges e JOIN refs r ON r.id = e.ref_id JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = e.target_symbol_id ORDER BY f.path, r.start_line, r.start_col"
+  foreach ($x in [DlSqlite]::Query($Db, $edgeSql)) { [void]$sb.Append('EDGE|' + ((@($x) | ForEach-Object { "$_" }) -join '|') + "`n") }
+  return $sb.ToString()
+}
 Push-Location C:\TEMP
 try {
   & { $ErrorActionPreference = 'Continue'; & $exePath index $src --db $dbScoped 2>&1 | ForEach-Object { "$_" } } | Out-Null
@@ -223,8 +209,8 @@ try {
   Check 'POSITIVE CONTROL: run B took the WHOLE DB path' `
         ($outWhole -match 'WHOLE DB') $outWhole
 
-  $dumpS = & { $ErrorActionPreference = 'Continue'; & python $py $dbScoped 2>&1 | ForEach-Object { "$_" } } | Out-String
-  $dumpW = & { $ErrorActionPreference = 'Continue'; & python $py $dbWhole  2>&1 | ForEach-Object { "$_" } } | Out-String
+  $dumpS = Get-Dump $dbScoped
+  $dumpW = Get-Dump $dbWhole
 
   $edgeCount = (($dumpS -split "`r?`n") | Where-Object { $_.StartsWith('EDGE|') }).Count
   Check 'SANITY: there are call edges to compare (an empty A/B proves nothing)' `

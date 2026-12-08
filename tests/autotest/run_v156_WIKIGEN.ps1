@@ -61,7 +61,7 @@ try {
   Check 'C1 stale generated page listed, never deleted' (($r.Out -match 'stale page: GONE\.md') -and (Test-Path (Join-Path $o1 'GONE.md')))
   Check 'C2 hand-written page and live pages are not stale (positive control: C1)' (($r.Out -notmatch 'stale page: README') -and ($r.Out -notmatch 'stale page: CUSTOMER'))
   $db = Join-Path $work 'p.sqlite'
-  & python -I (Join-Path $Repo 'tests\fixtures\v156\WIKIGEN\mkdb.py') $db
+  & pwsh -NoProfile -File (Join-Path $Repo 'tests\fixtures\v156\WIKIGEN\mkdb.ps1') -DbFile $db -SqliteDll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
   $o5 = Join-Path $work 'o5'
   $r = Run @('repo', 'gen-wiki', '--repo', $repoFile, '--out', $o5, '--db', $db)
   $p5 = Get-Content (Join-Path $o5 'CUSTOMER.md') -Raw

@@ -13,6 +13,12 @@ uses
 
 type
   /// <summary>One place in the code that names a lookup holder (a field, a component, a module).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupFacts.pas) ?, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.FieldWrites (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HandlerMentions (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.MemberMentions (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.UnresolvedMentions (DRagLint.FieldRepo.LookupFacts.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.LookupFacts, DRagLint.FieldRepo.LookupSource</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupMention = record
     /// <summary>The source file.</summary>
     FileName: string;
@@ -38,6 +44,12 @@ type
   end;
 
   /// <summary>One DFM root of the project: data module, frame or form.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupFacts.pas) ?, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Modules (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.Modules (DRagLint.FieldRepo.LookupFacts.pas) ?, DRagLint.FieldRepo.LookupLocal.FindModule (DRagLint.FieldRepo.LookupLocal.pas) ?, DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas) ? (+2 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.LookupFacts, DRagLint.FieldRepo.LookupLocal, DRagLint.FieldRepo.LookupSource, DRagLint.Lint.LookupSourceFiltered</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupModule = record
     /// <summary>The DFM file.</summary>
     DfmFile: string;
@@ -58,6 +70,12 @@ type
   end;
 
   /// <summary>A call that loads a table into a code-held dataset (spec O6 / S1).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupFacts.pas) ?, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets (DRagLint.FieldRepo.LookupFacts.pas) ?, DRagLint.FieldRepo.LookupSource.CodeCandidates (DRagLint.FieldRepo.LookupSource.pas) ?</para>
+  /// <para>Used in units: DRagLint.FieldRepo.LookupFacts, DRagLint.FieldRepo.LookupSource</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TLookupLoadCall = record
     /// <summary>The dataset field the call fills.</summary>
     FieldQName: string;
@@ -78,73 +96,221 @@ type
   end;
 
   /// <summary>The index facts the lookup resolver reads (spec 7.1).</summary>
-  /// <remarks>Implementations read only; never write. Not thread-safe.</remarks>
+  /// <remarks>
+  /// Implementations read only; never write. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.LookupFacts.pas), declaration (DRagLint.FieldRepo.LookupLocal.pas), DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas), DRagLint.FieldRepo.LookupLocal.ChooseTarget (DRagLint.FieldRepo.LookupLocal.pas), DRagLint.FieldRepo.LookupLocal.FindModule (DRagLint.FieldRepo.LookupLocal.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.LookupFacts, DRagLint.FieldRepo.LookupLocal, DRagLint.FieldRepo.LookupSource</para>
+  /// <para>Implemented by: TIndexLookupFacts, TNoLookupFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ILookupFacts = interface
     ['{AEB7F38C-67AD-4328-8E66-4611167B323C}']
     /// <summary>True when a project index is open.</summary>
     /// <returns>False for TNoLookupFacts.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas), DRagLint.FieldRepo.LookupSource.CodeCandidates (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.CodeProof (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.HoldersOfTable (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.ModuleCandidates (DRagLint.FieldRepo.LookupSource.pas) (+1 more)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasIndex: Boolean;
     /// <summary>'' or 'index: none -- ...' / 'index is older than &lt;file&gt;'.</summary>
     /// <returns>The note printed under the lookups.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas), DRagLint.FieldRepo.LookupSource.ResolveLookupSource (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function IndexNote: string;
     /// <summary>Every DFM root of the project.</summary>
     /// <returns>One entry per DFM.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupLocal.FindModule (DRagLint.FieldRepo.LookupLocal.pas), DRagLint.FieldRepo.LookupSource.ModuleCandidates (DRagLint.FieldRepo.LookupSource.pas), DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Modules: TArray<TLookupModule>;
     /// <summary>Does a unit use another one?</summary>
     /// <param name="pUnitFile">The using unit's file.</param>
     /// <param name="pUnitName">The used unit's name.</param>
     /// <returns>True when pUnitFile names pUnitName in a uses clause.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupLocal.PlanOf (DRagLint.FieldRepo.LookupLocal.pas), DRagLint.FieldRepo.LookupSource.ModuleCandidates (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnitUses(const pUnitFile, pUnitName: string): Boolean;
     /// <summary>The Pascal field of a DFM component.</summary>
     /// <param name="pDfmFile">The DFM file.</param>
     /// <param name="pComponent">The component name.</param>
     /// <returns>The field's qualified name; '' = none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupSource.CodeProof (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.ReviewOf (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.HandlerMentions"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FieldOfComponent(const pDfmFile, pComponent: string): string;
     /// <summary>Every reference to a field, project-wide.</summary>
     /// <param name="pFieldQName">The field's qualified name.</param>
     /// <returns>The mentions.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupSource.CodeProof (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Mentions(const pFieldQName: string): TArray<TLookupMention>;
     /// <summary>Unresolved mentions of a component name (S-NAME, S-FIND).</summary>
     /// <param name="pComponent">The component name.</param>
     /// <returns>The mentions.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupSource.CodeProof (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnresolvedMentions(const pComponent: string): TArray<TLookupMention>;
     /// <summary>The event handlers a DFM assigns to a component.</summary>
     /// <param name="pDfmFile">The DFM file.</param>
     /// <param name="pComponent">The component name.</param>
     /// <returns>Routine qualified names.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupSource.CodeProof (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.HandlerMentions"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function EventHandlers(const pDfmFile, pComponent: string): TArray<string>;
     /// <summary>What a handler does through its dataset parameter.</summary>
     /// <param name="pRoutine">The handler's qualified name.</param>
     /// <returns>The mentions.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupSource.CodeProof (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HandlerMentions(const pRoutine: string): TArray<TLookupMention>;
     /// <summary>Code-held datasets loaded with a table (O6 / S1).</summary>
     /// <param name="pTable">The table name.</param>
     /// <returns>The load calls.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupSource.CodeCandidates (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.HandlerMentions"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function CodeDatasets(const pTable: string): TArray<TLookupLoadCall>;
     /// <summary>Writes to a field (assignments, constructor writes).</summary>
     /// <param name="pFieldQName">The field's qualified name.</param>
     /// <returns>The mentions.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupSource.CodeCandidates (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.HandlerMentions"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FieldWrites(const pFieldQName: string): TArray<TLookupMention>;
     /// <summary>Where a field is declared.</summary>
     /// <param name="pFieldQName">The field's qualified name.</param>
     /// <param name="pUnitFile">The declaring unit's file.</param>
     /// <param name="pLine">The 1-based declaration line.</param>
     /// <returns>False when the index has no declaration.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupSource.ReviewOf (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.HandlerMentions"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FieldDeclaration(const pFieldQName: string; out pUnitFile: string; out pLine: Integer): Boolean;
     /// <summary>Is a dl:ok marker for a rule on a line?</summary>
     /// <param name="pUnitFile">The unit file.</param>
     /// <param name="pLine">The 1-based line.</param>
     /// <param name="pRule">The rule id.</param>
     /// <returns>True when the marker is there.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupSource.ReviewOf (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasReviewMarker(const pUnitFile: string; pLine: Integer; const pRule: string): Boolean;
     /// <summary>Is the index older than a file?</summary>
     /// <param name="pFile">The file.</param>
     /// <returns>True when the file changed after it was indexed.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupSource.CodeProof (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function IsStale(const pFile: string): Boolean;
   end;
 
   /// <summary>ILookupFacts over a project index + the platform library, opened read-only.</summary>
-  /// <remarks>Reads the FIRST database of pDbs (the project index); the platform library is not needed by any fact
+  /// <remarks>
+  /// Reads the FIRST database of pDbs (the project index); the platform library is not needed by any fact
   /// (a data module / frame is recognised by its direct project ancestor chain). Facts the 1.61 index holds (T0 of
   /// lane LOOKUP-RES): refs + ref_receivers (members), data_flows (assignments, Assigned, CreateForm order, loader
   /// arguments), call_literal_args (literal arguments incl. the empty string, FindComponent), dfm_objects /
@@ -155,7 +321,12 @@ type
   /// auto-detected loader). Loaders: the ones NAMED in fieldrepo.lookup.loaders, plus every routine that references
   /// a fieldrepo.lookup.load_commands value and calls LoadFromStream on exactly one of its parameters (auto-detected:
   /// roles proved by X6-2, else guessed -- RolesGuessed). The connection opens on first use and stays open until the
-  /// object is freed. Not thread-safe.</remarks>
+  /// object is freed. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas), DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.Lint.LookupSourceFiltered</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TIndexLookupFacts = class(TInterfacedObject, ILookupFacts)  // dl:ok high-response@52f2 -- the class IS the index-facts surface of the lookup resolver (holders, code proof, reachability); its response set is the SQL and the per-fact readers
   strict private
     FDbs: TArray<string>;
@@ -165,12 +336,128 @@ type
     FModulesRead: Boolean;
     FMinExtractor: string;
     FV163: TV163FactReader;
+    /// <returns><!-- drag-lint:auto -->TFDConnection -- Observed: FConn.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasFacts (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows (DRagLint.FieldRepo.LookupFacts.pas)</para>
+    /// <para>Calls: DRagLint.Storage.FileMembership.ConnectReadOnly</para>
+    /// <para>Reads: FConn, FDbs   Writes: FConn</para>
+    /// <para>Owns returned: borrowed</para>
+    /// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Conn: TFDConnection;
+    /// <summary><!-- drag-lint:auto sum -->The 1.63 facts are read only from an index
+    /// whose extractor wrote them (R1 c): an older index answers as 1.62.</summary>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; FV163.HasV163Facts.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.LoaderSettings (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.MemberMentions (DRagLint.FieldRepo.LookupFacts.pas)</para>
+    /// <para>Calls: DRagLint.Analysis.V163Facts.TV163FactReader.Create, DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex</para>
+    /// <para>Reads: FV163, FMinExtractor   Writes: FV163</para>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.Create"/>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasFacts: Boolean;
+    /// <summary><!-- drag-lint:auto sum -->The loaders named in the settings (roles
+    /// given) and the auto-detected ones (spec 2.4): a routine that references a load
+    /// command and calls LoadFromStream on exactly one of its parameters. Their TABLE= /
+    /// WHERE= roles are proved by X6-2 when the index holds string_exprs, else guessed
+    /// (the first other string parameter; the parameter whose name contains 'Where').
+    /// pGuessed[i] = the roles of Result[i] are guessed.</summary>
+    /// <param name="pGuessed"><!-- drag-lint:auto type -->out TArray&lt;Boolean&gt;</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;TLookupLoaderSetting&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets (DRagLint.FieldRepo.LookupFacts.pas)</para>
+    /// <para>Calls: ContainsText, Default, DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker, DRagLint.FieldRepo.LookupFacts.BareRoutine, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasFacts, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, DRagLint.FieldRepo.LookupFacts.VarStr, SameText, StrToInt, UpperCase</para>
+    /// <para>Complexity: 18 (cyclomatic, outer body), 72 lines (full implementation)</para>
+    /// <para>Reads: FSettings, FV163</para>
+    /// <para>SQL: reads REFS, SYMBOLS</para>
+    /// <para>Mutates: pGuessed (out)</para>
+    /// <seealso cref="DRagLint.Analysis.V163Facts.TV163FactReader.ParamAfterMarker"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.BareRoutine"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasFacts"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarStr"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function LoaderSettings(out pGuessed: TArray<Boolean>): TArray<TLookupLoaderSetting>;
+    /// <param name="pSql"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pArgs"><!-- drag-lint:auto type -->const array of Variant</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;TArray&lt;Variant&gt;&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.EventHandlers (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.FieldDeclaration (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.FieldOfComponent (DRagLint.FieldRepo.LookupFacts.pas) (+9 more)</para>
+    /// <para>Calls: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Rows(const pSql: string; const pArgs: array of Variant): TArray<TArray<Variant>>;
+    /// <summary><!-- drag-lint:auto sum -->Mention rows: path, line, member, routine, ref
+    /// id, bare context.</summary>
+    /// <param name="pWhere"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pArgs"><!-- drag-lint:auto type -->const array of Variant</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;TLookupMention&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HandlerMentions (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Mentions (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.UnresolvedMentions (DRagLint.FieldRepo.LookupFacts.pas)</para>
+    /// <para>Calls: Default, DRagLint.FieldRepo.LookupFacts.OpenArgCount, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasFacts, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, DRagLint.FieldRepo.LookupFacts.VarInt, DRagLint.FieldRepo.LookupFacts.VarStr, SameText</para>
+    /// <para>Complexity: 13 (cyclomatic, outer body), 51 lines (full implementation)</para>
+    /// <para>SQL: reads CALL_ARG_COUNTS, DATA_FLOWS, MEMBER_STRING_WRITES</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.OpenArgCount"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasFacts"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarInt"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function MemberMentions(const pWhere: string; const pArgs: array of Variant): TArray<TLookupMention>;
+    /// <summary><!-- drag-lint:auto sum -->The kind of a root class: its project ancestor
+    /// chain ends in TDataModule / TFrame / anything else.</summary>
+    /// <param name="pClass"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: KIND_DATAMODULE; KIND_FRAME;
+    /// KIND_FORM.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Modules (DRagLint.FieldRepo.LookupFacts.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, DRagLint.FieldRepo.LookupFacts.VarStr, SameText</para>
+    /// <para>SQL: reads SYMBOLS, TYPE_ANCESTORS</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarStr"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ModuleKind(const pClass: string): string;
+    /// <param name="pDfmFile"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: if Length(VRows) &gt; 0 then
+    /// VarStr(VRows[0][0]).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.EventHandlers (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.FieldOfComponent (DRagLint.FieldRepo.LookupFacts.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, DRagLint.FieldRepo.LookupFacts.VarStr, ExpandFileName</para>
+    /// <para>SQL: reads DFM_OBJECTS, FILES</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarStr"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function DfmRootClass(const pDfmFile: string): string;
   public
     /// <summary>Binds the index files; they are opened read-only on first use.</summary>
@@ -179,69 +466,491 @@ type
     /// <param name="pSettings">The project's lookup settings (loaders, load commands).</param>
     /// <param name="pMinExtractor">The oldest extractor version whose index carries the 1.63 facts (X6-1 .. X6-5);
     /// '' = V163_FACTS_MIN_EXTRACTOR. An older index answers as 1.62 did (tests pass a lane build's own version).</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas), DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas)</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FDbs, FSettings, FMinExtractor</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.EventHandlers"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const pDbs: TArray<string>; const pSettings: TLookupSettings; const pMinExtractor: string = '');
     /// <summary>Closes the index.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FV163, FConn</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.EventHandlers"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: (Length(FDbs) &gt; 0) and
+    /// FileExists(FDbs[0]).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.EventHandlers (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.FieldDeclaration (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.FieldOfComponent (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.FieldWrites (DRagLint.FieldRepo.LookupFacts.pas) (+8 more)</para>
+    /// <para>Calls: FileExists</para>
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.HasIndex</para>
+    /// <para>Reads: FDbs</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasIndex: Boolean;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: if HasIndex then ''.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex</para>
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.IndexNote</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function IndexNote: string;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <returns><!-- drag-lint:auto -->TArray&lt;TLookupModule&gt; -- Observed: FModules.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: ChangeFileExt, Default, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.ModuleKind, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, DRagLint.FieldRepo.LookupFacts.VarStr, SameText</para>
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.Modules</para>
+    /// <para>Reads: FModulesRead, FModules   Writes: FModulesRead, FModules</para>
+    /// <para>Owns returned: borrowed</para>
+    /// <para>SQL: reads DATA_FLOWS, DFM_OBJECTS, FILES, REFS, SYMBOLS</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.ModuleKind"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarStr"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Modules: TArray<TLookupModule>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pUnitFile"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pUnitName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto type -->Boolean</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, ExpandFileName</para>
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.UnitUses</para>
+    /// <para>SQL: reads FILES, UNIT_USES</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnitUses(const pUnitFile, pUnitName: string): Boolean;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pDfmFile"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pComponent"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: ''; VarStr(VRows[0][0]).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, DRagLint.FieldRepo.LookupFacts.VarStr</para>
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent</para>
+    /// <para>SQL: reads SYMBOLS</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarStr"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FieldOfComponent(const pDfmFile, pComponent: string): string;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pFieldQName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;TLookupMention&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.MemberMentions</para>
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.Mentions</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.MemberMentions"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Mentions(const pFieldQName: string): TArray<TLookupMention>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pComponent"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;TLookupMention&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: Default, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.MemberMentions, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, DRagLint.FieldRepo.LookupFacts.VarInt, DRagLint.FieldRepo.LookupFacts.VarStr</para>
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.UnresolvedMentions</para>
+    /// <para>SQL: reads CALL_LITERAL_ARGS, FILES</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.MemberMentions"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarInt"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarStr"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnresolvedMentions(const pComponent: string): TArray<TLookupMention>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pDfmFile"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pComponent"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;string&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, DRagLint.FieldRepo.LookupFacts.VarStr, ExpandFileName</para>
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers</para>
+    /// <para>SQL: reads DFM_OBJECTS, DFM_PROPERTIES, FILES</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarStr"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function EventHandlers(const pDfmFile, pComponent: string): TArray<string>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pRoutine"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TArray&lt;TLookupMention&gt; -- Observed: nil;
+    /// [VMention]; MemberMentions('r.symbol_id = :s', [VRows[0][0]]).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: Default, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.MemberMentions, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows</para>
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.HandlerMentions</para>
+    /// <para>SQL: reads SYMBOLS</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.MemberMentions"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HandlerMentions(const pRoutine: string): TArray<TLookupMention>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pTable"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;TLookupLoadCall&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: Default, DRagLint.FieldRepo.LookupFacts.BareRoutine, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.LoaderSettings, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, DRagLint.FieldRepo.LookupFacts.VarInt, DRagLint.FieldRepo.LookupFacts.VarStr, SameText</para>
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets</para>
+    /// <para>SQL: reads CALL_LITERAL_ARGS, DATA_FLOWS, FILES, SYMBOLS</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.BareRoutine"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.LoaderSettings"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarInt"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function CodeDatasets(const pTable: string): TArray<TLookupLoadCall>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pFieldQName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto type -->TArray&lt;TLookupMention&gt;</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: Default, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, DRagLint.FieldRepo.LookupFacts.VarInt, DRagLint.FieldRepo.LookupFacts.VarStr</para>
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites</para>
+    /// <para>SQL: reads FILES, REFS</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarInt"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarStr"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FieldWrites(const pFieldQName: string): TArray<TLookupMention>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pFieldQName"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pUnitFile"><!-- drag-lint:auto type -->out string</param>
+    /// <param name="pLine"><!-- drag-lint:auto type -->out Integer</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; Length(VRows) = 1.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, DRagLint.FieldRepo.LookupFacts.VarInt, DRagLint.FieldRepo.LookupFacts.VarStr</para>
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration</para>
+    /// <para>SQL: reads FILES, SYMBOLS</para>
+    /// <para>Mutates: pUnitFile (out), pLine (out)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarInt"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.VarStr"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FieldDeclaration(const pFieldQName: string; out pUnitFile: string; out pLine: Integer): Boolean;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pUnitFile"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pLine"><!-- drag-lint:auto type -->Integer</param>
+    /// <param name="pRule"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.HasReviewMarker</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Destroy"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasReviewMarker(const pUnitFile: string; pLine: Integer; const pRule: string): Boolean;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pFile"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; (Length(VRows) = 0).</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DateTimeToUnix, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, ExpandFileName, FileExists, Int64</para>
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.IsStale</para>
+    /// <para>SQL: reads FILES</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function IsStale(const pFile: string): Boolean;
   end;
 
   /// <summary>ILookupFacts when there is no index: HasIndex = False, every query empty.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas), DRagLint.FieldRepo.LookupSource.ResolveLookupSource (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.TableOfRef (DRagLint.FieldRepo.LookupSource.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.LookupSource</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TNoLookupFacts = class(TInterfacedObject, ILookupFacts)
   public
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.HasIndex</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasIndex: Boolean;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: NO_INDEX_NOTE.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.IndexNote</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function IndexNote: string;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <returns><!-- drag-lint:auto -->TArray&lt;TLookupModule&gt; -- Observed: nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.Modules</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Modules: TArray<TLookupModule>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pUnitFile"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pUnitName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.UnitUses</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnitUses(const pUnitFile, pUnitName: string): Boolean;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pDfmFile"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pComponent"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->string -- Observed: ''.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldOfComponent</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldWrites"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.HandlerMentions"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FieldOfComponent(const pDfmFile, pComponent: string): string;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pFieldQName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TArray&lt;TLookupMention&gt; -- Observed: nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.Mentions</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Mentions(const pFieldQName: string): TArray<TLookupMention>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pComponent"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TArray&lt;TLookupMention&gt; -- Observed: nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.UnresolvedMentions</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function UnresolvedMentions(const pComponent: string): TArray<TLookupMention>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pDfmFile"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pComponent"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldWrites"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.HandlerMentions"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function EventHandlers(const pDfmFile, pComponent: string): TArray<string>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pRoutine"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TArray&lt;TLookupMention&gt; -- Observed: nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.HandlerMentions</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HandlerMentions(const pRoutine: string): TArray<TLookupMention>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pTable"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TArray&lt;TLookupLoadCall&gt; -- Observed: nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.CodeDatasets</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldWrites"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.HandlerMentions"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function CodeDatasets(const pTable: string): TArray<TLookupLoadCall>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pFieldQName"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->TArray&lt;TLookupMention&gt; -- Observed: nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldWrites</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.HandlerMentions"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FieldWrites(const pFieldQName: string): TArray<TLookupMention>;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pFieldQName"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pUnitFile"><!-- drag-lint:auto type -->out string</param>
+    /// <param name="pLine"><!-- drag-lint:auto type -->out Integer</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.FieldDeclaration</para>
+    /// <para>Mutates: pUnitFile (out), pLine (out)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldWrites"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.HandlerMentions"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function FieldDeclaration(const pFieldQName: string; out pUnitFile: string; out pLine: Integer): Boolean;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pUnitFile"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="pLine"><!-- drag-lint:auto type -->Integer</param>
+    /// <param name="pRule"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.HasReviewMarker</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function HasReviewMarker(const pUnitFile: string; pLine: Integer; const pRule: string): Boolean;
-    /// <inheritdoc/>
+    /// <summary><inheritdoc/></summary>
+    /// <param name="pFile"><!-- drag-lint:auto type -->const string</param>
+    /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.IsStale</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.CodeDatasets"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.EventHandlers"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldDeclaration"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldOfComponent"/>
+    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TNoLookupFacts.FieldWrites"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function IsStale(const pFile: string): Boolean;
   end;
 

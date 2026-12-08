@@ -1,0 +1,8 @@
+# Fire: 13 leading TAB, 14 TAB before a comment, 17 TAB inside a string (the fixer declines it), 18 two TABs (one finding).
+# Silent: 15 spaces only, 16 #9 is no TAB byte.
+tab-character 13
+tab-character 14
+tab-character 17
+tab-character 18
+!tab-character 15
+!tab-character 16

@@ -1,0 +1,21 @@
+unit fpparen;
+
+interface
+
+function A(const pO: TObject; const pL: string; lA, lB: Integer): Boolean;
+
+implementation
+
+function A(const pO: TObject; const pL: string; lA, lB: Integer): Boolean;
+begin
+  Result := (Pos('t' + pO.GetValue<string>('title') + 'x', pL) = 0);
+  Result := Pos('t' + pO.GetValue<string>('title'), pL) = 0;
+  Result := Pos(pO.GetValue<string>('title') + 'x', pL) = 0;
+  Result := 'a' + pO.GetValue<string>('title') = pL;
+  Result := 'a' + pO.GetValue<TArray<string>>('title') = pL;
+  Result := 'a' + pO.Get<string, Integer>(lA) = pL;
+  Result := (pL) = '';
+  Result := lA > (lB);
+end;
+
+end.

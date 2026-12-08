@@ -50,6 +50,7 @@ type
     /// <summary>Registers the ids of one test method (method names are unique over the area).</summary>
     /// <param name="pMethod">Test method name.</param>
     /// <param name="pIds">The check ids in runner order.</param>
+    /// <exception cref="EArgumentException">Raised when the method name is already registered (a second twin would silently replace the first twin's ids and turn it red).</exception>
     class procedure Add(const pMethod: string; const pIds: array of string);
     /// <summary>The ids of a test method.</summary>
     /// <param name="pMethod">Test method name.</param>
@@ -318,7 +319,9 @@ begin
   var A: TArray<string>:= nil;
   for var S: string in pIds do
     A:= A + [S];
-  GIds.AddOrSetValue(pMethod, A);
+  if GIds.ContainsKey(pMethod) then
+    raise EArgumentException.Create('TC4Registry: duplicate test method name ' + pMethod + ' (ids would be silently replaced)');
+  GIds.Add(pMethod, A);
 end;
 
 class function TC4Registry.Ids(const pMethod: string): TArray<string>;

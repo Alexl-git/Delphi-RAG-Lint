@@ -30,6 +30,29 @@ type
     /// <param name="ADecls">List to append to; owned by the caller.</param>
     /// <remarks>
     /// Called ONCE at start-up (unit initialization of DRagLint.V151.Dispatch); must not touch files or stores.
+    /// <!-- drag-lint:auto -->Rules of the lane (behaviour: DRagLint.V151.MEM.Support):
+    /// pchar-of-temporary -- PChar / PWideChar / PAnsiChar of a concatenation with a literal or of
+    /// a string-function result, STORED by an assignment or POSTED (PostMessage family). Passed
+    /// straight to a synchronous call it is silent: the temporary lives until the statement ends.
+    /// createprocess-readonly-commandline -- CreateProcess(W) arg 2, ..AsUser arg 3, ..WithTokenW
+    /// arg 4, ..WithLogonW arg 6 that may point at read-only memory: a literal, a const, 'lit' +
+    /// one value, a by-value / const string parameter, or a local last assigned one of those
+    /// without UniqueString. The Ansi version copies the buffer and stays silent.
+    /// managed-type-raw-memory -- FillChar / ZeroMemory / FillMemory / Move / CopyMemory / GetMem /
+    /// FreeMem / ReallocMem on a variable (or pointee) whose type holds strings, interfaces,
+    /// variants or dynamic arrays; record fields come from the file, then the project / library
+    /// index. Silent when the routine also calls Initialize / Finalize on it, and for FillChar(V,
+    /// SizeOf(V)) over a directly managed V (the host wrong-size-memory-op reports that one).
+    /// raw-memory-leak / handle-leak -- a LOCAL that receives memory (GetMem, New, AllocMem,
+    /// GetMemory, StrAlloc, StrNew) or a handle (CreateFile, LoadLibrary, GetDC, FindFirst(SR),
+    /// RegOpenKeyEx, ..) and is never released nor handed on (assigned elsewhere, returned, passed
+    /// to Add / Insert / Create / Set.. / a routine whose name says free / release / close)
+    /// anywhere in the routine. char-count-as-bytes -- Length(S) (+/- n) of a UTF-16 string, or
+    /// StrLen(P) of a PChar, as the byte count of Move / CopyMemory / CompareMem / FillChar /
+    /// ReadBuffer / WriteBuffer / BlockRead / ReadFile / WriteFile / GetMem(PChar) whose buffer is
+    /// S / P. Split from wrong-size-memory-op (own id, no autofix): the host's fix is capture-bound
+    /// and the host keeps its exact shapes. unsafe-string-api (expansion) -- an xxxA Windows API
+    /// fed PAnsiChar(AnsiString(S)) of a UTF-16 S.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
     /// <para>Calls: DRagLint.V151.Api.V151Host, DRagLint.V151.Api.V151Rule</para>

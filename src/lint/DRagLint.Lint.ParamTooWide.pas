@@ -26,19 +26,19 @@ const
 /// <param name="AStore">The project index (a SQLite store); nil yields no findings.</param>
 /// <param name="ALibraryStore">The platform library index, or nil. Without it an ancestor or
 /// member the project does not declare is unproved, so the rule stays silent there.</param>
-/// <returns>One 'parameter-type-too-wide' warning per parameter `narrow-param` can prove narrowable,
-/// anchored at the routine's declaration line; the message names the parameter, its type and the
-/// narrower type (and the unit that would join the uses clause).</returns>
 /// <param name="AOnlyFileId">0 (lint-all): every routine of the index. &gt; 0 (lint &lt;file&gt;): only the routines
 /// declared in that file -- the only findings that verb keeps; each routine is decided on its own, so the
 /// file's findings are the same either way (PERF3.1: 30-44 s -> the file's own share on ORM3).</param>
+/// <returns>One 'parameter-type-too-wide' warning per parameter `narrow-param` can prove narrowable,
+/// anchored at the routine's declaration line; the message names the parameter, its type and the
+/// narrower type (and the unit that would join the uses clause).</returns>
 /// <remarks>
 /// Not thread-safe. Reads the source files of the routines it examines (the planner masks
 /// comments and strings); writes nothing. Cost is the planner's: a full routine scan plus one
 /// file read per examined routine, so it is OptedIn-gated (lint-all / lint-project opt it in by default since 1.52; `lint <file>` only with --rule).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.NarrowParam.PlanNarrowParams, Format</para>
+/// <para>Calls: Default, DRagLint.Refactor.NarrowParam.PlanNarrowParams, Format, GetEnvironmentVariable, Writeln</para>
 /// <seealso cref="DRagLint.Refactor.NarrowParam.PlanNarrowParams"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

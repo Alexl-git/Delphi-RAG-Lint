@@ -187,7 +187,7 @@ type
     /// </remarks>
     function Norm(const N: TTSNode): string;
     /// <returns><!-- drag-lint:auto -->string -- Observed: if FWith.Count &gt; 0 then
-    /// FWith[FWith.Count - 1].</returns>
+    /// FWith.Last.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.CallOf (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.Collect (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.EofReceiver (DRagLint.V151.DS.Support.pas)</para>
@@ -237,12 +237,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Collect(const N: TTSNode; AFacts: TDsFacts; ARoot: Boolean);
-    /// <summary><!-- drag-lint:auto sum -->Reads a call out of an exprCall, an exprDot
-    /// used as a call, or (inside a with) a bare identifier.</summary>
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="ACall"><!-- drag-lint:auto type -->out TDsCall</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
     /// <remarks>
+    /// <!-- drag-lint:auto -->Reads a call out of an exprCall, an exprDot used as a call, or
+    /// (inside a with) a bare identifier.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.Collect (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.IsAdvanceStmt (DRagLint.V151.DS.Support.pas)</para>
     /// <para>Calls: Default, DRagLint.V151.DS.Support.TDsAnalysis.Norm, DRagLint.V151.DS.Support.TDsAnalysis.WithTop, Integer, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.StartByte</para>
@@ -278,6 +278,7 @@ type
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.HasAdvance (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.IsAdvanceStmt (DRagLint.V151.DS.Support.pas)</para>
     /// <para>Calls: DRagLint.V151.DS.Support.InSet</para>
     /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.DS.Support.InSet"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
@@ -285,7 +286,7 @@ type
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CallOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsAdvance(const ACall: TDsCall; const ARecv: string): Boolean;
+    class function IsAdvance(const ACall: TDsCall; const ARecv: string): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->A statement that is exactly one advancing call
     /// on ARecv (Q.Next;).</summary>
     /// <param name="S"><!-- drag-lint:auto type -->const TTSNode</param>
@@ -424,6 +425,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.CheckEdits (DRagLint.V151.DS.Support.pas)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AddArgs"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop"/>
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeRoutine"/>
@@ -431,7 +433,7 @@ type
     /// <seealso cref="DRagLint.V151.DS.Support.TDsAnalysis.CheckContinues"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function IsFieldWrite(const A: TDsAssign; const ARecv: string): Boolean;
+    class function IsFieldWrite(const A: TDsAssign; const ARecv: string): Boolean; static;
     /// <summary><!-- drag-lint:auto sum -->dataset-edit-without-post for one routine's
     /// facts.</summary>
     /// <param name="AFacts"><!-- drag-lint:auto type -->TDsFacts</param>
@@ -697,7 +699,7 @@ end;
 
 function TDsAnalysis.WithTop: string;
 begin
-  Result:= if FWith.Count > 0 then FWith[FWith.Count - 1] else '';
+  Result:= if FWith.Count > 0 then FWith.Last else '';
 end;
 
 procedure TDsAnalysis.Emit(const ANode: TTSNode; const ARuleId, AMessage: string);
@@ -831,7 +833,7 @@ begin
   end;
 end;
 
-function TDsAnalysis.IsAdvance(const ACall: TDsCall; const ARecv: string): Boolean;
+class function TDsAnalysis.IsAdvance(const ACall: TDsCall; const ARecv: string): Boolean;
 begin
   Result:= (ACall.Recv = ARecv) and InSet(ACall.Meth, ADVANCE_METHODS);
 end;
@@ -1025,7 +1027,7 @@ end;
 
 { True when assignment A writes a field of the dataset ARecv: Q.FieldByName(..).AsX := .., Q.Fields[..] := ..,
   Q['F'] := .., or the same without the receiver inside "with Q do". }
-function TDsAnalysis.IsFieldWrite(const A: TDsAssign; const ARecv: string): Boolean;
+class function TDsAnalysis.IsFieldWrite(const A: TDsAssign; const ARecv: string): Boolean;
 begin
   Result:= A.Lhs.StartsWith(ARecv + '.') or A.Lhs.StartsWith(ARecv + '[');
   if (not Result) and (A.WithTop = ARecv) then

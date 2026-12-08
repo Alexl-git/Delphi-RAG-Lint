@@ -1,0 +1,37 @@
+# Fire (one each): 21 after begin, 22 Foo;;, 23 X := 1;;, 25 lone after a statement, 26 begin ; X, 33/36 first token of a
+# try / finally list, 38 repeat ;, 42/43 case else list, 45 begin end;;, 52 after a comment that ends in ;, 54 if .. Foo;;,
+# 57 except ;, 68/69 initialization. Silent: 28 if A then ; / 53 while A do ; (empty body: empty-conditional / empty-loop-body),
+# 30/31 comment / string, 50 a ; after a dead {$IFDEF} branch (it may be the separator), 56 L1: ; (label), 59 a separator.
+superfluous-semicolon 21
+superfluous-semicolon 22
+superfluous-semicolon 23
+superfluous-semicolon 25
+superfluous-semicolon 26
+superfluous-semicolon 33
+superfluous-semicolon 36
+superfluous-semicolon 38
+superfluous-semicolon 42
+superfluous-semicolon 43
+superfluous-semicolon 45
+superfluous-semicolon 52
+superfluous-semicolon 54
+superfluous-semicolon 57
+superfluous-semicolon 68
+superfluous-semicolon 69
+!superfluous-semicolon 24
+!superfluous-semicolon 27
+!superfluous-semicolon 28
+!superfluous-semicolon 29
+!superfluous-semicolon 30
+!superfluous-semicolon 31
+!superfluous-semicolon 34
+!superfluous-semicolon 40
+!superfluous-semicolon 44
+!superfluous-semicolon 46
+!superfluous-semicolon 50
+!superfluous-semicolon 51
+!superfluous-semicolon 53
+!superfluous-semicolon 55
+!superfluous-semicolon 56
+!superfluous-semicolon 58
+!superfluous-semicolon 59

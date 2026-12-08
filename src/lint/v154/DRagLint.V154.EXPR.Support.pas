@@ -28,39 +28,99 @@ const
 /// <summary>duplicate-logical-operand and contradictory-condition of one unit.</summary>
 /// <param name="ACtx">The file; the rules it does not want are not run.</param>
 /// <returns>Findings in document order per rule; nil when none or the file does not parse.</returns>
-/// <remarks>An operand counts only when it is a comparison, a `not`, a Boolean RTL function or an and / or of those, and
-/// everything in it is effect-free (no call outside a short list of pure RTL routines).</remarks>
+/// <remarks>
+/// An operand counts only when it is a comparison, a `not`, a Boolean RTL function or an and / or of those, and
+/// everything in it is effect-free (no call outside a short list of pure RTL routines).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.EXPR.TV154EXPRRules.CheckFile (DRagLint.V154.EXPR.pas)</para>
+/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.EXPR.Support.CheckContradictions, DRagLint.V154.EXPR.Support.CheckDuplicates, DRagLint.V154.EXPR.Support.CollectNodes, DRagLint.V154.EXPR.Support.Flatten, DRagLint.V154.EXPR.Support.IsChainRoot, DRagLint.V154.EXPR.Support.OpOf, TreeSitter.TTSTree.RootNode</para>
+/// <para>Returns: nil; Found.ToArray</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 36 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+/// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.CheckContradictions"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.CheckDuplicates"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.CollectNodes"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckLogicalChains(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 
 /// <summary>function-name-reads-itself of one unit.</summary>
 /// <param name="ACtx">The file.</param>
 /// <returns>One finding per read of the function name; nil when none.</returns>
-/// <remarks>Only a function without parameters whose body also ASSIGNS its own name is judged: that is the
+/// <remarks>
+/// Only a function without parameters whose body also ASSIGNS its own name is judged: that is the
 /// shape of an author who treats the name as the result variable. A read that is a call with parentheses, a
-/// member of another object, an address-of or inside a nested routine / anonymous method is left alone.</remarks>
+/// member of another object, an address-of or inside a nested routine / anonymous method is left alone.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.EXPR.TV154EXPRRules.CheckFile (DRagLint.V154.EXPR.pas)</para>
+/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.EXPR.Support.CollectNodes, DRagLint.V154.EXPR.Support.IsFunctionHeader, DRagLint.V154.EXPR.Support.NodeFinding, DRagLint.V154.EXPR.Support.RoutineName, DRagLint.V154.EXPR.Support.WalkBody, Format, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSTree.RootNode</para>
+/// <para>Returns: nil; Found.ToArray</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 41 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+/// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.CollectNodes"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.IsFunctionHeader"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.NodeFinding"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckFunctionNameReads(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 
 /// <summary>boolean-comparison-precedence of one unit.</summary>
 /// <param name="ACtx">The file.</param>
 /// <returns>Findings; nil when none.</returns>
-/// <remarks>Fires only when a Boolean literal proves the operands Boolean: `A and B = False`, `A = True and B`.
-/// `Flags and 4 = 0` (bitwise) and any parenthesised form stay silent.</remarks>
+/// <remarks>
+/// Fires only when a Boolean literal proves the operands Boolean: `A and B = False`, `A = True and B`.
+/// `Flags and 4 = 0` (bitwise) and any parenthesised form stay silent.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.EXPR.TV154EXPRRules.CheckFile (DRagLint.V154.EXPR.pas)</para>
+/// <para>Calls: Copy, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.EXPR.Support.CollectNodes, DRagLint.V154.EXPR.Support.IsBoolLiteral, DRagLint.V154.EXPR.Support.NodeFinding, DRagLint.V154.EXPR.Support.OpOf, DRagLint.V154.EXPR.Support.Squash, DRagLint.V154.EXPR.Support.SrcText, Format (+6 more)</para>
+/// <para>Returns: nil; Found.ToArray</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 42 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+/// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.CollectNodes"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.IsBoolLiteral"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.NodeFinding"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckBooleanPrecedence(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 
 /// <summary>warnings-off-not-restored of one file's raw text.</summary>
 /// <param name="AFilePath">The .pas / .dpr the bytes come from.</param>
 /// <param name="ABytes">The file as on disk.</param>
 /// <returns>At most one finding per unrestored switch-off, at the directive; nil when none.</returns>
-/// <remarks>Directives inside strings and comments do not count. A switch-off followed by nothing but the final
-/// `end.` is harmless and not reported. Include files are never linted on their own, so they are not judged here.</remarks>
+/// <remarks>
+/// Directives inside strings and comments do not count. A switch-off followed by nothing but the final
+/// `end.` is harmless and not reported. Include files are never linted on their own, so they are not judged here.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.EXPR.TV154EXPRRules.CheckRawBytes (DRagLint.V154.EXPR.pas)</para>
+/// <para>Calls: ContainsText, Default, DRagLint.V154.EXPR.Support.DecodeSource, DRagLint.V154.EXPR.Support.LexSource, DRagLint.V154.EXPR.Support.NewFinding, ExtractFileExt, MatchText</para>
+/// <para>Returns: nil</para>
+/// <seealso cref="DRagLint.V154.EXPR.Support.DecodeSource"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.LexSource"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.NewFinding"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckWarningsRestored(const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
 
 /// <summary>homoglyph-identifier of one file's raw text.</summary>
 /// <param name="AFilePath">The .pas / .dpr the bytes come from.</param>
 /// <param name="ABytes">The file as on disk; only valid UTF-8 with at least one non-ASCII byte is judged.</param>
 /// <returns>One finding per identifier occurrence; nil when none.</returns>
-/// <remarks>An identifier counts when it holds ASCII letters AND at least one Cyrillic / Greek letter, and every
-/// non-ASCII letter in it looks like a Latin letter. A name written in one script, and strings and comments, are left alone.</remarks>
+/// <remarks>
+/// An identifier counts when it holds ASCII letters AND at least one Cyrillic / Greek letter, and every
+/// non-ASCII letter in it looks like a Latin letter. A name written in one script, and strings and comments, are left alone.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.EXPR.TV154EXPRRules.CheckRawBytes (DRagLint.V154.EXPR.pas)</para>
+/// <para>Calls: DRagLint.V154.EXPR.Support.DecodeSource, DRagLint.V154.EXPR.Support.LexSource, DRagLint.V154.EXPR.Support.MixesScripts, DRagLint.V154.EXPR.Support.NewFinding, ExtractFileExt, Format, MatchText</para>
+/// <para>Returns: nil; Found.ToArray</para>
+/// <seealso cref="DRagLint.V154.EXPR.Support.DecodeSource"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.LexSource"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.MixesScripts"/>
+/// <seealso cref="DRagLint.V154.EXPR.Support.NewFinding"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckHomoglyphs(const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
 
 implementation
@@ -734,9 +794,7 @@ begin
       while (J <= N) and (S[J] <> #10) do
       begin
         if S[J] = '''' then
-        begin
           if (J < N) and (S[J + 1] = '''') then Inc(J) else Break;
-        end;
         Inc(J);
       end;
       I:= if (J <= N) and (S[J] = '''') then J else J - 1;

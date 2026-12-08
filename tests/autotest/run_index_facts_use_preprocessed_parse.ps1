@@ -71,15 +71,10 @@ $db = Join-Path $WorkDir 'pp.sqlite'
 & { $ErrorActionPreference = 'Continue'; & $Exe index (Join-Path $WorkDir 'src') --db $db --quiet 2>&1 | ForEach-Object { "$_" } } | Out-Null
 Check 'precondition: index exits 0' ($LASTEXITCODE -eq 0) "exit=$LASTEXITCODE"
 
-$py = Join-Path $WorkDir 'cyc.py'
-Write-Ascii $py @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-r = c.execute("""select f.cyclomatic from symbol_facts f join symbols s on s.id = f.symbol_id
-  where s.qualified_name = 'uPP.Branchy' and ifnull(f.body_loc, 0) > 0""").fetchall()
-print(r[0][0] if r else '')
-'@
-$cyc = ((python $py $db) -join '').Trim()
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+$cycRow = @([DlSqlite]::Query($db, "select f.cyclomatic from symbol_facts f join symbols s on s.id = f.symbol_id where s.qualified_name = 'uPP.Branchy' and ifnull(f.body_loc, 0) > 0"))
+$cyc = $(if ($cycRow.Count) { "$($cycRow[0][0])" } else { '' }).Trim()
 Check 'precondition: Branchy has a facts row' ($cyc -ne '') "cyclomatic='$cyc'"
 Check 'ASSERT: cyclomatic comes from the TAKEN branch (1), not the inactive first one (4)' ($cyc -eq '1') "cyclomatic=$cyc"
 

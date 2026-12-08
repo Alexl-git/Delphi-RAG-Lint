@@ -15,6 +15,12 @@ interface
 
 type
   /// <summary>One `query --concept` request, as DRagLint.CLI parsed it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Query.ConceptRepo.pas) ?, DRagLint.CLI.DoQueryConcept (DRagLint.CLI.pas), DRagLint.Query.ConceptRepo.TConceptRun.Create (DRagLint.Query.ConceptRepo.pas) ?, DRagLint.Query.ConceptRepo.TryRunConceptRepoQuery (DRagLint.Query.ConceptRepo.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Query.ConceptRepo</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TConceptRepoQuery = record
     /// <summary>The project index (an existing .sqlite file), the first resolved --db.</summary>
     DbPath: string;
@@ -52,8 +58,18 @@ type
 /// <returns>True = this unit printed the whole answer and the caller exits with pExitCode;
 /// False = nothing was printed and the caller runs its own search as before -- only when the
 /// project index has no concept-search table (the caller's exit 3).</returns>
-/// <remarks>Read-only: the databases are opened read-only and the live repository file is only
-/// STATed (size, modification time), never opened. Hits go to stdout, note lines to stderr.</remarks>
+/// <remarks>
+/// Read-only: the databases are opened read-only and the live repository file is only
+/// STATed (size, modification time), never opened. Hits go to stdout, note lines to stderr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoQueryConcept (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.Query.ConceptRepo.TConceptRun.Create, DRagLint.Query.ConceptRepo.TConceptRun.Run</para>
+/// <para>Returns: Run.Run(pExitCode)</para>
+/// <para>Mutates: pExitCode (out)</para>
+/// <seealso cref="DRagLint.Query.ConceptRepo.TConceptRun.Create"/>
+/// <seealso cref="DRagLint.Query.ConceptRepo.TConceptRun.Run"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TryRunConceptRepoQuery(const pQuery: TConceptRepoQuery; out pExitCode: Integer): Boolean;
 
 implementation
@@ -62,7 +78,7 @@ uses
   System.SysUtils, System.Character, System.IOUtils, System.DateUtils, System.JSON,
   System.Generics.Collections, System.Generics.Defaults, System.Math, System.StrUtils,
   Winapi.Windows, Data.DB, FireDAC.Stan.Param, FireDAC.Comp.Client, DRagLint.Core.Interfaces,
-  DRagLint.Storage.SQLite;
+  DRagLint.Storage.SQLite, DRagLint.Query.CopyShadow;
 
 type
   TPlace = (plProject, plRepository, plLibrary);
@@ -182,6 +198,7 @@ type
     FHits      : TList<THit>;
     FSeenSym   : TDictionary<string, Boolean>;
     FLibInfos  : TList<TPlaceInfo>;
+    FShadow    : ICopyShadow; { 1.67 COND-READ: the library place drops a file the project index holds as a copy; nil = no filter }
     FRepoState, FRepoPath, FRepoError, FRepoNote: string;
     FRepoSize, FRepoMTime, FRepoCopiedAt: Int64;
     FRepoStale : Boolean;
@@ -209,7 +226,7 @@ type
     function  LoadLinks(const pEntity: TEntity): TLinks;
     function  RowCap(const pRows: TArray<TLinkRow>): Integer;
     function  ByNameCap(const pLinks: TLinks): Integer;
-    function  GroupJson(const pRows: TArray<TLinkRow>; pCap: Integer; pShape: TLinkShape): TJSONObject;
+    class function  GroupJson(const pRows: TArray<TLinkRow>; pCap: Integer; pShape: TLinkShape): TJSONObject; static;
     function  PlacesJson: TJSONArray;
     procedure PrintJson(pAllCount: Integer);
     procedure PrintText(pAllCount: Integer);
@@ -777,7 +794,7 @@ begin
         H.FilePath:= Q.FieldByName('fpath').AsString;
         H.Line:= Q.FieldByName('ln').AsInteger;
         H.Matched:= MATCHED_NAME;
-        pTier1.Add(H);
+        if (FShadow = nil) or not FShadow.DropsFromStore(pStore, H.FilePath) then pTier1.Add(H);
         FSeenSym.AddOrSetValue(PLACE_NAMES[pPlace] + '#' + IntToStr(H.SymbolId), True);
         Q.Next;
       end; // while
@@ -800,6 +817,7 @@ begin
     H.Score:= C.Score;
     H.Matched:= C.Matched;
     H.Tier:= if C.AllTerms then TIER_ALL_WORDS else TIER_SOME_WORDS;
+    if (FShadow <> nil) and FShadow.DropsFromStore(pStore, H.FilePath) then Continue; { 1.67 COND-READ }
     if C.AllTerms then pTier3.Add(H) else pTier4.Add(H);
   end; // for
 end; // procedure
@@ -831,7 +849,12 @@ begin
       if LibStore.ConceptSearchReady then
       begin
         Info.State:= STATE_OK;
-        SymbolHits(LibStore, LibObj.GetConnection, plLibrary, pTier1, pTier3, pTier4);
+        FShadow:= LoadShadow([FStore, LibStore]); { 1.67 COND-READ }
+        try
+          SymbolHits(LibStore, LibObj.GetConnection, plLibrary, pTier1, pTier3, pTier4);
+        finally
+          FShadow:= nil;
+        end;
       end
       else
       begin
@@ -1078,7 +1101,7 @@ begin
   Result:= RowCap(pLinks.ByName);
 end; // function
 
-function TConceptRun.GroupJson(const pRows: TArray<TLinkRow>; pCap: Integer; pShape: TLinkShape): TJSONObject;
+class function TConceptRun.GroupJson(const pRows: TArray<TLinkRow>; pCap: Integer; pShape: TLinkShape): TJSONObject;
 var
   JRows: TJSONArray;
   JRow: TJSONObject;

@@ -27,7 +27,8 @@ interface
 uses
   DRagLint.Core  .Model     ,
   DRagLint.Core  .Interfaces,
-  DRagLint.Hover .Renderer  ;
+  DRagLint.Hover .Renderer  ,
+  DRagLint.Query .ProjectNotes;
 
 type
   /// <summary>Everything a hover surface needs about one symbol.</summary>
@@ -118,6 +119,10 @@ const
 /// answer). Never pass a platform library: the callers filter it out.</param>
 /// <param name="ASkip">v152: sections to leave out. hskImplementors drops the 'Implemented by:'
 /// line (ImplLines stays empty); hskSetBy drops the check-init writer list. [] = everything.</param>
+/// <param name="ANoteStores">1.67 COND-DOC: every other index of the session -- project AND
+/// library indexes, also project indexes a --project run left out of the answer -- searched for
+/// another BUILD of the symbol's unit (DRagLint.Query.ProjectNotes). nil = no notes (the old
+/// answer). Used only with AWithFacts.</param>
 /// <returns>A populated assembly; a zeroed one when AStore is nil.</returns>
 /// <remarks>
 /// Reads the symbol's implementation span through TLiveDocuments, so
@@ -126,6 +131,9 @@ const
 /// done (ANSI), which is what lets the CLI keep emitting identical JSON.
 /// v152 HBHOVER (ruling HB2): with AWithFacts, a unit variable / class var / field also gets the
 /// check-init writer list (AttachHoverSetBy): Model.SetByJson plus 'Init:' / 'Set by:' fact lines.
+/// 1.67 COND-DOC: when ANoteStores hold the unit with different active code, the facts are the
+/// hovered build's only (extras of other builds dropped) and AttachProjectNotes labels them and
+/// adds every other build's notes plus the divergence line.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Hover.DoHover (DRagLint.CLI.Hover.pas), DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas)</para>
 /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Facts.FormatHoverCalledFromLine, DRagLint.Doc.Facts.TDocFactsBuilder.Build, DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines, DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines (+16 more)</para>
@@ -140,7 +148,19 @@ const
 /// </remarks>
 function AssembleHover(const AStore: ISymbolStore; const ASym: TSymbol;
   AWithFacts: Boolean = True; const AExtraStores: TArray<ISymbolStore> = nil;
-  ASkip: THoverSkips = []): THoverAssembly;
+  ASkip: THoverSkips = []; const ANoteStores: TArray<ISymbolStore> = nil): THoverAssembly;
+
+/// <summary>1.67 COND-DOC: labels an assembly's notes with the hovered build's project tag and
+/// adds every other build's notes and the divergence line (owner design 2026-12-04).</summary>
+/// <param name="ANotes">DRagLint.Query.ProjectNotes.FindProjectBuilds' answer; one that does not
+/// diverge leaves AAsm untouched. Builds from 1 on are filled here (FillBuildFacts).</param>
+/// <param name="AAsm">An assembly built WITH facts: FactLines (and CalledFromLine) hold the hovered
+/// build's lines. Afterwards FactLines = divergence line, '[Tag] ' + own lines, then each other
+/// build's '[Tag] ' lines; CalledFromLine gets the own tag; Model.ProjectNotesJson and
+/// Model.ConditionalDivergence are set.</param>
+/// <remarks>The LSP's reuse path (facts built by its markdown hover) calls it after rebuilding
+/// FactLines; AssembleHover calls it itself. Reads other indexes; writes nothing.</remarks>
+procedure AttachProjectNotes(var ANotes: TProjectNotes; var AAsm: THoverAssembly);
 
 /// <summary>Adds the check-init writer list of ASym (ruling HB2: which routines / events set this
 /// variable) to an assembly: Model.SetByJson and the 'Init:' / 'Set by:' lines appended to FactLines.</summary>
@@ -165,7 +185,7 @@ function AssembleHover(const AStore: ISymbolStore; const ASym: TSymbol;
 /// and the cache. LSP: call it in the deferred second step only (it can take a solve).</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.HoverSetByLines (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Model.JsonEscape, DRagLint.Query.HappensBefore.CheckInit, DRagLint.Query.HoverModel.BuildSetBy, DRagLint.Query.HoverModel.SetByMaxRoutines, DRagLint.Query.HoverModel.SetByMaxSeconds, FloatToStr, Format, FormatDateTime, LowerCase</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Model.JsonEscape, DRagLint.Query.HappensBefore.CheckInit, DRagLint.Query.HoverModel.BuildSetBy, DRagLint.Query.HoverModel.SetByMaxRoutines, DRagLint.Query.HoverModel.SetByMaxSeconds, FloatToStr, Format, FormatDateTime, LowerCase, Max</para>
 /// <para>Catches: EHbUsage (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
@@ -403,9 +423,20 @@ begin
   AAsm.FactLines:= AAsm.FactLines + Entry.Lines;
 end;
 
+procedure AttachProjectNotes(var ANotes: TProjectNotes; var AAsm: THoverAssembly);
+begin
+  if not ANotes.Diverges then Exit;
+  FillBuildFacts(ANotes, 1);
+  var Tag: string:= ANotes.Builds[0].TagText;
+  AAsm.Model.ProjectNotesJson     := ProjectNotesJson(ANotes, AAsm.FactLines);
+  AAsm.Model.ConditionalDivergence:= ANotes.Divergence;
+  AAsm.FactLines:= LabelledNoteLines(ANotes, AAsm.FactLines);
+  if AAsm.CalledFromLine <> '' then AAsm.CalledFromLine:= '[' + Tag + '] ' + AAsm.CalledFromLine;
+end;
+
 function AssembleHover(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cyclomatic-complexity@f01a -- measured 32 (max 30); one dispatch routine over node kinds, a split is a refactor outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
   AWithFacts: Boolean; const AExtraStores: TArray<ISymbolStore>;
-  ASkip: THoverSkips): THoverAssembly;
+  ASkip: THoverSkips; const ANoteStores: TArray<ISymbolStore>): THoverAssembly;
 var
   Doc     : TParsedDoc      ;
   Rhs     : TArray<string>  ;
@@ -472,9 +503,7 @@ begin
         survives. }
       ParamMod:= ModifierOf(Owner.Signature, ASym.Name);
       if ASym.Signature <> '' then
-      begin
-        Doc2Sig:= if ParamMod <> '' then ParamMod + ' ' + ASym.Name + ': ' + ASym.Signature else ASym.Name + ': ' + ASym.Signature;
-      end
+        Doc2Sig:= if ParamMod <> '' then ParamMod + ' ' + ASym.Name + ': ' + ASym.Signature else ASym.Name + ': ' + ASym.Signature
       else if ParamMod <> '' then Doc2Sig:= ParamMod + ' ' + ASym.Name   { untyped var/out }
       else Doc2Sig:= '';
     end;
@@ -546,9 +575,13 @@ begin
     pair `document` uses to write the managed doc block. Going through it is the
     doc/hover consistency lock: the popup cannot claim a fact the committed
     documentation does not. }
+  { 1.67 COND-DOC: another build of this unit in the session (a project copy, the library build,
+    a common unit under other defines) -- empty, and nothing below changes, when there is none. }
+  var Notes: TProjectNotes:= Default(TProjectNotes);
+  if AWithFacts then Notes:= FindProjectBuilds(AStore, ASym, ANoteStores);
   if AWithFacts then
   begin
-    var Facts: TDocFacts:= TDocFactsBuilder.Build(AStore, ASym, LoadDocHandlesOptions, False, False, '', AExtraStores); { gap 3: the SAME 'Catches:' knob document writes with; 149 LX: + extra stores }
+    var Facts: TDocFacts:= TDocFactsBuilder.Build(AStore, ASym, LoadDocHandlesOptions, False, False, '', OwnBuildExtras(Notes, AExtraStores)); { gap 3: the SAME 'Catches:' knob document writes with; 149 LX: + extra stores; 1.67: of this build only }
     Result.FactLines:= TDocRegions.FormatPhase2FactLines(Facts, LoadDocComplexityMin);
     { E-USE-EDGES-PHASE2: the property/field 'Used in:' line, from the SAME
       formatter the doc block writes with (md, json, LSP hoverBundle). }
@@ -581,6 +614,8 @@ begin
     plain format and the fast first step of a deferred hover never pay for a solve. }
   if AWithFacts and (hskSetBy not in ASkip) then
     AttachHoverSetBy(AStore, ASym, Result, Watch.Elapsed.TotalSeconds);
+  { 1.67 COND-DOC: last, so the set-by and implementors lines carry the own build's label too. }
+  AttachProjectNotes(Notes, Result);
 end; // function
 
 initialization

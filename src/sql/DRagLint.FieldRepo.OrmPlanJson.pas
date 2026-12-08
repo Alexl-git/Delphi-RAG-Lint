@@ -21,14 +21,30 @@ uses
 /// <returns>A new object (the caller owns it): "verb", "apply", "units" (OrmUnitJson per planned file, same order as
 /// pPlan), "skipped" (one {"text", "refused"} per line) and "summary" {"new", "changed", "unchanged", "skipped",
 /// "refused", "written"}.</returns>
-/// <remarks>The document only describes the plan; it never writes a file. adopt-regions adds its own members to the
-/// unit objects and the summary (DRagLint.FieldRepo.OrmAdopt).</remarks>
+/// <remarks>
+/// The document only describes the plan; it never writes a file. adopt-regions adds its own members to the
+/// unit objects and the summary (DRagLint.FieldRepo.OrmAdopt).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan (DRagLint.FieldRepo.OrmAdopt.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmPlanJson.IsRefusedLine, DRagLint.FieldRepo.OrmPlanJson.OrmUnitJson</para>
+/// <para>Returns: TJSONObject.Create</para>
+/// <para>Owns returned: new (caller owns)</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmPlanJson.IsRefusedLine"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmPlanJson.OrmUnitJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OrmPlanJson(const pSub: string; pApply: Boolean; const pPlan: TArray<TOrmFileChange>; pSkipped: TStrings;
   pWritten: Integer): TJSONObject;
 
 /// <summary>True when a skipped line names a REFUSED unit or region ('&lt;file&gt;: REFUSED ...').</summary>
 /// <param name="pLine">One skipped line.</param>
 /// <returns>True for a refusal.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.DataServiceGen.AnyRefused (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmPlanJson.OrmPlanJson (DRagLint.FieldRepo.OrmPlanJson.pas)</para>
+/// <para>Returns: pLine.Contains(REFUSED_MARK)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRefusedLine(const pLine: string): Boolean;
 
 implementation

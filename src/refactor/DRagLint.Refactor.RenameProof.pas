@@ -272,15 +272,13 @@ function RenamePlanJson(const pProof: TRenameProof; const pQName, pNewName: stri
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile, ExpandFileName, Format, FormatDateTime, Writeln</para>
+/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.RenameProof.RenameGateFiles, ExpandFileName, Format, FormatDateTime, Writeln</para>
 /// <para>Returns: Default(TGateOutcome); ApplyGated(Req)</para>
 /// <para>Catches: EInOutError (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.FreshScratchName"/>
-/// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText"/>
-/// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Encode"/>
-/// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile"/>
+/// <seealso cref="DRagLint.Refactor.RenameProof.RenameGateFiles"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyRenameGated(const pEdits: TArray<TRenameEdit>; const pOpts: TRenameGateOptions): TGateOutcome;
@@ -291,7 +289,16 @@ function ApplyRenameGated(const pEdits: TArray<TRenameEdit>; const pOpts: TRenam
 /// <returns>One TGateFile per distinct file, path expanded; nil for no edits.</returns>
 /// <exception cref="Exception">Raised when a file cannot be read or an edit no longer matches its text
 /// (TTextEditApplier.ApplyToText).</exception>
-/// <remarks>Reads files only; writes nothing. Shared by ApplyRenameGated and the LSP rename's compile gate (GATE-B, 1.66).</remarks>
+/// <remarks>
+/// Reads files only; writes nothing. Shared by ApplyRenameGated and the LSP rename's compile gate (GATE-B, 1.66).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas), DRagLint.Refactor.RenameProof.ApplyRenameGated (DRagLint.Refactor.RenameProof.pas)</para>
+/// <para>Calls: Default, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile, ExpandFileName</para>
+/// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText"/>
+/// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Encode"/>
+/// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenameGateFiles(const pEdits: TArray<TRenameEdit>): TArray<TGateFile>;
 /// <summary>The test seam of the rename guards older than the gate, whose fixtures do not compile:
 /// DRAGLINT_RENAME_TEST_UNGATED=1 with every edit under %TEMP% / C:\TEMP.</summary>
@@ -447,11 +454,11 @@ type
     function EnclosingClass(pSym: Int64): Int64;
     function InWith(const pPath: string; pLine, pByteCol: Integer): Boolean;
     function PropertyOwnerAt(pFileId: Int64; pLine: Integer): Int64;
-    function IsSpecifierToken(const pText: string; pStart: Integer): Boolean;
+    class function IsSpecifierToken(const pText: string; pStart: Integer): Boolean; static;
     function DecideInherited(pFileId: Int64; pLine: Integer; out pKind, pWhy: string): TChainVerdict;
     function DecideOutsideElement(const pType: string; out pKind, pWhy: string): TChainVerdict;
     function DecideCast(const pType: string; pFromFile: Int64; out pKind, pWhy: string): TChainVerdict;
-    function IsDeclArgName(const pPath: string; pLine, pByteCol: Integer; out pRoutineLine: Integer): Boolean;
+    class function IsDeclArgName(const pPath: string; pLine, pByteCol: Integer; out pRoutineLine: Integer): Boolean; static;
     function InScope(pFileId: Int64; pLine: Integer): Boolean;
     function IsTargetsOwnHeader(pRoutineLine: Integer): Boolean;
     procedure BuildScope;
@@ -464,7 +471,7 @@ type
     procedure BuildFamily;
     procedure CheckNewNameDeclarations;
     procedure CheckForInSites;
-    procedure AddDeclTokens(const pSyms: TArray<TSymRow>; pFileId: Int64; pLines: TStringList; pMap: TDeclMap);
+    class procedure AddDeclTokens(const pSyms: TArray<TSymRow>; pFileId: Int64; pLines: TStringList; pMap: TDeclMap); static;
     procedure TakeVerdict(const pTok: TTok; pVerdict: TChainVerdict; const pKind, pWhy: string);
     procedure ClassifyNoRef(const pTok: TTok);
     procedure ClassifyUnbound(const pTok: TTok; const pRow: TRefRow);
@@ -1026,9 +1033,7 @@ begin
     if Step = cvOther then
     begin
       if Seen then
-      begin
         Exit(FirstVerdict);
-      end;
       if FTargetInLib then
       begin
         pKind:= CRefuseAmbiguousType;
@@ -1129,7 +1134,7 @@ begin
 end;
 
 { True when the word before the token is a property specifier and the token is not behind a dot. }
-function TProver.IsSpecifierToken(const pText: string; pStart: Integer): Boolean;
+class function TProver.IsSpecifierToken(const pText: string; pStart: Integer): Boolean;
 begin
   var P:= pStart - 1;
   while (P >= 1) and CharInSet(pText[P], [' ', #9, #13, #10]) do Dec(P);
@@ -1141,7 +1146,7 @@ end;
 { True when the token names a parameter in a header the index keeps no symbol for (a procedural type, a forward header,
   an implementation header): a declaration binds to nothing. A token in the parameter's TYPE is not one. pRoutineLine:
   the first line of the routine whose implementation header holds the token; 0 for any other header. }
-function TProver.IsDeclArgName(const pPath: string; pLine, pByteCol: Integer; out pRoutineLine: Integer): Boolean;
+class function TProver.IsDeclArgName(const pPath: string; pLine, pByteCol: Integer; out pRoutineLine: Integer): Boolean;
 var
   Found: Boolean;
   FoundLine: Integer;
@@ -1532,6 +1537,8 @@ begin
   for var S in FNewSyms do
   begin
     if MatchText(S.Kind, [CKindParam, CKindLocal]) then Continue;
+    { a case-only rename: the NOCASE lookup returns the renamed symbol itself, which is not a collision }
+    if FGroup.ContainsKey(S.Id) then Continue;
     var P:= SymRow(S.ParentId);
     if FIsMember then
     begin
@@ -1587,7 +1594,7 @@ end;
 // ---------------------------------------------------------------------------
 
 { The token each symbol's declaration and implementation header sits on, per file: key 'line:charcol'. }
-procedure TProver.AddDeclTokens(const pSyms: TArray<TSymRow>; pFileId: Int64; pLines: TStringList; pMap: TDeclMap);
+class procedure TProver.AddDeclTokens(const pSyms: TArray<TSymRow>; pFileId: Int64; pLines: TStringList; pMap: TDeclMap);
 begin
   { 1.52 EXTGAPS2 / BK-COLS2: every index column (.pas and .dfm) is a CHARACTER column. }
   for var S in pSyms do

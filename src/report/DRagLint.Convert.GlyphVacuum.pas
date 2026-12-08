@@ -262,9 +262,7 @@ begin
   Eff:= StrToIntDef(R.CountEffective, 0);
   Inf:= StrToIntDef(R.InferredN, 0);
   if (R.CountEffective <> '') and (R.InferredN <> '') then
-  begin
-    R.Agree:= if Eff = Inf then 'Y' else 'N';
-  end
+    R.Agree:= if Eff = Inf then 'Y' else 'N'
   else
     R.Agree:= '';
   if AInCollection or (SameText(R.Prop, 'Bitmap') and ContainsText(AObjectClass, 'ImageList')) then

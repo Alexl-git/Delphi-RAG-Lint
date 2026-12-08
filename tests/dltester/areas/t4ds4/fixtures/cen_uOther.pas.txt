@@ -1,0 +1,7 @@
+unit uOther;
+interface
+type
+  TOtherThing = class
+  end;
+implementation
+end.

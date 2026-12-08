@@ -16,7 +16,8 @@
     PV3  `pPort.FOnTouch := Ping`      (enclosing class)    -> uPv.TPvUser.Ping
     PV4  `FProc := Helper`             (free procedure)     -> uPv.Helper
     PV5  `FFunc := Answer`             (function, proc-typed target) -> uPv.Answer
-    NOEDGE none of the five reads has a call_edges row
+    NOEDGE none of the five reads has a CALL edge (edge_kind NULL); since 1.68 (EXT168-GH24ADDR,
+           GitHub #24) each has exactly one call_edges row of edge_kind 'address' instead
     PC   positive controls: `N := Answer` (a parenless CALL) still has a call
          edge to uPv.Answer, and the bare statement `Ping;` still calls Ping
 
@@ -130,13 +131,14 @@ function LineOf([string]$Tag) {
   for ($i = 0; $i -lt $src.Count; $i++) { if ($src[$i].Contains("{ $Tag }")) { return $i + 1 } }
   throw "fixture tag not found: $Tag"
 }
-# The (qualified name, call-edge count) of the ref NAME on the line tagged TAG.
+# The (qualified name, CALL-edge count, ADDRESS-edge count) of the ref NAME on the line tagged TAG.
 function RefAt([string]$Tag, [string]$Name, [string]$Kind) {
   $ln = LineOf $Tag
-  $r = Sql ("SELECT COALESCE(s.qualified_name, '') AS q, (SELECT COUNT(*) FROM call_edges ce WHERE ce.ref_id = r.id) AS e " +
+  $r = Sql ("SELECT COALESCE(s.qualified_name, '') AS q, (SELECT COUNT(*) FROM call_edges ce WHERE ce.ref_id = r.id AND ce.edge_kind IS NULL) AS e, " +
+            "(SELECT COUNT(*) FROM call_edges ce WHERE ce.ref_id = r.id AND ce.edge_kind = 'address') AS a " +
             "FROM refs r LEFT JOIN symbols s ON s.id = r.symbol_id " +
             "WHERE r.kind = '$Kind' AND r.name_text = '$Name' AND r.start_line = $ln")
-  if ($r.Count -ne 1) { return @{ q = "<$($r.Count) $Kind refs>"; e = -1 } }
+  if ($r.Count -ne 1) { return @{ q = "<$($r.Count) $Kind refs>"; e = -1; a = -1 } }
   return $r[0]
 }
 
@@ -152,14 +154,14 @@ $cases = @(
 foreach ($c in $cases) {
   $r = RefAt $c[0] $c[1] 'read'
   Check "$($c[0]) the value read $($c[1]) binds $($c[2])" ($r.q -eq $c[2]) "bound to '$($r.q)'"
-  Check "$($c[0]) NOEDGE the value read $($c[1]) has no call edge" ($r.e -eq 0) "$($r.e) edge(s)"
+  Check "$($c[0]) NOEDGE the value read $($c[1]) has no CALL edge -- its one edge is 'address' (1.68)" (($r.e -eq 0) -and ($r.a -eq 1)) "$($r.e) call edge(s), $($r.a) address edge(s)"
 }
 $pc1 = RefAt 'PC1' 'Answer' 'read'
 Check 'PC1 POSITIVE CONTROL `N := Answer` is still a parenless CALL (bound, 1 call edge)' `
-      (($pc1.q -eq 'uPv.Answer') -and ($pc1.e -eq 1)) "bound to '$($pc1.q)', $($pc1.e) edge(s)"
+      (($pc1.q -eq 'uPv.Answer') -and ($pc1.e -eq 1) -and ($pc1.a -eq 0)) "bound to '$($pc1.q)', $($pc1.e) call edge(s), $($pc1.a) address"
 $pc2 = RefAt 'PC2' 'Ping' 'call'
 Check 'PC2 POSITIVE CONTROL the statement `Ping;` still calls TPvUser.Ping' `
-      (($pc2.q -eq 'uPv.TPvUser.Ping') -and ($pc2.e -eq 1)) "bound to '$($pc2.q)', $($pc2.e) edge(s)"
+      (($pc2.q -eq 'uPv.TPvUser.Ping') -and ($pc2.e -eq 1) -and ($pc2.a -eq 0)) "bound to '$($pc2.q)', $($pc2.e) call edge(s), $($pc2.a) address"
 
 Write-Host ''
 if ($script:fail) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }

@@ -20,6 +20,10 @@
     L1  UVendor (under a library root) is NOT reported
     P1  positive control: the same run with a manifest WITHOUT the include reports UVendor
     P2  positive control: --disable unit-not-in-dpr reports none of them
+  1.67 IB-C (INBOX-151 #5): the same fixture with a manifest that also names the project (DB app\_D-RAG\App.sqlite)
+    T4/L4  lint-all --db WITHOUT --project (project inferred): UShared reported once, UDeep too (control), UVendor not
+    T5/L5  lint --project (the project-level run): UShared reported once, UVendor not
+    T6/L6  index --project's report names UShared once, UVendor not
 
   pwsh -File tests\autotest\run_v1522_Q5_unit_not_in_dpr_closure.ps1 -Exe <drag-lint.exe>
 #>
@@ -119,6 +123,30 @@ try {
 
   $off = LintAll @('--disable', $Rule)
   Check 'P2 positive control: --disable -> nothing'          ($off.Count -eq 0) ("n=$($off.Count)")
+
+  # 1.67 IB-C (INBOX-151 #5, owner 2026-12-04): the OTHER surfaces report the shared unit too, library exempt.
+  # The manifest names the project, so its DB (app\_D-RAG\App.sqlite) is the project's own and lint-all infers it.
+  $DprojJson = ($Dproj -replace '\\', '\\')
+  W "$Work\.drag-lint.json" ($CfgInc -replace '"sections": \[', ('"sections": [ { "name": "App", "include": ["' + $DprojJson + '"] },'))
+  $Db2 = Join-Path $App '_D-RAG\App.sqlite'
+  Push-Location $App
+  try {
+    $idx2 = (& { $ErrorActionPreference = 'Continue'; & $Exe index --project $Dproj --db $Db2 2>&1 | ForEach-Object { "$_" } }) -join "`n"
+    $rawAll = (& { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $Db2 --rule $Rule --json 2>$null }) -join "`n"
+    $rawPrj = (& { $ErrorActionPreference = 'Continue'; & $Exe lint --project $Dproj --db $Db2 --rule $Rule --json 2>$null }) -join "`n"
+  } finally { Pop-Location }
+  function Hits([string]$raw) { $a = @(); try { $a = @(($raw | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ }) } catch { Write-Host ('  raw: ' + $raw) }; return ,@($a | Where-Object { $_.rule -eq $Rule }) }
+  $ha = Hits $rawAll
+  $hp = Hits $rawPrj
+  $idxShared = @($idx2 -split "`n" | Where-Object { $_ -match 'unit-not-in-dpr: Unit "UShared"' }).Count
+  $idxVendor = @($idx2 -split "`n" | Where-Object { $_ -match 'unit-not-in-dpr: Unit "UVendor"' }).Count
+  Check 'T4 lint-all --db, no --project (project inferred): UShared reported once' ((CountUnit $ha 'UShared') -eq 1) ("n=$(CountUnit $ha 'UShared')")
+  Check 'T4 POSITIVE CONTROL: the inferred run reports the own-root UDeep too'     ((CountUnit $ha 'UDeep') -ge 1)   ("n=$(CountUnit $ha 'UDeep')")
+  Check 'L4 lint-all --db, no --project: UVendor (library) NOT reported'         ((CountUnit $ha 'UVendor') -eq 0) ("n=$(CountUnit $ha 'UVendor')")
+  Check 'T5 lint --project (project-level run): UShared reported once'          ((CountUnit $hp 'UShared') -eq 1) ("n=$(CountUnit $hp 'UShared')")
+  Check 'L5 lint --project: UVendor (library) NOT reported'                      ((CountUnit $hp 'UVendor') -eq 0) ("n=$(CountUnit $hp 'UVendor')")
+  Check 'T6 index --project report names UShared once'                           ($idxShared -eq 1) ("n=$idxShared")
+  Check 'L6 index --project report does not name UVendor (library)'              ($idxVendor -eq 0) ("n=$idxVendor")
 } finally {
   try { [IO.Directory]::Delete($Work, $true) } catch { }
 }

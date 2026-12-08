@@ -48,13 +48,13 @@ type
       /// dropped before the third direction and the link scan: the library, not the project,
       /// owns it. nil (the default) drops nothing.</param>
       /// <returns><!-- drag-lint:auto -->TArray&lt;TLintFinding&gt; -- Observed:
-      /// Findings.ToArray; ASet.TryGetValue(AStem, Orig) and (Pos('.',
-      /// NormUnitQualified(Orig)) = 0).</returns>
+      /// Findings.ToArray; ASet.TryGetValue(AStem, Orig) and (not
+      /// NormUnitQualified(Orig).Contains('.')).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V152.PROJ2.Support.FindUnlistedClosureOutsideRoots (DRagLint.V152.PROJ2.Support.pas)</para>
-      /// <para>Calls: Default, DRagLint.Lint.ProjectChecks.Parse.ExtractUsesNames, DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile, DRagLint.Lint.ProjectChecks.Parse.NormUnit, DRagLint.Lint.ProjectChecks.Parse.NormUnitQualified, DRagLint.Lint.ProjectChecks.Parse.ReadDCCReferences, DRagLint.Lint.ProjectChecks.RealCasedFileName, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks, ExtractFileExt, ExtractFileName (+6 more)</para>
-      /// <para>Complexity: 37 (cyclomatic, outer body), 201 lines (full implementation)</para>
+      /// <para>Calls: Default, DRagLint.Lint.ProjectChecks.Parse.ExtractUsesNames, DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile, DRagLint.Lint.ProjectChecks.Parse.NormUnit, DRagLint.Lint.ProjectChecks.Parse.NormUnitQualified, DRagLint.Lint.ProjectChecks.Parse.ReadDCCReferences, DRagLint.Lint.ProjectChecks.RealCasedFileName, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks, DRagLint.Lint.ProjectChecks.TProjectChecks.WithoutRoots, ExtractFileExt (+6 more)</para>
+      /// <para>Complexity: 37 (cyclomatic, outer body), 205 lines (full implementation)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.ExtractUsesNames"/>
       /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile"/>
@@ -72,7 +72,17 @@ type
       /// <param name="ARoots">Folders to drop; nil returns AFiles unchanged.</param>
       /// <returns>AFiles minus every path at or below one of ARoots (case-insensitive,
       /// '/' read as '\', a root matches whole path segments only).</returns>
-      /// <remarks>Pure; touches no file system state beyond path expansion. Thread-safe.</remarks>
+      /// <remarks>
+      /// Pure; touches no file system state beyond path expansion. Thread-safe.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas)</para>
+      /// <para>Calls: ExpandFileName, IncludeTrailingPathDelimiter, LowerCase, StartsStr, StringReplace, Trim</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks"/>
+      /// <seealso cref="DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr"/>
+      /// <seealso cref="DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class function WithoutRoots(const AFiles, ARoots: TArray<string>): TArray<string>; static;
       /// <summary>Reports project-local units that the compile closure does NOT reach through `uses`
       /// but that a closure unit still depends on by another link (owner ruling OQ13): such a unit
@@ -686,9 +696,11 @@ var
   begin
     if DcuLoaded then Exit;
     DcuLoaded := True;
-    { Platform comes from the library DB name: ...\library-Win32.sqlite -> Win32. }
+    { Platform comes from the library DB name: ...\library-Win32.sqlite -> Win32; the
+      compiler-labelled name library-Win32-D13.sqlite (COND-LIBVER) -> Win32 as well. }
     Plat := ChangeFileExt(ExtractFileName(ALibDbPath), '');
     Plat := if StartsText('library-', Plat) then Copy(Plat, Length('library-') + 1, MaxInt) else '';
+    Plat := Copy(Plat, 1, Pos('-', Plat + '-') - 1);
     if Plat = '' then Exit;
     Resolver := ResolveTargetStudio(AProjectFile).OpenResolver;
     try

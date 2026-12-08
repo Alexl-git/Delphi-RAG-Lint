@@ -13,9 +13,14 @@ uses
 
 type
   /// <summary>How one text hit refers to a FIB$ object.</summary>
-  /// <remarks>Order of the test in ClassifyFibHit: frcMention (comment / doc kind), frcPipeTable,
+  /// <remarks>
+  /// Order of the test in ClassifyFibHit: frcMention (comment / doc kind), frcPipeTable,
   /// frcSqlWrite, frcSqlRead by SELECT, frcMessage, frcSqlRead by FROM / JOIN FIB$, frcNameLiteral.
-  /// Prose wins over FROM so `Cannot Load from FIB$X` is a message.</remarks>
+  /// Prose wins over FROM so `Cannot Load from FIB$X` is a message.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FibReaders.pas) ?, DRagLint.FieldRepo.FibReaders.ClassifyFibHit (DRagLint.FieldRepo.FibReaders.pas) ?, DRagLint.FieldRepo.FibReaders.ClassWords (DRagLint.FieldRepo.FibReaders.pas), DRagLint.FieldRepo.FibReaders.FibReadersJson (DRagLint.FieldRepo.FibReaders.pas), DRagLint.FieldRepo.FibReaders.FibReadersLines (DRagLint.FieldRepo.FibReaders.pas) (+3 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFibRefClass = (
     /// <summary>INSERT / UPDATE / DELETE / MERGE text naming a FIB$ object.</summary>
     frcSqlWrite,
@@ -32,9 +37,20 @@ type
     frcMention);
 
   /// <summary>A set of reference classes.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FibReaders.pas), DRagLint.FieldRepo.FibReaders.ClassWords (DRagLint.FieldRepo.FibReaders.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFibRefClasses = set of TFibRefClass;
 
   /// <summary>One reader: every FIB$ hit of one routine (or one unit / DFM owner) of one file.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FibReaders.pas) ?, DRagLint.CLI.RepoFib.RunRepoFibVerb (DRagLint.CLI.RepoFib.pas) ?, DRagLint.FieldRepo.FibReaders.AddHit (DRagLint.FieldRepo.FibReaders.pas) ?, DRagLint.FieldRepo.FibReaders.CompareReaders (DRagLint.FieldRepo.FibReaders.pas) ?, DRagLint.FieldRepo.FibReaders.GroupFibReaders (DRagLint.FieldRepo.FibReaders.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoFib, DRagLint.FieldRepo.FibReaders</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFibReader = record
     /// <summary>The file path as the index stores it.</summary>
     FilePath: string;
@@ -61,18 +77,44 @@ const
 /// <param name="pHit">A text-search hit; its Text should contain `FIB$` (any case).</param>
 /// <returns>frcMention for Kind comment / doc; otherwise the first rule that fits in the order of
 /// TFibRefClass's remarks, case-insensitive, SQL verbs as whole words.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FibReaders.GroupFibReaders (DRagLint.FieldRepo.FibReaders.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FibReaders.IsMatch, DRagLint.FieldRepo.FibReaders.IsProse, SameText</para>
+/// <para>Returns: if IsProse(pHit.Text) then frcMessage</para>
+/// <seealso cref="DRagLint.FieldRepo.FibReaders.IsMatch"/>
+/// <seealso cref="DRagLint.FieldRepo.FibReaders.IsProse"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ClassifyFibHit(const pHit: TStringLitMatch): TFibRefClass;  // dl:ok unused-public-symbol@b5db -- REVIEWED 2026-11-30 FIBINV: the pure part is the test seam; FibReadersTests.dpr (outside the indexed project) calls it
 
 /// <summary>The FIB$ object names in a text.</summary>
 /// <param name="pText">Any text.</param>
 /// <returns>Every `FIB$` + [A-Z0-9_$]+ token not glued to a preceding identifier character, upper case,
 /// sorted, no duplicates. `PK_FIB$X` and a bare `FIB$` give nothing.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FibReaders.AddHit (DRagLint.FieldRepo.FibReaders.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FibReaders.AddSortedUnique, UpperCase</para>
+/// <para>Returns: nil</para>
+/// <seealso cref="DRagLint.FieldRepo.FibReaders.AddSortedUnique"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FibTableNames(const pText: string): TArray<string>;  // dl:ok unused-public-symbol@5635 -- REVIEWED 2026-11-30 FIBINV: the pure part is the test seam; FibReadersTests.dpr (outside the indexed project) calls it
 
 /// <summary>Groups text hits into readers.</summary>
 /// <param name="pHits">Hits of `FIB$` searches (any sources); hits whose Text has no `FIB$` are ignored.</param>
 /// <param name="pIncludeMentions">False drops frcMention hits before grouping.</param>
 /// <returns>One reader per file + routine, ordered by file (case-insensitive), then first line.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoFib.RunRepoFibVerb (DRagLint.CLI.RepoFib.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.FibReaders.AddHit, DRagLint.FieldRepo.FibReaders.ClassifyFibHit, DRagLint.FieldRepo.FibReaders.RoutineOf, UpperCase</para>
+/// <seealso cref="DRagLint.FieldRepo.FibReaders.AddHit"/>
+/// <seealso cref="DRagLint.FieldRepo.FibReaders.ClassifyFibHit"/>
+/// <seealso cref="DRagLint.FieldRepo.FibReaders.RoutineOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GroupFibReaders(const pHits: TArray<TStringLitMatch>; pIncludeMentions: Boolean): TArray<TFibReader>;
 
 /// <summary>The text report.</summary>
@@ -81,6 +123,14 @@ function GroupFibReaders(const pHits: TArray<TStringLitMatch>; pIncludeMentions:
 /// <returns>One line `file:line  routine  classes  tables` per reader, then
 /// `readers: N (write w, read r, pipe p, name n, message m, mention c)` (readers having each class),
 /// then `capped` when pCapped.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoFib.RunRepoFibVerb (DRagLint.CLI.RepoFib.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FibReaders.ClassWords, DRagLint.FieldRepo.FibReaders.CountWith, Format, IntToStr</para>
+/// <seealso cref="DRagLint.FieldRepo.FibReaders.ClassWords"/>
+/// <seealso cref="DRagLint.FieldRepo.FibReaders.CountWith"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FibReadersLines(const pReaders: TArray<TFibReader>; pCapped: Boolean): TArray<string>;
 
 /// <summary>The JSON report, one line.</summary>
@@ -88,6 +138,15 @@ function FibReadersLines(const pReaders: TArray<TFibReader>; pCapped: Boolean): 
 /// <param name="pCapped">As in FibReadersLines.</param>
 /// <returns>`{"readers":[{"file","routine","line","lines","hits","classes","tables"}],"counts":{...},"capped":b}`;
 /// counts has `readers` and one key per class word.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoFib.RunRepoFibVerb (DRagLint.CLI.RepoFib.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FibReaders.CountWith, DRagLint.FieldRepo.FibReaders.ReaderJson</para>
+/// <para>Returns: VRoot.ToJSON</para>
+/// <seealso cref="DRagLint.FieldRepo.FibReaders.CountWith"/>
+/// <seealso cref="DRagLint.FieldRepo.FibReaders.ReaderJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FibReadersJson(const pReaders: TArray<TFibReader>; pCapped: Boolean): string;
 
 implementation

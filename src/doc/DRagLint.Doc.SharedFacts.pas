@@ -107,10 +107,15 @@ type
   /// Both entry points are no-ops on an unmarked unit, so nothing
   /// changes for anyone who has not opted in. Not thread-safe: the closure set
   /// is cached in class state, keyed on the store it was built from.
+  /// An index VOUCHES for a stored entry's absence (and may reap it) only when it
+  /// holds the entry's unit AND its build of that unit compiles out nothing that
+  /// could hold the entry -- an inactive conditional branch naming the entry's
+  /// member, or inside the body of the routine it names (1.67): another
+  /// project's note on code this project's defines compile out is never deleted.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: [drag-lint]DRagLint.CLI.DoDocDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocument (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.Doc.Document.SameButForLegacyPure (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Facts.FormatHoverCalledFromLine (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Regions.JoinUsedInEntries (DRagLint.Doc.Regions.pas),
-  /// [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent.SortedJoin (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.StripOwnTag (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.WithoutLegacyPure (DRagLint.Doc.SharedFacts.pas)</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Doc.Document, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.Doc.Facts, [drag-lint]DRagLint.Doc.Regions, [drag-lint]DRagLint.Doc.SharedFacts</para>
+  /// [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent.SortedJoin (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.ResetSharedFactsRunState (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.StripOwnTag (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.WithoutLegacyPure (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedWiring.FileNamesOtherProject (DRagLint.Doc.SharedWiring.pas), [drag-lint]DRagLint.Doc.SharedWiring.MergedEntries (DRagLint.Doc.SharedWiring.pas), [drag-lint]DRagLint.Doc.SharedWiring.ReconcileWiring (DRagLint.Doc.SharedWiring.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Doc.Document, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.Doc.Facts, [drag-lint]DRagLint.Doc.Regions, [drag-lint]DRagLint.Doc.SharedFacts, [drag-lint]DRagLint.Doc.SharedWiring</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSharedFacts = class  // dl:ok high-response@e60c -- REVIEWED 2026-11-22 SLZ-S07: high-response measured a response set of 58 (>50), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
@@ -257,9 +262,9 @@ type
     /// <para>Returns: KeepUsedInClassesText(ADocText, AStoredRemarks, AStore)</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.KeepUsedInClassesText"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function KeepUsedInClasses(const ADocText, AStoredRemarks: string;
@@ -347,15 +352,21 @@ type
     /// entries missing from a WHOLE fresh list (a windowed one proves no drop),
     /// or when a count is unreadable. A confidence marker is not identity. An
     /// entry that left the hidden part while another joined still passes.</para>
+    /// <para>THE OUTBOUND HALF IS THE WRITER'S OWN TEST (1.67 TAILS167 R2): also
+    /// True when CallsLostUnseen names a `Calls:` entry the regeneration drops --
+    /// the declaration `document` REFUSES. Asked before the `dl:shared` exit,
+    /// because the merge keeps inbound entries only. Guard:
+    /// run_doc_reap_cross_project.ps1 E1/E2.</para>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
-    /// <para>Calls: DRagLint.Doc.SharedFacts.UnmarkedRegenerationDropsUnvouchable, DRagLint.Lint.SharedUnit.TSharedUnit.IsShared</para>
+    /// <para>Calls: DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen, DRagLint.Doc.SharedFacts.UnmarkedRegenerationDropsUnvouchable, DRagLint.Lint.SharedUnit.TSharedUnit.IsShared</para>
     /// <para>Returns: False; UnmarkedRegenerationDropsUnvouchable(AStore, AUnitPath, AStored, AFresh)</para>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.UnmarkedRegenerationDropsUnvouchable"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.IsShared"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RegenerationDropsUnvouchable(const AStored, AFresh: string;
@@ -373,15 +384,15 @@ type
     /// non-determinism. Two comparators is the mirrored-predicate trap; there
     /// is deliberately only one, and both callers route through it.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: [drag-lint]DRagLint.Doc.Facts.FormatHoverCalledFromLine (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Regions.JoinUsedInEntries (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent.SortedJoin (DRagLint.Doc.SharedFacts.pas)</para>
+    /// <para>Called from: [drag-lint]DRagLint.Doc.Facts.FormatHoverCalledFromLine (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Regions.JoinUsedInEntries (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent.SortedJoin (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedWiring.MergedEntries (DRagLint.Doc.SharedWiring.pas)</para>
     /// <para>Calls: CompareText, DRagLint.Doc.ProjectTags.BareEntry</para>
     /// <para>Returns: CompareText(BareEntry(X), BareEntry(Y)); CompareText(X, Y)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Doc.ProjectTags.BareEntry"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.IsLegacyPureOnlyBody"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CompareInboundEntries(const X, Y: string): Integer; static;
@@ -402,9 +413,9 @@ type
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.StoredBlockBody"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function StoredBlockBody(const AText: string): string; static;
@@ -415,10 +426,23 @@ type
     /// <param name="ABody">The block's body, between the markers.</param>
     /// <param name="AStore">The index asking.</param>
     /// <returns>True on such evidence; False for nil store or empty body.</returns>
-    /// <remarks>The evidence half of the participation rule, without the
+    /// <remarks>
+    /// The evidence half of the participation rule, without the
     /// `dl:shared` marker. DRagLint.Doc.SharedWiring asks it of every block of a
     /// file, because the block holding a registration line often has no inbound
-    /// fact of its own.</remarks>
+    /// fact of its own.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Doc.SharedWiring.FileNamesOtherProject (DRagLint.Doc.SharedWiring.pas)</para>
+    /// <para>Calls: DRagLint.Doc.SharedFacts.BlockCarriesTags, DRagLint.Doc.SharedFacts.BlockHoldsUnvouchable</para>
+    /// <para>Returns: BlockHoldsUnvouchable(AStore, ABody) or ((AStore &lt;&gt; nil) and BlockCarriesTags(ABody))</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.BlockCarriesTags"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.BlockHoldsUnvouchable"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function BlockNamesOtherProject(const ABody: string; const AStore: ISymbolStore): Boolean; static;
 
     /// <summary>The `Calls:` entries the STORED block names that the regenerated
@@ -430,20 +454,21 @@ type
     /// <returns>The lost entries, comma separated; '' when nothing unseen is lost.</returns>
     /// <remarks>
     /// Only a DOTTED entry (`uB.Q`) is judged: a bare name (an RTL routine, a
-    /// local) carries no unit to look up. An entry whose unit the index holds is
+    /// local) carries no unit to look up. An entry whose unit the index holds (and
+    /// whose build of it compiles out nothing that could hold the entry) is
     /// ordinary drift and is reaped. An entry whose unit the index does not hold
     /// is a fact the chosen DB cannot see, so the writer must not delete it: the
     /// caller refuses the declaration and says so. Inbound labels are kept by
     /// ReconcileContent instead; this is the outbound half.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas)</para>
+    /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.SharedFacts.TSharedFacts.RegenerationDropsUnvouchable (DRagLint.Doc.SharedFacts.pas)</para>
     /// <para>Calls: DRagLint.Doc.SharedFacts.UnitVouchable, IfThen, LowerCase, StartsStr, Trim</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.UnitVouchable"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.IsLegacyPureOnlyBody"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CallsLostUnseen(const AStore: ISymbolStore; const AStoredBody,
@@ -471,9 +496,9 @@ type
     /// <para>Returns: Participates(AStore, AUnitPath, AStoredBody)</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.Participates"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function WantsWholeInboundLists(const AStoredBody: string;
@@ -502,9 +527,9 @@ type
     /// <para>Mutates: AStoredView (out), AFreshView (out)</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.WithoutFenceLine"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function LegacyPureViews(const AStored, AFresh: string;
@@ -523,9 +548,9 @@ type
     /// <para>Returns: (not MigrateLegacyPure) and (CollapseWs(AStoredBody) = LEGACY_PURE_PARA)</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.CollapseWs"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsLegacyPureOnlyBody(const AStoredBody: string): Boolean;
@@ -551,10 +576,16 @@ type
 
 /// <summary>Forgets the run-level closure-set cache (keyed by the store's address) and the two
 /// class vars a CLI run sets.</summary>
-/// <remarks>1.66 INPROC: an in-process host (DLTester, the IDE / MCP hosts) opens one project's
+/// <remarks>
+/// 1.66 INPROC: an in-process host (DLTester, the IDE / MCP hosts) opens one project's
 /// store where the previous Run's store of ANOTHER project lived, and the address key then served
 /// that project's unit set -- a shared unit documented against two indexes ping-ponged its
-/// `Registered as:` tags. DRagLint.CLI.Run calls this after every command. Not thread-safe.</remarks>
+/// `Registered as:` tags. DRagLint.CLI.Run calls this after every command. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas)</para>
+/// <para>Calls: FreeAndNil</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure ResetSharedFactsRunState;
 
 implementation
@@ -567,6 +598,8 @@ uses
   , System.Generics.Collections
   , System.Generics.Defaults
   , System.RegularExpressions
+  , System.Hash { THashSHA2 -- InactiveCode trusts disk text only while it matches the index }
+  , System.Math { InRange }
   , DRagLint.Doc.Regions // dl:unit DRagLint.Doc.Regions accepted -- AUTO_BEGIN/AUTO_END/AUTO_MARK are the managed-block fence TDocRegions writes and parses; every reader and writer of a block must share them (B-33 item 1)
   , DRagLint.Doc.ProjectTags { SplitEntries, the [A,B]entry tag grammar, INBOUND_LABELS }
   , DRagLint.Lint.SharedUnit
@@ -720,17 +753,33 @@ const
     was not verified (DRagLint.Doc.SymbolFacts.ComputeCoveredBy). Part of the
     entry's TEXT, never of its identity or its unit. }
   UNVERIFIED_SUFFIX = ' (unverified)';
+  { The engine's own caller label for a call from a program's main block
+    (DRagLint.Doc.Facts, ToFactRef: 'main block (X.dpr)'). It holds a space. }
+  MAIN_BLOCK = 'main block';
 
 type
   TFactMap = TDictionary<string, string>;
+
+  { DOC-REAP-FIX (1.67): the code ONE index's build of one file compiled out --
+    its inactive pp_regions branches and their text (lowercased), or Unreadable
+    when that text cannot be trusted. See InactiveCode. }
+  TInactiveCode = record
+    Ranges    : TArray<TPpRegionRow>;
+    Text      : string;
+    Unreadable: Boolean;
+  end;
 
 var
   { Cache of the closure set, keyed on the store it was built from. Analyze runs
     once per documented decl and this is a whole-table read, so it is built once
     per run; a different store rebuilds rather than answering for the wrong
-    project. Single-threaded by assumption, like the rest of the lint pass. }
+    project. Single-threaded by assumption, like the rest of the lint pass.
+    FClosureFiles (the file ids behind each closure name) and FInactive (per
+    file id, see InactiveCode) live and die with it. }
   FClosureKey  : Pointer                   = nil;
   FClosureNames: TDictionary<string, Byte> = nil;
+  FClosureFiles: TDictionary<string, TArray<Int64>> = nil;
+  FInactive    : TDictionary<Int64, TInactiveCode>  = nil;
 
 
 { ---------------------------------------------------------------------------
@@ -837,6 +886,11 @@ begin
   P:= LastDelimiter('(', S);
   if (P > 0) and (LastDelimiter(')', S) > P) then S:= TrimRight(Copy(S, 1, P - 1));
 
+  { DOC-REAP-FIX (1.67, COND-DOC finding 1): the engine's OWN label for a call
+    from a program's main block holds a space, and it IS a caller -- one only
+    the project compiling that .dpr can see. Rejected here, every other
+    project's run deleted it on sight. }
+  if SameText(S, MAIN_BLOCK) then Exit(True);
   if S = '' then Exit;
   if not CharInSet(S[1], ['A'..'Z', 'a'..'z', '_']) then Exit;
   for I:= 1 to Length(S) do
@@ -1027,22 +1081,30 @@ end;
   rebuilds rather than answering from the wrong project. }
 function ClosureNames(const AStore: ISymbolStore): TDictionary<string, Byte>;
 var
-  Ids: TArray<Int64>;
-  I  : Integer;
-  Key: string;
+  Ids : TArray<Int64>;
+  Same: TArray<Int64>;
+  I   : Integer;
+  Key : string;
 begin
   if (FClosureNames <> nil) and (FClosureKey = Pointer(AStore)) then
     Exit(FClosureNames);
 
   FreeAndNil(FClosureNames);
+  FreeAndNil(FClosureFiles);
+  FreeAndNil(FInactive);
   FClosureNames:= TDictionary<string, Byte>.Create;
+  FClosureFiles:= TDictionary<string, TArray<Int64>>.Create;
+  FInactive    := TDictionary<Int64, TInactiveCode>.Create;
   FClosureKey  := Pointer(AStore);
 
   Ids:= AStore.GetAllFileIds;
   for I:= 0 to High(Ids) do
   begin
     Key:= LowerCase(TPath.GetFileNameWithoutExtension(AStore.GetFilePath(Ids[I])));
-    if Key <> '' then FClosureNames.AddOrSetValue(Key, 1);
+    if Key = '' then Continue;
+    FClosureNames.AddOrSetValue(Key, 1);
+    if not FClosureFiles.TryGetValue(Key, Same) then Same:= nil;
+    FClosureFiles.AddOrSetValue(Key, Same + [Ids[I]]);
   end;
   Result:= FClosureNames;
 end;
@@ -2192,6 +2254,159 @@ begin
   Result:= KeepUsedInClassesText(ADocText, AStoredRemarks, AStore);
 end;
 
+{ The file ids behind each closure name (see ClosureNames, which builds both). }
+function ClosureFiles(const AStore: ISymbolStore): TDictionary<string, TArray<Int64>>;
+begin
+  ClosureNames(AStore);
+  Result:= FClosureFiles;
+end;
+
+{ DOC-REAP-FIX (1.67): the code THIS index's build of AFileId compiled out -- its
+  inactive pp_regions branches and their source lines, cached per file id for
+  the run (cleared with the closure set). A file with no inactive branch, or an
+  index without pp_regions facts, answers no Ranges.
+
+  The lines come from DISK and are trusted only while the file's sha256 (the
+  indexer's formula: sha256 of the ANSI-decoded bytes) still matches the index,
+  because the ranges are the index's line numbers. A file that changed since it
+  was indexed -- one this very run already rewrote, say -- or that cannot be
+  read answers Unreadable, and MayHideEntry then treats every entry naming it as
+  possibly hidden: the fail-safe direction of this unit. }
+function InactiveCode(const AStore: ISymbolStore; AFileId: Int64): TInactiveCode;
+var
+  Row  : TPpRegionRow;
+  Path : string;
+  Src  : string;
+  Lines: TArray<string>;
+  Sb   : TStringBuilder;
+  L    : Integer;
+begin
+  if FInactive.TryGetValue(AFileId, Result) then Exit;
+  Result:= Default(TInactiveCode);
+  for Row in AStore.GetPpRegions(AFileId) do
+    if not Row.Active then Result.Ranges:= Result.Ranges + [Row];
+  if Length(Result.Ranges) > 0 then
+  begin
+    Result.Unreadable:= True;
+    Path:= AStore.GetFilePath(AFileId);
+    try
+      Src:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(Path));
+      if AStore.FileShaMatches(Path, THashSHA2.GetHashString(Src)) then
+      begin
+        Lines:= Src.Split([#13#10, #10, #13]);
+        Sb:= TStringBuilder.Create;
+        try
+          for Row in Result.Ranges do
+            for L:= Row.StartLine to Row.EndLine do
+              if InRange(L, 1, Length(Lines)) then Sb.Append(Lines[L - 1]).Append(#10);
+          Result.Text:= LowerCase(Sb.ToString);
+        finally
+          Sb.Free;
+        end;
+        Result.Unreadable:= False;
+      end;
+    except  // dl:ok try-except-swallowed@cb9a -- DOC-REAP-FIX: an unreadable file IS the answer (Unreadable -> every entry naming it is kept), not an error to report
+      on E: Exception do Result.Unreadable:= True;
+    end;
+  end;
+  FInactive.Add(AFileId, Result);
+end;
+
+{ The qualified name an entry names: 'SharedUnit.TShared.XWork (SharedUnit.pas) ?'
+  -> 'SharedUnit.TShared.XWork'; an overload's '/N' arity tag is dropped. }
+function EntryQName(const AEntry: string): string;
+var
+  P, Q: Integer;
+begin
+  Result:= WithoutConfidence(BareEntry(AEntry));
+  P:= LastDelimiter('(', Result);
+  Q:= LastDelimiter(')', Result);
+  if (P > 0) and (Q > P) then Result:= Copy(Result, 1, P - 1);
+  Result:= Trim(Result);
+  P:= LastDelimiter('/', Result);
+  if (P > 0) and (P < Length(Result)) and (StrToIntDef(Copy(Result, P + 1, MaxInt), -1) >= 0) then
+    Result:= Copy(Result, 1, P - 1);
+end;
+
+{ The member an entry names past its unit: 'SharedUnit.TShared.XWork' under the
+  unit key 'sharedunit' -> 'XWork'. '' when it names none -- a bare unit (a
+  `Used in units:` entry) or one of the engine's own call-site labels ('main
+  block', 'initialization/finalization', 'declaration'). }
+function EntryMember(const AQName, AUnitKey: string): string;
+var
+  P: Integer;
+begin
+  Result:= '';
+  if SameText(AQName, AUnitKey) then Exit;
+  P:= LastDelimiter('.', AQName);
+  if P = 0 then Exit;
+  Result:= Copy(AQName, P + 1, MaxInt);
+  if not IsValidIdent(Result) then Result:= '';
+end;
+
+{ Does some inactive branch in ARanges overlap the lines AFrom..ATo? }
+function RangesOverlap(const ARanges: TArray<TPpRegionRow>; AFrom, ATo: Integer): Boolean;
+var
+  Row: TPpRegionRow;
+begin
+  Result:= False;
+  if AFrom <= 0 then Exit;
+  for Row in ARanges do
+    if (Row.StartLine <= ATo) and (Row.EndLine >= AFrom) then Exit(True);
+end;
+
+{ Is AQName a routine THIS build compiled (the index holds it, in AFileId) whose
+  declaration or body holds an inactive branch? A call that branch makes is one
+  this build cannot see -- ProjB compiles Mid, but not Mid's PROJ_X call. }
+function CallerBodyHidden(const AStore: ISymbolStore; AFileId: Int64; const AQName: string;
+  const ARanges: TArray<TPpRegionRow>): Boolean;
+var
+  S: TSymbol;
+begin
+  Result:= False;
+  if not AQName.Contains('.') then Exit;
+  for S in AStore.FindSymbolsByQualifiedName(AQName) do
+    if (S.FileId = AFileId) and
+       (RangesOverlap(ARanges, S.StartLine, S.EndLine) or RangesOverlap(ARanges, S.ImplStartLine, S.ImplEndLine)) then
+      Exit(True);
+end;
+
+{ DOC-REAP-FIX (1.67): can THIS index's build of the unit AUnitKey names hide
+  the entry, so that its absence from this project's render is no evidence?
+
+  A build with no inactive branch hides nothing: its text is the whole file, a
+  superset of every other build's. Otherwise the entry may be hidden when
+    * it names no member (a unit, 'main block', 'initialization/finalization',
+      'declaration') -- any inactive branch could hold the use;
+    * its member's name occurs in an inactive branch -- a caller compiled out
+      (ProjB and ProjA's XWork);
+    * its member is a routine this build holds whose body has an inactive
+      branch -- a call compiled out inside a caller both builds compile (Mid);
+    * the branch text cannot be checked (InactiveCode.Unreadable).
+  A DELETED member is named in no inactive branch, so reaping it still works
+  in a unit with conditional code (run_doc_reap_cross_project P2). }
+function MayHideEntry(const AStore: ISymbolStore; const AEntry, AUnitKey: string): Boolean;
+var
+  FileIds: TArray<Int64>;
+  F      : Int64;
+  Code   : TInactiveCode;
+  QName  : string;
+  Member : string;
+begin
+  Result:= False;
+  if not ClosureFiles(AStore).TryGetValue(AUnitKey, FileIds) then Exit;
+  QName := EntryQName(AEntry);
+  Member:= EntryMember(QName, AUnitKey);
+  for F in FileIds do
+  begin
+    Code:= InactiveCode(AStore, F);
+    if Length(Code.Ranges) = 0 then Continue;
+    if (Member = '') or Code.Unreadable or TRegEx.IsMatch(Code.Text, '\b' + LowerCase(Member) + '\b') or
+       CallerBodyHidden(AStore, F, QName, Code.Ranges) then
+      Exit(True);
+  end;
+end;
+
 { Can this index VOUCH for the unit an entry names -- i.e. does it hold that
   unit, so that the entry's absence from a fresh render is a fact rather than a
   blind spot?
@@ -2208,14 +2423,21 @@ end;
   Unit names in this codebase are themselves dotted (`Test.Prod`,
   `DRagLint.Doc.Facts`), so the prefix walk is what makes those resolvable at
   all; `Test.Prod` matches a `Test.Prod.pas` row, while a prefix of a test name
-  matches nothing in a closure index -- which is exactly the distinction wanted. }
+  matches nothing in a closure index -- which is exactly the distinction wanted.
+
+  HOLDING THE FILE IS NOT HOLDING ITS CODE (DOC-REAP-FIX, 1.67). A unit two
+  projects compile with different defines is held by both indexes, so the
+  closure test alone "vouched" in ProjB for ProjA's caller that ProjB's defines
+  compile out, and the legacy rule deleted ProjA's note (COND-DOC finding 1).
+  So a held unit vouches only when MayHideEntry finds nothing in THIS build's
+  inactive branches that could hold the entry. }
 function UnitVouchable(const AStore: ISymbolStore; const AEntry: string): Boolean;
 var
   Names: TDictionary<string, Byte>;
   S    : string;
   P, I : Integer;
 begin
-  if UnitInClosure(AStore, AEntry) then Exit(True);
+  if UnitInClosure(AStore, AEntry) then Exit(not MayHideEntry(AStore, AEntry, EntryUnitKey(AEntry)));
 
   { Without the confidence marker FIRST: ' (unverified)' would otherwise read as
     a '(file.pas)' part naming a unit called "unverified" (D28). }
@@ -2232,7 +2454,8 @@ begin
 
   Names:= ClosureNames(AStore);
   for I:= 1 to Length(S) do
-    if (S[I] = '.') and (Names.ContainsKey(Copy(S, 1, I - 1))) then Exit(True);
+    if (S[I] = '.') and (Names.ContainsKey(Copy(S, 1, I - 1))) then
+      Exit(not MayHideEntry(AStore, AEntry, Copy(S, 1, I - 1)));
 
   Result:= False;
 end;
@@ -2521,6 +2744,17 @@ begin
   Result:= False;
   if AStore = nil then Exit;
 
+  { 1.67 TAILS167 R2: THE CHECKER ASKS THE WRITER'S OUTBOUND QUESTION. BuildForSymbol
+    REFUSES a declaration whose regeneration drops a `Calls:` entry this index
+    cannot vouch for (E-DOC-REFUSE; since DOC-REAP-FIX also a call this build
+    compiles out). This predicate only read the inbound labels, so the checker
+    offered that block as fixable and `lint --fix` silently planned no edit for
+    it: ProjB's Mid in run_doc_reap_cross_project E1/E2. `Calls:` is not merged,
+    so the fresh render's list is the one the writer would write. Before the
+    `dl:shared` exit below: that exit's reasoning (the merge keeps the entries)
+    holds for inbound labels only. }
+  if CallsLostUnseen(AStore, AStored, AFresh) <> '' then Exit(True);
+
   { A MARKED UNIT IS ALREADY SAFE, AND SAYING OTHERWISE BREAKS IT.
 
     On a dl:shared unit the WRITER merges: MergeInboundFacts keeps the inbound
@@ -2545,5 +2779,7 @@ initialization
 
 finalization
   FreeAndNil(FClosureNames);
+  FreeAndNil(FClosureFiles);
+  FreeAndNil(FInactive);
 
 end.

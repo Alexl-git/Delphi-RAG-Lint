@@ -1,0 +1,31 @@
+unit uDupB;
+interface
+const
+  CDup  = 7;
+  CSame = 5;
+  CDiff = 2;
+  CNorm: Integer = 5;
+type
+  TOther = class
+  public
+    const CMember = 4;
+  end;
+  TDupArr = array [1 .. 20] of Integer;
+  TSpaceArr = array [1..10] of Integer;
+  TDupRec = record
+    X: Integer;
+  end;
+var
+  gDup: Integer;
+procedure DupProc;
+procedure Register;
+implementation
+const
+  gImplOnly = 1;
+procedure DupProc;
+begin
+end;
+procedure Register;
+begin
+end;
+end.

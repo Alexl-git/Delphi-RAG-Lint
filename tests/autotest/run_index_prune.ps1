@@ -99,26 +99,10 @@ Write-Unit $other 'OtherGone'
 $db = Join-Path $WorkDir 'prune.sqlite'
 
 # sqlite readers -- assert on the DB itself, not on a summary line the CLI prints.
-$pyFiles = Join-Path $WorkDir 'files.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-rows = [r[0] for r in c.execute("SELECT path FROM files ORDER BY path")]
-print(json.dumps(rows))
-c.close()
-'@ | Set-Content $pyFiles -Encoding ascii
-
-$pySyms = Join-Path $WorkDir 'syms.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-rows = [r[0] for r in c.execute("SELECT name FROM symbols WHERE name LIKE 'Routine%' ORDER BY name")]
-print(json.dumps(rows))
-c.close()
-'@ | Set-Content $pySyms -Encoding ascii
-
-function Get-Files { @(((& python $pyFiles $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ }) }
-function Get-Syms  { @(((& python $pySyms  $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ }) }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function Get-Files { @([DlSqlite]::Query($db, 'SELECT path FROM files ORDER BY path') | ForEach-Object { "$($_[0])" }) }
+function Get-Syms  { @([DlSqlite]::Query($db, "SELECT name FROM symbols WHERE name LIKE 'Routine%' ORDER BY name") | ForEach-Object { "$($_[0])" }) }
 function HasLeaf([string[]]$Rows, [string]$Leaf) { return @($Rows | Where-Object { $_ -like "*\$Leaf" }).Count -ge 1 }
 
 # ---------------------------------------------------------------------------

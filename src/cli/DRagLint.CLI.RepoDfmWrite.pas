@@ -15,6 +15,13 @@ const
 /// <summary>True for the sub-verb this unit runs: write-dfm.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True when RunRepoDfmWriteVerb handles it.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_WRITE_DFM)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoDfmWriteSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo write-dfm --dfm FILE[;...] [--dataset NAME [--names A,B|all]] --direction repo-to-dfm
@@ -25,14 +32,24 @@ function IsRepoDfmWriteSub(const pSub: string): Boolean;
 /// <returns>0 = ok (a dry run included); 1 = a missing repository, a DFM that cannot be planned or written; 2 = a usage
 /// error: no --dfm, --direction missing or not repo-to-dfm, a bad --names selection or --select file (nothing is
 /// written).</returns>
-/// <remarks>The default is a DRY RUN: no file changes. --apply writes the checked changes, --select exactly the ids
+/// <exception cref="ERepoError"><!-- drag-lint:auto exc -->via DRagLint.CLI.RepoDfmWrite.RunOptionsOnRepo: the repository does not exist (run repo init first):</exception>
+/// <remarks>
+/// The default is a DRY RUN: no file changes. --apply writes the checked changes, --select exactly the ids
 /// its file names; --dry-run wins over both. The --select file must hold the line `# plan ID` of the dry run its ids are
 /// from: without it exit 2, with another id than the plan now has exit 1; nothing is written then. Every changed file
 /// gets a backup beside it. The BDE policy (project setting fieldrepo.bde) is read PER FORM: from --project, else the
 /// first folder at or above the form that holds _D-RAG, else the first one at or above the repository file; no project
 /// folder at all = full. The plan names the policy of every form and where it is from (text: a `bde policy` line; --json:
 /// `bde`). A fieldrepo.bde value that is not one of the three strings is exit 1. With readonly or none the BDE classes
-/// are the built-in names and the descendants of them found in the project's index (_D-RAG\*.sqlite, read only).</remarks>
+/// are the built-in names and the descendants of them found in the project's index (_D-RAG\*.sqlite, read only).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoDfmWrite.ReadOptions, DRagLint.CLI.RepoDfmWrite.RunOptionsOnRepo, Writeln</para>
+/// <para>Returns: RunOptionsOnRepo(pSub, pPath, VOptions); EXIT_USAGE</para>
+/// <seealso cref="DRagLint.CLI.RepoDfmWrite.ReadOptions"/>
+/// <seealso cref="DRagLint.CLI.RepoDfmWrite.RunOptionsOnRepo"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoDfmWriteVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
 implementation

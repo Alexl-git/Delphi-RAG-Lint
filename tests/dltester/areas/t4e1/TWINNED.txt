@@ -1,0 +1,25 @@
+# runner<TAB>twin unit<TAB>tests (DTEST4E slice 1; every twin RED-proven, AGREE with its runner 2026-12-06)
+run_fieldrepo_csv.ps1	DLT.T4e1.FieldrepoCsv	3
+run_v156_UIP.ps1	DLT.T4e1.V156Uip	5
+run_v151_wants.ps1	DLT.T4e1.V151Wants	5
+run_v162_GRIDPROP.ps1	DLT.T4e1.V162Gridprop	5
+run_fieldrepo_schema.ps1	DLT.T4e1.FieldrepoSchema	5
+run_fieldrepo_paramarray.ps1	DLT.T4e1.FieldrepoParamarray	5
+run_fieldrepo_sqlbackup.ps1	DLT.T4e1.FieldrepoSqlbackup	5
+run_fieldrepo_lookup_tier.ps1	DLT.T4e1.FieldrepoLookupTier	5
+run_v156_BKZ.ps1	DLT.T4e1.V156Bkz	5
+run_v156_GCS.ps1	DLT.T4e1.V156Gcs	5
+run_v160_FRAME_gridmodel.ps1	DLT.T4e1.V160FrameGridmodel	5
+run_fieldrepo_textbackup.ps1	DLT.T4e1.FieldrepoTextbackup	5
+run_v160_FRREAD_gridread.ps1	DLT.T4e1.V160FrreadGridread	5
+run_v161_FRAME2_schema.ps1	DLT.T4e1.V161Frame2Schema	5
+run_v163_RG_MODEL_schema8.ps1	DLT.T4e1.V163RgModelSchema8	5
+run_fieldrepo_fbimport.ps1	DLT.T4e1.FieldrepoFbimport	5
+run_fieldrepo_seed.ps1	DLT.T4e1.FieldrepoSeed	5
+run_fieldrepo_schemafacts.ps1	DLT.T4e1.FieldrepoSchemafacts	5
+run_fieldrepo_backup.ps1	DLT.T4e1.FieldrepoBackup	5
+run_fieldrepo_regen_plan.ps1	DLT.T4e1.FieldrepoRegenPlan	5
+run_fieldrepo_alter.ps1	DLT.T4e1.FieldrepoAlter	5
+run_v163_RG_MODEL_facts8.ps1	DLT.T4e1.V163RgModelFacts8	5
+run_fieldrepo_regen_proc.ps1	DLT.T4e1.FieldrepoRegenProc	5
+run_fieldrepo_regen_verify.ps1	DLT.T4e1.FieldrepoRegenVerify	5

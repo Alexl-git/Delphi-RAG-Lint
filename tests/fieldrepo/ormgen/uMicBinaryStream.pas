@@ -1,6 +1,6 @@
 unit uMicBinaryStream;
 
-{ Stub of the ORM3 unit of the same name (COMMON\uMicBinaryStream.pas): the TMicBinaryWriter / TMicBinaryReader calls
+{ Stub of the ORM3 unit of the same name (COMMON\uMicBinaryStream.pas, hg rev 53): the TMicBinaryWriter / TMicBinaryReader calls
   the generated BinWrite / BinRead (regions 18 / 19, 1.66 ORMT2-A) make, written to the same wire layout: every
   variable-length value has an Int32 length prefix, strings are UTF-16, little-endian as TBinaryWriter writes.
   A length that is negative or longer than the bytes left raises EMicStreamError before anything is allocated. }
@@ -41,9 +41,15 @@ type
     procedure ReadPicture(ATarget: TPicture; const AField: string = '');
     procedure ReadStreamData(ATarget: TStream; const AField: string = '');
     function ReadUStr(const AField: string = ''): string;
+    { 1.67 ORMT3-ENUMREAD: ORM3 COMMON rev 53 -- one byte as a member of T; above High(T) raises EMicStreamError,
+      below Low(T) reads as Low(T); T without enumeration RTTI raises }
+    function ReadEnumByte<T>(const AField: string = ''): T;
   end;
 
 implementation
+
+uses
+  System.TypInfo;
 
 const
   BCD_FRACTION_LEN = 32;
@@ -252,6 +258,27 @@ begin
   if N > 0 then
     ATarget.WriteBuffer(B[0], N);
   ATarget.Position:= 0;
+end;
+
+function TMicBinaryReader.ReadEnumByte<T>(const AField: string): T;
+var
+  Info: PTypeInfo;
+  Data: PTypeData;
+  Code: Integer;
+  Ord32: Cardinal;
+begin
+  Info:= TypeInfo(T);
+  if (Info = nil) or (Info^.Kind <> tkEnumeration) then
+    raise EMicStreamError.CreateFmt('%s: ReadEnumByte needs an enumeration type with RTTI', [AField]);
+  Data:= GetTypeData(Info);
+  Code:= ReadByte;
+  if Code > Data^.MaxValue then
+    raise EMicStreamError.CreateFmt('%s: enum byte %d out of range %d..%d', [AField, Code, Data^.MinValue, Data^.MaxValue]);
+  if Code < Data^.MinValue then
+    Code:= Data^.MinValue;
+  Ord32:= Cardinal(Code);
+  Result:= Default(T);
+  Move(Ord32, Result, SizeOf(T));
 end;
 
 function TMicBinaryReader.ReadUStr(const AField: string): string;

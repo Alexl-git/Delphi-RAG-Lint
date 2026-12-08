@@ -37,8 +37,8 @@ function Check($n, $ok, $d = '') {
 }
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path $Exe).Path
-$py  = (Get-Command python -ErrorAction SilentlyContinue)
-if (-not $py) { Write-Host 'FATAL: python not on PATH' -ForegroundColor Red; exit 2 }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1')
+Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 $SrcDir = Join-Path $WorkDir 'src'
 New-Item -ItemType Directory $SrcDir | Out-Null
@@ -72,24 +72,18 @@ $expect = [ordered]@{
   'M-VAR'       = @('TRtVarN', 'TRtVarResN')
 }
 
-$pyFile = Join-Path $WorkDir 'rt.py'
-@'
-import sqlite3, sys, json
-db, probe, fname = sys.argv[1], sys.argv[2], sys.argv[3]
-lines = open(probe, encoding='ascii').read().split('\n')
-c = sqlite3.connect(db)
-c.row_factory = sqlite3.Row
-markers = {}
-for i, l in enumerate(lines):
-    p = l.find('{ M-')
-    if p >= 0:
-        markers[l[p + 2:l.index(' }', p)]] = i + 1
-q = ("select r.start_line as line, r.kind as kind, r.name_text as name from refs r "
-     "join files f on f.id = r.file_id where f.path like ?")
-rows = [dict(r) for r in c.execute(q, ('%' + fname,))]
-print(json.dumps({'markers': markers, 'rows': rows}))
-'@ | Set-Content -Encoding ascii $pyFile
-$data = (& python -I $pyFile $db $probe 'uRefTypeProbe.pas' | Out-String) | ConvertFrom-Json | ForEach-Object { $_ }
+function Get-RtData([string]$Database, [string]$Probe, [string]$FName) {
+  $lines = [IO.File]::ReadAllText($Probe) -split "`r?`n"
+  $markers = @{}
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    $p = $lines[$i].IndexOf('{ M-')
+    if ($p -ge 0) { $markers[$lines[$i].Substring($p + 2, $lines[$i].IndexOf(' }', $p) - ($p + 2))] = $i + 1 }
+  }
+  $q = "select r.start_line, r.kind, r.name_text from refs r join files f on f.id = r.file_id where f.path like '%$($FName.Replace("'", "''"))'"
+  $rows = @([DlSqlite]::Query($Database, $q) | ForEach-Object { [pscustomobject]@{ line = $_[0]; kind = $_[1]; name = $_[2] } })
+  return [pscustomobject]@{ markers = $markers; rows = $rows }
+}
+$data = Get-RtData $db $probe 'uRefTypeProbe.pas'
 
 $tu = @($data.rows | Where-Object { $_.kind -eq 'type_use' })
 Check 'probe indexed (type_use rows present)' ($tu.Count -gt 0) "rows=$($tu.Count)"
@@ -134,7 +128,7 @@ $initExpect = [ordered]@{
   'M-SET'      = @('riK1', 'riK2')
 }
 $initProbe = Join-Path $SrcDir 'uRefInitProbe.pas'
-$idata = (& python -I $pyFile $db $initProbe 'uRefInitProbe.pas' | Out-String) | ConvertFrom-Json | ForEach-Object { $_ }
+$idata = Get-RtData $db $initProbe 'uRefInitProbe.pas'
 Check 'init probe indexed (rows present)' (@($idata.rows).Count -gt 0) "rows=$(@($idata.rows).Count)"
 foreach ($m in $initExpect.Keys) {
   $line = $idata.markers.$m

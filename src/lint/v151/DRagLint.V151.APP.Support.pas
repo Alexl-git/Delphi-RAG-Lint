@@ -45,7 +45,7 @@ type
   /// <summary>One compiler directive `{$...}` found in the raw source.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.BuildBlocks (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.Create (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.HasX64Directive (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.Mask (DRagLint.V151.APP.Support.pas)</para>
+  /// <para>Used by: declaration (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.ProgramSrcHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.BuildBlocks (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.Create (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.Mask (DRagLint.V151.APP.Support.pas) (+1 more)</para>
   /// <para>Used in units: DRagLint.V151.APP.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -97,7 +97,7 @@ type
   /// comments, string literals and directives become spaces, line breaks are kept,
   /// so an offset in Masked is an offset in the raw text.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.APP.Support.pas) ?, DRagLint.V151.APP.Support.MakeFinding (DRagLint.V151.APP.Support.pas) ?, DRagLint.V151.APP.Support.TAppChecks.TlsVerificationDisabled (DRagLint.V151.APP.Support.pas) ?, DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas) (+10 more)</para>
+  /// <para>Used by: declaration (DRagLint.V151.APP.Support.pas) ?, DRagLint.V151.APP.Support.ProjectHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V152.APP2.Support.MaskedDialogLines (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas) (+16 more)</para>
   /// <para>Used in units: DRagLint.V151.APP, DRagLint.V151.APP.Support, DRagLint.V152.APP2.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -265,7 +265,7 @@ type
     /// <param name="ARaw">The source text as read from disk.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.APP.Support.ProjectHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V152.APP2.Support.MaskedDialogLines (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas)</para>
     /// <para>Calls: DRagLint.V151.APP.Support.TAppSrc.BuildBlocks, DRagLint.V151.APP.Support.TAppSrc.BuildTokens, DRagLint.V151.APP.Support.TAppSrc.FindRoutines, DRagLint.V151.APP.Support.TAppSrc.Mask</para>
     /// <para>constructor</para>
     /// <para>Writes: FRaw, FDirs, FToks, FRoutines, FBlocks</para>
@@ -294,7 +294,7 @@ type
     /// <returns><!-- drag-lint:auto -->Integer -- Observed: Lo + 1.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.APP.Support.MakeFinding (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.ColOf (DRagLint.V151.APP.Support.pas), DRagLint.V152.APP2.Support.CheckProgram (DRagLint.V152.APP2.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.APP.Support.MakeFinding (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.ColOf (DRagLint.V151.APP.Support.pas), DRagLint.V152.APP2.Support.CheckProgram (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.MaskedDialogLines (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.SectionLines (DRagLint.V152.APP2.Support.pas) (+1 more)</para>
     /// <para>Reads: FLineStarts</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
@@ -311,7 +311,7 @@ type
     /// FLineStarts[LineOf(APos) - 1] + 1.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.APP.Support.MakeFinding (DRagLint.V151.APP.Support.pas), DRagLint.V152.APP2.Support.CheckProgram (DRagLint.V152.APP2.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.APP.Support.MakeFinding (DRagLint.V151.APP.Support.pas), DRagLint.V152.APP2.Support.CheckProgram (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.WalkReach (DRagLint.V152.APP2.Support.pas)</para>
     /// <para>Calls: DRagLint.V151.APP.Support.TAppSrc.LineOf</para>
     /// <para>Reads: FLineStarts</para>
     /// <para>Effect-free (proven)</para>
@@ -328,7 +328,7 @@ type
     /// <returns><!-- drag-lint:auto type -->TArray&lt;TAppCondBlock&gt;</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.WritelnInGuiApp (DRagLint.V151.APP.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.APP.Support.ProgramSrcHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.WritelnInGuiApp (DRagLint.V151.APP.Support.pas)</para>
     /// <para>Reads: FBlocks</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
@@ -346,6 +346,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant (DRagLint.V151.APP.Support.pas)</para>
+    /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildBlocks"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildTokens"/>
@@ -353,7 +354,7 @@ type
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function BranchArch(const ABlock: TAppCondBlock; APos: Integer): TAppArch;
+    class function BranchArch(const ABlock: TAppCondBlock; APos: Integer): TAppArch; static;
     /// <summary>True when any directive of the file names a 64-bit target.</summary>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
     /// <remarks>
@@ -411,7 +412,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V151.APP.Support.IsIdentChar, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BodyOf, LastDelimiter, Pos, SameText</para>
+    /// <para>Calls: Copy, DRagLint.V151.APP.Support.IsIdentChar, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BodyOf, LastDelimiter, SameText</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.APP.Support.IsIdentChar"/>
     /// <seealso cref="DRagLint.V151.APP.Support.MakeFinding"/>
@@ -430,14 +431,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService.Report, DRagLint.V151.APP.Support.TAppSrc.BodyOf, LowerCase, MakeFinding, Pos</para>
-    /// <para>Complexity: 13 (cyclomatic, outer body), 59 lines (full implementation)</para>
+    /// <para>Calls: AProgramHasConsole, Copy, DRagLint.V151.APP.Support.ProgramSrcHasConsole, DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService.Report, DRagLint.V151.APP.Support.TAppSrc.BodyOf, LowerCase, MakeFinding, Pos</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 64 lines (full implementation)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.APP.Support.ProgramSrcHasConsole"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService.Report"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.ContractUnitDeclaresClass"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.DunitxTestWithoutAssert"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure UiCallInConsoleOrService(const ASrc: TAppSrc; const APath: string;
@@ -521,8 +522,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BodyOf, DRagLint.V151.APP.Support.TAppSrc.Enclosing, Trim</para>
-    /// <para>Complexity: 14 (cyclomatic, outer body), 36 lines (full implementation)</para>
+    /// <para>Calls: AProgramHasConsole, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BodyOf, DRagLint.V151.APP.Support.TAppSrc.Enclosing, Trim</para>
+    /// <para>Complexity: 16 (cyclomatic, outer body), 38 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.APP.Support.MakeFinding"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
@@ -540,7 +541,7 @@ type
 /// <returns>The file text; '' when it cannot be read.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas)</para>
+/// <para>Called from: DRagLint.V151.APP.Support.ProjectHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V152.APP2.Support.MaskedDialogLines (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas)</para>
 /// <para>Returns: TFile.ReadAllText(APath); ''</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
@@ -558,6 +559,15 @@ function ReadAppSource(const APath: string): string;
 /// overrides it, the last one wins. AppType in the .dproj is IDE metadata and never reaches the compiler, so it
 /// does not count. A conditional {$APPTYPE CONSOLE} counts, a conditional {$APPTYPE GUI} does not (some build
 /// has a console), and AllocConsole / AttachConsole in the program source always counts.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.ProgramConsoleProbe (DRagLint.CLI.pas)</para>
+/// <para>Calls: ChangeFileExt, DRagLint.V151.APP.Support.ProgramSrcHasConsole, DRagLint.V151.APP.Support.ReadAppSource, DRagLint.V151.APP.Support.TAppSrc.Create, ExtractFileExt, ExtractFilePath, SameText</para>
+/// <para>Returns: ProgramSrcHasConsole(Src, Dproj, APlatform, AConfig)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.V151.APP.Support.ProgramSrcHasConsole"/>
+/// <seealso cref="DRagLint.V151.APP.Support.ReadAppSource"/>
+/// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Create"/>
+/// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProjectHasConsole(const AProjectFile, APlatform, AConfig: string): Boolean;
 
@@ -568,8 +578,17 @@ function ProjectHasConsole(const AProjectFile, APlatform, AConfig: string): Bool
 /// <param name="AConfig">Config name for the .dproj; '' = Release.</param>
 /// <returns>False for no source or a library; else the ProjectHasConsole order (AllocConsole / AttachConsole,
 /// DCC_ConsoleTarget, then the last {$APPTYPE}).</returns>
-/// <remarks>1.54.1 INT: the one decision ProjectHasConsole and ui-call-in-console-or-service share. Reads
-/// directives, never comments or strings.</remarks>
+/// <remarks>
+/// 1.54.1 INT: the one decision ProjectHasConsole and ui-call-in-console-or-service share. Reads
+/// directives, never comments or strings.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V151.APP.Support.ProjectHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService (DRagLint.V151.APP.Support.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas)</para>
+/// <para>Calls: DRagLint.V151.APP.Support.DprojConsoleTarget, DRagLint.V151.APP.Support.TAppSrc.Enclosing</para>
+/// <para>Returns: DprojConsoleTarget(ADproj, APlatform, AConfig); True; False</para>
+/// <seealso cref="DRagLint.V151.APP.Support.DprojConsoleTarget"/>
+/// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Enclosing"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ProgramSrcHasConsole(const ASrc: TAppSrc; const ADproj, APlatform, AConfig: string): Boolean;
 
 implementation
@@ -850,18 +869,18 @@ begin
       end
       else if ((Name = '$ELSE') or (Name = '$ELSEIF')) and (Stack.Count > 0) then
       begin
-        B:= FBlocks[Stack[Stack.Count - 1]];
+        B:= FBlocks[Stack.Last];
         if B.ElsePos = 0 then
         begin
           B.ElsePos:= D.Pos;
-          FBlocks[Stack[Stack.Count - 1]]:= B;
+          FBlocks[Stack.Last]:= B;
         end;
       end
       else if ((Name = '$ENDIF') or (Name = '$IFEND')) and (Stack.Count > 0) then
       begin
-        B:= FBlocks[Stack[Stack.Count - 1]];
+        B:= FBlocks[Stack.Last];
         B.EndPos:= D.Pos;
-        FBlocks[Stack[Stack.Count - 1]]:= B;
+        FBlocks[Stack.Last]:= B;
         Stack.Delete(Stack.Count - 1);
       end;
     end;
@@ -1072,7 +1091,7 @@ begin
     if (B.StartPos < APos) and (APos < B.EndPos) then Result:= Result + [B];
 end;
 
-function TAppSrc.BranchArch(const ABlock: TAppCondBlock; APos: Integer): TAppArch;
+class function TAppSrc.BranchArch(const ABlock: TAppCondBlock; APos: Integer): TAppArch;
 var Then64, Then32, Neg: Boolean;
 begin
   Then64:= TRegEx.IsMatch(ABlock.Cond, ARCH64_RE);

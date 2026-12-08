@@ -112,7 +112,7 @@ begin
   if Length(ARows) < 2 then Exit;
   for var i:= 0 to High(ARows) do
   begin
-    if not (ARows[i].Kind in [skClass, skInterface]) then Continue;
+    if (ARows[i].Kind not in [skClass, skInterface]) then Continue;
     if ARows[i].Heritage <> '' then Continue;
     Best:= -1;
     for var j:= 0 to High(ARows) do

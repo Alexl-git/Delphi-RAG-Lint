@@ -1,0 +1,6 @@
+unit uAmbigProv;
+interface
+var
+  gAmb: Integer;
+implementation
+end.

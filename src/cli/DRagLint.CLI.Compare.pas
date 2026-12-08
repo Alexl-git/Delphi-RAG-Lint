@@ -288,13 +288,9 @@ begin
   var Asker:= ProducerForCompare;
   var Prod:= Asker.Produce(Cmd, AOpts);
   if Prod.ExitCode = PRODUCER_EXIT_STALE then
-  begin
     Exit(CompareRefuse(AArgs, AFormat, COMPARE_EXIT_STALE, 'the index is stale, so there is no current answer to keep: ' + Prod.Reason, False));
-  end;
   if not Prod.Ok then
-  begin
     Exit(CompareRefuse(AArgs, AFormat, COMPARE_EXIT_SETUP, Format('the question failed (exit %d): %s', [Prod.ExitCode, Prod.Reason]), False));
-  end;
   var Fmt:= DetectFormat(Prod.Text, False);
   var Body:= Prod.Text;
   var Ext:= SNAPSHOT_EXT_REPORT;
@@ -303,9 +299,7 @@ begin
   begin
     var Dot:= TPath.Combine(Prod.BundlePath, 'graph.dot');
     if (Prod.BundlePath = '') or not TFile.Exists(Dot) then
-    begin
       Exit(CompareRefuse(AArgs, AFormat, COMPARE_EXIT_SETUP, 'the chart could not be read from ' + Prod.BundlePath, False));
-    end;
     Body:= CompareReadText(Dot);
     Ext:= SNAPSHOT_EXT_GRAPH;
   end;
@@ -315,9 +309,7 @@ begin
       if Length(Prod.IndexPaths) > 0 then Prod.IndexPaths[0] else '');
   var Saved: string;
   if not SaveSnapshot(Dir, AArgs.CompareAuto, Cmd.Question, CompareTargetOf(Cmd), Body, Now, Saved, Ext) then
-  begin
     Exit(CompareRefuse(AArgs, AFormat, COMPARE_EXIT_SETUP, 'cannot keep the snapshot under ' + Dir, False));
-  end;
   Writeln('snapshot: ', Saved);
   Result:= 0;
 end;

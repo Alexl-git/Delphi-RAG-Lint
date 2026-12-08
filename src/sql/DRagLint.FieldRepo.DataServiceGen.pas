@@ -40,14 +40,14 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.TableNames, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateBaseUnit, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.TableNames, Format</para>
 /// <para>Returns: L.ToArray</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.AddServerRegistration"/>
+/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.FinishClientDI"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.FinishServerDI"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart"/>
-/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok unused-public-symbol@0574 -- REVIEWED 2026-11-17 v152 TTGEN: public API used by tests\fieldrepo\OrmGenTests.dpr and by CLI.Repo after the TTGEN handover
@@ -59,8 +59,8 @@ type
   /// upgrade-orm-headers).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb (DRagLint.FieldRepo.DataServiceGen.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.DataServiceGen</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.CLI.Repo.LoadAssignICallerSites (DRagLint.CLI.Repo.pas) ?, DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.FieldRepo.SchemaHookMicronite.MicroniteOrmFollowUp (DRagLint.FieldRepo.SchemaHookMicronite.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.SchemaHookMicronite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOrmVerbOptions = record
@@ -126,19 +126,24 @@ type
 /// With pOptions.Json the plan is one JSON document (OrmPlanJson) in place of the text lines and diffs.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.PlanVerb, DRagLint.FieldRepo.DataServiceGen.ReportPlan, DRagLint.FieldRepo.Schema.OpenRepository, Format</para>
-/// <para>Returns: 1; 0</para>
+/// <para>Called from: DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.SchemaHookMicronite.MicroniteOrmFollowUp (DRagLint.FieldRepo.SchemaHookMicronite.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AnyRefused, DRagLint.FieldRepo.DataServiceGen.PlanVerb, DRagLint.FieldRepo.DataServiceGen.ReportPlan, DRagLint.FieldRepo.DataServiceGen.RequireDir, DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions, DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan, DRagLint.FieldRepo.Schema.OpenRepository, Format, SameText</para>
+/// <para>Returns: 1; if pOptions.Apply and AnyRefused(Skipped) then 1</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 53 lines (full implementation)</para>
 /// <para>Catches: EOrmGenError (swallowed); ERepoError (swallowed)</para>
+/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.AnyRefused"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.PlanVerb"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.ReportPlan"/>
-/// <seealso cref="DRagLint.FieldRepo.Schema.OpenRepository"/>
+/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.RequireDir"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunOrmGenVerb(const pOptions: TOrmVerbOptions; pOut: TStrings): Integer;
 implementation
 
 uses
+  DRagLint.Lint.ReviewMarker,
+  DRagLint.Lint.MarkerHash,
   System.IOUtils,
   System.StrUtils,
   System.Generics.Collections,
@@ -163,9 +168,40 @@ const
   { 1.65 ORMT-B: the sub-verb RunOrmGenVerb sends to DRagLint.FieldRepo.OrmAdopt }
   SUB_ADOPT_NAME = 'adopt-regions';
 
+{ 1.67 ORM167 (ORMGEN7): the dl:ok markers the DI units carry for the findings that are right to stay -- the client
+  unit keeps the name ORM3's CLIENT project lists it under (DIContainerConfig_Client in 'uDIContainerConfig_Client.PAS',
+  TableTools C_DIContainerName_Client), and RegisterDependenciesServer holds two registrations per table, so a large
+  repository passes method-too-long (body = header line to its end; line) }
+procedure MarkDIUnits(pServer, pClient: TStringList);
+const
+  METHOD_LINE_LIMIT = 250;
+  REVIEWED = 'REVIEWED by the drag-lint ORM generator (gen-dataservice, 1.67 ORM167): ';
+var
+  I, Header: Integer;
+begin
+  pClient[0]:= pClient[0].TrimRight + Format('  // dl:ok unit-name-matches-file@%s -- %sthe ORM3 CLIENT project lists the unit ' +
+    'as %s in ''%s%s%s''; renaming it would break that project', [TReviewMarkers.HashWindow(pClient.ToStringArray, 0), REVIEWED,
+    DI_UNIT_CLIENT, ORM_PAS_PREFIX, DI_UNIT_CLIENT, ORM_FILE_EXT]);
+  Header:= -1;
+  for I:= 0 to pServer.Count - 1 do
+    if pServer[I].Trim = 'procedure RegisterDependenciesServer;' then
+      Header:= I;
+  if Header < 0 then
+    Exit;
+  I:= Header;
+  while (I < pServer.Count) and not pServer[I].StartsWith('end;') do
+    Inc(I);
+  { method-too-long is a whole-routine metric rule: the hash binds the measured body length (header to end;) }
+  if I - Header > METHOD_LINE_LIMIT then
+    pServer[Header]:= pServer[Header].TrimRight + Format('  // dl:ok method-too-long@%s -- %stwo registrations per table of ' +
+      'the repository, one line each; splitting the list would only hide which tables are registered',
+      [ExpectedHash(pServer.ToStringArray, 'method-too-long', Header + 1, I - Header), REVIEWED]);
+end;
+
 procedure GenerateDIServerObjectStart(DIText: TStringList);  // dl:ok param-name-prefix@eade -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
 begin
-  DIText.Add('unit ' + DI_UNIT_SERVER + ';');
+  { 1.67 ORM167 (ORMGEN7): the unit name is the file name, as ORM3's SERVER unit spells it (unit-name-matches-file) }
+  DIText.Add('unit ' + ORM_PAS_PREFIX + DI_UNIT_SERVER + ';');
   DIText.Add('                      '               );
   DIText.Add('interface             '               );
   DIText.Add('                      '               );
@@ -316,6 +352,7 @@ begin
     end;
     FinishServerDI(DIText, DIText2);
     FinishClientDI(DITextClient, DIText2Client);
+    MarkDIUnits(DIText, DITextClient);
     L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_PAS_PREFIX + DI_UNIT_SERVER + ORM_FILE_EXT), DIText));
     L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_PAS_PREFIX + DI_UNIT_CLIENT + ORM_FILE_EXT), DITextClient));
     { v159 ORMGEN2 S4: the base classes the thin services derive from (ORM3 keeps them in COMMON); v160 ORMGEN3

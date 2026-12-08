@@ -480,12 +480,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ReadBindings(const pDs: TTraceDataSet; const pCol: string; pFacts: TCalcFacts);
-    /// <summary><!-- drag-lint:auto sum -->Every event wired on the dataset: OnCalcFields
-    /// decides; any other On* / After* / Before* names a field set there.</summary>
     /// <param name="pDs"><!-- drag-lint:auto type -->const TTraceDataSet</param>
     /// <param name="pFacts"><!-- drag-lint:auto type -->TCalcFacts</param>
     /// <exception cref="EChartsTrace"><!-- drag-lint:auto exc -->via DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadHandler: round-trip:</exception>
     /// <remarks>
+    /// <!-- drag-lint:auto -->Every event wired on the dataset: OnCalcFields decides; any other On*
+    /// / After* / Before* names a field set there.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Calc.TCalcFactsReader.Facts (DRagLint.Charts.Trace.Calc.pas)</para>
     /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.EventWiring, DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadHandler, DRagLint.Charts.Trace.Calc.TStable.Sort, IntToStr, SameText</para>
@@ -503,6 +503,9 @@ type
     /// <param name="pCol"><!-- drag-lint:auto type -->const string</param>
     /// <param name="pFacts"><!-- drag-lint:auto type -->TCalcFacts</param>
     /// <remarks>
+    /// <!-- drag-lint:auto -->The line that CREATES the field: its name as a literal beside the
+    /// dataset on a line that writes no variable; its first call, and the FieldKind that call's
+    /// body sets.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Calc.TCalcFactsReader.Facts (DRagLint.Charts.Trace.Calc.pas)</para>
     /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlInList, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, IntToStr</para>

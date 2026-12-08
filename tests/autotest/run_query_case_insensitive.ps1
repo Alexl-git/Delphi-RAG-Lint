@@ -89,17 +89,13 @@ $indexOut = & { $ErrorActionPreference = 'Continue'; & $Exe index $work --db $db
 Check 'index exits 0' ($LASTEXITCODE -eq 0) "exit=$LASTEXITCODE; $($indexOut -join ' | ')"
 
 # --- probes ------------------------------------------------------------------
-$script:PySql = Join-Path $WorkDir 'sql.py'
-Write-Ascii $script:PySql @'
-import sqlite3, sys
-con = sqlite3.connect("file:%s?mode=ro" % sys.argv[1].replace("\\", "/"), uri=True)
-print("\n".join("|".join("" if v is None else str(v) for v in r)
-                for r in con.execute(sys.argv[2]).fetchall()))
-con.close()
-'@
-function Sql([string]$Q) { return ((python $script:PySql $db $Q) -join "`n").Trim() }
-# Same probe against a DIFFERENT database (the case-variant-siblings fixture).
-function Sql2([string]$Db, [string]$Q) { return ((python $script:PySql $Db $Q) -join "`n").Trim() }
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $Exe) 'sqlite3.dll')
+# Same probe works against any database (DlSqlite opens it read-only): rows joined with '|', NULL as ''.
+function Sql2([string]$Db, [string]$Q) {
+  $rows = [DlSqlite]::Query($Db, $Q)
+  return (($rows | ForEach-Object { ($_ | ForEach-Object { if ($null -eq $_) { '' } else { [string]$_ } }) -join '|' }) -join "`n").Trim()
+}
+function Sql([string]$Q) { return (Sql2 $db $Q) }
 
 # Rows for one --name spelling, as objects. Returns @() on no match.
 # stderr is dropped, not merged: 1.56 TS-N prints its place notes ("repository: not copied ...", "library: not

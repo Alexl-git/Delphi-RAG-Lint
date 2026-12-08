@@ -13,7 +13,7 @@
 # Runs under Windows PowerShell 5.1 and pwsh 7. Needs dot.exe, the Delphi compiler (dcc64, built once into the work
 # folder) and an x64 WebView2Loader.dll (-Loader; spec 3.3 rule 3).
 param([string] $Exe = '',
-      [string] $Dot = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe',
+      [string] $Dot = '',
       [string] $Loader = '',
       [string] $BigDb = '',
       [string] $BigTarget = 'drag-lint',
@@ -38,7 +38,9 @@ function Run([string]$File, [string[]]$ArgList, [hashtable]$Env = @{}, [int]$Tim
   if (-not $p.WaitForExit($TimeoutMs)) { $p.Kill(); return @{ Exit = -1; Out = ''; Err = "killed after $TimeoutMs ms" } }
   return @{ Exit = $p.ExitCode; Out = $o.Result; Err = $e.Result }
 }
-foreach ($need in @($Exe, $Dot, $Loader)) {
+$Dot = if ($Dot) { $Dot } else { [string](& "$PSScriptRoot\lib\DotExe.ps1") }
+if (-not $Dot -or -not (Test-Path -LiteralPath $Dot)) { Write-Host "[SKIP] Graphviz dot.exe not found (set DRAGLINT_DOT or install Graphviz; tried: $Dot) -- runner skipped" -ForegroundColor Yellow; exit 0 }
+foreach ($need in @($Exe, $Loader)) {
   if (-not (Test-Path $need)) { Write-Host "FATAL: not found: $need" -ForegroundColor Red; exit 2 }
 }
 $Exe = (Resolve-Path $Exe).Path

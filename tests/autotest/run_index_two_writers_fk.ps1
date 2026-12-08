@@ -20,7 +20,7 @@
   ABOVE its candidate reads, so reads and writes share one snapshot under one
   lock; a second writer waits on the busy timeout instead of slipping between.
 
-  CHECKS (a python perpetrator, tests\autotest\_fk_perp.py, plays writer B)
+  CHECKS (a pwsh perpetrator, tests\autotest\_fk_perp.ps1, plays writer B)
     C0  positive control: one perpetrator commit really changes UnitX's ids.
     C1  lock hold: B holds an IMMEDIATE tx (re-issued ids) while the victim
         `index --resolve-only` starts; victim exits 0, no FOREIGN KEY. NOT a
@@ -36,7 +36,7 @@
     C4  a final undisturbed run leaves the same call_edges count as the
         first index, every target present.
 
-  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7. Needs `python` on PATH.
+  Run from a NEUTRAL CWD (C:\TEMP), pwsh 7 (SQLite goes through the engine's sqlite3.dll; no python).
 #>
 [CmdletBinding()]
 param([string]$Exe = '')
@@ -52,7 +52,10 @@ function Check($n,$ok,$d=''){ Write-Host ("[{0}] {1} {2}" -f (@('FAIL','PASS')[[
 
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $exePath = (Resolve-Path $Exe).Path
-$perp = Join-Path $PSScriptRoot '_fk_perp.py'
+$perp = Join-Path $PSScriptRoot '_fk_perp.ps1'
+$sqliteDll = Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll'
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll $sqliteDll
 $scratch = Join-Path $env:TEMP "drag-lint-two-writers-$PID"
 if (Test-Path $scratch) { [IO.Directory]::Delete($scratch, $true) }
 New-Item -ItemType Directory -Path $scratch | Out-Null
@@ -92,19 +95,18 @@ function Invoke-Victim { # returns @{Code; Out}
   @{ Code = $LASTEXITCODE; Out = $o }
 }
 function Db-Facts { # call_edges count, orphan edges, fk_check rows, integrity
-  $py = @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-print(c.execute('select count(*) from call_edges').fetchone()[0],
-      c.execute('select count(*) from call_edges e where not exists (select 1 from symbols s where s.id=e.target_symbol_id)').fetchone()[0],
-      len(c.execute('PRAGMA foreign_key_check').fetchall()),
-      c.execute('PRAGMA integrity_check').fetchone()[0])
-'@
-  $f = Join-Path $scratch '_facts.py'; Write-Ascii $f $py
-  $r = (& { $ErrorActionPreference = 'Continue'; & python -I $f $db 2>&1 | ForEach-Object { "$_" } } | Out-String).Trim() -split '\s+'
-  @{ Edges = [int]$r[0]; Orphans = [int]$r[1]; FkRows = [int]$r[2]; Integrity = $r[3] }
+  $q = { param($sql) @(Get-DlSqliteRows $db $sql)[0].Values | Select-Object -First 1 }
+  @{ Edges = [int](& $q 'select count(*) as n from call_edges')
+     Orphans = [int](& $q 'select count(*) as n from call_edges e where not exists (select 1 from symbols s where s.id=e.target_symbol_id)')
+     FkRows = @(Get-DlSqliteRows $db 'PRAGMA foreign_key_check').Count
+     Integrity = [string](& $q 'PRAGMA integrity_check') }
 }
-
+function Invoke-Perp([string[]]$PerpArgs) { # synchronous; stdout of the perpetrator
+  (& { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $perp -DbFile $db -Suffix 'UnitX.pas' -SqliteDll $sqliteDll @PerpArgs 2>&1 | ForEach-Object { "$_" } } | Out-String).Trim()
+}
+function Start-Perp([string[]]$PerpArgs, [string]$OutFile) { # background; progress lines go to OutFile
+  Start-Process pwsh -ArgumentList (@('-NoProfile', '-File', $perp, '-DbFile', $db, '-Suffix', 'UnitX.pas', '-SqliteDll', $sqliteDll, '-OutFile', $OutFile) + $PerpArgs) -PassThru -NoNewWindow
+}
 # --- first index ------------------------------------------------------------
 $first = & { $ErrorActionPreference = 'Continue'; & $exePath index --project $proj --db $db 2>&1 | ForEach-Object { "$_" } } | Out-String
 $firstCode = $LASTEXITCODE
@@ -112,14 +114,14 @@ $edges0 = (Db-Facts).Edges
 Check 'setup: first index exit 0 and call_edges present' (($firstCode -eq 0) -and ($edges0 -gt 600)) "edges=$edges0"
 
 # --- C0 positive control ----------------------------------------------------
-$id0 = [int](& { $ErrorActionPreference = 'Continue'; & python -I $perp $db 'UnitX.pas' --min-id 2>&1 | ForEach-Object { "$_" } } | Out-String).Trim()
-$null = & { $ErrorActionPreference = 'Continue'; & python -I $perp $db 'UnitX.pas' --hold-ms 1 2>&1 | ForEach-Object { "$_" } }
-$id1 = [int](& { $ErrorActionPreference = 'Continue'; & python -I $perp $db 'UnitX.pas' --min-id 2>&1 | ForEach-Object { "$_" } } | Out-String).Trim()
+$id0 = [int](Invoke-Perp @('-MinId'))
+$null = Invoke-Perp @('-HoldMs', '1')
+$id1 = [int](Invoke-Perp @('-MinId'))
 Check 'C0 positive control: a perpetrator commit re-issues UnitX symbol ids' ($id1 -ne $id0) "min id $id0 -> $id1"
 
 # --- C1 deterministic race --------------------------------------------------
 $pOut = Join-Path $scratch 'perp-c1.out'
-$p = Start-Process python -ArgumentList @('-I', $perp, $db, 'UnitX.pas', '--hold-ms', '3000') -PassThru -NoNewWindow -RedirectStandardOutput $pOut; $null = $p.Handle
+$p = Start-Perp @('-HoldMs', '3000') $pOut; $null = $p.Handle
 $deadline = (Get-Date).AddSeconds(15)
 while ((Get-Date) -lt $deadline -and -not ((Test-Path $pOut) -and ((Get-Content $pOut -Raw) -match 'READY'))) { Start-Sleep -Milliseconds 50 }
 Start-Sleep -Milliseconds 500
@@ -134,7 +136,7 @@ if ($v.Out -match 'FOREIGN KEY|database is locked') { ($v.Out -split "`r?`n" | W
 # B holds an IMMEDIATE tx for 20 s while the victim starts. A 5 s writer timeout dies
 # "database is locked" at 5 s; the 120 s writer timeout waits the hold out and completes.
 $hOut = Join-Path $scratch 'perp-c6.out'
-$hp = Start-Process python -ArgumentList @('-I', $perp, $db, 'UnitX.pas', '--hold-ms', '20000') -PassThru -NoNewWindow -RedirectStandardOutput $hOut; $null = $hp.Handle
+$hp = Start-Perp @('-HoldMs', '20000') $hOut; $null = $hp.Handle
 $deadline = (Get-Date).AddSeconds(15)
 while ((Get-Date) -lt $deadline -and -not ((Test-Path $hOut) -and ((Get-Content $hOut -Raw) -match 'READY'))) { Start-Sleep -Milliseconds 50 }
 Start-Sleep -Milliseconds 300
@@ -148,7 +150,7 @@ Check 'C6 no database-is-locked failure' ($hv.Out -notmatch 'database is locked'
 Check 'C6 victim really waited (>= 15 s)' ($sw.Elapsed.TotalSeconds -ge 15) ("{0:N1} s" -f $sw.Elapsed.TotalSeconds)
 # --- C2 stress --------------------------------------------------------------
 $sOut = Join-Path $scratch 'perp-c2.out'
-$sp = Start-Process python -ArgumentList @('-I', $perp, $db, 'UnitX.pas', '--loop', '--period-ms', '10', '--seconds', '45') -PassThru -NoNewWindow -RedirectStandardOutput $sOut; $null = $sp.Handle
+$sp = Start-Perp @('-Loop', '-PeriodMs', '10', '-Seconds', '45') $sOut; $null = $sp.Handle
 Start-Sleep -Milliseconds 300
 $ok = 0; $fk = 0; $lk = 0
 1..8 | ForEach-Object {

@@ -94,11 +94,11 @@ type
     FUses    : TDictionary<Int64, TDictionary<string, Boolean>>;
     FFindings: TList<TLintFinding>;
     function  SitesOf(AFileId: Int64): TArray<TFileIncludeRow>;
-    function  AnchorOf(const ASites: TArray<TFileIncludeRow>; AIndex: Integer): Integer;
+    class function  AnchorOf(const ASites: TArray<TFileIncludeRow>; AIndex: Integer): Integer; static;
     function  IncludeFileIds(AFileId: Int64): TArray<Int64>;
     function  RefKeysOfFile(AFileId: Int64): TDictionary<string, Boolean>;
     function  UsesNamesOf(AFileId: Int64): TDictionary<string, Boolean>;
-    function  GroupText(const AGroup: TIncludeCycleGroup): string;
+    class function  GroupText(const AGroup: TIncludeCycleGroup): string; static;
     function  MembersOf(const AGroup: TIncludeCycleGroup): TArray<TMember>;
     function  ReferencedFrom(const AMember, AHost: TMember; const ASym: TSymbol; ADeclFileId: Int64): Boolean;
     function  AlsoIncludedBy(const AMembers: TArray<TMember>; AHost: Int64; const AIncPath: string): string;
@@ -143,7 +143,7 @@ end;
 
 { The row index of the Depth-0 include that brings ASites[AIndex] into the host: the row itself
   for Depth 0, else the nearest earlier row one level up (rows keep source order). }
-function TIncludeCycleScan.AnchorOf(const ASites: TArray<TFileIncludeRow>; AIndex: Integer): Integer;
+class function TIncludeCycleScan.AnchorOf(const ASites: TArray<TFileIncludeRow>; AIndex: Integer): Integer;
 var
   Want: Integer;
 begin
@@ -195,7 +195,7 @@ begin
   for U in FStore.GetUnitUsesForFile(AFileId) do Result.AddOrSetValue(LowerCase(U.UnitName), True);
 end;
 
-function TIncludeCycleScan.GroupText(const AGroup: TIncludeCycleGroup): string;
+class function TIncludeCycleScan.GroupText(const AGroup: TIncludeCycleGroup): string;
 begin
   Result:= string.Join(' -> ', AGroup.Names);
 end;

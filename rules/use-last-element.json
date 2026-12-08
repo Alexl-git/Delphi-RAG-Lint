@@ -1,0 +1,9 @@
+{
+  "id": "use-last-element",
+  "category": "refactoring",
+  "severity": "hint",
+  "enabled": true,
+  "message": "L[L.Count - 1] reads the last element; write L.Last.",
+  "warn_capture": "warn",
+  "fix": { "replace": "{l}.Last" }
+}

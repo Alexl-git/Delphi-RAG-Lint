@@ -15,9 +15,20 @@ uses
 
 type
   /// <summary>fvmFull = restore into a temporary database and compare; fvmQuick = no restore.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbBackup.pas), DRagLint.FieldRepo.FbBackup.RemoteVerifyProblem (DRagLint.FieldRepo.FbBackup.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrVerifyMode = (fvmFull, fvmQuick);
 
   /// <summary>What to back up and where.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbBackup.pas) ?, DRagLint.CLI.RepoBackup.MakeBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.FbBackup.FreeBytes (DRagLint.FieldRepo.FbBackup.pas) ?, DRagLint.FieldRepo.FbBackup.PrepareFolder (DRagLint.FieldRepo.FbBackup.pas) ?, DRagLint.FieldRepo.FbBackup.VerifyByRestore (DRagLint.FieldRepo.FbBackup.pas) ? (+3 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoBackup, DRagLint.FieldRepo.FbBackup</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrBackupRequest = record
     /// <summary>The --connection value.</summary>
     Connection: string;
@@ -46,6 +57,12 @@ type
   end;
 
   /// <summary>What was made.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbBackup.pas) ?, DRagLint.CLI.RepoBackup.MakeBackup (DRagLint.CLI.RepoBackup.pas) ?, DRagLint.FieldRepo.FbBackup.BackupFbDatabase (DRagLint.FieldRepo.FbBackup.pas), DRagLint.FieldRepo.FbBackup.VerifyByRestore (DRagLint.FieldRepo.FbBackup.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.RepoBackup, DRagLint.FieldRepo.FbBackup</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrBackupResult = record
     Entry: TFrBackupEntry;
     /// <summary>Tables and views compared; 0 with fvmQuick.</summary>
@@ -66,13 +83,30 @@ const
 /// <param name="pConnection">The --connection value.</param>
 /// <returns>The host (or the protocol that is not supported); '' = this machine.</returns>
 /// <exception cref="EFrBackupError">A key is given twice, or there is no Database.</exception>
-/// <remarks>Reads FireDAC's own definition ($(NAME) expanded); nothing is opened.</remarks>
+/// <remarks>
+/// Reads FireDAC's own definition ($(NAME) expanded); nothing is opened.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FbBackup.EffectiveBackupDir (DRagLint.FieldRepo.FbBackup.pas), DRagLint.FieldRepo.FbBackup.RemoteNameProblem (DRagLint.FieldRepo.FbBackup.pas), DRagLint.FieldRepo.FbBackup.RemoteVerifyProblem (DRagLint.FieldRepo.FbBackup.pas), DRagLint.FieldRepo.FbBackup.RequireLocalFbServer (DRagLint.FieldRepo.FbBackup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FbBackup.FbDefinition, DRagLint.FieldRepo.FbBackup.ParseTarget, DRagLint.FieldRepo.FbBackup.RemoteTargetHost</para>
+/// <para>Returns: RemoteTargetHost(ParseTarget(VDefinition))</para>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.FbDefinition"/>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.ParseTarget"/>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteTargetHost"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RemoteFbHost(const pConnection: string): string;  // dl:ok unused-public-symbol@3f08 -- REVIEWED 2026-11-23 ALTERBK: the pure part is the test seam; BackupTests.dpr (outside the indexed project) calls it
 
 /// <summary>Refuses a connection string whose server is another machine, or that is ambiguous.</summary>
 /// <param name="pConnection">The --connection value.</param>
 /// <exception cref="EFrBackupError">The server is not this machine, a key is given twice, or there is no Database.
 /// Nothing is opened.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: DRagLint.FieldRepo.FbBackup.RefuseRemote, DRagLint.FieldRepo.FbBackup.RemoteFbHost</para>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.RefuseRemote"/>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteFbHost"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure RequireLocalFbServer(const pConnection: string);  // dl:ok unused-public-symbol@89ba -- REVIEWED 2026-11-26 BKNAME: since Q10 = B no verb refuses a remote server; the pure check stays as a tested seam (BackupTests.dpr, outside the indexed project)
 
 /// <summary>What stops a backup of the server of a connection string with this verification, found before anything is opened.</summary>
@@ -81,7 +115,15 @@ procedure RequireLocalFbServer(const pConnection: string);  // dl:ok unused-publ
 /// <returns>'' = nothing; else the message: a server on another machine cannot be verified by a restore test (the temporary
 /// database would be created on its disk, where drag-lint can neither compare nor reliably remove it), so --verify quick must be
 /// given explicitly.</returns>
-/// <remarks>Judgment call, 1.55 (owner Q10 = B): a backup of a remote server is allowed, its verification is not.</remarks>
+/// <remarks>
+/// Judgment call, 1.55 (owner Q10 = B): a backup of a remote server is allowed, its verification is not.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoBackup.RemoteBackupProblem (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.FbBackup.BackupFbDatabase (DRagLint.FieldRepo.FbBackup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FbBackup.RemoteFbHost, Format</para>
+/// <para>Returns: ''</para>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteFbHost"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RemoteVerifyProblem(const pConnection: string; pVerify: TFrVerifyMode): string;
 
 /// <summary>Whether --backup-name can be used with this connection.</summary>
@@ -89,7 +131,15 @@ function RemoteVerifyProblem(const pConnection: string; pVerify: TFrVerifyMode):
 /// <param name="pBackupName">The --backup-name value; '' = none given.</param>
 /// <returns>'' = fine; else the message: a server on another machine would overwrite an existing file of that name without a word
 /// (gbak does), so only the automatic time-stamped name is used there.</returns>
-/// <remarks>Default ruling 1.55 until the owner answers; flip it by returning '' here.</remarks>
+/// <remarks>
+/// Default ruling 1.55 until the owner answers; flip it by returning '' here.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoBackup.BackupArgsProblem (DRagLint.CLI.RepoBackup.pas), DRagLint.FieldRepo.FbBackup.BackupFbDatabase (DRagLint.FieldRepo.FbBackup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FbBackup.RemoteFbHost, Format</para>
+/// <para>Returns: ''; Format('--backup-name is not used with a server on another machine (%s): it would overwrite a file of that name there without a word; the automatic time-stamped name is used, so nothing is overwritten', [VHost])</para>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteFbHost"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RemoteNameProblem(const pConnection, pBackupName: string): string;
 
 /// <summary>The path of a backup file on the disk of another machine.</summary>
@@ -97,21 +147,43 @@ function RemoteNameProblem(const pConnection, pBackupName: string): string;
 /// <param name="pFolder">--backup-dir (a path on the server); '' = the folder of the database.</param>
 /// <param name="pFile">The file name.</param>
 /// <returns>Folder + the separator the server's own path uses + file; nothing is looked up on this machine.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FbBackup.ChooseFile (DRagLint.FieldRepo.FbBackup.pas), DRagLint.FieldRepo.FbBackup.RemoteBackupFile (DRagLint.FieldRepo.FbBackup.pas)</para>
+/// <para>Calls: Copy, LastDelimiter, Max</para>
+/// <para>Returns: VFolder + VSep + pFile</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ServerBackupFile(const pDatabase, pFolder, pFile: string): string;  // dl:ok unused-public-symbol@ecf2 -- REVIEWED 2026-11-26 v155 INT: public as the test seam of the server path rule; BackupTests.dpr Q2 (outside the indexed project) calls it
 
 /// <summary>The IPv4 addresses of this computer: what its own name resolves to.</summary>
 /// <returns>Dotted addresses; empty when the name does not resolve or Winsock does not start.</returns>
-/// <remarks>Q16 A (1.55): a Server key holding one of them is this machine, like localhost.</remarks>
+/// <remarks>
+/// Q16 A (1.55): a Server key holding one of them is this machine, like localhost.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FbBackup.IsOwnAddress (DRagLint.FieldRepo.FbBackup.pas)</para>
+/// <para>Calls: AnsiString, GetEnvironmentVariable, gethostbyname, inet_ntoa, PAnsiChar, PInAddr, PPAnsiChar, WSAStartup</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function OwnAddresses: TArray<string>;  // dl:ok unused-public-symbol@bb41 -- REVIEWED 2026-11-26 REVFIX: public as a test seam; BackupTests.dpr R0-R3 (outside the indexed project) calls it
 
 /// <summary>What the attachment check of an opened connection refuses.</summary>
 /// <param name="pHost">The host of the connection string, already found to be this machine ('' = none given).</param>
 /// <param name="pAttachment">"protocol|address" as MON$ATTACHMENTS reports the connection.</param>
 /// <returns>'' = the server is on this machine; else the address to refuse.</returns>
-/// <remarks>The server reports the address of the CLIENT. Through localhost that is a loopback address unless a tunnel forwards
+/// <remarks>
+/// The server reports the address of the CLIENT. Through localhost that is a loopback address unless a tunnel forwards
 /// the port to another machine, which is what the check is for. Through the own name or an own IPv4 address of this computer it
 /// is that own address, on a local and on a remote server alike, so the check cannot tell and is not applied: the host itself
-/// is the evidence (Q16 A).</remarks>
+/// is the evidence (Q16 A).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FbBackup.OpenLocal (DRagLint.FieldRepo.FbBackup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FbBackup.IsOwnAddress, DRagLint.FieldRepo.FbBackup.RemoteAddress, GetEnvironmentVariable, SameText</para>
+/// <para>Returns: if ((pHost &lt;&gt; '') and SameText(pHost, GetEnvironmentVariable('COMPUTERNAME'))) or IsOwnAddress(pHost) then ''</para>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.IsOwnAddress"/>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteAddress"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RemoteAttachmentHost(const pHost, pAttachment: string): string;  // dl:ok unused-public-symbol@9765 -- REVIEWED 2026-11-26 REVFIX: public as a test seam; BackupTests.dpr R0-R3 (outside the indexed project) calls it
 
 /// <summary>The path of a new automatically named backup on the disk of another machine.</summary>
@@ -119,9 +191,18 @@ function RemoteAttachmentHost(const pHost, pAttachment: string): string;  // dl:
 /// <param name="pFolder">--backup-dir (a path on the server); '' = the folder of the database.</param>
 /// <param name="pNow">The local time of the backup.</param>
 /// <returns>ServerBackupFile of DLFR_BACKUP_&lt;database&gt;_&lt;yyyymmdd&gt;_&lt;hhnnss&gt;_&lt;1000 + milliseconds&gt;.fbk.</returns>
-/// <remarks>Nothing on the server can be looked at and gbak replaces a file of the same name, so the name carries the
+/// <remarks>
+/// Nothing on the server can be looked at and gbak replaces a file of the same name, so the name carries the
 /// milliseconds: two backups of one second get different names. Two of the same millisecond would still collide; that is
-/// not checked. The purge recognises the name as an automatic one.</remarks>
+/// not checked. The purge recognises the name as an automatic one.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.FbBackup.ChooseFile (DRagLint.FieldRepo.FbBackup.pas)</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.BackupManifest.BackupFileName, DRagLint.FieldRepo.FbBackup.ServerBackupFile, LastDelimiter, Max, MilliSecondOf</para>
+/// <para>Returns: ServerBackupFile(pDatabase, pFolder, BackupFileName(VName, pNow, MILLISECOND_SUFFIX_BASE + MilliSecondOf(pNow)))</para>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.BackupFileName"/>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.ServerBackupFile"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RemoteBackupFile(const pDatabase, pFolder: string; pNow: TDateTime): string;  // dl:ok unused-public-symbol@d3a8 -- REVIEWED 2026-11-26 REVFIX: public as a test seam; BackupTests.dpr R0-R3 (outside the indexed project) calls it
 
 /// <summary>The backup folder to use: the command line's, else the project's, else none.</summary>
@@ -131,14 +212,32 @@ function RemoteBackupFile(const pDatabase, pFolder: string; pNow: TDateTime): st
 /// <param name="pDropped">True when pProject was set and is not used.</param>
 /// <returns>pChosen; else pProject when the server is this machine; else '' = beside the database.</returns>
 /// <exception cref="EFrBackupError">As RemoteFbHost.</exception>
-/// <remarks>A project folder is a path of this machine: it is never sent to another machine as a path on its disk.</remarks>
+/// <remarks>
+/// A project folder is a path of this machine: it is never sent to another machine as a path on its disk.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoBackup.BackupDir (DRagLint.CLI.RepoBackup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FbBackup.RemoteFbHost</para>
+/// <para>Returns: pChosen; pProject</para>
+/// <para>Mutates: pDropped (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteFbHost"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EffectiveBackupDir(const pConnection, pChosen, pProject: string; out pDropped: Boolean): string;
 
 /// <summary>The database file a connection string names.</summary>
 /// <param name="pConnection">The --connection value.</param>
 /// <returns>MON$DATABASE_NAME, the name the list of backups records.</returns>
 /// <exception cref="EFrBackupError">As RequireLocalFbServer, or the server reports a remote attachment.</exception>
-/// <remarks>Opens the database and only reads.</remarks>
+/// <remarks>
+/// Opens the database and only reads.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoBackup.NamedDatabase (DRagLint.CLI.RepoBackup.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.FbBackup.DatabaseFile, DRagLint.FieldRepo.FbBackup.OpenLocal</para>
+/// <para>Returns: DatabaseFile(VConn)</para>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.DatabaseFile"/>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.OpenLocal"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FbDatabaseFile(const pConnection: string): string;
 
 /// <summary>Backs a database up, verifies the backup and records it.</summary>
@@ -147,9 +246,23 @@ function FbDatabaseFile(const pConnection: string): string;
 /// <returns>The recorded backup.</returns>
 /// <exception cref="EFrBackupError">The server is another machine, there is not enough space, or the backup or its
 /// verification failed. A backup that was written but not verified is recorded as 'failed'.</exception>
-/// <remarks>Only reads the source database. Free space is checked first: one database size for the backup and, with
+/// <remarks>
+/// Only reads the source database. Free space is checked first: one database size for the backup and, with
 /// fvmFull, one more for the temporary database, which has a new unique name in the backup folder and is the only database
-/// that is dropped. It is opened without its database triggers. Messages hold no password of their own; the caller scrubs what the driver adds. Not thread-safe.</remarks>
+/// that is dropped. It is opened without its database triggers. Messages hold no password of their own; the caller scrubs what the driver adds. Not thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoBackup.MakeBackup (DRagLint.CLI.RepoBackup.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.BackupManifest.ReadBackupManifest, DRagLint.FieldRepo.FbBackup.DatabaseFile, DRagLint.FieldRepo.FbBackup.OpenLocal, DRagLint.FieldRepo.FbBackup.ReadSource, DRagLint.FieldRepo.FbBackup.Recorded, DRagLint.FieldRepo.FbBackup.RemoteNameProblem, DRagLint.FieldRepo.FbBackup.RemoteVerifyProblem, DRagLint.FieldRepo.FbBackup.VerifyByRestore, DRagLint.FieldRepo.FbBackup.WriteBackup, Int64</para>
+/// <para>Returns: Default(TFrBackupResult)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 44 lines (full implementation)</para>
+/// <para>Catches: Exception (raises EFrBackupError)</para>
+/// <seealso cref="DRagLint.FieldRepo.BackupManifest.ReadBackupManifest"/>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.DatabaseFile"/>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.OpenLocal"/>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.ReadSource"/>
+/// <seealso cref="DRagLint.FieldRepo.FbBackup.Recorded"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BackupFbDatabase(const pRequest: TFrBackupRequest; const pManifest: string): TFrBackupResult;
 
 implementation

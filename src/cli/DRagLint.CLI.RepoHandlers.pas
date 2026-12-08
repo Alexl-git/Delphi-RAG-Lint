@@ -16,6 +16,13 @@ const
 /// <summary>True for a sub-verb this unit runs: gen-handlers, gen-maxlen, renumber-regions.</summary>
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>False for any other name.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas), DRagLint.CLI.Repo.IsLaneSub (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: SameText(pSub, SUB_GEN_HANDLERS) or SameText(pSub, SUB_GEN_MAXLEN) or SameText(pSub, SUB_RENUMBER)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsRepoHandlersSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo gen-handlers --dfm FILE[;...] [--dataset NAME]`, `repo gen-maxlen --code-dir DIR [--table T,...]`
@@ -24,7 +31,17 @@ function IsRepoHandlersSub(const pSub: string): Boolean;
 /// <param name="pPath">The repository file (already resolved from --repo / --project); renumber-regions does not read it.</param>
 /// <param name="pJson">--json.</param>
 /// <returns>0 = ok; 1 = failure, at least one region / unit refused (hand-edited, not ASCII, ...) or not written; 2 = usage error.</returns>
-/// <remarks>A refused region or a unit that cannot be written does not stop the others. --dry-run wins over --apply.</remarks>
+/// <remarks>
+/// A refused region or a unit that cannot be written does not stop the others. --dry-run wins over --apply.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
+/// <para>Calls: DRagLint.CLI.RepoHandlers.ReadOptions, DRagLint.CLI.RepoHandlers.RunSub, Writeln</para>
+/// <para>Returns: EXIT_USAGE; RunSub(pSub, pPath, VOptions); EXIT_FAIL</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.RepoHandlers.ReadOptions"/>
+/// <seealso cref="DRagLint.CLI.RepoHandlers.RunSub"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunRepoHandlersVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
 implementation

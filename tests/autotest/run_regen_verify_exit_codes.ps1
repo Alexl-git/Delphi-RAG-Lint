@@ -20,7 +20,7 @@ try {
   $embed = New-FirebirdEmbed (Join-Path $WorkDir 'fb')
   if (-not $embed) { Write-Host 'SKIP: no Firebird 4 client on this machine'; exit 77 }
   $env:FIREBIRD = $embed
-  $ddl = Join-Path $PSScriptRoot '..\fieldrepo\regen\verify\source.sql'
+  $ddl = Join-Path $PSScriptRoot '..\fieldrepo\regen\verify\source-ddl.sql'   # 1.67: an isql script; source.sql's lone-^ convention is refused by seed-fb --ddl
   $repo = Join-Path $WorkDir 'r.sqlite'
   $plan = Join-Path $WorkDir 'plan'
   function Invoke-Dl([string[]]$DlArgs) {

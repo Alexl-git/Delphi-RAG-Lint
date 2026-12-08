@@ -75,16 +75,8 @@ function Check([string]$Name, [bool]$Ok, [string]$Detail='') {
 }
 function Md5([string]$Path) { (Get-FileHash -Algorithm MD5 -Path $Path).Hash }
 function TriggerCount([string]$Db) {
-    $py = "$WorkDir\trigcount.py"
-    if (-not (Test-Path $py)) {
-@'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-print(c.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='trigger'").fetchone()[0])
-c.close()
-'@ | Set-Content $py -Encoding ascii
-    }
-    return (python $py $Db).Trim()
+    # A read-write connection on purpose: closing last it cleans up -wal/-shm like any ordinary client.
+    return ([string]([DlPyConvSqlite]::Query($Db, "SELECT COUNT(*) FROM sqlite_master WHERE type='trigger'"))[1][0]).Trim()
 }
 
 function HeaderByte18([string]$Db) { [IO.File]::ReadAllBytes($Db)[18] }
@@ -93,6 +85,9 @@ function HeaderByte18([string]$Db) { [IO.File]::ReadAllBytes($Db)[18] }
 function Sidecars([string]$Db) { (@('-wal','-shm') | Where-Object { Test-Path -LiteralPath ($Db + $_) }) -join ',' }
 
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+$sqliteDll = Join-Path (Split-Path (Resolve-Path $Exe).Path -Parent) 'sqlite3.dll'
+Initialize-DlSqlite -Dll $sqliteDll
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 try {
@@ -163,7 +158,7 @@ function ReadVerbUnchanged([string]$Label, [scriptblock]$Run, [int]$ExpectExit =
     & { $ErrorActionPreference = 'Continue'; & $Run *> $null }
     $ec = $LASTEXITCODE
     Check "$Label exits $ExpectExit" ($ec -eq $ExpectExit) "exit=$ec"
-    # Sidecars FIRST: TriggerCount's python connection, closing last, would
+    # Sidecars FIRST: TriggerCount's connection, closing last, would
     # clean up whatever the verb left and make this probe vacuous.
     $side = Sidecars $db
     Check "$Label leaves no -wal/-shm (a reader that closes last cleans up)" ($side -eq '') "sidecars=$side"
@@ -222,7 +217,7 @@ Check 'import-log leaves no rollback -journal file' (-not (Test-Path "$impDb-jou
 # incremental index with nothing to re-parse. Readers never convert (above).
 $rbDb = "$WorkDir\rollback.sqlite"
 Copy-Item -LiteralPath $db -Destination $rbDb
-python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('PRAGMA journal_mode=DELETE'); c.close()" $rbDb
+[void][DlPyConvSqlite]::Exec($rbDb, 'PRAGMA journal_mode=DELETE')
 Check 'rollback fixture really is a rollback journal (byte 18 = 1)' ((HeaderByte18 $rbDb) -eq 1) "byte18=$(HeaderByte18 $rbDb)"
 $rbOut = (& { $ErrorActionPreference = 'Continue'; & $Exe index $srcDir --db $rbDb 2>&1 | ForEach-Object { "$_" } }) -join "`n"
 Check 'incremental index of a rollback-journal index exits 0' ($LASTEXITCODE -eq 0) $rbOut
@@ -254,37 +249,38 @@ if (Test-Path $newDb) {
 # the -wal. A read verb is then the only -- so the last -- connection.
 $walDb = "$WorkDir\walleft.sqlite"
 Copy-Item -LiteralPath $db -Destination $walDb
-$walPy = "$WorkDir\wal_writer_dies.py"
+$walPs1 = "$WorkDir\wal_writer_dies.ps1"
 @'
-import os, sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.execute("PRAGMA wal_autocheckpoint = 0")
-c.execute("CREATE TABLE r21_probe (v TEXT)")
-c.execute("INSERT INTO r21_probe VALUES ('folded')")
-c.commit()
-os._exit(0)
-'@ | Set-Content $walPy -Encoding ascii
-$probePy = "$WorkDir\probe_main_only.py"
-@'
-import shutil, sqlite3, sys
-shutil.copyfile(sys.argv[1], sys.argv[2])
-c = sqlite3.connect(sys.argv[2])
-r = c.execute("SELECT COUNT(*) FROM sqlite_master WHERE name = 'r21_probe'").fetchone()[0]
-print(c.execute("SELECT v FROM r21_probe").fetchone()[0] if r else "absent")
-c.close()
-'@ | Set-Content $probePy -Encoding ascii
-python $walPy $walDb
+param([string]$Helper, [string]$Dll, [string]$Db)
+. $Helper
+Initialize-DlSqlite -Dll $Dll
+$h = [DlPyConvSqlite]::Open($Db)
+[void][DlPyConvSqlite]::ExecOn($h, 'PRAGMA wal_autocheckpoint = 0')
+[void][DlPyConvSqlite]::ExecOn($h, 'CREATE TABLE r21_probe (v TEXT)')
+[void][DlPyConvSqlite]::ExecOn($h, "INSERT INTO r21_probe VALUES ('folded')")
+Stop-Process -Id $PID -Force
+'@ | Set-Content $walPs1 -Encoding ascii
+# Copies ONLY the main file (no -wal) to $To and reports the r21_probe row found there, or 'absent'.
+function ProbeMainOnly([string]$From, [string]$To) {
+    Copy-Item -LiteralPath $From -Destination $To -Force
+    $r = [DlPyConvSqlite]::Query($To, "SELECT COUNT(*) FROM sqlite_master WHERE name = 'r21_probe'")[1][0]
+    if ($r -eq 0) { return 'absent' }
+    return [string][DlPyConvSqlite]::Query($To, 'SELECT v FROM r21_probe')[1][0]
+}
+# The dead writer is a child process that commits the row with autocheckpoint off and is then killed
+# without closing its connection, so the row lives only in the -wal.
+& { $ErrorActionPreference = 'Continue'; & (Get-Process -Id $PID).Path -NoProfile -File $walPs1 (Join-Path $PSScriptRoot 'SqliteHelper.ps1') $sqliteDll $walDb *> $null }
 $walLen = if (Test-Path -LiteralPath "$walDb-wal") { (Get-Item -LiteralPath "$walDb-wal").Length } else { 0 }
 Check 'R21 fixture: the dead writer left committed pages in the -wal' ($walLen -gt 0) "wal bytes=$walLen"
 # POSITIVE CONTROL for the Sidecars helper itself: it must SEE the -wal/-shm
 # the dead writer left, or every "leaves no -wal/-shm" check above is vacuous.
 Check 'R21 POSITIVE CONTROL: Sidecars sees the dead writer''s -wal/-shm' ((Sidecars $walDb) -ne '') "sidecars=$(Sidecars $walDb)"
-$before = (python $probePy $walDb "$WorkDir\mainonly-before.sqlite").Trim()
+$before = (ProbeMainOnly $walDb "$WorkDir\mainonly-before.sqlite").Trim()
 Check 'R21 POSITIVE CONTROL: the main file ALONE lacks the row before the read' ($before -eq 'absent') "main-only=$before"
 $rq = (& { $ErrorActionPreference = 'Continue'; & $Exe query --name TFoo --db $walDb 2>&1 | ForEach-Object { "$_" } }) -join "`n"
 Check 'R21 read verb on the dead writer''s index exits 0' ($LASTEXITCODE -eq 0) $rq
 Check 'R21 the reader, closing last, leaves no -wal/-shm' ((Sidecars $walDb) -eq '') "sidecars=$(Sidecars $walDb)"
-$after = (python $probePy $walDb "$WorkDir\mainonly-after.sqlite").Trim()
+$after = (ProbeMainOnly $walDb "$WorkDir\mainonly-after.sqlite").Trim()
 Check 'R21 the main file ALONE now holds the row (the WAL was checkpointed into it)' ($after -eq 'folded') "main-only=$after"
 Check 'R21 the reader leaves header byte 18 (WAL)' ((HeaderByte18 $walDb) -eq 2) "byte18=$(HeaderByte18 $walDb)"
 
@@ -293,11 +289,8 @@ $q = & { $ErrorActionPreference = 'Continue'; & $Exe query --name TFoo --db $db 
 Check 'query --name TFoo finds the class' (($q -join "`n") -match 'TFoo') (($q | Select-Object -First 1))
 
 # --- v12-shaped DB: a read verb must print the actionable stale-schema line ---
-$py = "$WorkDir\make_v12.py"
-@'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.executescript("""
+$dbv12 = "$WorkDir\v12.sqlite"
+$rc12 = [DlPyConvSqlite]::Exec($dbv12, @'
 CREATE TABLE schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 INSERT INTO schema_meta(key, value) VALUES ('schema_version', '12');
 CREATE TABLE files (id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE,
@@ -317,13 +310,8 @@ CREATE TABLE refs (id INTEGER PRIMARY KEY,
   kind TEXT NOT NULL, name_text TEXT NOT NULL,
   start_line INTEGER NOT NULL, start_col INTEGER NOT NULL,
   end_line INTEGER NOT NULL, end_col INTEGER NOT NULL);
-""")
-c.commit()
-c.close()
-'@ | Set-Content $py -Encoding ascii
-$dbv12 = "$WorkDir\v12.sqlite"
-python $py $dbv12
-Check 'v12 fixture DB created' (($LASTEXITCODE -eq 0) -and (Test-Path $dbv12))
+'@)
+Check 'v12 fixture DB created' (($rc12 -ge 0) -and (Test-Path $dbv12))
 
 $staleOut = (& { $ErrorActionPreference = 'Continue'; & $Exe outline --file $pas --db $dbv12 2>&1 | ForEach-Object { "$_" } }) -join "`n"
 $staleEc  = $LASTEXITCODE

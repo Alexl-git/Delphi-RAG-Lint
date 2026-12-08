@@ -7,7 +7,7 @@
       S  base + incremental, SCOPED resolve            (the shipped path)
       W  base + incremental, DRAGLINT_NO_SCOPED_RESOLVE (whole-database resolve, same binary)
       F  a fresh full index
-  -- and tools\measure\index_db_diff.py must report S = W and S = F (0 differing rows).
+  -- and tools\measure\index_db_diff.ps1 must report S = W and S = F (0 differing rows).
   Scenarios: rename a local, add a parameter, rename a routine other units call, edit an
   enum, edit a DFM-bound handler, edit an include host, edit the include itself.
   (The include is a routine-body fragment: the engine keeps no symbols for it, so that edit
@@ -53,7 +53,7 @@
   -DlWork <dir> keeps the tree copy and the base index between runs (rebuilt when the exe is
   newer than the base). -DlTree <dir> -DlBase <db> reuse an existing tree and its full index.
 
-  Run from a neutral CWD (C:\TEMP), pwsh 7. Needs Python 3 (py or python) for index_db_diff.
+  Run from a neutral CWD (C:\TEMP), pwsh 7. index_db_diff.ps1 reads both databases through the engine's sqlite3.dll (no python for the diff).
 #>
 [CmdletBinding()]
 param(
@@ -78,9 +78,9 @@ function Check($n, $ok, $d) {
 }
 
 $exePath = (Resolve-Path $Exe).Path
-$diffPy  = Join-Path $Repo 'tools\measure\index_db_diff.py'
-$pyExe = 'python'; $pyPre = @()
-if (Get-Command py -ErrorAction SilentlyContinue) { $pyExe = 'py'; $pyPre = @('-I') }
+. (Join-Path $PSScriptRoot 'Gh18SqlHelpers.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $exePath -Parent) 'sqlite3.dll')
+$diffPs  = Join-Path $Repo 'tools\measure\index_db_diff.ps1'
 
 if (Test-Path $scratch) { Remove-Item $scratch -Recurse -Force }
 New-Item -ItemType Directory -Path $scratch | Out-Null
@@ -106,7 +106,7 @@ function Invoke-Engine([string[]]$ArgList, [hashtable]$EnvSet) {
 
 # index_db_diff: returns @{ Same = bool; Text = last lines }.
 function Compare-Db($a, $b) {
-  $out = & { $ErrorActionPreference = 'Continue'; & $pyExe @pyPre $diffPy $a $b 2>&1 | ForEach-Object { "$_" } }
+  $out = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $diffPs $a $b 2>&1 | ForEach-Object { "$_" } }
   $code = $LASTEXITCODE
   # exit 0 = identical, 1 = differences, 2 (or anything else) = the tool could not compare.
   if ($code -ne 0 -and $code -ne 1) { $out = @("index_db_diff exit $code -- NOT a comparison") + $out }
@@ -1076,34 +1076,13 @@ if (-not $Dl) {
       Check 'DL: full index of the tree copy' ($script:LastEngineExit -eq 0 -and $outFull -match '(?m)^Done\.') (($outFull -split "`n") | Select-Object -Last 4 | Out-String)
     }
 
-    $stalePy = Join-Path $scratch 'stale.py'
-    Write-Ascii $stalePy @'
-import sqlite3, sys
-db, names = sys.argv[1], sys.argv[2:]
-c = sqlite3.connect(db)
-c.execute('PRAGMA journal_mode=WAL')
-hit = 0
-cols = [r[1] for r in c.execute('PRAGMA table_info(files)')]
-for n in names:
-    key = ('%' + chr(92) + n.lower(),)
-    hit += c.execute("UPDATE files SET sha256='forced' WHERE lower(path) LIKE ?", key).rowcount
-    if 'size' in cols:
-        c.execute("UPDATE files SET size = NULL WHERE lower(path) LIKE ?", key)
-c.execute("INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('perf_warmup', '1')")
-c.commit()
-c.execute("DELETE FROM schema_meta WHERE key = 'perf_warmup'")
-c.commit()
-c.execute('PRAGMA wal_checkpoint(TRUNCATE)')
-c.close()
-print(hit)
-'@
 
     # ---- timing gate: one file forced stale, median of 3 ----
     $walls = @()
     foreach ($i in 1..3) {
       $dbT = Join-Path $work 't.sqlite'
       Copy-Db $base $dbT
-      $hit = & $pyExe @pyPre $stalePy $dbT 'DRagLint.CLI.Hover.pas'
+      $hit = Set-GhFilesStale $dbT @('DRagLint.CLI.Hover.pas')
       $load = (Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average
       $sw = [Diagnostics.Stopwatch]::StartNew()
       $outT = Invoke-Engine @('index', '--project', $proj, '--platform', 'win32', '--db', $dbT) @{ DRAGLINT_PROFILE = '1' }

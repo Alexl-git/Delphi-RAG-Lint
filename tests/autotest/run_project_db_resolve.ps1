@@ -373,45 +373,37 @@ Check 'membership: reordering is a permutation -- no candidate is dropped' `
 # kind in the same run and asserts both keep the mode they had. A one-direction
 # check would pass the fix that breaks the other direction.
 #
-# PD.sqlite is python-made (rollback journal, v12 shape, a real files row) and
+# PD.sqlite is made through DlSqlite (rollback journal, v12 shape, a real files row) and
 # is placed so it must WIN the resolution: AlphaOnly.pas is in PD and not in the
 # active project PB, so PD leading proves the probe actually ran on PD and said
 # yes, and PB (real, WAL, written by the indexer) was probed too and said no.
 Write-Host '== membership probe leaves the journal mode alone (6d) ==' -ForegroundColor Cyan
-$py = Get-Command python -ErrorAction SilentlyContinue
-Check '6d: python is available (a skipped arm is not a pass)' ($null -ne $py) 'python not on PATH'
-if ($null -ne $py) {
+$DlSqliteDll = Join-Path (Split-Path -Parent $Exe) 'sqlite3.dll'
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll $DlSqliteDll
+if ($true) {
   $dbD  = Join-Path $WorkDir 'PD.sqlite'
-  $mkPy = Join-Path $WorkDir 'mk_rollback.py'
-  $jmPy = Join-Path $WorkDir 'journal_mode.py'
-  Set-Content -LiteralPath $mkPy -Encoding Ascii -Value @'
-import sqlite3, sys, os
-c = sqlite3.connect(sys.argv[1])
-c.executescript("""
+  # PD: rollback journal, v12 shape, one real files row per path given (path = absolute, drive letter upper-cased).
+  function New-RollbackDb([string]$Path, [string[]]$Files) {
+    [IO.File]::WriteAllBytes($Path, [byte[]]@())
+    [void][DlSqlite]::Exec($Path, @"
 CREATE TABLE schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 INSERT INTO schema_meta(key, value) VALUES ('schema_version', '12');
 CREATE TABLE files (id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE,
   mtime_unix INTEGER NOT NULL, sha256 TEXT NOT NULL,
   parsed_at INTEGER NOT NULL, language TEXT NOT NULL);
-""")
-for i, f in enumerate(sys.argv[2:], start=1):
-    p = os.path.abspath(f).replace('/', '\\')
-    if len(p) > 1 and p[1] == ':':
-        p = p[0].upper() + p[1:]
-    c.execute("INSERT INTO files(id, path, mtime_unix, sha256, parsed_at, language)"
-              " VALUES (?, ?, 0, '', 0, 'pascal')", (i, p))
-c.commit(); c.close()
-'@
-  Set-Content -LiteralPath $jmPy -Encoding Ascii -Value @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-print(c.execute("PRAGMA journal_mode").fetchone()[0])
-c.close()
-'@
-  function Get-JournalMode([string]$Db) { return ([string](& { $ErrorActionPreference = 'Continue'; python $jmPy $Db 2>&1 | ForEach-Object { "$_" } } | Select-Object -Last 1)).Trim().ToLowerInvariant() }
+"@)
+    $i = 0
+    foreach ($f in $Files) {
+      $i++
+      $p = [IO.Path]::GetFullPath($f).Replace('/', '\')
+      if ($p.Length -gt 1 -and $p[1] -eq ':') { $p = $p.Substring(0, 1).ToUpper() + $p.Substring(1) }
+      [void][DlSqlite]::Exec($Path, "INSERT INTO files(id, path, mtime_unix, sha256, parsed_at, language) VALUES ($i, '$($p.Replace("'", "''"))', 0, '', 0, 'pascal')")
+    }
+  }
+  function Get-JournalMode([string]$Db) { return ([string][DlSqlite]::Scalar($Db, 'PRAGMA journal_mode')).Trim().ToLowerInvariant() }
 
   foreach ($s in @($dbD, "$dbD-wal", "$dbD-shm")) { if (Test-Path -LiteralPath $s) { Remove-Item -LiteralPath $s -Force } }
-  & { $ErrorActionPreference = 'Continue'; python $mkPy $dbD (Join-Path $memDir 'AlphaOnly.pas') 2>&1 | ForEach-Object { "$_" } } | Out-Null
+  New-RollbackDb $dbD @((Join-Path $memDir 'AlphaOnly.pas'))
   Set-Content -LiteralPath (Join-Path $memDir 'PD.dproj') -Value '<Project/>' -Encoding Ascii
   $memCfgD = New-MemManifest 'd' 'PD' 'PB'   # folder match -> PD; PB is the ACTIVE project
 

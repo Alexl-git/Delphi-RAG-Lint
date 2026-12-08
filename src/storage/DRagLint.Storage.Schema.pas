@@ -68,7 +68,11 @@ const
     below) are ADDITIVE and probed; the version moves ONCE, in the bump commit at the freeze
     (the same commit as DRAGLINT_EXTRACTOR_VERSION), because schema= is part of the indexer
     fingerprint and a change re-parses every DB. }
-  SCHEMA_VERSION = 28;
+  { 1.67 EXT168-PIN (2026-12-05): 28 -> 29 in the ONE 1.67 bump commit, the 1.56 rule above. The 1.67
+    additions are ADDITIVE and probed: call_edges.edge_kind (ALTERed by Migrate, HasCallEdgeKind),
+    the conditional-index tables (project_copies and the per-host define-set facts, COND-EXT). So
+    SCHEMA_READ_MIN stays 23: a 23..28 index still opens for reading. }
+  SCHEMA_VERSION = 29;
 
   /// <summary>The oldest stored schema_version this engine READS without migrating
   /// (150 SC, docs\superpowers\specs\2026-11-09-schema-read-compat.md).</summary>
@@ -723,6 +727,52 @@ const
   /// <summary>The per-file 1.63 fact tables ISymbolStore.PutExtFacts replaces (the writer probes
   /// for all of them; a store without them writes none of their rows).</summary>
   V163_FILE_FACT_TABLES: array[0..2] of string = ('string_exprs', 'member_string_writes', 'call_arg_counts');
+
+  /// <summary>1.68 EXT168-STORE (contract row GH24ADDR, GitHub #24): the column the 1.68 bump adds
+  /// to an EXISTING table -- call_edges.edge_kind, written by ISymbolStore.UpsertCallEdge from
+  /// TCallEdge.EdgeKind.</summary>
+  /// <remarks>NULL = a call (every row an older engine wrote); CALL_EDGE_KIND_ADDRESS ('address')
+  /// = the site takes the routine's address. Run by Migrate through TryExec (a duplicate column is
+  /// tolerated), BEFORE PrepareStatements, whose call-edge insert names it; never referenced from
+  /// SCHEMA_DDL (its INVARIANT). ADDITIVE: readers probe for it, so SCHEMA_READ_MIN does not move;
+  /// SCHEMA_VERSION moves once, in the EXT168-PIN bump commit.</remarks>
+  SCHEMA_DDL_V168_ALTER: array[0..0] of string = (
+    'ALTER TABLE call_edges ADD COLUMN edge_kind TEXT');
+
+  /// <summary>1.67 COND-EXT (SPEC-COND-INDEX 1.1-1.3): the conditional-define tables --
+  /// file_conditionals (a host unit's conditional header), file_build (its active-code
+  /// fingerprint) and project_copies (library units a PROJECT index holds with the project's
+  /// defines). Run by TSQLiteSymbolStore.Migrate through its additive TryExec on every writable
+  /// open; ADDITIVE and probed (HasCondFacts, HasProjectCopies), so SCHEMA_READ_MIN does not
+  /// move; SCHEMA_VERSION moves once, in the bump commit.</summary>
+  /// <remarks>
+  /// file_conditionals.symbol is lowercased; roles ORs 1 tested, 2 defined, 4 undefined,
+  /// 8 seen only via an include. file_build.profile_digest is the define digest the file was
+  /// indexed with ('' = built-ins), active_fp 16 lowercase hex. Both are written by
+  /// ISymbolStore.PutCondFacts (file tx). project_copies is written by PutProjectCopies (the
+  /// project-copy stage), never by the indexer. Every child row cascades with its files row.
+  /// </remarks>
+  SCHEMA_DDL_V167: array[0..3] of string = (
+    'CREATE TABLE IF NOT EXISTS file_conditionals (' +
+    '  file_id INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,' +
+    '  symbol  TEXT    NOT NULL,' +
+    '  roles   INTEGER NOT NULL,' +
+    '  PRIMARY KEY (file_id, symbol)) WITHOUT ROWID',
+    'CREATE INDEX IF NOT EXISTS idx_file_conditionals_symbol ON file_conditionals(symbol)',
+    'CREATE TABLE IF NOT EXISTS file_build (' +
+    '  file_id        INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,' +
+    '  profile_digest TEXT NOT NULL,' +
+    '  active_fp      TEXT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS project_copies (' +
+    '  file_id        INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,' +
+    '  library_db     TEXT    NOT NULL,' +
+    '  library_fp     TEXT    NOT NULL,' +
+    '  symbols        TEXT    NOT NULL,' +
+    '  copied_at_unix INTEGER NOT NULL)');
+
+  /// <summary>1.67 COND-EXT: the per-file tables ISymbolStore.PutCondFacts replaces (HasCondFacts
+  /// probes for both).</summary>
+  V167_COND_FACT_TABLES: array[0..1] of string = ('file_conditionals', 'file_build');
 /// <summary>True when an index whose stored schema_version is AFound can be opened
 /// for READING by this engine: AFound >= SCHEMA_READ_MIN (150 SC).</summary>
 /// <param name="AFound">The stored schema_version (ISymbolStore.IsSchemaCurrent's
@@ -733,7 +783,7 @@ const
 /// The read gate. IsSchemaCurrent (AFound >= SCHEMA_VERSION) stays the
 /// "no migration pending" test for writers. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CheckInit.DbUsable (DRagLint.CLI.CheckInit.pas), DRagLint.CLI.Common.AnyDbSchemaCurrent (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.OpenReadOnlyStore (DRagLint.CLI.Common.pas), DRagLint.CLI.LibraryReady.ProbeLibraryReadiness (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.OpenLibraryStoreIfCurrent (DRagLint.CLI.pas) (+11 more)</para>
+/// <para>Called from: DRagLint.CLI.CheckInit.DbUsable (DRagLint.CLI.CheckInit.pas), DRagLint.CLI.Common.AnyDbSchemaCurrent (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.OpenReadOnlyStore (DRagLint.CLI.Common.pas), DRagLint.CLI.HappensBefore.DbUsable (DRagLint.CLI.HappensBefore.pas), DRagLint.CLI.LibraryReady.ProbeLibraryReadiness (DRagLint.CLI.LibraryReady.pas) (+13 more)</para>
 /// <para>Returns: AFound &gt;= SCHEMA_READ_MIN</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -746,7 +796,7 @@ function IsSchemaReadable(AFound: Integer): Boolean;
 /// -- the same words at every opener, so a guard can match them.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Common.OpenReadOnlyStore (DRagLint.CLI.Common.pas), DRagLint.CLI.OpenLibraryStores (DRagLint.CLI.pas), DRagLint.CLI.UsesRecover.LoadSourceNames (DRagLint.CLI.UsesRecover.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.OpenReadable (DRagLint.Storage.SQLite.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.Common.OpenReadOnlyStore (DRagLint.CLI.Common.pas), DRagLint.CLI.OpenLibraryStores (DRagLint.CLI.pas), DRagLint.CLI.Sbom.TSbomRun.LoadIndex (DRagLint.CLI.Sbom.pas), DRagLint.CLI.UsesRecover.LoadSourceNames (DRagLint.CLI.UsesRecover.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable (DRagLint.Storage.SQLite.pas) (+2 more)</para>
 /// <para>Calls: Format</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

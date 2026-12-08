@@ -50,8 +50,9 @@ try {
 
   New-OrphanUnit (Join-Path $work 'slow') 'Integer'
   New-OrphanUnit (Join-Path $work 'fast') 'class'
-  $tSlow = Get-IndexSeconds (Join-Path $work 'slow') (Join-Path $work 'slow.sqlite')
-  $tFast = Get-IndexSeconds (Join-Path $work 'fast') (Join-Path $work 'fast.sqlite')
+  # v167 L2D T-08#8: best of 3 fresh-DB runs per shape -- a load spike inflates one run, never all three; the quadratic regression (ratio ~2.1) is systematic and survives the min.
+  $tSlow = (1..3 | ForEach-Object { Get-IndexSeconds (Join-Path $work 'slow') (Join-Path $work "slow$_.sqlite") } | Measure-Object -Minimum).Minimum
+  $tFast = (1..3 | ForEach-Object { Get-IndexSeconds (Join-Path $work 'fast') (Join-Path $work "fast$_.sqlite") } | Measure-Object -Minimum).Minimum
   $ratio = if ($tFast -gt 0) { $tSlow / $tFast } else { 99 }
   V163-Check "orphan owner lookup not quadratic (slow/fast < $MaxRatio)" ($ratio -lt $MaxRatio) ("slow={0:N2}s fast={1:N2}s ratio={2:N2}" -f $tSlow, $tFast, $ratio)
 }

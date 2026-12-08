@@ -17,7 +17,7 @@ begin
   AWriter.Write(fTINY);
   AWriter.WriteUStr(fTITLE);
 end;
- 
+
 procedure TmcBINALL.BinRead(AReader: TMicBinaryReader);
 begin
   fAMOUNT:= AReader.ReadBcd;
@@ -33,7 +33,7 @@ begin
   fSMALL := AReader.ReadInt16;
   fSTAMP := AReader.ReadTimeStamp;
   fSTAMPZ:= AReader.ReadTimeStampOffset;
-  fSTATUS:= TOrderStatus.FromByte(AReader.ReadByte);
+  fSTATUS:= AReader.ReadEnumByte<TOrderStatus>('STATUS');
   fTINY  := AReader.ReadByte;
   fTITLE := AReader.ReadUStr('TITLE');
 end;

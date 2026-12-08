@@ -178,16 +178,14 @@ Write-Host '(5) an existing unfilled index is filled by the next run (nothing pa
 # An index written before this pass existed = bare rows with an EMPTY
 # signature. Recreate that state on the CURRENT DB (no file changed since (4)),
 # so the next run parses nothing and must still fill -- the cheap unfilled path.
-$py = Get-Command python -ErrorAction SilentlyContinue
-if ($null -ne $py) {
-  $null = & $py.Source -I -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('update symbols set signature=? where kind=? and qualified_name in (?,?)', ('', 'property', 'uDerived.TDerived.Text', 'uDerived.TMid.Text')); c.execute('delete from schema_meta where key=?', ('prop_types_filled',)); c.commit(); c.close()" $db
+. (Join-Path $PSScriptRoot '..\DlSqlite.ps1'); Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $Exe) 'sqlite3.dll')
+if ($true) {
+  [void][DlSqlite]::Exec($db, "update symbols set signature='' where kind='property' and qualified_name in ('uDerived.TDerived.Text','uDerived.TMid.Text'); delete from schema_meta where key='prop_types_filled'")
   Check 'premise: rows blanked like a pass-less index' ((SigOf 'uDerived.TDerived.Text') -eq '') "got: [$(SigOf 'uDerived.TDerived.Text')]"
   $out = (& { $ErrorActionPreference = 'Continue'; & $Exe index $src --db $db 2>&1 | ForEach-Object { "$_" } }) -join "`n"
   Check 'prop-types stage ran on a run that parsed nothing' ($out -match 'prop-types: 5 bare re-publication\(s\), 2 filled, 1 unresolved') "got: [$(($out -split "`n" | Where-Object { $_ -match 'prop-types' }) -join ' | ')]"
   Check 'TDerived.Text re-filled = : Integer' ((SigOf 'uDerived.TDerived.Text') -eq ': Integer') "got: [$(SigOf 'uDerived.TDerived.Text')]"
   Check 'TMid.Text re-filled = : Integer' ((SigOf 'uDerived.TMid.Text') -eq ': Integer') "got: [$(SigOf 'uDerived.TMid.Text')]"
-} else {
-  Write-Host '  [SKIP] no python on PATH to blank the rows' -ForegroundColor Yellow
 }
 Write-Host ''
 Write-Host '(6) hover --write-back is removed' -ForegroundColor Cyan

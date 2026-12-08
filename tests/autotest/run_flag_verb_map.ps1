@@ -176,7 +176,8 @@ function Get-AliasTokenRx([string]$Alias) {
 # 100/23 on 2026-11-19 (1.52 DDFIX-4): --report folded into the --output alias row; explain / check-init / repo info /
 # rules disable / document / document-all lines name their --format json, --qname, --document-third-party; rules --json
 # loads the lint config from its location args only. 133/44 -> 100/23.
-$BaselineCells = 100
+# 99/23 on 2026-12-06 (1.67 INTCHECK): gap is 99 cells now; lowered 100 -> 99.
+$BaselineCells = 99
 # 103/23 on 2026-10-29 (fix/help-out-json-138, replay of 909fc131): re-measured on main 0b8fcc65; cells unchanged, one verb left the table (24 -> 23).
 $BaselineVerbs = 23
 
@@ -370,6 +371,7 @@ $KnownNoField = [ordered]@{
   '--ctor-wide'        = 'cycles --plan / --fix: SetCycleCtorWide, process-wide'
   '--prepare-queries'  = 'repo gen-param-array: CLI.RepoParamArray reads ParamStr'
   '--dfm'              = 'repo gen-param-array: CLI.RepoParamArray reads ParamStr'
+  '--project-dfms'     = 'repo read-dfm: CLI.RepoDfm reads ParamStr (1.67 TT-1)'
   '--table'            = 'repo gen-param-array / gen-orm: read from ParamStr'
   '--step-size'        = 'repo gen-param-array: CLI.RepoParamArray reads ParamStr'
   '--progress-form'    = 'repo gen-param-array: CLI.RepoParamArray reads ParamStr'
@@ -427,6 +429,7 @@ $KnownNoField = [ordered]@{
   '--no-manifest'      = '1.66 repo ORM verbs: CLI.Repo.RepoOrmVerb reads ParamStr via CommandLineFlag (ORMT2-B, switch)'
   '--fix-callers'      = '1.66 repo upgrade-orm-headers: CLI.Repo.RepoOrmVerb reads ParamStr via CommandLineFlag (ORMT2-D, switch)'
   '--tests-dir'        = '1.66 repo gen-orm-tests: CLI.Repo.RepoOrmVerb reads ParamStr via CommandLineValue (ORMT2-C)'
+  '--via-modules'      = '1.67 repo regen-build: CLI.RepoRegen reads pArgs by hand into TRegenOptions.ViaModules (PIPEMOD-FB, switch)'
 }
 $nfUnlisted = @($map.NoField | Where-Object { -not $KnownNoField.Contains($_) })
 $nfStale    = @($KnownNoField.Keys | Where-Object { $map.NoField -notcontains $_ })

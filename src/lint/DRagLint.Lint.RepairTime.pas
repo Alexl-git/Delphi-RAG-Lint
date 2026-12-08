@@ -17,27 +17,59 @@ uses
 /// <summary>Estimated repair minutes of one finding of a rule.</summary>
 /// <param name="pRuleId">The rule id, as `rules --json` spells it.</param>
 /// <returns>Minutes from the per-rule table; 0 = the rule has no entry (no estimate of its own).</returns>
-/// <remarks>An estimate, printed as one; never a measurement. Pure; thread-safe.</remarks>
+/// <remarks>
+/// An estimate, printed as one; never a measurement. Pure; thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.RepairTime.RepairMinutesOf (DRagLint.Lint.RepairTime.pas)</para>
+/// <para>Calls: SameText</para>
+/// <para>Returns: 0</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RepairMinutes(const pRuleId: string): Integer;  // dl:ok unused-public-symbol@0c17 -- REVIEWED 2026-12-01 INT 3b:
 
 /// <summary>Estimated repair minutes of one finding: the rule's own entry, else the severity default.</summary>
 /// <param name="pRuleId">The rule id.</param>
 /// <param name="pSeverity">'error', 'warning', 'info' or 'hint' (any case).</param>
 /// <returns>Minutes; 0 when neither the rule nor the severity is known.</returns>
-/// <remarks>Pure; thread-safe.</remarks>
+/// <remarks>
+/// Pure; thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.RepairTime.RepairTimeSummaryLine (DRagLint.Lint.RepairTime.pas), DRagLint.Lint.RepairTime.TotalRepairMinutes (DRagLint.Lint.RepairTime.pas)</para>
+/// <para>Calls: DRagLint.Lint.RepairTime.RepairMinutes, SameText</para>
+/// <para>Returns: RepairMinutes(pRuleId); SEVERITY_ERROR_MINUTES; SEVERITY_WARNING_MINUTES; SEVERITY_INFO_MINUTES; SEVERITY_HINT_MINUTES</para>
+/// <seealso cref="DRagLint.Lint.RepairTime.RepairMinutes"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RepairMinutesOf(const pRuleId, pSeverity: string): Integer;  // dl:ok unused-public-symbol@179a -- REVIEWED 2026-12-01 INT 3b:
 
 /// <summary>Sum of the estimates over a set of findings.</summary>
 /// <param name="pFindings">The findings of a run.</param>
 /// <returns>Estimated minutes in total.</returns>
-/// <remarks>An estimate. Pure; thread-safe.</remarks>
+/// <remarks>
+/// An estimate. Pure; thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Lint.RepairTime.RepairTimeSummaryLine (DRagLint.Lint.RepairTime.pas)</para>
+/// <para>Calls: DRagLint.Lint.RepairTime.RepairMinutesOf</para>
+/// <seealso cref="DRagLint.Lint.RepairTime.RepairMinutesOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TotalRepairMinutes(const pFindings: TArray<TLintFinding>): Integer;  // dl:ok unused-public-symbol@9fc7 -- REVIEWED 2026-12-01 INT 3b:
 
 /// <summary>The one-line lint summary of the estimate.</summary>
 /// <param name="pFindings">The findings of a run.</param>
 /// <returns>'' when the estimate is 0; otherwise a line starting 'lint-all: estimated repair time ~' that names the
 /// project total, the number of findings, the file with the largest share, and that it is an estimate.</returns>
-/// <remarks>Pure; thread-safe.</remarks>
+/// <remarks>
+/// Pure; thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Calls: CompareStr, DRagLint.Lint.RepairTime.MinutesText, DRagLint.Lint.RepairTime.RepairMinutesOf, DRagLint.Lint.RepairTime.TotalRepairMinutes, Format</para>
+/// <para>Returns: ''</para>
+/// <seealso cref="DRagLint.Lint.RepairTime.MinutesText"/>
+/// <seealso cref="DRagLint.Lint.RepairTime.RepairMinutesOf"/>
+/// <seealso cref="DRagLint.Lint.RepairTime.TotalRepairMinutes"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RepairTimeSummaryLine(const pFindings: TArray<TLintFinding>): string;
 
 implementation

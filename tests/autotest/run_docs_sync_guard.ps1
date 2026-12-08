@@ -575,7 +575,9 @@ Write-Host '-- check 3: database paths' -ForegroundColor Cyan
 # The ONLY .sqlite files that still live directly inside a .drag-lint\ folder.
 # Everything else moved to <project folder>\_D-RAG\<project file base>.sqlite on
 # 2026-08-11, and the union DBs that preceded that layout were deleted outright.
-$LiveInSharedFolder = @('library-Win32', 'library-Win64')
+# 1.67 COND-LIBVER: the shipped manifest names the library per platform AND compiler (library-{platform}-{compiler}.sqlite,
+# D13 = Studio 37.0); the legacy names stay legitimate until migrate-dbs --apply renames them.
+$LiveInSharedFolder = @('library-Win32', 'library-Win64', 'library-Win32-D13', 'library-Win64-D13')
 
 $pathDocs = @(@('README.md', 'INSTALL.md', 'docs\INSTALL.md') | ForEach-Object { Join-Path $Repo $_ }) +
             @(Get-ChildItem -LiteralPath (Join-Path $Repo 'docs') -File -Filter 'AI-*.md' -ErrorAction SilentlyContinue |
@@ -609,7 +611,7 @@ foreach ($x in $deadPaths) { Write-Host "        $x" -ForegroundColor Red }
 if ($deadPaths.Count -gt 0) {
   Write-Host '        ^ that path cannot exist. A project index is now' -ForegroundColor Yellow
   Write-Host '          <project folder>\_D-RAG\<project file base name>.sqlite; only' -ForegroundColor Yellow
-  Write-Host '          library-Win32.sqlite / library-Win64.sqlite remain in .drag-lint\.' -ForegroundColor Yellow
+  Write-Host '          library-Win32[-D13].sqlite / library-Win64[-D13].sqlite remain in .drag-lint\.' -ForegroundColor Yellow
   Write-Host '          Do not hand-write the replacement either -- the doc should say' -ForegroundColor Yellow
   Write-Host '          `drag-lint resolve-dbs --project <x.dproj>` and let the tool answer.' -ForegroundColor Yellow
 }
@@ -1306,6 +1308,15 @@ $siteFlags = @($(if ($siteSpan -and $siteSpan.Success) { [regex]::Matches($siteS
 Check 'check 9: the site verb''s own flag table was read' ($siteFlags.Count -ge 5) `
   "only $($siteFlags.Count) flag(s) read from SITE_FLAG_NAMES in $siteSrcPath -- was the table renamed or moved?"
 foreach ($f in $siteFlags) { [void]$accepted.Add($f) }
+# `data` likewise, from DATA_FLAG_NAMES of DRagLint.CLI.Data (1.67 PIPEMOD-HOST); same control. It also names the two
+# flags it REFUSES (--conn, --password: no credential on the command line), which its help documents as refused.
+$dataSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.Data.pas'
+$dataSpan = $(if (Test-Path -LiteralPath $dataSrcPath) {
+  [regex]::Match([IO.File]::ReadAllText($dataSrcPath), "(?s)DATA_FLAG_NAMES\s*:\s*array\[TPmDataFlag\]\s*of\s*string\s*=\s*\((.*?)\);") })
+$dataFlags = @($(if ($dataSpan -and $dataSpan.Success) { [regex]::Matches($dataSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+Check 'check 9: the data verb''s own flag table was read' ($dataFlags.Count -ge 10) `
+  "only $($dataFlags.Count) flag(s) read from DATA_FLAG_NAMES in $dataSrcPath -- was the table renamed or moved?"
+foreach ($f in $dataFlags) { [void]$accepted.Add($f) }
 
 $helpSet = Get-FlagSet $helpText $FlagRx
 
@@ -1393,7 +1404,7 @@ $CrossCuttingFlags = [ordered]@{
   '--help'            = 'every verb; the banner says so once'
   '--output-encoding' = 'every verb; documented in the global section of --help (entry output-encoding)'
 }
-$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags }
+$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags; 'data' = $dataFlags }
 $f1v = New-Object System.Collections.Generic.List[string]
 # An alias is listed once, in the generated "Flag aliases:" section (docs\CLI-FLAG-ALIASES.md rule 3), so a verb table may carry it without its own help line.
 $f1vAliases = @((Get-Content -LiteralPath (Join-Path $Repo 'features\flag-aliases.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }).aliases | ForEach-Object { @($_.aliases) })
@@ -1533,7 +1544,8 @@ foreach ($x in @($freq.GetEnumerator() | Where-Object { $_.Value -ge 5 } | ForEa
 }
 [void]$promoted.Remove('--help')
 # 60 -> 70 at 1.54: the repo handlers verbs put --code-dir on a 5th verb line (61 flags, every one listed below is real).
-Check 'check 9: the promoted set is a sane size' (($promoted.Count -ge 20) -and ($promoted.Count -le 70)) `
+# 70 -> 80 at 1.67 INT: 71 real flags once lane/v168-ext (COND / hover) joined the 1.67 verbs (data, datamodule, regen --via-modules).
+Check 'check 9: the promoted set is a sane size' (($promoted.Count -ge 20) -and ($promoted.Count -le 80)) `
   "promoted=$($promoted.Count) -- outside 20..70 means the block parse broke, not that the banner changed"
 Write-Host ("      [NOTE] promoted flags ({0}): {1}" -f $promoted.Count, (($promoted | Sort-Object) -join ' ')) -ForegroundColor DarkGray
 

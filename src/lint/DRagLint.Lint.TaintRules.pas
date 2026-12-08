@@ -1,7 +1,9 @@
 unit DRagLint.Lint.TaintRules;
 
 /// <summary>Interprocedural taint rules (taint-sql-injection, taint-command-injection,
-/// taint-path-traversal): from every catalogued SINK site, walk the data_flows facts
+/// taint-path-traversal, taint-deserialization, taint-html-output, taint-log, and v167
+/// RC-G5 taint-format-string, taint-open-redirect, taint-regex-injection): from every
+/// catalogued SINK site, walk the data_flows facts
 /// backwards across routines, fields, globals and the library store until a catalogued
 /// SOURCE, a sanitizer or a dead end; one finding per (sink site, source site) with its
 /// path on TLintFinding.Path.</summary>
@@ -20,7 +22,8 @@ unit DRagLint.Lint.TaintRules;
 ///   SOURCE     { "id": str (unique), "name": str (qualified 'Vcl.StdCtrls.TCustomEdit.Text'
 ///                or bare 'ParamStr'), "kind": "call"|"read", "confidence": "certain"|"weak",
 ///                "enabled": bool (default true; false = second-order, on via second_order),
-///                "categories": [ "sql"|"cmd"|"path", ... ] (optional; default every rule --
+///                "categories": [ "sql"|"cmd"|"path"|"deser"|"html"|"log"|"fmt"|"redirect"|"regex",
+///                ... ] (optional; default every rule --
 ///                under an unlisted rule the value is TRUSTED and the branch stops clean;
 ///                an unknown category raises ELintConfigError),
 ///                "trusted_args": [ str, ... ] (optional; a 'call' whose argument list, read
@@ -40,7 +43,8 @@ unit DRagLint.Lint.TaintRules;
 ///                "to": "result"|"receiver"|"outparam" (default "result"),
 ///                "out": int (the outparam position when "to" = "outparam"; else -1) }
 ///                                                                   -> TTaintPropagatorEntry
-///   SANITIZER  { "name": str, "sanitizes": [ "sql"|"cmd"|"path"|"all", ... ] }
+///   SANITIZER  { "name": str, "sanitizes": [ "sql"|"cmd"|"path"|"deser"|"html"|"log"|"fmt"|
+///                "redirect"|"regex"|"all", ... ] }
 ///                                                                    -> TTaintSanitizerEntry
 /// The `taint` object of the lint config MERGES additively: keys "sources", "sinks",
 /// "propagators", "sanitizers" (same row shapes, appended), "disable": [str] (removes a
@@ -68,7 +72,7 @@ unit DRagLint.Lint.TaintRules;
 /// symbol_id = symbols.id of the routine (by qualified_name), file_id = files.id (by path),
 /// owner_id = the routine's parent class symbols.id or 0, every position = the
 /// refs.start_line/start_col of the ref at that site; kinds = the DF_* text values;
-/// via_local/cond 0|1. The INSERT script is tests\lint-project\taint\fixture_rows.py
+/// via_local/cond 0|1. The INSERT script is tests\lint-project\taint\fixture_rows.ps1
 /// (python sqlite3, the run_purity_emit technique); a real T1 index of the same fixture
 /// must give a superset of those rows.
 /// All .pas source: strict 7-bit ASCII, CRLF line endings, no BOM.
@@ -95,12 +99,27 @@ const
   TAINT_RULE_HTML  = 'taint-html-output';
   /// <summary>Rule id (v156 TAINT-1, G-14): tainted data reaches a log sink (warning, CWE-117); OFF by default.</summary>
   TAINT_RULE_LOG   = 'taint-log';
+  /// <summary>Rule id (v167 RC-G5, #66): tainted data reaches the FORMAT slot of a format routine -- Format / WideFormat / FmtStr / StrFmt / StrLFmt / FormatBuf / TStringBuilder.AppendFormat / Exception.CreateFmt (warning, CWE-134); OFF by default.</summary>
+  /// <remarks>Only the format argument is a sink: a literal format with tainted ARGUMENTS is fine. Command-line sources (categories sql, cmd) are trusted for this rule.</remarks>
+  TAINT_RULE_FMT      = 'taint-format-string';
+  /// <summary>Rule id (v167 RC-G5, #67): tainted data reaches a redirect target -- TWebResponse.SendRedirect / .Location, TIdHTTPResponseInfo.Redirect / .Location (warning, CWE-601); OFF by default.</summary>
+  /// <remarks>SetCustomHeader('Location', V) is not catalogued (a sink row cannot condition on argument 0's value); a same-site relative path cannot be told from an absolute URL, so every tainted target reports.</remarks>
+  TAINT_RULE_REDIRECT = 'taint-open-redirect';
+  /// <summary>Rule id (v167 RC-G5, #68): tainted data reaches a regular-expression PATTERN -- TRegEx.Create, the static TRegEx.IsMatch / Match / Matches / Replace / Split pattern argument, TPerlRegEx.RegEx (warning, CWE-1333); OFF by default.</summary>
+  /// <remarks>The input argument is never a sink; TRegEx.Escape / TPerlRegEx.EscapeRegExChars sanitize (category regex).</remarks>
+  TAINT_RULE_REGEX    = 'taint-regex-injection';
   /// <summary>Sanitizer category of TAINT_RULE_DESER.</summary>
   TAINT_CAT_DESER  = 'deser';
   /// <summary>Sanitizer category of TAINT_RULE_HTML.</summary>
   TAINT_CAT_HTML   = 'html';
   /// <summary>Sanitizer category of TAINT_RULE_LOG.</summary>
   TAINT_CAT_LOG    = 'log';
+  /// <summary>Sanitizer category of TAINT_RULE_FMT (v167 RC-G5).</summary>
+  TAINT_CAT_FMT      = 'fmt';
+  /// <summary>Sanitizer category of TAINT_RULE_REDIRECT (v167 RC-G5).</summary>
+  TAINT_CAT_REDIRECT = 'redirect';
+  /// <summary>Sanitizer category of TAINT_RULE_REGEX (v167 RC-G5).</summary>
+  TAINT_CAT_REGEX    = 'regex';
   /// <summary>Sanitizer category of TAINT_RULE_SQL.</summary>
   TAINT_CAT_SQL   = 'sql';
   /// <summary>Sanitizer category of TAINT_RULE_CMD.</summary>
@@ -147,8 +166,8 @@ type
   /// <summary>One SINK catalogue row (rules\taint-sinks.json "sinks"[]).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.SinkShapeMatches (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.SinkMatches (DRagLint.Lint.TaintRules.pas) ? (+1 more)</para>
-  /// <para>Used in units: DRagLint.Lint.TaintRules</para>
+  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.SinkShapeMatches (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.V156.TAINTEXC.TExcRun.AddSink (DRagLint.V156.TAINTEXC.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.Lint.TaintRules, DRagLint.V156.TAINTEXC</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTaintSinkEntry = record
@@ -207,8 +226,8 @@ type
   /// object of the lint config (see the unit remarks for the JSON shape).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintConfig.Defaults (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.Lint.TaintRules</para>
+  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintConfig.Defaults (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.Lint.TaintRules, DRagLint.V156.TAINTEXC</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTaintConfig = record
@@ -257,8 +276,8 @@ type
   /// `taint: sinks N, keys N, rows read N, library hops N, hits N, partial keys N, depth caps N, N ms`.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.Check (DRagLint.Lint.TaintRules.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.TaintRules</para>
+  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.Check (DRagLint.Lint.TaintRules.pas), DRagLint.V156.TAINTEXC.TExcRun.Execute (DRagLint.V156.TAINTEXC.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.TaintRules, DRagLint.V156.TAINTEXC</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTaintStats = record
@@ -298,8 +317,8 @@ type
   /// <summary>The three taint rules over a store's data_flows facts.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas), DRagLint.V156.TAINTEXC.TExcRun.Execute (DRagLint.V156.TAINTEXC.pas), DRagLint.V156.TAINTEXC.TV156TaintExc.Check (DRagLint.V156.TAINTEXC.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.V156.TAINTEXC</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTaintRules = class
@@ -320,7 +339,7 @@ type
       /// ONE stderr note per process naming it, so an empty catalogue never reads as a clean
       /// run.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas), DRagLint.V156.TAINTEXC.TV156TaintExc.Check (DRagLint.V156.TAINTEXC.pas)</para>
       /// <para>Calls: DRagLint.Lint.TaintRules.AppendEntries, DRagLint.Lint.TaintRules.ApplyScalars, DRagLint.Lint.TaintRules.InStrs, DRagLint.Lint.TaintRules.ParseObject, DRagLint.Lint.TaintRules.TTaintConfig.Defaults, IfThen, ParamStr, Writeln</para>
       /// <para>Returns: TTaintConfig.Defaults</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 67 lines (full implementation)</para>
@@ -355,15 +374,15 @@ type
       /// ACfg.MaxRounds times until nothing grows (AStats.PartialKeys counts sinks still
       /// growing at the cap). Not thread-safe.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows, DRagLint.Lint.TaintRules.TTaintWalker.Create, DRagLint.Lint.TaintRules.TTaintWalker.Run</para>
-      /// <para>Returns: nil; W.Run(AScopeFileIds)</para>
+      /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas), DRagLint.V156.TAINTEXC.TExcRun.Execute (DRagLint.V156.TAINTEXC.pas)</para>
+      /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows, DRagLint.Lint.TaintRules.MergeExcFindings, DRagLint.Lint.TaintRules.TTaintWalker.Create, DRagLint.Lint.TaintRules.TTaintWalker.Run, DRagLint.V156.TAINTEXC.TV156TaintExc.Check, DRagLint.V156.TAINTEXC.TV156TaintExc.UseConfig</para>
       /// <para>Mutates: AStats (out)</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows"/>
+      /// <seealso cref="DRagLint.Lint.TaintRules.MergeExcFindings"/>
       /// <seealso cref="DRagLint.Lint.TaintRules.TTaintWalker.Create"/>
       /// <seealso cref="DRagLint.Lint.TaintRules.TTaintWalker.Run"/>
-      /// <seealso cref="DRagLint.Lint.TaintRules.TTaintRules.LoadConfig"/>
+      /// <seealso cref="DRagLint.V156.TAINTEXC.TV156TaintExc.Check"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>;
@@ -415,6 +434,10 @@ const
   WEAK_TEXT_LEAF = 'Text';
   REF_TYPE_USE   = 'type_use';
   DIR_OVERRIDE   = 'override';
+  { v167 RC-G5: the CWE texts of the three new rules (rule default and sink-row cwe alike) }
+  CWE_TEXT_FMT      = 'CWE-134 uncontrolled format string';
+  CWE_TEXT_REDIRECT = 'CWE-601 open redirect';
+  CWE_TEXT_REGEX    = 'CWE-1333 regular-expression injection';
 
 var
   GMissingNoted: Boolean = False;
@@ -522,8 +545,8 @@ type
     function  BodyMentions(AStore: Integer; const S: TSymbol; const ANames: string): Boolean;
     function  FieldTagOf(AStore: Integer; const T: TSymbol; const ARow: TDataFlowRow): string;
     function  FieldPruned(const H: THit; const ASink: TSymbol): Boolean;
-    procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean = False);
-    function  Tagged(const ASum: TSummary; const ATag: string): TSummary;
+    class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean = False); static;
+    class function  Tagged(const ASum: TSummary; const ATag: string): TSummary; static;
     function  PathOf(AStore: Integer; AFileId: Int64): string;
     function  CallArgText(AStore: Integer; AFileId: Int64; ALine, ACol: Integer): string;
     function  ShortName(AStore: Integer; const ASym: TSymbol): string;
@@ -535,7 +558,7 @@ type
                         const AIdx: TArray<Integer>): TArray<TDataFlowRow>;
     function  ProjectHasRoutine(const AName: string): Boolean;
     function  LibRoutinesNamed(const AName, ARecvType: string): TArray<TSymbol>;
-    function  IsRoutine(const S: TSymbol): Boolean;
+    class function  IsRoutine(const S: TSymbol): Boolean; static;
     function  DeclaredTypeOf(AStore: Integer; const X: TSymbol; const AIdent: string): string;
     function  TypeIs(AStore: Integer; AFileId: Int64; const AType, AWanted: string): Boolean;
     function  ReceiverTypeOf(AStore: Integer; const ARefs: TArray<TReference>): string;
@@ -620,6 +643,9 @@ begin
   else if SameText(ARule, TAINT_RULE_DESER) then Result:= TAINT_CAT_DESER
   else if SameText(ARule, TAINT_RULE_HTML) then Result:= TAINT_CAT_HTML
   else if SameText(ARule, TAINT_RULE_LOG) then Result:= TAINT_CAT_LOG
+  else if SameText(ARule, TAINT_RULE_FMT) then Result:= TAINT_CAT_FMT
+  else if SameText(ARule, TAINT_RULE_REDIRECT) then Result:= TAINT_CAT_REDIRECT
+  else if SameText(ARule, TAINT_RULE_REGEX) then Result:= TAINT_CAT_REGEX
   else Result:= TAINT_CAT_SQL;
 end;
 
@@ -630,6 +656,9 @@ begin
   else if SameText(ARule, TAINT_RULE_DESER) then Result:= 'CWE-502 unsafe deserialization'
   else if SameText(ARule, TAINT_RULE_HTML) then Result:= 'CWE-79 cross-site scripting'
   else if SameText(ARule, TAINT_RULE_LOG) then Result:= 'CWE-117 log forging'
+  else if SameText(ARule, TAINT_RULE_FMT) then Result:= CWE_TEXT_FMT
+  else if SameText(ARule, TAINT_RULE_REDIRECT) then Result:= CWE_TEXT_REDIRECT
+  else if SameText(ARule, TAINT_RULE_REGEX) then Result:= CWE_TEXT_REGEX
   else Result:= 'CWE-89 SQL injection';
 end;
 
@@ -646,12 +675,16 @@ begin
   else if SameText(ACwe, 'CWE-502') then Result:= 'CWE-502 unsafe deserialization'
   else if SameText(ACwe, 'CWE-79') then Result:= 'CWE-79 cross-site scripting'
   else if SameText(ACwe, 'CWE-117') then Result:= 'CWE-117 log forging'
+  else if SameText(ACwe, 'CWE-134') then Result:= CWE_TEXT_FMT
+  else if SameText(ACwe, 'CWE-601') then Result:= CWE_TEXT_REDIRECT
+  else if SameText(ACwe, 'CWE-1333') then Result:= CWE_TEXT_REGEX
   else Result:= ACwe;
 end;
 
 function RuleBaseSeverity(const ARule: string): string;
 begin
-  Result:= if SameText(ARule, TAINT_RULE_PATH) or SameText(ARule, TAINT_RULE_LOG) then SEV_WARNING else SEV_ERROR;
+  Result:= if MatchText(ARule, [TAINT_RULE_PATH, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX])
+           then SEV_WARNING else SEV_ERROR;
 end;
 
 function DropSeverity(const ASev: string): string;
@@ -770,7 +803,8 @@ begin
       Src.Categories:= JStrs(O, 'categories');
       Src.TrustedArgs:= JStrs(O, 'trusted_args');
       for Cat in Src.Categories do
-        if not MatchText(Cat, [TAINT_CAT_SQL, TAINT_CAT_CMD, TAINT_CAT_PATH, TAINT_CAT_DESER, TAINT_CAT_HTML, TAINT_CAT_LOG]) then
+        if not MatchText(Cat, [TAINT_CAT_SQL, TAINT_CAT_CMD, TAINT_CAT_PATH, TAINT_CAT_DESER, TAINT_CAT_HTML, TAINT_CAT_LOG,
+                               TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX]) then
           raise ELintConfigError.CreateFmt('taint: source "%s" in %s names unknown category "%s"', [Src.Id, AWhat, Cat]);
       if Src.Name <> '' then ACfg.Sources:= ACfg.Sources + [Src];
     end;
@@ -795,7 +829,8 @@ begin
       Snk.ReceiverSuffix:= JStr(O, 'receiver_suffix', '');
       Snk.TypeName      := JStr(O, 'type', '');
       Snk.Cwe           := JStr(O, 'cwe', '');
-      if not MatchText(Snk.Rule, [TAINT_RULE_SQL, TAINT_RULE_CMD, TAINT_RULE_PATH, TAINT_RULE_DESER, TAINT_RULE_HTML, TAINT_RULE_LOG]) then
+      if not MatchText(Snk.Rule, [TAINT_RULE_SQL, TAINT_RULE_CMD, TAINT_RULE_PATH, TAINT_RULE_DESER, TAINT_RULE_HTML, TAINT_RULE_LOG,
+                                  TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX]) then
         raise ELintConfigError.CreateFmt('taint: sink "%s" in %s names unknown rule "%s"', [Snk.Id, AWhat, Snk.Rule]);
       if Snk.Name <> '' then ACfg.Sinks:= ACfg.Sinks + [Snk];
     end;
@@ -1322,7 +1357,7 @@ end;
 { SLZ-TAINTFP: ASum with every hit and parameter narrowed to fields ATag of an out
   parameter ('' leaves it as it is). A hit already narrowed deeper keeps its first TagAt
   and gains the names: either set may be what a later reader has to name. }
-function TTaintWalker.Tagged(const ASum: TSummary; const ATag: string): TSummary;
+class function TTaintWalker.Tagged(const ASum: TSummary; const ATag: string): TSummary;
 var
   I: Integer;
 begin
@@ -1445,7 +1480,7 @@ begin
   if not FEdgeRoutines.ContainsKey(RK) then
   begin
     FEdgeRoutines.Add(RK, True);
-    for E in FStores[AStore].GetCallEdgesFromSymbol(AEnclosing) do
+    for E in CallEdgesOnly(FStores[AStore].GetCallEdgesFromSymbol(AEnclosing)) do
     begin
       K:= Format('%d|%d', [AStore, E.RefId]);
       if not FEdges.TryGetValue(K, L) then L:= nil;
@@ -1508,7 +1543,7 @@ begin
       Result:= Result + [Row];
 end;
 
-function TTaintWalker.IsRoutine(const S: TSymbol): Boolean;
+class function TTaintWalker.IsRoutine(const S: TSymbol): Boolean;
 begin
   Result:= S.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
 end;
@@ -1841,7 +1876,7 @@ end;
 
 { SLZ-TAINTFP: a parameter reaching only fields ATag ('' = the whole value); the whole
   value wins over any tag, two tags unite. }
-procedure TTaintWalker.AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean);
+class procedure TTaintWalker.AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean);
 var
   I: Integer;
 begin
@@ -2239,7 +2274,7 @@ begin
   try
     Bases:= [X] + BaseMethods(X);
     for B in Bases do
-      for Caller in FStores[STORE_PROJECT].FindResolvedCallers(B.Id) do
+      for Caller in ResolvedCallsOnly(FStores[STORE_PROJECT].FindResolvedCallers(B.Id)) do
       begin
         if Caller.EnclosingSymbolId <= 0 then Continue;
         if (not SameText(Caller.Confidence, CONF_CERTAIN)) and not FCfg.FollowAmbiguous then Continue;

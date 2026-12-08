@@ -1,0 +1,8 @@
+{
+  "id": "ctor-dtor-name",
+  "category": "naming",
+  "severity": "info",
+  "enabled": true,
+  "message": "A constructor of a class should be called Create* and a destructor Destroy; other names break the Delphi convention and hide the ownership contract.",
+  "warn_capture": "warn"
+}

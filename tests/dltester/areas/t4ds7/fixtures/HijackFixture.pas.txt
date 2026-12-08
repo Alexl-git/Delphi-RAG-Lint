@@ -1,0 +1,68 @@
+unit HijackFixture;
+
+interface
+
+type
+  TAlpha = class
+  public
+    AlphaField: Integer;
+  end;
+
+  TBeta = class
+  public
+    BetaField: Integer;
+  end;
+
+var
+  Shade: TAlpha;
+
+procedure First(Item: TAlpha; Gadget: TAlpha; Pos: TAlpha); { decl-first }
+procedure Second(Item: TBeta); { decl-second }
+procedure Third;
+procedure Outer;
+procedure Zeta(Shade: TBeta);
+
+implementation
+
+var
+  Gadget: TBeta;
+
+procedure First(Item: TAlpha; Gadget: TAlpha; Pos: TAlpha);
+begin
+  Item.AlphaField := 1; { first-item }
+  Gadget.AlphaField := Length(Pos.ClassName); { first-gadget }
+end;
+
+procedure Second(Item: TBeta);
+var
+  Probe: TBeta;
+begin
+  Item.BetaField := 2; { second-item }
+  Probe := Item; { second-bare }
+end;
+
+procedure Third;
+begin
+  Gadget.BetaField := 3; { third-gadget }
+  if Gadget <> nil then Gadget.BetaField := Pos('a', 'abc'); { third-bare }
+end;
+
+procedure Outer;
+var
+  Item: TBeta;
+
+  procedure Inner;
+  begin
+    Item.BetaField := 4; { inner-item }
+  end;
+
+begin
+  Inner;
+end;
+
+procedure Zeta(Shade: TBeta);
+begin
+  Shade.BetaField := 5; { zeta-shade }
+end;
+
+end.

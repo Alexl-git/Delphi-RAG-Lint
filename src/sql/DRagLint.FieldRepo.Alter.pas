@@ -42,9 +42,21 @@ const
 
 type
   /// <summary>Raised on a request that cannot be planned (unknown table, bad --rename / --order).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.Alter.ParseRenames (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.CheckRequest (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterApply.RunSafe (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterFacts.ReadRepoTable (DRagLint.FieldRepo.AlterFacts.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterApply, DRagLint.FieldRepo.AlterFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EFrAlterError = class(Exception);
 
   /// <summary>One data column as the repository holds it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.DomainOf (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.FinalNames (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.IsRepoName (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.AlterFacts.ReadColumn (DRagLint.FieldRepo.AlterFacts.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrRepoColumn = record
     Name: string;
     DomainName: string;
@@ -57,6 +69,12 @@ type
   end;
 
   /// <summary>The repository's facts of one table.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.CLI.RepoAlter.ReadRepository (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.FieldRepo.Alter.PlanAlter (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.AlterFacts.ReadRepoTable (DRagLint.FieldRepo.AlterFacts.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrRepoTable = record
     TableName: string;
     /// <summary>False = the repository has no data column row for the table.</summary>
@@ -70,12 +88,24 @@ type
   end;
 
   /// <summary>One explicit rename.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.ParseRenames (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.CheckRequest (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.IsRenameSource (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.RenameTo (DRagLint.FieldRepo.Alter.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Alter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrRename = record
     OldName: string;
     NewName: string;
   end;
 
   /// <summary>What the caller asked for beyond the diff.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoAlter.pas), declaration (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.PlanAlter (DRagLint.FieldRepo.Alter.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.FieldRepo.Alter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrAlterOptions = record
     /// <summary>Offers the add-copy-drop-rename path for refused type changes.</summary>
     SafePath: Boolean;
@@ -85,9 +115,20 @@ type
   end;
 
   /// <summary>What a change is.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas), declaration (DRagLint.FieldRepo.AlterReport.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.IdOf (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.NewChange (DRagLint.FieldRepo.Alter.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrAlterKind = (fakCreateDomain, fakRename, fakType, fakNullability, fakAdd, fakDrop, fakSafeType, fakOrder);
 
   /// <summary>A question to the live data, asked before anything is written.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.Precheck (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterApply.RunPrechecks (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterReport.JsonPrechecks (DRagLint.FieldRepo.AlterReport.pas), DRagLint.FieldRepo.AlterReport.PrecheckLines (DRagLint.FieldRepo.AlterReport.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterApply, DRagLint.FieldRepo.AlterReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrPrecheck = record
     Sql: string;
     /// <summary>BLOCK_ code when the count is not zero; '' = information only.</summary>
@@ -99,6 +140,12 @@ type
   end;
 
   /// <summary>The statements of one safe-path change; three transactions (see DRagLint.FieldRepo.AlterApply).</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas) ?, declaration (DRagLint.FieldRepo.AlterApply.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.BuildSafeSteps (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterReport.JsonSafe (DRagLint.FieldRepo.AlterReport.pas) ?</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterApply, DRagLint.FieldRepo.AlterReport</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrSafeSteps = record
     Column: string;
     TempColumn: string;
@@ -112,6 +159,12 @@ type
   end;
 
   /// <summary>One planned change: the shared change-set record plus how to do it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.NewChange (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.AlterApply.FindPlanned (DRagLint.FieldRepo.AlterApply.pas) (+25 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterApply, DRagLint.FieldRepo.AlterReport, DRagLint.FieldRepo.SchemaHook</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrAlterChange = record
     Change: TFrChange;
     Kind: TFrAlterKind;
@@ -131,6 +184,12 @@ type
   end;
 
   /// <summary>An ordered plan for one table.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.CLI.RepoAlter.ChosenIds (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.CLI.RepoAlter.SelectLines (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.FieldRepo.Alter.PlanAlter (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.Run (DRagLint.FieldRepo.Alter.pas) (+17 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterApply, DRagLint.FieldRepo.AlterReport, DRagLint.FieldRepo.SchemaHook, DRagLint.FieldRepo.SchemaHookMicronite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TFrAlterPlan = record
     TableName: string;
     DatabaseName: string;
@@ -143,9 +202,27 @@ type
     LiveFingerprint: string;
     /// <summary>The plan as the shared change set (direction repo-to-db).</summary>
     /// <returns>The changes in id order.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoAlter.ChosenIds (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.AlterApply.SelectAlterIds (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterReport.RenderAlterText (DRagLint.FieldRepo.AlterReport.pas)</para>
+    /// <para>Calls: Default</para>
+    /// <para>Returns: Default(TFrChangeSet)</para>
+    /// <para>Reads: Changes</para>
+    /// <para>Effect-free (proven)</para>
+    /// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.Hash"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function ChangeSet: TFrChangeSet;
     /// <summary>Hash of everything the plan would execute plus the live fingerprint.</summary>
     /// <returns>A hex SHA-256.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.RepoAlter.SelectLines (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.AlterApply.CheckTicket (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterApply.RunPrechecks (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterReport.RenderAlterJson (DRagLint.FieldRepo.AlterReport.pas), DRagLint.FieldRepo.AlterReport.RenderAlterText (DRagLint.FieldRepo.AlterReport.pas)</para>
+    /// <para>Returns: THashSHA2.GetHashString(VText.ToString)</para>
+    /// <para>Reads: LiveFingerprint, DatabaseName, TableName, HookAfter, HookBefore, Changes</para>
+    /// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Hash: string;
   end;
 
@@ -157,27 +234,60 @@ type
 /// <returns>Changes in execution order: domains, renames, types, nullability, adds, drops, safe types, order.</returns>
 /// <exception cref="EFrAlterError">The table is missing on either side or is not a plain table; a rename or the order
 /// names a column that is not there.</exception>
-/// <remarks>Pure and deterministic. A change Firebird would refuse, or accept and lose data, is BLOCKED with a reason.
+/// <remarks>
+/// Pure and deterministic. A change Firebird would refuse, or accept and lose data, is BLOCKED with a reason.
 /// Drops, DROP NOT NULL, safe-path changes and the widening of a column other objects use (Dependents) are never
-/// checked.</remarks>
+/// checked.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Alter.TAlterPlanner.Run</para>
+/// <para>Returns: VPlanner.Run</para>
+/// <seealso cref="DRagLint.FieldRepo.Alter.TAlterPlanner.Run"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanAlter(const pRepo: TFrRepoTable; const pLive: TFrTableFacts; const pOptions: TFrAlterOptions;
   const pDialect: IFrDbDialect): TFrAlterPlan;
 
 /// <summary>Hash of the live facts; a difference at apply time means somebody changed the table meanwhile.</summary>
 /// <param name="pLive">The facts.</param>
 /// <returns>A hex SHA-256.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Alter.TAlterPlanner.Run (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterApply.CheckTicket (DRagLint.FieldRepo.AlterApply.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Alter.LiveFingerprint.AddType</para>
+/// <para>Returns: THashSHA2.GetHashString(VText.ToString)</para>
+/// <seealso cref="DRagLint.FieldRepo.Alter.LiveFingerprint.AddType"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LiveFingerprint(const pLive: TFrTableFacts): string;
 
 /// <summary>True when two types are the same for the repository (precision is ignored: it holds none).</summary>
 /// <param name="pLeft">One type.</param>
 /// <param name="pRight">The other type.</param>
 /// <returns>True when equal.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Alter.TAlterPlanner.DomainOf (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.PlanDirectType (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.Alter.TypeVerdict (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterApply.VerifyColumn (DRagLint.FieldRepo.AlterApply.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Alter.ExactRank, DRagLint.FieldRepo.Alter.IsChar, DRagLint.FieldRepo.Alter.OctetsDiffer, DRagLint.FieldRepo.Alter.SameLength</para>
+/// <para>Returns: pLeft.FieldType = pRight.FieldType; SameLength(pLeft, pRight) and not OctetsDiffer(pLeft, pRight); pLeft.SubType = pRight.SubType; (pLeft.Scale = pRight.Scale) and ((ExactRank(pLeft) = 0) or (pLeft.SubType = pRight.SubType))</para>
+/// <seealso cref="DRagLint.FieldRepo.Alter.ExactRank"/>
+/// <seealso cref="DRagLint.FieldRepo.Alter.IsChar"/>
+/// <seealso cref="DRagLint.FieldRepo.Alter.OctetsDiffer"/>
+/// <seealso cref="DRagLint.FieldRepo.Alter.SameLength"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SameType(const pLeft, pRight: TFrTypeFacts): Boolean;
 
 /// <summary>Parses `--rename OLD=NEW[,OLD=NEW]`.</summary>
 /// <param name="pText">The option value; '' = none.</param>
 /// <returns>The renames, upper-case.</returns>
 /// <exception cref="EFrAlterError">An item is not OLD=NEW.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoAlter.ReadArgs (DRagLint.CLI.RepoAlter.pas)</para>
+/// <para>Calls: Trim</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParseRenames(const pText: string): TArray<TFrRename>;
 
 implementation

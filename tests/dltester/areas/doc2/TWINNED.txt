@@ -21,10 +21,11 @@ run_doc_recursion_and_seealso.ps1 -> DLT.Doc2.RecursionSeealso
 run_doc_seealso.ps1 -> DLT.Doc2.Seealso
 run_doc_since.ps1 -> DLT.Doc2.Since
 run_v1541_REGTAG.ps1 -> DLT.Doc2.V1541RegTag
+run_doc_reap_cross_project.ps1 -> DLT.Doc2.ReapCrossProject (tests\autotest; 1.67 DOC-REAP-FIX)
 run_doc_verb.ps1 -> DLT.Doc2.Verb
 
 SKIPPED
-(none) -- all 23 runners on the list are twinned. Notes:
+(none) -- all 24 runners on the list are twinned. Notes:
   run_doc_p2_index.ps1 has two modes in one runner; twinned as two fixtures (P2IndexReuse, P2IndexHatch).
   run_doc_p3_store19.ps1: PRAGMA table_info is refused by the sql verb; the twin reads the CREATE TABLE text from sqlite_master.
   run_doc_since.ps1 spawns the real git.exe; run_v1541_REGTAG.ps1 and run_doc_p3_indent.ps1 replay their scenario once in SetupFixture (TD2Rec) with one test per old Check key.

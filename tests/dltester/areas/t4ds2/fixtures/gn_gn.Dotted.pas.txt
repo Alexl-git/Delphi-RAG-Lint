@@ -1,0 +1,12 @@
+unit gn.Dotted;
+
+interface
+
+type
+  TDotted = class
+    FValue: Integer;
+  end;
+
+implementation
+
+end.

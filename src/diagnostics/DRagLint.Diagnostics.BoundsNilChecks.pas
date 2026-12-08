@@ -27,6 +27,9 @@ unit DRagLint.Diagnostics.BoundsNilChecks;
                            have p = q and the odd row repeats another row's q; a
                            2-row run is a hit only when the two lhs members are a
                            known axis pair (Left/Top, Width/Height, X/Y, Min/Max).
+                           Silent (1.67 FP-F4) when B's declared type is a record or
+                           class of this unit with no ancestor that has no member p:
+                           q is then the only choice and B.p would not compile.
                            hint. Fixable (risky): the odd rhs member becomes p.
     index-possibly-out-of-range : ON (1.52 IDXRANGE3, spec 2026-11-16-index-possibly-out-of-range-design.md).
                            A[idx] where A is a static or dynamic array and idx a routine local
@@ -240,14 +243,14 @@ type
     function StoreArgByValue(const AFn: string; APos: Integer): Boolean;
     function LocalArgByValue(const ACall: TTSNode; APos: Integer): Boolean;
     function Txt(const N: TTSNode): string;
-    function IsTrivia(const N: TTSNode): Boolean;
+    class function IsTrivia(const N: TTSNode): Boolean; static;
     procedure EmitAt(const ANode: TTSNode; const ARuleId, AMessage, ASeverity: string);
     function BareIdent(const N: TTSNode): string;
-    function OperatorType(const N: TTSNode): string;
-    function IsTypeLikeName(const AName: string): Boolean;
+    class function OperatorType(const N: TTSNode): string; static;
+    class function IsTypeLikeName(const AName: string): Boolean; static;
     function ClassifyType(const ATypeText: string; out ALo, AHi: Integer): TDeclKind;
     procedure NamesBefore(const ADecl, AType: TTSNode; AList: TList<string>);
-    procedure AddDecl(ADict: TDictionary<string, TDeclInfo>; const AName: string; const AInfo: TDeclInfo; AMergeAmbig: Boolean);
+    class procedure AddDecl(ADict: TDictionary<string, TDeclInfo>; const AName: string; const AInfo: TDeclInfo; AMergeAmbig: Boolean); static;
     procedure RecordDecl(const ADecl: TTSNode; ADict: TDictionary<string, TDeclInfo>; AMergeAmbig: Boolean);
     procedure CollectGlobals(const N: TTSNode);
     procedure CollectNamed(const N: TTSNode);
@@ -267,6 +270,8 @@ type
     procedure CollectAssigned(const N: TTSNode; ASet: TDictionary<string, Boolean>);
     procedure CheckNilBlock(const ABlock: TTSNode);
     procedure FlushCopyRun(ARows: TList<TCopyRow>);
+    function DeclTypeOf(const ANode: TTSNode; const AName: string): string;
+    function PairedMemberMissing(const ANode: TTSNode; const ABase, AMember: string): Boolean;
     function IsMemberCopy(const N: TTSNode): Boolean;
     procedure CheckCopyBlock(const ABlock: TTSNode);
     function IsBoundedArray(const AName: string; out AInfo: TDeclInfo): Boolean;
@@ -287,7 +292,7 @@ type
     function CaseOn(const ACase: TTSNode; const AIdx: string): Boolean;
     function HoldsSince(const ACtx: TIdxCtx; AFrom: Cardinal): Boolean;
     function LeavesBefore(const W, AAccess: TTSNode; AFrom: Cardinal; ALoopLeave: Boolean): Boolean;
-    function ExclusiveBranches(const W, AAccess: TTSNode): Boolean;
+    class function ExclusiveBranches(const W, AAccess: TTSNode): Boolean; static;
     function FixAnchorLine(const AAccess: TTSNode): Integer;
     procedure ProvenanceSides(var ACtx: TIdxCtx);
     procedure ApplyBranch(var ACtx: TIdxCtx; const C, P: TTSNode);
@@ -338,8 +343,8 @@ type
     function IsStepUp(const W: TTSNode; const AX: string): Boolean;
     function LocalLeast(const AX: string; ADepth: Integer; out AValue: Integer): Boolean;
     function IsLookupWrite(const W: TTSNode; out AText: string): Boolean;
-    function StmtDominates(const W, AAt: TTSNode): Boolean;
-    function LoopsAround(const N: TTSNode; AList: TList<TTSNode>): Integer;
+    class function StmtDominates(const W, AAt: TTSNode): Boolean; static;
+    class function LoopsAround(const N: TTSNode; AList: TList<TTSNode>): Integer; static;
     function ForOfCounter(const AX: string; const AAt: TTSNode): TTSNode;
     function IsOwnLocal(const AX: string): Boolean;
     function TouchedIn(const AX: string; AFrom, ATo: Cardinal; AWhole: Boolean = False): Boolean;
@@ -361,14 +366,14 @@ type
     procedure LeaveGuardsBefore(const AAt: TTSNode; AList: TList<TTSNode>);
     function ForCounterOverwritten(const AFor: TTSNode; AEvents: TList<TTSNode>): Boolean;
     function CalleeSizes(const ACall: TTSNode): string;
-    function CalleeArgLen(const ACall: TTSNode; ATarget: string): TSym;
+    function CalleeArgLen(const ACall: TTSNode; const ATarget: string): TSym;
     function OuterLenOf(const AArr: string): TSym;
     function CalleeResultLen(const ACall: TTSNode): TSym;
     function SelfBoundedFor(const ACtx: TIdxCtx; const F: TTSNode; C0, SLo: Integer): Boolean;
     procedure BuildCallIndex;
     function ParamNames(const AProc: TTSNode): TArray<string>;
     function LocalCalls(const AProc: TTSNode; out ASites: TList<TTSNode>): Boolean;
-    function EnclosingProc(const N: TTSNode): TTSNode;
+    class function EnclosingProc(const N: TTSNode): TTSNode; static;
     procedure EnterRoutine(const AProc: TTSNode; out ASaved: TBnSaved);
     procedure LeaveRoutine(const ASaved: TBnSaved);
     function TranslateSym(const S: TSym; const ACallee, AArgs: TTSNode): TSym;
@@ -390,7 +395,7 @@ type
     function GuardHolds(const ACond: TTSNode; ANegate: Boolean; AFrom: Cardinal; const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
     function LastStatement(const ABlock: TTSNode): TTSNode;
     function SiblingSide(const S: TTSNode; const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
-    function RunsInBlock(const N, AThen: TTSNode): Boolean;
+    class function RunsInBlock(const N, AThen: TTSNode): Boolean; static;
     function GuardSide(const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
     function RunsBefore(const N, AAt: TTSNode): Boolean;
     procedure NameFacts(const C: TTSNode; const AX: string; ANegate: Boolean; AFacts: TList<string>);
@@ -423,7 +428,7 @@ type
     function ConstSide(AV: Integer; const AQ: TSideQ): Boolean;
     function SideOf(const E: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
     function ChosenSide(const AIf: TTSNode; AElse: Boolean; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
-    function ZeroBased(const AQ: TSideQ): TSideQ;
+    class function ZeroBased(const AQ: TSideQ): TSideQ; static;
     function ElementRead(const N: TTSNode): Boolean;
     function CallSide(const N: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
     function HalfSide(const L, R: TTSNode; AShift: Boolean; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
@@ -522,7 +527,7 @@ begin
   Result:= TEncoding.UTF8.GetString(FSrc, S, E - S);
 end;
 
-function TBnRun.IsTrivia(const N: TTSNode): Boolean;
+class function TBnRun.IsTrivia(const N: TTSNode): Boolean;
 var
   T: string;
 begin
@@ -565,7 +570,7 @@ begin
   end;
 end;
 
-function TBnRun.OperatorType(const N: TTSNode): string;
+class function TBnRun.OperatorType(const N: TTSNode): string;
 var
   O: TTSNode;
 begin
@@ -575,7 +580,7 @@ begin
 end;
 
 { `TFoo.Create` / `TFoo.ClassName`: the left side is a type (T + capital), not an object that could be nil. }
-function TBnRun.IsTypeLikeName(const AName: string): Boolean;
+class function TBnRun.IsTypeLikeName(const AName: string): Boolean;
 begin
   Result:= (Length(AName) > 1) and (AName[1] = 'T') and CharInSet(AName[2], ['A'..'Z']);
 end;
@@ -737,7 +742,7 @@ begin
   end;
 end;
 
-procedure TBnRun.AddDecl(ADict: TDictionary<string, TDeclInfo>; const AName: string; const AInfo: TDeclInfo; AMergeAmbig: Boolean);
+class procedure TBnRun.AddDecl(ADict: TDictionary<string, TDeclInfo>; const AName: string; const AInfo: TDeclInfo; AMergeAmbig: Boolean);  // dl:ok boolean-flag-parameter@b137 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried mode switch: one body, two call-site shapes; splitting it would duplicate the body and change the signature its callers share, out of scope for a lint pass
 var
   Old: TDeclInfo;
   New: TDeclInfo;
@@ -1177,6 +1182,7 @@ begin
       for J:= 0 to ARows.Count - 1 do
         if (J <> OddIdx) and (ARows[J].Q = ARows[OddIdx].Q)
           and ((ARows.Count >= MIN_RUN_ROWS) or IsAxisPair(ARows[OddIdx].P, ARows[J].P)) then Hit:= True;
+      if Hit and PairedMemberMissing(ARows[OddIdx].Node, ARows[OddIdx].RBase, ARows[OddIdx].P) then Hit:= False;
       if Hit then
         EmitAt(ARows[OddIdx].Node, RULE_COPY_PASTE,
           Format('Assignment copies "%s.%s" like the row above/below -- likely a copy-paste typo (expected %s.%s)',
@@ -1184,6 +1190,89 @@ begin
     end;
   end;
   ARows.Clear;
+end;
+
+{ copy-paste-assignment (FP-F4, 1.67): the declared type of AName in the routine around ANode -- a parameter or a local of
+  a var section (not an inline var), lower case; '' when it is not found. Nested routines are not searched. }
+function TBnRun.DeclTypeOf(const ANode: TTSNode; const AName: string): string;
+
+  function Search(const N: TTSNode): string;
+  var
+    I    : Integer;
+    LType: TTSNode;
+    Names: TList<string>;
+  begin
+    Result:= '';
+    if (N.NodeType = 'declArg') or (N.NodeType = 'declVar') then
+    begin
+      LType:= N.ChildByField('type');
+      Names:= TList<string>.Create;
+      try
+        NamesBefore(N, LType, Names);
+        if Names.Contains(AName) then Result:= LowerCase(Trim(Txt(LType)));
+      finally
+        Names.Free;
+      end;
+      Exit;
+    end;
+    for I:= 0 to N.NamedChildCount - 1 do
+      if (N.NamedChild(I).NodeType <> 'defProc') and (N.NamedChild(I).NodeType <> 'lambda') then
+      begin
+        Result:= Search(N.NamedChild(I));
+        if Result <> '' then Exit;
+      end;
+  end;
+
+var
+  Proc: TTSNode;
+begin
+  Proc:= ANode.Parent;
+  while (not Proc.IsNull) and (Proc.NodeType <> 'defProc') do Proc:= Proc.Parent;
+  Result:= if Proc.IsNull then '' else Search(Proc);
+end;
+
+{ copy-paste-assignment (FP-F4, 1.67): `X.p := B.q` would be a slip only if B has a member p. True when B's declared type
+  (DeclTypeOf) is a record or class of this unit with no ancestor whose declaration never names AMember: q is then the only
+  choice, and the fix to B.p would not compile. Unknown types (another unit, generic, an ancestor) keep the finding. }
+function TBnRun.PairedMemberMissing(const ANode: TTSNode; const ABase, AMember: string): Boolean;
+
+  function FindClass(const N: TTSNode; const AType: string): TTSNode;
+  var
+    I: Integer;
+    C: TTSNode;
+  begin
+    Result:= Default(TTSNode);
+    if N.IsNull then Exit;
+    if (N.NodeType = 'declType') and SameText(Trim(Txt(N.ChildByField('name'))), AType) then
+    begin
+      for I:= 0 to N.NamedChildCount - 1 do
+      begin
+        C:= N.NamedChild(I);
+        if (C.NodeType = 'type') and (C.NamedChildCount > 0) then C:= C.NamedChild(0);
+        if C.NodeType = 'declClass' then Exit(C);
+      end;
+      Exit;
+    end;
+    for I:= 0 to N.NamedChildCount - 1 do
+    begin
+      Result:= FindClass(N.NamedChild(I), AType);
+      if not Result.IsNull then Exit;
+    end;
+  end;
+
+var
+  TypeName: string;
+  Cls     : TTSNode;
+  I       : Integer;
+begin
+  Result:= False;
+  TypeName:= DeclTypeOf(ANode, ABase);
+  if not IsValidIdent(TypeName) then Exit;
+  Cls:= FindClass(FRoot, TypeName);
+  if Cls.IsNull then Exit;
+  for I:= 0 to Cls.NamedChildCount - 1 do
+    if Cls.NamedChild(I).NodeType = 'typeref' then Exit;
+  Result:= not TRegEx.IsMatch(Txt(Cls), '\b' + TRegEx.Escape(AMember) + '\b', [roIgnoreCase]);
 end;
 
 { `A.p := B.q`: a plain assignment whose both sides are a member access with a simple member name. }
@@ -2155,7 +2244,7 @@ end;
 
 { W and AAccess sit in the two branches of one if / else (or two arms of one case): within one pass
   neither runs after the other. }
-function TBnRun.ExclusiveBranches(const W, AAccess: TTSNode): Boolean;
+class function TBnRun.ExclusiveBranches(const W, AAccess: TTSNode): Boolean;
 var
   P, BW, BA: TTSNode;
 begin
@@ -4091,7 +4180,7 @@ end;
 
 { W runs on every path that reaches AAt: W sits, through no control statement, in a statement list
   that holds AAt, and ends before it. }
-function TBnRun.StmtDominates(const W, AAt: TTSNode): Boolean;
+class function TBnRun.StmtDominates(const W, AAt: TTSNode): Boolean;
 var
   P: TTSNode;
 begin
@@ -4107,7 +4196,7 @@ begin
 end;
 
 { The loops around N inside its routine, innermost first, into AList (cleared); returns their count. }
-function TBnRun.LoopsAround(const N: TTSNode; AList: TList<TTSNode>): Integer;
+class function TBnRun.LoopsAround(const N: TTSNode; AList: TList<TTSNode>): Integer;
 var
   Q: TTSNode;
 begin
@@ -5111,7 +5200,7 @@ end;
 
 { The length the call ACall gives its Result (ATarget 'r') or its argument number ATarget: the
   Count / Length of the argument its sizer names (CalleeSizes); unknown otherwise. }
-function TBnRun.CalleeArgLen(const ACall: TTSNode; ATarget: string): TSym;
+function TBnRun.CalleeArgLen(const ACall: TTSNode; const ATarget: string): TSym;
 var
   Entry, Src, Kind: string;
   Args: TTSNode;
@@ -5334,7 +5423,7 @@ begin
 end;
 
 { The routine whose body holds N; null inside a lambda or outside any routine. }
-function TBnRun.EnclosingProc(const N: TTSNode): TTSNode;
+class function TBnRun.EnclosingProc(const N: TTSNode): TTSNode;
 begin
   Result:= N.Parent;
   while (not Result.IsNull) and (Result.NodeType <> 'defProc') do
@@ -5349,7 +5438,6 @@ procedure TBnRun.EnterRoutine(const AProc: TTSNode; out ASaved: TBnSaved);
 var
   Chain: TList<TTSNode>;
   P: TTSNode;
-  I: Integer;
 begin
   ASaved.Scopes  := FScopes;
   ASaved.LenAlias:= FLenAlias;
@@ -5370,7 +5458,7 @@ begin
       if P.NodeType = 'defProc' then Chain.Insert(0, P);
       P:= P.Parent;
     end;
-    for I:= 0 to Chain.Count - 1 do FScopes.Add(BuildScope(Chain[I]));
+    for var LItem in Chain do FScopes.Add(BuildScope(LItem));
   finally
     Chain.Free;
   end;
@@ -5765,9 +5853,7 @@ begin
       Stack.Delete(Stack.Count - 1);
       if N.IsNull or (N.EndByte <= AFrom) or (N.StartByte >= ATo) or (N.NodeType = 'lambda') then Continue;
       if (N.StartByte >= AFrom) and IsSizeChangeOf(N, AArr) then
-      begin
         Result:= not GrowsOnly(N, AArr);
-      end;
       for I:= 0 to N.ChildCount - 1 do Stack.Add(N.Child(I));
     end;
   finally
@@ -6017,7 +6103,7 @@ begin
 end;
 
 { N is AThen, or a statement of AThen's own list (it runs whenever AThen does). }
-function TBnRun.RunsInBlock(const N, AThen: TTSNode): Boolean;
+class function TBnRun.RunsInBlock(const N, AThen: TTSNode): Boolean;
 var
   P: TTSNode;
 begin
@@ -7056,7 +7142,7 @@ begin
 end;
 
 { AQ as the question "at least 0". }
-function TBnRun.ZeroBased(const AQ: TSideQ): TSideQ;
+class function TBnRun.ZeroBased(const AQ: TSideQ): TSideQ;
 begin
   Result:= AQ;
   Result.Lower:= True;

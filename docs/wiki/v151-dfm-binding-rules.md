@@ -23,10 +23,16 @@ is a binary form file. Findings point at the .dfm line.
   no visible data-aware control edits. A grid without explicit columns counts for every
   field of its dataset. Auto-increment, read-only, calculated and defaulted fields, and
   datasets no control is bound to (data modules), are skipped.
-* **disallowed-dfm-property** -- project policy. Entries are written in the existing
-  `disallowed.names` list of the lint config, with a name that starts `dfm:`:
-  `dfm:TButton.Cursor`, `dfm:*.ParentFont=False` (any class, optional value). `reason` and
-  `except` work as for the other disallowed entries. It reports only what the table lists.
+* **disallowed-dfm-property** -- project policy. Entries are written in the dedicated
+  `disallowed.dfm_properties` list of the lint config (1.67): `TButton.Cursor`,
+  `*.ParentFont=False` (any class, optional value); a name that is not `Class.Property` is a
+  config error. The older spelling -- a `disallowed.names` entry that starts `dfm:`
+  (`dfm:TButton.Cursor`) -- keeps working; both lists are read. `reason` and `except` work as
+  for the other disallowed entries. It reports only what the table lists.
+
+  ```json
+  { "disallowed": { "dfm_properties": [ { "name": "TFDConnection.Connected=True", "reason": "connect in code" } ] } }
+  ```
 
 ## Defaults and fixes
 There is no autofix: each finding needs a decision about the form. The defaults per rule

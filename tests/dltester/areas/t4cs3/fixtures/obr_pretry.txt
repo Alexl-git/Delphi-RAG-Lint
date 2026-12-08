@@ -1,0 +1,153 @@
+unit uObrPretry;
+interface
+procedure ProtectedSingle(const F: string);
+procedure ProtectedMulti(const F: string);
+procedure GenuineDead(const F: string);
+procedure UnrelatedTry(const F: string);
+procedure OverwrittenInBodyNowSilent(const F: string);
+procedure ProtectedAcrossLoop(const F: string);
+procedure LoopThenUnrelatedTry(const F: string);
+implementation
+uses System.SysUtils, System.Classes;
+
+{ The store guards the handler path: on an exception List must still be nil. }
+procedure ProtectedSingle(const F: string);
+var
+  List: TStringList;
+begin
+  List := nil;
+  try
+    List := TStringList.Create;
+    List.Add(F);
+  except
+    List := nil;
+  end;
+  if List <> nil then
+    Writeln(List.Count);
+end;
+
+{ Five inits, ONE shared try. Protection must cover every member of the run,
+  not merely the one closest to the try. }
+procedure ProtectedMulti(const F: string);
+var
+  A, B, C, D, E: TStringList;
+begin
+  A := nil;
+  B := nil;
+  C := nil;
+  D := nil;
+  E := nil;
+  try
+    A := TStringList.Create;
+    B := TStringList.Create;
+    C := TStringList.Create;
+    D := TStringList.Create;
+    E := TStringList.Create;
+    A.Add(F);
+  finally
+    A.Free;
+    B.Free;
+    C.Free;
+    D.Free;
+    E.Free;
+  end;
+end;
+
+{ POSITIVE CONTROL 1 -- an ordinary dead store, no try anywhere. MUST fire. }
+procedure GenuineDead(const F: string);
+var
+  N: Integer;
+begin
+  N := 1;
+  N := Length(F);
+  Writeln(N);
+end;
+
+{ POSITIVE CONTROL 2 -- a store before a try whose handler never MENTIONS Val.
+  MUST fire: this is what separates "the handler uses it" from "a try follows".
+
+  RESHAPED 2026-08-29: the overwrite (Val := Length(F)) sits ABOVE the try, not
+  inside it, so shape F cannot reach this case and the control keeps its teeth.
+  Val := 1 is still a store BEFORE a try -- ProtectedByFollowingTry skips the run
+  of sibling assignments to find it -- so flattening that guard to "a try
+  follows" still turns this red, which is the whole point. }
+procedure UnrelatedTry(const F: string);
+var
+  Val  : Integer;
+  Other: TStringList;
+begin
+  Val := 1;
+  Val := Length(F);
+  try
+    Other := TStringList.Create;
+    Other.Free;
+  except
+    Writeln('failed');
+  end;
+  Writeln(Val);
+end;
+
+{ THE CASE THAT FORCED THE 2026-08-26 RULING, kept verbatim and now asserting the
+  OPPOSITE. This is the original UnrelatedTry body: overwrite inside the try
+  body, handler silent about Val, Val read after the try. Shape F. The owner
+  reversed the ruling on 2026-08-29, so it MUST NOW BE SILENT. }
+procedure OverwrittenInBodyNowSilent(const F: string);
+var
+  Val  : Integer;
+  Other: TStringList;
+begin
+  Val := 1;
+  try
+    Val := Length(F);
+    Other := TStringList.Create;
+    Other.Free;
+  except
+    Writeln('failed');
+  end;
+  Writeln(Val);
+end;
+
+{ D15 (2026-09-23) -- the nil-inits and their shared try are separated by a
+  statement that never MENTIONS them (DRagLint.Report.Deps.pas:686-693 has a
+  `for G := ... do ProjUnitsPerGroup[G] := nil;` there). The finally still
+  frees each one when the try body raises before its own assignment, so each
+  init is still what makes that path safe. It used to fire, because the walk
+  to the try skipped only ASSIGNMENT siblings and stopped at the `for`. }
+procedure ProtectedAcrossLoop(const F: string);
+var
+  A, B: TStringList;
+  Arr : array[0..1] of TObject;
+  G   : Integer;
+begin
+  A := nil;
+  B := nil;
+  for G := 0 to 1 do Arr[G] := nil;
+  try
+    A := TStringList.Create;
+    B := TStringList.Create;
+    A.Add(F);
+  finally
+    A.Free;
+    B.Free;
+  end;
+end;
+
+{ POSITIVE CONTROL 3 for D15 -- the same intervening statement, but the
+  handler never mentions N and it is try..FINALLY (so shape F cannot apply).
+  N := 0 is genuinely dead and MUST still fire: skipping a statement that does
+  not mention the name must not degrade into "some try follows". }
+procedure LoopThenUnrelatedTry(const F: string);
+var
+  N, G: Integer;
+begin
+  N := 0;
+  for G := 0 to 1 do Writeln(G);
+  try
+    N := Length(F);
+  finally
+    Writeln('done');
+  end;
+  Writeln(N);
+end;
+
+end.

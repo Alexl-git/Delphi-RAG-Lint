@@ -406,7 +406,7 @@ type
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Convert.DfmReemit.ReemitBlock (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitBlock.HandleNested (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.DfmReemit.ReemitComponent (DRagLint.Convert.DfmReemit.pas), DRagLint.Convert.GlyphVacuum.HarvestFile (DRagLint.Convert.GlyphVacuum.pas)</para>
 /// <para>Calls: DRagLint.Convert.DfmReemit.ChildPosOf, DRagLint.Convert.DfmReemit.NodeText, DRagLint.Convert.DfmReemit.ObjectKeyword, DRagLint.Convert.DfmReemit.TReemitDfmNode.Create, DRagLint.Convert.DfmReemit.WalkNodeInto, DRagLint.Parser.DFM.tree_sitter_dfm, Integer, Move, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull (+8 more)</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 55 lines (full implementation)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 65 lines (full implementation)</para>
 /// <para>Mutates: ARoot (out)</para>
 /// <seealso cref="DRagLint.Convert.DfmReemit.ChildPosOf"/>
 /// <seealso cref="DRagLint.Convert.DfmReemit.NodeText"/>
@@ -1177,7 +1177,7 @@ end;
   rule set THIS block runs -- already through WithoutUnreachableRules;
   AAllRules / AUnreachable are the whole book and its records, handed on
   unchanged when an owned part re-enters ReemitComponent for its own block. }
-function ReemitBlock(const AFromBlock: string; const ARules: TConversionRuleSet;  // dl:ok cognitive-complexity@70b6, cyclomatic-complexity@18d6, method-too-long@01d5 -- REVIEWED 2026-11-22 SLZ-S07: cognitive-complexity measured 76 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 43 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 318 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+function ReemitBlock(const AFromBlock: string; const ARules: TConversionRuleSet;  // dl:ok cognitive-complexity@1e19, cyclomatic-complexity@c499, method-too-long@01d5, routine-nesting-depth@4566, data-clump@4566 -- SLZ-S07: cognitive-complexity measured 76 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 43 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 318 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried: the nested routines share ReemitBlock's locals and result; hoisting them is a refactor of its own, out of scope for a lint pass
   const AFrom, ATo: TClassRef; const ACastLib: TCastLib;
   const AAllRules: TConversionRuleSet; const AUnreachable: TArray<TUnreachablePath>): TReemitResult;
 var
@@ -2517,7 +2517,6 @@ var
   end;
 
 var
-  i: Integer;
   Leaf: TReemitDfmNode;
   Existing  : TReemitDfmNode;                  { step 5: the node a #default would overwrite }
   Superseded: TReemitDefaultSuperseded;
@@ -2626,9 +2625,9 @@ begin
 
     // 4. Per top-level F leaf, remap. Nested sub-objects are classified as an
     // owned part (recurse via #convert) or a contained child (copied verbatim).
-    for i:= 0 to FRoot.Children.Count - 1 do
+    for var LItem in FRoot.Children do
     begin
-      Leaf:= FRoot.Children[i];
+      Leaf:= LItem;
       if Leaf.Kind = dnkSubObject then HandleNested(Leaf)
       else RemapLeaf(Leaf, Leaf.Name);
     end;

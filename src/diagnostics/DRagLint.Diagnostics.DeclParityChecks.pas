@@ -14,8 +14,9 @@ unit DRagLint.Diagnostics.DeclParityChecks;
     unused-loop-variable     : for I := a to b do ... where I is not used in the body (OFF).
     property-references-itself (extension, accessor-body shape): a read accessor whose body
                                reads its own property, a write accessor that assigns it.
-  Pure AST; AStore is consulted only by hides-ancestor-virtual for ancestors that are not
-  declared in the file. }
+  Pure AST; AStore is consulted by hides-ancestor-virtual and property-accessor-name for ancestors
+  that are not declared in the file, ALibStore (1.67) by property-accessor-name alone, for ancestors
+  outside the project index. }
 
 interface
 
@@ -42,6 +43,9 @@ type
     /// <param name="ACfg">Effective lint configuration (unused by these rules).</param>
     /// <param name="AStore">Optional symbol store; nil when the run has no index. Used by hides-ancestor-virtual for ancestors declared in other units.</param>
     /// <param name="AFileId">File id within AStore (ignored when AStore is nil).</param>
+    /// <param name="ALibStore">Optional platform library store; nil when the run has none. property-accessor-name
+    /// reads it for ancestors the project index cannot climb (a TComponent's virtual SetName), so a property whose
+    /// Get/Set name is an inherited library virtual is not reported. hides-ancestor-virtual does not read it.</param>
     /// <returns>One finding per violation; empty when clean or unparsable. The CLI filters by --rule.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -56,7 +60,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AFile: string; const ACfg: TLintConfig;
-      const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>; static;
+      const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore): TArray<TLintFinding>; static;
   end;
 
 implementation
@@ -78,13 +82,15 @@ type
     FFile    : string;
     FSrc     : TBytes;
     FStore   : ISymbolStore;
-    FFileId  : Integer;
+    FLibStore: ISymbolStore;
+    FFileId  : Int64;
     FFindings: TList<TLintFinding>;
     FParents : TDictionary<string, TArray<string>>;
     FVirt    : TObjectDictionary<string, TDictionary<string, Boolean>>;
     FReadAcc : TDictionary<string, string>;
     FWriteAcc: TDictionary<string, string>;
     FStoreVirt: TObjectDictionary<string, TDictionary<string, Boolean>>;
+    FLibVirt : TObjectDictionary<string, TDictionary<string, Boolean>>;
     function NodeStr(const N: TTSNode): string;
     function LowerText(const N: TTSNode): string;
     procedure EmitSpan(const AFrom, ATo: TTSNode; const ARule, AMsg, ASev: string);
@@ -92,14 +98,15 @@ type
     class function StripGeneric(const S: string): string; static;
     class function LastSegment(const S: string): string; static;
     class function HasKeyword(const N: TTSNode; const AKinds: array of string): Boolean; static;
-    function IsDotRhs(const N: TTSNode): Boolean;
-    function IsAssignLhs(const N: TTSNode): Boolean;
+    class function IsDotRhs(const N: TTSNode): Boolean; static;
+    class function IsAssignLhs(const N: TTSNode): Boolean; static;
     function ClassNameOf(const ADeclType: TTSNode; out ACls: TTSNode): string;
     procedure GatherMembers(const N: TTSNode; AList: TList<TTSNode>);
     procedure CollectClass(const ACls: TTSNode; const AName: string);
     procedure CollectClasses(const N: TTSNode);
     function StoreVirtOf(const AParent: string): TDictionary<string, Boolean>;
-    function InheritsVirtual(const AClass, AName: string; ADepth: Integer): Boolean;
+    function LibVirtOf(const AParent: string): TDictionary<string, Boolean>;
+    function InheritsVirtual(const AClass, AName: string; ADepth: Integer; AWithLibrary: Boolean = False): Boolean;
     procedure CheckHides(const ACls: TTSNode; const AName: string);
     procedure CheckAccessorNames(const ACls: TTSNode; const AName: string);
     procedure CheckClasses(const N: TTSNode);
@@ -114,7 +121,8 @@ type
     procedure CheckLoop(const AFor: TTSNode);
     procedure VisitRoutines(const N: TTSNode);
   public
-    constructor Create(const AFile: string; const ASrc: TBytes; const AStore: ISymbolStore; AFileId: Int64);
+    constructor Create(const AFile: string; const ASrc: TBytes; const AStore: ISymbolStore; AFileId: Int64;
+      const ALibStore: ISymbolStore);
     destructor Destroy; override;
     function Run(const ARoot: TTSNode): TArray<TLintFinding>;
   end;
@@ -122,12 +130,13 @@ type
 { ---------------------------------------------------------------- plumbing }
 
 constructor TParityRun.Create(const AFile: string; const ASrc: TBytes; const AStore: ISymbolStore;
-  AFileId: Int64);
+  AFileId: Int64; const ALibStore: ISymbolStore);
 begin
   inherited Create;
   FFile     := AFile;
   FSrc      := ASrc;
   FStore    := AStore;
+  FLibStore := ALibStore;
   FFileId   := AFileId;
   FFindings := TList<TLintFinding>.Create;
   FParents  := TDictionary<string, TArray<string>>.Create;
@@ -135,6 +144,7 @@ begin
   FReadAcc  := TDictionary<string, string>.Create;
   FWriteAcc := TDictionary<string, string>.Create;
   FStoreVirt:= TObjectDictionary<string, TDictionary<string, Boolean>>.Create([doOwnsValues]);
+  FLibVirt  := TObjectDictionary<string, TDictionary<string, Boolean>>.Create([doOwnsValues]);
 end;
 
 destructor TParityRun.Destroy;
@@ -145,6 +155,7 @@ begin
   FReadAcc.Free;
   FWriteAcc.Free;
   FStoreVirt.Free;
+  FLibVirt.Free;
   inherited Destroy;
 end;
 
@@ -222,7 +233,7 @@ begin
   end;
 end;
 
-function TParityRun.IsDotRhs(const N: TTSNode): Boolean;
+class function TParityRun.IsDotRhs(const N: TTSNode): Boolean;
 var
   P, R: TTSNode;
 begin
@@ -232,7 +243,7 @@ begin
   Result:= (not R.IsNull) and (R.StartByte = N.StartByte) and (R.EndByte = N.EndByte);
 end;
 
-function TParityRun.IsAssignLhs(const N: TTSNode): Boolean;
+class function TParityRun.IsAssignLhs(const N: TTSNode): Boolean;
 var
   P, L: TTSNode;
 begin
@@ -364,8 +375,53 @@ begin
   for S in Names do Result.AddOrSetValue(LowerCase(S), True);
 end;
 
-{ True when a (transitive) ancestor of AClass declares AName virtual / dynamic / override. }
-function TParityRun.InheritsVirtual(const AClass, AName: string; ADepth: Integer): Boolean;
+{ 1.67 L5-LINTFIX: the virtual methods the PLATFORM LIBRARY declares for the part of AParent's chain the project
+  index cannot climb -- AParent itself when the project does not declare it (TComponent), else every unresolved
+  ancestor of its project chain (TMyBase = class(TComponent) in another project unit). A project store stops at
+  the first library ancestor, so TComponent.SetName was invisible and property-accessor-name demanded SetName for a
+  property whose setter cannot take that name (INBOX orm3-server-153, DB-RAD GetZNAME / SetZNAME for NAME).
+  Cached per ancestor name; never nil. }
+function TParityRun.LibVirtOf(const AParent: string): TDictionary<string, Boolean>;
+var
+  Leaves: TList<string>;
+  Sy    : TSymbol;
+  A     : TTypeAncestor;
+  Found : Boolean;
+begin
+  if FLibVirt.TryGetValue(AParent, Result) then Exit;
+  Result:= TDictionary<string, Boolean>.Create;
+  FLibVirt.Add(AParent, Result);
+  if FLibStore = nil then Exit;
+  Leaves:= TList<string>.Create;
+  try
+    Found:= False;
+    if FStore <> nil then
+      for Sy in FStore.FindSymbolsByNameAnyCase(AParent) do
+        if Sy.Kind = skClass then
+        begin
+          Found:= True;
+          for A in FStore.GetTransitiveAncestors(Sy.Id) do
+            if not A.Resolved then Leaves.Add(A.Name);
+          Break;
+        end;
+    if not Found then Leaves.Add(AParent);
+    for var Leaf: string in Leaves do
+      for Sy in FLibStore.FindSymbolsByNameAnyCase(Leaf) do
+        if Sy.Kind = skClass then
+        begin
+          for var V: string in FLibStore.GetVirtualMethodsIncludingAncestors(Sy.Name, Sy.FileId) do
+            Result.AddOrSetValue(LowerCase(V), True);
+          Break;
+        end;
+  finally
+    Leaves.Free;
+  end;
+end;
+
+{ True when a (transitive) ancestor of AClass declares AName virtual / dynamic / override. AWithLibrary also
+  consults the platform library for ancestors outside the project index (LibVirtOf); only
+  property-accessor-name asks for it, so hides-ancestor-virtual keeps its project-only reach. }
+function TParityRun.InheritsVirtual(const AClass, AName: string; ADepth: Integer; AWithLibrary: Boolean): Boolean;  // dl:ok boolean-flag-parameter@4b7b -- REVIEWED 2026-12-07 L5-LINTFIX: private recursive helper; the flag is threaded unchanged through the ancestor walk so property-accessor-name alone reads the library, two copies of the walk would drift
 var
   Parents: TArray<string>;
   P      : string;
@@ -377,9 +433,10 @@ begin
   begin
     if FVirt.TryGetValue(P, Virt) then
     begin
-      if Virt.ContainsKey(AName) or InheritsVirtual(P, AName, ADepth + 1) then Exit(True);
+      if Virt.ContainsKey(AName) or InheritsVirtual(P, AName, ADepth + 1, AWithLibrary) then Exit(True);
     end
-    else if StoreVirtOf(P).ContainsKey(AName) then Exit(True);
+    else if StoreVirtOf(P).ContainsKey(AName) then Exit(True)
+    else if AWithLibrary and LibVirtOf(P).ContainsKey(AName) then Exit(True);
   end;
 end;
 
@@ -460,7 +517,7 @@ begin
       if M.NodeType <> 'declProp' then Continue;
       if (not M.ChildByField('index').IsNull) or HasKeyword(M, ['kIndex']) then Continue;
       Prop:= LowerText(M.ChildByField('name'));
-      if InheritsVirtual(AName, 'get' + Prop, 0) or InheritsVirtual(AName, 'set' + Prop, 0) then Continue;
+      if InheritsVirtual(AName, 'get' + Prop, 0, True) or InheritsVirtual(AName, 'set' + Prop, 0, True) then Continue;
       Acc:= M.ChildByField('getter');
       Verify(Acc, 'Get');
       Acc:= M.ChildByField('setter');
@@ -738,7 +795,7 @@ end;
 { ------------------------------------------------------- TDeclParityChecker }
 
 class function TDeclParityChecker.Check(const AFile: string; const ACfg: TLintConfig;  // dl:ok unused-parameter@5416 -- fixed checker signature shared by every gate unit
-  const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>;
+  const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore): TArray<TLintFinding>;
 var
   PF : TParsedFile;
   Run: TParityRun;
@@ -746,7 +803,7 @@ begin
   Result:= nil;
   PF:= TAstParseCache.Get(AFile);
   if (PF.Tree = nil) or (PF.Src = nil) then Exit;
-  Run:= TParityRun.Create(AFile, PF.Src, AStore, AFileId);
+  Run:= TParityRun.Create(AFile, PF.Src, AStore, AFileId, ALibStore);
   try
     Result:= Run.Run(PF.Tree.RootNode);
   finally

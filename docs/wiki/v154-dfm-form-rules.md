@@ -18,7 +18,7 @@ A finding is placed on the line of the property or object in the .dfm.
 | `dfm-conflicting-shortcut` | ON | warning | Two actions of one list, two items of one menu or two bar buttons of one manager share a `ShortCut`. |
 | `dfm-action-and-onclick` | ON | warning | A control has `Action` and its own `OnClick` that does not call the action. |
 | `db-component-on-form` | OFF | hint | A connection, query, table or stored procedure sits on a form instead of a data module. |
-| `dfm-default-component-name` | OFF | hint | A component still named `Button1` / `Label7` that the unit refers to. |
+| `dfm-default-component-name` | ON | hint | A component still named `Button1` / `Label7` that the unit refers to. |
 | `dfm-hint-inactive` | OFF | hint | A control stores a `Hint` that can never show. |
 | `disallowed-dfm-property` | ON (existing) | warning | New shipped default: `Connected = True` on a connection, `Active = True` on a query or table. |
 
@@ -43,7 +43,7 @@ A finding is placed on the line of the property or object in the .dfm.
 * **dfm-hint-inactive**: a `Hint` that is not empty, on a control whose own or an ancestor's `ParentShowHint = False` has no
   `ShowHint = True`. Silent when the unit writes `ShowHint :=` or installs `OnHint` / `OnShowHint`, and for menu items, actions and fields.
 * **disallowed-dfm-property default**: in-memory tables, client datasets and grid views are skipped. When the project's own
-  `dfm:` table already names the property (`Connected` or `Active`), the project entry decides and the default adds nothing.
+  policy table (`disallowed.dfm_properties`, or a `dfm:` entry of `disallowed.names`) already names the property (`Connected` or `Active`), the project entry decides and the default adds nothing.
 
 ## Measured
 

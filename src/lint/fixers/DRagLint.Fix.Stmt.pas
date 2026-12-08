@@ -65,14 +65,14 @@ function IsSideEffectFree(const ANode: TTSNode): Boolean;  // dl:ok unused-publi
 /// rule id is registered.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Diagnostics.ParityExtChecks.FixIdenticalBranches (DRagLint.Diagnostics.ParityExtChecks.pas)</para>
-/// <para>Calls: DRagLint.Fix.Stmt.AncestorAt, DRagLint.Fix.Stmt.BlockInner, DRagLint.Fix.Stmt.EnsureSemi, DRagLint.Fix.Stmt.ERow, DRagLint.Fix.Stmt.IsList, DRagLint.Fix.Stmt.IsSideEffectFree, DRagLint.Fix.Stmt.ListMember, DRagLint.Fix.Stmt.NodeLines, DRagLint.Fix.Stmt.OpenFx, DRagLint.Fix.Stmt.ReplaceRows (+17 more)</para>
+/// <para>Calls: DRagLint.Fix.Stmt.AncestorAt, DRagLint.Fix.Stmt.BlockInner, DRagLint.Fix.Stmt.DeclaresInline, DRagLint.Fix.Stmt.EnsureSemi, DRagLint.Fix.Stmt.ERow, DRagLint.Fix.Stmt.IsList, DRagLint.Fix.Stmt.IsSideEffectFree, DRagLint.Fix.Stmt.ListMember, DRagLint.Fix.Stmt.NodeLines, DRagLint.Fix.Stmt.OpenFx (+18 more)</para>
 /// <para>Returns: nil; [ReplaceSpan(Fx, N, StripSemi(Fx.Txt(ThenN)) + TrailSemi(Fx, N))]; [ReplaceRows(Fx, Row(N), ERow(ElseN), Part)]</para>
-/// <para>Complexity: 17 (cyclomatic, outer body), 32 lines (full implementation)</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 33 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Fix.Stmt.AncestorAt"/>
 /// <seealso cref="DRagLint.Fix.Stmt.BlockInner"/>
+/// <seealso cref="DRagLint.Fix.Stmt.DeclaresInline"/>
 /// <seealso cref="DRagLint.Fix.Stmt.EnsureSemi"/>
 /// <seealso cref="DRagLint.Fix.Stmt.ERow"/>
-/// <seealso cref="DRagLint.Fix.Stmt.IsList"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FixIdenticalAssignmentBranches(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
@@ -1436,7 +1436,8 @@ end;
   reports (the OUTERMOST while / for / repeat) into `var LXField := ...;`
   above it. All or nothing: the rule reports the loop once, so a partial
   hoist would leave the finding. Declines when a dataset is reopened, closed,
-  freed or reassigned in the loop (its TField objects may be recreated). }
+  freed or reassigned in the loop (its TField objects may be recreated), or
+  probed with FindField in the loop (a column that may be absent). }
 function FixFieldByNameInLoop(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@ef62 -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite
 var
   Fx         : TFx            ;
@@ -1482,8 +1483,10 @@ begin
       if (Row(C) <> ERow(C)) or (not IsSimplePath(QT)) then Exit;
       if Args.IsNull or (Args.NamedChildCount <> 1) or (Args.NamedChild(0).NodeType <> 'literalString') then Exit;
       Rx:= '(?<![\w.])' + TRegEx.Escape(QT);
+      { HOSTFIX-167: FindField on the same dataset in the loop = an optional column (schema- or
+        flag-dependent SELECT); a hoisted FieldByName would raise where the guarded read did not. }
       if TRegEx.IsMatch(Body, Rx + '\s*:=', [roIgnoreCase])
-         or TRegEx.IsMatch(Body, Rx + '\s*\.\s*(Open|Close|Active|Free|DisposeOf|Destroy|Refresh|Requery|SQL|Fields|FieldDefs)\b', [roIgnoreCase])
+         or TRegEx.IsMatch(Body, Rx + '\s*\.\s*(Open|Close|Active|Free|DisposeOf|Destroy|Refresh|Requery|SQL|Fields|FieldDefs|FindField)\b', [roIgnoreCase])
          or TRegEx.IsMatch(Body, 'FreeAndNil\s*\(\s*' + TRegEx.Escape(QT) + '\s*\)', [roIgnoreCase]) then Exit;
       Lit:= Fx.Txt(Args.NamedChild(0));
       Key:= LowerCase(QT + '|' + Lit);

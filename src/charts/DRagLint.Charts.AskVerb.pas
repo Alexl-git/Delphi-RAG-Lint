@@ -148,10 +148,9 @@ function ParseAskArgs(const pArgv: TArray<string>; out pArgs: TAskVerbArgs; out 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas)</para>
-/// <para>Calls: DRagLint.Charts.Question.QuestionIds, SameText</para>
+/// <para>Calls: SameText</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: pId (out)</para>
-/// <seealso cref="DRagLint.Charts.Question.QuestionIds"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NormaliseAskQuestion(const pTyped: string; out pId: string): Boolean;
@@ -206,9 +205,8 @@ function RunAsk(const pArgs: TAskVerbArgs; const pProducer: IReportProducer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Charts.AskVerb.AskUsage, DRagLint.Charts.AskVerb.ParseAskArgs, DRagLint.Charts.AskVerb.RunAsk, ParamStr, Writeln</para>
+/// <para>Calls: DRagLint.Charts.AskVerb.ParseAskArgs, DRagLint.Charts.AskVerb.RunAsk, ParamStr, Writeln</para>
 /// <para>Returns: ASK_VERB_EXIT_SETUP</para>
-/// <seealso cref="DRagLint.Charts.AskVerb.AskUsage"/>
 /// <seealso cref="DRagLint.Charts.AskVerb.ParseAskArgs"/>
 /// <seealso cref="DRagLint.Charts.AskVerb.RunAsk"/>
 /// <!-- drag-lint:auto END -->

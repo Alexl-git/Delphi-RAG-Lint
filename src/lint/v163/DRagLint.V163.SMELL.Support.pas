@@ -47,6 +47,12 @@ const
 
 type
   /// <summary>Which of the three smell rules a run computes.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V163.SMELL.Support.pas), DRagLint.V163.SMELL.Support.TSmellChecks.Check (DRagLint.V163.SMELL.Support.pas), DRagLint.V163.SMELL.Support.TSmellRun.Run (DRagLint.V163.SMELL.Support.pas), DRagLint.V163.SMELL.TV163SmellRules.CheckFile (DRagLint.V163.SMELL.pas)</para>
+  /// <para>Used in units: DRagLint.V163.SMELL, DRagLint.V163.SMELL.Support</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSmellWants = record
     /// <summary>Compute replace-temp-with-query.</summary>
     TempWithQuery: Boolean;
@@ -57,7 +63,13 @@ type
   end;
 
   /// <summary>The G-60 smell checks over one parsed unit.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V163.SMELL.TV163SmellRules.CheckFile (DRagLint.V163.SMELL.pas)</para>
+  /// <para>Used in units: DRagLint.V163.SMELL</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSmellChecks = class
   public
     /// <summary>Runs the wanted smell rules over one unit.</summary>
@@ -66,6 +78,17 @@ type
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <param name="AWants">Which rules to compute.</param>
     /// <returns>Findings (severity hint), in source order per rule; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V163.SMELL.TV163SmellRules.CheckFile (DRagLint.V163.SMELL.pas)</para>
+    /// <para>Calls: DRagLint.V163.SMELL.Support.TSmellRun.Create, DRagLint.V163.SMELL.Support.TSmellRun.Run, TreeSitter.TTSNodeHelper.IsNull</para>
+    /// <para>Returns: nil; LRun.Run(AWants)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V163.SMELL.Support.TSmellRun.Create"/>
+    /// <seealso cref="DRagLint.V163.SMELL.Support.TSmellRun.Run"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode;
       const AWants: TSmellWants): TArray<TLintFinding>; static;
   end;
@@ -146,7 +169,7 @@ type
     function IsPossibleWrite(const AIdent: TTSNode): Boolean;
     function MethodClass(const ARoutine: TTSNode; out AMethod: string): string;
     { replace-temp-with-query }
-    function TempOf(const AAssign: TTSNode): TTSNode;
+    class function TempOf(const AAssign: TTSNode): TTSNode; static;
     function TempReads(const ATarget: TTSNode; AIdents: TList<TTSNode>): Integer;
     function ReadsOnlyStable(const ARhs: TTSNode; ALocals, AParams, AWritten: TDictionary<string, Boolean>): Boolean;
     procedure CheckTemps(const ARoutine: TTSNode);
@@ -363,7 +386,7 @@ end;
 { ---- replace-temp-with-query ---- }
 
 { The temp a top-level statement assigns (`T := ...` or `var T := ...`); a null node otherwise. }
-function TSmellRun.TempOf(const AAssign: TTSNode): TTSNode;
+class function TSmellRun.TempOf(const AAssign: TTSNode): TTSNode;
 begin
   Result:= Default(TTSNode);
   if AAssign.NodeType <> N_ASSIGN then Exit;

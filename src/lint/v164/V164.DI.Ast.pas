@@ -14,7 +14,10 @@ unit V164.DI.Ast;
     (no generic call whose name starts with Register) -- the unit is not a composition root, so it pulls its
     dependency from the container instead of receiving it. OFF by default: policy, high false-positive rate
     by design. The same own-Resolve skip as B5. The .dpr is never linted by this per-file check and so is never
-    reported.
+    reported. FP-F4 (1.67) exempts three shapes MEASURE-ON found to be 14 of 22 ORM3 samples: a Resolve on a
+    PARAMETER of an enclosing routine (a factory that is handed the container), a Resolve assigned to a UNIT-LEVEL
+    variable of the unit (the unit's lazy global accessor), and a Resolve inside ServiceCreate / ServiceStart /
+    ServiceExecute of a class this unit declares as class(TService) (the process entry point of a service host).
 
   di-registration-error-swallowed (B7, ON, warning): a generic `Register...<T>` call (RegisterType,
     RegisterInstance, RegisterFactory ...) inside the `try` part of a try..except that swallows, or inside an
@@ -51,6 +54,12 @@ const
 
 type
   /// <summary>Which of the four DI rules a run computes.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (V164.DI.Ast.pas), V164.DI.Ast.TDiAstChecks.Check (V164.DI.Ast.pas), V164.DI.Ast.TDiRun.Run (V164.DI.Ast.pas), V164.DI.Ast.TV164DiAstRules.CheckFile (V164.DI.Ast.pas)</para>
+  /// <para>Used in units: V164.DI.Ast</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDiAstWants = record
     /// <summary>Compute di-resolve-in-loop.</summary>
     ResolveInLoop: Boolean;
@@ -63,7 +72,13 @@ type
   end;
 
   /// <summary>The B5-B7 and B10 checks over one parsed unit.</summary>
-  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Never touches the index.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: V164.DI.Ast.TV164DiAstRules.CheckFile (V164.DI.Ast.pas)</para>
+  /// <para>Used in units: V164.DI.Ast</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDiAstChecks = class
   public
     /// <summary>Runs the wanted DI rules over one unit.</summary>
@@ -72,42 +87,119 @@ type
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
     /// <param name="AWants">Which rules to compute.</param>
     /// <returns>Findings in source order per rule; nil when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: V164.DI.Ast.TV164DiAstRules.CheckFile (V164.DI.Ast.pas)</para>
+    /// <para>Calls: V164.DI.Ast.TDiRun.Create, V164.DI.Ast.TDiRun.Run</para>
+    /// <para>Returns: LRun.Run(AWants)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="V164.DI.Ast.TDiRun.Create"/>
+    /// <seealso cref="V164.DI.Ast.TDiRun.Run"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode;
       const AWants: TDiAstWants): TArray<TLintFinding>; static;
   end;
 
   /// <summary>Provider entry points of lane D2; every method is called by TV151Dispatch (INT registers the lane).</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV164DiAstRules = class
   public
     /// <summary>Declares the four rule ids (B6 OFF by default).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckDfm"/>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckFile"/>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckProject"/>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: the DI rules this run enabled, from the parse tree.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
     /// <returns>Findings; nil when none, when no DI rule is enabled or the unit does not parse.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, SameText, TreeSitter.TTSTree.RootNode, V164.DI.Ast.TDiAstChecks.Check</para>
+    /// <para>Returns: nil; TDiAstChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, LWants)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
+    /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <seealso cref="V164.DI.Ast.TDiAstChecks.Check"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.Catalog"/>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckFile"/>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckProject"/>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
     /// <summary>Raw-bytes check; the lane has none.</summary>
     /// <param name="ACtx">The file being linted.</param>
     /// <param name="AFilePath">The file the bytes come from.</param>
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.Catalog"/>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckDfm"/>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckFile"/>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
     /// <summary>Project-wide check; the lane has none.</summary>
     /// <param name="ACtx">The project.</param>
     /// <returns>Always nil.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Returns: nil</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.Catalog"/>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckDfm"/>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckFile"/>
+    /// <seealso cref="V164.DI.Ast.TV164DiAstRules.CheckRawBytes"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 
 implementation
 
 uses
-  System.StrUtils, DRagLint.Diagnostics.ParseCache, DRagLint.V151.CMP.Support;
+  System.StrUtils, System.RegularExpressions, DRagLint.Diagnostics.ParseCache, DRagLint.V151.CMP.Support;
 
 const
   N_TPL = 'exprTpl';
@@ -142,6 +234,16 @@ const
   N_IF_ELSE = 'ifElse';
   K_ELSE = 'kElse';
   RESOLVE_NAMES: array[0..1] of string = ('resolve', 'tryresolve');
+  N_ASSIGNMENT = 'assignment';
+  N_DECL_VARS = 'declVars';
+  N_DECL_VAR = 'declVar';
+  N_DECL_TYPE = 'declType';
+  N_DECL_CLASS = 'declClass';
+  N_GENERIC_DOT = 'genericDot';
+  F_LHS = 'lhs';
+  F_TYPE = 'type';
+  SERVICE_ENTRY_NAMES: array[0..2] of string = ('servicecreate', 'servicestart', 'serviceexecute');
+  RX_SERVICE_CLASS = '^class\s*\(\s*(?:[\w.]*\.)?TService\s*[,)]';
   REGISTER_PREFIX = 'register';
   SEV_HINT = 'hint';
   SEV_WARNING = 'warning';
@@ -158,6 +260,12 @@ type
     FRegisters: TList<TTSNode>;
     FSwallowers: TDictionary<string, TTSNode>;
     FOwnResolve: Boolean;
+    FUnitVars: TList<string>;
+    FServiceClasses: TList<string>;
+    procedure CollectUnitScope(const N: TTSNode);
+    function ParamNames(const ARoutine: TTSNode): TArray<string>;
+    function ParamsAround(const ANode: TTSNode): TArray<string>;
+    function LocatorExempt(const AResolve: TTSNode): Boolean;
     function Low(const N: TTSNode): string;
     procedure Emit(const ARule, ASeverity, AMessage: string; const ANode: TTSNode);
     class procedure Collect(const N: TTSNode; ARoutines, ATries, ATpls: TList<TTSNode>); static;
@@ -166,8 +274,8 @@ type
     function TplName(const ATpl: TTSNode): string;
     function RoutineName(const ARoutine: TTSNode): string;
     function IsSwallowingTry(const ATry: TTSNode): Boolean;
-    function IsEmptyBody(const ABody: TTSNode): Boolean;
-    function HandlerBody(const AHandler: TTSNode): TTSNode;
+    class function IsEmptyBody(const ABody: TTSNode): Boolean; static;
+    class function HandlerBody(const AHandler: TTSNode): TTSNode; static;
     procedure FindSwallowers(ARoutines, ATries: TList<TTSNode>);
     function ClosureSwallowed(const ALambda: TTSNode; out AHelper: string): Boolean;
     function InLoopBody(const ANode: TTSNode): Boolean;
@@ -192,8 +300,8 @@ type
     function Low(const N: TTSNode): string;
     procedure CollectBuilds(const N: TTSNode; ABuilds: TList<TTSNode>);
     function ReceiverOf(const ACall: TTSNode): string;
-    function RoutineStart(const ANode: TTSNode): Integer;
-    function InExclusiveBranch(const ABuild, ARegister: TTSNode): Boolean;
+    class function RoutineStart(const ANode: TTSNode): Integer; static;
+    class function InExclusiveBranch(const ABuild, ARegister: TTSNode): Boolean; static;
   public
     constructor Create(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; AOut: TList<TLintFinding>);
     procedure Check(ARegisters: TList<TTSNode>);
@@ -211,10 +319,14 @@ begin
   FResolves:= TList<TTSNode>.Create;
   FRegisters:= TList<TTSNode>.Create;
   FSwallowers:= TDictionary<string, TTSNode>.Create;
+  FUnitVars:= TList<string>.Create;
+  FServiceClasses:= TList<string>.Create;
 end;
 
 destructor TDiRun.Destroy;
 begin
+  FServiceClasses.Free;
+  FUnitVars.Free;
   FSwallowers.Free;
   FRegisters.Free;
   FResolves.Free;
@@ -279,7 +391,7 @@ begin
 end;
 
 { An empty handler body: no body at all, an empty block, or a statement without content. }
-function TDiRun.IsEmptyBody(const ABody: TTSNode): Boolean;
+class function TDiRun.IsEmptyBody(const ABody: TTSNode): Boolean;
 begin
   if ABody.IsNull then Exit(True);
   if ABody.NodeType = N_BLOCK then
@@ -295,7 +407,7 @@ begin
 end;
 
 { The first named child after the do of an on E: T do ... handler; a null node when the handler has none. }
-function TDiRun.HandlerBody(const AHandler: TTSNode): TTSNode;
+class function TDiRun.HandlerBody(const AHandler: TTSNode): TTSNode;
 begin
   Result:= Default(TTSNode);
   var LAfterDo: Boolean:= False;
@@ -403,11 +515,102 @@ begin
       Emit(RULE_DI_RESOLVE_IN_LOOP, SEV_HINT, 'Container lookup on every iteration of this loop -- resolve once before the loop and reuse the instance', LResolve);
 end;
 
+{ Collects the unit-level variable names and the classes declared as class(TService), lower case. A routine, an
+  anonymous method and a class body are not entered (their var sections are locals or class vars). }
+procedure TDiRun.CollectUnitScope(const N: TTSNode);
+begin
+  if N.IsNull then Exit;
+  var LType: string:= N.NodeType;
+  if (LType = N_ROUTINE) or (LType = N_LAMBDA) then Exit;
+  if LType = N_DECL_TYPE then
+  begin
+    var LClass: TTSNode:= N.ChildByField(F_TYPE);
+    var LName: TTSNode:= N.ChildByField(F_NAME);
+    if (not LClass.IsNull) and (LClass.NodeType <> N_DECL_CLASS) then
+      for var I: Integer:= 0 to LClass.NamedChildCount - 1 do
+        if LClass.NamedChild(I).NodeType = N_DECL_CLASS then LClass:= LClass.NamedChild(I);
+    if (not LClass.IsNull) and (LClass.NodeType = N_DECL_CLASS) and (not LName.IsNull) and
+      TRegEx.IsMatch(CmpText(FSrc, LClass), RX_SERVICE_CLASS, [roIgnoreCase]) then FServiceClasses.Add(Low(LName));
+    Exit;
+  end;
+  if LType = N_DECL_VARS then
+  begin
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if N.NamedChild(I).NodeType = N_DECL_VAR then
+        for var J: Integer:= 0 to N.NamedChild(I).NamedChildCount - 1 do
+          if N.NamedChild(I).NamedChild(J).NodeType = N_IDENT then FUnitVars.Add(Low(N.NamedChild(I).NamedChild(J)));
+    Exit;
+  end;
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectUnitScope(N.NamedChild(I));
+end;
+
+{ The parameter names (lower case) of one routine. }
+function TDiRun.ParamNames(const ARoutine: TTSNode): TArray<string>;
+begin
+  Result:= nil;
+  var LHeader: TTSNode:= ARoutine.ChildByField(F_HEADER);
+  var LArgs: TTSNode:= if LHeader.IsNull then Default(TTSNode) else LHeader.ChildByField(F_ARGS);
+  if LArgs.IsNull then Exit;
+  for var I: Integer:= 0 to LArgs.NamedChildCount - 1 do
+  begin
+    var LParam: TTSNode:= LArgs.NamedChild(I);
+    if LParam.NodeType <> N_PARAM then Continue;
+    for var J: Integer:= 0 to LParam.NamedChildCount - 1 do
+      if LParam.NamedChild(J).NodeType = N_IDENT then Result:= Result + [Low(LParam.NamedChild(J))];
+  end;
+end;
+
+{ The parameter names (lower case) of every routine around ANode, innermost first. }
+function TDiRun.ParamsAround(const ANode: TTSNode): TArray<string>;
+begin
+  Result:= nil;
+  var LUp: TTSNode:= ANode.Parent;
+  while not LUp.IsNull do
+  begin
+    if LUp.NodeType = N_ROUTINE then Result:= Result + ParamNames(LUp);
+    LUp:= LUp.Parent;
+  end;
+end;
+
+{ FP-F4: a Resolve that is not service-locator use -- on a parameter of an enclosing routine (the container was handed
+  in: a factory), assigned to a unit-level variable (the unit's lazy global accessor), or inside ServiceCreate /
+  ServiceStart / ServiceExecute of a class(TService) of this unit (the process entry point). }
+function TDiRun.LocatorExempt(const AResolve: TTSNode): Boolean;
+begin
+  var LEntity: TTSNode:= AResolve.ChildByField(F_ENTITY);
+  if (not LEntity.IsNull) and (LEntity.NodeType = N_DOT) then
+  begin
+    var LRecv: TTSNode:= LEntity.ChildByField(F_LHS);
+    if (not LRecv.IsNull) and (LRecv.NodeType = N_IDENT) and (IndexStr(Low(LRecv), ParamsAround(AResolve)) >= 0) then Exit(True);
+  end;
+  var LValue: TTSNode:= AResolve;
+  if (not LValue.Parent.IsNull) and (LValue.Parent.NodeType = N_CALL) and SameNode(LValue.Parent.ChildByField(F_ENTITY), LValue) then
+    LValue:= LValue.Parent;
+  var LAssign: TTSNode:= LValue.Parent;
+  if (not LAssign.IsNull) and (LAssign.NodeType = N_ASSIGNMENT) and SameNode(LAssign.ChildByField(F_RHS), LValue) then
+  begin
+    var LTarget: TTSNode:= LAssign.ChildByField(F_LHS);
+    if (not LTarget.IsNull) and (LTarget.NodeType = N_IDENT) and FUnitVars.Contains(Low(LTarget)) then Exit(True);
+  end;
+  var LUp: TTSNode:= AResolve.Parent;
+  while (not LUp.IsNull) and (LUp.NodeType <> N_ROUTINE) do LUp:= LUp.Parent;
+  if LUp.IsNull then Exit(False);
+  var LHeader: TTSNode:= LUp.ChildByField(F_HEADER);
+  var LName: TTSNode:= if LHeader.IsNull then Default(TTSNode) else LHeader.ChildByField(F_NAME);
+  if LName.IsNull or (LName.NodeType <> N_GENERIC_DOT) then Exit(False);
+  var LClass: TTSNode:= LName.ChildByField(F_LHS);
+  var LMethod: TTSNode:= LName.ChildByField(F_RHS);
+  Result:= (not LClass.IsNull) and (not LMethod.IsNull) and (IndexStr(Low(LMethod), SERVICE_ENTRY_NAMES) >= 0) and
+    FServiceClasses.Contains(Low(LClass));
+end;
+
 procedure TDiRun.CheckServiceLocator;
 begin
   if FOwnResolve or (FRegisters.Count > 0) then Exit;
+  CollectUnitScope(FRoot);
   for var LResolve: TTSNode in FResolves do
-    Emit(RULE_DI_SERVICE_LOCATOR, SEV_HINT, 'Resolve in a unit that registers nothing -- service-locator use outside the composition root; take the dependency by constructor instead', LResolve);
+    if not LocatorExempt(LResolve) then
+      Emit(RULE_DI_SERVICE_LOCATOR, SEV_HINT, 'Resolve in a unit that registers nothing -- service-locator use outside the composition root; take the dependency by constructor instead', LResolve);
 end;
 
 { A registration inside an inline swallowing try is reported at the registration; one handed to a swallowing helper
@@ -481,7 +684,7 @@ begin
 end;
 
 { Start byte of the routine around the node; -1 outside every routine (an initialization section). }
-function TDiBuildOrder.RoutineStart(const ANode: TTSNode): Integer;
+class function TDiBuildOrder.RoutineStart(const ANode: TTSNode): Integer;
 begin
   Result:= -1;
   var LUp: TTSNode:= ANode.Parent;
@@ -494,7 +697,7 @@ end;
 
 { The two nodes sit in different branches of one if..else, so only one of them ever runs. An if..else the
   tree gives no else keyword for counts as exclusive (silent). }
-function TDiBuildOrder.InExclusiveBranch(const ABuild, ARegister: TTSNode): Boolean;
+class function TDiBuildOrder.InExclusiveBranch(const ABuild, ARegister: TTSNode): Boolean;
 begin
   Result:= False;
   var LUp: TTSNode:= ARegister.Parent;
@@ -584,7 +787,9 @@ begin
   ADecls.Add(V151Rule(RULE_DI_RESOLVE_IN_LOOP, DI_CATEGORY, SEV_HINT, 'Resolve<I> of the container runs on every iteration ' +
     'of a for / while / repeat loop: resolve once before the loop and reuse the instance'));
   ADecls.Add(V151Rule(RULE_DI_SERVICE_LOCATOR, DI_CATEGORY, SEV_HINT, 'Resolve<I> in a unit that holds no registration: ' +
-    'the unit is not a composition root, so this is service-locator use; take the dependency by constructor. OFF by default', False));
+    'the unit is not a composition root, so this is service-locator use; take the dependency by constructor. Not reported: a ' +
+    'Resolve on a parameter of the routine (a factory handed the container), one assigned to a unit-level variable (the ' +
+    'unit''s lazy global accessor), one in ServiceCreate / ServiceStart / ServiceExecute of a class(TService). OFF by default', False));
   ADecls.Add(V151Rule(RULE_DI_REGISTRATION_SWALLOWED, DI_CATEGORY, SEV_WARNING, 'A container registration inside a try..except ' +
     'that swallows (one finding per registration), or inside a closure given to a routine that swallows (SafeRegister: ONE finding on the helper, not per call site): duplicate or broken registrations are lost silently'));
   ADecls.Add(V151Rule(RULE_DI_REGISTER_AFTER_BUILD, DI_CATEGORY, SEV_WARNING, 'A Register...<T> call on a container after ' +

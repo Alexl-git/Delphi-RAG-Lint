@@ -495,7 +495,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyCalls (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.LineYield (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ResolveHandlerByName (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ServerHandling (DRagLint.Charts.Trace.Walk.pas) (+1 more)</para>
-      /// <para>Used in units: DRagLint.Charts.Trace.Walk</para>
+      /// <para>Used in units: DRagLint.Charts.Trace.Walk, DRagLint.V167.RCG4</para>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows"/>
@@ -939,7 +939,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.DatabaseSteps (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: CompareValue, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.PsSort.TPsSort.Sort, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceStopText, DRagLint.Charts.Trace.Walk.Filter, DRagLint.Charts.Trace.Walk.FindLoader (+10 more)</para>
+    /// <para>Calls: CompareValue, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.PsSort.TPsSort.Sort, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceStopText, DRagLint.Charts.Trace.Walk.Filter, DRagLint.Charts.Trace.Walk.FindLoader (+11 more)</para>
     /// <para>Complexity: 35 (cyclomatic, outer body), 139 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
@@ -1357,7 +1357,7 @@ const
   SQL_DISPATCH_CALL = 'SELECT r.start_line AS line, t.id AS id, t.qualified_name AS q, t.kind AS kind, t.impl_start_line AS istart, ' +
     't.start_line AS decl, t.name AS name, tf.path AS path FROM refs r JOIN call_edges ce ON ce.ref_id = r.id JOIN symbols t ON ' +
     't.id = ce.target_symbol_id JOIN files tf ON tf.id = t.file_id WHERE r.enclosing_symbol_id = %d AND r.start_line > %d AND ' +
-    'r.start_line <= %d AND t.file_id <> %d ORDER BY r.start_line, r.start_col LIMIT 1';
+    'r.start_line <= %d AND t.file_id <> %d AND %s ORDER BY r.start_line, r.start_col LIMIT 1';
   SQL_IFACE_IMPL = 'SELECT s.id AS id, s.qualified_name AS q, s.impl_start_line AS istart, f.path AS path FROM symbols s ' +
     'JOIN files f ON f.id = s.file_id WHERE s.name = ''%s'' AND s.kind = ''method'' AND s.impl_start_line > 0 AND s.parent_id IN ' +
     '(SELECT c.id FROM symbols c WHERE c.kind = ''class'' AND c.heritage LIKE ''%%%s%%'')';
@@ -1373,7 +1373,7 @@ const
     'FROM string_literals sl WHERE sl.file_id = %d AND sl.start_line = %d AND sl.kind = ''literal'' ORDER BY sl.start_col, sl.id';
   SQL_SENDER_CALLERS = 'SELECT e.id AS eid, e.qualified_name AS q, r.start_line AS line, ef.path AS path, r.id AS rid ' +
     'FROM call_edges ce JOIN refs r ON r.id = ce.ref_id JOIN symbols e ON e.id = r.enclosing_symbol_id JOIN files ef ON ' +
-    'ef.id = e.file_id WHERE ce.target_symbol_id = %d';
+    'ef.id = e.file_id WHERE ce.target_symbol_id = %d AND %s';
   SQL_COUNT = 'SELECT COUNT(*) AS n FROM %s';
   SQL_STAMP = 'SELECT value AS v FROM schema_meta WHERE key = ''indexed_at_unix''';
 
@@ -1721,7 +1721,7 @@ type
     FOmitRecs : TList<TTraceWalker.TOmitRec>;
     FOmitFirst: Integer;
     FDropped  : TObjectList<TTraceItem>;
-    function RowsAt(pMap: TObjectDictionary<Integer, TRowList>; pLine: Integer): TArray<TIndexRow>;
+    class function RowsAt(pMap: TObjectDictionary<Integer, TRowList>; pLine: Integer): TArray<TIndexRow>; static;
     function Anchor(pLine: Integer): string;
     procedure IndexBody;
     procedure ReadGuards;
@@ -1838,7 +1838,7 @@ begin
   inherited Destroy;
 end;
 
-function TRoutineWalk.RowsAt(pMap: TObjectDictionary<Integer, TRowList>; pLine: Integer): TArray<TIndexRow>;
+class function TRoutineWalk.RowsAt(pMap: TObjectDictionary<Integer, TRowList>; pLine: Integer): TArray<TIndexRow>;
 begin
   var L: TRowList;
   Result:= if pMap.TryGetValue(pLine, L) then L.ToArray else nil;
@@ -3193,7 +3193,7 @@ begin
       finally
         Nx.Free;
       end;
-      var C:= pIx.Query(Format(SQL_DISPATCH_CALL, [Rd.I('eid'), Rd.I('line'), Hi, Rd.I('fid')]));
+      var C:= pIx.Query(Format(SQL_DISPATCH_CALL, [Rd.I('eid'), Rd.I('line'), Hi, Rd.I('fid'), pIx.CallsOnlySql('ce')]));
       try
         if C.Count = 0 then
           Continue;
@@ -3801,7 +3801,7 @@ begin
         var S:= RoutineFacts(tsClient, Sid, pCtx.Likes);
         if not TableSpecificSender(S, X.Line, pCtx.Table) then
           Continue;
-        var Callers:= FNear.AllRows(Format(SQL_SENDER_CALLERS, [Sid]), 'r.start_line, r.id');
+        var Callers:= FNear.AllRows(Format(SQL_SENDER_CALLERS, [Sid, FNear.CallsOnlySql('ce')]), 'r.start_line, r.id');
         try
           for var C in Callers do
             if not TArray.Contains<Integer>(pSkipIds, C.I('eid')) then

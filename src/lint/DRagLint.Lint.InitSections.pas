@@ -95,14 +95,14 @@ function CollectFinalizationAfterDependency(const AStore: ISymbolStore): TArray<
 /// no branch conditions. TPath alone is not a file access. Certain call edges only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas)</para>
-/// <para>Calls: ContainsText, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, DRagLint.Lint.InitSections.CollectHeavyInitialization.LoadBound, DRagLint.Lint.InitSections.CollectHeavyInitialization.Note, DRagLint.Lint.InitSections.CollectHeavyInitialization.NoteLibrary, DRagLint.Lint.InitSections.CollectHeavyInitialization.NoteVia, DRagLint.Lint.InitSections.HeavyCategoryOfQName (+13 more)</para>
+/// <para>Calls: AccessorOf, ContainsText, Copy, Default, DRagLint.Core.DeclText.TDeclTextReader.Create, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, DRagLint.Lint.InitSections.CollectHeavyInitialization.LoadBound, DRagLint.Lint.InitSections.CollectHeavyInitialization.Note, DRagLint.Lint.InitSections.CollectHeavyInitialization.NoteLibrary (+23 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
-/// <para>Complexity: 22 (cyclomatic, outer body), 177 lines (full implementation)</para>
+/// <para>Complexity: 27 (cyclomatic, outer body), 255 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Create"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts"/>
 /// <seealso cref="DRagLint.Lint.InitSections.CollectHeavyInitialization.LoadBound"/>
 /// <seealso cref="DRagLint.Lint.InitSections.CollectHeavyInitialization.Note"/>
-/// <seealso cref="DRagLint.Lint.InitSections.CollectHeavyInitialization.NoteLibrary"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectHeavyInitialization(const AStore: ISymbolStore; const ALibraryStore: ISymbolStore = nil): TArray<TLintFinding>;
@@ -185,7 +185,7 @@ type
   /// <summary>Lane INITAPI (1.52): one unit at its place in a program's initialization order.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.InitSections.pas) ?, DRagLint.Lint.InitSections.ProgramInitOrders (DRagLint.Lint.InitSections.pas), DRagLint.Query.HappensBefore.Roots.LoadRoots (DRagLint.Query.HappensBefore.Roots.pas) ?</para>
+  /// <para>Used by: declaration (DRagLint.Lint.InitSections.pas) ?, DRagLint.Lint.InitSections.ProgramInitOrders (DRagLint.Lint.InitSections.pas), DRagLint.Query.HappensBefore.Roots.RootsOfOrders (DRagLint.Query.HappensBefore.Roots.pas) ?</para>
   /// <para>Used in units: DRagLint.Lint.InitSections, DRagLint.Query.HappensBefore.Roots</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -204,8 +204,8 @@ type
   /// program or of a unit in Units comes from an include or sits in a conditional region, so another
   /// configuration may order the units differently; UnreliableReason names the first such site ('file:line').
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.InitSections.pas) ?, DRagLint.Lint.InitSections.ProgramInitOrders (DRagLint.Lint.InitSections.pas), DRagLint.Query.HappensBefore.Roots.LoadRoots (DRagLint.Query.HappensBefore.Roots.pas) ?</para>
-  /// <para>Used in units: DRagLint.Lint.InitSections, DRagLint.Query.HappensBefore.Roots</para>
+  /// <para>Used by: declaration (DRagLint.Lint.InitSections.pas) ?, declaration (DRagLint.Query.HappensBefore.Roots.pas) ?, DRagLint.Lint.InitSections.ProgramInitOrders (DRagLint.Lint.InitSections.pas), DRagLint.Query.HappensBefore.Roots.HbCachedInitOrders (DRagLint.Query.HappensBefore.Roots.pas) ?, DRagLint.Query.HappensBefore.Roots.RootsOfOrders (DRagLint.Query.HappensBefore.Roots.pas) ? (+2 more)</para>
+  /// <para>Used in units: DRagLint.Lint.InitSections, DRagLint.Query.HappensBefore, DRagLint.Query.HappensBefore.Roots</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProgramInitOrder = record
@@ -243,12 +243,23 @@ type
 /// <summary>Lane INITAPI (1.52, happens-before lane ROOTS step 1): the initialization order of every program of
 /// the index, as the init-order rules compute it.</summary>
 /// <param name="AStore">The project index; nil yields none.</param>
-/// <returns>One entry per program file (a file with a program uses clause), in GetAllFileIds order; a unit no
-/// program reaches, or whose name the index holds twice, is in no entry.</returns>
 /// <param name="AStop">v152 HOVERCAP: asked per unit while the graph loads and per unit of each order; True ends
 /// the walk and the result is PARTIAL. nil (the default) never stops.</param>
-/// <remarks>Not thread-safe; reads the index once per call. Nothing is cached between calls. check-init passes
-/// its wall-clock check and judges nothing after it returned True, so a partial result never decides.</remarks>
+/// <returns>One entry per program file (a file with a program uses clause), in GetAllFileIds order; a unit no
+/// program reaches, or whose name the index holds twice, is in no entry.</returns>
+/// <remarks>
+/// Not thread-safe; reads the index once per call. Nothing is cached between calls. check-init passes
+/// its wall-clock check and judges nothing after it returned True, so a partial result never decides.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.HappensBefore.Roots.HbCachedInitOrders (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HappensBefore.Roots.LoadRoots (DRagLint.Query.HappensBefore.Roots.pas)</para>
+/// <para>Calls: AStop, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.OrderDependsOnConfig, DRagLint.Lint.InitSections.ProgramBlockOf, DRagLint.Lint.InitSections.TInitGraph.ComputeOrder, DRagLint.Lint.InitSections.TInitGraph.Create, DRagLint.Lint.InitSections.TInitGraph.ProgramFiles, DRagLint.Lint.InitSections.UnitsInOrder, ExtractFileName</para>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+/// <seealso cref="DRagLint.Lint.InitSections.OrderDependsOnConfig"/>
+/// <seealso cref="DRagLint.Lint.InitSections.ProgramBlockOf"/>
+/// <seealso cref="DRagLint.Lint.InitSections.TInitGraph.ComputeOrder"/>
+/// <seealso cref="DRagLint.Lint.InitSections.TInitGraph.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ProgramInitOrders(const AStore: ISymbolStore; const AStop: TFunc<Boolean> = nil): TArray<TProgramInitOrder>;
 
 /// <summary>Lane INITAPI (1.52, ruling B9a): does AUnitA initialize before AUnitB in AProgram?</summary>
@@ -802,7 +813,7 @@ begin
   if FEdges.TryGetValue(ASymbolId, Result) then Exit;
   var Live: TArray<TReference>:= RefsOf(Symbol(ASymbolId));
   Result:= nil;
-  for var E in FStore.GetCallEdgesFromSymbol(ASymbolId) do
+  for var E in CallEdgesOnly(FStore.GetCallEdgesFromSymbol(ASymbolId)) do { 1.68: an address take runs nothing at init }
     if (E.TargetSymbolId > 0) and (E.Confidence = CONFIDENCE_CERTAIN) and not FClosureRef.ContainsKey(E.RefId)
        and not IsValueUse(Self, Live, E) then
       Result:= Result + [E];
@@ -1451,7 +1462,7 @@ begin
       if ContainsText(Facts.Touches, CATEGORY_REGISTRY) then Note(CATEGORY_REGISTRY, Sym.QualifiedName);
       if ContainsText(Facts.Touches, CATEGORY_NETWORK) then Note(CATEGORY_NETWORK, Sym.QualifiedName);
       if Cur.Value >= LIBRARY_WALK_DEPTH then Continue;
-      for var E in ALib.GetCallEdgesFromSymbol(Cur.Key) do
+      for var E in CallEdgesOnly(ALib.GetCallEdgesFromSymbol(Cur.Key)) do
         if (E.TargetSymbolId > 0) and (E.Confidence = CONFIDENCE_CERTAIN) and not Seen.ContainsKey(E.TargetSymbolId) then
         begin
           Seen.Add(E.TargetSymbolId, True);

@@ -1,2 +1,4 @@
 # TDateTime compared with '=' (9) -- now covered by float-equality-comparison
+# NOISEFIX-167: was 'D = 0'; a literal-0 compare is now the exempt zero sentinel, so the
+# TDateTime case is pinned with a non-zero literal.
 float-equality-comparison 9

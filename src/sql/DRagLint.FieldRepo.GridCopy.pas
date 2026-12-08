@@ -23,10 +23,22 @@ uses
 
 type
   /// <summary>Raised when a copy cannot be planned or applied (unknown view, view class, event, change id).</summary>
-  /// <remarks>Nothing has been changed then. A DFM or unit this model cannot read raises EDfmWriteError instead.</remarks>
+  /// <remarks>
+  /// Nothing has been changed then. A DFM or unit this model cannot read raises EDfmWriteError instead.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoGridCopy.LoadForm (DRagLint.CLI.RepoGridCopy.pas), DRagLint.FieldRepo.GridCopy.CheckIds (DRagLint.FieldRepo.GridCopy.pas), DRagLint.FieldRepo.GridCopy.SelectGridCopy (DRagLint.FieldRepo.GridCopy.pas), DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.PlanEverything (DRagLint.FieldRepo.GridCopy.pas), DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.PlanOneEvent (DRagLint.FieldRepo.GridCopy.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridCopy, DRagLint.FieldRepo.GridCopy</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EGridCopyError = class(Exception);
 
   /// <summary>The form the two views are in: the bytes of its text DFM and of its unit.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.RepoEventGen.LoadForm (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas) ?, DRagLint.CLI.RepoEventGen.RunOptions (DRagLint.CLI.RepoEventGen.pas) ?, DRagLint.CLI.RepoGridCopy.LoadForm (DRagLint.CLI.RepoGridCopy.pas), DRagLint.CLI.RepoGridWrite.LoadForm (DRagLint.CLI.RepoGridWrite.pas) (+19 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoEventGen, DRagLint.CLI.RepoGridCopy, DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridWrite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridCopyForm = record
     /// <summary>Path of the DFM; its file name is the first word of every change target.</summary>
     DfmFile: string;
@@ -40,6 +52,12 @@ type
   end;
 
   /// <summary>What to copy.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.RepoGridCopy.pas) ?, declaration (DRagLint.FieldRepo.GridCopy.pas) ?, DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Plan (DRagLint.FieldRepo.GridCopy.pas) ?, DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.PlanOneEvent (DRagLint.FieldRepo.GridCopy.pas) ?, DRagLint.FieldRepo.GridCopy.TGridCopyRequest.Everything (DRagLint.FieldRepo.GridCopy.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridCopy, DRagLint.FieldRepo.GridCopy</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridCopyRequest = record
     /// <summary>Component name of the view the events and columns are read from.</summary>
     SourceView: string;
@@ -57,6 +75,16 @@ type
     /// <param name="pSourceView">Source view.</param>
     /// <param name="pTargetView">Target view.</param>
     /// <returns>The request.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.GridCopy.TGridCopyRequest.OneEvent (DRagLint.FieldRepo.GridCopy.pas)</para>
+    /// <para>Calls: Default</para>
+    /// <para>Returns: Default(TGridCopyRequest)</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.GridCopy.TGridCopyRequest.OneEvent"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Everything(const pSourceView, pTargetView: string): TGridCopyRequest; static;
     /// <summary>The request "copy one event".</summary>
     /// <param name="pSourceView">Source view.</param>
@@ -65,14 +93,34 @@ type
     /// <param name="pSourceColumn">'' = an event of the view; else the column that has it.</param>
     /// <param name="pTargetColumn">'' = the column showing the same field.</param>
     /// <returns>The request.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Calls: DRagLint.FieldRepo.GridCopy.TGridCopyRequest.Everything</para>
+    /// <para>Returns: Everything(pSourceView, pTargetView)</para>
+    /// <para>Effect-free (proven)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.FieldRepo.GridCopy.TGridCopyRequest.Everything"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function OneEvent(const pSourceView, pTargetView, pEvent: string; const pSourceColumn: string = '';
       const pTargetColumn: string = ''): TGridCopyRequest; static;
   end;
 
   /// <summary>What a step of a plan does to the DFM.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridCopy.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridCopyStepKind = (gskSetProp, gskInsertColumn);
 
   /// <summary>How ApplyGridCopy carries out one change. Made by PlanGridCopy; read-only for callers.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridCopy.pas) ?, DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.AddColumn (DRagLint.FieldRepo.GridCopy.pas), DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.AddEvent (DRagLint.FieldRepo.GridCopy.pas), DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.AddEventChange (DRagLint.FieldRepo.GridCopy.pas) ?, DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.EnsureBands (DRagLint.FieldRepo.GridCopy.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.GridCopy</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridCopyStep = record
     /// <summary>Id of the change this step belongs to.</summary>
     ChangeId: Integer;
@@ -96,8 +144,14 @@ type
   end;
 
   /// <summary>The plan of one copy.</summary>
-  /// <remarks>A value: it owns nothing but its arrays. The same form bytes and request always give the same change
-  /// ids and the same PlanId.</remarks>
+  /// <remarks>
+  /// A value: it owns nothing but its arrays. The same form bytes and request always give the same change
+  /// ids and the same PlanId.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridCopy.pas) ?, DRagLint.CLI.RepoGridCopy.ChosenIds (DRagLint.CLI.RepoGridCopy.pas) ?, DRagLint.CLI.RepoGridCopy.PrintResult (DRagLint.CLI.RepoGridCopy.pas) ?, DRagLint.CLI.RepoGridCopy.RunOptions (DRagLint.CLI.RepoGridCopy.pas) ?, DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Plan (DRagLint.FieldRepo.GridCopy.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridCopy, DRagLint.FieldRepo.GridCopy</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridCopyPlan = record
     /// <summary>The form the plan was made from.</summary>
     Form: TGridCopyForm;
@@ -124,6 +178,12 @@ type
   end;
 
   /// <summary>One grid view of a form.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridCopy.pas), DRagLint.CLI.RepoGridCopy.PrintList (DRagLint.CLI.RepoGridCopy.pas), DRagLint.FieldRepo.GridCopy.GridCopyViews (DRagLint.FieldRepo.GridCopy.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridCopy, DRagLint.FieldRepo.GridCopy</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridCopyViewInfo = record
     /// <summary>Component name and class.</summary>
     Name: string;
@@ -135,6 +195,12 @@ type
   end;
 
   /// <summary>One event a view or one of its columns has a handler for.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridCopy.pas), DRagLint.CLI.RepoGridCopy.PrintList (DRagLint.CLI.RepoGridCopy.pas), DRagLint.FieldRepo.GridCopy.GridCopyEvents (DRagLint.FieldRepo.GridCopy.pas), DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Events (DRagLint.FieldRepo.GridCopy.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridCopy, DRagLint.FieldRepo.GridCopy</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGridCopyEvent = record
     /// <summary>Component name and class of the view or column.</summary>
     Component: string;
@@ -150,6 +216,15 @@ type
 /// <param name="pForm">The form; only the DFM is read.</param>
 /// <returns>The views in file order; views of a class the model does not know (chart views) are left out.</returns>
 /// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridCopy.PrintList (DRagLint.CLI.RepoGridCopy.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Create, DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Items, DRagLint.FieldRepo.GridCopy.ViewIndex</para>
+/// <seealso cref="DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Items"/>
+/// <seealso cref="DRagLint.FieldRepo.GridCopy.ViewIndex"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GridCopyViews(const pForm: TGridCopyForm): TArray<TGridCopyViewInfo>;
 
 /// <summary>The events of a view and of its columns that have a handler: what "copy one event" can name.</summary>
@@ -158,6 +233,16 @@ function GridCopyViews(const pForm: TGridCopyForm): TArray<TGridCopyViewInfo>;
 /// <returns>The view's events, then those of each column, in file order.</returns>
 /// <exception cref="EGridCopyError">The form has no such view, or its class is not a grid view this model knows.</exception>
 /// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridCopy.PrintList (DRagLint.CLI.RepoGridCopy.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Create, DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Events, DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.View</para>
+/// <para>Returns: VPlanner.Events(VPlanner.View(pView, VView))</para>
+/// <seealso cref="DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Events"/>
+/// <seealso cref="DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.View"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GridCopyEvents(const pForm: TGridCopyForm; const pView: string): TArray<TGridCopyEvent>;
 
 /// <summary>The columns of a view as rows of the repository column model.</summary>
@@ -168,6 +253,15 @@ function GridCopyEvents(const pForm: TGridCopyForm; const pView: string): TArray
 /// them, the indentation of the property removed) as the DFM has them; TableName = ''.</returns>
 /// <exception cref="EGridCopyError">The form has no such view, or its class is not a grid view this model knows.</exception>
 /// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Columns, DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Create, DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.View</para>
+/// <para>Returns: VPlanner.Columns(VPlanner.View(pView, VView))</para>
+/// <seealso cref="DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Columns"/>
+/// <seealso cref="DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.View"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GridViewColumns(const pForm: TGridCopyForm; const pView: string): TArray<TFrGridColumn>;  // dl:ok unused-public-symbol@f56d -- REVIEWED LINTFIX-B 2026-11-27: public so tests\fieldrepo\GridCopyTests.dpr calls it directly (unit test surface)
 
 /// <summary>Plans a copy; nothing is written.</summary>
@@ -193,13 +287,28 @@ function GridViewColumns(const pForm: TGridCopyForm; const pView: string): TArra
 /// instance; source and target are the same component; one event: the source has no handler for the named event, or
 /// no target column shows the source column's field.</exception>
 /// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
-/// <remarks>Both views are in ONE form. An event is a property whose last name part is On + a capital letter and
-/// whose value is one identifier.</remarks>
+/// <remarks>
+/// Both views are in ONE form. An event is a property whose last name part is On + a capital letter and
+/// whose value is one identifier.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridCopy.RunOptions (DRagLint.CLI.RepoGridCopy.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Create, DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Plan</para>
+/// <para>Returns: VPlanner.Plan(pRequest)</para>
+/// <seealso cref="DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Plan"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PlanGridCopy(const pForm: TGridCopyForm; const pRequest: TGridCopyRequest): TGridCopyPlan;
 
 /// <summary>The ids of the changes a plan applies by default: checked and not blocked.</summary>
 /// <param name="pPlan">The plan.</param>
 /// <returns>The ids in order.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridCopy.ChosenIds (DRagLint.CLI.RepoGridCopy.pas)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GridCopyDefaultIds(const pPlan: TGridCopyPlan): TArray<Integer>;
 
 /// <summary>Resolves the lines of a --select file against a plan.</summary>
@@ -209,6 +318,13 @@ function GridCopyDefaultIds(const pPlan: TGridCopyPlan): TArray<Integer>;
 /// <returns>The chosen ids in order, without duplicates.</returns>
 /// <exception cref="EGridCopyError">A `# plan` line names another plan.</exception>
 /// <exception cref="EFrChangeSetError">An unknown id, a bad line, or a blocked change named by id.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridCopy.ChosenIds (DRagLint.CLI.RepoGridCopy.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.SelectChanges, SameText</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.SelectChanges"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SelectGridCopy(const pPlan: TGridCopyPlan; const pLines: TArray<string>): TArray<Integer>;
 
 /// <summary>The new bytes of the files a plan changes; no file is written.</summary>
@@ -220,6 +336,17 @@ function SelectGridCopy(const pPlan: TGridCopyPlan; const pLines: TArray<string>
 /// chosen without the column.</exception>
 /// <exception cref="EDfmWriteError">The text around a change is not one item per line, or the RTL cannot convert the
 /// new DFM text to binary (the new bytes are checked before they are returned).</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridCopy.RunOptions (DRagLint.CLI.RepoGridCopy.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmTextToBinary, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output, DRagLint.FieldRepo.GridCopy.CheckIds, DRagLint.FieldRepo.GridCopy.IndexOfId, DRagLint.FieldRepo.GridCopy.InsertColumns</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.DfmTextToBinary"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ApplyGridCopy(const pPlan: TGridCopyPlan; const pIds: TArray<Integer>): TArray<TDfmwOutput>;
 
 /// <summary>A plan as ASCII text.</summary>
@@ -227,12 +354,28 @@ function ApplyGridCopy(const pPlan: TGridCopyPlan; const pIds: TArray<Integer>):
 /// <returns>`# plan ID`, then `copy SRC (CLASS) -> DST (CLASS) in FILE: N changes, B blocked, U unchecked`, then per
 /// change the lines of RenderChangeSetText (`[id] op target prop: old -> new`, `  BLOCKED: reason`, `  (unchecked)`)
 /// followed by `  NOTE: text` when the change has a note, then one `NOTE: text` line per remark.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridCopy.PrintResult (DRagLint.CLI.RepoGridCopy.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.RenderChangeSetText, DRagLint.FieldRepo.GridCopy.CountOf, ExtractFileName, Format</para>
+/// <seealso cref="DRagLint.FieldRepo.ChangeSet.RenderChangeSetText"/>
+/// <seealso cref="DRagLint.FieldRepo.GridCopy.CountOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderGridCopyText(const pPlan: TGridCopyPlan): TArray<string>;
 
 /// <summary>A plan as JSON.</summary>
 /// <param name="pPlan">The plan.</param>
 /// <returns>`{"plan","file","source","source_class","target","target_class","event","count","blocked","unchecked",
 /// "changes":[{"id","op","target","prop","old","new","checked","blocked","note"}],"remarks":[..]}` on one line.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridCopy.PrintResult (DRagLint.CLI.RepoGridCopy.pas), DRagLint.FieldRepo.GridCopy.TGridCopyPlanner.Seal (DRagLint.FieldRepo.GridCopy.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridCopy.CountOf, ExtractFileName</para>
+/// <para>Returns: VRoot.ToJSON</para>
+/// <seealso cref="DRagLint.FieldRepo.GridCopy.CountOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RenderGridCopyJson(const pPlan: TGridCopyPlan): string;
 
 implementation
