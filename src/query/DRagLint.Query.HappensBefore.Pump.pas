@@ -97,44 +97,38 @@ implementation
 uses
   System.SysUtils
 , System.Generics.Defaults
-, System.StrUtils
   ;
 
 const
   CHAIN_SEP = ' -> ';
+  LIST_SEP = ',';
 
 function IdList(const pIds: TArray<Int64>): string;
 begin
   Result:= '';
-  for var Id in pIds do Result:= Result + IfThen(Result <> '', ',') + IntToStr(Id);
+  for var Id in pIds do Result:= (if Result <> '' then Result + LIST_SEP else '') + IntToStr(Id);
 end;
 
 function WordList(const pWords: array of string): string;
 begin
   Result:= '';
-  for var W in pWords do Result:= Result + IfThen(Result <> '', ', ') + '''' + TChartsIndex.SqlText(LowerCase(W)) + '''';
+  for var W in pWords do
+    Result:= (if Result <> '' then Result + LIST_SEP else '') + '''' + TChartsIndex.SqlText(LowerCase(W)) + '''';
+end;
+
+{ The routine that holds a reference row (column enc); 0 for the program block (no enclosing symbol, or the
+  program itself). }
+function RoutineOf(const pRow: TIndexRow; pProgramId: Int64): Int64;
+begin
+  Result:= StrToInt64Def(pRow.S('enc'), 0);
+  if Result = pProgramId then Result:= 0;
 end;
 
 function HbPumpText(const pSite: THbPumpSite): string;
 begin
-  if pSite.Via = '' then
-    Result:= Format('%s, line %d', [pSite.Word, pSite.Site.Line])
-  else
-    Result:= Format('%s in %s (%s:%d), reached from line %d through %s', [pSite.Word, pSite.Site.Routine,
+  Result:= if pSite.Via = '' then Format('%s, line %d', [pSite.Word, pSite.Site.Line])
+    else Format('%s in %s (%s:%d), reached from line %d through %s', [pSite.Word, pSite.Site.Routine,
       ExtractFileName(pSite.Site.FileName), pSite.Site.Line, pSite.FromLine, pSite.Via]);
-end;
-
-constructor THbPumpWalker.Create(const pIndex: TChartsIndex);
-begin
-  inherited Create;
-  FIndex:= pIndex;
-  FNames:= TDictionary<Int64, string>.Create;
-end;
-
-destructor THbPumpWalker.Destroy;
-begin
-  FNames.Free;
-  inherited;
 end;
 
 procedure THbPumpWalker.LoadNames(const pIds: TArray<Int64>);
@@ -158,15 +152,33 @@ begin
   begin
     var Name: string;
     if not FNames.TryGetValue(Id, Name) then Name:= '#' + IntToStr(Id);
-    Result:= IfThen(Result <> '', Name + CHAIN_SEP + Result, Name);
+    Result:= if Result <> '' then Name + CHAIN_SEP + Result else Name;
     var Up: Int64;
     Id:= if pParent.TryGetValue(Id, Up) then Up else 0;
     Inc(Steps);
   end;
 end;
 
+constructor THbPumpWalker.Create(const pIndex: TChartsIndex);
+begin
+  inherited Create;
+  FIndex:= pIndex;
+  FNames:= TDictionary<Int64, string>.Create;
+end;
+
+destructor THbPumpWalker.Destroy;
+begin
+  FNames.Free;
+  inherited;
+end;
+
 function THbPumpWalker.SitesOf(pFileId, pProgramId: Int64; pFirstLine, pLastLine: Integer;
   const pDirectWords: array of string; out pWhyIncomplete: string): TArray<THbPumpSite>;
+const
+  SQL_PUMPS = 'SELECT f.path, r.start_line AS ln, r.start_col AS col, r.name_text AS w, ' +
+    'COALESCE(r.enclosing_symbol_id, 0) AS enc FROM refs r JOIN files f ON f.id = r.file_id WHERE ';
+  SQL_EDGES = 'SELECT COALESCE(r.enclosing_symbol_id, 0) AS enc, c.target_symbol_id AS t, MIN(r.start_line) AS ln ' +
+    'FROM call_edges c JOIN refs r ON r.id = c.ref_id WHERE ';
 var
   Found: TList<THbPumpSite>;
   Seen: TDictionary<string, Boolean>;
@@ -197,6 +209,40 @@ var
     Found.Add(P);
   end;
 
+  { the pump references a WHERE clause selects }
+  procedure ReadPumps(const pWhere: string);
+  begin
+    var R:= FIndex.Query(SQL_PUMPS + pWhere);
+    try
+      for var Row in R do
+        Add(Row.S('path'), Row.I('ln'), Row.I('col'), RoutineOf(Row, pProgramId), Row.S('w'));
+    finally
+      R.Free;
+    end;
+  end;
+
+  { the routines the calls a WHERE clause selects reach, not seen before; a root (the program block calls
+    it) has parent 0 and remembers the line of its first call }
+  function ReadEdges(const pWhere: string): TArray<Int64>;
+  begin
+    Result:= nil;
+    var R:= FIndex.Query(SQL_EDGES + pWhere + ' AND ' + FIndex.CallsOnlySql('c') +
+      ' GROUP BY enc, c.target_symbol_id ORDER BY enc, c.target_symbol_id');
+    try
+      for var Row in R do
+      begin
+        var T:= StrToInt64Def(Row.S('t'), 0);
+        if (T = 0) or Parent.ContainsKey(T) then Continue;
+        var Enc:= RoutineOf(Row, pProgramId);
+        Parent.Add(T, Enc);
+        if Enc = 0 then StartLine.Add(T, Row.I('ln'));
+        Result:= Result + [T];
+      end;
+    finally
+      R.Free;
+    end;
+  end;
+
 begin
   pWhyIncomplete:= '';
   Found:= TList<THbPumpSite>.Create;
@@ -206,30 +252,9 @@ begin
   try
     var InBlock:= Format('r.file_id = %d AND r.start_line BETWEEN %d AND %d AND (r.enclosing_symbol_id IS NULL ' +
       'OR r.enclosing_symbol_id = %d)', [pFileId, pFirstLine, pLastLine, pProgramId]);
-    var R:= FIndex.Query('SELECT f.path, r.start_line AS ln, r.start_col AS col, r.name_text AS w FROM refs r ' +
-      'JOIN files f ON f.id = r.file_id WHERE ' + InBlock + ' AND lower(r.name_text) IN (' + WordList(pDirectWords) + ')');
-    try
-      for var Row in R do Add(Row.S('path'), Row.I('ln'), Row.I('col'), 0, Row.S('w'));
-    finally
-      R.Free;
-    end;
-    { the routines the block calls: the roots of the walk }
-    var Frontier: TArray<Int64>:= nil;
-    R:= FIndex.Query('SELECT c.target_symbol_id AS t, MIN(r.start_line) AS ln FROM call_edges c JOIN refs r ' +
-      'ON r.id = c.ref_id WHERE ' + InBlock + ' AND ' + FIndex.CallsOnlySql('c') + ' GROUP BY c.target_symbol_id');
-    try
-      for var Row in R do
-      begin
-        var T:= StrToInt64Def(Row.S('t'), 0);
-        if (T = 0) or Parent.ContainsKey(T) then Continue;
-        Parent.Add(T, 0);
-        StartLine.Add(T, Row.I('ln'));
-        Frontier:= Frontier + [T];
-      end;
-    finally
-      R.Free;
-    end;
+    ReadPumps(InBlock + ' AND lower(r.name_text) IN (' + WordList(pDirectWords) + ')');
     var Words:= WordList(HB_PUMP_WORDS);
+    var Frontier:= ReadEdges(InBlock);
     while Frontier <> nil do
     begin
       if Parent.Count > HB_PUMP_MAX_ROUTINES then
@@ -239,31 +264,9 @@ begin
         Break;
       end;
       LoadNames(Frontier);
-      var Ids:= IdList(Frontier);
-      R:= FIndex.Query('SELECT f.path, r.start_line AS ln, r.start_col AS col, r.name_text AS w, ' +
-        'r.enclosing_symbol_id AS enc FROM refs r JOIN files f ON f.id = r.file_id WHERE r.enclosing_symbol_id IN (' +
-        Ids + ') AND lower(r.name_text) IN (' + Words + ')');
-      try
-        for var Row in R do Add(Row.S('path'), Row.I('ln'), Row.I('col'), StrToInt64Def(Row.S('enc'), 0), Row.S('w'));
-      finally
-        R.Free;
-      end;
-      var Next: TArray<Int64>:= nil;
-      R:= FIndex.Query('SELECT DISTINCT r.enclosing_symbol_id AS enc, c.target_symbol_id AS t FROM call_edges c ' +
-        'JOIN refs r ON r.id = c.ref_id WHERE r.enclosing_symbol_id IN (' + Ids + ') AND ' + FIndex.CallsOnlySql('c') +
-        ' ORDER BY r.enclosing_symbol_id, c.target_symbol_id');
-      try
-        for var Row in R do
-        begin
-          var T:= StrToInt64Def(Row.S('t'), 0);
-          if (T = 0) or Parent.ContainsKey(T) then Continue;
-          Parent.Add(T, StrToInt64Def(Row.S('enc'), 0));
-          Next:= Next + [T];
-        end;
-      finally
-        R.Free;
-      end;
-      Frontier:= Next;
+      var InFrontier:= 'r.enclosing_symbol_id IN (' + IdList(Frontier) + ')';
+      ReadPumps(InFrontier + ' AND lower(r.name_text) IN (' + Words + ')');
+      Frontier:= ReadEdges(InFrontier);
     end;
     Found.Sort(TComparer<THbPumpSite>.Construct(
       function(const pLeft, pRight: THbPumpSite): Integer

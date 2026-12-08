@@ -538,12 +538,12 @@ type
     procedure ResolveVar(var pEvent: THbvEvent);
     procedure ResolveCall(var pEvent: THbvEvent);
     procedure ResolveUnresolved(var pEvent: THbvEvent; const pRefKinds: string);
-    procedure ResolveAppRun(var pEvent: THbvEvent);
-    /// <summary>Resolves `app-modal:<program>|*` (1.68 HB-LOGIN): the pump sites of each program-block
-    /// prefix (THbHandlerOrderer.ModalSitesOf); a cut walk makes the event incomplete.</summary>
-    /// <param name="pEvent">The event; Name is a program name or APP_RUN_ALL.</param>
+    /// <summary>Resolves `app-run:<program>|*` (the top-level Application.Run) and, since 1.68 HB-LOGIN,
+    /// `app-modal:<program>|*` (the pump sites of each program-block prefix, THbHandlerOrderer.ModalSitesOf;
+    /// a cut walk makes the event incomplete).</summary>
+    /// <param name="pEvent">The event; Kind is hekAppRun or hekAppModal, Name a program name or APP_RUN_ALL.</param>
     /// <exception cref="EHbUsage">Raised when no program of that name is in the index.</exception>
-    procedure ResolveAppModal(var pEvent: THbvEvent);
+    procedure ResolveAppRun(var pEvent: THbvEvent);
     procedure ResolveSite(var pEvent: THbvEvent);
     procedure BuildReach(pSide: TMarkSide);
     function AllMarks(pSide: TMarkSide; pRoutineId: Int64): TArray<THbSite>;
@@ -880,43 +880,19 @@ begin
       begin
         if not (Every or SameText(Row.S('name'), pEvent.Name)) then Continue;
         Known:= True;
+        var Sites: TArray<THbSite>:= nil;
+        var Why:= '';
         var S: THbSite;
-        if Orderer.RunSiteOf(Id64(Row, 'id'), S) then
+        if pEvent.Kind = hekAppModal then
+          Orderer.ModalSitesOf(Id64(Row, 'id'), Sites, Why)
+        else if Orderer.RunSiteOf(Id64(Row, 'id'), S) then
         begin
           { the program block is no routine body: the program-order solve places the site }
           S.RoutineId:= 0;
           S.Routine:= '';
-          AddSite(pEvent, S, True, '');
+          Sites:= [S];
         end;
-      end;
-    finally
-      R.Free;
-    end;
-  finally
-    Orderer.Free;
-  end;
-  if not Known then
-    raise EHbUsage.Create(Format('no program "%s" in the index. %s%s%s names every program', [pEvent.Name,
-      KIND_CODES[hekAppRun], EVENT_SEP, APP_RUN_ALL]));
-end;
-
-procedure TEngine.ResolveAppModal(var pEvent: THbvEvent);
-begin
-  var Every:= pEvent.Name = APP_RUN_ALL;
-  var Known:= Every;
-  var Orderer:= THbHandlerOrderer.Create(FIndex);
-  try
-    var R:= FIndex.Query('SELECT id, name FROM symbols WHERE kind IN (''program'', ''library'') ORDER BY name, id');
-    try
-      for var Row in R do
-      begin
-        if not (Every or SameText(Row.S('name'), pEvent.Name)) then Continue;
-        Known:= True;
-        var Sites: TArray<THbSite>;
-        var Why: string;
-        if not Orderer.ModalSitesOf(Id64(Row, 'id'), Sites, Why) then Continue;
-        { a pump written in the program block: no routine body, the program-order solve places the site }
-        for var S in Sites do AddSite(pEvent, S, True, '');
+        for var Site in Sites do AddSite(pEvent, Site, True, '');
         if Why <> '' then pEvent.IncompleteWhy:= pEvent.IncompleteWhy + [Row.S('name') + ': ' + Why];
       end;
     finally
@@ -927,7 +903,7 @@ begin
   end;
   if not Known then
     raise EHbUsage.Create(Format('no program "%s" in the index. %s%s%s names every program', [pEvent.Name,
-      KIND_CODES[hekAppModal], EVENT_SEP, APP_RUN_ALL]));
+      KIND_CODES[pEvent.Kind], EVENT_SEP, APP_RUN_ALL]));
 end;
 
 procedure TEngine.ResolveSite(var pEvent: THbvEvent);
@@ -993,8 +969,7 @@ begin
     hekExtCall: ResolveUnresolved(Result, REF_KINDS_EXTCALL);
     hekExtWrite: ResolveUnresolved(Result, REF_KINDS_EXTWRITE);
     hekSite: ResolveSite(Result);
-    hekAppRun: ResolveAppRun(Result);
-    hekAppModal: ResolveAppModal(Result);
+    hekAppRun, hekAppModal: ResolveAppRun(Result);
     hekFree, hekFinalFree, hekUse, hekHeld: ResolveState(Result, pFlag = FLAG_A);
   end;
   Result.Complete:= Result.IncompleteWhy = nil;
