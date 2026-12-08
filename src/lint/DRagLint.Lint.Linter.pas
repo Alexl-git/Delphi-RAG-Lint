@@ -88,9 +88,9 @@ type
         does not set it). }
       FOnlyRuleId: string                                                  ;
       { See the DisabledRuleIds property. Empty = nothing switched off. }
-      FDisabledIds: TArray<string>                                         ;
+      FDisabledRuleIds: TArray<string>                                         ;
       { True when a run narrowed to FOnlyRuleId wants ARuleId computed and
-        FDisabledIds does not switch it off. }
+        FDisabledRuleIds does not switch it off. }
       /// <summary><!-- drag-lint:auto sum -->True when a run narrowed to FOnlyRuleId
       /// wants ARuleId computed.</summary>
       /// <param name="ARuleId"><!-- drag-lint:auto type -->const string</param>
@@ -306,7 +306,7 @@ type
       /// (TLintConfig.ShouldKeep), so this changes cost, not answers. Caller-owned
       /// and caller-set, like OnlyRuleId.
       /// </remarks>
-      property DisabledRuleIds: TArray<string> read FDisabledIds write FDisabledIds;
+      property DisabledRuleIds: TArray<string> read FDisabledRuleIds write FDisabledRuleIds;
       /// <returns><!-- drag-lint:auto -->Integer -- Observed: Length(FQueryRules).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -1177,7 +1177,7 @@ end;
 
 function TLinter.Wants(const ARuleId: string): Boolean;
 begin
-  if (Length(FDisabledIds) > 0) and MatchText(ARuleId, FDisabledIds) then Exit(False); { DISABLEFIX-167 }
+  if (Length(FDisabledRuleIds) > 0) and MatchText(ARuleId, FDisabledRuleIds) then Exit(False); { DISABLEFIX-167 }
   if FOnlyRuleId = '' then Exit(True);
   for var Id: string in FOnlyRuleId.Split([',']) do { v1511 B16: a comma list of ids }
     if SameText(Trim(Id), ARuleId) then Exit(True);
@@ -1293,7 +1293,7 @@ begin
     { D17: a run narrowed to one rule that nothing in this file can emit does
       not pay for the parse at all; nor does one whose rules are all disabled
       (DISABLEFIX-167). }
-    if (FOnlyRuleId <> '') or (Length(FDisabledIds) > 0) then
+    if (FOnlyRuleId <> '') or (Length(FDisabledRuleIds) > 0) then
     begin
       var AnyWanted: Boolean;
       if IsDfm then AnyWanted:= Wants('parser-error') or Wants('dfm-hardcoded-credential')
