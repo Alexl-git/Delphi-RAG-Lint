@@ -60,8 +60,12 @@ type
     FIndex: TChartsIndex;
     FNames: TDictionary<Int64, string>;
     /// <summary>Loads the qualified names of pIds into FNames.</summary>
+    /// <param name="pIds">symbols.id values; nil loads nothing.</param>
     procedure LoadNames(const pIds: TArray<Int64>);
     /// <summary>The call chain that reached pRoutineId, from the program block down to it.</summary>
+    /// <param name="pRoutineId">symbols.id of the routine at the end of the chain.</param>
+    /// <param name="pParent">routine -> the routine that reached it first (0 = the program block).</param>
+    /// <returns>`A -> B -> C` with qualified names (`#id` for an unnamed one).</returns>
     function ChainOf(pRoutineId: Int64; const pParent: TDictionary<Int64, Int64>): string;
   public
     /// <summary>Creates a walker over an open index.</summary>
