@@ -102,7 +102,7 @@ try {
   $dirty = Join-Path $WorkDir 'Dirty.pas'
   $clean = Join-Path $WorkDir 'Clean.pas'
   [IO.File]::WriteAllText($dirty, "unit Dirty;`r`n`r`ninterface`r`n`r`nprocedure Foo;`r`n`r`nimplementation`r`n`r`nprocedure Foo;`r`nbegin`r`n  try`r`n    Foo;`r`n  except`r`n  end;`r`nend;`r`n`r`nend.`r`n", [Text.Encoding]::ASCII)
-  [IO.File]::WriteAllText($clean, "unit Clean;`r`n`r`ninterface`r`n`r`nimplementation`r`n`r`nend.`r`n", [Text.Encoding]::ASCII)
+  [IO.File]::WriteAllText($clean, "unit Clean;`r`n`r`ninterface`r`n`r`n/// <summary>Answer.</summary>`r`nfunction Answer: Integer;`r`n`r`nimplementation`r`n`r`nfunction Answer: Integer;`r`nbegin`r`n  Result := 0;`r`nend;`r`n`r`nend.`r`n", [Text.Encoding]::ASCII)
   $dl = @((& { $ErrorActionPreference = 'Continue'; & $Exe lint $dirty --json 2>$null } | Out-String | ConvertFrom-Json | ForEach-Object { $_ }) | Where-Object { $_.start_line -gt 0 })
   $cl = @((& { $ErrorActionPreference = 'Continue'; & $Exe lint $clean --json 2>$null } | Out-String | ConvertFrom-Json | ForEach-Object { $_ }) | Where-Object { $_.start_line -gt 0 })
   Check ($dl.Count -ge 1) 'positive control: the dirty fixture trips >= 1 lint finding' "findings=$($dl.Count)"
