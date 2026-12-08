@@ -168,7 +168,13 @@ uses
   DragLint.Plugin.SearchParse in '..\..\src\delphi-plugin\DragLint.Plugin.SearchParse.pas',
   DLT.Area.T5cs2 in 'areas\t5cs2\DLT.Area.T5cs2.pas',
   DLT.Area.T5bs1 in 'areas\t5bs1\DLT.Area.T5bs1.pas',
-  DLT.Area.T5bs2 in 'areas\t5bs2\DLT.Area.T5bs2.pas';
+  DLT.Area.T5bs2 in 'areas\t5bs2\DLT.Area.T5bs2.pas',
+  DLT.Area.T4e5 in 'areas\t4e5\DLT.Area.T4e5.pas',
+  DLT.Area.T4e3 in 'areas\t4e3\DLT.Area.T4e3.pas',
+  DLT.Area.T4e7 in 'areas\t4e7\DLT.Area.T4e7.pas',
+  DLT.Area.T4e9 in 'areas\t4e9\DLT.Area.T4e9.pas',
+  DLT.Area.T4e8 in 'areas\t4e8\DLT.Area.T4e8.pas',
+  DLT.Area.T4e10 in 'areas\t4e10\DLT.Area.T4e10.pas';
 
 const
   EXIT_FAILED = 1;

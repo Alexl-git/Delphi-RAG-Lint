@@ -1,0 +1,108 @@
+program CtxCheck;
+{$APPTYPE CONSOLE}
+uses
+  System.SysUtils, Vcl.Menus,
+%USES%;
+
+var
+  GPass, GFail: Integer;
+
+procedure Check(pCond: Boolean; const pWhat: string);
+begin
+  if pCond then Inc(GPass) else begin Inc(GFail); Writeln('CHECK FAILED: ', pWhat); end;
+end;
+
+function AddItem(pParent: TMenuItem; const pCaption: string; pClick: TCmd152Click): TMenuItem;
+begin
+  Result:= TMenuItem.Create(pParent);
+  Result.Caption:= pCaption;
+  pParent.Add(Result);
+end;
+
+procedure Nop(Sender: TObject);
+begin
+end;
+
+function SurfText(const pCmd: TCmd152Command): string;
+begin
+  Result:= '';
+  if csMainMenu in pCmd.Surfaces then Result:= 'main';
+  if csEditorContext in pCmd.Surfaces then Result:= Result + (if Result = '' then '' else '+') + 'editor';
+end;
+
+const
+  NEEDS_TEXT: array[TCmd152Needs] of string = ('cnNothing', 'cnSymbol', 'cnFinding');
+
+var
+  lTable, lEditor, lMain: TArray<TCmd152Command>;
+  lCmd: TCmd152Command;
+  lRoot: TMenuItem;
+begin
+  try
+    lTable:= Cmd152Table;
+    if ParamStr(1) = '--table' then
+    begin
+      for var c in lTable do
+        Writeln(c.Id, #9, SurfText(c), '|', NEEDS_TEXT[c.Needs], #9, BoolToStr(c.Visible, True), #9, Cmd152EditorPath(c));
+      Exit;
+    end;
+    for var c in lTable do Check(c.Surfaces <> [], c.Id + ' has a surface');
+    lEditor:= Cmd152OnSurface(lTable, csEditorContext);
+    lMain:= Cmd152OnSurface(lTable, csMainMenu);
+    for var c in lEditor do Check(csEditorContext in c.Surfaces, 'editor filter: ' + c.Id);
+    for var c in lMain do Check(csMainMenu in c.Surfaces, 'main filter: ' + c.Id);
+    Check(Length(lEditor) + Length(lMain) >= Length(lTable), 'filters cover the table');
+
+    { enable truth table }
+    lCmd:= Default(TCmd152Command);
+    lCmd.Needs:= cnNothing;
+    Check(Cmd152Enabled(lCmd, False, False), 'cnNothing enabled with no context');
+    lCmd.Needs:= cnSymbol;
+    Check(not Cmd152Enabled(lCmd, False, True), 'cnSymbol disabled without a symbol');
+    Check(Cmd152Enabled(lCmd, True, False), 'cnSymbol enabled on a symbol');
+    lCmd.Needs:= cnFinding;
+    Check(not Cmd152Enabled(lCmd, True, False), 'cnFinding disabled without a finding');
+    Check(Cmd152Enabled(lCmd, False, True), 'cnFinding enabled on a finding');
+
+    { right-click path }
+    lCmd.Caption:= '&Disable Rule...';
+    lCmd.Surfaces:= [csEditorContext];
+    Check(Cmd152EditorPath(lCmd) = 'Editor context > drag-lint > Disable Rule...', 'editor path: ' + Cmd152EditorPath(lCmd));
+    lCmd.Surfaces:= [csMainMenu];
+    Check(Cmd152EditorPath(lCmd) = '', 'no editor path off the editor surface');
+
+    { empty Surfaces refused }
+    var lRaised: Boolean:= False;
+    lCmd:= Default(TCmd152Command);
+    lCmd.Id:= 'ctx-empty-surfaces';
+    lCmd.Caption:= 'x';
+    lCmd.Click:= Nop;
+    try RegisterCmd152(lCmd); except on EArgumentException do lRaised:= True; end;
+    Check(lRaised, 'empty Surfaces refused');
+
+    { editor-only row stays off the main menu; control: with csMainMenu it is placed }
+    lCmd.Id:= 'ctx-editor-only';
+    lCmd.Caption:= 'Editor Only Probe';
+    lCmd.Visible:= True;
+    lCmd.Surfaces:= [csEditorContext];
+    lRoot:= TMenuItem.Create(nil);
+    try
+      BuildCmd152Menu(lRoot, [lCmd], AddItem);
+      Check(Pos('Editor Only Probe', DumpMenuTree(lRoot, False)) = 0, 'editor-only row not in the main menu');
+    finally
+      lRoot.Free;
+    end;
+    lCmd.Surfaces:= [csMainMenu, csEditorContext];
+    lRoot:= TMenuItem.Create(nil);
+    try
+      BuildCmd152Menu(lRoot, [lCmd], AddItem);
+      Check(Pos('Editor Only Probe', DumpMenuTree(lRoot, True)) > 0, 'control: the same row with csMainMenu is placed');
+    finally
+      lRoot.Free;
+    end;
+  except
+    on E: Exception do begin Inc(GFail); Writeln('EXCEPTION: ', E.ClassName, ': ', E.Message); end;
+  end;
+  Writeln(GPass, ' passed, ', GFail, ' failed');
+  if GFail > 0 then ExitCode:= 1;
+end.

@@ -1,0 +1,21 @@
+# runner	twin unit	tests (DTEST4E sub-slice t4e10: FIXDCC/ENGDCC runners; compiles gated through DLT.T4e.Dcc in scratch; engine on the process route)
+run_verify_index_tests.ps1	DLT.T4e10.VerifyIndexTests	2
+run_v166_R5_noreturn_falls.ps1	DLT.T4e10.R5NoreturnFalls	7
+run_v167_EXTCATCH_UBA1.ps1	DLT.T4e10.ExtcatchUba1	11
+run_v156_GCPC.ps1	DLT.T4e10.V156Gcpc	24
+run_v156_USESFIX.ps1	DLT.T4e10.V156UsesFix	36
+run_v1523_RENAME_GATE_sibling.ps1	DLT.T4e10.V1523RenameGateSibling	9
+run_v166_GATE_A_proof.ps1	DLT.T4e10.V166GateAProof	20
+run_v167_RCF1.ps1	DLT.T4e10.V167Rcf1	77
+run_v167_RCF3.ps1	DLT.T4e10.V167Rcf3	139
+run_v167_PIPEMOD_fb.ps1	DLT.T4e10.V167PipemodFb	19
+run_v163_RG_FIB_consumer.ps1	DLT.T4e10.V163RgFibConsumer	32
+run_v156_PLUG.ps1	DLT.T4e10.V156Plug	5
+run_v156_SBOM2.ps1	DLT.T4e10.V156Sbom2	47
+run_v158_viewer_driver.ps1	DLT.T4e10.V158ViewerDriver	29
+run_v160_viewhost.ps1	DLT.T4e10.V160Viewhost	29
+run_v166_ORMT2_A.ps1	DLT.T4e10.V166OrmT2A	22
+run_v166_ORMT2_C.ps1	DLT.T4e10.V166OrmT2C	13
+run_v167_ORM167_T11.ps1	DLT.T4e10.V167Orm167T11	17
+run_v167_TT1.ps1	DLT.T4e10.V167Tt1	30
+run_v167_TT2.ps1	DLT.T4e10.V167Tt2	25

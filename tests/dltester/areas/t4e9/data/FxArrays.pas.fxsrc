@@ -1,0 +1,66 @@
+unit FxArrays;
+
+interface
+
+type
+  TDotRow = record
+    Text: string;
+    class function Anchored(const AComp: string; ALine: Integer; const AHref, ALabel: string): TDotRow; static;
+    class function Plain(const ALabel: string): TDotRow; static;
+  end;
+
+  THop = record
+    Line: Integer;
+    Path, Caption, Reason: string;
+  end;
+
+function NewRow(const ALabel, APath: string; ALine: Integer; const ATip, AReason: string): TDotRow;
+function Draw(ADfmExact, AHasField: Boolean; const AHops: TArray<THop>): Integer;
+
+implementation
+
+uses System.SysUtils;
+
+class function TDotRow.Anchored(const AComp: string; ALine: Integer; const AHref, ALabel: string): TDotRow;
+begin
+  Result.Text := AComp + AHref + ALabel + IntToStr(ALine);
+end;
+
+class function TDotRow.Plain(const ALabel: string): TDotRow;
+begin
+  Result.Text := ALabel;
+end;
+
+function NewRow(const ALabel, APath: string; ALine: Integer; const ATip, AReason: string): TDotRow;
+begin
+  Result.Text := ALabel + APath + ATip + AReason + IntToStr(ALine);
+end;
+
+function Draw(ADfmExact, AHasField: Boolean; const AHops: TArray<THop>): Integer;
+var
+  Cells, Rows, FSelRows: TArray<TDotRow>;
+  N: Integer;
+begin
+  Cells := []; Rows := []; FSelRows := [];
+  if ADfmExact then
+    Cells:= Cells + [TDotRow.Anchored('C', 1, 'h',
+      Format('%s  --  %s:%d', ['a', 'b', 1]))]
+  else
+    Cells:= Cells + [TDotRow.Plain('x')];
+  if AHasField then
+    Rows:= Rows + [NewRow('F' + ' : ' + 'T', 'd', 2,
+      Format('%s.%s = ''%s'' -- %s:%d', ['q', 'p', 'c', 'd', 2]), 'p' + ' = ' + 'c')]
+  else
+    Rows:= Rows + [NewRow('F', 'd', 0, '', '')];
+  for var H in AHops do
+  begin
+    if (H.Line > 0) and (H.Path <> '') then
+      FSelRows:= FSelRows + [NewRow('L', H.Path, H.Line, H.Caption + ' -- ' + H.Path, H.Reason)]
+    else
+      FSelRows:= FSelRows + [NewRow('L', '', 0, H.Caption, H.Reason)];
+  end;
+  if ADfmExact then N := 1 else N := 2;
+  Result := Length(Cells) + Length(Rows) + Length(FSelRows) + N;
+end;
+
+end.
