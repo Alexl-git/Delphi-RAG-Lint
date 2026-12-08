@@ -42,7 +42,7 @@ try {
 
   # A, B -- the plan
   $r = Run @('index', '--all', '--dry-run', '--json', '--config', $cfg, '--platform', 'Win32')
-  $plan = $null; try { $plan = $r.Out | ConvertFrom-Json } catch { }
+  $plan = $null; try { $plan = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   Check 'A0 the dry run printed a plan JSON' ($null -ne $plan -and $plan.sections) $r.Out.Substring(0, [Math]::Min(300, $r.Out.Length))
   if ($plan -and $plan.sections) {
     $lib = $plan.sections | Where-Object { $_.name -eq 'Library' } | Select-Object -First 1

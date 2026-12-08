@@ -38,12 +38,12 @@ $dll = Join-Path (Split-Path -Parent $Exe) 'sqlite3.dll'
 # ---- G1: the corpus is re-created byte for byte from the pinned commit ----
 $pinned = @{ 'small' = '7ff019a481ea894ce0fb964b1324498d2f99d5957c65d57a69f71056b95122ad'; 'full' = 'e8fcbdfe54da739c3b1442e382082495b988635436f95e69c53c114cd20e0dd0' }
 $corpus = Join-Path $WorkDir 'corpus-src'
-$c = (& pwsh -NoProfile -File (Join-Path $PSScriptRoot 'golden_store_corpus.ps1') -Dest $corpus -Size $size 2>&1 | ForEach-Object { "$_" }) -join "`n"
+$c = (& { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'golden_store_corpus.ps1') -Dest $corpus -Size $size 2>&1 } | ForEach-Object { "$_" }) -join "`n"
 Check "G1 corpus ($size) rebuilt from 4f1aa886e with the pinned manifest" ($c -match "manifest sha256 $($pinned[$size])") $c
 
 # ---- G2-G4: the harness itself (A vs B; A = B is the self-check) ----
 $out = Join-Path $WorkDir 'harness.log'
-& pwsh -NoProfile -File $harness -ExeA $Exe -ExeB $ExeB -Mode both -Corpus $corpus -WorkDir (Join-Path $WorkDir 'run') -Quiet *> $out
+& { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $harness -ExeA $Exe -ExeB $ExeB -Mode both -Corpus $corpus -WorkDir (Join-Path $WorkDir 'run') -Quiet *> $out }
 $code = $LASTEXITCODE
 $h = [IO.File]::ReadAllText($out)
 $tail = (Get-Content $out | Select-String -Pattern '^(RESULT|ERROR|index |edits:|timing:|GOLDEN)' | ForEach-Object { $_.Line }) -join "`n"
@@ -69,7 +69,7 @@ Check 'G6 in-place DB holds the added routines + new unit and lost the deleted u
 $fa = Join-Path $WorkDir 'run\fresh\a.sqlite'
 function Run-Compare([string]$Tag, [string[]]$Extra) {
   $o = Join-Path $WorkDir "$Tag.log"
-  & pwsh -NoProfile -File $harness -CompareDbA $fa -CompareDbB $fa -Root (Join-Path $WorkDir 'run\corpus') -WorkDir (Join-Path $WorkDir $Tag) -SqliteDll $dll -Quiet @Extra *> $o
+  & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $harness -CompareDbA $fa -CompareDbB $fa -Root (Join-Path $WorkDir 'run\corpus') -WorkDir (Join-Path $WorkDir $Tag) -SqliteDll $dll -Quiet @Extra *> $o }
   return @{ Code = $LASTEXITCODE; Out = [IO.File]::ReadAllText($o) }
 }
 $p1 = Run-Compare 'p1' @('-PerturbB', 'DELETE FROM call_edges WHERE rowid = (SELECT min(rowid) FROM call_edges)')

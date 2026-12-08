@@ -64,7 +64,7 @@ $build = @($help | Where-Object { $_ -match 'drag-lint repo regen-build\b' }) -j
 Test-Step 'P3 --help regen-build: never replaces a database, the swap stays an owner step' `
   (($build -match 'never replaces') -and ($build -match 'owner step'))
 $entryPath = Join-Path $Repo 'features\entries\repo-regen-db.json'
-$entry = Get-Content -LiteralPath $entryPath -Raw | ConvertFrom-Json
+$entry = Get-Content -LiteralPath $entryPath -Raw | ConvertFrom-Json | ForEach-Object { $_ }
 Test-Step 'P4 registry repo-regen-db: status shipped' ($entry.status -eq 'shipped') "(status $($entry.status))"
 Test-Step 'P5 registry repo-regen-db: questions and access present' ((@($entry.questions).Count -ge 3) -and ($entry.access -eq 'cli-only'))
 foreach ($doc in @('README.md', 'docs\AI-USAGE.md')) {
@@ -170,7 +170,7 @@ try {
     Test-Step 'L9 the card says drag-lint runs none of its steps' ($l9.Text -match 'drag-lint runs none of them')
     $l10 = Invoke-DlStdout @('repo', 'regen-build', '--plan-dir', $p1, '--source', (Conn $a), '--target', (Conn $d), '--apply', '--json')
     $parsed = $null
-    try { $parsed = $l10.Text | ConvertFrom-Json } catch { $parsed = $null }
+    try { $parsed = $l10.Text | ConvertFrom-Json | ForEach-Object { $_ } } catch { $parsed = $null }
     Test-Step 'L10 --apply --json: exit 0 and stdout is ONE JSON object' (($l10.Code -eq 0) -and ($null -ne $parsed) -and ($parsed.verified -eq $true)) "(exit $($l10.Code))"
     Test-Step 'L11 no verb renamed or replaced a database: A, B, C, D at their names, B byte-identical, nothing *pre-regen*' `
       ((Test-Path -LiteralPath $a) -and (Test-Path -LiteralPath $c) -and (Test-Path -LiteralPath $d) -and

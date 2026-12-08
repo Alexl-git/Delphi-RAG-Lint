@@ -55,9 +55,9 @@ function Invoke-Dl([string[]]$DlArgs, [string]$Cwd = $WorkDir, [hashtable]$Env =
   return [pscustomobject]@{ Code = $p.ExitCode; Out = $o.Result; Err = $e.Result }
 }
 function Rules-Of([string]$Json) {
-  try { return @(($Json | ConvertFrom-Json) | ForEach-Object { $_.rule }) } catch { return @('<no json>') }
+  try { return @(($Json | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_.rule }) } catch { return @('<no json>') }
 }
-function Parses([string]$Text) { try { $null = $Text | ConvertFrom-Json; return $true } catch { return $false } }
+function Parses([string]$Text) { try { $null = $Text | ConvertFrom-Json | ForEach-Object { $_ }; return $true } catch { return $false } }
 
 # The schema lint fixture (tests\lint\schema) plus one unit line testing a define nobody sets; its repository is
 # restored from repo.txt. $InDrag: the DB goes to the copy's own _D-RAG (convention) instead of a separate folder.

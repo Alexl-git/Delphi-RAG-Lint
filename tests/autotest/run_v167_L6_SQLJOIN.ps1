@@ -119,7 +119,7 @@ end.
 function Hits([string]$phrase, [string[]]$extra = @()) {
   $raw = (& { $ErrorActionPreference = 'Continue'; & $exePath query --text $phrase --json --db $db @extra 2>$null }) -join "`n"
   if (-not $raw.Trim()) { return ,@() }
-  $j = $raw | ConvertFrom-Json
+  $j = $raw | ConvertFrom-Json | ForEach-Object { $_ }
   return ,@($j | Where-Object { $_.file_path -like '*uSqlJoin.pas' })
 }
 function Joined([string]$phrase, [string[]]$extra = @()) { return ,@((Hits $phrase $extra) | Where-Object { $_.kind -eq 'sql-joined' }) }

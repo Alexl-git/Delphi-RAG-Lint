@@ -8,8 +8,10 @@
   Run from any CWD, pwsh 7. Exit 0 = all pass.
 #>
 [CmdletBinding()]
-param([string]$Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path)
+param([string]$Root = '')
 $ErrorActionPreference = 'Stop'
+# resolved in the body: $PSScriptRoot is empty inside param() under Windows PowerShell 5 -File (run_v152_BK-TOOLING2B P1)
+if (-not $Root) { $Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path }
 $script:pass = 0; $script:fail = 0
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
   if ($Ok) { $script:pass++; Write-Host "  [PASS] $Name" -ForegroundColor Green }

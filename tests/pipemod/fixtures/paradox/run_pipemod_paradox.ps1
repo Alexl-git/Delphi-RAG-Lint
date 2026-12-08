@@ -103,7 +103,7 @@ function Split-Frames([byte[]]$bytes) {
     $len = [BitConverter]::ToUInt32($bytes, $pos + 4)
     if ($pos + 8 + $len -gt $bytes.Length) { $noise = $true; break }
     $msg = $null; $blob = $null
-    if ($type -eq 'J') { $msg = [Text.Encoding]::UTF8.GetString($bytes, $pos + 8, $len) | ConvertFrom-Json }
+    if ($type -eq 'J') { $msg = [Text.Encoding]::UTF8.GetString($bytes, $pos + 8, $len) | ConvertFrom-Json | ForEach-Object { $_ } }
     if ($type -eq 'B') { $blob = [pscustomobject]@{ Batch = [BitConverter]::ToUInt32($bytes, $pos + 8); Id = [BitConverter]::ToUInt32($bytes, $pos + 12); Start = $pos + 17; Count = $len - 9 } }
     $frames += [pscustomobject]@{ Type = $type; Len = $len; Msg = $msg; Blob = $blob }
     $pos += 8 + $len
@@ -115,7 +115,7 @@ function Split-Frames([byte[]]$bytes) {
 function Invoke-Exe([string]$exe, [string[]]$argv) {
   $old = $ErrorActionPreference
   $ErrorActionPreference = 'Continue'
-  try { $o = & $exe @argv 2>$null; $code = $LASTEXITCODE } finally { $ErrorActionPreference = $old }
+  try { $o = & { $ErrorActionPreference = 'Continue'; & $exe @argv 2>$null }; $code = $LASTEXITCODE } finally { $ErrorActionPreference = $old }
   return [pscustomobject]@{ Out = @($o); Code = $code }
 }
 
@@ -164,7 +164,7 @@ try {
 
   # ---- 2. fixture integrity + private copy ----
   $tables = Join-Path $pdxDir 'tables'
-  $desc = Get-Content (Join-Path $pdxDir 'fixture.json') -Raw | ConvertFrom-Json
+  $desc = Get-Content (Join-Path $pdxDir 'fixture.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }
   $bad = @()
   foreach ($f in $desc.files) {
     $p = Join-Path $tables $f.name
@@ -260,6 +260,7 @@ try {
   $netShared = Join-Path $Work 'hold-net'
   $ready = Join-Path $Work 'hold.ready'
   $holder = Start-Process -FilePath $testsExe -ArgumentList @('--hold', "`"$holdDir`"", "`"$netShared`"", 'ALLTYPES.DB', "`"$ready`"", '120000') -PassThru -WindowStyle Hidden
+  $null = $holder.Handle
   $deadline = (Get-Date).AddSeconds(30)
   while (-not (Test-Path $ready) -and ((Get-Date) -lt $deadline) -and -not $holder.HasExited) { Start-Sleep -Milliseconds 250 }
   Check 'HOLD helper holds ALLTYPES exclusively' (Test-Path $ready)
@@ -290,7 +291,7 @@ try {
 
   # ---- 5. standalone CLI ----
   $capsJson = (Invoke-Exe $exe @('--caps', '--json')).Out -join ''
-  $caps = $capsJson | ConvertFrom-Json
+  $caps = $capsJson | ConvertFrom-Json | ForEach-Object { $_ }
   Check 'CLI --caps --json = hello caps' ((($caps.caps | Sort-Object) -join ',') -eq (($hello.caps | Sort-Object) -join ','))
   $connFile = Join-Path $Work 'conn.json'
   [IO.File]::WriteAllText($connFile, '{"directory":' + (Json-Str $copy) + '}', (New-Object Text.UTF8Encoding $false))
@@ -300,7 +301,7 @@ try {
   $exp = Join-Path $Work 'export'
   $expCode = (Invoke-Exe $exe @('export', '--conn-file', $connFile, '--table', 'ALLTYPES', '--table', 'KEYLESS', '--table', 'CP866', '--out', $exp)).Code
   Check 'CLI export exit 1 (done with the W_FMTMEMO_RAW warning)' ($expCode -eq 1) "exit=$expCode"
-  $ej = Get-Content (Join-Path $exp 'export.json') -Raw | ConvertFrom-Json
+  $ej = Get-Content (Join-Path $exp 'export.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }
   Check 'CLI export.json lists 3 tables, ALLTYPES 3 rows' ((@($ej.tables).Count -eq 3) -and (($ej.tables | Where-Object { $_.name -eq 'ALLTYPES' }).rows -eq 3))
   $k = [IO.File]::ReadAllText((Join-Path $exp 'KEYLESS.csv'))
   Check 'CLI KEYLESS.csv = header + c,a,b in physical order (CORE dialect: every field quoted)' (($k -replace "`r", '') -eq "`"NAME`",`"N`"`n`"c`",`"3`"`n`"a`",`"1`"`n`"b`",`"2`"`n") ($k | ConvertTo-Json)
@@ -341,6 +342,7 @@ try {
       '{"t":"close"}')))
     $sw.Restart()
     $p = Start-Process -FilePath $exe -RedirectStandardInput $inFile -RedirectStandardOutput $outFile -RedirectStandardError $errFile -NoNewWindow -PassThru
+    $null = $p.Handle   # cache the handle before the process can exit (PS5 ExitCode)
     $h = $p.Handle
     $p.WaitForExit()
     $peak = [PdxRun.Mem]::PeakWorkingSet($h)
@@ -353,7 +355,7 @@ try {
         $len = [BitConverter]::ToUInt32($hdr, 4)
         if ($hdr[2] -eq [byte][char]'J') {
           $pl = New-Object byte[] $len; [void]$fs.Read($pl, 0, $len)
-          $m = [Text.Encoding]::UTF8.GetString($pl) | ConvertFrom-Json
+          $m = [Text.Encoding]::UTF8.GetString($pl) | ConvertFrom-Json | ForEach-Object { $_ }
           if ($m.t -eq 'read-end') { $endRows = $m.rows }
         } else {
           if ($hdr[2] -eq [byte][char]'R') { $pl = New-Object byte[] 8; [void]$fs.Read($pl, 0, 8); $rowsSeen += [BitConverter]::ToUInt32($pl, 4); $rBatches++; [void]$fs.Seek($len - 8, 'Current') }

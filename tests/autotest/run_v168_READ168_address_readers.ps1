@@ -47,7 +47,7 @@ function Run([string[]]$VerbArgs, [string]$OnDb = $Db, [string]$WithExe = $Exe) 
   $out = (& { $ErrorActionPreference = 'Continue'; & $WithExe @VerbArgs --db $OnDb 2>$null }) -join "`n"
   [pscustomobject]@{ Out = $out; Rc = $LASTEXITCODE }
 }
-function Json([string]$Text) { try { return ($Text | ConvertFrom-Json) } catch { return $null } }
+function Json([string]$Text) { try { return ($Text | ConvertFrom-Json | ForEach-Object { $_ }) } catch { return $null } }
 
 # ---- R1-R3 find-callees ----
 $fc = Run @('find-callees', '--qname', 'Ev.TOwner.Run')

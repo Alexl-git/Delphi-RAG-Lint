@@ -7,6 +7,6 @@ set OUT=%~1
 if "%OUT%"=="" set OUT=.
 if not exist "%OUT%\dcu" mkdir "%OUT%\dcu"
 set S=..\..\src
-dcc64 -B -NU"%OUT%\dcu" -E"%OUT%" -U"%S%\sql;%S%\lsp;%S%\parser;%S%\core;%S%\diagnostics;%S%\index;%S%\storage;%S%\lint;%S%\analysis;%S%\preprocess;..\..\third_party\delphi-tree-sitter" -NSSystem;Winapi;System.Win;Data;FireDAC GridCopyTests.dpr
+dcc64 -B -NU"%OUT%\dcu" -E"%OUT%" -U"%S%\sql;%S%\lsp;%S%\parser;%S%\doc;%S%\query;%S%\refactor;%S%\core;%S%\diagnostics;%S%\index;%S%\storage;%S%\lint;%S%\analysis;%S%\preprocess;..\..\third_party\delphi-tree-sitter" -NSSystem;Winapi;System.Win;Data;FireDAC GridCopyTests.dpr
 set RC=%errorlevel%
 echo BUILD_EXITCODE=%RC%

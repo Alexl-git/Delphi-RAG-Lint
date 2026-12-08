@@ -55,7 +55,6 @@ function Resolved([string]$Db) {
 try {
   if (-not (Test-Path $Exe)) { Write-Host "FATAL: engine not found: $Exe" -ForegroundColor Red; exit 2 }
   $Exe = (Resolve-Path $Exe).Path
-  Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
   if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }
   $src = Join-Path $WorkDir 'src'
   New-Item -ItemType Directory $src -Force | Out-Null
@@ -67,6 +66,8 @@ try {
   $db = Join-Path $WorkDir 'half.sqlite'
   $first = Run-Exe @('index', $src, '--db', $db) @{}
   if ($first.Code -ne 0) { $hint = Get-ExeStartFailureHint $first.Code; if ($hint) { Write-Host "FATAL: $hint" -ForegroundColor Red }; Write-Host "FATAL: setup index failed: $($first.Out)$($first.Err)" -ForegroundColor Red; exit 2 }
+  # after the setup index: a bare exe (no companion DLLs) must reach the 0xC000007B hint above, not die here (GUARD-0XC07B)
+  Import-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
   $r0 = Resolved $db
   if ($r0 -le 0) { Write-Host "FATAL: setup resolved no refs ($r0)" -ForegroundColor Red; exit 2 }
 

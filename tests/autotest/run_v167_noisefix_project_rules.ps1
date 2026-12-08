@@ -121,7 +121,7 @@ end.
   $errLog = Join-Path $WorkDir 'stderr.txt'
   & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --config "$WorkDir\lint.json" --format json --output $rep 2>$errLog } | Out-Null
   if (-not (Test-Path $rep)) { Write-Host "FATAL: no report"; exit 2 }
-  $raw = Get-Content $rep -Raw | ConvertFrom-Json
+  $raw = Get-Content $rep -Raw | ConvertFrom-Json | ForEach-Object { $_ }
   $F = @($raw)   # lint-all --format json is a bare array (rule, file_path, start_line, ...)
   Write-Host ("lint-all: {0} finding(s)" -f $F.Count)
   function Has([string]$Rule, [string]$File, [int]$Line = 0) {
@@ -140,7 +140,7 @@ end.
   Check 'N5 no "skipped a ... hash bucket" stderr line' (-not ((Get-Content $errLog -Raw -EA SilentlyContinue) -match 'skipped a \d+-window hash bucket'))
   Check 'N6 dl:ok of an OFF rule (magic-literal) is not judged unused' (-not (Has 'review-marker-unused' 'UMark.pas' 11))
   Check 'N6 control: dl:ok of an ON rule with no finding fires review-marker-unused' (Has 'review-marker-unused' 'UMark.pas' 12)
-  $rj = & { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null } | ConvertFrom-Json
+  $rj = & { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null } | ConvertFrom-Json | ForEach-Object { $_ }
   $rm = @($rj.rules | Where-Object { $_.id -eq 'review-marker-remeasured' })
   Check 'N7 review-marker-remeasured ships OFF' (($rm.Count -eq 1) -and (-not $rm[0].default_enabled))
 }

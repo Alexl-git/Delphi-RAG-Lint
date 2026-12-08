@@ -68,7 +68,7 @@ $dirty = @(
   'unit FxDirty;', '', 'interface', '', 'type', '  TA = class', '    constructor Create;', '  end;', '',
   'implementation', '', 'constructor TA.Create;', 'begin', '  Writeln(1);', 'end;', '',
   'procedure Go(const S: string);', 'begin', '  Exit;', '  Writeln(S);', 'end;', '', 'end.') -join "`r`n"
-$clean = @('unit FxClean;', '', 'interface', '', 'implementation', '', 'end.') -join "`r`n"
+$clean = @('unit FxClean;', '', 'interface', '', '/// <summary>Answer.</summary>', 'function Answer: Integer;', '', 'implementation', '', 'function Answer: Integer;', 'begin', '  Result := 0;', 'end;', '', 'end.') -join "`r`n"   # 1.67: an empty unit trips empty-declaration-section (default ON)
 $DirtyF = Join-Path $WorkDir 'FxDirty.pas'
 $CleanF = Join-Path $WorkDir 'FxClean.pas'
 [IO.File]::WriteAllText($DirtyF, $dirty + "`r`n", [Text.Encoding]::ASCII)

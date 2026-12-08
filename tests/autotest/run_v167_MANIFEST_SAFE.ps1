@@ -59,7 +59,7 @@ try {
   }
   function Get-PlanSections([string]$Cwd, [string]$Explicit = '') {
     $r = Invoke-DL $Cwd @('index', '--all', '--dry-run', '--json') $Explicit
-    try { $j = $r.Out | ConvertFrom-Json } catch { return [pscustomobject]@{ Names = '<no json>'; Json = $null; R = $r } }
+    try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { return [pscustomobject]@{ Names = '<no json>'; Json = $null; R = $r } }
     return [pscustomobject]@{ Names = (@($j.sections | ForEach-Object { $_.name }) -join ','); Json = $j; R = $r }
   }
 
@@ -109,7 +109,7 @@ try {
 
   Write-Host 'W: the other verbs that walk sections' -ForegroundColor Cyan
   $r = Invoke-DL $fx @('impact', '--qname', 'ULocal.PULocal', '--all-projects', '--format', 'json')
-  $names = try { @(($r.Out | ConvertFrom-Json).sections | ForEach-Object { $_.name }) -join ',' } catch { '<no json>' }
+  $names = try { @(($r.Out | ConvertFrom-Json | ForEach-Object { $_ }).sections | ForEach-Object { $_.name }) -join ',' } catch { '<no json>' }
   Check 'W1 impact --all-projects asks the local sections only' ($names -eq 'LocalB') "got='$names' err=$($r.Err)"
   $r = Invoke-DL $fx @('resolve-dbs', '--platform', 'win64')
   Check 'W2 resolve-dbs --platform never names an exe-side section' (($r.Out + $r.Err) -notmatch 'GlobalA') ($r.Out + $r.Err)
@@ -126,13 +126,13 @@ try {
   $r = Invoke-DL $plain @('selftest', 'manifest-merge')
   Check 'F2 selftest manifest-merge runs TManifestIO.Load (local indexes -> its sections only)' (($r.Code -eq 0) -and ($r.Out -match 'MERGE-OK') -and ($r.Out -match 'sections=Extra\b')) "$($r.Out) $($r.Err)"
   $r = Invoke-DL $fx @('manifest', 'where', '--json')
-  $loc = try { ($r.Out | ConvertFrom-Json).local } catch { $null }
+  $loc = try { ($r.Out | ConvertFrom-Json | ForEach-Object { $_ }).local } catch { $null }
   Check 'F3 manifest where --json names the local file that replaces the indexes block' (($null -ne $loc) -and ($loc.path -eq $localPath) -and ($loc.indexes -eq $true)) $r.Out
   $r = Invoke-DL $defaults @('manifest', 'where', '--json')
-  $loc = try { ($r.Out | ConvertFrom-Json).local } catch { $null }
+  $loc = try { ($r.Out | ConvertFrom-Json | ForEach-Object { $_ }).local } catch { $null }
   Check 'F3 ... a local file WITHOUT indexes is shown as settings-only' (($null -ne $loc) -and ($loc.path -eq (Join-Path $defaults '.drag-lint.json')) -and ($loc.indexes -eq $false)) $r.Out
   $r = Invoke-DL $plain @('manifest', 'where', '--json')
-  $loc = try { ($r.Out | ConvertFrom-Json).local } catch { $null }
+  $loc = try { ($r.Out | ConvertFrom-Json | ForEach-Object { $_ }).local } catch { $null }
   Check 'F3 ... no local file: local.path is empty' (($null -ne $loc) -and ($loc.path -eq '')) $r.Out
   $r = Invoke-DL $fx @('manifest', 'where')
   Check 'F3 ... and the text form has a local: line naming it' ($r.Out -match ('(?m)^local:\s+' + [regex]::Escape($localPath))) $r.Out

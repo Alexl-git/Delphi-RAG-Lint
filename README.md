@@ -436,7 +436,7 @@ managed:
 - **This repo's managed indexes (recommended here).** The `Library` section of
   the named-DB manifest (`third_party/dll-win64/drag-lint.json`) has
   `"source": "registry-libraries"` and rebuilds both platform DBs
-  (`C:\Projects\.drag-lint\library-Win32-D13.sqlite` /
+  (`<shared library dir>\library-Win32-D13.sqlite` /
   `library-Win64-D13.sqlite`: one library per platform AND compiler, `D13` =
   Studio 37.0; a legacy `library-<Platform>.sqlite` is still read until
   `drag-lint migrate-dbs --apply` renames it) straight from the registry.

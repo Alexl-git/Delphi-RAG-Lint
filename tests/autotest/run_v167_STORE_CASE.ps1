@@ -62,7 +62,7 @@ function Invoke-Dl([string[]]$DlArgs) {
   return (& { $ErrorActionPreference = 'Continue'; & $script:exePath @DlArgs --quiet 2>$null | ForEach-Object { "$_" } }) -join "`n"
 }
 function Get-Rows([string]$Db, [string]$Query) {
-  $j = (Invoke-Dl @('sql', '--query', $Query, '--db', $Db, '--json')) | ConvertFrom-Json
+  $j = (Invoke-Dl @('sql', '--query', $Query, '--db', $Db, '--json')) | ConvertFrom-Json | ForEach-Object { $_ }
   return ,@($j.rows)   # positional arrays: row[0], row[1], ...
 }
 

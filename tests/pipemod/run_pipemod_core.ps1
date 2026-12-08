@@ -85,7 +85,7 @@ function Split-Frames([byte[]]$bytes) {
     $payload = New-Object byte[] $len
     [Array]::Copy($bytes, $pos + 8, $payload, 0, $len)
     $msg = $null
-    if ($type -eq 'J') { $msg = [Text.Encoding]::UTF8.GetString($payload) | ConvertFrom-Json }
+    if ($type -eq 'J') { $msg = [Text.Encoding]::UTF8.GetString($payload) | ConvertFrom-Json | ForEach-Object { $_ } }
     $frames += [pscustomobject]@{ Type = $type; Len = $len; Msg = $msg }
     $pos += 8 + $len
   }
@@ -135,7 +135,7 @@ try {
     Check "$plat out-of-process: the 5 MiB + 70000-byte blobs travel as 7 B frames whose payloads (header included) are at most 1 MiB" (($blobs.Count -eq 7) -and (@($blobs | Where-Object { $_.Len -gt 1048576 }).Count -eq 0)) "B=$($blobs.Count)"
     $outText = [Text.Encoding]::ASCII.GetString($r.Out)
     Check "$plat out-of-process: the password is in no byte of stdout or stderr" (($outText.IndexOf($canary) -lt 0) -and ($r.Err.IndexOf($canary) -lt 0))
-    $capsJson = (& $fake --caps --json | Out-String) | ConvertFrom-Json
+    $capsJson = (& $fake --caps --json | Out-String) | ConvertFrom-Json | ForEach-Object { $_ }
     Check "$plat --caps --json equals the hello (kind, protocol, bitness, caps)" ($hello -and ($capsJson.kind -eq $hello.kind) -and ($capsJson.protocol -eq $hello.protocol) -and ($capsJson.bitness -eq $hello.bitness) -and (($capsJson.caps -join ',') -eq ($hello.caps -join ',')))
     $k = Invoke-Module $fake @('{"t":"hello","protocol":1}', '{"t":"close"}') -KeepOpen
     Check "$plat closed with stdin still open: the module exits by itself (exit 0 within 10 s)" ($k.Code -eq 0) "exit=$($k.Code)"
