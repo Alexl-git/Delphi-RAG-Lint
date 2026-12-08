@@ -102,10 +102,10 @@ const
     'D11 MICRONITEV6A: 297 relations; pairs 274 / 1089 / 1653; more than one path 10 / 332 / 1165',
     'D12 the original repository is unchanged (size + mtime)');
 
-const
+const  // dl:ok consecutive-declaration-section@f75c -- REVIEWED 2026-12-08 DTEST4E-LINT: test unit: const/type blocks grouped per runner scenario
   ERR_RX = '\[dcc\w*\] Error|: error ';
   ERR_RX2 = '\[dcc\w*\] Error|: error | Error: ';
-  V6A_CONN = 'Database=C:\Projects\DB\SQL\MICRONITEV6A.FDB;User_Name=SYSDBA;Password=masterkey;DriverID=FB;Server=localhost'; // dl:ok hardcoded-absolute-path@b101 -- REVIEWED 2026-12-06 DTEST4E: the runner's own default -V6aConnection (read-only seed into a scratch repository)
+  V6A_CONN = 'Database=C:\Projects\DB\SQL\MICRONITEV6A.FDB;User_Name=SYSDBA;Password=masterkey;DriverID=FB;Server=localhost'; // dl:ok hardcoded-connection-string@5f58 -- REVIEWED 2026-12-06 DTEST4E: the runner's own default -V6aConnection (read-only seed into a scratch repository); REVIEWED 2026-12-08 DTEST4E-LINT: fixture text for the engine under test, never opened as a connection
 
 var
   GWork: string;
@@ -200,7 +200,7 @@ begin
         Inc(Result);
 end;
 
-function DatasetVia(pObj: TJSONObject; const pName: string): string;
+function DatasetVia(pObj: TJSONObject; const pName: string): string;  // dl:ok duplicate-code@5817 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   Result:= '';
   if pObj = nil then
@@ -291,7 +291,7 @@ begin
   R:= Eng(['repo', 'paths', '--repo', P, '--from', 'IPCHART', '--to', 'MSCLIST', '--json']);
   var J: TJSONObject:= JsonLine(R.StdOut);
   try
-    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (ArrCount(J, 'paths') = 2) and (TT4e3.JsonStr(J, 'paths[1].alias') = 'MSCLIST_2')
+    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (ArrCount(J, 'paths') = 2) and (TT4e3.JsonStr(J, 'paths[1].alias') = 'MSCLIST_2')  // dl:ok boolean-expression-complexity@8b73 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
       and (TT4e3.JsonStr(J, 'paths[1].path') = 'FK_IPCHART_INSP>FK_INSP_MSC') and (TT4e3.JsonStr(J, 'paths[1].steps[0].parent_key') = 'PK_INSPRSLT')
       and (TT4e3.JsonStr(J, 'choice') = 'ambiguous') and (TT4e3.JsonStr(J, 'chosen') = '0'), R.StdOut);
   finally
@@ -344,7 +344,7 @@ begin
   var J: TDLProcResult:= X3(['--json'], GX3Repo);
   var Jo: TJSONObject:= JsonFrom(J.StdOut, '{');
   try
-    pSeq.Add((Jo <> nil) and (DatasetVia(Jo, 'memB') = 'AttachedTo memA > AttachedTo tblChart') and (TT4e3.JsonStr(Jo, 'totals.crossTable.placed') = '4')
+    pSeq.Add((Jo <> nil) and (DatasetVia(Jo, 'memB') = 'AttachedTo memA > AttachedTo tblChart') and (TT4e3.JsonStr(Jo, 'totals.crossTable.placed') = '4')  // dl:ok boolean-expression-complexity@3d08 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
       and (TT4e3.JsonStr(Jo, 'totals.crossTable.inputs') = '4') and (TT4e3.JsonStr(Jo, 'totals.links.AttachedTo') = '2')
       and (TT4e3.JsonStr(Jo, 'totals.links.unresolved') = '3'), J.StdOut);
   finally
@@ -395,7 +395,7 @@ end;
 
 function FileStamp(const pFile: string): string;
 begin
-  Result:= IntToStr(TFile.GetSize(pFile)) + ' ' + FloatToStr(TFile.GetLastWriteTimeUtc(pFile));
+  Result:= IntToStr(TFile.GetSize(pFile)) + ' ' + FloatToStr(TFile.GetLastWriteTimeUtc(pFile));  // dl:ok locale-sensitive-conversion@110a -- REVIEWED 2026-12-08 DTEST4E-LINT: test fixture value is culture-neutral digits
 end;
 
 procedure SectionV6a(pSeq: TT4e3Seq);

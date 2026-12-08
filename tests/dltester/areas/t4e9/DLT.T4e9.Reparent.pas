@@ -41,7 +41,6 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.DateUtils,
-  System.Math,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,
@@ -130,7 +129,7 @@ end;
 
 // the runner's Tree-Hash: name|seconds|SHA1 outside the build-output filter, sorted by full name
 function TreeHash(const pDir: string): string;
-begin
+begin  // dl:ok duplicate-code@5024 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   var Files: TArray<string>:= TDirectory.GetFiles(pDir, '*', TSearchOption.soAllDirectories);
   TArray.Sort<string>(Files, TComparer<string>.Construct(
     function(const pA, pB: string): Integer
@@ -153,11 +152,11 @@ begin
   Result:= 0;
   var B: TBytes:= TFile.ReadAllBytes(pPath);
   for var I: Integer:= 0 to High(B) do
-    if (B[I] = 10) and ((I = 0) or (B[I - 1] <> 13)) then
+    if (B[I] = 10) and ((I = 0) or (B[I - 1] <> 13)) then  // dl:ok magic-literal@1515 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Inc(Result);
 end;
 
-function NewProject(pFx: TT4e9Fx; const pName: string): TRcProj;
+function NewProject(pFx: TT4e9Fx; const pName: string): TRcProj;  // dl:ok parameter-type-too-wide@07bc -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
   pFx.CopyFixture(FIXTURE, pName);
   Result.Dir:= pFx.P(pName);
@@ -175,7 +174,7 @@ begin
     raise ET4e9.CreateFmt('index exit %d', [R.Code]);
 end;
 
-function FirstJson(const pText: string): TJSONValue;
+function FirstJson(const pText: string): TJSONValue;  // dl:ok duplicate-code@491b -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var T: string:= pText.Trim;
   var A: Integer:= T.IndexOf('{');
@@ -188,9 +187,9 @@ begin
 end;
 
 // the runner's Run-Json; --apply calls compile through the engine's gate, so they hold one gate slot
-function RunJson(pFx: TT4e9Fx; pJsons: TObjectList<TJSONValue>; const pP: TRcProj; const pMore: array of string): TRcRun;
+function RunJson(pFx: TT4e9Fx; pJsons: TObjectList<TJSONValue>; const pP: TRcProj; const pMore: array of string): TRcRun;  // dl:ok parameter-type-too-wide@74d3 -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
-  var A: TArray<string>:= ['extract-interface', '--db', pP.Db, '--project', pP.Proj, '--library-db', 'none', '--format', 'json'];
+  var A: TArray<string>:= ['extract-interface', '--db', pP.Db, '--project', pP.Proj, '--library-db', 'none', '--format', 'json'];  // dl:ok duplicate-code@7489 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   var Apply: Boolean:= False;
   for var X: string in pMore do
   begin
@@ -278,7 +277,7 @@ begin
   Result:= TDLProcess.Run(pP.Prog, [], TPath.GetDirectoryName(pP.Prog)).StdOut.Replace(#13#10, #10).TrimRight([#10]);
 end;
 
-function CountOf(const pText, pLit: string): Integer;
+function CountOf(const pText, pLit: string): Integer;  // dl:ok unused-global@38ed -- REVIEWED 2026-12-08 DTEST4E-LINT: kept for 1:1 parity with the runner helper set; the runner names it, this twin may drop out of use
 begin
   Result:= C4Occ(pText, pLit);
 end;
@@ -307,7 +306,7 @@ begin
         var NRetype: Integer:= 0;
         var NGate: Integer:= 0;
         var Kinds: TStringList:= TStringList.Create;
-        try
+        try  // dl:ok nested-try-depth@1cfe -- REVIEWED 2026-12-08 DTEST4E-LINT: test cleanup nesting mirrors the runner resource scopes
           Kinds.Sorted:= True;
           Kinds.Duplicates:= dupIgnore;
           for var Mk: TRcMark in Marks do
@@ -444,7 +443,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('TT4e9ReparentCheck', Ids);
+  TC4Registry.Add('TT4e9ReparentCheck', Ids);  // dl:ok heavy-initialization@0ab8 -- REVIEWED 2026-12-08 DTEST4E-LINT: area registration reads its marker table once at start-up, inside the tester which owns the exception handler
   TDUnitX.RegisterTestFixture(TDLT4e9ReparentTest);
 
 end.

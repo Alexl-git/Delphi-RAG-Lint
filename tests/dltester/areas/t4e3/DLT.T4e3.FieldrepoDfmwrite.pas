@@ -42,7 +42,7 @@ uses
   DLT.T4e3.Common;
 
 const
-  CONVERT_EXE = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\convert.exe'; // dl:ok hardcoded-absolute-path@f101 -- REVIEWED 2026-12-06 DTEST4E: the RAD Studio 37.0 DFM converter the runner calls by this path
+  CONVERT_EXE = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\convert.exe'; // dl:ok hardcoded-absolute-path@05e0 -- REVIEWED 2026-12-08 DTEST4E-LINT: the RAD Studio 37.0 DFM converter the runner calls by this path
   LF = #10;
   CRLF = #13#10;
   CHECKS: array[0..134] of string = (
@@ -323,14 +323,14 @@ begin
   var Head: string:= '[DL_FIELDS_INFO ' + pKey + ']' + CRLF;
   var I: Integer:= pText.IndexOf(Head);
   if I < 0 then
-    raise Exception.Create('FATAL: no record ' + pKey);
+    raise Exception.Create('FATAL: no record ' + pKey);  // dl:ok raise-bare-exception@c94e -- REVIEWED 2026-12-08 DTEST4E-LINT: test setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
   var E: Integer:= pText.IndexOf(CRLF + '[', I + Length(Head));
   if E < 0 then
     E:= Length(pText);
   var Rec: string:= pText.Substring(I, E - I);
   var New_: string:= TRegEx.Replace(Rec, '^' + pCol + '=[^\r\n]*', pCol + '=' + pVal, [roMultiLine, roIgnoreCase]);
   if (New_ = Rec) and not TRegEx.IsMatch(Rec, '^' + pCol + '=', [roMultiLine, roIgnoreCase]) then
-    raise Exception.Create('FATAL: no ' + pKey + ' ' + pCol);
+    raise Exception.Create('FATAL: no ' + pKey + ' ' + pCol);  // dl:ok raise-bare-exception@ff0a -- REVIEWED 2026-12-08 DTEST4E-LINT: test setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
   Result:= pText.Substring(0, I) + New_ + pText.Substring(E);
 end;
 
@@ -353,7 +353,7 @@ begin
     var Es: string:= '';
     var N: Integer:= 0;
     for var L: string in TT4e3.Lines(B.Both) do
-      if (N < 3) and TT4e3.Rx(L, 'Error|Fatal') then
+      if (N < 3) and TT4e3.Rx(L, 'Error|Fatal') then  // dl:ok magic-literal@a80d -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       begin
         Es:= Es + (if N > 0 then ' / ' else '') + L;
         Inc(N);
@@ -394,11 +394,11 @@ begin
   begin
     var Mt: TMatch:= TRegEx.Match(pR.StdOut, 'delete ' + pPrefix + IntToStr(I) + ': [^\n]*\n  (BLOCKED: [^\n]*|\(unchecked\))', [roIgnoreCase]);
     if not Mt.Success then
-      Result:= Result + '?'
+      Result:= Result + '?'  // dl:ok concat-in-loop@f16b -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
     else if Mt.Value.Contains('BLOCKED') then
-      Result:= Result + 'B'
+      Result:= Result + 'B'  // dl:ok concat-in-loop@86bc -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
     else
-      Result:= Result + '-';
+      Result:= Result + '-';  // dl:ok concat-in-loop@e461 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
   end;
 end;
 
@@ -421,7 +421,7 @@ begin
   GSeq.Add((Code = 0) and SameText(Sum, 'Summary: pass=164 fail=0'), 'exit=' + IntToStr(Code) + ' ' + Sum + LF + Fails);
 end;
 
-procedure PartW1toW5(out pDfm, pPas, pNewDfm, pNewPas, pWant, pOldDfm, pOldPas: string; out pForms: string);
+procedure PartW1toW5(out pDfm, pPas, pNewDfm, pNewPas, pWant, pOldDfm, pOldPas: string; out pForms: string);  // dl:ok cyclomatic-complexity@2974, too-many-parameters@7045 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: helper signature mirrors the runner fixture arguments
 begin
   GSrc:= TDLPaths.Repo('tests\fixtures\fieldrepo\dfmwrite');
   var X: string:= TPath.Combine(GWork, 'x.dlrepo');
@@ -445,7 +445,7 @@ begin
   pOldDfm:= Text(pDfm);
   pOldPas:= Text(pPas);
   var R: TDLProcResult:= Wd([]);
-  GSeq.Add((R.ExitCode = 0) and M(R, 'direction repo-to-dfm, \d+ changes, 0 blocked, \d+ unchecked') and not M(R, '\] (insert|delete) ')
+  GSeq.Add((R.ExitCode = 0) and M(R, 'direction repo-to-dfm, \d+ changes, 0 blocked, \d+ unchecked') and not M(R, '\] (insert|delete) ')  // dl:ok boolean-expression-complexity@805e -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and M(R, 'memOrdersQTY DisplayLabel: Qty -> It''s a quantity, \\u00E9!\n\[') and M(R, 'memOrdersNOTE Size: 40 -> 80\n')
     and M(R, 'memOrdersQTY Visible: False -> True\n\[') and M(R, 'memOrdersNOTE DisplayWidth: 40 -> 33\n'), R.StdOut);
   GSeq.Add(not M(R, 'memOrdersID ') and not M(R, 'memOrdersOLDCOL ') and not M(R, 'memTools(ID|NAME) '), R.StdOut);
@@ -453,7 +453,7 @@ begin
   GSeq.Add((GHd = Hash(pDfm)) and (Hp = Hash(pPas)) and (Hr = Hash(GY)) and (Backups(pForms) = 0) and Has(R, 'dry run: nothing written'), R.StdOut);
   GSeq.Add(not M(R, 'GridViewSTATUS') and not Has(R, 'graphical column'), R.StdOut);
   R:= Wd(['--dataset', 'memorders', '--names', 'TOTAL,SUMQ,BIG,TOOL,ID,QTY,NOTE,USEDCOL']);
-  GSeq.Add((R.ExitCode = 0) and Has(R, 'insert uAllKinds.dfm memOrdersTOOLID:  -> TIntegerField; FieldName = ''TOOLID''')
+  GSeq.Add((R.ExitCode = 0) and Has(R, 'insert uAllKinds.dfm memOrdersTOOLID:  -> TIntegerField; FieldName = ''TOOLID''')  // dl:ok boolean-expression-complexity@5816 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and Has(R, 'memOrdersTOOL:  -> TStringField; FieldKind = fkLookup; FieldName = ''TOOL''; LookupDataSet = memTools; LookupKeyFields = ''ID''; LookupResultField = ''NAME''; KeyFields = ''TOOLID''; Size = 30; Lookup = True')
     and Has(R, 'memOrdersSUMQ:  -> TAggregateField;') and Has(R, 'FieldKind = fkInternalCalc') and Has(R, 'Calculated = True'), R.StdOut);
   GSeq.Add(M(R, '\] delete uAllKinds\.dfm memOrdersOLDCOL: TIntegerField; FieldName = ''OLDCOL'' -> \n  \(unchecked\)'), R.StdOut);
@@ -467,7 +467,7 @@ begin
   // ---- apply ----
   R:= Wd(['--dataset', 'memOrders', '--names', 'all', '--apply']);
   var N: Integer:= TRegEx.Matches(R.StdOut, '^replacing ', [roMultiLine]).Count;
-  GSeq.Add((R.ExitCode = 0) and (N = 15) and Has(R, 'applied: 15 changes'), R.StdOut);
+  GSeq.Add((R.ExitCode = 0) and (N = 15) and Has(R, 'applied: 15 changes'), R.StdOut);  // dl:ok magic-literal@9563 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   pNewDfm:= Text(pDfm);
   pNewPas:= Text(pPas);
   GSeq.Add(pNewDfm = Text(TPath.Combine(GSrc, 'uAllKinds.expected.dfm')), pNewDfm);
@@ -500,7 +500,7 @@ begin
   GSeq.Add(Cut = pWant, Cut);
   // ---- round trip ----
   var Rr: TDLProcResult:= Rd([], pDfm, GY);
-  GSeq.Add((Rr.ExitCode = 0) and Has(Rr, 'direction dfm-to-repo, 4 changes, 0 blocked, 0 unchecked')
+  GSeq.Add((Rr.ExitCode = 0) and Has(Rr, 'direction dfm-to-repo, 4 changes, 0 blocked, 0 unchecked')  // dl:ok boolean-expression-complexity@1dcf -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and Has(Rr, '[1] update DL_FIELDS_INFO ORDERS|DESCR FIELD_PROPS:  -> BlobType = ftMemo') and Has(Rr, '[2] update DL_FIELDS_INFO ORDERS|PRICE FIELD_PROPS:  -> Size = 2')
     and (TRegEx.Matches(Rr.StdOut, '^\[\d+\] update DL_FIELDS_INFO ', [roMultiLine]).Count = 2)
     and (TRegEx.Matches(Rr.StdOut, '^\[\d+\] insert DL_GRID_COLUMNS frmAllKinds\|GridView\|', [roMultiLine]).Count = 2)
@@ -515,17 +515,17 @@ begin
   ToConvert(ACopy, '-b');
   var FirstByte: Integer:= TFile.ReadAllBytes(ACopy)[0];
   ToConvert(ACopy, '-t');
-  GSeq.Add(((FirstByte = $FF) or (FirstByte = $54)) and (Text(ACopy) = pNewDfm), 'first byte ' + IntToStr(FirstByte));
+  GSeq.Add(((FirstByte = $FF) or (FirstByte = $54)) and (Text(ACopy) = pNewDfm), 'first byte ' + IntToStr(FirstByte));  // dl:ok magic-literal@c7a2 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
 end;
 
 
 procedure PartW6W7;
 begin
   var Before: string:= BuildForm(NewForms('load0'));
-  GSeq.Add(TT4e3.Rx(Before, 'LOADED$') and TT4e3.Rx(Before, 'columns=2,2') and (Count(Before, 'published=TRUE') = 5), Before);
+  GSeq.Add(TT4e3.Rx(Before, 'LOADED$') and TT4e3.Rx(Before, 'columns=2,2') and (Count(Before, 'published=TRUE') = 5), Before);  // dl:ok magic-literal@2a14 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var After: string:= BuildForm(GForms);
-  GSeq.Add(TT4e3.Rx(After, 'LOADED$') and (Count(After, 'published=TRUE') = 14) and not TT4e3.Rx(After, 'published=FALSE'), After);
-  GSeq.Add(TT4e3.Rx(After, 'memOrdersQTY\|TIntegerField\|fkData\|QTY\|label=It''s a quantity, #233!\|visible=TRUE\|align=2')
+  GSeq.Add(TT4e3.Rx(After, 'LOADED$') and (Count(After, 'published=TRUE') = 14) and not TT4e3.Rx(After, 'published=FALSE'), After);  // dl:ok magic-literal@b0dc -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  GSeq.Add(TT4e3.Rx(After, 'memOrdersQTY\|TIntegerField\|fkData\|QTY\|label=It''s a quantity, #233!\|visible=TRUE\|align=2')  // dl:ok boolean-expression-complexity@bb62 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and TT4e3.Rx(After, 'memOrdersTOTAL\|TFloatField\|fkCalculated') and TT4e3.Rx(After, 'memOrdersBIG\|TStringField\|fkInternalCalc\|BIG\|label=BIG\|visible=FALSE\|align=0\|size=3')
     and TT4e3.Rx(After, 'memOrdersSUMQ\|TAggregateField\|fkAggregate') and TT4e3.Rx(After, 'memOrdersNOTE\|TStringField\|fkData\|NOTE\|label=NOTE\|visible=TRUE\|align=0\|size=80')
     and TT4e3.Rx(After, 'memOrdersPRICE\|TBCDField\|fkData\|PRICE\|label=PRICE\|visible=TRUE\|align=1\|size=2'), After);
@@ -548,7 +548,7 @@ begin
     and (Text(Rdfm) = GOldDfm.Replace('    object memOrdersOLDCOL: TIntegerField' + CRLF + '      FieldName = ''OLDCOL''' + CRLF + '    end' + CRLF, ''))
     and (Text(TPath.Combine(Rm, 'uAllKinds.pas')) = GOldPas.Replace('    memOrdersOLDCOL: TIntegerField;' + CRLF, '')), R.StdOut);
   After:= BuildForm(Rm);
-  GSeq.Add(TT4e3.Rx(After, 'LOADED$') and not TT4e3.Rx(After, 'OLDCOL') and (Count(After, 'published=TRUE') = 4), After);
+  GSeq.Add(TT4e3.Rx(After, 'LOADED$') and not TT4e3.Rx(After, 'OLDCOL') and (Count(After, 'published=TRUE') = 4), After);  // dl:ok magic-literal@81be -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
 end;
 
 procedure PartW8W9;
@@ -657,7 +657,7 @@ begin
     end);
   R:= Wd(['--dataset', 'memOrders', '--names', 'all'], Kdfm, Nl_);
   GSeq.Add(M(R, 'memOrdersTOOL: [^\n]*\n  BLOCKED: 2 datasets read TOOLS: memTools memTools2'), R.StdOut);
-  var Cafe: string:= 'Caption = ''Caf' + Char($E9) + '''';
+  var Cafe: string:= 'Caption = ''Caf' + Char($E9) + '''';  // dl:ok magic-literal@b5e0 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var LfText: string:= GOldDfm.Replace(CRLF, LF).Replace('Caption = ''All field kinds''', Cafe);
   TFile.WriteAllText(Kdfm, LfText, GL1);
   Put(Kpas, GOldPas);
@@ -667,7 +667,7 @@ begin
   var Js: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, ['repo', 'write-dfm', '--repo', GY, '--dfm', GNdfm, '--direction', 'repo-to-dfm', '--dataset', 'memOrders', '--names', 'all', '--json'], GWork);
   var J: TJSONObject:= TT4e3.JsonObj(Js.StdOut);
   try
-    GSeq.Add((J <> nil) and TRegEx.IsMatch(TT4e3.JsonStr(J, 'plan'), '^[0-9a-f]{16}$') and (TT4e3.JsonStr(J, 'changeSet.direction') = 'repo-to-dfm')
+    GSeq.Add((J <> nil) and TRegEx.IsMatch(TT4e3.JsonStr(J, 'plan'), '^[0-9a-f]{16}$') and (TT4e3.JsonStr(J, 'changeSet.direction') = 'repo-to-dfm')  // dl:ok boolean-expression-complexity@56b0 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
       and (TT4e3.JsonStr(J, 'changeSet.count') = '16') and (TT4e3.JsonStr(J, 'applied') = '0')
       and (J.FindValue('datasets') is TJSONArray) and (TJSONArray(J.FindValue('datasets')).Count = 1), Js.StdOut);
   finally
@@ -826,7 +826,7 @@ begin
   var N: Integer:= Backups(GLd);
   PutSel(GSel, R, [W, Dx]);
   var X1: TDLProcResult:= Wd(Cat(GAll, ['--select', GSel]), GLdfm, GWz);
-  GSeq.Add((W <> '') and (Dx <> '') and (X1.ExitCode = 2) and M(X1, 'deletes qryMainXCOL, but the form would still name ''XCOL'': ') and (H = Hash(GLdfm))
+  GSeq.Add((W <> '') and (Dx <> '') and (X1.ExitCode = 2) and M(X1, 'deletes qryMainXCOL, but the form would still name ''XCOL'': ') and (H = Hash(GLdfm))  // dl:ok boolean-expression-complexity@596d -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and (Hp2 = Hash(PasFile)) and (N = Backups(GLd)), R.StdOut + X1.StdOut);
   PutSel(GSel, R, [W, Dy]);
   X1:= Wd(Cat(GAll, ['--select', GSel]), GLdfm, GWz);
@@ -842,7 +842,7 @@ begin
   InheritedLook(ToolId);
   var R: TDLProcResult:= Wd(['--apply'], GLdfm);
   var T: string:= Text(GLdfm);
-  GSeq.Add((R.ExitCode = 0) and Has(R, 'applied: 4 changes') and TT4e3.Rx(T, 'LookupDataSet = qryTools\r\n') and TT4e3.Rx(T, 'LookupKeyFields = ''ID''\r\n')
+  GSeq.Add((R.ExitCode = 0) and Has(R, 'applied: 4 changes') and TT4e3.Rx(T, 'LookupDataSet = qryTools\r\n') and TT4e3.Rx(T, 'LookupKeyFields = ''ID''\r\n')  // dl:ok boolean-expression-complexity@6515 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and TT4e3.Rx(T, 'LookupResultField = ''NAME''\r\n') and TT4e3.Rx(T, ' KeyFields = ''TOOLID''\r\n'), R.StdOut + T);
   InheritedLook('');
   var H: string:= Hash(GLdfm);
@@ -879,7 +879,7 @@ begin
       if Wire[K] <> Wire[I] then
         Miss:= Miss + (if Miss <> '' then ', ' else '') + Wire[K];
     if (X1.ExitCode <> 2) or not Has(X1, 'change ' + Wire[I] + ' needs changes ' + Miss + ' (select them too)') or (H <> Hash(GLdfm)) then
-      Bad:= Bad + X1.StdOut;
+      Bad:= Bad + X1.StdOut;  // dl:ok concat-in-loop@9982 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
   end;
   GSeq.Add((Wire[0] <> '') and (Wire[1] <> '') and (Wire[2] <> '') and (Bad = ''), Wire[0] + ' ' + Wire[1] + ' ' + Wire[2] + Bad + R.StdOut);
   H:= Hash(GLdfm);
@@ -927,8 +927,8 @@ begin
   var Bd2: string:= NewDir('bind');
   var Bdf: string:= TPath.Combine(Bd2, 'uBind.dfm');
   var Fields: string:= '';
-  for var I: Integer:= 1 to 16 do
-    Fields:= Fields + Nl('    object qryMainF' + IntToStr(I) + ': TIntegerField~      FieldName = "F' + IntToStr(I) + '"~    end~');
+  for var I: Integer:= 1 to 16 do  // dl:ok magic-literal@75c2 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+    Fields:= Fields + Nl('    object qryMainF' + IntToStr(I) + ': TIntegerField~      FieldName = "F' + IntToStr(I) + '"~    end~');  // dl:ok concat-in-loop@9e63 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
   Put(Bdf, Nl('object frmBind: TfrmBind~  object dsMain: TDataSource~    DataSet = qryMain~  end~  object Edit: TDBEdit~    DataField = "F1"~    DataSource = dsMain~  end~  object Lbl: TLabel~    Caption = "F7"~  end~')
     + Nl('  object Grid: TDBGrid~    Columns = <~      item~        Expanded = False~        FieldName = "F9"~        Title.Caption = "F8"~      end>~  end~')
     + Nl('  object qryMain: TFDQuery~    IndexFieldNames = "F2:D;ID"~    UpdateOptions.UpdateTableName = "ORDERS"~    object qryMainID: TIntegerField~      FieldName = "ID"~    end~') + Fields
@@ -954,8 +954,8 @@ begin
   var Q2: string:= NewDir('q17b');
   var Q2dfm: string:= TPath.Combine(Q2, 'uQ.dfm');
   var Hf: string:= '';
-  for var I: Integer:= 1 to 14 do
-    Hf:= Hf + Nl('    object qryMainH' + IntToStr(I) + ': TIntegerField~      FieldName = "H' + IntToStr(I) + '"~    end~');
+  for var I: Integer:= 1 to 14 do  // dl:ok magic-literal@3d86 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+    Hf:= Hf + Nl('    object qryMainH' + IntToStr(I) + ': TIntegerField~      FieldName = "H' + IntToStr(I) + '"~    end~');  // dl:ok concat-in-loop@5a81 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
   Put(Q2dfm, Nl('object frmQ: TfrmQ~  object qryMain: TFDQuery~    UpdateOptions.UpdateTableName = "ORDERS"~    object qryMainID: TIntegerField~      FieldName = "ID"~    end~') + Hf + Nl('  end~end~'));
   Put(TPath.Combine(Q2, 'uQ.pas'), Nl('unit uQ;~interface~uses Data.DB;~type~  TfrmQ = class(TForm)~  end;~implementation~const~  C_H4 = "H4";~  C_H9: string = "H9";~  C_H10 = "H10";~procedure P;~begin~')
     + Nl('  Q.Filter := Format("H1 > %d", [N]);~  Q.IndexFieldNames := "A;" + "H2";~  V := qryMain["H3"];~  V := qryMain.FieldByName(C_H4).AsInteger;~')
@@ -986,7 +986,7 @@ begin
       var H2: string:= Hash(Ppas);
       var X1: TDLProcResult:= Wd(Cat(pMore, ['--select', GSel]), Pdfm, pRepo);
       var X2: TDLProcResult:= Wd(Cat(pMore, ['--apply', '--select', GSel]), Pdfm, pRepo);
-      GSeq.Add((X1.ExitCode = 1) and (X2.ExitCode = 1) and M(X1, 'the plan is now') and (H1 = Hash(Pdfm)) and (H2 = Hash(Ppas)) and (Backups(Pd) = 0), X1.StdOut + X2.StdOut + pWhat);
+      GSeq.Add((X1.ExitCode = 1) and (X2.ExitCode = 1) and M(X1, 'the plan is now') and (H1 = Hash(Pdfm)) and (H2 = Hash(Ppas)) and (Backups(Pd) = 0), X1.StdOut + X2.StdOut + pWhat);  // dl:ok boolean-expression-complexity@36ab -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     end;
   Put(Pdfm, GOldDfm.Replace('''All field kinds''', '''All the field kinds'''));
   Refused('the form changed', Names, GY);
@@ -1114,7 +1114,7 @@ begin
 end;
 
 initialization
-  GL1:= TEncoding.GetEncoding(28591);
+  GL1:= TEncoding.GetEncoding(28591);  // dl:ok magic-literal@63ba, large-magic-number@63ba -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   TC4Registry.Add('T4e3FieldrepoDfmwriteCheck', CHECKS);
   TDUnitX.RegisterTestFixture(TDLT4e3FieldrepoDfmwriteTest);
 

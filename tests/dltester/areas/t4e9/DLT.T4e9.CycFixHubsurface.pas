@@ -37,14 +37,12 @@ uses
   System.JSON,
   System.Classes,
   System.Types,
-  System.RegularExpressions,
   System.Generics.Collections,
   System.Generics.Defaults,
   System.DateUtils,
-  System.Math,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e9.Common;
 
 const
@@ -80,7 +78,7 @@ type
 function Ids: TArray<string>;
 begin
   Result:= [];
-  for var I: Integer:= 0 to 12 do
+  for var I: Integer:= 0 to 12 do  // dl:ok magic-literal@9c6c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     Result:= Result + [NAMES[I]];
 end;
 
@@ -143,7 +141,7 @@ begin
 end;
 
 // the runner's Invoke-Fix: stdout and stderr apart; the compile gate (baseline / after-edit builds) holds one gate slot unless --no-compile
-function InvokeFix(pFx: TT4e9Fx; pJsons: TObjectList<TJSONValue>; const pP: TCyProj; const pExtra: array of string; const pEnvName: string = ''): TCyRun;
+function InvokeFix(pFx: TT4e9Fx; pJsons: TObjectList<TJSONValue>; const pP: TCyProj; const pExtra: array of string; const pEnvName: string = ''): TCyRun;  // dl:ok parameter-type-too-wide@2479 -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
   var A: TArray<string>:= ['cycles', '--fix', '--project', pP.Dproj, '--db', pP.Db, '--library-db', 'none', '--platform', 'win64',
     '--build-timeout', BUILD_TIMEOUT_S];
@@ -204,7 +202,7 @@ begin
   Result:= JItem(pR.Doc, 'cycles', 0);
 end;
 
-procedure TDLT4e9CycFixHubsurfaceTest.SetupFixture;
+procedure TDLT4e9CycFixHubsurfaceTest.SetupFixture;  // dl:ok too-many-exit-points@5d44, cyclomatic-complexity@2ece -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   FRec:= TC4Rec.Create;
   FSkip:= '';
@@ -230,7 +228,7 @@ begin
         var H0: string:= SrcHash(P.Root);
         var R: TCyRun:= InvokeFix(Fx, Jsons, P, ['--hub-surface', '--cycle', '1', '--format', 'json']);
         var C: TJSONValue:= Cycle0(R);
-        Ck((R.Exit = 0) and (C <> nil) and (JStr(R.Doc, 'schema') = 'cycle-fix/1') and (JStr(C, 'part') = 'r3') and
+        Ck((R.Exit = 0) and (C <> nil) and (JStr(R.Doc, 'schema') = 'cycle-fix/1') and (JStr(C, 'part') = 'r3') and  // dl:ok boolean-expression-complexity@94b3 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
           (JStr(C, 'recipe') = 'hub-surface') and (JStr(C, 'verdict') = 'mechanical') and (JStr(R.Doc, 'baseline.status') = 'ok') and
           (JStr(JItem(C, 'new_units', 0), 'unit') = 'HubMain.Hub') and (SrcHash(P.Root) = H0) and
           not TFile.Exists(TPath.Combine(P.Root, 'HubMain.Hub.pas')), Format('exit=%d out=%s err=%s', [R.Exit, R.Out, R.Err]));
@@ -259,14 +257,14 @@ begin
         var B0: string:= SrcHash(B.Root);
         R:= InvokeFix(Fx, Jsons, B, ['--hub-surface', '--cycle', '1', '--apply', '--format', 'json'], 'DRAGLINT_CYCLEFIX_BREAK');
         C:= Cycle0(R);
-        Ck((R.Exit = 1) and (C <> nil) and (JStr(C, 'compile.status') = 'error') and JTrue(C, 'rolled_back') and (SrcHash(B.Root) = B0) and
+        Ck((R.Exit = 1) and (C <> nil) and (JStr(C, 'compile.status') = 'error') and JTrue(C, 'rolled_back') and (SrcHash(B.Root) = B0) and  // dl:ok boolean-expression-complexity@3d87 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
           not TFile.Exists(TPath.Combine(B.Root, 'HubMain.Hub.pas')), Format('exit=%d out=%s err=%s', [R.Exit, R.Out, R.Err]));
 
         var W: TCyProj:= NewProj(Fx, N, 'hubsurface', 'HubSurface', cpWithSpoke);
         var W0: string:= SrcHash(W.Root);
         var S: TCyRun:= InvokeFix(Fx, Jsons, W, ['--hub-surface', '--cycle', '1', '--format', 'json', '--no-compile']);
         var Sa: TCyRun:= InvokeFix(Fx, Jsons, W, ['--hub-surface', '--cycle', '1', '--apply', '--format', 'json']);
-        Ck((S.Exit = 1) and (Cycle0(S) <> nil) and (JStr(Cycle0(S), 'verdict') = 'refused') and
+        Ck((S.Exit = 1) and (Cycle0(S) <> nil) and (JStr(Cycle0(S), 'verdict') = 'refused') and  // dl:ok boolean-expression-complexity@8bbf -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
           (JStr(JItem(Cycle0(S), 'refusals', 0), 'kind') = 'hub-surface-group-stays') and (Sa.Exit = 1) and (SrcHash(W.Root) = W0),
           Format('exit=%d/%d out=%s err=%s', [S.Exit, Sa.Exit, S.Out, S.Err]));
 

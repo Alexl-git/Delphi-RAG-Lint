@@ -182,7 +182,7 @@ begin
   FRec.Add(CHECKS[IndexStr(pKey, KEYS)], pOk, pDetail);
 end;
 
-procedure TDLT4e5V1511ExtRefsTest.SetupFixture;
+procedure TDLT4e5V1511ExtRefsTest.SetupFixture;  // dl:ok cyclomatic-complexity@0db5 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4e5extrefs');
@@ -242,7 +242,7 @@ begin
       M1:= Q.Refs('uExtProbe.pas', 'Result := MakeItem().Count;', 'MakeItem');
       R2:= Q.Refs('uExtProbe.pas', 'Result := Result + MakeItem.Count;', 'Count');
       M2:= Q.Refs('uExtProbe.pas', 'Result := Result + MakeItem.Count;', 'MakeItem');
-      Chk('H1', Q.Bound(R1, 1, 'uExtDefs.TExtItem.Count') and Q.Bound(R2, 1, 'uExtDefs.TExtItem.Count') and (Length(M1) = 1) and (Length(M2) = 1) and
+      Chk('H1', Q.Bound(R1, 1, 'uExtDefs.TExtItem.Count') and Q.Bound(R2, 1, 'uExtDefs.TExtItem.Count') and (Length(M1) = 1) and (Length(M2) = 1) and  // dl:ok boolean-expression-complexity@7233 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
         (Q.C(R1[0], 'rcvref') = Q.C(M1[0], 'id')) and (Q.C(R2[0], 'rcvref') = Q.C(M2[0], 'id')), Q.Show(R1) + ' / ' + Q.Show(R2));
       R1:= Q.Refs('uExtProbe.pas', '  inherited Run;', 'Run', 'call');
       R2:= Q.Refs('uExtProbe.pas', 'Result := inherited Calc(pA) + 1;', 'Calc', 'call');
@@ -261,7 +261,7 @@ begin
       Chk('H6', Q.Bound(R, 1, 'uExtDefs.TExtItem.Text') and (Length(R) = 1) and (Q.C(R[0], 'rcvtype') = 'TExtItem'), Q.Show(R));
       R:= Q.Refs('uExtProbe.pas', 'Result := TExtOther(FObjs[pIdx]).Text;', 'Text');
       C:= Q.Refs('uExtProbe.pas', 'Result := TExtOther(FObjs[pIdx]).Text;', 'TExtOther');
-      Chk('H7', Q.Bound(R, 1, 'uExtDefs.TExtOther.Text') and (Length(R) = 1) and (Length(C) = 1) and (Q.C(R[0], 'rcvtype') = 'TExtOther') and
+      Chk('H7', Q.Bound(R, 1, 'uExtDefs.TExtOther.Text') and (Length(R) = 1) and (Length(C) = 1) and (Q.C(R[0], 'rcvtype') = 'TExtOther') and  // dl:ok boolean-expression-complexity@9a85 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
         (Q.C(R[0], 'rcvref') = Q.C(C[0], 'id')) and (Q.C(C[0], 'via') = 'cast'), Q.Show(R));
       var Diag: string:= '';
       for var L: string in Log.Replace(#13, '').Split([#10]) do

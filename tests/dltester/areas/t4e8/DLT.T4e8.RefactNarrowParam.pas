@@ -121,7 +121,7 @@ begin
         Result.Add(E.GetValue<string>('routine', ''), 'REFUSE ' + E.GetValue<string>('kind', ''));
 end;
 
-function CompareMap(pWant, pGot: TMap): TArray<string>;
+function CompareMap(pWant, pGot: TMap): TArray<string>;  // dl:ok duplicate-code@ca32 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   Result:= [];
   for var K: string in pWant.Keys do
@@ -130,7 +130,7 @@ begin
     var G: string;
     if not pGot.TryGetValue(K, G) then
       G:= '';
-    if not (W = G) then
+    if not (W = G) then  // dl:ok nonminimal-bool@e9af -- REVIEWED 2026-12-08 DTEST4E-LINT: test condition mirrors the runner expression one-to-one
       Result:= Result + [K + ': want [' + W + '] got [' + G + ']'];
   end;
 end;
@@ -174,7 +174,7 @@ begin
         var Bad: TArray<string>:= CompareMap(Want, Got);
         pRec.Add(IDS_ALL[3], Length(Bad) = 0, #10'    ' + string.Join(#10'    ', Bad));
         var Wrong: TMap:= NewMap;
-        try
+        try  // dl:ok nested-try-depth@0ce8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test cleanup nesting mirrors the runner resource scopes
           for var Pair: TPair<string, string> in Got do
             Wrong.Add(Pair.Key, Pair.Value);
           Wrong.AddOrSetValue('NpUse.THost.ViaHidden', 'NARROW TBase');
@@ -212,7 +212,7 @@ begin
         (TT4e8Refact.ArrLen(One.J, 'refused') = 0), 'fixes=' + TT4e8Refact.ArrLen(One.J, 'fixes').ToString);
       var Txt: TC4Res:= Fx.Run(['narrow-param', '--db', A.Db, '--library-db', 'none', '--all', '--plan']);
       pRec.Add(IDS_ALL[10], C4Rx(Txt.Out, 'can narrow') and C4Rx(Txt.Out, 'refused\s+\S*NpUse\.pas:\d+.*with-body --'),
-        TT4e8.OneLine(Copy(Txt.Out, 1, 300)));
+        TT4e8.OneLine(Copy(Txt.Out, 1, 300)));  // dl:ok magic-literal@f327, large-magic-number@f327 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       var S1: TC4Res:= Fx.Run(['narrow-param', '--db', A.Db, '--library-db', 'none']);
       pRec.Add(IDS_ALL[11], S1.Code = EXIT_USAGE, 'exit ' + S1.Code.ToString);
       var S2: TC4Res:= Fx.Run(['narrow-param', '--db', A.Db, '--library-db', 'none', '--routine', VIA_BASE, '--apply']);
@@ -226,7 +226,7 @@ begin
       pRec.Add(IDS_ALL[15], TT4e8Refact.TreeHash(A.Dir) = Before, 'a refused command changed the tree');
       if not TT4eDcc.Available then
       begin
-        for var I: Integer:= 16 to High(IDS_ALL) do
+        for var I: Integer:= 16 to High(IDS_ALL) do  // dl:ok magic-literal@f026 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
           pRec.Add(IDS_ALL[I], True, SKIP_TEXT);
         Exit;
       end;

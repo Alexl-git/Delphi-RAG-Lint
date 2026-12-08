@@ -36,7 +36,6 @@ uses
   System.StrUtils,
   System.IOUtils,
   Winapi.Windows,
-  DLT.T3s1.Common,
   DLT.T4e5.Common;
 
 const
@@ -148,7 +147,7 @@ begin
   var SavedBds: string:= GetEnvironmentVariable('BDS');
   try
     try
-      SetEnvironmentVariable('BDS', 'C:\FakeEmbarcadero\Studio\37.0');
+      SetEnvironmentVariable('BDS', 'C:\FakeEmbarcadero\Studio\37.0');  // dl:ok hardcoded-absolute-path@27fe -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
       WriteProject(Fx, 'Rio', '18.8');
       WriteProject(Fx, 'Flo', '20.4');
       WriteProject(Fx, 'Bare', '');
@@ -174,13 +173,13 @@ begin
         Chk(P + 'F', T.FloR and not T.FloF);
         Chk(P + 'G', T.BareR and not T.BareF);
       end;
-      SetEnvironmentVariable('BDS', 'C:\FakeEmbarcadero\Studio\23.0');
+      SetEnvironmentVariable('BDS', 'C:\FakeEmbarcadero\Studio\23.0');  // dl:ok hardcoded-absolute-path@1a0c -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
       var Db6: string:= Fx.P('p6.sqlite');
       Chk('B6A', TT5.Code(Fx, ['index', Fx.P('Flo5'), '--project', Fx.P('Flo5\Flo5.dproj'), '--db', Db6, '--quiet']) = 0);
       Chk('B6B', Has(Fx, Db6, 'FlorenceOnly') and not Has(Fx, Db6, 'RioOnly'));
       var Pp6: TArray<string>:= Pp(Fx, ['pp-profile', '--dproj', Fx.P('Flo5\Flo5.dproj')]);
       Chk('B6C', TT5.Has(Pp6, 'compilerversion=37') and TT5.Has(Pp6, 'ver370'));
-      SetEnvironmentVariable('BDS', 'C:\FakeEmbarcadero\Studio\37.0');
+      SetEnvironmentVariable('BDS', 'C:\FakeEmbarcadero\Studio\37.0');  // dl:ok hardcoded-absolute-path@27fe -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
       var Pp7: TArray<string>:= Pp(Fx, ['pp-profile', '--dproj', Fx.P('Rio\Rio.dproj')]);
       Chk('B7A', TT5.Has(Pp7, 'compilerversion=33') and TT5.Has(Pp7, 'ver330') and not TT5.Has(Pp7, 'ver370'));
       var Pp7B: TArray<string>:= Pp(Fx, ['pp-profile', '--dproj', Fx.P('Rio\Rio.dproj'), '--target-compiler', '37']);

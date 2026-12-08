@@ -36,7 +36,7 @@ uses
   System.Classes,
   System.DateUtils,
   DLT.T4e.Dcc,
-  DLT.T4e10.Gate,
+  DLT.T4e10.Gate,  // dl:ok uses-global-census@cd23 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e10.Common;
 
 const
@@ -112,13 +112,13 @@ begin
       { P3: UTF-8 BOM unit }
       var U: TGateCase:= G.NewCopyDir(FIXTURE, 'GfUnit.pas', 'GfDemo.dproj');
       var Bytes: TBytes:= TFile.ReadAllBytes(U.UnitPath);
-      TFile.WriteAllBytes(U.UnitPath, TBytes.Create($EF, $BB, $BF) + Bytes);
+      TFile.WriteAllBytes(U.UnitPath, TBytes.Create($EF, $BB, $BF) + Bytes);  // dl:ok magic-literal@bdf6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       G.IndexCopy(U);
       R:= G.Fix(U, RULE, U.Proj, [], True, GOOD_LINE);
       FRec.Add(CK[15], R.Code = 0, 'exit ' + R.Code.ToString + ' ' + R.Out);
       FRec.Add(CK[16], C4Rx(R.Out, GATE_PROOF_RX), R.Out);
       var After: TBytes:= TFile.ReadAllBytes(U.UnitPath);
-      FRec.Add(CK[17], (Length(After) > 2) and (After[0] = $EF) and (After[1] = $BB) and (After[2] = $BF));
+      FRec.Add(CK[17], (Length(After) > 2) and (After[0] = $EF) and (After[1] = $BB) and (After[2] = $BF));  // dl:ok magic-literal@0a3c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(CK[18], GateNoMarker(U.Dir));
       FRec.Add(CK[19], LineOf(U.UnitPath, GOOD_LINE) = 'Take(P);', LineOf(U.UnitPath, GOOD_LINE));
     except

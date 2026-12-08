@@ -82,7 +82,7 @@ begin
         var L: TC4Res:= Fx.Run(['lint', UnitPath, '--db', Fx.Db, '--rule', RULE, '--json']);
         var All: TList<TJSONObject>:= TList<TJSONObject>.Create;
         var Falls: TList<TJSONObject>:= TList<TJSONObject>.Create;
-        try
+        try  // dl:ok nested-try-depth@a58c -- REVIEWED 2026-12-08 DTEST4E-LINT: test cleanup nesting mirrors the runner resource scopes
           if L.J is TJSONArray then
             for var V: TJSONValue in TJSONArray(L.J) do
               if (V is TJSONObject) and (C4Str(V, 'rule') = RULE) then

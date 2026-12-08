@@ -37,14 +37,10 @@ uses
   System.JSON,
   System.Classes,
   System.Types,
-  System.RegularExpressions,
   System.Generics.Collections,
-  System.Generics.Defaults,
   System.DateUtils,
-  System.Math,
   DLT.Process,
-  DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e9.Common;
 
 const
@@ -81,7 +77,7 @@ begin
       var Tgt: string:= Fx.P('fx\basic.pas');
       Fx.OutOnly:= True;
       var R: TC4Res:= Fx.Run(['lint', Tgt, '--enable', 'boolean-assign-if', '--json']);
-      FRec.Add(C_CTL, C4Cnt(R.Out, RULE_RX) = 4, 'count ' + C4Cnt(R.Out, RULE_RX).ToString);
+      FRec.Add(C_CTL, C4Cnt(R.Out, RULE_RX) = 4, 'count ' + C4Cnt(R.Out, RULE_RX).ToString);  // dl:ok magic-literal@3058 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Fx.Run(['lint', '--file', Tgt, '--fix', '--apply', '--no-backup', '--enable', 'boolean-assign-if']);
       var Got: string:= Lf(TFile.ReadAllText(Tgt));
       var Want: string:= Lf(TFile.ReadAllText(Fx.P('fx\basic.fixed.pas')));
@@ -93,7 +89,7 @@ begin
         var Lib: string:= TPath.GetFullPath(TPath.Combine(TPath.GetDirectoryName(T4E_RSVARS), '..\lib\win64\release'));
         var B: TDLProcResult:= TT4e9.GatedBat(Fx.Work, 'sty.bat', ['cd /d "' + Fx.P('fx') + '"',
           'dcc64 -Q -NSSystem "-U' + Lib + '" basic.pas']);
-        FRec.Add(C_DCC, C4Rx(B.StdOut, 'lines,') and not C4Rx(B.StdOut, 'Error'), TT4e9.Tail(B.StdOut, 4));
+        FRec.Add(C_DCC, C4Rx(B.StdOut, 'lines,') and not C4Rx(B.StdOut, 'Error'), TT4e9.Tail(B.StdOut, 4));  // dl:ok magic-literal@b25c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       end
       else
         FRec.Add(C_DCC, True, 'SKIP compile gate: dcc64 not found');

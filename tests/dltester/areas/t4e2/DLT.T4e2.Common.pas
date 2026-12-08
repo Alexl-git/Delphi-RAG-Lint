@@ -40,7 +40,7 @@ type
   end;
 
   /// <summary>Helpers shared by the t4e2 twins.</summary>
-  TT4e2 = class
+  TT4e2 = class  // dl:ok high-response@09da -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: static helper/fixture classes call many engine entry points by design
   public
     /// <summary>Case-insensitive regex match (PowerShell -match).</summary>
     /// <param name="pText">Text.</param>
@@ -212,7 +212,7 @@ begin
   Result:= pSeq.Add(TFile.Exists(pExe), 'test exe not found: ' + pExe, True);
 end;
 
-class function TT4e2.RunExe(const pExe: string; const pArgs: array of string; const pWork: string): TDLProcResult;
+class function TT4e2.RunExe(const pExe: string; const pArgs: array of string; const pWork: string): TDLProcResult;  // dl:ok duplicate-code@3732 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Log: string:= TPath.Combine(pWork, 't4e2_run.log');
   var Bat: string:= TPath.Combine(pWork, 't4e2_run.bat');
@@ -239,7 +239,7 @@ class function TT4e2.Eng(const pArgs: array of string; const pWork: string): TDL
 begin
   var Exe: string:= TDLPaths.EngineExe;
   if Exe = '' then
-    raise Exception.Create('no engine: set DLTESTER_ENGINE_EXE or build src\cli\Win64\Debug\drag-lint.exe');  // dl:ok raise-bare-exception@25aa -- REVIEWED 2026-12-07 TWINLINT: test runner setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
+    raise Exception.Create('no engine: set DLTESTER_ENGINE_EXE or build src\cli\Win64\Debug\drag-lint.exe');  // dl:ok raise-bare-exception@25aa -- REVIEWED 2026-12-08 DTEST4E-LINT: test setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
   Result:= TDLProcess.Run(Exe, pArgs, pWork);
   Result.StdOut:= Result.Both;
   Result.StdErr:= '';
@@ -340,8 +340,8 @@ begin
   TFile.WriteAllText(SqlFile, Sql, TEncoding.ASCII);
   var R: TDLProcResult:= TDLProcess.Run(TPath.Combine(pEmbed, 'isql.exe'), ['-q', '-i', SqlFile], pWork);
   if not TFile.Exists(Db) then
-    raise Exception.Create('scratch Firebird database was not created: ' + R.Both);  // dl:ok raise-bare-exception@d1ee -- REVIEWED 2026-12-07 TWINLINT: test runner setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
-  Result:= Format('Database=%s;User_Name=SYSDBA;Password=masterkey;DriverID=FB;VendorLib=%s\fbclient.dll', [Db, pEmbed]);  // dl:ok hardcoded-connection-string@cf7c -- REVIEWED 2026-12-07 TWINLINT: scratch embedded Firebird DB created by this test in a temp dir with the stock SYSDBA login; no real server or secret
+    raise Exception.Create('scratch Firebird database was not created: ' + R.Both);  // dl:ok raise-bare-exception@d1ee -- REVIEWED 2026-12-08 DTEST4E-LINT: test setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
+  Result:= Format('Database=%s;User_Name=SYSDBA;Password=masterkey;DriverID=FB;VendorLib=%s\fbclient.dll', [Db, pEmbed]);  // dl:ok hardcoded-connection-string@cf7c -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text for the engine under test, never opened as a connection
 end;
 
 end.

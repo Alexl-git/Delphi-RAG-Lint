@@ -37,14 +37,9 @@ uses
   System.JSON,
   System.Classes,
   System.Types,
-  System.RegularExpressions,
   System.Generics.Collections,
-  System.Generics.Defaults,
   System.DateUtils,
-  System.Math,
-  DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
   DLT.T4e9.Common;
 
 const
@@ -180,7 +175,7 @@ begin
         FRec.Add(NAMES[18], Len(Units) = 2, 'units ' + Len(Units).ToString);
       end
       else
-        for var I: Integer:= 4 to 18 do
+        for var I: Integer:= 4 to 18 do  // dl:ok magic-literal@6236, large-magic-number@6236 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
           FRec.Add(NAMES[I], False, 'not reached: no JSON');
 
       R:= Fx.Run(['uses-recover', '--db', ProjDb, '--hpp-dir', Hpp, '--map', Map, '--json']);
@@ -195,7 +190,7 @@ begin
       R:= Fx.Run(['uses-recover', '--db', ProjDb, '--hpp-dir', Hpp, '--library-db', LibDb, '--map', Map]);
       FRec.Add(NAMES[22], (R.Code = 0) and C4Rx(R.Out, 'FixLibA') and C4Rx(R.Out, 'FixLibB'), R.Out.Trim);
       R:= Fx.Run(['uses-recover', '--db', ProjDb, '--bogus']);
-      FRec.Add(NAMES[23], R.Code = 3, 'exit ' + R.Code.ToString);
+      FRec.Add(NAMES[23], R.Code = 3, 'exit ' + R.Code.ToString);  // dl:ok magic-literal@bfd7 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       R:= Fx.Run(['uses-recover', '--db', ProjDb]);
       FRec.Add(NAMES[24], R.Code = 2, 'exit ' + R.Code.ToString);
       R:= Fx.Run(['uses-recover', '--db', ProjDb, '--hpp-dir', Nope]);

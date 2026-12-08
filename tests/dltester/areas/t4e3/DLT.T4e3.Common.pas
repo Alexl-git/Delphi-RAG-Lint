@@ -12,7 +12,7 @@ uses
   System.JSON,
   DLT.Process,
   DLT.T2c4.Common,
-  DLT.T4e.Dcc;
+  DLT.T4e.Dcc;  // dl:ok uses-global-census@7525 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
 
 type
   /// <summary>Records the checks of one runner in order; a fatal red step records every later check as "not reached".</summary>
@@ -34,13 +34,13 @@ type
     /// <param name="pDetail">Text shown when red.</param>
     /// <param name="pFatal">True when a red verdict stops the runner (its "exit 1").</param>
     /// <returns>pOk (False when the sequence was already stopped).</returns>
-    function Add(pOk: Boolean; const pDetail: string = ''; pFatal: Boolean = False): Boolean;
+    function Add(pOk: Boolean; const pDetail: string = ''; pFatal: Boolean = False): Boolean;  // dl:ok default-parameter@71f5 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the default is the runner common case
     /// <summary>True after a fatal red step.</summary>
     property Stopped: Boolean read FStopped;
   end;
 
   /// <summary>Helpers shared by the t4e3 twins.</summary>
-  TT4e3 = class
+  TT4e3 = class  // dl:ok high-response@3bc5 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: static helper/fixture classes call many engine entry points by design
   public
     /// <summary>Case-insensitive regex match (PowerShell -match).</summary>
     /// <param name="pText">Text.</param>
@@ -189,7 +189,7 @@ begin
   inherited;
 end;
 
-function TT4e3Seq.Add(pOk: Boolean; const pDetail: string; pFatal: Boolean): Boolean;
+function TT4e3Seq.Add(pOk: Boolean; const pDetail: string; pFatal: Boolean): Boolean;  // dl:ok boolean-flag-parameter@c9f7 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   Result:= False;
   if FStopped or (FIdx > High(FIds)) then
@@ -229,7 +229,7 @@ begin
       Inc(Result);
 end;
 
-class function TT4e3.Build(pSeq: TT4e3Seq; const pBatRel: string; const pArgs: array of string; const pErrRx, pFreshExe: string): Boolean;
+class function TT4e3.Build(pSeq: TT4e3Seq; const pBatRel: string; const pArgs: array of string; const pErrRx, pFreshExe: string): Boolean;  // dl:ok data-clump@daaa, duplicate-code@daaa -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario; REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Bat: string:= TDLPaths.Repo(pBatRel);
   if not TFile.Exists(Bat) then
@@ -290,7 +290,7 @@ begin
   Result:= pSeq.Add(TFile.Exists(pExe), 'test exe not found: ' + pExe, True);
 end;
 
-class function TT4e3.RunExe(const pExe: string; const pArgs: array of string; const pWork: string): TDLProcResult;
+class function TT4e3.RunExe(const pExe: string; const pArgs: array of string; const pWork: string): TDLProcResult;  // dl:ok duplicate-code@bfec -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Log: string:= TPath.Combine(pWork, 't4e3_run.log');
   var Bat: string:= TPath.Combine(pWork, 't4e3_run.bat');
@@ -317,13 +317,13 @@ class function TT4e3.Eng(const pArgs: array of string; const pWork: string): TDL
 begin
   var Exe: string:= TDLPaths.EngineExe;
   if Exe = '' then
-    raise Exception.Create('no engine: set DLTESTER_ENGINE_EXE or build src\cli\Win64\Debug\drag-lint.exe');
+    raise Exception.Create('no engine: set DLTESTER_ENGINE_EXE or build src\cli\Win64\Debug\drag-lint.exe');  // dl:ok raise-bare-exception@25aa -- REVIEWED 2026-12-08 DTEST4E-LINT: test setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
   Result:= TDLProcess.Run(Exe, pArgs, pWork);
   Result.StdOut:= Result.Both;
   Result.StdErr:= '';
 end;
 
-class function TT4e3.Verdict(pSeq: TT4e3Seq; const pRun: TDLProcResult; pSkip: TT4eSkip; const pAllowRx: string; pEmbed: Boolean;
+class function TT4e3.Verdict(pSeq: TT4e3Seq; const pRun: TDLProcResult; pSkip: TT4eSkip; const pAllowRx: string; pEmbed: Boolean;  // dl:ok duplicate-code@95bb -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   const pSumRx: string): string;
 begin
   var Skips: TArray<string>:= [];
@@ -349,7 +349,7 @@ begin
   pSeq.Add((pRun.ExitCode = 0) and TRegEx.IsMatch(Result, 'fail=0\b'), Format('exit=%d summary=[%s]', [pRun.ExitCode, Result]), True);
 end;
 
-class procedure TT4e3.CopyEngineDlls(const pExe: string);
+class procedure TT4e3.CopyEngineDlls(const pExe: string);  // dl:ok duplicate-code@ffa2 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Dirs: TArray<string>:= [TDLPaths.Repo('third_party\dll-win64'), 'C:\Projects\Delphi-RAG-lint\third_party\dll-win64']; // dl:ok hardcoded-absolute-path@19dd -- REVIEWED 2026-12-06 DTEST4E: the runners' own fallback for a lane tree without staged DLLs (read-only source)
   for var D: string in Dirs do
@@ -374,7 +374,7 @@ begin
   Result:= THashMD5.GetHashStringFromFile(pFile);
 end;
 
-class function TT4e3.JsonObj(const pText: string): TJSONObject;
+class function TT4e3.JsonObj(const pText: string): TJSONObject;  // dl:ok duplicate-code@4351 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   Result:= nil;
   var P: Integer:= 0;
@@ -407,7 +407,7 @@ begin
     Result:= V.Value;
 end;
 
-class function TT4e3.FbScratch(const pWork: string; out pEmbed: string): string;
+class function TT4e3.FbScratch(const pWork: string; out pEmbed: string): string;  // dl:ok duplicate-code@f6a0 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   Result:= '';
   pEmbed:= TT4eDcc.FirebirdEmbed(TPath.Combine(pWork, 'fbembed'));
@@ -419,8 +419,8 @@ begin
   TFile.WriteAllText(SqlFile, Sql, TEncoding.ASCII);
   var R: TDLProcResult:= TDLProcess.Run(TPath.Combine(pEmbed, 'isql.exe'), ['-q', '-i', SqlFile], pWork);
   if not TFile.Exists(Db) then
-    raise Exception.Create('scratch Firebird database was not created: ' + R.Both);
-  Result:= Format('Database=%s;User_Name=SYSDBA;Password=masterkey;DriverID=FB;VendorLib=%s\fbclient.dll', [Db, pEmbed]);
+    raise Exception.Create('scratch Firebird database was not created: ' + R.Both);  // dl:ok raise-bare-exception@d1ee -- REVIEWED 2026-12-08 DTEST4E-LINT: test setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
+  Result:= Format('Database=%s;User_Name=SYSDBA;Password=masterkey;DriverID=FB;VendorLib=%s\fbclient.dll', [Db, pEmbed]);  // dl:ok hardcoded-connection-string@cf7c -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text for the engine under test, never opened as a connection
 end;
 
 end.

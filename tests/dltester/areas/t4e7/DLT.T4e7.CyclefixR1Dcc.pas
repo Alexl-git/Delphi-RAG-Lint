@@ -93,7 +93,7 @@ begin
   Result:= Result + [C_PC0, C_PC1, C_PC2];
 end;
 
-procedure CopyTree(const pFrom, pTo: string);
+procedure CopyTree(const pFrom, pTo: string);  // dl:ok duplicate-code@a03f -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   TDirectory.CreateDirectory(pTo);
   for var F: string in TDirectory.GetFiles(pFrom) do
@@ -127,7 +127,7 @@ begin
   var R: TDLProcResult:= TT4e7.GatedBat(pWork, 'build-' + TPath.GetFileName(TPath.GetDirectoryName(pDproj)) + '.bat',
     ['cd /d "' + TPath.GetDirectoryName(pDproj) + '"', 'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal "' +
     pDproj + '"']);
-  var Text: string:= R.Both.Replace(CRLF, #10);
+  var Text: string:= R.Both.Replace(CRLF, #10);  // dl:ok duplicate-code@5baa -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   var Errs: TStringList:= TStringList.Create;
   try
     for var M: TMatch in TRegEx.Matches(Text, '(?m)^.*\b(error|fatal) [EF]\d{4}\b.*$') do

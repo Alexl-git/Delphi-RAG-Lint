@@ -48,7 +48,7 @@ uses
   DLT.T4e9.Common;
 
 const
-  TAIL_LINES = 4;
+  TAIL_LINES = 4;  // dl:ok unused-global@e9c1 -- REVIEWED 2026-12-08 DTEST4E-LINT: kept for 1:1 parity with the runner helper set; the runner names it, this twin may drop out of use
   NAMES: array[0..15] of string = (
     'j1 --causes json default = --hub-surface byte for byte (fix.part r3)',
     'j2 control: --no-hub-surface = the planner''s fix object (part is not r3)',
@@ -86,11 +86,11 @@ type
 function Ids: TArray<string>;
 begin
   Result:= [];
-  for var I: Integer:= 0 to 14 do
+  for var I: Integer:= 0 to 14 do  // dl:ok magic-literal@d4cc -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     Result:= Result + [NAMES[I]];
 end;
 
-procedure EditText(const pPath, pFrom, pTo: string);
+procedure EditText(const pPath, pFrom, pTo: string);  // dl:ok duplicate-code@702a -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var T: string:= TFile.ReadAllText(pPath, TEncoding.ASCII);
   var F: string:= pFrom.Replace(#13#10, #10).Replace(#10, #13#10);
@@ -99,7 +99,7 @@ begin
   TFile.WriteAllText(pPath, T.Replace(F, pTo.Replace(#13#10, #10).Replace(#10, #13#10)), TEncoding.ASCII);
 end;
 
-function SrcHash(const pDir: string): string;
+function SrcHash(const pDir: string): string;  // dl:ok duplicate-code@3783 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Files: TArray<string>:= [];
   for var F: string in TDirectory.GetFiles(pDir) do
@@ -115,7 +115,7 @@ begin
     Result:= Result + TPath.GetFileName(F) + '=' + TT4e9.Sha1(F) + ';';
 end;
 
-function NewProj(pFx: TT4e9Fx; var pN: Integer; const pFixture, pName: string; pPatch: THdPatch): THdProj;
+function NewProj(pFx: TT4e9Fx; var pN: Integer; const pFixture, pName: string; pPatch: THdPatch): THdProj;  // dl:ok duplicate-code@5573 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   Inc(pN);
   Result.Root:= pFx.P('p' + pN.ToString);
@@ -136,7 +136,7 @@ begin
   pFx.IndexProj(Result.Dproj, Result.Db, ['--library-db', 'none']);
 end;
 
-function FirstJson(const pText: string): TJSONValue;
+function FirstJson(const pText: string): TJSONValue;  // dl:ok duplicate-code@491b -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var T: string:= pText.Trim;
   var A: Integer:= T.IndexOf('{');
@@ -149,7 +149,7 @@ begin
 end;
 
 // the runner's Invoke-Cycles: stdout and stderr apart; the project / DB paths and the temp-dir number are masked in Norm so two copies compare
-function Cycles(pFx: TT4e9Fx; pJsons: TObjectList<TJSONValue>; const pP: THdProj; const pArgs: array of string; pGated: Boolean = False): THdRun;
+function Cycles(pFx: TT4e9Fx; pJsons: TObjectList<TJSONValue>; const pP: THdProj; const pArgs: array of string; pGated: Boolean = False): THdRun;  // dl:ok parameter-type-too-wide@2e85 -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
   var A: TArray<string>:= ['cycles', '--db', pP.Db, '--library-db', 'none'];
   var WantJson: Boolean:= False;
@@ -217,11 +217,11 @@ begin
       Result:= Result + [L];
 end;
 
-procedure TDLT4e9HubDefaultTest.SetupFixture;
+procedure TDLT4e9HubDefaultTest.SetupFixture;  // dl:ok too-many-exit-points@5dd2, cyclomatic-complexity@1c49 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   FRec:= TC4Rec.Create;
   FSkip:= '';
-  var Fx: TT4e9Fx:= TT4e9Fx.Create('t4e9hubdef');
+  var Fx: TT4e9Fx:= TT4e9Fx.Create('t4e9hubdef');  // dl:ok duplicate-code@638e -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   try
     try
       var Jsons: TObjectList<TJSONValue>:= TObjectList<TJSONValue>.Create(True);
@@ -248,7 +248,7 @@ begin
         var Kn: THdRun:= Cycles(Fx, Jsons, K, ['--causes', '--format', 'json', '--no-hub-surface']);
         // 1.52.3 CYCLES-FIXHINT: the --no-hub-surface fix.dry_run / fix.apply commands carry --no-hub-surface; equal once the flag is taken out (and it must be there)
         Ck((Kd.Exit = Kn.Exit) and C4Rx(Kn.Out, 'cycles --fix --no-hub-surface') and (Kd.Out = Kn.Out.Replace(' --no-hub-surface', '')) and
-          (Length(Kd.Out) > 0), Kd.Out + ' // ' + Kn.Out);
+          (Length(Kd.Out) > 0), Kd.Out + ' // ' + Kn.Out);  // dl:ok length-zero-compare@c25f -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
 
         // x: cycles --fix (dry run, --no-compile)
         var Xd: THdRun:= Cycles(Fx, Jsons, H, FixArgs(H, ['--cycle', '1', '--format', 'json', '--no-compile']));
@@ -256,7 +256,7 @@ begin
         var Xn: THdRun:= Cycles(Fx, Jsons, H, FixArgs(H, ['--cycle', '1', '--format', 'json', '--no-compile', '--no-hub-surface']));
         var Xc: TJSONValue:= Cycle0(Xd);
         Ck((Xd.Exit = 0) and (Xc <> nil) and (JStr(Xc, 'part') = 'r3') and (JStr(Xc, 'recipe') = 'hub-surface') and (Xd.Norm = Xh.Norm),
-          Format('exit=%d part=%s out=%s', [Xd.Exit, JStr(Xc, 'part'), Xd.Out.Substring(0, Min(400, Length(Xd.Out)))]));
+          Format('exit=%d part=%s out=%s', [Xd.Exit, JStr(Xc, 'part'), Xd.Out.Substring(0, Min(400, Length(Xd.Out)))]));  // dl:ok magic-literal@220c, large-magic-number@220c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
         var Nc: TJSONValue:= Cycle0(Xn);
         Ck((Nc <> nil) and (JStr(Nc, 'part') <> 'r3') and (JStr(Nc, 'recipe') <> 'hub-surface'), Format('exit=%d %s', [Xn.Exit, Xn.Out]));
         var Kfd: THdRun:= Cycles(Fx, Jsons, K, FixArgs(K, ['--cycle', '1', '--format', 'json', '--no-compile']));
@@ -278,7 +278,7 @@ begin
         var Ad: THdRun:= Cycles(Fx, Jsons, A1, ['--plan', '--cycle', '1', '--apply', '--no-backup']);
         var Ah: THdRun:= Cycles(Fx, Jsons, A2, ['--plan', '--cycle', '1', '--apply', '--no-backup', '--hub-surface']);
         Ck((Ad.Exit = 0) and TFile.Exists(TPath.Combine(A1.Root, 'HubMain.Hub.pas')) and (SrcHash(A1.Root) = SrcHash(A2.Root)),
-          Format('exit=%d/%d %s %s', [Ad.Exit, Ah.Exit, Ad.Out.Substring(0, Min(300, Length(Ad.Out))), Ad.Err]));
+          Format('exit=%d/%d %s %s', [Ad.Exit, Ah.Exit, Ad.Out.Substring(0, Min(300, Length(Ad.Out))), Ad.Err]));  // dl:ok magic-literal@75ec, large-magic-number@75ec -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
         var A3: THdProj:= NewProj(Fx, N, 'hubsurface', 'HubSurface', hpNone);
         var A30: string:= SrcHash(A3.Root);
         var An: THdRun:= Cycles(Fx, Jsons, A3, ['--plan', '--cycle', '1', '--apply', '--no-hub-surface']);

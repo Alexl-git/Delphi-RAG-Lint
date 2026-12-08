@@ -97,7 +97,7 @@ begin
   Result:= TT10.FieldA('BINALL', 'ID', 'Integer', 'AsInteger', 'true', 'false', '', '', '') +
     TT10.FieldA('BINALL', 'STATUS', 'TOrderStatus', 'AsByte', 'false', 'true', 'TOrderStatus', '', '');
   for var C: TArray<string> in Cols do
-    Result:= Result + TT10.FieldA('BINALL', C[0], C[1], C[2], 'false', 'false', '', '', '');
+    Result:= Result + TT10.FieldA('BINALL', C[0], C[1], C[2], 'false', 'false', '', '', '');  // dl:ok concat-in-loop@8a22 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
   Result:= Result + TT10.FieldA('EN', 'ID', 'Integer', 'AsInteger', 'true', 'false', '', '', '') +
     TT10.FieldA('EN', 'STATUS', 'TOrderStatus', 'AsByte', 'false', 'true', 'TOrderStatus', '', '') +
     TT10.FieldA('DT', 'ID', 'Integer', 'AsInteger', 'true', 'false', '', '', '') + TT10.FieldA('DT', 'CLOCK', 'TTime', 'AsTime', 'false', 'false', '', '', '') +
@@ -105,7 +105,7 @@ begin
     TT10.FieldA('NOCOL', 'ONLYCALC', 'string', 'AsString', 'false', 'false', '', '', '').Replace('ISCALCULATED=false', 'ISCALCULATED=true');
 end;
 
-function Cols(const pRegion19: string; pWrite: Boolean): string;
+function Cols(const pRegion19: string; pWrite: Boolean): string;  // dl:ok boolean-flag-parameter@bf2e -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   var Body: TMatch:= TRegEx.Match(pRegion19, (if pWrite then '(?s)BinWrite\(AWriter: TMicBinaryWriter\);\r\nbegin\r\n(.*?)\r\nend;'
     else '(?s)BinRead\(AReader: TMicBinaryReader\);\r\nbegin\r\n(.*?)\r\nend;'));
@@ -135,7 +135,7 @@ begin
   Result:= (if M.Success then pText.Insert(M.Index - 1 + M.Length, pLine + #13#10) else pText);
 end;
 
-procedure GenerateChecks(pRec: TC4Rec; pFx: TC4Fx; const pRp, pO, pStubs: string; out pU, pUe, pR18, pR19: string);
+procedure GenerateChecks(pRec: TC4Rec; pFx: TC4Fx; const pRp, pO, pStubs: string; out pU, pUe, pR18, pR19: string);  // dl:ok data-clump@306b, too-many-parameters@483a -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: helper signature mirrors the runner fixture arguments
 begin
   var R: TOrmRun:= TT10.Run(pFx, ['repo', 'gen-orm', '--repo', pRp, '--code-dir', pO, '--table', 'BINALL,EN,DT,NOCOL', '--apply', '--no-backup']);
   pRec.Add(C_WROTE, (R.Code = 0) and TFile.Exists(TPath.Combine(pO, 'uBINALL.PAS')) and TFile.Exists(TPath.Combine(pO, 'uEN.PAS')), R.Out);
@@ -165,7 +165,7 @@ begin
     R19n.Contains('begin'#13#10'  { no stored column: nothing to read }'#13#10'end;'), R19n);
 end;
 
-procedure UpdateChecks(pRec: TC4Rec; pFx: TC4Fx; const pRp, pO, pU, pUe, pR18, pR19: string);
+procedure UpdateChecks(pRec: TC4Rec; pFx: TC4Fx; const pRp, pO, pU, pUe, pR18, pR19: string);  // dl:ok too-many-parameters@a9d9 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: helper signature mirrors the runner fixture arguments
 begin
   var Uo: string:= pFx.P('upd');
   TDirectory.CreateDirectory(Uo);
@@ -174,7 +174,7 @@ begin
   TT10.WriteText(TPath.Combine(Uo, 'uBINALL.PAS'), Old);
   var R: TOrmRun:= TT10.Run(pFx, ['repo', 'update-orm', '--repo', pRp, '--code-dir', Uo, '--table', 'BINALL', '--no-backup', '--apply']);
   var Un: string:= TT10.ReadText(TPath.Combine(Uo, 'uBINALL.PAS'));
-  pRec.Add(C_U1A, (R.Code = 0) and (pR18 <> '') and (pR19 <> '') and (not C4Rx(Old, 'DB-RAD 1[89]')) and (not C4Rx(Old, 'uMicBinaryStream')) and
+  pRec.Add(C_U1A, (R.Code = 0) and (pR18 <> '') and (pR19 <> '') and (not C4Rx(Old, 'DB-RAD 1[89]')) and (not C4Rx(Old, 'uMicBinaryStream')) and  // dl:ok boolean-expression-complexity@1670 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     (Rg(Un, '18') = pR18) and (Rg(Un, '19') = pR19), R.Out);
   pRec.Add(C_U1B, C4Rx(Un, USES_RX));
   var Back: string:= Without(Without(Un, '18'), '19').Replace(', uMicBinaryStream;', ';');
@@ -200,7 +200,7 @@ begin
   var Uc: string:= pFx.P('comment');
   TDirectory.CreateDirectory(Uc);
   TFile.Copy(TPath.Combine(pO, 'iBINALL.PAS'), TPath.Combine(Uc, 'iBINALL.PAS'));
-  var OldC: string:= InsertAfterUses(Old, '  //MscTypes,');
+  var OldC: string:= InsertAfterUses(Old, '  //MscTypes,');  // dl:ok duplicate-code@5734 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   TT10.WriteText(TPath.Combine(Uc, 'uBINALL.PAS'), OldC);
   R:= TT10.Run(pFx, ['repo', 'update-orm', '--repo', pRp, '--code-dir', Uc, '--table', 'BINALL', '--no-backup', '--apply']);
   var Nc: string:= TT10.ReadText(TPath.Combine(Uc, 'uBINALL.PAS'));
@@ -209,7 +209,7 @@ begin
   var Ud: string:= pFx.P('ifdef');
   TDirectory.CreateDirectory(Ud);
   TFile.Copy(TPath.Combine(pO, 'iBINALL.PAS'), TPath.Combine(Ud, 'iBINALL.PAS'));
-  var OldD: string:= InsertAfterUses(Old, '  {$IFDEF DEBUG}FastMM4,{$ENDIF}');
+  var OldD: string:= InsertAfterUses(Old, '  {$IFDEF DEBUG}FastMM4,{$ENDIF}');  // dl:ok duplicate-code@32d4 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   TT10.WriteText(TPath.Combine(Ud, 'uBINALL.PAS'), OldD);
   R:= TT10.Run(pFx, ['repo', 'update-orm', '--repo', pRp, '--code-dir', Ud, '--table', 'BINALL', '--no-backup', '--apply']);
   var Nd: string:= TT10.ReadText(TPath.Combine(Ud, 'uBINALL.PAS'));
@@ -229,15 +229,15 @@ begin
   var U5: string:= pFx.P('pre165');
   TDirectory.CreateDirectory(U5);
   TFile.Copy(TPath.Combine(pO, 'iEN.PAS'), TPath.Combine(U5, 'iEN.PAS'));
-  var Old5: string:= TRegEx.Replace(Without(Without(Without(Without(pUe, '16'), '17'), '18'), '19'), MIC_USES_TAIL, ';', [roIgnoreCase]);
+  var Old5: string:= TRegEx.Replace(Without(Without(Without(Without(pUe, '16'), '17'), '18'), '19'), MIC_USES_TAIL, ';', [roIgnoreCase]);  // dl:ok duplicate-code@1f30 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   TT10.WriteText(TPath.Combine(U5, 'uEN.PAS'), Old5);
   R:= TT10.Run(pFx, ['repo', 'update-orm', '--repo', pRp, '--code-dir', U5, '--table', 'EN', '--no-backup', '--apply']);
   var N5: string:= TT10.ReadText(TPath.Combine(U5, 'uEN.PAS'));
-  pRec.Add(C_U5, (R.Code = 0) and (Rg(N5, '19') <> '') and (not C4Rx(Old5, 'DB-RAD 1[6-9]')) and (Rg(N5, '16') = Rg(pUe, '16')) and
+  pRec.Add(C_U5, (R.Code = 0) and (Rg(N5, '19') <> '') and (not C4Rx(Old5, 'DB-RAD 1[6-9]')) and (Rg(N5, '16') = Rg(pUe, '16')) and  // dl:ok boolean-expression-complexity@3357 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     (Rg(N5, '17') = Rg(pUe, '17')) and (Rg(N5, '18') = Rg(pUe, '18')) and (Rg(N5, '19') = Rg(pUe, '19')), R.Out);
 end;
 
-procedure CompileChecks(pRec: TC4Rec; pFx: TC4Fx; const pO, pStubs: string);
+procedure CompileChecks(pRec: TC4Rec; pFx: TC4Fx; const pO, pStubs: string);  // dl:ok data-clump@ea5d -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario
 begin
   var Bin: string:= pFx.P('bin');
   TDirectory.CreateDirectory(Bin);
@@ -248,7 +248,7 @@ begin
   var Gmsg: Integer:= 0;
   for var L: string in TT4e10.Lines(B.StdOut) do
   begin
-    if C4Rx(L, 'Error|Fatal') and (Length(Errs) < 600) then
+    if C4Rx(L, 'Error|Fatal') and (Length(Errs) < 600) then  // dl:ok magic-literal@6bb4, large-magic-number@6bb4 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Errs:= Errs + L + ' | ';
     if C4Rx(L, 'u(BINALL|EN)\.pas\(\d+\).*(Hint|Warning)') then
       Inc(Gmsg);
@@ -263,7 +263,7 @@ begin
     for var L: string in TT4e10.Lines(Rn.Both) do
       if L.Trim = 'SUMMARY pass=9 fail=0' then
         Inc(Sum);
-    pRec.Add(C_R2, Sum = 1, TT4e10.Tail(Rn.Both, 4));
+    pRec.Add(C_R2, Sum = 1, TT4e10.Tail(Rn.Both, 4));  // dl:ok magic-literal@c50f -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   end
   else
     pRec.Add(C_R2, False, 'OrmBinRun built: ' + Exe);

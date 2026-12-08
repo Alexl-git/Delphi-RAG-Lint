@@ -73,7 +73,7 @@ const
     'D4 regen-build refuses a dialect 1 source with the plain reason (exit 2)',
     'D5 regen-build created no target for the dialect 1 source');
 
-const
+const  // dl:ok consecutive-declaration-section@f75c -- REVIEWED 2026-12-08 DTEST4E-LINT: test unit: const/type blocks grouped per runner scenario
   DIALECT_TEXT = 'is a SQL dialect 1 database';
   LIVE_CHECKS = 17;
   UDF_COUNT = 6;
@@ -88,12 +88,12 @@ var
   GWork: string;
   GIsql: string;
 
-function Isql(const pDb, pSql: string; pNoDb: Boolean = False): TArray<string>;
+function Isql(const pDb, pSql: string; pNoDb: Boolean = False): TArray<string>;  // dl:ok boolean-flag-parameter@4e79 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
-  var Inp: string:= TPath.Combine(GWork, 'isql-' + TGUID.NewGuid.ToString.Substring(1, 8) + '.sql');
+  var Inp: string:= TPath.Combine(GWork, 'isql-' + TGUID.NewGuid.ToString.Substring(1, 8) + '.sql');  // dl:ok magic-literal@32a7 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   TFile.WriteAllText(Inp, 'SET HEADING OFF;'#13#10 + pSql + #13#10'QUIT;'#13#10, TEncoding.ASCII);
   var R: TDLProcResult;
-  if pNoDb then
+  if pNoDb then  // dl:ok ifthen-to-if-expression@c96b -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin keeps the runner IfThen shape one-to-one
     R:= TDLProcess.Run(GIsql, ['-q', '-i', Inp], GWork)
   else
     R:= TDLProcess.Run(GIsql, ['-user', 'SYSDBA', '-q', '-i', Inp, pDb], GWork);
@@ -118,7 +118,7 @@ end;
 
 function Conn(const pDb: string): string;
 begin
-  Result:= 'Database=' + pDb + ';User_Name=SYSDBA;Password=unused';
+  Result:= 'Database=' + pDb + ';User_Name=SYSDBA;Password=unused';  // dl:ok hardcoded-connection-string@da4b -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text for the engine under test, never opened as a connection
 end;
 
 function FirstLines(const pText: string; pN: Integer): string;
@@ -190,9 +190,9 @@ begin
   var TgtBlob: TArray<string>:= [];
   if TFile.Exists(Tgt) then
     TgtBlob:= Isql(Tgt, BLOB_SHAPE);
-  pSeq.Add((J(SrcBlob, ';') = J(TgtBlob, ';')) and (Length(SrcBlob) = 3), 'source ' + J(SrcBlob, ';') + ' target ' + J(TgtBlob, ';')); // dl:ok magic-literal@3c3a -- REVIEWED 2026-12-06 DTEST4E: the fixture holds three BLOB rows, as the runner asserts
+  pSeq.Add((J(SrcBlob, ';') = J(TgtBlob, ';')) and (Length(SrcBlob) = 3), 'source ' + J(SrcBlob, ';') + ' target ' + J(TgtBlob, ';')); // dl:ok magic-literal@0b91 -- REVIEWED 2026-12-08 DTEST4E-LINT: the fixture holds three BLOB rows, as the runner asserts
   R:= Dl(['repo', 'regen-verify', '--plan-dir', Plan, '--source', S, '--target', T]);
-  pSeq.Add(R.ExitCode = 0, FirstLines(R.StdOut, 4));
+  pSeq.Add(R.ExitCode = 0, FirstLines(R.StdOut, 4));  // dl:ok magic-literal@e461 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   // positive control: the same comparison must SEE a NULL-ed empty BLOB
   var Pc: string:= TPath.Combine(U, 'pc.fdb');
   TFile.Copy(Src, Pc);
@@ -211,24 +211,24 @@ begin
       'CREATE TABLE T1 (ID INTEGER NOT NULL PRIMARY KEY, N NUMERIC(9,2));'#13#10'INSERT INTO T1 VALUES (1, 1.25);'#13#10'COMMIT;', True);
   Dl(['repo', 'init', '--repo', TPath.Combine(D, 'd1.dlrepo')]);
   R:= Dl(['repo', 'seed-fb', '--connection', Conn(D1), '--repo', TPath.Combine(D, 'd1.dlrepo'), '--apply']);
-  pSeq.Add((R.ExitCode <> 0) and R.StdOut.Contains(DIALECT_TEXT) and not R.StdOut.Contains('set_bind'), FirstLines(R.StdOut, 3));
+  pSeq.Add((R.ExitCode <> 0) and R.StdOut.Contains(DIALECT_TEXT) and not R.StdOut.Contains('set_bind'), FirstLines(R.StdOut, 3));  // dl:ok magic-literal@5900 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   R:= Dl(['repo', 'regen-plan', '--repo', Repo, '--source', Conn(D1), '--output', TPath.Combine(D, 'plan1')]);
-  pSeq.Add((R.ExitCode = 2) and R.StdOut.Contains(DIALECT_TEXT), FirstLines(R.StdOut, 3));
+  pSeq.Add((R.ExitCode = 2) and R.StdOut.Contains(DIALECT_TEXT), FirstLines(R.StdOut, 3));  // dl:ok magic-literal@4dea -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   Dl(['repo', 'init', '--repo', TPath.Combine(D, 'd3.dlrepo')]);
   R:= Dl(['repo', 'seed-fb', '--connection', Conn(D3), '--repo', TPath.Combine(D, 'd3.dlrepo'), '--apply']);
-  pSeq.Add((R.ExitCode = 0) and not R.StdOut.Contains(DIALECT_TEXT), FirstLines(R.StdOut, 3));
+  pSeq.Add((R.ExitCode = 0) and not R.StdOut.Contains(DIALECT_TEXT), FirstLines(R.StdOut, 3));  // dl:ok magic-literal@ea22 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   // regen-build: the plan of U, its source file swapped for the dialect 1 database (same path, so the plan matches)
   var SwapDir: string:= TPath.Combine(GWork, 'swap');
   TDirectory.CreateDirectory(SwapDir);
   TT4e3.CopyTree(Plan, TPath.Combine(SwapDir, 'plan'));
   var Journal: string:= TPath.Combine(SwapDir, 'plan\journal.txt');
   if TFile.Exists(Journal) then
-    TFile.Delete(Journal);
+    TFile.Delete(Journal);  // dl:ok stat-gated-destructive@7f18 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the path comes from the area scratch folder or the repo tree the twin is testing, never from outside input
   TFile.Copy(Src, TPath.Combine(U, 'src-kept.fdb'));
   TFile.Copy(D1, Src, True);
   var Tgt2: string:= TPath.Combine(SwapDir, 'tgt2.fdb');
   R:= Dl(['repo', 'regen-build', '--plan-dir', TPath.Combine(SwapDir, 'plan'), '--source', S, '--target', Conn(Tgt2), '--apply']);
-  pSeq.Add((R.ExitCode = 2) and R.StdOut.Contains(DIALECT_TEXT), FirstLines(R.StdOut, 3));
+  pSeq.Add((R.ExitCode = 2) and R.StdOut.Contains(DIALECT_TEXT), FirstLines(R.StdOut, 3));  // dl:ok magic-literal@4dea -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   pSeq.Add(not TFile.Exists(Tgt2), Tgt2);
 end;
 

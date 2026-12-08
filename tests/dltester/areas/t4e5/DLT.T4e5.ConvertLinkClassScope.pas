@@ -146,7 +146,7 @@ begin
   Result:= pFx.P(pName);
 end;
 
-function Apply(pFx: TC4Fx; const pUnit, pRules: string; pJson: Boolean; const pApp: string = 'app'): TRun;
+function Apply(pFx: TC4Fx; const pUnit, pRules: string; pJson: Boolean; const pApp: string = 'app'): TRun;  // dl:ok boolean-flag-parameter@5b1b -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   var A: TArray<string>:= ['convert-apply', '--unit', pFx.P(pApp + '\' + pUnit + '.pas'), '--rules', pFx.P(pRules), '--db', pFx.P(pApp + '.sqlite'), '--db', pFx.P('lib.sqlite')];
   if pJson then
@@ -205,7 +205,7 @@ begin
   FRec.Add(CHECKS[IndexStr(pKey, KEYS)], pOk, pDetail);
 end;
 
-procedure TDLT4e5ConvertLinkClassScopeTest.SetupFixture;
+procedure TDLT4e5ConvertLinkClassScopeTest.SetupFixture;  // dl:ok cognitive-complexity@0d74, cyclomatic-complexity@0d74 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4e5linkclass');
@@ -260,7 +260,7 @@ begin
     Chk('Q4', (R.Code = 1) and C4Rx(R.Out, '(?m)^line 2: .*WordWrap'), R.Out);
     R:= Apply(Fx, 'UNone', 'bare_vcl.rules', True);
     try
-      Chk('F1', (R.Code = 0) and (FixCount(R.J) = 1) and (JV(R.J, 'qualify_fixes[0].outcome') = 'inferred') and (JV(R.J, 'qualify_fixes[0].chosen') = 'Vcl.StdCtrls.TLabel') and
+      Chk('F1', (R.Code = 0) and (FixCount(R.J) = 1) and (JV(R.J, 'qualify_fixes[0].outcome') = 'inferred') and (JV(R.J, 'qualify_fixes[0].chosen') = 'Vcl.StdCtrls.TLabel') and  // dl:ok boolean-expression-complexity@830b -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
         (JV(R.J, 'qualify_fixes[0].inference') = 'the form file UNone.dfm (VCL)') and (JV(R.J, 'qualify_fixes[0].suggestions[1].candidate') = 'FMX.StdCtrls.TLabel') and
         (JV(R.J, 'qualify_fixes[0].suggestions[1].why') = 'form-file mismatch: UNone.dfm is a VCL form'), R.Out);
       var Want: string:= '#convert TLabel resolved to Vcl.StdCtrls.TLabel (line 1): inferred from the form file UNone.dfm (VCL); qualify the line to silence this: #convert Vcl.StdCtrls.TLabel -> TSolo';
@@ -277,8 +277,8 @@ begin
     try
       Chk('G2', (R.Code = 1) and (R.J <> nil) and (JV(R.J, 'ok') = 'false') and (JV(R.J, 'refused') = 'true') and C4Rx(JV(R.J, 'reason'), 'Vcl\.TwinA\.TTwin.*Vcl\.TwinB\.TTwin'), R.Out);
       var Fix: TJSONValue:= (if R.J = nil then nil else R.J.FindValue('qualify_fixes'));
-      var FixOk: Boolean:= (Fix is TJSONArray) and (TJSONArray(Fix).Count = 1) and (TJSONArray(Fix).Items[0] is TJSONObject) and (TJSONObject(TJSONArray(Fix).Items[0]).Count = 9);
-      FixOk:= FixOk and (JV(R.J, 'qualify_fixes[0].rule_line') = '1') and (JV(R.J, 'qualify_fixes[0].current') = '#convert TTwin -> TSolo') and (JV(R.J, 'qualify_fixes[0].name') = 'TTwin') and
+      var FixOk: Boolean:= (Fix is TJSONArray) and (TJSONArray(Fix).Count = 1) and (TJSONArray(Fix).Items[0] is TJSONObject) and (TJSONObject(TJSONArray(Fix).Items[0]).Count = 9);  // dl:ok magic-literal@d3b4 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+      FixOk:= FixOk and (JV(R.J, 'qualify_fixes[0].rule_line') = '1') and (JV(R.J, 'qualify_fixes[0].current') = '#convert TTwin -> TSolo') and (JV(R.J, 'qualify_fixes[0].name') = 'TTwin') and  // dl:ok boolean-expression-complexity@6223 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
         (JV(R.J, 'qualify_fixes[0].side') = 'from') and (JV(R.J, 'qualify_fixes[0].outcome') = 'refused') and (JV(R.J, 'qualify_fixes[0].chosen') = '') and (JV(R.J, 'qualify_fixes[0].inference') = '') and
         (JV(R.J, 'qualify_fixes[0].alternative') = 'add Vcl.TwinA to the unit''s uses');
       for var K: Integer:= 0 to 1 do
@@ -295,7 +295,7 @@ begin
     end;
     R:= Apply(Fx, 'W', 'bare_vcl.rules', True, 'app2');
     try
-      Chk('I1', (R.J <> nil) and (JV(R.J, 'ok') = 'true') and (FixCount(R.J) = 1) and (JV(R.J, 'qualify_fixes[0].outcome') = 'inferred') and (JV(R.J, 'qualify_fixes[0].chosen') = 'Vcl.StdCtrls.TLabel') and
+      Chk('I1', (R.J <> nil) and (JV(R.J, 'ok') = 'true') and (FixCount(R.J) = 1) and (JV(R.J, 'qualify_fixes[0].outcome') = 'inferred') and (JV(R.J, 'qualify_fixes[0].chosen') = 'Vcl.StdCtrls.TLabel') and  // dl:ok boolean-expression-complexity@1f49 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
         (JV(R.J, 'qualify_fixes[0].inference') = 'the project framework VCL (Q.dproj)') and (JV(R.J, 'qualify_fixes[0].suggestions[0].replacement') = '#convert Vcl.StdCtrls.TLabel -> TSolo') and
         (JV(R.J, 'qualify_fixes[0].suggestions[1].why') = 'framework mismatch: the project is VCL (Q.dproj)'), R.Out);
       var Want2: string:= '#convert TLabel resolved to Vcl.StdCtrls.TLabel (line 1): inferred from the project framework VCL (Q.dproj); qualify the line to silence this: #convert Vcl.StdCtrls.TLabel -> TSolo';
@@ -305,7 +305,7 @@ begin
     end;
     R:= Apply(Fx, 'UTwinP', 'twin.rules', True);
     try
-      Chk('I3', (R.Code = 0) and (FixCount(R.J) = 1) and (JV(R.J, 'qualify_fixes[0].outcome') = 'inferred') and (JV(R.J, 'qualify_fixes[0].chosen') = 'Vcl.TwinA.TTwin') and
+      Chk('I3', (R.Code = 0) and (FixCount(R.J) = 1) and (JV(R.J, 'qualify_fixes[0].outcome') = 'inferred') and (JV(R.J, 'qualify_fixes[0].chosen') = 'Vcl.TwinA.TTwin') and  // dl:ok boolean-expression-complexity@acd8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
         (JV(R.J, 'qualify_fixes[0].inference') = '.dfm properties AOnly') and (JV(R.J, 'qualify_fixes[0].suggestions[1].candidate') = 'Vcl.TwinB.TTwin') and
         (JV(R.J, 'qualify_fixes[0].suggestions[1].why') = '.dfm property AOnly not declared'), R.Out);
     finally

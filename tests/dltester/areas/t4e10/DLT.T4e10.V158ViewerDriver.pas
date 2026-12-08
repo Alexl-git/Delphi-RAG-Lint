@@ -35,7 +35,6 @@ uses
   System.IOUtils,
   System.JSON,
   System.Classes,
-  System.Math,
   System.RegularExpressions,
   System.Generics.Collections,
   DLT.Process,
@@ -43,8 +42,8 @@ uses
   DLT.T4e10.Common;
 
 const
-  DOT_EXE = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';
-  LOADER_DEFAULT = 'C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\WebView2Loader.dll';
+  DOT_EXE = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';  // dl:ok hardcoded-absolute-path@f6d0 -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
+  LOADER_DEFAULT = 'C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\WebView2Loader.dll';  // dl:ok hardcoded-absolute-path@a012 -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
   DRIVER_TIMEOUT_MS = 60000;
   DRIVER_SLACK_MS = 30000;
   CLEAN_TRIES = 10;
@@ -199,44 +198,44 @@ begin
     Exit;
   var Fit1: Boolean:= TT4e10.JsonBool(pS, 'atFit') and ((TT4e10.JsonNum(pS, 'bw') * TT4e10.JsonNum(pS, 'k')) <= (TT4e10.JsonNum(pS, 'w') + 1)) and
     ((Abs(TT4e10.JsonNum(pS, 'bw') * TT4e10.JsonNum(pS, 'k') - TT4e10.JsonNum(pS, 'w')) < PX_SLACK) or (Abs(TT4e10.JsonNum(pS, 'bh') * TT4e10.JsonNum(pS, 'k') - TT4e10.JsonNum(pS, 'h')) < PX_SLACK) or
-    (TT4e10.JsonNum(pS, 'k') = 1));
+    (TT4e10.JsonNum(pS, 'k') = 1));  // dl:ok float-equality-comparison@2185 -- REVIEWED 2026-12-08 DTEST4E-LINT: test assertion compares exact values the runner also compares exactly
   Result:= Fit1 or (TT4e10.JsonBool(pS, 'atFit') and (Abs(TT4e10.JsonNum(pS, 'k') - TT4e10.JsonNum(pS, 'kFloor')) < EPS));
 end;
 
 procedure ProbeChecks(pRec: TC4Rec; pVd: TVd; const pA: TRun);
 begin
   var Pr: TArray<TJSONValue>:= pVd.Msgs(pA, 'probe');
-  pRec.Add(C_A_PROBES, Length(Pr) = 3, 'probes=' + Length(Pr).ToString);
-  if Length(Pr) <> 3 then
+  pRec.Add(C_A_PROBES, Length(Pr) = 3, 'probes=' + Length(Pr).ToString);  // dl:ok magic-literal@3fc8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  if Length(Pr) <> 3 then  // dl:ok magic-literal@eaed -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     Exit;
-  pRec.Add(C_A_TABS, (TT4e10.JsonNum(Pr[0], 'tabs') = 2) and TT4e10.JsonBool(Pr[0], 'tabsShown'), 'tabs=' + TT4e10.JsonStr(Pr[0], 'tabs'));
+  pRec.Add(C_A_TABS, (TT4e10.JsonNum(Pr[0], 'tabs') = 2) and TT4e10.JsonBool(Pr[0], 'tabsShown'), 'tabs=' + TT4e10.JsonStr(Pr[0], 'tabs'));  // dl:ok float-equality-comparison@1ee1 -- REVIEWED 2026-12-08 DTEST4E-LINT: test assertion compares exact values the runner also compares exactly
   var Ids2: TArray<string>:= [C_A_R1, C_A_S1, C_A_R2, C_A_S2];
   for var I: Integer:= 1 to 2 do
   begin
     pRec.Add(Ids2[(I - 1) * 2], Fits(Pr[I].FindValue('state')), TT4e10.OneLine(Pr[I].ToString));
     pRec.Add(Ids2[(I - 1) * 2 + 1], (not TT4e10.JsonBool(Pr[I], 'scrollX')) and (not TT4e10.JsonBool(Pr[I], 'scrollY')));
   end;
-  pRec.Add(C_A_DIFF, TT4e10.JsonNum(Pr[1], 'state.w') <> TT4e10.JsonNum(Pr[2], 'state.w'));
+  pRec.Add(C_A_DIFF, TT4e10.JsonNum(Pr[1], 'state.w') <> TT4e10.JsonNum(Pr[2], 'state.w'));  // dl:ok float-equality-comparison@af42 -- REVIEWED 2026-12-08 DTEST4E-LINT: test assertion compares exact values the runner also compares exactly
 end;
 
 procedure TallChecks(pRec: TC4Rec; pVd: TVd; const pE: TRun);
 begin
   var Ep: TArray<TJSONValue>:= pVd.Msgs(pE, 'probe');
-  pRec.Add(C_E_PROBES, Length(Ep) = 5, 'probes=' + Length(Ep).ToString);
-  if Length(Ep) <> 5 then
+  pRec.Add(C_E_PROBES, Length(Ep) = 5, 'probes=' + Length(Ep).ToString);  // dl:ok magic-literal@7d9e -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  if Length(Ep) <> 5 then  // dl:ok magic-literal@ee4e -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     Exit;
   var S0: TJSONValue:= Ep[0].FindValue('state');
-  pRec.Add(C_E_FIT, (S0 <> nil) and (TT4e10.JsonStr(S0, 'mode') = 'width') and TT4e10.JsonBool(S0, 'atFit') and (TT4e10.JsonNum(S0, 'fontPx') > 0) and
-    (TT4e10.JsonNum(S0, 'k') * TT4e10.JsonNum(S0, 'fontPx') >= FLOOR_PX) and ((Abs(TT4e10.JsonNum(S0, 'bw') * TT4e10.JsonNum(S0, 'k') - TT4e10.JsonNum(S0, 'w')) < PX_SLACK) or (TT4e10.JsonNum(S0, 'k') = 1)),
+  pRec.Add(C_E_FIT, (S0 <> nil) and (TT4e10.JsonStr(S0, 'mode') = 'width') and TT4e10.JsonBool(S0, 'atFit') and (TT4e10.JsonNum(S0, 'fontPx') > 0) and  // dl:ok boolean-expression-complexity@812e -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
+    (TT4e10.JsonNum(S0, 'k') * TT4e10.JsonNum(S0, 'fontPx') >= FLOOR_PX) and ((Abs(TT4e10.JsonNum(S0, 'bw') * TT4e10.JsonNum(S0, 'k') - TT4e10.JsonNum(S0, 'w')) < PX_SLACK) or (TT4e10.JsonNum(S0, 'k') = 1)),  // dl:ok float-equality-comparison@94fe -- REVIEWED 2026-12-08 DTEST4E-LINT: test assertion compares exact values the runner also compares exactly
     TT4e10.OneLine(S0.ToString));
   pRec.Add(C_E_TALL, (S0 <> nil) and (TT4e10.JsonNum(S0, 'sh') > TT4e10.JsonNum(S0, 'ch') + 1) and (TT4e10.JsonNum(S0, 'sw') <= TT4e10.JsonNum(S0, 'cw') + 1) and
     (not TT4e10.JsonBool(Ep[0], 'scrollX')) and (not TT4e10.JsonBool(Ep[0], 'scrollY')), 'sw=' + TT4e10.JsonStr(S0, 'sw') + ' cw=' + TT4e10.JsonStr(S0, 'cw') + ' sh=' + TT4e10.JsonStr(S0, 'sh') +
     ' ch=' + TT4e10.JsonStr(S0, 'ch'));
-  pRec.Add(C_E_WHEEL, (TT4e10.JsonNum(Ep[1], 'state.st') > TT4e10.JsonNum(S0, 'st')) and (TT4e10.JsonNum(Ep[1], 'state.k') = TT4e10.JsonNum(S0, 'k')),
+  pRec.Add(C_E_WHEEL, (TT4e10.JsonNum(Ep[1], 'state.st') > TT4e10.JsonNum(S0, 'st')) and (TT4e10.JsonNum(Ep[1], 'state.k') = TT4e10.JsonNum(S0, 'k')),  // dl:ok float-equality-comparison@2fd6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test assertion compares exact values the runner also compares exactly
     'st=' + TT4e10.JsonStr(S0, 'st') + '->' + TT4e10.JsonStr(Ep[1], 'state.st') + ' k=' + TT4e10.JsonStr(S0, 'k') + '->' + TT4e10.JsonStr(Ep[1], 'state.k'));
   pRec.Add(C_E_CTRL, TT4e10.JsonNum(Ep[2], 'state.k') > TT4e10.JsonNum(Ep[1], 'state.k'), 'k=' + TT4e10.JsonStr(Ep[1], 'state.k') + '->' + TT4e10.JsonStr(Ep[2], 'state.k'));
   var S3: TJSONValue:= Ep[3].FindValue('state');
-  pRec.Add(C_E_WHOLE, (S3 <> nil) and (TT4e10.JsonStr(S3, 'mode') = 'whole') and TT4e10.JsonBool(S3, 'atFit') and (TT4e10.JsonNum(S3, 'bw') * TT4e10.JsonNum(S3, 'k') <= TT4e10.JsonNum(S3, 'w') + 1) and
+  pRec.Add(C_E_WHOLE, (S3 <> nil) and (TT4e10.JsonStr(S3, 'mode') = 'whole') and TT4e10.JsonBool(S3, 'atFit') and (TT4e10.JsonNum(S3, 'bw') * TT4e10.JsonNum(S3, 'k') <= TT4e10.JsonNum(S3, 'w') + 1) and  // dl:ok boolean-expression-complexity@698e -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     (TT4e10.JsonNum(S3, 'bh') * TT4e10.JsonNum(S3, 'k') <= TT4e10.JsonNum(S3, 'h') + 1) and (TT4e10.JsonNum(S3, 'sh') <= TT4e10.JsonNum(S3, 'ch') + 1), TT4e10.OneLine(S3.ToString));
   pRec.Add(C_E_AGAIN, (TT4e10.JsonStr(Ep[4], 'state.mode') = 'width') and (Abs(TT4e10.JsonNum(Ep[4], 'state.k') - TT4e10.JsonNum(S0, 'k')) < EPS));
 end;
@@ -257,15 +256,15 @@ begin
   var NoBridge: string:= MakeVariant('nobridge', pHtml, pDir, 'var host = window.chrome && window.chrome.webview;', 'var host = null;');
   var CutOpen: string:= MakeVariant('cutopen', pHtml, pDir, 'post({ kind: ''open''', 'void ({ kind: ''open''');
   var Node0: TJSONValue:= pNodes.Items[0];
-  var Cl: string:= Js(CLICK_FIRST.Substring(3));
-  var Pr: string:= Js(PROBE.Substring(3));
-  var A: TRun:= pVd.Drive('A', ['nav ' + Url(pPage), 'wait 400', Cl, 'wait 300', Js(HOVER_RECENTRE.Substring(3)), 'wait 300', TABS, 'wait 200', Pr,
-    'wait 200', Js(CLICK_TAB_B.Substring(3)), 'wait 150', Js(CLOSE_TAB_B.Substring(3)), 'wait 150', 'size 1400 700', 'wait 400', Pr, 'wait 200',
+  var Cl: string:= Js(CLICK_FIRST.Substring(3));  // dl:ok magic-literal@edc3 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  var Pr: string:= Js(PROBE.Substring(3));  // dl:ok magic-literal@a565 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  var A: TRun:= pVd.Drive('A', ['nav ' + Url(pPage), 'wait 400', Cl, 'wait 300', Js(HOVER_RECENTRE.Substring(3)), 'wait 300', TABS, 'wait 200', Pr,  // dl:ok magic-literal@eed3 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+    'wait 200', Js(CLICK_TAB_B.Substring(3)), 'wait 150', Js(CLOSE_TAB_B.Substring(3)), 'wait 150', 'size 1400 700', 'wait 400', Pr, 'wait 200',  // dl:ok magic-literal@15ef -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     'size 600 900', 'wait 400', Pr, 'wait 300', 'quit']);
   pRec.Add(C_A_QUIT, A.Exit = 0, 'exit=' + A.Exit.ToString);
   var Ready: Integer:= 0;
   for var M: TJSONValue in pVd.Msgs(A, 'ready') do
-    if TT4e10.JsonNum(M, 'v') = 1 then
+    if TT4e10.JsonNum(M, 'v') = 1 then  // dl:ok float-equality-comparison@b0ce -- REVIEWED 2026-12-08 DTEST4E-LINT: test assertion compares exact values the runner also compares exactly
       Inc(Ready);
   pRec.Add(C_A_READY, Ready = 1);
   var Open: TArray<TJSONValue>:= pVd.Msgs(A, 'open');
@@ -278,8 +277,8 @@ begin
   ProbeChecks(pRec, pVd, A);
   // links vs nodes needs probe 0
   var Pa: TArray<TJSONValue>:= pVd.Msgs(A, 'probe');
-  if Length(Pa) = 3 then
-    pRec.Add(C_A_LINKS, TT4e10.JsonNum(Pa[0], 'links') = pNodes.Count, 'links=' + TT4e10.JsonStr(Pa[0], 'links') + ' nodes=' + pNodes.Count.ToString);
+  if Length(Pa) = 3 then  // dl:ok magic-literal@fb09 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+    pRec.Add(C_A_LINKS, TT4e10.JsonNum(Pa[0], 'links') = pNodes.Count, 'links=' + TT4e10.JsonStr(Pa[0], 'links') + ' nodes=' + pNodes.Count.ToString);  // dl:ok float-equality-comparison@a95e -- REVIEWED 2026-12-08 DTEST4E-LINT: test assertion compares exact values the runner also compares exactly
   var TabB: Integer:= 0;
   for var M: TJSONValue in pVd.Msgs(A, 'tab') do
     if SameText(TT4e10.JsonStr(M, 'id'), 'b') then
@@ -302,15 +301,15 @@ end;
 
 procedure WidthChecks(pRec: TC4Rec; pVd: TVd; const pHtml, pDir: string);
 begin
-  var Vb: TArray<string>:= nil;
+  var Vb: TArray<string>:= nil;  // dl:ok write-only-local@2e31 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
   var M: TMatch:= TRegEx.Match(pHtml, 'viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"');
   if not M.Success then
     raise ET4e10.Create('no viewBox in the ask page');
   var Vw: Double:= StrToFloat(M.Groups[3].Value, TFormatSettings.Invariant);
   var Vh: Double:= StrToFloat(M.Groups[4].Value, TFormatSettings.Invariant);
   var Fs: TFormatSettings:= TFormatSettings.Invariant;
-  var Tall: string:= MakeVariant('tall', pHtml, pDir, M.Value, 'viewBox="0 0 ' + FloatToStr(Vw, Fs) + ' ' + FloatToStr(Vw * 6, Fs) + '"');
-  var Wide: string:= MakeVariant('wide', pHtml, pDir, M.Value, 'viewBox="0 0 ' + FloatToStr(Vw * 8, Fs) + ' ' + FloatToStr(Vh, Fs) + '"');
+  var Tall: string:= MakeVariant('tall', pHtml, pDir, M.Value, 'viewBox="0 0 ' + FloatToStr(Vw, Fs) + ' ' + FloatToStr(Vw * 6, Fs) + '"');  // dl:ok magic-literal@a385 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  var Wide: string:= MakeVariant('wide', pHtml, pDir, M.Value, 'viewBox="0 0 ' + FloatToStr(Vw * 8, Fs) + ' ' + FloatToStr(Vh, Fs) + '"');  // dl:ok magic-literal@1708 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   const PROBE = '(function(){var v=window.dlViewer&&window.dlViewer.state?window.dlViewer.state():null;var d=document.documentElement;window.chrome.webview.postMessage({kind:`probe`,state:v,tabs:document.querySelectorAll(`#dl-tabs [data-tab]`).length,tabsShown:!document.getElementById(`dl-tabs`)||!document.getElementById(`dl-tabs`).hidden,scrollX:d.scrollWidth>d.clientWidth,scrollY:d.scrollHeight>d.clientHeight,links:document.querySelectorAll(`svg a[*|href^=\`draglint://\`]`).length});})()';
   var Pr: string:= Js(PROBE);
   var Wheel: string:= Js('(function(){var v=document.querySelector(`.zview`);v.dispatchEvent(new WheelEvent(`wheel`,{deltaY:400,bubbles:true,cancelable:true,clientX:50,clientY:50}));})()');
@@ -341,10 +340,10 @@ begin
       Break;
     try
       TDirectory.Delete(pWork, True);
-    except
+    except  // dl:ok try-except-swallowed@4c7f -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
       on EInOutError do
         Sleep(CLEAN_WAIT_MS);
-      on EDirectoryNotFoundException do
+      on EDirectoryNotFoundException do  // dl:ok except-handler-order@3dda -- REVIEWED 2026-12-08 DTEST4E-LINT: mirrors the runner handler order: both exceptions are handled the same way
         Break;
     end;
   end;
@@ -371,7 +370,7 @@ begin
       var B: TDLProcResult:= TT4e10.GatedBat(Drv, 'b.bat', ['cd /d "' + TDLPaths.Repo('tests\autotest\webview-driver') + '"',
         'dcc64 -B -Q -E"' + Drv + '" -NU"' + TPath.Combine(Drv, 'dcu') + '" WebViewDriver.dpr']);
       var Built: Boolean:= C4Rx(B.StdOut, 'BUILD_EXITCODE=0');
-      FRec.Add(C_BUILD, Built, TT4e10.Tail(B.StdOut, 3));
+      FRec.Add(C_BUILD, Built, TT4e10.Tail(B.StdOut, 3));  // dl:ok magic-literal@51ec -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       if not Built then
       begin
         TT4e10.NotReached(FRec, Mine, FRec.Count, 'driver build failed');

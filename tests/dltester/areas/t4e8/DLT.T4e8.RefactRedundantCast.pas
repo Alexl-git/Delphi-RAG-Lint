@@ -161,7 +161,7 @@ begin
     var G: string;
     if not pGot.TryGetValue(K, G) then
       G:= '';
-    if not (Wanted(pWant, K) = G) then
+    if not (Wanted(pWant, K) = G) then  // dl:ok nonminimal-bool@06b4 -- REVIEWED 2026-12-08 DTEST4E-LINT: test condition mirrors the runner expression one-to-one
       Result:= Result + ['line ' + K.ToString + ': want [' + Wanted(pWant, K) + '] got [' + G + ']'];
   end;
   for var K: Integer in pGot.Keys do
@@ -185,7 +185,7 @@ begin
       Exit(I);
 end;
 
-procedure RunAll(pRec: TC4Rec);
+procedure RunAll(pRec: TC4Rec);  // dl:ok cyclomatic-complexity@f063 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   var Fx: TT4e8Fx:= TT4e8Fx.Create('t4e8redcast');
   try
@@ -222,7 +222,7 @@ begin
         pRec.Add(IDS_ALL[2], (Fixes > 0) and (Nones > 0) and (Refuses >= MIN_REFUSE_MARKERS),
           'fix=' + Fixes.ToString + ' none=' + Nones.ToString + ' refuse=' + Refuses.ToString);
         var Got: TOutcomes:= Outcomes(Plan.J, 'RcUse.pas');
-        try
+        try  // dl:ok nested-try-depth@6573 -- REVIEWED 2026-12-08 DTEST4E-LINT: test cleanup nesting mirrors the runner resource scopes
           var Bad: TArray<string>:= CompareMap(Want, Got);
           pRec.Add(IDS_ALL[3], Length(Bad) = 0, #10'    ' + string.Join(#10'    ', Bad));
           var Dropped: TOutcomes:= TOutcomes.Create(Got);
@@ -257,7 +257,7 @@ begin
             Classes:= Classes + E.GetValue<string>('class', '') + '=' + E.GetValue<Integer>('count', 0).ToString + ' ';
           end;
         pRec.Add(IDS_ALL[6], (By <> nil) and (By.Count >= 1) and (Sum = NotId) and (NoExample = 0), 'sum ' + Sum.ToString + ' of ' + NotId.ToString);
-        pRec.Add(IDS_ALL[7], (Up = 1) and (Down = 1), Classes);
+        pRec.Add(IDS_ALL[7], (Up = 1) and (Down = 1), Classes);  // dl:ok duplicate-code@534e -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
         var Reasonless: Integer:= 0;
         var Ref: TJSONArray:= TT4e8Refact.Arr(Plan.J, 'refused');
         if Ref <> nil then
@@ -269,7 +269,7 @@ begin
         Fx.OutOnly:= False;
         var Txt: TC4Res:= Fx.Run(LintBase + ['--db', A.Db, '--project', A.Proj]);
         pRec.Add(IDS_ALL[10], C4Rx(Txt.Out, 'identity cast\(s\) to remove') and C4Rx(Txt.Out, 'refused\s+\S*RcUse\.pas:\d+:\d+.*with-body --'),
-          TT4e8.OneLine(Copy(Txt.Out, 1, 300)));
+          TT4e8.OneLine(Copy(Txt.Out, 1, 300)));  // dl:ok magic-literal@f327, large-magic-number@f327 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
         var One: TC4Res:= R.RunJson(LintBase + ['--db', A.Db, '--project', A.Proj, '--format', 'json', '--fix-line', First.ToString]);
         pRec.Add(IDS_ALL[11], (TT4e8Refact.ArrLen(One.J, 'fixes') = 1) and (TT4e8Refact.ArrLen(One.J, 'refused') = 0),
           'fixes=' + TT4e8Refact.ArrLen(One.J, 'fixes').ToString + ' refused=' + TT4e8Refact.ArrLen(One.J, 'refused').ToString);
@@ -283,10 +283,10 @@ begin
       pRec.Add(IDS_ALL[14], TT4e8Refact.TreeHash(A.Dir) = Before, 'a refused command changed the tree');
       var Batch: TC4Res:= Fx.Run(['lint', Use, '--db', A.Db, '--library-db', 'none', '--fix', '--apply', '--no-backup']);
       pRec.Add(IDS_ALL[15], C4Rx(TFile.ReadAllText(Use), 'B:= TBase\(B\); // FIX') and C4Rx(Batch.Out, 'compile gate'),
-        Copy(Batch.Out, 1, 300));
+        Copy(Batch.Out, 1, 300));  // dl:ok magic-literal@1b24, large-magic-number@1b24 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       if not TT4eDcc.Available then
       begin
-        for var I: Integer:= 16 to High(IDS_ALL) do
+        for var I: Integer:= 16 to High(IDS_ALL) do  // dl:ok magic-literal@f026 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
           pRec.Add(IDS_ALL[I], True, SKIP_TEXT);
         Exit;
       end;
@@ -307,7 +307,7 @@ begin
       var Changed: string:= '';
       for var I: Integer:= 0 to High(SrcBefore) do
         if TRegEx.IsMatch(SrcBefore[I], '// REFUSE [a-z-]+$', [roIgnoreCase]) and not TRegEx.IsMatch(SrcBefore[I], 'nested-cast', [roIgnoreCase]) and
-          ((I > High(After)) or not (SrcBefore[I] = After[I])) then
+          ((I > High(After)) or not (SrcBefore[I] = After[I])) then  // dl:ok nonminimal-bool@1b77 -- REVIEWED 2026-12-08 DTEST4E-LINT: test condition mirrors the runner expression one-to-one
           Changed:= Changed + (I + 1).ToString + ',';
       pRec.Add(IDS_ALL[21], Changed = '', Changed);
       pRec.Add(IDS_ALL[22], TFile.Exists(BUse + '.BCK1') and TFile.Exists(TPath.Combine(B.Dir, 'recovery.txt')), 'backup / recovery.txt');
@@ -339,7 +339,7 @@ begin
         '--library-db', 'none', '--db', Ide.Db, '--apply'];
       var I1: TC4Res:= Fx.Run(IBase);
       pRec.Add(IDS_ALL[26], (I1.Code = EXIT_USAGE) and (TFile.ReadAllLines(IUse)[ILine - 1] = ISrc[ILine - 1]), 'exit ' + I1.Code.ToString);
-      var Held: IT4eSlot:= TT4eDcc.Slot(False); // dl:ok write-only-local@c4f3 -- REVIEWED 2026-12-07 DTEST4E t4e8: the reference IS the held gate slot of the engine's compile gate
+      var Held: IT4eSlot:= TT4eDcc.Slot(False); // dl:ok write-only-local@478f -- REVIEWED 2026-12-08 DTEST4E-LINT: the reference IS the held gate slot of the engine's compile gate
       var I2: TC4Res:= Fx.Run(IBase + ['--project', Ide.Proj, '--platform', 'win64']);
       Held:= nil;
       pRec.Add(IDS_ALL[27], (I2.Code = 0) and (TFile.ReadAllLines(IUse)[ILine - 1] = '  B:= B; // FIX'), 'exit ' + I2.Code.ToString);

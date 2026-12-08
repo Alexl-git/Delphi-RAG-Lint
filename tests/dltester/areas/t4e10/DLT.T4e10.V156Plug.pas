@@ -80,7 +80,7 @@ begin
       var L: TC4Res:= Fx.Run(['lint', Fixture, '--db', Fx.Db, '--json']);
       var M: TC4Res:= Fx.Run(['metrics', '--db', Fx.Db, '--level', 'routine', '--in', Fixture, '--top', '0', '--json']);
       TFile.WriteAllText(MetricsFile, M.Out, TUTF8Encoding.Create(False));
-      FRec.Add(C_BASE, TFile.Exists(Baseline), 'exit ' + W.Code.ToString + ' ' + TT4e10.Tail(W.Out, 3));
+      FRec.Add(C_BASE, TFile.Exists(Baseline), 'exit ' + W.Code.ToString + ' ' + TT4e10.Tail(W.Out, 3));  // dl:ok magic-literal@df67 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       var FirstRule: string:= '';
       var FirstLine: Integer:= 0;
       if L.J is TJSONArray then
@@ -93,7 +93,7 @@ begin
       FRec.Add(C_FIRST, FirstRule <> '', 'first=' + FirstRule + ' line ' + FirstLine.ToString);
       if (not TFile.Exists(Baseline)) or (FirstRule = '') or (not TT4eDcc.Available) then
       begin
-        if not TT4eDcc.Available then
+        if not TT4eDcc.Available then  // dl:ok negated-condition-with-else@f9f9 -- REVIEWED 2026-12-08 DTEST4E-LINT: test branch order mirrors the runner
           FRec.Add(C_BUILD, False, 'rsvars.bat not found')
         else
           FRec.Add(C_BUILD, False, 'not reached: no baseline or no finding');
@@ -105,7 +105,7 @@ begin
       var B: TDLProcResult:= TT4e10.GatedBat(Fx.Work, 'build.bat', ['cd /d "' + TDLPaths.Repo('tests') + '"',
         'dcc64 -B -Q -E"' + Fx.Work + '" -N0"' + Dcu + '" -U"' + Units + '" -NSSystem;Winapi PlugPanelTests.dpr']);
       var Built: Boolean:= C4Rx(B.StdOut, 'BUILD_EXITCODE=0');
-      FRec.Add(C_BUILD, Built, TT4e10.Tail(B.StdOut, 4));
+      FRec.Add(C_BUILD, Built, TT4e10.Tail(B.StdOut, 4));  // dl:ok magic-literal@e74a -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       if not Built then
       begin
         FRec.Add(C_RUN, False, 'not reached: compile failed');
@@ -113,7 +113,7 @@ begin
       end;
       var R: TDLProcResult:= TDLProcess.Run(TPath.Combine(Fx.Work, 'PlugPanelTests.exe'), [Fixture, Baseline, MetricsFile, FirstRule,
         FirstLine.ToString], Fx.Work, RUN_TIMEOUT_MS);
-      FRec.Add(C_RUN, (R.ExitCode = 0) and C4Rx(R.Both, '(\d+) passed, 0 failed'), 'exit ' + R.ExitCode.ToString + ' ' + TT4e10.Tail(R.Both, 4));
+      FRec.Add(C_RUN, (R.ExitCode = 0) and C4Rx(R.Both, '(\d+) passed, 0 failed'), 'exit ' + R.ExitCode.ToString + ' ' + TT4e10.Tail(R.Both, 4));  // dl:ok magic-literal@5322 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     except
       on Ex: Exception do
         TT4e10.NotReached(FRec, Mine, FRec.Count, Ex.ClassName + ': ' + Ex.Message);

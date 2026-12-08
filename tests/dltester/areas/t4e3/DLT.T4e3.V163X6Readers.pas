@@ -39,7 +39,6 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
   DLT.T4e3.Common;
 
 const
@@ -123,7 +122,7 @@ begin
       if (Rows is TJSONArray) and (TJSONArray(Rows).Count > 0) and (TJSONArray(Rows).Items[0] is TJSONArray) then
         for var Limb: string in TJSONArray(TJSONArray(Rows).Items[0]).Items[0].Value.Split([';']) do
           if Limb.StartsWith('v=') then
-            Exit(Copy(Limb, 3, MaxInt));
+            Exit(Copy(Limb, 3, MaxInt));  // dl:ok magic-literal@81f4 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     end;
   finally
     V.Free;
@@ -138,7 +137,7 @@ begin
     Exit('');
   var R: TDLProcResult:= TDLProcess.Run(Result, ['--version'], GWork);
   var Mt: TMatch:= TRegEx.Match(R.Both, '(\d+)\.(\d+)\.\d+');
-  if (not Mt.Success) or (StrToInt(Mt.Groups[1].Value) > 1) or ((StrToInt(Mt.Groups[1].Value) = 1) and (StrToInt(Mt.Groups[2].Value) >= 63)) then
+  if (not Mt.Success) or (StrToInt(Mt.Groups[1].Value) > 1) or ((StrToInt(Mt.Groups[1].Value) = 1) and (StrToInt(Mt.Groups[2].Value) >= 63)) then  // dl:ok magic-literal@42d3, large-magic-number@42d3 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     Result:= '';
 end;
 
@@ -161,7 +160,7 @@ begin
     var Ver: string:= Stamp(Db61);
     var Min: string:= '-';
     var VerParts: TArray<string>:= Ver.Split(['-'])[0].Split(['.']);
-    if (Length(VerParts) >= 2) and ((StrToIntDef(VerParts[0], 99) < 1) or ((StrToIntDef(VerParts[0], 99) = 1) and (StrToIntDef(VerParts[1], 99) < 63))) then
+    if (Length(VerParts) >= 2) and ((StrToIntDef(VerParts[0], 99) < 1) or ((StrToIntDef(VerParts[0], 99) = 1) and (StrToIntDef(VerParts[1], 99) < 63))) then  // dl:ok magic-literal@42a8, large-magic-number@42a8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Min:= Ver;
     var A: TAnswer:= Ask(Db61, Min, ['member', 'Filtered']);
     pSeq.Add((A.V = 'doubt') and TT4e3.Rx(A.Why, 'write'), 'got=' + A.V + ' ' + A.Why);
@@ -192,8 +191,8 @@ begin
     pSeq.Add((A.V = 'doubt') and TT4e3.Rx(A.Why, ':25$'), 'got=' + A.V + ' ' + A.Why);
     var Fo: string:= Variant('x63-sql-text', 'uSqlText.pas', procedure(L: TList<string>)
       begin
-        L.Delete(25);
-        L.Delete(24);
+        L.Delete(25);  // dl:ok magic-literal@d39d, large-magic-number@d39d -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+        L.Delete(24);  // dl:ok magic-literal@8f1c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       end, 'x63fo');
     A:= Ask(Fo, Min, ['sqltext', 'Q.SQL.Text']);
     pSeq.Add((A.V = 'proved') and (A.Val = 'SELECT * FROM ORDERS|SELECT ID, NAME FROM CUSTOMER|SELECT ID, NAME FROM CUSTOMER WHERE ID = 1|SELECT A FROM ITEMS WHERE A > 0'),

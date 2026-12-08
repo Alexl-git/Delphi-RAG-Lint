@@ -36,12 +36,11 @@ uses
   System.JSON,
   System.Classes,
   System.Generics.Collections,
-  System.Generics.Defaults,
   System.StrUtils,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,
-  DLT.T4e10.Gate,
+  DLT.T4e10.Gate,  // dl:ok uses-global-census@cd23 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e10.Common;
 
 type
@@ -103,8 +102,8 @@ end;
 function FixCases: TArray<TFixCase>;
 begin
   Result:= [
-    FC('consecutive-declaration-section', ['before'], [6], ['decline'], [5]),
-    FC('empty-declaration-section', ['before'], [2], ['decline'], [3]),
+    FC('consecutive-declaration-section', ['before'], [6], ['decline'], [5]),  // dl:ok magic-literal@6438 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+    FC('empty-declaration-section', ['before'], [2], ['decline'], [3]),  // dl:ok magic-literal@a697 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     FC('legacy-initialization-section', ['before', 'before-empty'], [1, 1], ['decline', 'decline-oneline'], [1, 1]),
     FC('uses-not-alphabetical', ['before', 'before-oneline'], [2, 1], ['decline'], [2])];
 end;
@@ -167,7 +166,7 @@ begin
   end;
   for var F: TFixCase in FixCases do
   begin
-    var Manual: Boolean:= F.Rule = MANUAL;
+    var Manual: Boolean:= F.Rule = MANUAL;  // dl:ok identifier-case-mismatch@58a8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
     var On_: Boolean:= InSet(F.Rule, ON_NOW);
     Result:= Result + [F.Rule + ' A rules --json fixable=true, default_enabled=' + LowerCase(BoolToStr(On_, True)),
       F.Rule + ' A fix_manual_only=' + LowerCase(BoolToStr(Manual, True))];
@@ -250,7 +249,7 @@ begin
       begin
         var Cnt: Integer;
         var Row: TJSONObject:= G.RuleRow(F.Rule, Cnt);
-        var Manual: Boolean:= F.Rule = MANUAL;
+        var Manual: Boolean:= F.Rule = MANUAL;  // dl:ok identifier-case-mismatch@58a8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
         var IsOn: Boolean:= InSet(F.Rule, ON_NOW);
         FRec.Add(AllIds[N], (Cnt = 1) and GateBool(Row, 'fixable') and (GateBool(Row, 'default_enabled') = IsOn));
         Inc(N);
@@ -308,9 +307,9 @@ begin
         begin
           var GC: TGateCase:= NewC(G, F.Rule, 'refuse');
           FRec.Add(AllIds[N], G.Found(GC, F.Rule, True) = 1);
-          Inc(N);
+          Inc(N);  // dl:ok duplicate-code@e056 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
           var HG: string:= GateHash(GC.UnitPath);
-          var RG: TGateRes:= G.Fix(GC, F.Rule, GC.Proj, [], True);
+          var RG: TGateRes:= G.Fix(GC, F.Rule, GC.Proj, [], True);  // dl:ok duplicate-code@34c4 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
           FRec.Add(AllIds[N], (RG.Code = 1) and C4Rx(RG.Out, 'REFUSED \(compile-error\)'), 'exit ' + RG.Code.ToString + ' ' + RG.Out);
           Inc(N);
           FRec.Add(AllIds[N], GateHash(GC.UnitPath) = HG);

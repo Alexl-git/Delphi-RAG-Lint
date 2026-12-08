@@ -37,14 +37,12 @@ uses
   System.JSON,
   System.Classes,
   System.Types,
-  System.RegularExpressions,
   System.Generics.Collections,
   System.Generics.Defaults,
   System.DateUtils,
-  System.Math,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e9.Common;
 
 const
@@ -83,7 +81,7 @@ begin
     Result:= Result + [CId(K)];
 end;
 
-function NewCase(pFx: TT4e9Fx; const pTag: string): TDrCase;
+function NewCase(pFx: TT4e9Fx; const pTag: string): TDrCase;  // dl:ok parameter-type-too-wide@1eb8 -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
   pFx.CopyFixture(FIXTURE + '\frdemo', pTag);
   Result.Dir:= pFx.P(pTag);
@@ -98,7 +96,7 @@ begin
     raise ET4e9.CreateFmt('index %s exit %d', [pTag, R.Code]);
 end;
 
-function Rename(pFx: TT4e9Fx; const pC: TDrCase; const pLib, pQName, pTo: string; const pMode: array of string; pGated: Boolean): TDLProcResult;
+function Rename(pFx: TT4e9Fx; const pC: TDrCase; const pLib, pQName, pTo: string; const pMode: array of string; pGated: Boolean): TDLProcResult;  // dl:ok parameter-type-too-wide@26eb -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
   var A: TArray<string>:= ['rename', '--kind', 'symbol', '--name', pQName, '--to', pTo, '--db', pC.Db, '--library-db', pLib];
   for var X: string in pMode do
@@ -114,7 +112,7 @@ end;
 function Hashes(const pC: TDrCase): string;
 begin
   var Files: TArray<string>:= [];
-  for var F: string in TDirectory.GetFiles(pC.Dir, '*', TSearchOption.soAllDirectories) do
+  for var F: string in TDirectory.GetFiles(pC.Dir, '*', TSearchOption.soAllDirectories) do  // dl:ok duplicate-code@3cf8 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
     if C4Rx(TPath.GetExtension(F), '^\.(pas|dfm)$') then
       Files:= Files + [F];
   TArray.Sort<string>(Files, TComparer<string>.Construct(
