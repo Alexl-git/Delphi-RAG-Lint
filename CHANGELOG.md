@@ -6,6 +6,7 @@ breaking changes** until v2.0.
 ## v1.68.0-alpha -- unreleased
 
 - LINT (GAPS168, G-68): `rtti-unavailable` sub-kind `anonymous-field-type` judges PUBLIC fields too (owner answer to 1.52 Q17: "also public"), and the section-less lead of a class (public, or published under {$M+}); the message says `public field` / `published field`. Typed constants of a `const` section and `class var` fields inside a class are no longer read as fields. Rule still OFF by default. Fixture tests\lint\rtti-unavailable.pas + run_v152_RTTI5 (and its DLTester twin) gain the public / section-less / class var / typed-const cases.
+- LINT (GAPS168, G-69): `unconnected-control` widened. Limits that fell: (1) the index evidence is by SYMBOL where the index binds the reference -- a same-named control used by ANOTHER form no longer hides a dead one (unresolved references still count; no class / field in the index = the old by-name answer); (2) the class list grows by 58 classes: list / tree views, string / draw grids, TValueListEditor, TColorBox, TScrollBar, THotKey, TToggleSwitch, TSearchBox, TNumberBox, button groups, the data-aware TDB* and TcxDB* editors (wired by DataSource / DataField / DataBinding), more DevExpress editors and bar items. Limits that stay: a handler only called directly (live code), `inherited` controls, embedded frame instances, strings / comments counting as a use, hanging-handler by name. Fixtures: tests\lint\unconnected-control.* (+3 hits, +2 twins), unconnected-control.xunit\XuOther (homonym); run_v152_UNCONN 52/0.
 
 ## v1.67.0-alpha -- 2026-12-08
 
