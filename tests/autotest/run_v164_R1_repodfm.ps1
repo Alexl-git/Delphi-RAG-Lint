@@ -143,9 +143,9 @@ try {
     return ,@($txt.Substring($i) | ConvertFrom-Json | ForEach-Object { $_ } | ForEach-Object { "$($_.rule)" })
   }
   $la = LintAll @()
-  $offIds = @($RCD, $RGC, $RPF, $RRQ, $RUT)
+  $offIds = @($RPF, $RRQ, $RUT)   # 1.67 DEFAULTS167 flipped repo-caption-drift + repo-grid-column-unknown-field ON; three stay OFF
   $offHits = @($la | Where-Object { $offIds -contains $_ })
-  V163-Check 'L1 plain lint-all: 0 findings of the five OFF repo DFM rules' ($offHits.Count -eq 0) "$($offHits.Count): $(($offHits | Sort-Object -Unique) -join ',')"
+  V163-Check 'L1 plain lint-all: 0 findings of the three OFF repo DFM rules' ($offHits.Count -eq 0) "$($offHits.Count): $(($offHits | Sort-Object -Unique) -join ',')"
   V163-Check 'L2 plain lint-all: repo-size-drift (ON) still reports its 2 findings' (@($la | Where-Object { $_ -eq $RSZ }).Count -eq 2) "$(@($la | Where-Object { $_ -eq $RSZ }).Count)"
   $le = LintAll @('--enable', $RCD)
   V163-Check 'L3 lint-all --enable repo-caption-drift: it reports (positive control for L1)' (@($le | Where-Object { $_ -eq $RCD }).Count -eq 2) "$(@($le | Where-Object { $_ -eq $RCD }).Count)"
@@ -155,9 +155,9 @@ try {
   Write-Host '-- G CheckProject gate (white-box: the OFF rules are not even computed)'
   function Project([string[]]$Extra) { return Run $Tester (@('lint', $ixl.Db, '--project', (Join-Path $ixl.Dir 'RepoLint.dproj'), '--check-project') + $Extra) }
   $g = Project @()
-  V163-Check 'G1 CheckProject, default config: only repo-size-drift is computed (2), none of the five OFF rules' ((CountFindings $g) -eq 2 -and @(Found $g $RSZ).Count -eq 2) ($g -join ' / ')
+  V163-Check 'G1 CheckProject, default config: only the three ON rules are computed (size 2, caption 2, grid-column as found), none of the three OFF rules' (@(Found $g $RPF).Count -eq 0 -and @(Found $g $RRQ).Count -eq 0 -and @(Found $g $RUT).Count -eq 0 -and @(Found $g $RSZ).Count -eq 2 -and @(Found $g $RCD).Count -eq 2 -and (CountFindings $g) -eq (4 + @(Found $g $RGC).Count)) ($g -join ' / ')
   $ge = Project @('--enable', $RCD)
-  V163-Check 'G2 CheckProject --enable repo-caption-drift: caption drift (2) + size drift (2)' ((CountFindings $ge) -eq 4 -and @(Found $ge $RCD).Count -eq 2) ($ge -join ' / ')
+  V163-Check 'G2 CheckProject --enable repo-caption-drift: caption drift (2) + size drift (2)' ((CountFindings $ge) -eq (4 + @(Found $ge $RGC).Count) -and @(Found $ge $RCD).Count -eq 2) ($ge -join ' / ')
   $gr = Project @('--rule', $RUT)
   V163-Check 'G3 CheckProject --rule repo-update-table-drift: the OFF rule named by --rule is computed, nothing else' ((CountFindings $gr) -eq 1 -and @(Found $gr $RUT).Count -eq 1) ($gr -join ' / ')
 
