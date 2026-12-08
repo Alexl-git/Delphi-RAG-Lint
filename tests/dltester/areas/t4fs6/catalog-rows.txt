@@ -1,0 +1,18 @@
+run_v152_HOVERCAP.ps1	DLT.T4fs6.V152Hovercap	t4fs6	35 tests	
+run_v152_N3WIDE.ps1	DLT.T4fs6.V152N3wide	t4fs6	14 tests	
+run_v152_VSFIX_codeaction.ps1	DLT.T4fs6.V152VsfixCodeaction	t4fs6	25 tests	
+run_v152_VSRESTART_plannedstop.ps1	DLT.T4fs6.V152VsrestartPlannedstop	t4fs6	4 tests	PARTIAL
+run_v165_LSPB_vscode_hold.ps1	DLT.T4fs6.V165LspbVscodeHold	t4fs6	1 test	PARTIAL
+run_v165_LSPB_vsix_pack.ps1	DLT.T4fs6.V165LspbVsixPack	t4fs6	4 tests	PARTIAL
+run_vscode_extension_contract.ps1	DLT.T4fs6.VscodeExtensionContract	t4fs6	20 tests	
+run_control_channel_guard.ps1	DLT.T4fs6.ControlChannelGuard	t4fs6	75 tests	PARTIAL
+run_lsp_proxy_bits_guard.ps1	DLT.T4fs6.LspProxyBitsGuard	t4fs6	6 tests	PARTIAL
+run_lsp_watch_pascal_guard.ps1	DLT.T4fs6.LspWatchPascalGuard	t4fs6	6 tests	
+run_mcp_args_leak.ps1	DLT.T4fs6.McpArgsLeak	t4fs6	4 tests	
+run_mcp_closed_pipe_guard.ps1	DLT.T4fs6.McpClosedPipeGuard	t4fs6	4 tests	
+run_mcp_rename_atomic_probe.ps1	DLT.T4fs6.McpRenameAtomicProbe	t4fs6	5 tests	
+run_v152_ASYNC_hover.ps1	DLT.T4fs6.V152AsyncHover	t4fs6	23 tests	
+run_v152_BK-VSHOVER.ps1	DLT.T4fs6.V152BkVshover	t4fs6	23 tests	PARTIAL
+run_cli141_followups.ps1	DLT.T4fs6.Cli141Followups	t4fs6	16 tests	
+run_init_verb.ps1	DLT.T4fs6.InitVerb	t4fs6	16 tests	
+run_mcp_answers.ps1	DLT.T4fs6.McpAnswers	t4fs6	26 tests	
