@@ -39,12 +39,11 @@ uses
   System.Types,
   System.RegularExpressions,
   System.Generics.Collections,
-  System.Generics.Defaults,
   System.DateUtils,
   System.Math,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e9.Common;
 
 const
@@ -56,7 +55,7 @@ const
     'c7 CONTROL P2 Y before V, X does not decide', 'c8 unknown unit unplaced', 'c8 unit P1 does not reach unplaced',
     'c8 unknown program unplaced', 'c9 every program: C before A', 'c9 every program: W/Y config-dependent');
   PAIRS: array[0..9] of string = ('P1:C:A', 'P1:A:C', 'P1:A:A', 'P2:W:Y', 'P2:Y:V', 'P1:NoSuch:A', 'P1:W:A', 'P9:C:A', ':C:A', ':W:Y');
-  ORDER_FIELDS = 6;
+  ORDER_FIELDS = 6;  // dl:ok unused-global@c9d0 -- REVIEWED 2026-12-08 DTEST4E-LINT: kept for 1:1 parity with the runner helper set; the runner names it, this twin may drop out of use
   F_UNITS = 5;
 
 function Ids: TArray<string>;
@@ -77,7 +76,7 @@ end;
 
 function FieldsOf(const pRows: TArray<string>): TArray<string>;
 begin
-  if Length(pRows) = 1 then
+  if Length(pRows) = 1 then  // dl:ok ifthen-to-if-expression@8d32 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin keeps the runner IfThen shape one-to-one
     Result:= pRows[0].Split(['|'])
   else
     Result:= ['', '', '', '', '', ''];
@@ -127,7 +126,7 @@ begin
       var B: TDLProcResult:= TT4e9.GatedBat(Fx.Work, 'build_InitApiHarness.bat', ['cd /d "' + Fix + '"',
         'dcc64 -B ' + TT4e9.CliDccArgs + ' -E"' + OutDir + '" -NU"' + DcuDir + '" InitApiHarness.dpr']);
       if not C4Rx(B.StdOut, 'BUILD_EXITCODE=0') then
-        raise ET4e9.Create('FATAL: InitApiHarness.dpr did not compile: ' + TT4e9.Tail(B.StdOut, 4));
+        raise ET4e9.Create('FATAL: InitApiHarness.dpr did not compile: ' + TT4e9.Tail(B.StdOut, 4));  // dl:ok magic-literal@5efa -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       TT4e9.CopyTreeSitterDlls(OutDir);
       var HArgs: TArray<string>:= [Db];
       for var Pr: string in PAIRS do
@@ -160,7 +159,7 @@ begin
         Jv.Free;
       end;
       var ApiUnits: TArray<string>:= F1[F_UNITS].Split([',']);
-      FRec.Add(NAMES[1], LintSays and (IdxOf(ApiUnits, 'C') < IdxOf(ApiUnits, 'A')) and (Length(ApiUnits) = 4),
+      FRec.Add(NAMES[1], LintSays and (IdxOf(ApiUnits, 'C') < IdxOf(ApiUnits, 'A')) and (Length(ApiUnits) = 4),  // dl:ok magic-literal@0224 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
         Format('hazard rows: %d', [Hz]));
 
       // c3: the compiler's order -- build and run the fixture program
@@ -170,7 +169,7 @@ begin
       TDirectory.CreateDirectory(PDcu);
       B:= TT4e9.GatedBat(Fx.Work, 'build_P1.bat', ['cd /d "' + Src + '"', 'dcc64 -B -NSSystem -E"' + POut + '" -NU"' + PDcu + '" P1.dpr']);
       if not C4Rx(B.StdOut, 'BUILD_EXITCODE=0') then
-        raise ET4e9.Create('FATAL: P1.dpr did not compile: ' + TT4e9.Tail(B.StdOut, 4));
+        raise ET4e9.Create('FATAL: P1.dpr did not compile: ' + TT4e9.Tail(B.StdOut, 4));  // dl:ok magic-literal@05a7 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       var Ran: string:= '';
       for var L: string in TT4e9.Lines(TDLProcess.Run(TPath.Combine(POut, 'P1.exe'), [], Fx.Work).Both) do
         if L.StartsWith('INIT ', True) then

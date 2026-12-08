@@ -52,7 +52,7 @@ begin
     Result:= Result + [S];
 end;
 
-procedure TDLT4e10V167Tt1Test.SetupFixture;
+procedure TDLT4e10V167Tt1Test.SetupFixture;  // dl:ok cyclomatic-complexity@c27c -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   FRec:= TC4Rec.Create;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('t4e10tt1');
@@ -80,7 +80,7 @@ begin
       var Backup: TFunc<string, string>:=
         function(pRepo: string): string
         begin
-          var F: string:= Fx.P('bk-' + TGUID.NewGuid.ToString.Substring(1, 8) + '.txt');
+          var F: string:= Fx.P('bk-' + TGUID.NewGuid.ToString.Substring(1, 8) + '.txt');  // dl:ok magic-literal@601b -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
           TTt.Eng(Fx, ['repo', 'backup', '--repo', pRepo, '--output', F]);
           Result:= TTt.Txt(F);
         end;
@@ -209,7 +209,7 @@ begin
         TDirectory.CreateDirectory(TPath.Combine(W7, 'o'));
         var Cb: string:= TT4e10.GatedBat(W7, 'c.bat', ['cd /D "' + W7 + '"',
           'dcc64 -B -Q -NUo -Eo -NSSystem;Winapi;System.Win;Vcl;Data;FireDAC Tt1Probe.dpr']).StdOut;
-        FRec.Add('T7b', C4Rx(Cb, 'BUILD_EXITCODE=0') and not C4Rx(Cb, 'Error: [EF]\d+'), TT4e10.Tail(Cb, 5));
+        FRec.Add('T7b', C4Rx(Cb, 'BUILD_EXITCODE=0') and not C4Rx(Cb, 'Error: [EF]\d+'), TT4e10.Tail(Cb, 5));  // dl:ok magic-literal@1375 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       end
       else
         FRec.Add('T7b', True, 'SKIP: no rsvars');

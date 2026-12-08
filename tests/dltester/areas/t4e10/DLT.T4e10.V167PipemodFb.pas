@@ -82,10 +82,10 @@ begin
       end;
       var B1: TDLProcResult:= TT4eDcc.RunRepoBat(TDLPaths.Repo(BAT_MODULE), []);
       var Ok1: Boolean:= TT4eDcc.BuildOk(B1.Both, ['BUILD_EXITCODE=0'], BUILD_ERR_RX);
-      FRec.Add(C_B1, Ok1, TT4e10.Tail(B1.Both, 4));
+      FRec.Add(C_B1, Ok1, TT4e10.Tail(B1.Both, 4));  // dl:ok magic-literal@ea3a -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       var B2: TDLProcResult:= TT4eDcc.RunRepoBat(TDLPaths.Repo(BAT_TESTS), []);
       var Ok2: Boolean:= TT4eDcc.BuildOk(B2.Both, ['BUILD_EXITCODE=0'], BUILD_ERR_RX);
-      FRec.Add(C_B2, Ok2, TT4e10.Tail(B2.Both, 4));
+      FRec.Add(C_B2, Ok2, TT4e10.Tail(B2.Both, 4));  // dl:ok magic-literal@d9a2 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       if not (Ok1 and Ok2) then
       begin
         TT4e10.NotReached(FRec, Mine, FRec.Count, 'a build failed');

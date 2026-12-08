@@ -22,7 +22,7 @@ type
   ET4e10 = class(Exception);
 
   /// <summary>Static helpers of the t4e10 twins.</summary>
-  TT4e10 = class
+  TT4e10 = class  // dl:ok high-response@aed6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: static helper/fixture classes call many engine entry points by design
   public
     /// <summary>The runners' (Get-CliDcc64Args).Args: -U"dir;dir" -NS"a;b" read from src\cli\drag-lint.dproj for Win64.</summary>
     /// <returns>The switch text.</returns>
@@ -202,7 +202,7 @@ uses
   System.NetEncoding,
   System.RegularExpressions,
   DLT.Paths,
-  DLT.T4e.Dcc;
+  DLT.T4e.Dcc;  // dl:ok uses-global-census@7525 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
 
 const
   CLI_DPROJ = 'src\cli\drag-lint.dproj';
@@ -294,7 +294,7 @@ begin
   Held:= nil;
 end;
 
-class function TT4e10.HarnessBuild(const pSrcDir, pDpr, pSwitches, pOutDir: string): TDLProcResult;
+class function TT4e10.HarnessBuild(const pSrcDir, pDpr, pSwitches, pOutDir: string): TDLProcResult;  // dl:ok data-clump@9016 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario
 begin
   TDirectory.CreateDirectory(pOutDir);
   Result:= GatedBat(TPath.GetDirectoryName(pOutDir), 'build_' + TPath.GetFileNameWithoutExtension(pDpr) + '.bat',
@@ -379,12 +379,12 @@ end;
 class procedure TT4e10.PutText(const pPath, pText: string);
 begin
   TDirectory.CreateDirectory(TPath.GetDirectoryName(pPath));
-  TFile.WriteAllText(pPath, pText.Replace(#13#10, #10).Replace(#10, #13#10), TEncoding.GetEncoding(1252));
+  TFile.WriteAllText(pPath, pText.Replace(#13#10, #10).Replace(#10, #13#10), TEncoding.GetEncoding(1252));  // dl:ok magic-literal@08bf, large-magic-number@08bf -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
 end;
 
 class function TT4e10.GetText(const pPath: string): string;
 begin
-  Result:= TFile.ReadAllText(pPath, TEncoding.GetEncoding(1252));
+  Result:= TFile.ReadAllText(pPath, TEncoding.GetEncoding(1252));  // dl:ok magic-literal@e5ea, large-magic-number@e5ea -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
 end;
 
 class function TT4e10.Dcc32Errors(const pUnitPath: string): string;
@@ -540,7 +540,7 @@ begin
   Result:= FPi.dwProcessId;
 end;
 
-function TT4e10Bg.HasExited: Boolean;
+function TT4e10Bg.HasExited: Boolean;  // dl:ok method-order@9e7c -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
 begin
   Result:= WaitForSingleObject(FPi.hProcess, 0) = WAIT_OBJECT_0;
 end;

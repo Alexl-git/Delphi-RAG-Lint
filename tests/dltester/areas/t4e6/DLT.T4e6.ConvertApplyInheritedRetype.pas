@@ -51,7 +51,7 @@ uses
   FireDAC.DApt,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e6.Common;
 
 const
@@ -1067,7 +1067,7 @@ begin
 end;
 
 /// <summary>LOAD1: every .dfm --apply wrote loads (DfmLoadCheck built under the gate in the scratch folder).</summary>
-procedure PartLoad(pRec: TC4Rec; pFx: TT4e6Fx);
+procedure PartLoad(pRec: TC4Rec; pFx: TT4e6Fx);  // dl:ok parameter-type-too-wide@6b5d -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
   var Dir: string:= pFx.P('dfmloadcheck');
   TDirectory.CreateDirectory(Dir);
@@ -1114,7 +1114,7 @@ begin
 end;
 
 /// <summary>G1: the converted descendants compile with dcc64 (gated, private -E/-NU in the scratch folder).</summary>
-procedure PartG(pRec: TC4Rec; pFx: TT4e6Fx);
+procedure PartG(pRec: TC4Rec; pFx: TT4e6Fx);  // dl:ok parameter-type-too-wide@ca11 -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
   if not TT4eDcc.Available then
   begin

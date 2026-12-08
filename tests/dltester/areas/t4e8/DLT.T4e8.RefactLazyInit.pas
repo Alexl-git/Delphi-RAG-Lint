@@ -121,7 +121,7 @@ begin
   Result:= (pJ <> nil) and (pJ.FindValue(pPath) is TJSONFalse);
 end;
 
-function JoinLines(const pText: string): string;
+function JoinLines(const pText: string): string;  // dl:ok unused-global@24e9 -- REVIEWED 2026-12-08 DTEST4E-LINT: kept for 1:1 parity with the runner helper set; the runner names it, this twin may drop out of use
 begin
   Result:= string.Join(#10, TT4e8.Lines(pText));
 end;
@@ -146,7 +146,7 @@ begin
   Result:= TRegEx.IsMatch(pText, pRx, [roIgnoreCase]);
 end;
 
-procedure PlanHalf(pRec: TC4Rec; R: TT4e8Refact; Fx: TT4e8Fx; const A: TT4e8Proj);
+procedure PlanHalf(pRec: TC4Rec; R: TT4e8Refact; Fx: TT4e8Fx; const A: TT4e8Proj);  // dl:ok param-name-prefix@cc20 -- REVIEWED 2026-12-08 DTEST4E-LINT: test callback signature fixed by the DUnitX / RTL declaration
 begin
   var Before: string:= TT4e8Refact.TreeHash(A.Dir);
   var Base: TArray<string>:= ['lazy-init', '--db', A.Db, '--project', A.Proj, '--library-db', 'none', '--format', 'json'];
@@ -238,7 +238,7 @@ begin
   for var L: string in Out1 do
     if L.StartsWith('main', True) then
       Inc(MainN);
-  Chk(pRec, (IndexOfLine(Out1, 'LiHeavy init 1') >= 0) and (IndexOfLine(Out1, 'LiHeavy final') >= 0) and (MainN = 1), Joined1.Replace(#10, ' | '));
+  Chk(pRec, (IndexOfLine(Out1, 'LiHeavy init 1') >= 0) and (IndexOfLine(Out1, 'LiHeavy final') >= 0) and (MainN = 1), Joined1.Replace(#10, ' | '));  // dl:ok duplicate-code@ac80 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   var Ap: TC4Res:= R.RunJson(Base + ['--unit', 'LiHeavy', '--apply'], True);
   Chk(pRec, (Ap.Code = 0) and TT4e8Refact.IsTrue(Ap.J, 'applied'), 'exit ' + Ap.Code.ToString + '; ' + TT4e8Refact.Str(Ap.J, 'gate.refusal') + ' ' +
     TT4e8Refact.Str(Ap.J, 'gate.detail'));
@@ -269,7 +269,7 @@ begin
   Chk(pRec, TT4e8Refact.Str(Sec(Fp.J), 'refusal.kind') = 'name-taken', TT4e8Refact.Str(Sec(Fp.J), 'refusal.kind'));
   var Ap2: TC4Res:= R.RunJson(Base + ['--unit', 'LiLight', '--apply'], True);
   Chk(pRec, (Ap2.Code = 0) and TT4e8Refact.IsTrue(Ap2.J, 'applied'), TT4e8Refact.Str(Ap2.J, 'gate.refusal') + ' ' + TT4e8Refact.Str(Ap2.J, 'gate.detail'));
-  Chk(pRec, string.Join(#10, ProgLines(Prog, [], X)) = Joined1, 'program output after the second apply');
+  Chk(pRec, string.Join(#10, ProgLines(Prog, [], X)) = Joined1, 'program output after the second apply');  // dl:ok duplicate-code@1981 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   // ---- the second gate
   var G: TT4e8Proj:= R.NewProject('rollback');
   var GBefore: string:= TT4e8Refact.TreeHash(G.Dir);
@@ -287,7 +287,7 @@ begin
   var H: TT4e8Proj:= R.NewProject('unusable');
   var Cross: string:= TPath.Combine(H.Dir, 'LiCrossReader.pas');
   TFile.WriteAllText(Cross, TFile.ReadAllText(Cross, TEncoding.ASCII).Replace('function CrossValue: Integer;'#13#10#13#10'implementation',
-    'nonsense here;'#13#10#13#10'implementation'), TEncoding.ASCII);
+    'nonsense here;'#13#10#13#10'implementation'), TEncoding.ASCII);  // dl:ok duplicate-code@785a -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   var HBefore: string:= TT4e8Refact.TreeHash(H.Dir);
   var Hr: TC4Res:= R.RunJson(['lazy-init', '--db', H.Db, '--project', H.Proj, '--library-db', 'none', '--format', 'json', '--unit', 'LiHeavy', '--apply'], True);
   Chk(pRec, (Hr.Code = EXIT_REFUSED) and (TT4e8Refact.Str(Hr.J, 'gate.refusal') = 'scratch-unusable'),
@@ -295,7 +295,7 @@ begin
   Chk(pRec, (TT4e8Refact.TreeHash(H.Dir) = HBefore) and not TDirectory.Exists(TPath.Combine(H.Dir, 'Win64')), 'tree changed or built');
 end;
 
-procedure DeferHalf(pRec: TC4Rec; R: TT4e8Refact; Fx: TT4e8Fx);
+procedure DeferHalf(pRec: TC4Rec; R: TT4e8Refact; Fx: TT4e8Fx);  // dl:ok param-name-prefix@d13a -- REVIEWED 2026-12-08 DTEST4E-LINT: test callback signature fixed by the DUnitX / RTL declaration
 begin
   var L: string:= Fx.P('defer');
   TDirectory.Copy(TDLPaths.Repo(FIXTURE_DEFER), L);

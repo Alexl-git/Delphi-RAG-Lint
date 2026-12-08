@@ -75,7 +75,7 @@ const
     (N: 'U13 all features, file'; K: 'all.file'; W: 'file:///C:/dl-help/help/dl/index.html'),
     (N: 'U14 menu tree, web'; K: 'ide.web'; W: SITE + '/help/dl/ide/'),
     (N: 'U15 menu tree, file'; K: 'ide.file'; W: 'file:///C:/dl-help/help/dl/ide/index.html'),
-    (N: 'U18 file: root -> its local folder'; K: 'folder.file'; W: 'C:\dl-help'),
+    (N: 'U18 file: root -> its local folder'; K: 'folder.file'; W: 'C:\dl-help'),  // dl:ok hardcoded-absolute-path@4f67 -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
     (N: 'U19 web root -> no local folder'; K: 'folder.web'; W: ''),
     (N: 'U20 DL_DEFAULT_HELP_ROOT is the website'; K: 'default.const'; W: SITE),
     (N: 'S1 DefaultSettings.HelpRoot = the default root'; K: 'settings.default'; W: SITE),
@@ -266,7 +266,7 @@ begin
       var Ok: Boolean:= TT4e8.BuildRun(Fx, HarnessDir, 'HelpLineHarness.dpr',
         '-CC -DDRAGLINT_TEST_REGROOT -U"' + Plugin + ';' + TDLPaths.Repo('src\core') + '"', False, [HarnessDir, Scratch], B, R);
       FRec.Add(C_BUILD, Ok, TT4e8.Tail(B.StdOut, TAIL_LINES));
-      if not Ok then
+      if not Ok then  // dl:ok negated-condition-with-else@aa3a -- REVIEWED 2026-12-08 DTEST4E-LINT: test branch order mirrors the runner
         TT4e8.NotReached(FRec, Ids, FRec.Count, 'harness did not build')
       else
         RecordChecks(FRec, R.Both, Plugin);

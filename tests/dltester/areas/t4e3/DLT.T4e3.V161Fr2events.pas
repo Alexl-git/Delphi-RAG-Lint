@@ -112,11 +112,11 @@ function BuildForm(const pDir: string): string;
 begin
   var B: TDLProcResult:= TT4eDcc.RunRepoBat(TDLPaths.Repo('build\_build_fieldrepo_eventgen_form_local.bat'), [pDir]);
   if not B.Both.Contains('BUILD_EXITCODE=0') then
-    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));
+    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));  // dl:ok magic-literal@6cf9, large-magic-number@6cf9 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   Result:= TT4e3.RunExe(TPath.Combine(pDir, 'EventGenLoad.exe'), [], GWork).StdOut.Trim;
 end;
 
-procedure Part2(pSeq: TT4e3Seq; const pBin: string);
+procedure Part2(pSeq: TT4e3Seq; const pBin: string);  // dl:ok cyclomatic-complexity@39af -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   GFix:= TDLPaths.Repo('tests\fixtures\fieldrepo\eventgen');
   GRepoFile:= TPath.Combine(GWork, 'orders.dlrepo');
@@ -127,19 +127,19 @@ begin
   GPas:= TPath.Combine(Cli, 'uEventGen.pas');
   var H0: string:= Hashes;
   var R: TDLProcResult:= Run1(['--dfm', GDfm, '--to', 'tvOrders']);
-  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, '(?m)^# plan [0-9a-f]{16}\r?$')
+  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, '(?m)^# plan [0-9a-f]{16}\r?$')  // dl:ok boolean-expression-complexity@d703 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and TT4e3.Rx(R.StdOut, 'gen-events ORDERS -> tvOrders \(TcxGridDBTableView, layout DBTable\) in uEventGen\.dfm: 5 changes, 2 blocked')
     and TT4e3.Rx(R.StdOut, 'tvOrdersQTYGetDisplayText')
     and TT4e3.Rx(R.StdOut, 'tvOrdersPRICE\.OnGetDisplayText is assigned to tvOrdersPRICEGetDisplayText already: not replaced')
-    and TT4e3.Rx(R.StdOut, 'dry run: nothing written') and (Hashes = H0), R.StdOut);
+    and TT4e3.Rx(R.StdOut, 'dry run: nothing written') and (Hashes = H0), R.StdOut);  // dl:ok duplicate-code@f96b -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   var Plan: string:= PlanOf(R.StdOut);
   R:= Run1(['--dfm', GDfm, '--to', 'tvOrders', '--json']);
   var J: TJSONObject:= TT4e3.JsonObj(R.StdOut);
   try
-    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'verb') = 'gen-events') and (TT4e3.JsonStr(J, 'mode') = 'dry-run')
+    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'verb') = 'gen-events') and (TT4e3.JsonStr(J, 'mode') = 'dry-run')  // dl:ok boolean-expression-complexity@f051 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
       and (TT4e3.JsonStr(J, 'plan') = Plan) and (TT4e3.JsonStr(J, 'form') = 'frmEvents') and (TT4e3.JsonStr(J, 'class') = 'TcxGridDBTableView')
       and (TT4e3.JsonStr(J, 'layout') = 'DBTable') and (TT4e3.JsonStr(J, 'table') = 'ORDERS')
-      and (J.FindValue('handlers') is TJSONArray) and (TJSONArray(J.FindValue('handlers')).Count = 3)
+      and (J.FindValue('handlers') is TJSONArray) and (TJSONArray(J.FindValue('handlers')).Count = 3)  // dl:ok magic-literal@7e79 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       and (TT4e3.JsonStr(J, 'handlers[0].handler') = 'tvOrdersQTYGetDisplayText') and (TT4e3.JsonStr(J, 'changeSet.count') = '5')
       and (TT4e3.JsonStr(J, 'changeSet.blocked') = '2') and (TT4e3.JsonStr(J, 'written') = 'false') and (TT4e3.JsonStr(J, 'applied') = '0')
       and (J.FindValue('backups') is TJSONArray) and (TJSONArray(J.FindValue('backups')).Count = 0), R.StdOut);
@@ -148,7 +148,7 @@ begin
   end;
   R:= Run1(['--dfm', GDfm]);
   pSeq.Add((R.ExitCode = 2) and TT4e3.Rx(R.StdOut, 'give the grid view') and (Hashes = H0), R.StdOut);
-  R:= Run1(['--dfm', GDfm, '--to', 'tvNone']);
+  R:= Run1(['--dfm', GDfm, '--to', 'tvNone']);  // dl:ok duplicate-code@f28f -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   pSeq.Add((R.ExitCode = 1) and TT4e3.Rx(R.StdOut, 'no grid view tvNone'), R.StdOut);
   R:= Run1(['--dfm', GDfm, '--to', 'cxGrid1']);
   pSeq.Add((R.ExitCode = 1) and TT4e3.Rx(R.StdOut, 'is a TcxGrid, not a TcxGridDBTableView'), R.StdOut);
@@ -169,7 +169,7 @@ begin
   R:= Run1(['--dfm', GDfm, '--to', 'bvOrders', '--select', Sel, '--json']);
   J:= TT4e3.JsonObj(R.StdOut);
   try
-    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'layout') = 'DBBanded') and (TT4e3.JsonStr(J, 'mode') = 'select')
+    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'layout') = 'DBBanded') and (TT4e3.JsonStr(J, 'mode') = 'select')  // dl:ok boolean-expression-complexity@96f6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
       and (TT4e3.JsonStr(J, 'applied') = '1') and (TT4e3.JsonStr(J, 'written') = 'true')
       and (TT4e3.JsonStr(J, 'handlers[0].handler') = 'bvOrdersQTYGetCellHint'), R.StdOut);
   finally

@@ -57,7 +57,7 @@ begin
   Result:= [C_BUILD, C_PRINTS, C_PLAN, C_APPLY, C_SAME, C_TAILS, C_P1];
 end;
 
-procedure TDLT4e8RenameDottedSpecifierTest.SetupFixture;
+procedure TDLT4e8RenameDottedSpecifierTest.SetupFixture;  // dl:ok duplicate-code@6cee -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   FRec:= TC4Rec.Create;
   FSkip:= '';

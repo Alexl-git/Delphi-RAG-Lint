@@ -71,7 +71,7 @@ type
     /// <summary>Builds tests\autotest\lib\DfmLoadCheck.dpr (dcc64, gated) into a scratch subfolder.</summary>
     /// <param name="pFx">Scratch folder owner.</param>
     /// <returns>The exe path; '' when it could not be built.</returns>
-    class function BuildChecker(pFx: TT4e10Fx): string;
+    class function BuildChecker(pFx: TT4e10Fx): string;  // dl:ok parameter-type-too-wide@ec75 -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
     /// <summary>Test-DfmLoads: the FAIL lines of the checker over the files.</summary>
     /// <param name="pExe">Checker exe ('' = could not be built).</param>
     /// <param name="pPaths">DFM files.</param>

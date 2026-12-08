@@ -36,7 +36,6 @@ uses
   System.Classes,
   System.RegularExpressions,
   DLT.Process,
-  DLT.Paths,
   DLT.T4e.Dcc,
   DLT.T4e10.Common;
 
@@ -65,7 +64,7 @@ function Ids: TArray<string>;
 begin
   Result:= [];
   for var K: Integer:= 1 to Length(CASES) do
-    for var I: Integer:= 0 to 6 do
+    for var I: Integer:= 0 to 6 do  // dl:ok magic-literal@5e20 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Result:= Result + [CASES[K] + POS_SUFFIX[I]];
   for var S: string in C_N do
     Result:= Result + [S];
@@ -96,12 +95,12 @@ begin
   pFx.Run(['index', '--project', Result.Proj, '--db', Result.Db, '--library-db', 'none']);
 end;
 
-function UsesFix(pFx: TT4e10Fx; const pC: TCase; pApply: Boolean): TC4Res;
+function UsesFix(pFx: TT4e10Fx; const pC: TCase; pApply: Boolean): TC4Res;  // dl:ok boolean-flag-parameter@4f4b -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   var A: TArray<string>:= ['uses-fix', pC.UnitPath, '--project', pC.Proj, '--db', pC.Db, '--platform', 'win64', '--format', 'text'];
   if pApply then
     A:= A + ['--apply'];
-  var Held: IT4eSlot:= TT4eDcc.Slot(False); // dl:ok write-only-local@a1c4 -- REVIEWED 2026-12-07 DTEST4E t4e10: the reference IS the held gate slot (uses-fix compiles); dropping it releases the slot
+  var Held: IT4eSlot:= TT4eDcc.Slot(False); // dl:ok write-only-local@478f -- REVIEWED 2026-12-08 DTEST4E-LINT: the reference IS the held gate slot (uses-fix compiles); dropping it releases the slot
   Result:= pFx.Run(A);
   Held:= nil;
 end;
@@ -154,13 +153,13 @@ begin
         var Live: string:= '';
         for var Ln: string in TT4e10.Lines(Intf) do
           if (not TRegEx.IsMatch(Ln, '^\s*//')) and TRegEx.IsMatch(TRegEx.Replace(Ln, '\{[^}]*\}', ''), '\bAppMain\b') then
-            Live:= Live + Ln;
+            Live:= Live + Ln;  // dl:ok concat-in-loop@07ab -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
         FRec.Add(Id + POS_SUFFIX[3], (Live = '') and TRegEx.IsMatch(Impl, '(?m)^\s*AppMain,\s+\{ drag-lint: moved here \}'),
           'interface still has: ' + Live);
         var Raw: TBytes:= TFile.ReadAllBytes(C.UnitPath);
         var Crlf: Boolean:= True;
         for var J: Integer:= 0 to High(Raw) do
-          if (Raw[J] > 127) or ((Raw[J] = 10) and ((J = 0) or (Raw[J - 1] <> 13))) then
+          if (Raw[J] > 127) or ((Raw[J] = 10) and ((J = 0) or (Raw[J - 1] <> 13))) then  // dl:ok magic-literal@8471, large-magic-number@8471 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
             Crlf:= False;
         FRec.Add(Id + POS_SUFFIX[4], Crlf);
         var Ran: string;

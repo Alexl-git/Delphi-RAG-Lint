@@ -62,11 +62,11 @@ const
   'one stage list: Stage(..''facts-inherited''..) occurs once in DRagLint.CLI.pas',
   'one stage list: Stage(..''ancestry''..) occurs once in DRagLint.CLI.pas');
 
-const
+const  // dl:ok consecutive-declaration-section@f75c -- REVIEWED 2026-12-08 DTEST4E-LINT: test unit: const/type blocks grouped per runner scenario
   CHILD_V1: array[0..14] of string = ('unit ifChild;', 'interface', 'uses ifXBase;', 'type', '  TChild = class(TPlainBase)', '  private', '    FOwn: Integer;',
     '  public', '    procedure WriteInherited;', '  end;', 'implementation', 'procedure TChild.WriteInherited;', 'begin', '  FOwn := 1;', '  FBaseField := 2;');
 
-function ChildText(pV2: Boolean): string;
+function ChildText(pV2: Boolean): string;  // dl:ok boolean-flag-parameter@b908 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   Result:= '';
   for var L: string in CHILD_V1 do
@@ -89,12 +89,12 @@ end;
 procedure EditChild(pFx: TC4Fx; const pDir: string);
 begin
   pFx.Put(pDir + '\ifChild.pas', ChildText(True));
-  System.IOUtils.TFile.SetLastWriteTime(pFx.P(pDir + '\ifChild.pas'), Now + 5 / 86400);
+  System.IOUtils.TFile.SetLastWriteTime(pFx.P(pDir + '\ifChild.pas'), Now + 5 / 86400);  // dl:ok magic-literal@6da3, large-magic-number@6da3 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
 end;
 
 function Writes(pFx: TC4Fx; const pDb, pQName: string): string;
 begin
-  var R: TTwinRows:= TT5.Sql(pFx, pDb, 'SELECT f.writes_fields FROM symbol_facts f JOIN symbols s ON s.id=f.symbol_id WHERE s.qualified_name=''' + pQName + '''');  // dl:ok sql-injection-concat -- REVIEWED 2026-12-06 DTEST4E: fixed fixture symbol name in a scratch DB query
+  var R: TTwinRows:= TT5.Sql(pFx, pDb, 'SELECT f.writes_fields FROM symbol_facts f JOIN symbols s ON s.id=f.symbol_id WHERE s.qualified_name=''' + pQName + '''');  // dl:ok sql-injection-concat@c031 -- REVIEWED 2026-12-08 DTEST4E-LINT: fixed fixture symbol name in a scratch DB query
   if Length(R.Cols) = 0 then
     Exit('<no-output>');
   if R.Count <> 1 then

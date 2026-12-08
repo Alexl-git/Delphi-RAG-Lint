@@ -47,7 +47,7 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e6.Common;
 
 const
@@ -164,7 +164,7 @@ begin
 end;
 
 /// <summary>New-Proj without the index: copies the fixture's top-level files into a scratch subfolder.</summary>
-function NewProj(pFx: TT4e6Fx; const pTag: string): TProj;
+function NewProj(pFx: TT4e6Fx; const pTag: string): TProj;  // dl:ok parameter-type-too-wide@d89c -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
   Result.Root:= pFx.P(pTag);
   TDirectory.CreateDirectory(Result.Root);
@@ -189,7 +189,7 @@ begin
 end;
 
 /// <summary>Run-Fix: `cycles --fix` (it compiles) on the spawned engine under the dcc gate; stdout only (2&gt;$null).</summary>
-function RunFix(pFx: TT4e6Fx; pKeep: TObjectList<TJSONValue>; const pP: TProj; const pExtra: array of string;
+function RunFix(pFx: TT4e6Fx; pKeep: TObjectList<TJSONValue>; const pP: TProj; const pExtra: array of string;  // dl:ok parameter-type-too-wide@022a -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
   pJson: Boolean): TFixRes;  // dl:ok boolean-flag-parameter@3b49 -- REVIEWED 2026-12-06 DTEST4E t4e6: the switch mirrors the same switch of the runner helper it ports
 begin
   var A: TArray<string>:= ['cycles', '--fix', '--build-timeout', '1800', '--project', pP.Dproj, '--db', pP.Db, '--library-db',

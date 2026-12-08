@@ -80,7 +80,7 @@ begin
       end;
       var B: TDLProcResult:= TT4e10.GatedBat(Work, 'build.bat', ['cd /d "' + Work + '"', 'dcc64 -B VerifyIndexTests.dpr']);
       var Built: Boolean:= TT4e10.Tail(B.StdOut, 1) <> '';
-      Built:= Built and (Pos('BUILD_EXITCODE=0', B.StdOut) > 0) and TFile.Exists(TPath.Combine(Work, 'VerifyIndexTests.exe'));
+      Built:= Built and (Pos('BUILD_EXITCODE=0', B.StdOut) > 0) and TFile.Exists(TPath.Combine(Work, 'VerifyIndexTests.exe'));  // dl:ok pos-for-contains@81b6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin keeps the runner Pos test one-to-one
       FRec.Add(C_BUILD, Built, TT4e10.Tail(B.StdOut, TAIL_LINES));
       if not Built then
       begin

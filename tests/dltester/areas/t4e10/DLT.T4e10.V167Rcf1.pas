@@ -36,7 +36,7 @@ uses
   System.JSON,
   DLT.Paths,
   DLT.T4e.Dcc,
-  DLT.T4e10.Gate,
+  DLT.T4e10.Gate,  // dl:ok uses-global-census@cd23 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e10.Common;
 
 const
@@ -59,7 +59,7 @@ end;
 
 function Declines(const pRule: string): TArray<string>;
 begin
-  if pRule = FREE_RULE then
+  if pRule = FREE_RULE then  // dl:ok ifthen-to-if-expression@d00e -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin keeps the runner IfThen shape one-to-one
     Result:= ['decline-property', 'decline']
   else
     Result:= ['decline'];
@@ -156,7 +156,7 @@ begin
       FRec.Add(Id[N], G.Found(GC, FREE_RULE, True) = 1);
       Inc(N);
       var HG: string:= GateHash(GC.UnitPath);
-      var RG: TGateRes:= G.Fix(GC, FREE_RULE, GC.Proj, [], True);
+      var RG: TGateRes:= G.Fix(GC, FREE_RULE, GC.Proj, [], True);  // dl:ok duplicate-code@19a4 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
       FRec.Add(Id[N], (RG.Code = 1) and C4Rx(RG.Out, 'REFUSED \(compile-error\)'), 'exit ' + RG.Code.ToString + ' ' + RG.Out);
       Inc(N);
       FRec.Add(Id[N], GateHash(GC.UnitPath) = HG);

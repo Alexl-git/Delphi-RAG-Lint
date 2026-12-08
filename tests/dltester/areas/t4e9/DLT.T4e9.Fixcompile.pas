@@ -37,14 +37,8 @@ uses
   System.JSON,
   System.Classes,
   System.Types,
-  System.RegularExpressions,
   System.Generics.Collections,
-  System.Generics.Defaults,
-  System.DateUtils,
-  System.Math,
-  DLT.Process,
-  DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e9.Common;
 
 const
@@ -117,7 +111,7 @@ begin
       var Tc: string:= TT4e9.GetText(Pc);
       Err:= TT4e9.Dcc32Errors(Pc);
       Ck(Err = '', Err);
-      Ck(Tc.Contains('not (N = ARoutine)') and Tc.Contains('not (ANode.NamedChild(I) = StartN)') and
+      Ck(Tc.Contains('not (N = ARoutine)') and Tc.Contains('not (ANode.NamedChild(I) = StartN)') and  // dl:ok boolean-expression-complexity@b1e5 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
         Tc.Contains('not (ANode.NamedChild(I) = ANode.ChildByField(''body''))') and Tc.Contains('not (N = OwnerProc)') and
         Tc.Contains('not (TargetList = TargetListTo)') and Tc.Contains('not (N = ASel.Proc)'), Tc);
       Ck(Tc.Contains('(I <> 0) and (Result > 0)'), Tc);

@@ -81,14 +81,14 @@ const
   '4a uses-fix ran',
   '4b no draglint_usesfix* dir left in TEMP');
 
-function Eng(pFx: TC4Fx; const pTmp: string; const pArgs: array of string; pGated: Boolean = False): TDLProcResult;
+function Eng(pFx: TC4Fx; const pTmp: string; const pArgs: array of string; pGated: Boolean = False): TDLProcResult;  // dl:ok boolean-flag-parameter@8ef8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   var OldTemp: string:= GetEnvironmentVariable('TEMP');
   var OldTmp: string:= GetEnvironmentVariable('TMP');
   SetEnvironmentVariable('TEMP', PChar(pTmp));
   SetEnvironmentVariable('TMP', PChar(pTmp));
   try
-    if pGated then
+    if pGated then  // dl:ok ifthen-to-if-expression@d2fa -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin keeps the runner IfThen shape one-to-one
       Result:= TT4eDcc.GatedRun(TT3.Exe, pArgs, pFx.Work)
     else
       Result:= TT3.Go(pFx, pArgs);

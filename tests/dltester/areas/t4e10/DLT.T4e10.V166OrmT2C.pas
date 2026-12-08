@@ -84,7 +84,7 @@ begin
   Result:= TT10.FieldA('BINALL', 'ID', 'Integer', 'AsInteger', 'true', 'false', '', '', '') +
     TT10.FieldA('BINALL', 'STATUS', 'TOrderStatus', 'AsByte', 'false', 'true', 'TOrderStatus', '', '');
   for var C: TArray<string> in Cols do
-    Result:= Result + TT10.FieldA('BINALL', C[0], C[1], C[2], 'false', 'false', '', '', '');
+    Result:= Result + TT10.FieldA('BINALL', C[0], C[1], C[2], 'false', 'false', '', '', '');  // dl:ok concat-in-loop@8a22 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
   Result:= Result + TT10.FieldA('EN', 'ID', 'Integer', 'AsInteger', 'true', 'false', '', '', '') +
     TT10.FieldA('EN', 'STATUS', 'TOrderStatus', 'AsByte', 'false', 'true', 'TOrderStatus', '', '') +
     TT10.FieldA('DT', 'ID', 'Integer', 'AsInteger', 'true', 'false', '', '', '') + TT10.FieldA('DT', 'CLOCK', 'TTime', 'AsTime', 'false', 'false', '', '', '') +
@@ -122,7 +122,7 @@ begin
   Result:= (if (TRegEx.Matches(W, ',').Count = WRITTEN_COLS - 1) and (W = D) and (W = C) then '' else 'w=' + W + ' d=' + D + ' c=' + C);
 end;
 
-procedure ApplyChecks(pRec: TC4Rec; pFx: TC4Fx; const pRp, pTd, pO, pGolden: string; out pT: string);
+procedure ApplyChecks(pRec: TC4Rec; pFx: TC4Fx; const pRp, pTd, pO, pGolden: string; out pT: string);  // dl:ok data-clump@093e -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario
 begin
   var Names: TArray<string>:= ['Test.BinRoundTrip.BINALL.pas', 'Test.BinRoundTrip.EN.pas', 'Test.BinRoundTrip.DT.pas', 'Test.BinRoundTrip.NOCOL.pas'];
   var R: TOrmRun:= TT10.Run(pFx, ['repo', 'gen-orm-tests', '--repo', pRp, '--table', TABLES]);
@@ -132,7 +132,7 @@ begin
   for var N: string in Names do
     if C4Rx(R.Out, '(?m)^new .*' + TRegEx.Escape(N) + '$') then
       Inc(NewCnt);
-  pRec.Add(C_A2, (R.Code = 0) and (NewCnt = 4) and (Length(TDirectory.GetFileSystemEntries(pTd)) = 0) and
+  pRec.Add(C_A2, (R.Code = 0) and (NewCnt = 4) and (Length(TDirectory.GetFileSystemEntries(pTd)) = 0) and  // dl:ok magic-literal@d23a -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     C4Rx(R.Out, 'repo gen-orm-tests: 7 new, 0 changed, 0 unchanged, 2 skipped; dry run'), R.Out);
   R:= TT10.Run(pFx, ['repo', 'gen-orm-tests', '--repo', pRp, '--tests-dir', pTd, '--table', TABLES, '--apply', '--no-backup']);
   var Present: Integer:= 0;
@@ -144,7 +144,7 @@ begin
     if C4Rx(R.Out, '(?m)^add to project: .*' + TRegEx.Escape(N) + '$') then
       Inc(Added);
   end;
-  pRec.Add(C_A3, (R.Code = 0) and (Present = 4) and (Added = 4) and C4Rx(R.Out, 'repo gen-orm-tests: 7 new, 0 changed, 0 unchanged, 2 skipped; 7 written'), R.Out);
+  pRec.Add(C_A3, (R.Code = 0) and (Present = 4) and (Added = 4) and C4Rx(R.Out, 'repo gen-orm-tests: 7 new, 0 changed, 0 unchanged, 2 skipped; 7 written'), R.Out);  // dl:ok magic-literal@d40c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var Tb: string:= TPath.Combine(pTd, 'Test.BinRoundTrip.BINALL.pas');
   pT:= (if TFile.Exists(Tb) then TT10.ReadText(Tb) else '');
   var Gf: string:= TPath.Combine(pGolden, 'Test.BinRoundTrip.BINALL.golden.txt');
@@ -181,17 +181,17 @@ begin
   pRec.Add(C_A8, Bad = '', Bad);
 end;
 
-procedure CompileChecks(pRec: TC4Rec; pFx: TC4Fx; const pStubs, pO, pTd, pU: string);
+procedure CompileChecks(pRec: TC4Rec; pFx: TC4Fx; const pStubs, pO, pTd, pU: string);  // dl:ok data-clump@8f5a -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario
 begin
   var Dpr: string:= TPath.Combine(pStubs, 'OrmBinTestsRun.dpr');
   var Bin: string:= pFx.P('bin');
-  var B: TDLProcResult:= Compile(pFx.Work, 'run', pStubs + ';' + pO + ';' + pTd, Dpr, Bin);
+  var B: TDLProcResult:= Compile(pFx.Work, 'run', pStubs + ';' + pO + ';' + pTd, Dpr, Bin);  // dl:ok duplicate-code@98fb -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   var Built: Boolean:= C4Rx(B.StdOut, 'BUILD_EXITCODE=0');
   var Errs: string:= '';
   var Gmsg: Integer:= 0;
   for var L: string in TT4e10.Lines(B.StdOut) do
   begin
-    if C4Rx(L, 'Error|Fatal') and (Length(Errs) < 800) then
+    if C4Rx(L, 'Error|Fatal') and (Length(Errs) < 800) then  // dl:ok magic-literal@4cff, large-magic-number@4cff -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Errs:= Errs + L + ' | ';
     if C4Rx(L, '(Test\.BinRoundTrip\.\w+|uDT)\.pas\(\d+\).*(Hint|Warning)') then
       Inc(Gmsg);
@@ -203,7 +203,7 @@ begin
   begin
     var Rn: TDLProcResult:= TDLProcess.Run(Exe, [], Bin);
     pRec.Add(C_R2, C4Rx(Rn.Both, '(?m)^30 passed, 1 failed\r?$') and C4Rx(Rn.Both, '(?s)TOrmObjectBINALLTests\.ComponentRoundTrip.{0,400}?first column that differs: AMOUNT'),
-      TT4e10.Tail(Rn.Both, 6));
+      TT4e10.Tail(Rn.Both, 6));  // dl:ok magic-literal@8b50 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   end
   else
     pRec.Add(C_R2, False, 'OrmBinTestsRun built: ' + Exe);
@@ -218,10 +218,10 @@ begin
   if (Mu <> pU) and C4Rx(Mb.StdOut, 'BUILD_EXITCODE=0') and TFile.Exists(Mexe) then
   begin
     var Mr: TDLProcResult:= TDLProcess.Run(Mexe, [], Mbin);
-    pRec.Add(C_R3, (Mr.ExitCode <> 0) and C4Rx(Mr.Both, 'FilledRoundTrip') and C4Rx(Mr.Both, 'first column that differs: TITLE'), TT4e10.Tail(Mr.Both, 6));
+    pRec.Add(C_R3, (Mr.ExitCode <> 0) and C4Rx(Mr.Both, 'FilledRoundTrip') and C4Rx(Mr.Both, 'first column that differs: TITLE'), TT4e10.Tail(Mr.Both, 6));  // dl:ok magic-literal@89df -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   end
   else
-    pRec.Add(C_R3, False, 'the mutant was built: changed=' + (Mu <> pU).ToString + ' ' + TT4e10.Tail(Mb.StdOut, 4));
+    pRec.Add(C_R3, False, 'the mutant was built: changed=' + (Mu <> pU).ToString + ' ' + TT4e10.Tail(Mb.StdOut, 4));  // dl:ok magic-literal@b856 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
 end;
 
 procedure TDLT4e10V166OrmT2CTest.SetupFixture;

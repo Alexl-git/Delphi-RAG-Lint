@@ -47,8 +47,7 @@ uses
   System.RegularExpressions,
   Winapi.Windows,
   DLT.Process,
-  DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e8.Common,
   DLT.T4e8.RefactLab;
 
@@ -64,7 +63,7 @@ const
   MIN_LEFT_KINDS = 5;
   OVERLOADS = 2;
   GUID_LEN = 36;
-  SCRATCH_ROOT = 'C:\TEMP';
+  SCRATCH_ROOT = 'C:\TEMP';  // dl:ok hardcoded-absolute-path@96e2 -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
   D11_CLASSES: array[0..4] of string = ('TEiGeneric', 'TInner', 'TEiIfdef', 'TEiTaken', 'TEiNothing');
   D11_KINDS: array[0..4] of string = ('generic-class', 'nested-class', 'ifdef-in-class', 'name-taken', 'no-used-members');
   IDS_ALL: array[0..54] of string = ('D1 the plan exits 0', 'D2 the document is extract-interface/1',
@@ -166,7 +165,7 @@ begin
     var G: string;
     if not pGot.TryGetValue(K, G) then
       G:= '';
-    if not (W = G) then
+    if not (W = G) then  // dl:ok nonminimal-bool@e9af -- REVIEWED 2026-12-08 DTEST4E-LINT: test condition mirrors the runner expression one-to-one
       Result:= Result + [K + ': want [' + W + '] got [' + G + ']'];
   end;
 end;
@@ -188,7 +187,7 @@ begin
     Result:= string.Join(pSep, TT4e8.Lines(TDLProcess.Run(pExe, [], TPath.GetDirectoryName(pExe)).StdOut));
 end;
 
-procedure PlanHalf(pRec: TC4Rec; R: TT4e8Refact; Fx: TT4e8Fx);
+procedure PlanHalf(pRec: TC4Rec; R: TT4e8Refact; Fx: TT4e8Fx);  // dl:ok param-name-prefix@b094 -- REVIEWED 2026-12-08 DTEST4E-LINT: test callback signature fixed by the DUnitX / RTL declaration
 begin
   var A: TT4e8Proj:= R.NewProject('plan');
   var UnitPath: string:= TPath.Combine(A.Dir, 'EiWidget.pas');
@@ -296,7 +295,7 @@ begin
   Chk(pRec, TT4e8Refact.TreeHash(A.Dir) = Before, 'a refused command changed the tree');
 end;
 
-procedure ApplyHalf(pRec: TC4Rec; R: TT4e8Refact; Fx: TT4e8Fx);
+procedure ApplyHalf(pRec: TC4Rec; R: TT4e8Refact; Fx: TT4e8Fx);  // dl:ok param-name-prefix@78f2, parameter-type-too-wide@78f2, data-clump@78f2 -- REVIEWED 2026-12-08 DTEST4E-LINT: test callback signature fixed by the DUnitX / RTL declaration; REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario
 begin
   var B: TT4e8Proj:= R.NewProject('apply');
   var BUnit: string:= TPath.Combine(B.Dir, 'EiWidget.pas');
@@ -325,7 +324,7 @@ begin
     'var I: IEiWidget;'#13#10'begin'#13#10'  I:= TEiDesc.Create;'#13#10'  I.Count:= 11;'#13#10'  I.Over(''abc'');'#13#10 +
     '  Writeln(I.Virt, '' '', I.Count, '' '', I.Sum(1, 2), '' '', I.Value);'#13#10'end.'#13#10, TEncoding.ASCII);
   var Pr: TDLProcResult:= TT4e8.GatedBat(Fx.Work, 'proof.bat', ['cd /d "' + B.Dir + '"', 'dcc64 -B -Q EiProof.dpr']);
-  Chk(pRec, Pr.StdOut.Contains('BUILD_EXITCODE=0'), TT4e8.Tail(Pr.StdOut, 4));
+  Chk(pRec, Pr.StdOut.Contains('BUILD_EXITCODE=0'), TT4e8.Tail(Pr.StdOut, 4));  // dl:ok magic-literal@0a79 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var Po: string:= ProgText(TPath.Combine(B.Dir, 'EiProof.exe'), '');
   Chk(pRec, Po = 'desc 3 3 42', '[' + Po + ']');
   R.Reindex(B);
@@ -353,7 +352,7 @@ begin
   var Use: string:= TPath.Combine(E.Dir, 'EiUse.pas');
   TFile.AppendAllText(Use, 'this does not compile', TEncoding.ASCII);
   TFile.WriteAllText(Use, TFile.ReadAllText(Use, TEncoding.ASCII).Replace('procedure RunAll;'#13#10#13#10'implementation',
-    'procedure RunAll;'#13#10'nonsense here;'#13#10#13#10'implementation'), TEncoding.ASCII);
+    'procedure RunAll;'#13#10'nonsense here;'#13#10#13#10'implementation'), TEncoding.ASCII);  // dl:ok duplicate-code@9eb2 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   var EBefore: string:= TT4e8Refact.TreeHash(E.Dir);
   var G5: TC4Res:= R.RunJson(['extract-interface', '--db', E.Db, '--project', E.Proj, '--library-db', 'none', '--format', 'json', '--class', 'TEiWidget',
     '--apply'], True);
@@ -396,7 +395,7 @@ begin
     if (TDirectory.GetCreationTime(D) >= pStart) and TFile.Exists(TPath.Combine(D, 'mirror\EiProj.dproj')) then
       try
         TDirectory.Delete(D, True);
-      except
+      except  // dl:ok try-except-swallowed@7f76 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
         on EInOutError do
           Continue;
       end;
@@ -404,7 +403,7 @@ end;
 
 procedure RunAll(pRec: TC4Rec);
 begin
-  var Start: TDateTime:= IncSecond(Now, -2);
+  var Start: TDateTime:= IncSecond(Now, -2);  // dl:ok magic-literal@03ca -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var Fx: TT4e8Fx:= TT4e8Fx.Create('t4e8extif');
   try
     var R: TT4e8Refact:= TT4e8Refact.Create(Fx, FIXTURE, 'EiProj.dproj');

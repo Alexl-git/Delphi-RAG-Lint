@@ -68,7 +68,7 @@ const
     'N1 dry run: exit 0, the non-ASCII hand unit is REFUSED (above 127) and not planned',
     'N2 --apply: exit 1 (a refused unit fails the apply), the hand unit byte for byte (umlauts kept, no ?), no backup of it');
 
-const
+const  // dl:ok consecutive-declaration-section@f75c -- REVIEWED 2026-12-08 DTEST4E-LINT: test unit: const/type blocks grouped per runner scenario
   HAND_LINES: array[0..67] of string = (
     'unit uFixCallersHand;',
     '',
@@ -217,7 +217,7 @@ begin
       Result:= Result + L + ' | ';
 end;
 
-procedure Part2(pSeq: TT4e3Seq);
+procedure Part2(pSeq: TT4e3Seq);  // dl:ok cyclomatic-complexity@0048 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   var E: TDLProcResult:= TT4e3.RunExe(TDLPaths.Repo('tests\fieldrepo\OrmGenTests.exe'), ['--emit-fixture', GFx], GWork);
   pSeq.Add(E.ExitCode = 0, E.StdOut);
@@ -228,7 +228,7 @@ begin
   var Db: string:= TPath.Combine(GWork, 'code.sqlite');
   RunE(['index', '--project', TPath.Combine(Code, 'FixCallersRun.dpr'), '--db', Db]);
   var Fc: TDLProcResult:= RunE(['query', 'find-callers', '--name', 'AssignI', '--receiver-type', '*', '--db', Db]);
-  pSeq.Add(TRegEx.Matches(Fc.StdOut, '(?m)uFixCallersHand\.pas:\d+:\d+').Count >= 5, Fc.StdOut); // dl:ok magic-literal@77d1 -- REVIEWED 2026-12-06 DTEST4E: the runner's own floor of 5 typed AssignI sites
+  pSeq.Add(TRegEx.Matches(Fc.StdOut, '(?m)uFixCallersHand\.pas:\d+:\d+').Count >= 5, Fc.StdOut); // dl:ok magic-literal@7210 -- REVIEWED 2026-12-08 DTEST4E-LINT: the runner's own floor of 5 typed AssignI sites
   var Base: TArray<string>:= ['repo', 'upgrade-orm-headers', '--repo', RepoFile, '--code-dir', Code, '--table', 'ORMFIX'];
   var R: TDLProcResult:= RunE(Cat(Base, ['--fix-callers']));
   pSeq.Add((R.ExitCode = 1) and TT4e3.Rx(R.StdOut, '--fix-callers') and TT4e3.Rx(R.StdOut, '--db') and (TFile.ReadAllText(Hand) = HandText), R.StdOut);
@@ -239,13 +239,13 @@ begin
   var Before: string:= DirHash(Code);
   R:= RunE(Base);
   pSeq.Add((R.ExitCode = 0) and not TT4e3.Rx(R.StdOut, '(?m)^changed .*uFixCallersHand')
-    and (TRegEx.Matches(R.StdOut, 'uFixCallersHand\.pas\(\d+\): a call of AssignI stays').Count = 5), R.StdOut); // dl:ok magic-literal@77d1 -- REVIEWED 2026-12-06 DTEST4E: five listed call lines, as the runner asserts
+    and (TRegEx.Matches(R.StdOut, 'uFixCallersHand\.pas\(\d+\): a call of AssignI stays').Count = 5), R.StdOut); // dl:ok magic-literal@0565 -- REVIEWED 2026-12-08 DTEST4E-LINT: five listed call lines, as the runner asserts
   R:= RunE(Cat(Base, ['--fix-callers', '--db', Db]));
   pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, '(?m)^changed .*uFixCallersHand\.pas'), R.StdOut);
   pSeq.Add(TT4e3.Rx(R.StdOut, '(?m)^\+\s*vDst\.Assign\(vSrcI\);') and TT4e3.Rx(R.StdOut, '(?m)^\+\s*vDstI\.Assign\(vSrcI\);')
     and TT4e3.Rx(R.StdOut, '(?m)^\+\s*if vDst\.ID = 0 then vDst\.Assign\(vSrcI\) else vOther\.AssignI\(vSrcI\);'), R.StdOut);
-  pSeq.Add(TRegEx.Matches(R.StdOut, '(?m)^\s+caller \d+:\d+ AssignI -> Assign \((TmcORMFIX|ImcORMFIX)\)', [roIgnoreCase]).Count = 3, R.StdOut);
-  pSeq.Add(TRegEx.Matches(R.StdOut, 'uFixCallersHand\.pas\(\d+\): a call of AssignI stays').Count = 3, R.StdOut);
+  pSeq.Add(TRegEx.Matches(R.StdOut, '(?m)^\s+caller \d+:\d+ AssignI -> Assign \((TmcORMFIX|ImcORMFIX)\)', [roIgnoreCase]).Count = 3, R.StdOut);  // dl:ok magic-literal@0566 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  pSeq.Add(TRegEx.Matches(R.StdOut, 'uFixCallersHand\.pas\(\d+\): a call of AssignI stays').Count = 3, R.StdOut);  // dl:ok magic-literal@dec5 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   pSeq.Add(DirHash(Code) = Before, 'the dry run changed the code folder');
   R:= RunE(Cat(Base, ['--fix-callers', '--db', Db, '--json']));
   var Jo: TJSONObject:= TT4e3.JsonObj(R.StdOut);
@@ -261,7 +261,7 @@ begin
           if CF is TJSONArray then
             Fixes:= TJSONArray(CF).Count;
         end;
-    pSeq.Add((R.ExitCode = 0) and (Cnt = 1) and (Fixes = 3), R.StdOut);
+    pSeq.Add((R.ExitCode = 0) and (Cnt = 1) and (Fixes = 3), R.StdOut);  // dl:ok magic-literal@102c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   finally
     Jo.Free;
   end;
@@ -269,7 +269,7 @@ begin
   TFile.WriteAllText(Hand, #13#10 + HandText, TEncoding.ASCII);
   R:= RunE(Cat(Base, ['--fix-callers', '--db', Db]));
   pSeq.Add((R.ExitCode = 0) and not TT4e3.Rx(R.StdOut, '(?m)^changed .*uFixCallersHand')
-    and (TRegEx.Matches(R.StdOut, '(?m)^skipped .*uFixCallersHand\.pas\(\d+\): .*stale', [roIgnoreCase]).Count = 3), R.StdOut);
+    and (TRegEx.Matches(R.StdOut, '(?m)^skipped .*uFixCallersHand\.pas\(\d+\): .*stale', [roIgnoreCase]).Count = 3), R.StdOut);  // dl:ok magic-literal@3e86 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   TFile.WriteAllText(Hand, HandText, TEncoding.ASCII);
   // control: the upgrade WITHOUT --fix-callers leaves code that does not compile
   var Ctl: string:= NewCodeDir('control');
@@ -303,7 +303,7 @@ begin
   var Na: string:= NewCodeDir('nonascii');
   var NaHand: string:= TPath.Combine(Na, 'uFixCallersHand.pas');
   var Umlaut: string:= 'Gr'#$F6#$DF'e -- caf'#$E9;
-  var Latin1: TEncoding:= TEncoding.GetEncoding(28591);
+  var Latin1: TEncoding:= TEncoding.GetEncoding(28591);  // dl:ok magic-literal@378d, large-magic-number@378d -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   try
     TFile.WriteAllText(NaHand, TFile.ReadAllText(NaHand).Replace('{ ORMT2-D fixture:', '{ ' + Umlaut + ' -- ORMT2-D fixture:'), Latin1);
     var NaBefore: string:= TT4e3.HashOf(NaHand);

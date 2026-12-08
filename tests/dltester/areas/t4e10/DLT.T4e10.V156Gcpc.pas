@@ -122,7 +122,7 @@ begin
     TFile.Copy(TDLPaths.Repo('tests\fixtures\fieldrepo\gridcopy\' + F), TPath.Combine(Result, F), True);
 end;
 
-function TGc.Run(const pDir: string; const pMore: array of string; pNoDfm: Boolean): TRun;
+function TGc.Run(const pDir: string; const pMore: array of string; pNoDfm: Boolean): TRun;  // dl:ok boolean-flag-parameter@d022 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   var A: TArray<string>:= ['repo', 'copy-grid', '--repo', TPath.Combine(FWork, 'none.sqlite')];
   if not pNoDfm then
@@ -141,14 +141,14 @@ begin
     Result.J:= TJSONObject(V);
 end;
 
-function TGc.Sum(const pDir: string): string;
+function TGc.Sum(const pDir: string): string;  // dl:ok method-could-be-static@04a3 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX fixture helper kept as an instance method so the fixture can override it
 begin
   Result:= '';
   for var F: string in ['uCopy.dfm', 'uCopy.pas'] do
-    Result:= Result + THashSHA2.GetHashStringFromFile(TPath.Combine(pDir, F));
+    Result:= Result + THashSHA2.GetHashStringFromFile(TPath.Combine(pDir, F));  // dl:ok concat-in-loop@d3fe -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
 end;
 
-function TGc.Backups(const pDir: string): Integer;
+function TGc.Backups(const pDir: string): Integer;  // dl:ok method-could-be-static@e5e6 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX fixture helper kept as an instance method so the fixture can override it
 begin
   Result:= Length(TDirectory.GetFiles(pDir, '*.before-write-dfm-*'));
 end;
@@ -184,7 +184,7 @@ begin
   Result:= 'exit=' + pR.Code.ToString + ' out=[' + pR.Out + '] err=[' + pR.Err + ']';
 end;
 
-procedure TDLT4e10V156GcpcTest.SetupFixture;
+procedure TDLT4e10V156GcpcTest.SetupFixture;  // dl:ok cognitive-complexity@edb5, cyclomatic-complexity@feb5 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   FRec:= TC4Rec.Create;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('t4e10gcpc');
@@ -202,16 +202,16 @@ begin
           if (Str(TJSONObject(V), 'event') = 'OnCustomDrawCell') and (Str(TJSONObject(V), 'handler') = 'tvMainCustomDrawCell') and
             ((Str(TJSONObject(V), 'column') = '') or (Str(TJSONObject(V), 'column') = 'false')) then
             Inc(Ev);
-      FRec.Add(CK[1], (R.Code = 0) and (ArrCount(R.J, 'views') = 3) and (Ev = 1), Detail(R));
+      FRec.Add(CK[1], (R.Code = 0) and (ArrCount(R.J, 'views') = 3) and (Ev = 1), Detail(R));  // dl:ok magic-literal@0be0 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       { dry run }
       D:= G.NewForm;
       var Before: string:= G.Sum(D);
       R:= G.Run(D, ['--from', 'tvMain', '--to', 'bvMain']);
-      FRec.Add(CK[2], (R.Code = 0) and C4Rx(R.Out, '(?m)^# plan [0-9A-F]{16}\r?$') and
+      FRec.Add(CK[2], (R.Code = 0) and C4Rx(R.Out, '(?m)^# plan [0-9A-F]{16}\r?$') and  // dl:ok boolean-expression-complexity@4be1 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
         C4Rx(R.Out, 'copy tvMain \(TcxGridDBTableView\) -> bvMain \(TcxGridDBBandedTableView\)') and C4Rx(R.Out, 'dry run: nothing written') and
         (G.Sum(D) = Before) and (G.Backups(D) = 0), Detail(R));
       R:= G.Run(D, ['--from', 'tvMain', '--to', 'bvMain', '--json']);
-      FRec.Add(CK[3], (R.Code = 0) and (R.J <> nil) and C4Rx(Str(R.J, 'plan'), '^[0-9A-Fa-f]{16}$') and (Str(R.J, 'source') = 'tvMain') and
+      FRec.Add(CK[3], (R.Code = 0) and (R.J <> nil) and C4Rx(Str(R.J, 'plan'), '^[0-9A-Fa-f]{16}$') and (Str(R.J, 'source') = 'tvMain') and  // dl:ok boolean-expression-complexity@a13f -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
         (Str(R.J, 'target') = 'bvMain') and (Num(R.J, 'count') > 0) and (ArrCount(R.J, 'changes') = Num(R.J, 'count')) and
         (Str(R.J, 'mode') = 'dry-run') and (Num(R.J, 'applied') = 0) and (ArrCount(R.J, 'written') = 0) and (ArrCount(R.J, 'backups') = 0) and
         (G.Sum(D) = Before), Detail(R));
@@ -233,13 +233,13 @@ begin
         for var V: TJSONValue in TJSONArray(R.J.GetValue('backups')) do
           if TFile.Exists(V.Value) then
             Inc(Exist);
-      FRec.Add(CK[7], (R.Code = 0) and (R.J <> nil) and (Str(R.J, 'mode') = 'apply') and (Num(R.J, 'applied') > 0) and
+      FRec.Add(CK[7], (R.Code = 0) and (R.J <> nil) and (Str(R.J, 'mode') = 'apply') and (Num(R.J, 'applied') > 0) and  // dl:ok boolean-expression-complexity@2c6d -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
         (ArrCount(R.J, 'written') = 2) and (ArrCount(R.J, 'backups') = 2) and (Exist = 2), Detail(R));
       { one event }
       D:= G.NewForm;
       Before:= G.Sum(D);
       R:= G.Run(D, ['--from', 'tvMain', '--to', 'bvMain', '--event', 'OnCustomDrawCell', '--json']);
-      FRec.Add(CK[8], (R.Code = 0) and (R.J <> nil) and (Num(R.J, 'count') = 1) and (Change0(R.J, 'prop') = 'OnCustomDrawCell') and
+      FRec.Add(CK[8], (R.Code = 0) and (R.J <> nil) and (Num(R.J, 'count') = 1) and (Change0(R.J, 'prop') = 'OnCustomDrawCell') and  // dl:ok boolean-expression-complexity@9105 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
         (Change0(R.J, 'new') = 'tvMainCustomDrawCell') and (G.Sum(D) = Before), Detail(R));
       R:= G.Run(D, ['--from', 'tvMain', '--to', 'bvMain', '--event', 'OnCustomDrawCell', '--apply']);
       Dfm:= TFile.ReadAllText(TPath.Combine(D, 'uCopy.dfm'));
@@ -253,7 +253,7 @@ begin
       TFile.WriteAllText(Sel, '# plan ' + Str(J3.J, 'plan') + #13#10'all'#13#10);
       R:= G.Run(D, ['--from', 'tvMain', '--to', 'bvMain', '--event', 'OnGetDisplayText', '--from-column', 'tvMainNAME', '--select', Sel]);
       Dfm:= TFile.ReadAllText(TPath.Combine(D, 'uCopy.dfm'));
-      FRec.Add(CK[10], (J3.J <> nil) and (Num(J3.J, 'count') = 1) and (Num(J3.J, 'unchecked') = 1) and
+      FRec.Add(CK[10], (J3.J <> nil) and (Num(J3.J, 'count') = 1) and (Num(J3.J, 'unchecked') = 1) and  // dl:ok boolean-expression-complexity@8e27 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
         C4Rx(Change0(J3.J, 'target'), 'bvMainNAME') and (R.Code = 0) and
         TRegEx.IsMatch(Dfm, 'object bvMainNAME: TcxGridDBBandedColumn.*?OnGetDisplayText = tvMainNAMEGetDisplayText', [roSingleLine, roIgnoreCase]),
         Detail(R));

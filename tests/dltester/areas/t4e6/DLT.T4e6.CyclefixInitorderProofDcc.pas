@@ -50,7 +50,7 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e6.Common;
 
 type
@@ -161,7 +161,7 @@ begin
     begin
       Result:= Result + [IdBuild(F, Cut), IdOrder(F, Cut)];
       if Cut then
-        Result:= Result + [IdPtr(F)];
+        Result:= Result + [IdPtr(F)];  // dl:ok effect-free-in-loop-invariant@3d7e -- REVIEWED 2026-12-08 DTEST4E-LINT: test loop mirrors the runner; one call per iteration is the scenario
     end;
   Result:= Result + [C_PC, C_A1, C_A2, C_A3, C_A4, C_A5, C_A6, C_A7, C_A8, C_G1, C_G2, C_G3, IdB('IP3B'), IdB('IP3C'), C_C1,
     C_D1, C_D2, C_E1, C_E2, C_E3];
@@ -195,7 +195,7 @@ begin
 end;
 
 /// <summary>Set-DprOrder: the .dpr uses list in the given unit order.</summary>
-procedure SetDprOrder(const pRoot: string; const pOrder: TArray<string>);
+procedure SetDprOrder(const pRoot: string; const pOrder: TArray<string>);  // dl:ok duplicate-code@22c8 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var DprPath: string:= TPath.Combine(pRoot, DPR + '.dpr');
   var T: string:= TFile.ReadAllText(DprPath, TEncoding.ASCII);
@@ -207,7 +207,7 @@ begin
 end;
 
 /// <summary>Get-UsesOf: the uses entries of one source file, interface first, then implementation.</summary>
-function UsesOf(const pPath: string): TArray<string>;
+function UsesOf(const pPath: string): TArray<string>;  // dl:ok duplicate-code@324c -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   Result:= [];
   var T: string:= TRegEx.Replace(TFile.ReadAllText(pPath, TEncoding.ASCII).Replace(#13#10, #10), '(?m)//.*$', '');
@@ -342,7 +342,7 @@ begin
   inherited Destroy;
 end;
 
-function TIP3Ctx.NewProj(const pOrder: TArray<string>; const pPatch: TIP3Patch; pNoIndex: Boolean): TIP3Proj;  // dl:ok boolean-flag-parameter@d960 -- REVIEWED 2026-12-06 DTEST4E t4e6: the switch mirrors the same switch of the runner helper it ports
+function TIP3Ctx.NewProj(const pOrder: TArray<string>; const pPatch: TIP3Patch; pNoIndex: Boolean): TIP3Proj;  // dl:ok boolean-flag-parameter@d960, duplicate-code@d960 -- REVIEWED 2026-12-06 DTEST4E t4e6: the switch mirrors the same switch of the runner helper it ports; REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   Inc(FN);
   Result.Root:= FFx.P('p' + FN.ToString);
@@ -369,7 +369,7 @@ begin
   FFx.Run(['index', '--project', pP.Dproj, '--db', pP.Db, '--library-db', 'none']);
 end;
 
-function TIP3Ctx.Build(const pP: TIP3Proj): TIP3Build;
+function TIP3Ctx.Build(const pP: TIP3Proj): TIP3Build;  // dl:ok duplicate-code@5ae2 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var R: TDLProcResult:= TT4e6.GatedBat(FFx.Work, ['cd /d "' + pP.Root + '"',
     'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal "' + pP.Dproj + '"']);
@@ -407,7 +407,7 @@ begin
   end;
 end;
 
-function TIP3Ctx.Causes(const pP: TIP3Proj): TJSONValue;
+function TIP3Ctx.Causes(const pP: TIP3Proj): TJSONValue;  // dl:ok duplicate-code@8e05 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   FFx.OutOnly:= True;
   try
@@ -421,7 +421,7 @@ begin
     FKeep.Add(Result);
 end;
 
-function TIP3Ctx.RunFix(const pP: TIP3Proj; const pExtra: array of string): TIP3Fix;
+function TIP3Ctx.RunFix(const pP: TIP3Proj; const pExtra: array of string): TIP3Fix;  // dl:ok duplicate-code@1a87 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var A: TArray<string>:= ['cycles', '--fix', '--build-timeout', BUILD_TIMEOUT, '--project', pP.Dproj, '--db', pP.Db,
     '--library-db', 'none', '--format', 'json'];
@@ -545,13 +545,13 @@ begin
       FRec.Add(C_PC, MatchI(Ctx.Prog(Pc), 'pointer nil'));
 
       // A: IP3A first: proved, planned, applied, compiled, same output
-      var P: TIP3Proj:= Ctx.NewProj(['IP3A', 'IP3B', 'IP3C'], nil, False);
+      var P: TIP3Proj:= Ctx.NewProj(['IP3A', 'IP3B', 'IP3C'], nil, False);  // dl:ok duplicate-code@8c12 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
       var Plan: string:= Ctx.Plan(P);
       var Pa: Integer:= ModelPos(P.Root, 'IP3A');
       var Pb: Integer:= ModelPos(P.Root, 'IP3B');
       FRec.Add(C_A1, MatchI(Plan, CUT_RX), Plan);
       var Want: string:= Format('init order: `IP3B` initializes before `IP3A` in `InitP3.dpr` (position %d before %d; ' +
-        '`IP3A` reaches `IP3B` through `IP3C`)', [Pb, Pa]);
+        '`IP3A` reaches `IP3B` through `IP3C`)', [Pb, Pa]);  // dl:ok duplicate-code@6357 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
       FRec.Add(C_A2, Plan.Contains('- ' + Want), Format('positions %d before %d: ', [Pb, Pa]) + Plan);
       FRec.Add(C_A3, MatchI(Plan, 'Fix it \(mechanical') and not MatchI(Plan, 'refused: init-order'), Plan);
       var J: TJSONValue:= Ctx.Causes(P);
@@ -560,7 +560,7 @@ begin
         for var Ed: TJSONValue in Items(Member(Member(Doc, 'fix'), 'edges')) do
           if (Edge = nil) and SameText(StrOf(Member(Ed, 'from')), 'ip3a') and SameText(StrOf(Member(Ed, 'to')), 'ip3b') then
             Edge:= Ed;
-      FRec.Add(C_A4, (Edge <> nil) and Truthy(Member(Edge, 'chosen')) and StrOf(Member(Edge, 'init_order')).StartsWith(Want),
+      FRec.Add(C_A4, (Edge <> nil) and Truthy(Member(Edge, 'chosen')) and StrOf(Member(Edge, 'init_order')).StartsWith(Want),  // dl:ok duplicate-code@b745 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
         (if J = nil then 'null' else J.ToJSON));
       var Base: TIP3Proj:= Ctx.NewProj(['IP3A', 'IP3B', 'IP3C'], nil, True);
       var B0: TIP3Build:= Ctx.Build(Base);

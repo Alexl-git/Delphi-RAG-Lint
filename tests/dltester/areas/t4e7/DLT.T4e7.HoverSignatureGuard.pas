@@ -64,7 +64,7 @@ begin
   Result:= [C_BUILD, C_DONE, C_P1, C_P2, C_PE, C_F1, C_F2, C_U1, C_U2, C_E1, C_E2, C_BARE];
 end;
 
-procedure TDLT4e7HoverSignatureGuardTest.SetupFixture;
+procedure TDLT4e7HoverSignatureGuardTest.SetupFixture;  // dl:ok duplicate-code@7501 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   FRec:= TC4Rec.Create;
   var Fx: TT4e7Fx:= TT4e7Fx.Create('t4e7hoversig');

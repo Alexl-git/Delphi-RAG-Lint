@@ -106,14 +106,14 @@ uses
   System.Classes,
   System.RegularExpressions,
   DLT.Paths,
-  DLT.T4e.Dcc;
+  DLT.T4e.Dcc;  // dl:ok uses-global-census@7525 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
 
 const
   CLI_DPROJ = 'src\cli\drag-lint.dproj';
   PLATFORMS: array[0..8] of string = ('Win32', 'Win64', 'Linux64', 'OSX64', 'OSXARM64', 'Android', 'Android64', 'iOSDevice64',
     'iOSSimARM64');
 
-function Evaluate(const pPlatform, pProp: string; pAbsolute: Boolean): TArray<string>;  // dl:ok boolean-flag-parameter@9463 -- REVIEWED 2026-12-06 DTEST4E t4e6: the switch mirrors the same switch of the runner helper it ports
+function Evaluate(const pPlatform, pProp: string; pAbsolute: Boolean): TArray<string>;  // dl:ok boolean-flag-parameter@9463, duplicate-code@9463 -- REVIEWED 2026-12-06 DTEST4E t4e6: the switch mirrors the same switch of the runner helper it ports; REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Path: string:= TDLPaths.Repo(CLI_DPROJ);
   var CliDir: string:= TPath.GetDirectoryName(Path);

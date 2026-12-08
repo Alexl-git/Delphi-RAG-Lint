@@ -85,7 +85,7 @@ function BuildForm(const pDir: string): string;
 begin
   var B: TDLProcResult:= TT4eDcc.RunRepoBat(GFormBat, [pDir]);
   if not B.Both.Contains('BUILD_EXITCODE=0') then
-    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));
+    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));  // dl:ok magic-literal@6cf9, large-magic-number@6cf9 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   Result:= TT4e3.RunExe(TPath.Combine(pDir, 'GridFdgpLoad.exe'), [], GWork).StdOut.Trim;
 end;
 
@@ -94,7 +94,7 @@ begin
   Result:= TT4e3.HashOf(pDfm) + TT4e3.HashOf(pPas);
 end;
 
-procedure Part2(pSeq: TT4e3Seq);
+procedure Part2(pSeq: TT4e3Seq);  // dl:ok cyclomatic-complexity@004d -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   GFix:= TDLPaths.Repo('tests\fixtures\fieldrepo\gridfdgp');
   GRepoFile:= TPath.Combine(GWork, 'orders-fdgp.dlrepo');
@@ -105,15 +105,15 @@ begin
   var Pas: string:= TPath.Combine(Cli, 'uGridFdgp.pas');
   var H0: string:= Hashes(Dfm, Pas);
   var R: TDLProcResult:= WriteGrid(['--dfm', Dfm, '--to', 'fvOrders']);
-  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, 'write-grid ORDERS -> fvOrders \(TFDGPGridTableView\) in uGridFdgp\.dfm: 7 changes, 0 blocked')
+  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, 'write-grid ORDERS -> fvOrders \(TFDGPGridTableView\) in uGridFdgp\.dfm: 7 changes, 0 blocked')  // dl:ok boolean-expression-complexity@5bad -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and TT4e3.Rx(R.StdOut, '\[1\] insert uGridFdgp\.dfm fvOrdersPRICE:  -> TFDGPGridColumn PRICE')
     and TT4e3.Rx(R.StdOut, 'OnGetDisplayText = fvOrdersLABEL_TEXTGetDisplayText') and TT4e3.Rx(R.StdOut, 'dry run: nothing written')
     and (Hashes(Dfm, Pas) = H0), R.StdOut);
   R:= WriteGrid(['--dfm', Dfm, '--to', 'fvOrders', '--json']);
   var J: TJSONObject:= TT4e3.JsonObj(R.StdOut);
   try
-    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'class') = 'TFDGPGridTableView') and (TT4e3.JsonStr(J, 'table') = 'ORDERS')
-      and (J.FindValue('columns') is TJSONArray) and (TJSONArray(J.FindValue('columns')).Count = 8)
+    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'class') = 'TFDGPGridTableView') and (TT4e3.JsonStr(J, 'table') = 'ORDERS')  // dl:ok boolean-expression-complexity@5388 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
+      and (J.FindValue('columns') is TJSONArray) and (TJSONArray(J.FindValue('columns')).Count = 8)  // dl:ok magic-literal@1e39 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       and (TT4e3.JsonStr(J, 'columns[0].column') = 'fvOrdersQTY') and (TT4e3.JsonStr(J, 'columns[0].new') <> 'true')
       and (TT4e3.JsonStr(J, 'columns[7].events[0].handler') = 'fvOrdersLABEL_TEXTGetDisplayText') and (TT4e3.JsonStr(J, 'written') = 'false'), R.StdOut);
   finally
@@ -138,11 +138,11 @@ begin
   pSeq.Add(TT4e3.Rx(Before, 'LOADED$') and TT4e3.Rx(Before, '(?m)^fvOrders\|TFDGPGridTableView\|items=1\r?$') and TT4e3.Rx(Before, '(?m)^records=2\r?$')
     and not TT4e3.Rx(Before, '(?m)^  run\|'), Before);
   var Load: string:= BuildForm(Cli);
-  pSeq.Add(TT4e3.Rx(Load, 'LOADED$') and TT4e3.Rx(Load, '(?m)^fvOrders\|TFDGPGridTableView\|items=8\r?$'), Load);
+  pSeq.Add(TT4e3.Rx(Load, 'LOADED$') and TT4e3.Rx(Load, '(?m)^fvOrders\|TFDGPGridTableView\|items=8\r?$'), Load);  // dl:ok duplicate-code@0a24 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   var Qty: string:= '';
   for var L: string in TT4e3.Lines(Before) do
     if TT4e3.Rx(L, '^  fvOrdersQTY\|') then
-      Qty:= Qty + L;
+      Qty:= Qty + L;  // dl:ok concat-in-loop@3350 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
   pSeq.Add((Qty <> '') and TT4e3.Rx(Load, TRegEx.Escape(Qty.TrimRight([#13]))), Qty);
   pSeq.Add(TT4e3.Rx(Load, '(?m)^  fvOrdersID\|TFDGPGridColumn\|ID\|caption=Id\|width=40\|editor=\|text=\|draw=\|published=TRUE\r?$')
     and TT4e3.Rx(Load, '(?m)^  fvOrdersPRICE\|TFDGPGridColumn\|PRICE\|caption=Price\|width=72\|editor=TcxSpinEditProperties\|')
@@ -157,11 +157,11 @@ begin
   GWork:= pWork;
   var Fdgp: string:= GetEnvironmentVariable('FDGP_ROOT');
   if Fdgp = '' then
-    Fdgp:= 'C:\Projects\FDGridProvider'; // dl:ok hardcoded-absolute-path@e5a7 -- REVIEWED 2026-12-06 DTEST4E: the runner's own default when FDGP_ROOT is unset (read-only sources)
+    Fdgp:= 'C:\Projects\FDGridProvider'; // dl:ok hardcoded-absolute-path@314d -- REVIEWED 2026-12-08 DTEST4E-LINT: the runner's own default when FDGP_ROOT is unset (read-only sources)
   if not pSeq.Add(TFile.Exists(TPath.Combine(Fdgp, 'Source\FDGP.GridView.pas')), 'FDGridProvider sources not found: ' + Fdgp + ' (set FDGP_ROOT)', True) then
     Exit;
   GFormBat:= TDLPaths.Repo('build\_build_fieldrepo_fdgp_form_local.bat');
-  GBin:= TPath.Combine(pWork, 'GridWriteTests.exe');
+  GBin:= TPath.Combine(pWork, 'GridWriteTests.exe');  // dl:ok duplicate-code@990f -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   if not TT4e3.Build(pSeq, 'build\_build_fieldrepo_gridwrite_tests_local.bat', [pWork], '\[dcc\w*\] Error|: error ', '') then
     Exit;
   if not TT4e3.ExeThere(pSeq, GBin) then
@@ -170,7 +170,7 @@ begin
   var Sum: string:= TT4e3.LastLine(U.StdOut, '^SUMMARY ');
   pSeq.Add((U.ExitCode = 0) and (Sum <> '') and TT4e3.Rx(Sum, 'fail=0\b'), Sum + ' exit=' + IntToStr(U.ExitCode) + ' ' + TT4e3.LastLine(U.StdOut, '^FAIL|^SKIP'));
   var Own: Integer:= TT4e3.CountLines(U.StdOut, '^PASS (PM|FD)\d+ ');
-  pSeq.Add(Own = 27, 'PASS PM/FD lines: ' + IntToStr(Own)); // dl:ok magic-literal@9a1c -- REVIEWED 2026-12-06 DTEST4E: the runner asserts exactly 27 FDGP cases (PM1-PM14, FD1-FD13)
+  pSeq.Add(Own = 27, 'PASS PM/FD lines: ' + IntToStr(Own)); // dl:ok magic-literal@33df, large-magic-number@33df -- REVIEWED 2026-12-08 DTEST4E-LINT: the runner asserts exactly 27 FDGP cases (PM1-PM14, FD1-FD13); REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   if not pSeq.Add(TDLPaths.EngineExe <> '', 'engine not found', True) then
     Exit;
   Part2(pSeq);

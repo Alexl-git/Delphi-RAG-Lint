@@ -96,7 +96,7 @@ begin
     C_C3, C_D0, C_D1, C_D2, C_D3, C_D4, C_D5, C_E1, C_E2, C_E3, C_E4, C_E5, C_E6];
 end;
 
-procedure CopyTree(const pFrom, pTo: string);
+procedure CopyTree(const pFrom, pTo: string);  // dl:ok duplicate-code@a03f -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   TDirectory.CreateDirectory(pTo);
   for var F: string in TDirectory.GetFiles(pFrom) do
@@ -212,7 +212,7 @@ begin
 end;
 
 /// <summary>Invoke-Compile: gated dcc64 of a .dpr in its own folder; without rsvars.bat it passes unrun, as in the runner.</summary>
-function InvokeCompile(pFx: TT4e7Fx; const pDir, pDpr: string; out pLog: string): Boolean;
+function InvokeCompile(pFx: TT4e7Fx; const pDir, pDpr: string; out pLog: string): Boolean;  // dl:ok parameter-type-too-wide@606a -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
   pLog:= '';
   if not TT4eDcc.Available then

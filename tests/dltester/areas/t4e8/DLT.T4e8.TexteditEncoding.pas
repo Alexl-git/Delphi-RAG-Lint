@@ -104,7 +104,7 @@ begin
   pRec.Add(pId, Same(pGot, pExp), Show(pGot));
 end;
 
-procedure Allow(pRec: TC4Rec; pFx: TC4Fx; const pName, pId: string; const pBytes: TBytes; pBom: Boolean; const pBody: string;
+procedure Allow(pRec: TC4Rec; pFx: TC4Fx; const pName, pId: string; const pBytes: TBytes; pBom: Boolean; const pBody: string;  // dl:ok boolean-flag-parameter@284b, too-many-parameters@9b97 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: helper signature mirrors the runner fixture arguments
   pLatin1: TEncoding);
 begin
   var P: string:= TPath.Combine(pFx.Work, pName + '.pas');
@@ -116,9 +116,9 @@ begin
   var Ok: Boolean:= R.ExitCode = 0;
   if pBom then
   begin
-    var HasBom: Boolean:= (Length(B) >= 3) and (B[0] = $EF) and (B[1] = $BB) and (B[2] = $BF);
+    var HasBom: Boolean:= (Length(B) >= 3) and (B[0] = $EF) and (B[1] = $BB) and (B[2] = $BF);  // dl:ok magic-literal@e24b -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     Ok:= Ok and HasBom;
-    Txt:= (if HasBom then TEncoding.UTF8.GetString(B, 3, Length(B) - 3) else '');
+    Txt:= (if HasBom then TEncoding.UTF8.GetString(B, 3, Length(B) - 3) else '');  // dl:ok magic-literal@98f4 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   end
   else
     Txt:= pLatin1.GetString(B);
@@ -130,10 +130,10 @@ end;
 
 procedure RunCases(pRec: TC4Rec; pFx: TC4Fx; const pHarness: string; pLatin1, pUtf8: TEncoding);
 begin
-  var E9: string:= Char($E9);
-  var Ef: string:= Char($EF);
-  var Zh: string:= Char($4E2D);
-  var Aa: string:= Char($C1);
+  var E9: string:= Char($E9);  // dl:ok magic-literal@3622 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  var Ef: string:= Char($EF);  // dl:ok magic-literal@1a1c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  var Zh: string:= Char($4E2D);  // dl:ok magic-literal@e5af -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  var Aa: string:= Char($C1);  // dl:ok magic-literal@8e87 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var Hdr0: string:= '// drag-lint convert-apply TS';
   var Hdr1: string:= '//   backup: a.pas.BCK1 /  ; rules: r.rules';
   Cmp(pRec, C_T1, RunHarness(pFx, pHarness, 'edit', 't1.pas', Bom('unit u;'#13#10'// caf' + E9 + ' ' + Zh + #13#10'end.'#13#10)),

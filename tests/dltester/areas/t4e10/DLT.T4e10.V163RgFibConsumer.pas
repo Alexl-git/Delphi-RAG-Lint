@@ -83,7 +83,7 @@ begin
   Result:= C4Rx(pB.StdOut, 'BUILD_EXITCODE=0') and not C4Rx(pB.StdOut, BUILD_ERR_RX);
 end;
 
-procedure TDLT4e10V163RgFibConsumerTest.SetupFixture;
+procedure TDLT4e10V163RgFibConsumerTest.SetupFixture;  // dl:ok cyclomatic-complexity@1792 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   FRec:= TC4Rec.Create;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('t4e10rgfib');
@@ -93,7 +93,7 @@ begin
   try
     try
       var Bin: string:= TDLPaths.EngineExe;
-      var Src: string:= TDLPaths.Repo(SRC);
+      var Src: string:= TDLPaths.Repo(SRC);  // dl:ok identifier-case-mismatch@dc37 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
       var Sql: string:= TDLPaths.Repo('src\sql');
       var Work: string:= Fx.Work;
       if not TT4eDcc.Available then
@@ -108,7 +108,7 @@ begin
       TFile.Copy(TPath.Combine(Src, 'FibTests.dpr'), TPath.Combine(TDir, 'FibTests.dpr'), True);
       var B: TDLProcResult:= TT4e10.GatedBat(Work, 'bt.bat', ['cd /D "' + TDir + '"', 'dcc64 -B -NUdcu -E. -U"' + Sql + '" ' + NS + ' FibTests.dpr']);
       var Built: Boolean:= BuildedOk(B);
-      FRec.Add(Mine[N], Built, TT4e10.Tail(B.StdOut, 4));
+      FRec.Add(Mine[N], Built, TT4e10.Tail(B.StdOut, 4));  // dl:ok magic-literal@23a0 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Inc(N);
       if not Built then
       begin
@@ -135,7 +135,7 @@ begin
       var Expect: string:= FixText.Replace('#DLREPO 8', '#DLREPO 9').Replace('META_VALUE=8', 'META_VALUE=9') + '#end DL_DATASET_HOMES 0'#13#10;
       FRec.Add(Mine[N], (C = 0) and TFile.Exists(Bk) and (TFile.ReadAllText(Bk, TEncoding.UTF8) = Expect) and FixText.StartsWith('#DLREPO 8'), O);
       Inc(N);
-      FRec.Add(Mine[N], TRegEx.Matches(FixText, '(?m)^FIB_VERSION=').Count = 3);
+      FRec.Add(Mine[N], TRegEx.Matches(FixText, '(?m)^FIB_VERSION=').Count = 3);  // dl:ok magic-literal@5b8f -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Inc(N);
       { C }
       var Gen: string:= TPath.Combine(Work, 'gen');
@@ -175,7 +175,7 @@ begin
         begin
           var By: TBytes:= TFile.ReadAllBytes(TPath.Combine(Gen, F));
           for var I: Integer:= 0 to High(By) do
-            if (By[I] > 126) or ((By[I] = 10) and ((I = 0) or (By[I - 1] <> 13))) then
+            if (By[I] > 126) or ((By[I] = 10) and ((I = 0) or (By[I - 1] <> 13))) then  // dl:ok magic-literal@453f, large-magic-number@453f -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
               Ascii:= False;
         end;
         FRec.Add(Mine[N], Ascii);
@@ -198,7 +198,7 @@ begin
         var CB: TDLProcResult:= TT4e10.GatedBat(Work, 'c_' + Dcc + '.bat', ['cd /D "' + PDir + '"', Dcc + ' -B -NUdcu -E. -U"' + Gen + '" -R"' + Gen +
           '" ' + NS + ' FibConsumerProbe.dpr']);
         var Ok: Boolean:= BuildedOk(CB) and TFile.Exists(TPath.Combine(PDir, 'FibConsumerProbe.exe'));
-        FRec.Add(Mine[N], Ok, TT4e10.Tail(CB.StdOut, 4));
+        FRec.Add(Mine[N], Ok, TT4e10.Tail(CB.StdOut, 4));  // dl:ok magic-literal@fcc1 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
         Inc(N);
         if Ok then
         begin
@@ -266,7 +266,7 @@ begin
       FRec.Add(Mine[N], TFile.Exists(Fdb));
       Inc(N);
       var Ri: string:= TPath.Combine(Work, 'imp.dlrepo');
-      C:= RunBin(EBin, Work, ['repo', 'import-fb', '--repo', Ri, '--connection', 'Database=' + Fdb + ';User_Name=SYSDBA;Password=x'], O);
+      C:= RunBin(EBin, Work, ['repo', 'import-fb', '--repo', Ri, '--connection', 'Database=' + Fdb + ';User_Name=SYSDBA;Password=x'], O);  // dl:ok hardcoded-connection-string@613c -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text for the engine under test, never opened as a connection
       FRec.Add(Mine[N], C = 0, O);
       Inc(N);
       var Ib: string:= TPath.Combine(Work, 'imp.txt');

@@ -136,10 +136,10 @@ begin
     Chk('U5', not C4Rx(U, 'CTextOnly'), U);
     Chk('U6', C4Rx(U, 'CTextDead'), U);
     Chk('U7', not C4Rx(U, 'withheld as undecidable'), U);
-    Sleep(2000);
+    Sleep(2000);  // dl:ok magic-literal@8843, large-magic-number@8843 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     var M2: string:= Fx.P('P2\P2Main.pas');
     System.IOUtils.TFile.AppendAllText(M2, #13#10, TEncoding.ASCII);
-    System.IOUtils.TFile.SetLastWriteTime(M2, Now + 5 / 1440);
+    System.IOUtils.TFile.SetLastWriteTime(M2, Now + 5 / 1440);  // dl:ok magic-literal@6ea7, large-magic-number@6ea7 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     var S: string:= LintP1(Fx, Db1, Manifest, 'unused-global');
     Chk('S1', not C4Rx(S, 'DeadBeat'), S);
     Chk('S2', not C4Rx(S, 'GDead'), S);

@@ -99,7 +99,7 @@ const
   'lint-all: exactly 4 findings, all in U.pas',
   'NEGATIVE: {$IFDEF EUREKALOG} in the .dpr (Base_Win32/Base_Win64 only) is silent');
 
-const
+const  // dl:ok consecutive-declaration-section@f75c -- REVIEWED 2026-12-08 DTEST4E-LINT: test unit: const/type blocks grouped per runner scenario
   RULE = 'ifdef-undefined-symbol';
   NEGS: array[0..15] of string = ('ONLYBASE64', 'OnlyCfg2W32', 'LOCALDEF', 'LATERDEF', 'INCDEF', 'DEBUG', 'WIN32', 'WIN64', 'VER370', 'VER150', 'MSWINDOWS', 'CPUX64', 'CONSOLE', 'THIRDPARTY_VER7', 'BASEDEF', 'INCOMMENT');
 
@@ -164,7 +164,7 @@ begin
     Chk('P3', C4Rx(Msgs, '(?m)^13\|.*NOPE'), Msgs);
     Chk('P4', C4Rx(Msgs, '(?m)^32\|.*TYPOO'), Msgs);
     Chk('P5', C4Rx(Msgs, '(?m)^33\|.*ELSEIFTYPO'), Msgs);
-    Chk('N0', Length(F) = 4, 'count=' + IntToStr(Length(F)));
+    Chk('N0', Length(F) = 4, 'count=' + IntToStr(Length(F)));  // dl:ok magic-literal@073c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     for var K: Integer:= 0 to High(NEGS) do
       Chk('N' + IntToStr(K + 1), not C4Rx(Msgs, '\b' + NEGS[K] + '\b'));
     Fx2.Put('U.pas', UnitBody);
@@ -174,7 +174,7 @@ begin
     var NaMsgs: string:= MsgsOf(Na);
     Chk('K1', C4Rx(NaMsgs, '''THIRDPARTY_VER7'''), 'count=' + IntToStr(Length(Na)));
     Chk('K2', C4Rx(NaMsgs, '''DEBUG'''), 'count=' + IntToStr(Length(Na)));
-    Chk('K3', Length(Na) = 6, 'count=' + IntToStr(Length(Na)));
+    Chk('K3', Length(Na) = 6, 'count=' + IntToStr(Length(Na)));  // dl:ok magic-literal@d5a9 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     var Np: TArray<TTwinFind>:= Fnd(Fx, ['lint', Fx.P('noproj\U.pas'), '--rule', RULE]);
     Chk('G1', Length(Np) = 0, 'count=' + IntToStr(Length(Np)));
     var Db: string:= Fx.P('p.sqlite');
@@ -184,7 +184,7 @@ begin
     for var X: TTwinFind in La do
       if not SameText(X.FileName, 'U.pas') then
         Inc(Other);
-    Chk('L1', (Length(La) = 4) and (Other = 0), 'count=' + IntToStr(Length(La)));
+    Chk('L1', (Length(La) = 4) and (Other = 0), 'count=' + IntToStr(Length(La)));  // dl:ok magic-literal@5976 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     var Pd: TArray<TTwinFind>:= Fnd(Fx, ['lint', Fx.P('P.dpr'), '--project', Proj, '--rule', RULE]);
     Chk('L2', Length(Pd) = 0, 'count=' + IntToStr(Length(Pd)));
   finally

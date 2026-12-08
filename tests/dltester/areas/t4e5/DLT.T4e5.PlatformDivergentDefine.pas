@@ -74,7 +74,7 @@ const
   '(g) a compiler built-in (CPUX86) in one platform group: 0',
   'lint-all: exactly 1 finding, in U.pas line 7');
 
-const
+const  // dl:ok consecutive-declaration-section@f75c -- REVIEWED 2026-12-08 DTEST4E-LINT: test unit: const/type blocks grouped per runner scenario
   RULE = 'platform-divergent-define';
   ALIASES: array[0..11] of string = ('Base', 'Base_Win32', 'Base_Win64', 'Cfg_1', 'Cfg_1_Win32', 'Cfg_1_Win64', 'Cfg_2', 'Cfg_2_Win32', 'Cfg_2_Win64', 'Cfg_3', 'Cfg_3_Win32', 'Cfg_3_Win64');
   SELECTORS: array[0..5] of string = (
@@ -124,7 +124,7 @@ begin
       Result:= Result + [F];
 end;
 
-function LintCase(pFx: TC4Fx; const pCase: string; pNoRule, pNoProject: Boolean): TArray<TTwinFind>;
+function LintCase(pFx: TC4Fx; const pCase: string; pNoRule, pNoProject: Boolean): TArray<TTwinFind>;  // dl:ok boolean-flag-parameter@c938 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   var A: TArray<string>:= ['lint', pFx.P(pCase + '\U.pas')];
   if not pNoProject then
@@ -150,7 +150,7 @@ begin
     var Red: string:= NewCase(Fx, 'red', ['Base', Base, 'Base_Win32', 'EUREKALOG;$(DCC_Define)', 'Cfg_1', 'DEBUG;$(DCC_Define)'], NewUnit('EUREKALOG'));
     var F: TArray<TTwinFind>:= LintCase(Fx, Red, False, False);
     Chk('R1', Length(F) = 1, 'count=' + IntToStr(Length(F)));
-    Chk('R2', (Length(F) >= 1) and (F[0].Line = 7));
+    Chk('R2', (Length(F) >= 1) and (F[0].Line = 7));  // dl:ok magic-literal@99c3 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     Chk('R3', (Length(F) >= 1) and C4Rx(F[0].Msg, 'EUREKALOG') and C4Rx(F[0].Msg, 'Base_Win32') and C4Rx(F[0].Msg, 'Win64'));
     Chk('R4', (Length(F) >= 1) and (F[0].Severity = 'warning'));
     Chk('DF', Length(LintCase(Fx, Red, True, False)) = 1);
@@ -178,7 +178,7 @@ begin
     var Db: string:= Fx.P('red\p.sqlite');
     TT5.Both(Fx, ['index', '--project', Fx.P('red\P.dproj'), '--db', Db]);
     var La: TArray<TTwinFind>:= Fnd(Fx, ['lint-all', '--db', Db, '--project', Fx.P('red\P.dproj'), '--rule', RULE]);
-    Chk('LA', (Length(La) = 1) and SameText(La[0].FileName, 'U.pas') and (La[0].Line = 7), 'count=' + IntToStr(Length(La)));
+    Chk('LA', (Length(La) = 1) and SameText(La[0].FileName, 'U.pas') and (La[0].Line = 7), 'count=' + IntToStr(Length(La)));  // dl:ok magic-literal@5e7c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   finally
     Fx.Free;
   end;

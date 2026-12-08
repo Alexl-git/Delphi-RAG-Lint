@@ -16,17 +16,19 @@ const
 
 type
   /// <summary>Static helpers shared by the t4e4 twins.</summary>
-  TT4 = class  // dl:ok high-response@4332 -- REVIEWED 2026-12-06 DTEST4E: static helper class shared by the t4e4 twins (same as TT3 in t3s1 and TT9 in t3s9)
+  TT4 = class  // dl:ok high-response@3421 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: static helper/fixture classes call many engine entry points by design
   public
     /// <summary>Runs the engine with the scratch folder as its cwd and returns stdout + stderr (the runners' `2>&1 | Out-String`).</summary>
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pArgs">Engine arguments.</param>
     /// <returns>The combined output.</returns>
+    /// <param name="pHermetic">True runs the engine with a hermetic environment (no inherited tool locations).</param>
     class function Both(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean = False): string;  // dl:ok default-parameter@f143 -- REVIEWED 2026-12-07 TWINLINT: test helper only: all callers are in this test area and are rebuilt with it, no binary-compat concern
     /// <summary>Runs the engine and returns its exit code only.</summary>
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pArgs">Engine arguments.</param>
     /// <returns>The exit code.</returns>
+    /// <param name="pHermetic">True runs the engine with a hermetic environment (no inherited tool locations).</param>
     class function Code(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean = False): Integer;  // dl:ok default-parameter@99f3 -- REVIEWED 2026-12-07 TWINLINT: test helper only: all callers are in this test area and are rebuilt with it, no binary-compat concern
     /// <summary>A stable fingerprint of every file directly in a folder: 'name=sha256' lines in name order (the runners' Get-FileHash listing).</summary>
     /// <param name="pDir">The folder.</param>
@@ -217,7 +219,7 @@ begin
       Exit(True);
 end;
 
-class function TT4.PrivateEngine(pFx: TC4Fx; const pSub: string): string;
+class function TT4.PrivateEngine(pFx: TC4Fx; const pSub: string): string;  // dl:ok duplicate-code@1902 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Dir: string:= ExcludeTrailingPathDelimiter(ExtractFileDir(TT3.Exe));
   var Dest: string:= pFx.P(pSub);

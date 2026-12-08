@@ -77,14 +77,14 @@ const
     'E9c --select of one handler needs no column: the DFM assigns it, the unit declares and holds it',
     'E9d the assigned handler is not planned again; the other one still is');
 
-const
+const  // dl:ok consecutive-declaration-section@f75c -- REVIEWED 2026-12-08 DTEST4E-LINT: test unit: const/type blocks grouped per runner scenario
   QTY_NEW = 'TcxCurrencyEditProperties; Properties\.DisplayFormat = ''0\.00''; Properties\.Nullable = False';
   STATUS_NEW = 'TcxComboBoxProperties; Properties\.Items\.Strings = \( ''one'' ''it''#39''s two''\)';
   QTY_LINES = '        PropertiesClassName = ''TcxCurrencyEditProperties'''#13#10'        Properties.DisplayFormat = ''0.00'''#13#10 +
     '        Properties.Nullable = False'#13#10;
   STATUS_LINES = '        PropertiesClassName = ''TcxComboBoxProperties'''#13#10'        Properties.Items.Strings = ('#13#10'          ''one'''#13#10 +
     '          ''it''#39''s two'')'#13#10;
-  CONVERT_EXE = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\convert.exe'; // dl:ok hardcoded-absolute-path@e101 -- REVIEWED 2026-12-06 DTEST4E: the RAD Studio 37.0 DFM converter the runner calls by this path
+  CONVERT_EXE = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\convert.exe'; // dl:ok hardcoded-absolute-path@05e0 -- REVIEWED 2026-12-08 DTEST4E-LINT: the RAD Studio 37.0 DFM converter the runner calls by this path
 
 var
   GWork: string;
@@ -121,7 +121,7 @@ end;
 function IdOf(const pR: TDLProcResult; const pPattern: string): string;
 begin
   var M: TMatch:= TRegEx.Match(pR.StdOut, '(?m)^\[(\d+)\] ' + pPattern);
-  if M.Success then
+  if M.Success then  // dl:ok ifthen-to-if-expression@b6d6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin keeps the runner IfThen shape one-to-one
     Result:= M.Groups[1].Value
   else
     Result:= '';
@@ -130,7 +130,7 @@ end;
 function PlanOf(const pR: TDLProcResult): string;
 begin
   var M: TMatch:= TRegEx.Match(pR.StdOut, '(?m)^# plan ([0-9a-f]{16})$');
-  if M.Success then
+  if M.Success then  // dl:ok ifthen-to-if-expression@b6d6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin keeps the runner IfThen shape one-to-one
     Result:= M.Groups[1].Value
   else
     Result:= 'none';
@@ -148,7 +148,7 @@ function RecordOf(const pText, pHead: string): string;
 begin
   var I: Integer:= Pos(pHead, pText) - 1;
   if I < 0 then
-    raise Exception.Create('no record ' + pHead);
+    raise Exception.Create('no record ' + pHead);  // dl:ok raise-bare-exception@6ec5 -- REVIEWED 2026-12-08 DTEST4E-LINT: test setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
   var E: Integer:= PosEx(#13#10'[', pText, I + Length(pHead) + 1) - 1;
   Result:= Copy(pText, I + 1, E - I + 2);
 end;
@@ -159,7 +159,7 @@ begin
   var N: Integer:= StrToInt(M.Groups[1].Value) + Length(pRecords);
   var Recs: string:= '';
   for var R: string in pRecords do
-    Recs:= Recs + R;
+    Recs:= Recs + R;  // dl:ok concat-in-loop@0b6f -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
   Result:= Copy(pText, 1, M.Index - 1) + Recs + '#end ' + pTable + ' ' + IntToStr(N) + Copy(pText, M.Index + M.Length, MaxInt);
 end;
 
@@ -213,7 +213,7 @@ begin
   Put(Dpr, T);
   var B: TDLProcResult:= TT4eDcc.RunRepoBat(TDLPaths.Repo('build\_build_fieldrepo_dfmwrite_form_local.bat'), [pDir]);
   if not B.Both.Contains('BUILD_EXITCODE=0') then
-    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));
+    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));  // dl:ok magic-literal@6cf9, large-magic-number@6cf9 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   Result:= TT4e3.RunExe(TPath.Combine(pDir, 'AllKindsLoad.exe'), [], GWork).StdOut.Replace(#13#10, #10);
 end;
 
@@ -286,7 +286,7 @@ begin
       First:= Bytes[0];
     TDLProcess.Run(CONVERT_EXE, ['-i', '-t', A], Cd);
   end;
-  pSeq.Add(((First = $FF) or (First = $54)) and (Text(A) = Nd), 'first byte ' + IntToStr(First));
+  pSeq.Add(((First = $FF) or (First = $54)) and (Text(A) = Nd), 'first byte ' + IntToStr(First));  // dl:ok magic-literal@21ba -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var After: string:= BuildForm(pForms);
   pSeq.Add(After.Contains('LOADED') and TT4e3.Rx(After, '(?m)^qty=TcxCurrencyEditProperties\|0\.00\|FALSE\r?$')
     and TT4e3.Rx(After, '(?m)^status=TcxComboBoxProperties\|one,"it''s two"\|40\r?$'), After);
@@ -299,7 +299,7 @@ begin
   var Forms: string:= NewForms('same');
   GDfm:= TPath.Combine(Forms, 'uAllKinds.dfm');
   Wd(['--apply'], GDfm, GY);
-  Put(GDfm, Text(GDfm).Replace('        DataBinding.FieldName = ''QTY'''#13#10, '        DataBinding.FieldName = ''QTY'''#13#10 + QTY_LINES));
+  Put(GDfm, Text(GDfm).Replace('        DataBinding.FieldName = ''QTY'''#13#10, '        DataBinding.FieldName = ''QTY'''#13#10 + QTY_LINES));  // dl:ok duplicate-code@8382 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   var Applied: string:= Text(GDfm);
   var R: TDLProcResult:= Wd([], GDfm, Y2);
   pSeq.Add(TT4e3.Rx(R.StdOut, '(?m)^\[\d+\] update uAllKinds\.dfm GridViewQTY Properties: ' + QTY_NEW
@@ -372,9 +372,9 @@ procedure Run(pSeq: TT4e3Seq; const pWork: string);
 begin
   GWork:= pWork;
   GSrc:= TDLPaths.Repo('tests\fixtures\fieldrepo\dfmwrite');
-  GLatin:= TEncoding.GetEncoding(28591); // dl:ok magic-literal@e102 -- REVIEWED 2026-12-06 DTEST4E: ISO-8859-1 code page = the runner's [Text.Encoding]::Latin1
+  GLatin:= TEncoding.GetEncoding(28591); // dl:ok magic-literal@b852, large-magic-number@b852 -- REVIEWED 2026-12-08 DTEST4E-LINT: ISO-8859-1 code page = the runner's [Text.Encoding]::Latin1; REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   try
-    try
+    try  // dl:ok duplicate-code@2dd0 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
       if not pSeq.Add((TDLPaths.EngineExe <> '') and TFile.Exists(TDLPaths.EngineExe), 'engine exe not found', True) then
         Exit;
       TT4e3.BuildSoft(pSeq, 'build\_build_fieldrepo_grideditor_tests_local.bat', [pWork], 'Error: E\d+');
@@ -387,7 +387,7 @@ begin
         Code:= U.ExitCode;
         Sum:= TT4e3.LastLine(U.StdOut, '^SUMMARY ');
       end;
-      pSeq.Add((Code = 0) and (Sum = 'SUMMARY pass=27 fail=0'), 'exit=' + IntToStr(Code) + ' ' + Sum); // dl:ok magic-literal@e103 -- REVIEWED 2026-12-06 DTEST4E: the runner's pinned unit-test count
+      pSeq.Add((Code = 0) and (Sum = 'SUMMARY pass=27 fail=0'), 'exit=' + IntToStr(Code) + ' ' + Sum);
       var X: string:= TPath.Combine(pWork, 'x.dlrepo');
       Eng(['repo', 'init', '--repo', X]);
       Eng(['repo', 'seed-fb', '--ddl', TPath.Combine(GSrc, 'schema.sql'), '--repo', X, '--apply']);
@@ -401,8 +401,8 @@ begin
       GBase:= AddRecords(T, 'DL_FIELDS_INFO', [Pic]);
       var Qty: string:= GridRecord('GridViewQTY', 'QTY', 0, 'TcxCurrencyEditProperties', ['Properties.DisplayFormat = ''0.00''', 'Properties.Nullable = False']);
       var Sta: string:= GridRecord('GridViewSTATUS', 'STATUS', 1, 'TcxComboBoxProperties', ['Properties.Items.Strings = (', '  ''one''', '  ''it''#39''s two'')']);
-      var Gone: string:= GridRecord('colGone', 'NOTE', 2, 'TcxTextEditProperties', []); // dl:ok magic-literal@e104 -- REVIEWED 2026-12-06 DTEST4E: the runner's own column index
-      var Plain: string:= GridRecord('colNoEditor', 'NOTE', 3, '', []); // dl:ok magic-literal@e105 -- REVIEWED 2026-12-06 DTEST4E: the runner's own column index
+      var Gone: string:= GridRecord('colGone', 'NOTE', 2, 'TcxTextEditProperties', []);
+      var Plain: string:= GridRecord('colNoEditor', 'NOTE', 3, '', []);
       GY:= NewRepo(pSeq, 'y', [Qty, Sta, Gone, Plain], GBase);
       var Dummy: string;
       SectionE1E2(pSeq, Dummy);

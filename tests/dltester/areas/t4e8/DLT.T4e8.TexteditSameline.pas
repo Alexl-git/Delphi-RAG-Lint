@@ -53,7 +53,7 @@ begin
   Result:= [C_BUILD, C_SAME];
 end;
 
-procedure TDLT4e8TexteditSamelineTest.SetupFixture;
+procedure TDLT4e8TexteditSamelineTest.SetupFixture;  // dl:ok duplicate-code@463d -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   FRec:= TC4Rec.Create;
   FSkip:= '';

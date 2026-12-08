@@ -93,7 +93,7 @@ const
     'F10b control (the DevExpress fact): the same column with its Position lines taken out loads with no band and is not shown',
     'P11 the form with the property changes compiles and loads: tvOrdersQTY caption Qty, DBGrid1 item 0 title Id');
 
-const
+const  // dl:ok consecutive-declaration-section@f75c -- REVIEWED 2026-12-08 DTEST4E-LINT: test unit: const/type blocks grouped per runner scenario
   ERR_RX = '\[dcc\w*\] Error|: error ';
 
 var
@@ -141,7 +141,7 @@ function BuildAndLoad(const pBatRel, pDir, pExeName: string): string;
 begin
   var B: TDLProcResult:= TT4eDcc.RunRepoBat(TDLPaths.Repo(pBatRel), [pDir]);
   if not B.Both.Contains('BUILD_EXITCODE=0') then
-    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));
+    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));  // dl:ok magic-literal@6cf9, large-magic-number@6cf9 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   Result:= TT4e3.RunExe(TPath.Combine(pDir, pExeName), [], GWork).StdOut.Trim;
 end;
 
@@ -230,7 +230,7 @@ begin
   var V: TJSONValue:= TJSONObject.ParseJSONValue(pJson.Trim);
   try
     if V is not TJSONObject then
-      raise Exception.Create('not a JSON object: ' + Copy(pJson, 1, 200)); // dl:ok magic-literal@d301 -- REVIEWED 2026-12-06 DTEST4E: diagnostic excerpt length
+      raise Exception.Create('not a JSON object: ' + Copy(pJson, 1, 200)); // dl:ok magic-literal@33c9, large-magic-number@33c9, raise-bare-exception@33c9 -- REVIEWED 2026-12-08 DTEST4E-LINT: diagnostic excerpt length; REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario; REVIEWED 2026-12-08 DTEST4E-LINT: test setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
     for var K: string in ['selection', 'propertyChanges', 'dfmText'] do
       TJSONObject(V).RemovePair(K).Free;
     Result:= Canon(V);
@@ -251,13 +251,13 @@ begin
   Result:= string.Join(#10, Keep);
 end;
 
-procedure PartTwoA(pSeq: TT4e3Seq; const pCli: string);
+procedure PartTwoA(pSeq: TT4e3Seq; const pCli: string);  // dl:ok cyclomatic-complexity@bbba -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   var Dfm: string:= TPath.Combine(pCli, 'uGridWrite.dfm');
   var Pas: string:= TPath.Combine(pCli, 'uGridWrite.pas');
   var H0: string:= Hashes(Dfm, Pas);
   var R: TDLProcResult:= Wr(['--dfm', Dfm, '--to', 'tvOrders']);
-  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, '(?m)^# plan [0-9a-f]{16}\r?$')
+  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, '(?m)^# plan [0-9a-f]{16}\r?$')  // dl:ok boolean-expression-complexity@d703 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and TT4e3.Rx(R.StdOut, 'write-grid ORDERS -> tvOrders \(TcxGridDBTableView\) in uGridWrite\.dfm: 7 changes, 0 blocked')
     and TT4e3.Rx(R.StdOut, '\[1\] insert uGridWrite\.dfm tvOrdersPRICE:  -> TcxGridDBColumn PRICE') and TT4e3.Rx(R.StdOut, 'dry run: nothing written')
     and (Hashes(Dfm, Pas) = H0), R.StdOut);
@@ -265,9 +265,9 @@ begin
   R:= Wr(['--dfm', Dfm, '--to', 'tvOrders', '--json']);
   var J: TJSONObject:= TT4e3.JsonObj(R.StdOut);
   try
-    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'verb') = 'write-grid') and (TT4e3.JsonStr(J, 'mode') = 'dry-run')
+    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'verb') = 'write-grid') and (TT4e3.JsonStr(J, 'mode') = 'dry-run')  // dl:ok boolean-expression-complexity@3873 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
       and (TT4e3.JsonStr(J, 'plan') = Plan) and (TT4e3.JsonStr(J, 'form') = 'frmWrite') and (TT4e3.JsonStr(J, 'class') = 'TcxGridDBTableView')
-      and (TT4e3.JsonStr(J, 'table') = 'ORDERS') and (ArrN(J, 'columns') = 8) and (TT4e3.JsonStr(J, 'columns[0].column') = 'tvOrdersQTY')
+      and (TT4e3.JsonStr(J, 'table') = 'ORDERS') and (ArrN(J, 'columns') = 8) and (TT4e3.JsonStr(J, 'columns[0].column') = 'tvOrdersQTY')  // dl:ok magic-literal@33ff -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       and (TT4e3.JsonStr(J, 'columns[0].new') <> 'true') and (TT4e3.JsonStr(J, 'columns[1].column') = 'tvOrdersPRICE')
       and (TT4e3.JsonStr(J, 'columns[1].new') = 'true') and (TT4e3.JsonStr(J, 'columns[1].propertiesClass') = 'TcxSpinEditProperties')
       and (TT4e3.JsonStr(J, 'changeSet.direction') = 'repo-to-dfm') and (TT4e3.JsonStr(J, 'changeSet.count') = '7')
@@ -293,7 +293,7 @@ begin
   R:= Wr(['--dfm', Dfm, '--to', 'DBGrid1', '--select', Sel, '--json']);
   J:= TT4e3.JsonObj(R.StdOut);
   try
-    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'mode') = 'select') and (TT4e3.JsonStr(J, 'applied') = '5')
+    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'mode') = 'select') and (TT4e3.JsonStr(J, 'applied') = '5')  // dl:ok boolean-expression-complexity@a285 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
       and (TT4e3.JsonStr(J, 'written') = 'true') and (TT4e3.JsonStr(J, 'changeSet.blocked') = '2') and (ArrN(J, 'backups') = 1), R.StdOut);
   finally
     J.Free;
@@ -318,7 +318,7 @@ begin
   var J: TJSONObject:= TT4e3.JsonObj(R.StdOut);
   try
     var Bq: TJSONObject:= Elem(J, 'columns', 'column', 'bvOrdersQTY');
-    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'class') = 'TcxGridDBBandedTableView') and (Bq <> nil)
+    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'class') = 'TcxGridDBBandedTableView') and (Bq <> nil)  // dl:ok boolean-expression-complexity@264b -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
       and (TT4e3.JsonStr(Bq, 'new') = 'true') and (TT4e3.JsonStr(Bq, 'container') = 'Band2') and (TT4e3.JsonStr(Bq, 'colIndex') = '1')
       and (TT4e3.JsonStr(Bq, 'layout') = 'Position.LineCount = 2') and (ArrN(J, 'containers') = 2) and (TT4e3.JsonStr(J, 'containers[0].name') = 'Band1')
       and (TT4e3.JsonStr(J, 'containers[1].parent') = 'Band1') and (TT4e3.JsonStr(J, 'written') = 'false') and (TT4e3.HashOf(VDfm) = VH0), R.StdOut);
@@ -330,7 +330,7 @@ begin
   try
     var Lq: TJSONObject:= Elem(J, 'columns', 'column', 'lvOrdersQTY');
     var Li: TJSONObject:= Elem(J, 'columns', 'column', 'lvOrdersSTATUS_ICON');
-    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'class') = 'TcxGridDBLayoutView') and (Lq <> nil)
+    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (TT4e3.JsonStr(J, 'class') = 'TcxGridDBLayoutView') and (Lq <> nil)  // dl:ok boolean-expression-complexity@92d8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
       and (TT4e3.JsonStr(Lq, 'container') = 'lvOrdersGroup2') and (ArrN(J, 'containers') = 1) and (TT4e3.JsonStr(J, 'containers[0].name') = 'lvOrdersGroup2')
       and (TT4e3.JsonStr(J, 'changeSet.blocked') = '0') and (Li <> nil) and (TT4e3.JsonStr(Li, 'events[0].event') = 'OnCustomDrawCell'), R.StdOut);
   finally
@@ -370,7 +370,7 @@ begin
     var Njn: string:= Norm(Nj.StdOut, Pdfm).TrimRight([#10]);
     var Nk: TJSONObject:= TT4e3.JsonObj(Nj.StdOut);
     try
-      pSeq.Add((New_.ExitCode = 0) and (Nt = Gt) and (Nk <> nil) and (ArrN(Nk, 'selection') = 0) and (ArrN(Nk, 'propertyChanges') = 0)
+      pSeq.Add((New_.ExitCode = 0) and (Nt = Gt) and (Nk <> nil) and (ArrN(Nk, 'selection') = 0) and (ArrN(Nk, 'propertyChanges') = 0)  // dl:ok boolean-expression-complexity@e5cc -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
         and (ArrN(Nk, 'dfmText') = 0) and (Strip(Njn) = Strip(Gj)), 'golden:'#10 + Gt + #10'new:'#10 + Nt);
     finally
       Nk.Free;
@@ -391,7 +391,7 @@ begin
   try
     if J <> nil then
       PPlan:= TT4e3.JsonStr(J, 'plan');
-    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (ArrN(J, 'selection') = 1) and (TT4e3.JsonStr(J, 'selection[0]') = 'tvOrdersQTY')
+    pSeq.Add((R.ExitCode = 0) and (J <> nil) and (ArrN(J, 'selection') = 1) and (TT4e3.JsonStr(J, 'selection[0]') = 'tvOrdersQTY')  // dl:ok boolean-expression-complexity@eafe -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
       and (ArrN(J, 'propertyChanges') = 1) and (TT4e3.JsonStr(J, 'propertyChanges[0].id') = '8') and (TT4e3.JsonStr(J, 'propertyChanges[0].property') = 'Caption')
       and (TT4e3.JsonStr(J, 'propertyChanges[0].current') = 'Quantity') and (TT4e3.JsonStr(J, 'propertyChanges[0].repository') = 'Qty')
       and (TT4e3.JsonStr(J, 'propertyChanges[0].source') = 'DL_FIELDS_INFO.DISPLAY_LABEL') and (TT4e3.JsonStr(J, 'changeSet.changes[7].checked') <> 'true')
@@ -428,7 +428,7 @@ begin
   end;
 end;
 
-function ReplaceGroup1(const pText, pPattern, pSuffix: string): string;
+function ReplaceGroup1(const pText, pPattern, pSuffix: string): string;  // dl:ok duplicate-code@63f0 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   Result:= pText;
   var Ms: TMatchCollection:= TRegEx.Matches(pText, pPattern);
@@ -446,7 +446,7 @@ begin
   var Qty: string:= '';
   for var L: string in TT4e3.Lines(Before) do
     if TT4e3.Rx(L, '^  tvOrdersQTY\|') then
-      Qty:= Qty + L;
+      Qty:= Qty + L;  // dl:ok concat-in-loop@3350 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
   pSeq.Add((Qty <> '') and TT4e3.Rx(After, TRegEx.Escape(Qty.TrimRight([#13]))), Qty);
   pSeq.Add(TT4e3.Rx(After, '(?ms)^  tvOrdersQTY\|.*^  tvOrdersPRICE\|TcxGridDBColumn\|PRICE\|caption=Price\|width=72\|editor=TcxSpinEditProperties\|text=>x\|draw=\|published=TRUE\r?$.*^  tvOrdersID\|TcxGridDBColumn\|ID\|caption=Id\|width=40\|')
     and TT4e3.Rx(After, '(?m)^  tvOrdersTOTAL\|TcxGridDBColumn\|TOTAL\|caption=Total\|') and TT4e3.Rx(After, '(?m)^  tvOrdersSTATUS_NAME\|TcxGridDBColumn\|STATUS_NAME\|caption=Status\|'), After);
@@ -459,7 +459,7 @@ begin
     and TT4e3.Rx(Vb, '(?m)^  bvOrdersID\|TcxGridDBBandedColumn\|ID\|band=0\|') and TT4e3.Rx(Vb, '(?m)^lvOrders\|TcxGridDBLayoutView\|items=1\r?$')
     and TT4e3.Rx(Vb, '(?m)^  lvOrdersID\|TcxGridDBLayoutViewItem\|ID\|layoutitem=lvOrdersLayoutItem1\|group=lvOrdersGroup1\|'), Vb);
   var Va: string:= BuildViews(pVw);
-  pSeq.Add(TT4e3.Rx(Va, 'LOADED$') and TT4e3.Rx(Va, '(?m)^bvOrders\|TcxGridDBBandedTableView\|bands=3\|') and TT4e3.Rx(Va, '(?m)^  band1\|caption=Amounts\|')
+  pSeq.Add(TT4e3.Rx(Va, 'LOADED$') and TT4e3.Rx(Va, '(?m)^bvOrders\|TcxGridDBBandedTableView\|bands=3\|') and TT4e3.Rx(Va, '(?m)^  band1\|caption=Amounts\|')  // dl:ok boolean-expression-complexity@5e21 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and TT4e3.Rx(Va, '(?m)^  band2\|caption=Detail\|width=80\|parent=1\r?$')
     and TT4e3.Rx(Va, '(?m)^  bvOrdersQTY\|TcxGridDBBandedColumn\|QTY\|band=2\|col=\d\|row=0\|lines=2\|published=TRUE\r?$')
     and TT4e3.Rx(Va, '(?m)^  bvOrdersID\|TcxGridDBBandedColumn\|ID\|band=0\|col=0\|row=0\|'), Va);

@@ -79,7 +79,7 @@ type
     /// <param name="pLine">GATE-A only: --enable/--fix-rule/--fix-line form (pLine &gt; 0 adds --fix-line N).</param>
     /// <returns>Exit code and merged output.</returns>
     function Fix(const pC: TGateCase; const pRule, pProj: string; const pExtra: array of string; pNamed: Boolean;
-      pLine: Integer = 0): TGateRes;
+      pLine: Integer = 0): TGateRes;  // dl:ok default-parameter@a5cf -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the default is the runner common case
     /// <summary>The parsed `rules --json` catalog (owned here).</summary>
     /// <returns>The root object or nil.</returns>
     function Catalog: TJSONObject;
@@ -120,7 +120,7 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T2c4.Common;
 
 const
@@ -196,7 +196,7 @@ begin
     raise ET4e10.Create('index ' + pC.Dir + ' exit ' + R.ExitCode.ToString);
 end;
 
-function TGate.Found(const pC: TGateCase; const pRule: string; pEnable: Boolean): Integer;
+function TGate.Found(const pC: TGateCase; const pRule: string; pEnable: Boolean): Integer;  // dl:ok boolean-flag-parameter@690d -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   var A: TArray<string>:= ['lint', '--in', pC.UnitPath, '--db', pC.Db, '--json'];
   if pEnable then
@@ -205,7 +205,7 @@ begin
   Result:= C4Cnt(R.StdOut, '"rule"\s*:\s*"' + TRegEx.Escape(pRule) + '"');
 end;
 
-function TGate.Fix(const pC: TGateCase; const pRule, pProj: string; const pExtra: array of string; pNamed: Boolean;
+function TGate.Fix(const pC: TGateCase; const pRule, pProj: string; const pExtra: array of string; pNamed: Boolean;  // dl:ok boolean-flag-parameter@210a -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
   pLine: Integer): TGateRes;
 begin
   var A: TArray<string>:= ['lint', '--in', pC.UnitPath, '--db', pC.Db, '--enable', pRule, '--fix'];
@@ -216,7 +216,7 @@ begin
   A:= A + ['--apply', '--no-backup', RSVARS_SWITCH, T4E_RSVARS, '--project', pProj];
   for var X: string in pExtra do
     A:= A + [X];
-  var Held: IT4eSlot:= TT4eDcc.Slot(False); // dl:ok write-only-local@b2d5 -- REVIEWED 2026-12-07 DTEST4E t4e10: the reference IS the held gate slot (the gated fix spawns msbuild); dropping it releases the slot
+  var Held: IT4eSlot:= TT4eDcc.Slot(False); // dl:ok write-only-local@478f -- REVIEWED 2026-12-08 DTEST4E-LINT: the reference IS the held gate slot (the gated fix spawns msbuild); dropping it releases the slot
   var R: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, A, FFx.Work, T4E_BUILD_TIMEOUT_MS);
   Held:= nil;
   Result.Code:= R.ExitCode;

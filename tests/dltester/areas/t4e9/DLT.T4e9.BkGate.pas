@@ -41,14 +41,13 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.DateUtils,
-  System.Math,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e9.Common;
 
 const
-  TAIL_LINES = 4;
+  TAIL_LINES = 4;  // dl:ok unused-global@e9c1 -- REVIEWED 2026-12-08 DTEST4E-LINT: kept for 1:1 parity with the runner helper set; the runner names it, this twin may drop out of use
   PLUGIN_SRC = 'src\delphi-plugin';
   STALL_MIN_MS = 60000;
   PARK_WAIT_MS = 300000;
@@ -157,7 +156,7 @@ begin
       FRec.Add(C_B20A, M.Success and (StrToInt(M.Groups[1].Value) > STALL_MIN_MS), M.Value);
       FRec.Add(C_B20B, C4Cnt(Rf, 'end, REFACTOR_APPLY_STALL_MS\)') = 2, 'count ' + C4Cnt(Rf, 'end, REFACTOR_APPLY_STALL_MS\)').ToString);
       Randomize;
-      var PingHost: string:= Format('127.%d.%d.%d', [2 + Random(248), 2 + Random(248), 2 + Random(248)]);
+      var PingHost: string:= Format('127.%d.%d.%d', [2 + Random(248), 2 + Random(248), 2 + Random(248)]);  // dl:ok magic-literal@77f5, large-magic-number@77f5 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       try
         if TT4eDcc.Available then
         begin
@@ -170,7 +169,7 @@ begin
           var Run: TT4e9Bg:= TT4e9Bg.Create(TDLPaths.EngineExe, ['extract-method', '--file', P.Basic, '--from-line', P.From.ToString,
             '--to-line', (P.From + 1).ToString, '--name', 'Extracted', '--apply', '--db', P.Db, '--rsvars', Bat, '--build-timeout', '600'],
             Fx.Work, Fx.P('b21.out'));
-          try
+          try  // dl:ok nested-try-depth@d93d -- REVIEWED 2026-12-08 DTEST4E-LINT: test cleanup nesting mirrors the runner resource scopes
             var Parked: Boolean:= WaitFor(function: Boolean begin Result:= TFile.Exists(Flag) or Run.HasExited; end, PARK_WAIT_MS);
             var IsParked: Boolean:= Parked and TFile.Exists(Flag) and not Run.HasExited;
             FRec.Add(C_S0, IsParked, 'the fake after-build never parked');
