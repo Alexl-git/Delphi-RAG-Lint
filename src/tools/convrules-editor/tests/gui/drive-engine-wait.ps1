@@ -5,7 +5,7 @@
 # progress window is refused and reported, not run or queued; the book stays byte-identical.
 # Usage: pwsh -File drive-engine-wait.ps1 -Exe <path\ConvRulesEditor.exe>  (put a frozen drag-lint.exe beside it).
 # Writes its fixture books under a fresh %TEMP%\enginewait-<id> folder and deletes it on exit.
-param([string]$Exe)
+param([string]$Exe, [string]$ProjectDb = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite')
 Add-Type -TypeDefinition @'
 using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
 public static class W {
@@ -301,7 +301,7 @@ function WaitStartIdle($procId, $main, $sec) {
   return $false
 }
 # --- 1. slow load: the window appears, Cancel stops the WHOLE load ---
-$p = Start-Process $Exe -ArgumentList "`"$slow`" --form `"$dfm`"" -PassThru
+$p = Start-Process $Exe -ArgumentList "`"$slow`" --form `"$dfm`" --project-db `"$ProjectDb`"" -PassThru
 try {
   $main = WaitCls $p.Id 'TConvRulesForm' 30
   Check 'wait.main' ($main -ne [IntPtr]::Zero)
@@ -343,7 +343,7 @@ try {
 # the drag-lint.exe beside the editor: exactly ONE (proptree) proves the class-name
 # query was answered from the cache, and >= 1 proves the engine really ran.
 $engineExe = Join-Path (Split-Path $Exe) 'drag-lint.exe'
-$p = Start-Process $Exe -ArgumentList "`"$fast`" --form `"$dfm`"" -PassThru
+$p = Start-Process $Exe -ArgumentList "`"$fast`" --form `"$dfm`" --project-db `"$ProjectDb`"" -PassThru
 try {
   $main = WaitCls $p.Id 'TConvRulesForm' 30
   Start-Sleep -Seconds 2
@@ -466,7 +466,7 @@ function SaveRound($how) {
   $old = New-Object DateTime 2020, 1, 1, 0, 0, 0, ([DateTimeKind]::Utc)
   [IO.File]::SetLastWriteTimeUtc($book, $old)
   $bytes0 = [IO.File]::ReadAllBytes($book)
-  $pp = Start-Process $Exe -ArgumentList "`"$book`" --form `"$dfm`"" -PassThru
+  $pp = Start-Process $Exe -ArgumentList "`"$book`" --form `"$dfm`" --project-db `"$ProjectDb`"" -PassThru
   try {
     $main = WaitCls $pp.Id 'TConvRulesForm' 30
     Start-Sleep -Seconds 2

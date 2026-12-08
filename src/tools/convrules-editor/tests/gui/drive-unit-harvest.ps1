@@ -5,7 +5,7 @@
 # fresh temp folder, sets the Destination edit to it and commits with Enter, then asserts EXACT statuses.
 # -ProofNoDestination leaves the Destination edit EMPTY instead: the status assertions must then FAIL, which
 # is the proof this check can fail. Restores the clipboard and deletes the fixture on exit.
-param([string]$Exe, [switch]$ProofNoDestination)
+param([string]$Exe, [string]$ProjectDb = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite', [switch]$ProofNoDestination)
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
 using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
@@ -133,7 +133,7 @@ $savedClip = New-Object System.Windows.Forms.DataObject
 $userClip = [Windows.Forms.Clipboard]::GetDataObject()
 if ($null -ne $userClip) { foreach ($fmt in $userClip.GetFormats($false)) { try { $d = $userClip.GetData($fmt); if ($null -ne $d) { $savedClip.SetData($fmt, $d) } } catch { } } }
 
-$p = Start-Process $Exe -PassThru
+$p = Start-Process $Exe -ArgumentList "--project-db `"$ProjectDb`"" -PassThru
 try {
   $main = [IntPtr]::Zero; $t0 = Get-Date
   while ($main -eq [IntPtr]::Zero -and ((Get-Date) - $t0).TotalSeconds -lt 60) { Start-Sleep -Milliseconds 500; $m = [H]::Tops($p.Id) | Where-Object { [H]::Cls($_) -eq 'TConvRulesForm' } | Select-Object -First 1; if ($m) { $main = $m } }

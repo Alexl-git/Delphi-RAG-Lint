@@ -1,6 +1,6 @@
 # Driven GUI check for the unit picker (feat/unit-picker, 2026-09-24).
 # Usage: pwsh -File drive-unit-picker.ps1 -Exe <path\ConvRulesEditor.exe>  (put a frozen drag-lint.exe beside it).
-param([string]$Exe)
+param([string]$Exe, [string]$ProjectDb = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite')
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
 using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
@@ -52,7 +52,7 @@ function Click($h) { [void][W]::PostMessage($h, 0x00F5, [IntPtr]::Zero, [IntPtr]
 $DEBOUNCE_WAIT = 900
 $CAP = 'From Unit: the unit to convert'
 
-$p = Start-Process $Exe -PassThru
+$p = Start-Process $Exe -ArgumentList "--project-db `"$ProjectDb`"" -PassThru
 try {
   $main = [IntPtr]::Zero; $t0 = Get-Date
   while ($main -eq [IntPtr]::Zero -and ((Get-Date) - $t0).TotalSeconds -lt 60) { Start-Sleep -Milliseconds 500; $main = [W]::Tops($p.Id) | Where-Object { [W]::Cls($_) -eq 'TConvRulesForm' } | Select-Object -First 1; if ($main -eq $null) { $main = [IntPtr]::Zero } }

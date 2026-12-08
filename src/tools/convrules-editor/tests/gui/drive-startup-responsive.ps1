@@ -119,7 +119,7 @@ function Find($parent, $cls) { [SR]::Kids($parent) | Where-Object { [SR]::Cls($_
 function WriteAscii($path, $text) { [IO.File]::WriteAllText($path, ($text -replace "`r?`n", "`r`n"), [Text.ASCIIEncoding]::new()) }
 function Status($main) { $sb = @(Find $main 'TStatusBar')[0]; if ($sb) { [SR]::TxtT($sb) } else { '' } }
 function Kids($procId) { @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$procId" -ErrorAction SilentlyContinue) }
-function IsLibList($cl) { "$cl" -match "kind='unit'" -and "$cl" -match 'library-Win(32|64)\.sqlite' }
+function IsLibList($cl) { "$cl" -match "kind='unit'" -and "$cl" -match 'library-Win(32|64)(-D13)?\.sqlite' }
 
 # Samples every ~100 ms until the editor has been responsive (busy query answers 1, menu query answers, no engine
 # child) for $StableMs, or $Sec pass. Records engine children, the library unit-list read and the longest span

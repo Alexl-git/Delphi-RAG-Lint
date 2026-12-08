@@ -6,7 +6,7 @@
 # Writes its fixture books under a fresh %TEMP%\bookdepth-<id> folder and deletes it on exit.
 # The depth.change.* checks run only against an engine with book_depth (1.20.6+); on an
 # older one they print SKIP.
-param([string]$Exe)
+param([string]$Exe, [string]$ProjectDb = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite')
 Add-Type -TypeDefinition @'
 using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
 public static class W {
@@ -261,7 +261,7 @@ $d3 = Join-Path $tmp 'Depth3.rules';  [IO.File]::WriteAllText($d3, "#depth 3`r`n
 $nd = Join-Path $tmp 'NoDepth.rules'; [IO.File]::WriteAllText($nd, "#unuse OldUnitZ`r`n", [Text.Encoding]::ASCII)
 
 # --- 0. start-up WITHOUT a book never runs LoadText: the combo is still gated ---
-$p = Start-Process $Exe -PassThru
+$p = Start-Process $Exe -ArgumentList "--project-db `"$ProjectDb`"" -PassThru
 try {
   $main = WaitCls $p.Id 'TConvRulesForm' 30
   [void](WaitIdle $p.Id $main 30)
@@ -269,7 +269,7 @@ try {
   Check 'depth.nobook.enabled.matches.capability' (($cb -ne [IntPtr]::Zero) -and ([W]::IsWindowEnabled($cb) -eq $hasDepth) -and ((Sel $cb) -eq 4)) ("enabled=" + [W]::IsWindowEnabled($cb) + " sel=" + (Sel $cb))
 } finally { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
 # --- 1. a book's #depth shows; the control is gated on the capability ---
-$p = Start-Process $Exe -ArgumentList "`"$d3`"" -PassThru
+$p = Start-Process $Exe -ArgumentList "`"$d3`" --project-db `"$ProjectDb`"" -PassThru
 try {
   $main = WaitCls $p.Id 'TConvRulesForm' 30
   $cb = DepthCombo $main
@@ -303,7 +303,7 @@ $before = [IO.File]::ReadAllText($nd)
 # would also pass for a Save that never ran.
 $stamp = [DateTime]::UtcNow.AddHours(-2)
 [IO.File]::SetLastWriteTimeUtc($nd, $stamp)
-$p = Start-Process $Exe -ArgumentList "`"$nd`"" -PassThru
+$p = Start-Process $Exe -ArgumentList "`"$nd`" --project-db `"$ProjectDb`"" -PassThru
 try {
   $main = WaitCls $p.Id 'TConvRulesForm' 30
   $cb = DepthCombo $main
@@ -328,7 +328,7 @@ $SLOW_SEC = 600
 function WaitMsg($procId, $sec) { $t0 = Get-Date; while (((Get-Date) - $t0).TotalSeconds -lt $sec) { foreach ($h in [W]::Tops($procId)) { if ([W]::Cls($h) -eq 'TMessageForm') { return $h } }; Start-Sleep -Milliseconds 250 }; return [IntPtr]::Zero }
 function ClickIn($dlg, $cap) { $b = @(Find $dlg 'TButton' $cap); if ($b.Count -gt 0) { Click $b[0]; return $true }; return $false }
 [IO.File]::WriteAllText($d3, "#depth 3`r`n#unuse OldUnitZ`r`n", [Text.Encoding]::ASCII)
-$p = Start-Process $Exe -ArgumentList "`"$d3`"" -PassThru
+$p = Start-Process $Exe -ArgumentList "`"$d3`" --project-db `"$ProjectDb`"" -PassThru
 try {
   $main = WaitCls $p.Id 'TConvRulesForm' 30
   [void](WaitIdle $p.Id $main 30)
@@ -362,7 +362,7 @@ $bad = @(
 )
 foreach ($b in $bad) {
   [IO.File]::WriteAllText($b.file, $b.text, [Text.Encoding]::ASCII)
-  $p = Start-Process $Exe -ArgumentList ('"' + $b.file + '"') -PassThru
+  $p = Start-Process $Exe -ArgumentList ('"' + $b.file + '" --project-db "' + $ProjectDb + '"') -PassThru
   try {
     $main = WaitCls $p.Id 'TConvRulesForm' 30
     $cb = DepthCombo $main

@@ -82,8 +82,13 @@ $depHash  = (Get-FileHash $Deployed -Algorithm SHA256).Hash
 $depBuild = (Get-Item $Deployed).LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')
 $depVer   = ''
 try {
-  $info = & $Deployed info 2>&1 | Select-Object -First 1
-  if ($info -match 'drag-lint\s+(\S+)') { $depVer = $Matches[1] }
+  # stderr carries a '(loaded defaults ...)' line first; read stdout whole and pick the
+  # banner (Select-Object -First would cut the pipe and can orphan the engine).
+  # PS 5.1 under EAP=Stop throws on ANY native stderr line, even 2>$null: relax it here.
+  $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  $info = (& $Deployed info 2>$null) -join "`n"
+  $ErrorActionPreference = $eap
+  if ($info -match 'drag-lint\s+(\d\S*)') { $depVer = $Matches[1] } else { $depVer = '<info failed>' }
 } catch { $depVer = '<info failed>' }
 
 Say "DEPLOYED : $Deployed"

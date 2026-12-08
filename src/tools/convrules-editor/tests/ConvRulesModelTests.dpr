@@ -31,6 +31,7 @@ uses
   , ConvRules.WorkingSet in '..\ConvRules.WorkingSet.pas'
   , ConvRules.Engine in '..\ConvRules.Engine.pas'
   , ConvRules.Platform in '..\ConvRules.Platform.pas'
+  , ConvRules.StatusLine in '..\ConvRules.StatusLine.pas'
   , ConvRules.Theme in '..\ConvRules.Theme.pas'
   , ConvRules.Usage in '..\ConvRules.Usage.pas'
   , ConvRules.FormTypes in '..\ConvRules.FormTypes.pas'
@@ -3502,7 +3503,6 @@ end; // procedure
     2. the good book: converted in place, .BCK1 for .pas and .dfm, .dfm still text. }
 procedure TestConvertRunnerLive;
 const
-  LIB64 = 'C:\Projects\.drag-lint\library-Win64.sqlite';  // dl:ok hardcoded-absolute-path@6fd2 -- REVIEWED 2026-09-29 the real Win64 library index; the test Skip()s when it is absent
   DFM_HEAD_CHARS = 40;
 var
   Exe, Dir, Db, Dpr, Pas, Dfm, Book, Bad, Output: string;
@@ -3511,7 +3511,7 @@ var
   Rows: TArray<TConvertRow>;
 begin
   Exe:= ResolveExe;
-  if (Exe = '') or not TFile.Exists(LIB64) then
+  if (Exe = '') or not TFile.Exists(LibWin64) then
   begin
     Skip('runner.live', 'exe or library-Win64 absent');
     Exit;
@@ -3535,7 +3535,7 @@ begin
     TFile.WriteAllText(Book, '#convert Vcl.StdCtrls.TLabel -> Vcl.StdCtrls.TStaticText, Vcl.StdCtrls' + sLineBreak + '#link Caption <- Caption' + sLineBreak +
       '#link Left <- Left' + sLineBreak + '#link Top <- Top' + sLineBreak, TEncoding.ASCII);
     TFile.WriteAllText(Bad, '#convert Vcl.StdCtrls.TLabel -> Vcl.StdCtrls.TStaticText, Vcl.StdCtrls' + sLineBreak + '#link NoSuchProp <- AlsoNoSuchProp' + sLineBreak, TEncoding.ASCII);
-    Eng:= TEngineAdapter.Create(Exe, [Db, LIB64]);
+    Eng:= TEngineAdapter.Create(Exe, [Db, LibWin64]);
     try
       Check('runner.live.index', Eng.IndexProject(Dpr, Db, Output) = 0, Output);
       // The Convert tab's pre-flight source: the files table, by PATH. The
@@ -3546,7 +3546,7 @@ begin
         Format('listed=%s n=%d %s', [BoolToStr(LListed, True), Length(LFiles), Output]));
       Job:= Default(TConvertJob);
       Job.Units      := [Pas];
-      Job.Dbs        := [Db, LIB64];
+      Job.Dbs        := [Db, LibWin64];
       Job.ProjectDb  := Db;
       Job.ProjectFile:= Dpr;
 
@@ -3577,7 +3577,6 @@ end; // procedure
   RTL unit and the library must. Hits the real exe + indexes; Skips without them. }
 procedure TestListUnitsPerDb;
 const
-  LibWin64  = 'C:\Projects\.drag-lint\library-Win64.sqlite';
   ProjectDb = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite';
 var
   Exe : string        ;
@@ -3606,6 +3605,31 @@ begin
   end; // try
 end; // procedure
 
+{ PURE: the status line's row count (the red error text must not spill over the
+  controls below it: MainForm grows the line by these rows and moves them down). }
+procedure TestStatusRows;
+const
+  ROW = 15;
+begin
+  Check('status.rows.empty.is.one', StatusRows(0, ROW, STATUS_MAX_ROWS) = 1);
+  Check('status.rows.one.line', StatusRows(ROW, ROW, STATUS_MAX_ROWS) = 1);
+  Check('status.rows.partial.rounds.up', StatusRows(ROW + 1, ROW, STATUS_MAX_ROWS) = 2);
+  Check('status.rows.three', StatusRows(3 * ROW, ROW, STATUS_MAX_ROWS) = 3);
+  Check('status.rows.capped', StatusRows(40 * ROW, ROW, STATUS_MAX_ROWS) = STATUS_MAX_ROWS);
+  Check('status.rows.bad.rowheight', StatusRows(3 * ROW, 0, STATUS_MAX_ROWS) = 1);
+end;
+
+{ PURE: the unit-listing SELECT, plain and with the 1.67 conditional-copy filter
+  (project_copies rows are library units copied into a project DB, not its own). }
+procedure TestUnitListSql;
+const
+  PLAIN = 'SELECT DISTINCT name FROM symbols WHERE kind=''unit''';
+begin
+  Check('engine.unitlistsql.plain', UnitListSql(False) = PLAIN, UnitListSql(False));
+  Check('engine.unitlistsql.copies', UnitListSql(True) = PLAIN + ' AND file_id NOT IN (SELECT file_id FROM project_copies)', UnitListSql(True));
+  Check('engine.unitlistsql.no.dquote', Pos('"', UnitListSql(True)) = 0);
+end;
+
 { The picker's library column per platform, and the one-platform-only note. }
 procedure TestUnitPickPlatform;
 var
@@ -3630,7 +3654,6 @@ end; // procedure
   fails) when the exe or the Win64 library index is absent. }
 procedure TestDeclaringUnit;
 const
-  LibWin64 = 'C:\Projects\.drag-lint\library-Win64.sqlite';
   { ORM3's CLIENT project index. It is per-PROJECT and lives in that project's own
     _D-RAG folder: the union DB this used to name (DB\ORM3\drag-lint.sqlite) was
     DELETED in the 2026-08-11 one-DB-per-project migration. A --db that does not
@@ -14605,7 +14628,6 @@ end;
   no-edit part is asserted. Fixture conventions copied from TestConvertRunnerLive. }
 procedure TestRunnerLiveOnly;
 const
-  LIB64 = 'C:\Projects\.drag-lint\library-Win64.sqlite';  // dl:ok hardcoded-absolute-path@6fd2 -- REVIEWED 2026-10-06 the real Win64 library index; the test Skip()s when it is absent
   JSON_HEAD_CHARS = 600;
 var
   Exe, Dir, Db, Dpr, Pas, Dfm, Book, Output, LJson, LDfm, LPasText: string;
@@ -14614,7 +14636,7 @@ var
   LRow : TApplyRow;  // dl:ok duplicate-code@3a3a -- REVIEWED 2026-10-06 the live-runner prologue (ResolveExe / Skip / temp Dir / fixture paths) is copied from TestConvertRunnerLive on purpose (controller ruling R5); the .dpr writer is already shared (WriteFixDpr)
 begin
   Exe:= ResolveExe;
-  if (Exe = '') or not TFile.Exists(LIB64) then
+  if (Exe = '') or not TFile.Exists(LibWin64) then
   begin
     Skip('runner.live.only', 'exe or library-Win64 absent');
     Exit;
@@ -14639,10 +14661,10 @@ begin
       'end' + sLineBreak, TEncoding.ASCII);
     TFile.WriteAllText(Book, '#convert Vcl.StdCtrls.TLabel -> Vcl.StdCtrls.TStaticText, Vcl.StdCtrls' + sLineBreak + '#link Caption <- Caption' + sLineBreak +
       '#link Left <- Left' + sLineBreak + '#link Top <- Top' + sLineBreak, TEncoding.ASCII);
-    Eng:= TEngineAdapter.Create(Exe, [Db, LIB64]);
+    Eng:= TEngineAdapter.Create(Exe, [Db, LibWin64]);
     try
       Check('runner.live.only.index', Eng.IndexProject(Dpr, Db, Output) = 0, Output);
-      LCode:= Eng.ApplyConversion(Pas, Book, [Db, LIB64], ['Label1'], LJson);
+      LCode:= Eng.ApplyConversion(Pas, Book, [Db, LibWin64], ['Label1'], LJson);
       LRow := ParseApplyJson(LJson, APPLY_FEATURES_ALL);
       LDfm := TFile.ReadAllText(Dfm);
       Check('runner.live.only.converts.named', (LCode = 0) and LRow.Ok and (Pos('Label1: TStaticText', LDfm) > 0), Copy(LJson, 1, JSON_HEAD_CHARS));
@@ -14652,7 +14674,7 @@ begin
       // convert-apply patches at the index's line ranges: reindex the changed unit first (R5)
       Check('runner.live.only.reindex', Eng.IndexProject(Dpr, Db, Output) = 0, Output);
       // MEASURED FOR N3 -- the outcome goes into the task report, whatever it is:
-      LCode:= Eng.ApplyConversion(Pas, Book, [Db, LIB64], ['NoSuchName'], LJson);
+      LCode:= Eng.ApplyConversion(Pas, Book, [Db, LibWin64], ['NoSuchName'], LJson);
       LRow := ParseApplyJson(LJson, APPLY_FEATURES_ALL);
       Writeln(Format('MEASURE runner.live.only.unknown.name: exit=%d ok=%s refused=%s edits=%d remaining=%d reason=%s',
         [LCode, BoolToStr(LRow.Ok, True), BoolToStr(LRow.Refused, True), LRow.EditsCount, Length(LRow.Remainder), LRow.Error]));
@@ -16599,6 +16621,8 @@ begin
     TestInheritanceTabDiskAndStale;
     TestInheritanceTabGate;
     TestUnitPickPlatform;
+    TestStatusRows;
+    TestUnitListSql;
     TestListUnitsPerDb;
     TestUsesHarvestText;
     TestDprMembers;

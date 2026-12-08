@@ -4,7 +4,7 @@
 # Usage: pwsh -File drive-save-encoding.ps1 -Exe <path\ConvRulesEditor.exe>  (put a frozen drag-lint.exe beside it).
 # Writes its fixture books under a fresh %TEMP%\saveenc-<id> folder and deletes it on exit.
 # RED proof (Task 8): on the pinned pre-encoding exe save.nonascii.asks and save.yes.writes.utf8 FAIL (no question; the file holds 3F = ?).
-param([string]$Exe)
+param([string]$Exe, [string]$ProjectDb = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite')
 Add-Type -TypeDefinition @'
 using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
 public static class W {
@@ -299,7 +299,7 @@ $u16 = Join-Path $tmp 'U16.rules'
 [IO.File]::WriteAllBytes($u16, [Text.Encoding]::Unicode.GetBytes($fixture)) # no preamble: GetBytes only
 $value = 'Gr' + [char]0x00F6 + 'sse'
 
-$p = Start-Process $Exe -ArgumentList "`"$book`"" -PassThru
+$p = Start-Process $Exe -ArgumentList "`"$book`" --project-db `"$ProjectDb`"" -PassThru
 try {
   $main = [IntPtr]::Zero; $t0 = Get-Date
   while ($main -eq [IntPtr]::Zero -and ((Get-Date) - $t0).TotalSeconds -lt 60) { Start-Sleep -Milliseconds 500; $main = [W]::Tops($p.Id) | Where-Object { [W]::Cls($_) -eq 'TConvRulesForm' } | Select-Object -First 1; if ($null -eq $main) { $main = [IntPtr]::Zero } }

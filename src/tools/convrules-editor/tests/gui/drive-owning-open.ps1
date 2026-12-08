@@ -4,7 +4,7 @@
 # Task 3 fix round 1, 2026-09-29.
 # Usage: pwsh -File drive-owning-open.ps1 -Exe <path\ConvRulesEditor.exe>  (put a frozen drag-lint.exe beside it).
 # Writes two books and a .dfm under a fresh %TEMP%\owningopen-<id> folder and deletes it on exit.
-param([string]$Exe)
+param([string]$Exe, [string]$ProjectDb = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite')
 Add-Type -TypeDefinition @'
 using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
 public static class W {
@@ -253,7 +253,7 @@ $dfm   = Join-Path $tmp 'Fx.dfm'
 [IO.File]::WriteAllText($book1, "#use AnchorUnit1`r`n", [Text.Encoding]::ASCII)
 [IO.File]::WriteAllText($book2, "#convert Zed.TZedPanel -> Zed.TZedPanelNew`r`n#link Caption <- Caption`r`n", [Text.Encoding]::ASCII)
 [IO.File]::WriteAllText($dfm, "object Fx: TFx`r`n  object P1: TZedPanel`r`n  end`r`nend`r`n", [Text.Encoding]::ASCII)
-$p = Start-Process $Exe -ArgumentList "`"$book1`" --form `"$dfm`"" -PassThru
+$p = Start-Process $Exe -ArgumentList "`"$book1`" --form `"$dfm`" --project-db `"$ProjectDb`"" -PassThru
 try {
   $main = [IntPtr]::Zero; $t0 = Get-Date
   while ($main -eq [IntPtr]::Zero -and ((Get-Date) - $t0).TotalSeconds -lt 60) { Start-Sleep -Milliseconds 500; $main = [W]::Tops($p.Id) | Where-Object { [W]::Cls($_) -eq 'TConvRulesForm' } | Select-Object -First 1; if ($null -eq $main) { $main = [IntPtr]::Zero } }

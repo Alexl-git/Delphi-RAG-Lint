@@ -256,6 +256,15 @@ type
 /// <returns>False for unparseable output and for an answer the engine marked truncated.</returns>
 function ParseSqlRows(const ASqlJson: string; out AAnswer: TSqlAnswer): Boolean;
 
+/// <summary>PURE: the one-column SELECT that lists a DB's unit names. With
+/// AHasProjectCopies it leaves out the units of the files listed in project_copies:
+/// library units the engine (1.67 COND-SEL, settings.conditionalCopies) copied into a
+/// project DB so they parse with the project's defines -- not the project's own units.</summary>
+/// <param name="AHasProjectCopies">True when the DB has a project_copies table (every
+/// DB indexed by 1.67 or later; a library DB's table is empty).</param>
+/// <returns>A SELECT without double quotes (SqlRowsOfDb passes it inside one).</returns>
+function UnitListSql(AHasProjectCopies: Boolean): string;  // dl:ok unused-public-symbol@035c -- REVIEWED 2026-12-08 the pure SQL builder the model tests pin (engine.unitlistsql.*), which are outside this project's index; AddUnitsOfDb calls it
+
 /// <summary>PURE: pick the row that actually IS AWantedName.</summary>
 /// <param name="ASyms">Rows as returned by ParseQuerySymbols.</param>
 /// <param name="AWantedName">Bare ('TAlignment') or unit-qualified
@@ -576,7 +585,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ResolveClassQName(const AName: string; out AAmbiguity: Integer): string; overload;
-      /// <summary>Adds every unit name indexed in ADb to ASeen (ListUnits' per-DB step).</summary>
+      /// <summary>Adds every unit name indexed in ADb to ASeen (ListUnits' per-DB step),
+      /// leaving out conditional copies of library units (see UnitListSql). Two `sql`
+      /// calls: a project_copies table probe, then the listing.</summary>
       /// <param name="ADb">One index path.</param>
       /// <param name="ASeen">Receives the names; the caller owns it and sets its dedup rules.</param>
       /// <param name="AError">Receives the failure text; '' on success.</param>
@@ -2302,11 +2313,27 @@ end;
   this used to pass is a FILTER -- it returned only the UNDOCUMENTED units
   (measured 2026-09-24: 2,103 of library-Win64's 5,646; System.SysUtils and all
   but 3 of 395 cx* units missing). The row cap defaults to 200, hence --limit. }
+function UnitListSql(AHasProjectCopies: Boolean): string;  // dl:ok boolean-flag-parameter@035c -- REVIEWED 2026-12-08 the flag is the probed fact (project_copies table present) and only picks the SELECT text; two routines would duplicate the query
+const
+  UNIT_SQL    = 'SELECT DISTINCT name FROM symbols WHERE kind=''unit''';
+  COPY_FILTER = ' AND file_id NOT IN (SELECT file_id FROM project_copies)';
+begin
+  Result:= UNIT_SQL;
+  if AHasProjectCopies then
+    Result:= Result + COPY_FILTER;
+end; // function
+
 function TEngineAdapter.AddUnitsOfDb(const ADb: string; ASeen: TStringList; out AError: string): Boolean;
 const
-  UNIT_SQL = 'SELECT DISTINCT name FROM symbols WHERE kind=''unit''';
+  // A DB indexed before 1.67 has no project_copies table: list every unit.
+  COPIES_TABLE_SQL = 'SELECT COUNT(*) FROM sqlite_master WHERE type=''table'' AND name=''project_copies''';
+  TABLE_PRESENT    = '1';
+var
+  LRows: TArray<TArray<string>>;
 begin
-  Result:= AddSqlColumnOfDb(ADb, UNIT_SQL, 'unit listing', ASeen, AError);
+  Result:= SqlRowsOfDb(ADb, COPIES_TABLE_SQL, 'unit listing (copies probe)', False, LRows, AError);
+  if Result then
+    Result:= AddSqlColumnOfDb(ADb, UnitListSql((Length(LRows) > 0) and (Length(LRows[0]) > 0) and (LRows[0][0] = TABLE_PRESENT)), 'unit listing', ASeen, AError);
 end; // function
 
 const

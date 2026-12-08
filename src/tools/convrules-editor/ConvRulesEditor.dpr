@@ -26,6 +26,7 @@ uses
   , ConvRules.EngineProgress in 'ConvRules.EngineProgress.pas'
   , ConvRules.EngineWait in 'ConvRules.EngineWait.pas'
   , ConvRules.Platform in 'ConvRules.Platform.pas'
+  , ConvRules.StatusLine in 'ConvRules.StatusLine.pas'
   , ConvRules.BlockFile in 'ConvRules.BlockFile.pas'
   , ConvRules.BlockOps in 'ConvRules.BlockOps.pas'
   , ConvRules.WorkingSet in 'ConvRules.WorkingSet.pas'

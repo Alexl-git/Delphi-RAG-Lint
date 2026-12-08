@@ -44,10 +44,10 @@ two different builds have reported the same version; compare SHA256 and build st
   compile breaks. Testable decisions belong in the pure units below, not in forms.
 * **Model tests (no engine beside the runner, live tests SKIP): 3228 pass / 0 fail / 20 skip** on main 11211b58 (2026-11-05; 3352 / 0 / 0 on the 1.43.0-alpha-20261105-123455 pin). With the engine: `tests\ConvRulesModelTests.exe`, engine chosen explicitly: a
   `drag-lint.exe` beside the runner, else `CONVRULES_TEST_ENGINE`, else none (live
-  tests SKIP; first line says which). Baseline on the 1.43.0-alpha-20261105-123455 pin: **3352 pass / 0 fail / 0 skip** (main 11211b58, 2026-11-05). The old 5 "VARINSP fixture" failures were a fixture defect:
+  tests SKIP; first line says which). Baseline on the 1.67.0-alpha-20261208-065113 pin: **3371 pass / 0 fail / 0 skip** (2026-12-08). The old 5 "VARINSP fixture" failures were a fixture defect:
   VARINSP is outside Micronite2027's compile closure, so its project DB never holds it; the picker / fill tests now use AssignGroups. A rebuild of `dll-win64` mid-run
   kills it: discard that run.
-* **GUI drivers** (`tests\gui\`, by hand; last full run 2026-11-06 on the 1.43.0-alpha pin: 20 drivers, 440 pass / 0 fail, run each through `gui-run.ps1`): `pwsh -NoProfile -File <driver> -Exe
+* **GUI drivers** (`tests\gui\`, by hand; last full run 2026-12-08 on the 1.67.0-alpha pin: 20 drivers, 435 pass / 1 fail (convert-tab n1.lost.click.reported, open), run each through `gui-run.ps1`; drivers pass `--project-db` (the built-in default is a placeholder since 1.54.1)): `pwsh -NoProfile -File <driver> -Exe
   <ConvRulesEditor.exe>`, the exe beside a STAGED COPY of a pin (never `dll-win64`)
   whose Win64 library index answers. Not in the autotest battery. Checks:
   * `drive-unit-rules-toolbar.ps1` 41 -- menu bar, Uses Units commands, Swap

@@ -2242,6 +2242,20 @@ type
       /// status line, and appending to FCancelStatus (not to the current text) keeps
       /// repeated clicks from stacking.</remarks>
       procedure SetStatusAfterCancel(const S: string);
+      /// <summary>Shows S on the status line (caption + hint, the hint keeps the whole
+      /// text when the line clips it) and re-fits the line's height.</summary>
+      /// <param name="S">The message; '' clears the line.</param>
+      procedure ShowStatusText(const S: string);
+      /// <summary>Sizes the status line to its text: full panel width, word-wrapped,
+      /// StatusRows rows high (at most STATUS_MAX_ROWS). Every control of the top
+      /// panel below the line, and the panel itself, move by the height change, so a
+      /// long (red) message never covers the From Unit row.</summary>
+      /// <remarks>Measures with the line's current font (SetError's bold included);
+      /// call after the caption or the font changes, and on a top-panel resize.</remarks>
+      procedure FitStatusLine;
+      /// <summary>FPanelTop.OnResize: a new width re-wraps the status line.</summary>
+      /// <param name="Sender">The top panel.</param>
+      procedure PanelTopResize(Sender: TObject);
       { Re-applies FLblStatus's font for the kind of message currently shown. }
       /// <summary><!-- drag-lint:auto sum -->Re-applies FLblStatus's font for the kind of
       /// message currently shown.</summary>
@@ -2840,6 +2854,7 @@ uses
   , ConvRules.CurationForm
   , ConvRules.RuleChooser
   , ConvRules.UnitPick // usmRegex / IsValidUnitSearch for the mask row
+  , ConvRules.StatusLine // StatusRows: the status line's measured height
   , Vcl.FileCtrl       // SelectDirectory for the mask folder
   , Winapi.ShellAPI    // HDROP for a pasted Explorer file list
   , ConvRules.DropTarget
@@ -3228,6 +3243,11 @@ begin
   AParent.Add(Result);
 end;
 
+const
+  STATUS_MARGIN = 8;   // the status line's left / right gap inside the top panel
+  STATUS_TOP    = 11;  // its top in the panel (row 0)
+  STATUS_ROW_H  = 15;  // its one-row height before the first FitStatusLine
+
 procedure TConvRulesForm.WMEnterMenuLoop(var Msg: TMessage);
 begin
   inherited;  // dl:ok inherited-bare@246d -- REVIEWED 2026-09-29 a message method has no named ancestor method; bare inherited is how the message reaches the ancestor handler / DefaultHandler
@@ -3239,13 +3259,13 @@ procedure TConvRulesForm.WMExitMenuLoop(var Msg: TMessage);
 begin
   inherited;  // dl:ok inherited-bare@246d -- REVIEWED 2026-09-29 a message method has no named ancestor method; bare inherited is how the message reaches the ancestor handler / DefaultHandler
   FMenuOpen:= False;
-  FLblStatus.Caption:= FStatusBefore;
+  ShowStatusText(FStatusBefore);
 end;
 
 procedure TConvRulesForm.AppHint(Sender: TObject);
 begin
   if FMenuOpen then
-    FLblStatus.Caption:= GetLongHint(Application.Hint);
+    ShowStatusText(GetLongHint(Application.Hint));
 end;
 
 var
@@ -3409,10 +3429,18 @@ begin
   FPanelTop.BevelOuter:= bvNone;
 
   FLblStatus:= TLabel.Create(Self);
-  FLblStatus.Parent:= FPanelTop; FLblStatus.SetBounds(8, 11, 1072, 15);
+  FLblStatus.Parent:= FPanelTop;
+  // Full width, word-wrapped, measured height (FitStatusLine): a long red error
+  // used to auto-size past its row and spill over the From Unit row below.
+  FLblStatus.AutoSize:= False;
+  FLblStatus.WordWrap:= True;
+  FLblStatus.SetBounds(STATUS_MARGIN, STATUS_TOP, Self.ClientWidth - 2 * STATUS_MARGIN, STATUS_ROW_H);
+  FLblStatus.Anchors:= [akLeft, akTop, akRight];
+  FLblStatus.ShowHint:= True;
   // seFont off: with it on, the active style overrides Font.Color and SetError's
   // red would never show. SetStatus resolves its own colour via StyleServices.
   FLblStatus.StyleElements:= FLblStatus.StyleElements - [seFont];
+  FPanelTop.OnResize:= PanelTopResize;
 
   // --- row 1: From Unit [v]  [Fill From-classes] -- pick a unit first, then its
   //     component classes drop into the rules library as From-only conversions ---
@@ -4101,17 +4129,62 @@ procedure TConvRulesForm.SetStatus(const S: string);
 begin
   FStatusIsError:= False;
   RefreshStatusColor;
-  FLblStatus.Caption:= S;
+  ShowStatusText(S);
   if FStatusBar <> nil then
     FStatusBar.SimpleText:= S;
 end;
+
+procedure TConvRulesForm.ShowStatusText(const S: string);
+begin
+  FLblStatus.Caption:= S;
+  FLblStatus.Hint   := S;
+  FitStatusLine;
+end; // procedure
+
+procedure TConvRulesForm.FitStatusLine;
+var
+  LRect : TRect  ;
+  LRowH : Integer;
+  LDelta: Integer;
+  LCtl  : TControl;
+begin
+  if (FLblStatus = nil) or (FPanelTop = nil) then
+    Exit;
+  FLblStatus.Width:= FPanelTop.ClientWidth - 2 * STATUS_MARGIN;
+  Canvas.Font.Assign(FLblStatus.Font);
+  LRowH:= Canvas.TextHeight('Wg');
+  LRect:= Rect(0, 0, FLblStatus.Width, 0);
+  if FLblStatus.Caption <> '' then
+    DrawText(Canvas.Handle, PChar(FLblStatus.Caption), -1, LRect, DT_CALCRECT or DT_WORDBREAK);
+  LDelta:= StatusRows(LRect.Height, LRowH, STATUS_MAX_ROWS) * LRowH - FLblStatus.Height;
+  if LDelta = 0 then
+    Exit;
+  FPanelTop.DisableAlign;
+  try
+    for var I: Integer:= 0 to FPanelTop.ControlCount - 1 do
+    begin
+      LCtl:= FPanelTop.Controls[I];
+      if (LCtl <> FLblStatus) and (LCtl.Top > FLblStatus.Top) then
+        LCtl.Top:= LCtl.Top + LDelta;
+    end;
+    FLblStatus.Height:= FLblStatus.Height + LDelta;
+    FPanelTop.Height := FPanelTop.Height + LDelta;
+  finally
+    FPanelTop.EnableAlign;
+  end; // try
+end; // procedure
+
+procedure TConvRulesForm.PanelTopResize(Sender: TObject);
+begin
+  FitStatusLine;
+end; // procedure
 
 { Show a message in RED bold -- for blocked assignments and errors. }
 procedure TConvRulesForm.SetError(const S: string);
 begin
   FStatusIsError:= True;
   RefreshStatusColor;
-  FLblStatus.Caption:= S;
+  ShowStatusText(S);
   // The status bar has no per-message colour in SimplePanel mode; prefix so an
   // error still reads as one at the bottom of the form.
   if FStatusBar <> nil then

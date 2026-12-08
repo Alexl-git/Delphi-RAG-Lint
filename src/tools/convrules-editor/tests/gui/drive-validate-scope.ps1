@@ -7,7 +7,7 @@
 # Usage: pwsh -File drive-validate-scope.ps1 -Exe <path\ConvRulesEditor.exe>  (put a frozen drag-lint.exe beside it,
 # 1.20.6 or later, whose Win64 library index answers Bde.DBTables.TTable and FireDAC.Comp.Client.TFDTable).
 # Writes its fixture book under a fresh %TEMP%\validatescope-<id> folder and deletes it on exit.
-param([string]$Exe)
+param([string]$Exe, [string]$ProjectDb = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite')
 Add-Type -TypeDefinition @'
 using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
 public static class W {
@@ -246,7 +246,7 @@ $tmp = Join-Path $env:TEMP ('validatescope-' + [guid]::NewGuid().ToString('N').S
 $book = Join-Path $tmp 'Fix.rules'
 [IO.File]::WriteAllText($book, "#depth 2`r`n", [Text.Encoding]::ASCII)
 
-$p = Start-Process $Exe -ArgumentList "`"$book`"" -PassThru
+$p = Start-Process $Exe -ArgumentList "`"$book`" --project-db `"$ProjectDb`"" -PassThru
 try {
   $main = WaitCls $p.Id 'TConvRulesForm' 60
   Check 'main.window' ($main -ne [IntPtr]::Zero)

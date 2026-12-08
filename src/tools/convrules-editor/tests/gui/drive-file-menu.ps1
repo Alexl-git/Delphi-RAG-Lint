@@ -6,7 +6,7 @@
 # run under it (dlggap.save.not.run) and is reported once the dialog closes (dlggap.save.reported). RED on the
 # pre-dlggap exe: the dialog's native loop dispatched it and the book was written. -ProofNoDialogGate posts the
 # Save only AFTER the dialog is cancelled: both dlggap checks must then FAIL (the Save runs, nothing is refused).
-param([string]$Exe, [switch]$ProofNoDialogGate)
+param([string]$Exe, [string]$ProjectDb = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite', [switch]$ProofNoDialogGate)
 Add-Type -TypeDefinition @'
 using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
 public static class W {
@@ -224,7 +224,7 @@ function SaveDialogTo($procId, $path) {
   return ''
 }
 . "$PSScriptRoot\vcl-atoms.ps1"; 'NOTE  ' + (VclAtomsReclaim)   # GATELEAK: see drive-convert-tab.ps1 env.vcl.atoms
-$p = Start-Process $Exe -ArgumentList "`"$book`"" -PassThru
+$p = Start-Process $Exe -ArgumentList "`"$book`" --project-db `"$ProjectDb`"" -PassThru
 try {
   $main = [IntPtr]::Zero; $t0 = Get-Date
   while ($main -eq [IntPtr]::Zero -and ((Get-Date) - $t0).TotalSeconds -lt 60) { Start-Sleep -Milliseconds 500; $main = [W]::Tops($p.Id) | Where-Object { [W]::Cls($_) -eq 'TConvRulesForm' } | Select-Object -First 1; if ($null -eq $main) { $main = [IntPtr]::Zero } }
