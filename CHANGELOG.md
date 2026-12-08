@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
-## v1.67.0-alpha -- unreleased
+## v1.67.0-alpha -- 2026-12-08
 
 - MARKERS (MARKER-FIX): `review-marker-unused` judges a marker for a project-composition rule (`unit-used-by-no-unit`, `ancestor-not-in-project`, `dependent-project-not-recompiled`, ...) against the `--shared-db` peers too, so a marker that a peer project's finding still needs is no longer reported unused (G1). `shared-unit --add-project <name>` is repeatable: every name is added, in order, a name already listed is skipped, one write (G3; before, only the last one counted).
 - MANIFEST (MANIFEST-SAFE): a local drag-lint.json now replaces the installed one; sections are no longer merged. A `.drag-lint.json` that declares its own `"indexes"` block replaces outDir, exclude and sections of the explicit / %APPDATA% / exe-side manifest whole (owner ruling 2026-12-06, after a test folder's local sections were appended to the real ones and `index --all` re-indexed real DBs); its `settings` / `docs` keys still override key by key; a `.drag-lint.json` without `"indexes"` (CLI defaults only) changes no section. One stderr note names both files, once per run (not per `--jobs` worker). `manifest where` shows the local file and its effect (JSON key `local`); `selftest manifest-merge` runs the real loader. Precedence of the indexes block: local with `"indexes"` > explicit > %APPDATA% (layout v2) > beside the exe.
@@ -70,6 +70,9 @@ breaking changes** until v2.0.
 - REPO (ORM redo T11 rest): `repo gen-orm-tests` also tests the MStreams Writer / Reader, the TComponent stream, Assign and the interface Assign (deep copy), Initialize, and writes Test.ServerLoad.<T>.pas per keyed table (Load miss leaves the object unchanged; NULL survives Load + Save, category OrmNull). The field repository's NULL_FLAG is read (TOrmBinField.NotNull).
 - REPO (ORMGEN7, lint-clean output): generated test units use named fixture constants, bit-exact double / timestamp comparison, constant SQL (wrapped constants carry an emitted dl:ok), a fixture class TOrmFixture<T>; _CLIENT units of a keyless table no longer call Format without a specifier; enumeration stream handlers lose '_' (method-pascalcase); the server DI unit is uDIContainerConfig; the client DI unit and a long RegisterDependenciesServer carry an emitted dl:ok; generated units and regenerated region bodies carry no trailing whitespace (DEFAULTS167 turned trailing-whitespace on; region hashes ignore whitespace and update-orm keeps a whitespace-only difference byte for byte); the CLIENT base unit writes its two if / else positively (negated-condition-with-else). duplicate-code on generated per-table code stays (clone by design; needs a project rule_overrides row).
 - TESTS (ORM167): run_v167_ORM167_T11 (17 checks, dcc64 + private embedded Firebird) and run_v167_ORM167_O2_lint (5 checks); changed expectations in run_v166_ORMT2_A, run_v166_ORMT2_C, run_v165_ORMT_A3 and the BINALL goldens.
+- FIXES (NRFIX): noreturn-contract reads the declaration header for a call that comes before a split routine's body.
+- PERFORMANCE (REDFIX2): duplicate-code's over-cap bucket stream skips the shifted windows of a self-similar run (LSP loose-open of a 10k-line file 171 s -> 27 s CPU).
+- LINT (DISABLEFIX): `--disable` narrows what lint RUNS, not only what it reports, so a disabled rule costs no time; guard run_lint_disable_prunes_guard.ps1.
 
 ## v1.66.0-alpha -- 2026-12-05
 
