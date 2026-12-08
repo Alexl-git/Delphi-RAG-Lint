@@ -218,6 +218,9 @@ uses
   Winapi.TlHelp32,
   DLT.Paths;
 
+const
+  VERB_DRAIN_MS = 300;
+
 class function TS6.Repo(const pRel: string): string;
 begin
   var P: string:= TDLPaths.Repo(pRel);
@@ -525,6 +528,8 @@ function TS6Verb.Finish(pMs: Cardinal): Boolean;
 begin
   FOut:= FOut + FPipe.ReadToEnd(pMs);
   Result:= FPipe.WaitExit(0);
+  if Result then
+    FOut:= FOut + FPipe.ReadToEnd(VERB_DRAIN_MS);  // output written between the last slice and the exit is still in the pipe
 end;
 
 function TS6Verb.Pid: Cardinal;
