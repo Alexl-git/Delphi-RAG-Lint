@@ -14,6 +14,10 @@
          AFTER the implementation header that carries noreturn (forward declaration without it)
     H1   a line marked "// NOHINT" carries no noreturn-contract finding at all (the routine declares
          noreturn on its implementation header only: not "never returns ... not declared")
+  1.67 NRFIX: the FIRE line BeforeImpl (call BEFORE the implementation header that carries
+  noreturn) also pins the rule against the 1.67 extractor (EXT168-NORETFWD), which copies that
+  noreturn onto the forward declaration in the index; the rule reads the declaration header from
+  the parse tree there. The unfixed 1.67 build misses it (RED).
   Positive control: F* fire on the same build, so S1/H1 cannot pass with the rule off; the 1.65
   engine fails S1 and H1 (RED).
 
