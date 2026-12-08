@@ -580,6 +580,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ShouldKeep(const ARuleId: string; ADefaultDisabled: Boolean): Boolean;
+    /// <summary>Every rule id this configuration switches off explicitly: the
+    /// top-level "disabled" list (with --disable) plus the rule_overrides
+    /// entries that disable. ShouldKeep is False for each of them whatever the
+    /// rule's default.</summary>
+    /// <returns>The ids, possibly with duplicates; empty when none.</returns>
+    /// <remarks>DISABLEFIX-167: lets a lint run skip the work for these ids
+    /// (TLinter.DisabledRuleIds) instead of filtering its output only.</remarks>
+    function ExplicitlyDisabledIds: TArray<string>;
     /// <summary>Convenience: ShouldKeep(ARuleId, False).</summary>
     /// <param name="ARuleId"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: ShouldKeep(ARuleId, False).</returns>
@@ -1549,6 +1557,11 @@ begin
   if Contains(FDisabled, ARuleId) or Contains(FOvDisabled, ARuleId) then Exit(False);
   if ADefaultDisabled and (not Contains(FEnabled, ARuleId)) and (not Contains(FOvEnabled, ARuleId)) then Exit(False);
   Result:= True;
+end;
+
+function TLintConfig.ExplicitlyDisabledIds: TArray<string>;
+begin
+  Result:= FDisabled + FOvDisabled;
 end;
 
 function TLintConfig.IsEnabled(const ARuleId: string): Boolean;
