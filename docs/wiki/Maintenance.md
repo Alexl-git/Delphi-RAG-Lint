@@ -21,9 +21,15 @@ projects.
 third-party). These have no owning project folder, so they live together:
 
 ```
-C:\drag-lint-index\library-Win64.sqlite
-C:\drag-lint-index\library-Win32.sqlite
+<library folder>\library-Win64-D13.sqlite
+<library folder>\library-Win32-D13.sqlite
 ```
+
+The library folder is set by the manifest (`outDir`). In the installed layout v2
+it is `%LOCALAPPDATA%\drag-lint\library`; a manifest with no `outDir` keeps
+them beside itself. On a development tree it is whatever folder you named
+(ours is `C:\Projects\.drag-lint`). `resolve-dbs --platform win64` prints the
+exact path.
 
 ### Never guess a path -- ask the tool
 
@@ -335,8 +341,7 @@ the normal index command create a new database, then decide about the old copy.
    ```
 
    * **Keep** it until you have worked with the new index; it needs the disk
-     space of one library database (several GB per platform) and is never read
-     by drag-lint, because of its name.
+     space of one library database (several GB per platform) and drag-lint opens only the database named in the manifest, so the copy is never used.
    * **Restore** it (the new build failed or was stopped for good): stop engines
      as in step 1, delete or move away the new files, then move each
      `.before-fresh` file back to its old name, `-wal` and `-shm` included.
@@ -361,9 +366,7 @@ drag-lint index --all --only Library --platform win64 --jobs 1
 Our 1.67 run used one job per platform. Notes:
 
 * **Memory.** Plan on about 3 GB working set per process, about 5.5 GB for the
-  two. On our machine free RAM fell to about 4 GB during the run; a PC with 16
-  GB or less may start to page, and Windows or your tools may kill a waiting
-  helper process when memory is low.
+  two. On our machine free RAM fell to about 4 GB during the run.
 * **CPU.** Each process is CPU-bound and uses about one core per job; two
   processes plus a Defender scan (see "After an upgrade" above) can keep the whole PC busy. Do not start a project index at the same time: projects wait for
   the library.
