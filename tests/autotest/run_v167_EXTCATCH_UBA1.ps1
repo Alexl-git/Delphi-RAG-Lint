@@ -42,7 +42,7 @@ Check 'index built' (Test-Path $Db) $ixLog
 function Sql([string]$Q) {
   $raw = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --query $Q --db $Db --json --limit 0 2>$null }) -join "`n"
   $out = New-Object System.Collections.Generic.List[object]
-  try { $j = $raw | ConvertFrom-Json } catch { return ,@() }
+  try { $j = $raw | ConvertFrom-Json | ForEach-Object { $_ } } catch { return ,@() }
   $cols = @($j.columns | ForEach-Object { $_.name })
   foreach ($r in $j.rows) { $h = @{}; for ($i = 0; $i -lt $cols.Count; $i++) { $h[$cols[$i]] = $r[$i] }; $out.Add($h) }
   return ,$out.ToArray()
@@ -64,7 +64,7 @@ function Want([string]$N, [string]$Name, [int]$Line, [int]$Col, [string]$Kind, [
 # lint-all --json is a bare array with start_line.
 $lintRaw = (& { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $Db --json 2>$null }) -join "`n"
 $uba = @()
-try { $uba = @(($lintRaw | ConvertFrom-Json) | Where-Object { $_.rule -eq 'used-before-assignment' }) } catch { }
+try { $uba = @(($lintRaw | ConvertFrom-Json | ForEach-Object { $_ }) | Where-Object { $_.rule -eq 'used-before-assignment' }) } catch { }
 $ubaLines = @($uba | ForEach-Object { [int]$_.start_line }) | Sort-Object
 
 # ---- positive controls (green before and after) ----

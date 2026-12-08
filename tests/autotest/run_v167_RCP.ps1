@@ -72,7 +72,7 @@ function Fire-Lines([string]$Path, [switch]$WithDb) {
 }
 
 try {
-  $cat = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json --rules-dir $RulesDir 2>$null } | Out-String) | ConvertFrom-Json
+  $cat = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json --rules-dir $RulesDir 2>$null } | Out-String) | ConvertFrom-Json | ForEach-Object { $_ }
   $catRows = if ($cat.rules) { @($cat.rules) } else { @($cat) }
   $AllIds = (@($catRows | ForEach-Object { $_.id }) | Where-Object { $_ }) -join ','
 

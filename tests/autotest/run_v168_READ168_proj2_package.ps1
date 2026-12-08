@@ -35,11 +35,11 @@ $ixLog = (& { $ErrorActionPreference = 'Continue'; & $Exe index $Work --db $Db 2
 Check 'index built' (Test-Path $Db) $ixLog
 
 $pk = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --query "SELECT COUNT(*) FROM unit_uses WHERE section = 'package'" --db $Db --json 2>$null }) -join "`n"
-$pkN = -1; try { $pkN = [int](($pk | ConvertFrom-Json).rows[0][0]) } catch { }
+$pkN = -1; try { $pkN = [int](($pk | ConvertFrom-Json | ForEach-Object { $_ }).rows[0][0]) } catch { }
 Check 'P2 the index holds the .dpk contains rows (section package)' ($pkN -eq 2) "rows=$pkN $pk"
 
 $raw = (& { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $Db --json 2>$null }) -join "`n"
-$f = @(); try { $f = @($raw | ConvertFrom-Json | Where-Object { $_.rule_id -eq 'unit-used-by-no-unit' -or $_.rule -eq 'unit-used-by-no-unit' }) } catch { }
+$f = @(); try { $f = @($raw | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.rule_id -eq 'unit-used-by-no-unit' -or $_.rule -eq 'unit-used-by-no-unit' }) } catch { }
 $msgs = @($f | ForEach-Object { [string]$_.message })
 Check 'X1 B (listed by P.dpr and Pk.dpk, named by nobody) is reported "listed only by P.dpr"' (@($msgs | Where-Object { $_ -match 'Unit "B" is listed only by P\.dpr' }).Count -eq 1) ($msgs -join ' | ')
 Check 'P1 A (called by the program body) is not reported' (@($msgs | Where-Object { $_ -match '"A"' }).Count -eq 0) ($msgs -join ' | ')

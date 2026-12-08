@@ -53,7 +53,7 @@ function Run-Engine([string[]]$a) {
 }
 function Json-Of([string[]]$a) {
   $r = & { $ErrorActionPreference = 'Continue'; & $Exe @a 2>$null | Out-String }
-  try { return ($r | ConvertFrom-Json) } catch { return $null }
+  try { return ($r | ConvertFrom-Json | ForEach-Object { $_ }) } catch { return $null }
 }
 function Leaf([string]$p) { if ($p) { [IO.Path]::GetFileName($p) } else { '' } }
 function Names($rows, [string]$prop) { @($rows | ForEach-Object { "$($_.$prop)" }) -join ',' }

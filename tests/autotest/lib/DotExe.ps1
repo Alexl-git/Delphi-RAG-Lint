@@ -27,7 +27,7 @@ if ($null -eq $EnvValue) { $EnvValue = Get-Scoped 'DRAGLINT_DOT' }
 if (Test-Leaf $EnvValue) { $EnvValue; return }
 
 if ($SettingsPath -and (Test-Path -LiteralPath $SettingsPath -PathType Leaf)) {
-  $v = try { [string]((Get-Content -LiteralPath $SettingsPath -Raw | ConvertFrom-Json).dot) } catch { '' }
+  $v = try { [string]((Get-Content -LiteralPath $SettingsPath -Raw | ConvertFrom-Json | ForEach-Object { $_ }).dot) } catch { '' }
   if (Test-Leaf $v) { $v; return }
 }
 

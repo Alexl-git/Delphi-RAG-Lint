@@ -91,7 +91,7 @@ try {
   if ($Kind -eq 'paradox') { $suiteArgs += @('--pdx-source', (Join-Path $pdxDir 'tables'), '--pdx-helper', $pdxHelper) }
   if ($Keep) { $suiteArgs += '--keep' }
   $log = Join-Path $work 'suite.log'
-  & $suite @suiteArgs 2>&1 | Tee-Object -FilePath $log | ForEach-Object {
+  & { $ErrorActionPreference = 'Continue'; & $suite @suiteArgs 2>&1 } | Tee-Object -FilePath $log | ForEach-Object {
     if ($_ -match '^FAIL') { Write-Host $_ -ForegroundColor Red } elseif ($_ -match '^(SUMMARY|GROUP|SKIP)') { Write-Host $_ }
   }
   $code = $LASTEXITCODE
