@@ -25,7 +25,6 @@ enum-ordinal-persisted
 fan-in
 fan-out
 feature-envy
-global-form-variable
 global-only-uses-edge
 god-class
 goto-statement
