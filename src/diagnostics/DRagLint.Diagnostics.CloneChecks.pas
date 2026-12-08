@@ -381,6 +381,13 @@ var
           begin
             a := Lst[p];
             b := Lst[q];
+            { REDFIX2-167: a streamed bucket skips a window that overlaps the bucket's previous
+              window (Lst is ascending). Such a window is a shifted copy inside one self-similar
+              run (`X := X + n;` x 7500); pairing every one with the first window extended each
+              pair across the whole run -- O(run^2) per file (10k-line LSP open 171 s, 1.66 26 s).
+              The run's FIRST window still pairs with the anchor, so a family of distinct copies
+              is reported as before. }
+            if (Lst.Count > MaxBucket) and (b - Lst[q - 1] < W) then Continue;
             if not TokensEqual(a, b, W) then Continue; { hash-collision guard }
             { left-maximal: skip if this is a right-shift of a longer aligned match }
             if (a > 0) and (b > 0)

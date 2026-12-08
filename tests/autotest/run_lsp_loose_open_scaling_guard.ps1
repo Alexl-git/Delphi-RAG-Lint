@@ -127,6 +127,25 @@ $ratio = if ($s.CpuMs -gt 0) { [math]::Round($l.CpuMs / $s.CpuMs, 2) } else { 99
 Check "4x the lines costs under $MaxRatio x the CPU (near-linear)" ($ratio -lt $MaxRatio) "ratio=$ratio"
 Check "the $($l.Lines)-line open uses under $MaxLargeCpuMs ms CPU" ($l.CpuMs -lt $MaxLargeCpuMs) "cpu=$($l.CpuMs) ms"
 
+# REDFIX2-167: the 1.67 regression (171 s CPU at 10k lines) was duplicate-code's over-cap bucket
+# stream (NOISEFIX-167) pairing EVERY window of one self-similar run with the run's first window.
+# Its fix skips the run's shifted windows; this control keeps the stream itself alive: 450
+# DISTINCT copies of one routine body (every window bucket over the 400 cap, copies far apart)
+# still give one duplicate-code finding per later copy -- 449 (1.66 skipped the buckets: 0).
+$dupDir = Join-Path $WorkDir 'dup'; New-Item -ItemType Directory $dupDir | Out-Null
+$dupFile = Join-Path $dupDir 'uDup.pas'
+$sb = New-Object Text.StringBuilder
+[void]$sb.Append("unit uDup;`r`n`r`ninterface`r`n`r`nimplementation`r`n`r`n")
+for ($k = 0; $k -lt 450; $k++) {
+  [void]$sb.Append("procedure P$k(var A, B: Integer; const S: string);`r`nbegin`r`n  if A > B then A := B - Length(S) else B := A + Length(S);`r`n")
+  [void]$sb.Append("  while A < B do begin Inc(A, 2); Dec(B); end;`r`n  if S = '' then Exit;`r`n  A := A * B + Ord(S[1]) - Pos('x', S);`r`n  B := (A div 3) mod 7;`r`nend;`r`n`r`n")
+}
+[void]$sb.Append("end.`r`n")
+[IO.File]::WriteAllText($dupFile, $sb.ToString(), [Text.ASCIIEncoding]::new())
+$dupRaw = (& { $ErrorActionPreference = 'Continue'; & $Exe lint $dupFile --rule duplicate-code --json 2>$null }) -join "`n"
+$dup = @(); try { $dup = @($dupRaw | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object { $_.rule -eq 'duplicate-code' }) } catch { }
+Check 'CONTROL: duplicate-code still streams an over-cap family (450 distinct copies -> 449 findings)' ($dup.Count -eq 449) "findings=$($dup.Count)"
+
 if ($script:Failed) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'PASS' -ForegroundColor Green
 exit 0
