@@ -177,7 +177,8 @@ uses
   DLT.Area.T4e10 in 'areas\t4e10\DLT.Area.T4e10.pas',
   DLT.Area.T4fs2 in 'areas\t4fs2\DLT.Area.T4fs2.pas',
   DLT.Area.T4fs3 in 'areas\t4fs3\DLT.Area.T4fs3.pas',
-  DLT.Area.T4fs4 in 'areas\t4fs4\DLT.Area.T4fs4.pas';
+  DLT.Area.T4fs4 in 'areas\t4fs4\DLT.Area.T4fs4.pas',
+  DLT.Area.T4fs5 in 'areas\t4fs5\DLT.Area.T4fs5.pas';
 
 const
   EXIT_FAILED = 1;
