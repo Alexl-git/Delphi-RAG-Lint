@@ -14,6 +14,8 @@ uses
   DLT.T4e8.PluginHelpLine,
   DLT.T4e8.ProjectFacts,
   DLT.T4e8.PropDeclType,
+  DLT.T4e8.RefactChannelEiLi,
+  DLT.T4e8.RefactExtractInterface,
   DLT.T4e8.RefactLazyInit,
   DLT.T4e8.RefactNarrowParam,
   DLT.T4e8.RefactRedundantCast,

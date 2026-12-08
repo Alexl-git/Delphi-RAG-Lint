@@ -16,3 +16,5 @@ run_rename_delegation.ps1	DLT.T4e8.RenameDelegation	10
 run_refact_redundant_cast.ps1	DLT.T4e8.RefactRedundantCast	33
 run_refact_narrow_param.ps1	DLT.T4e8.RefactNarrowParam	27
 run_refact_lazy_init.ps1	DLT.T4e8.RefactLazyInit	61
+run_refact_channel_ei_li.ps1	DLT.T4e8.RefactChannelEiLi	10
+run_refact_extract_interface.ps1	DLT.T4e8.RefactExtractInterface	55
