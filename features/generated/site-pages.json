@@ -568,8 +568,8 @@
     "version": "1.66.0-alpha"
   },
   "features/happens-before.md": {
-    "hash": "a9508b549845412db2045130c52c0f984eb64667ac49f280837f5e95775a19e1",
-    "version": "1.66.0-alpha"
+    "hash": "cd8867b4529be9fff149499c06d35d69b4d3562ee69cb20003fce5c84f2a4eb0",
+    "version": "1.67.0-alpha"
   },
   "features/heavy-initialization.md": {
     "hash": "9427bbcb772feb5cf4220544fb8d721e36080b2b055a348ea4a116ac9a7fd4f0",

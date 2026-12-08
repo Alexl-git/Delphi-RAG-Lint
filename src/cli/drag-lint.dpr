@@ -419,6 +419,7 @@ uses
   DRagLint.Query.HappensBefore.Fields in '..\query\DRagLint.Query.HappensBefore.Fields.pas',
   DRagLint.Query.HappensBefore.Receiver in '..\query\DRagLint.Query.HappensBefore.Receiver.pas',
   DRagLint.Query.HappensBefore.Handlers in '..\query\DRagLint.Query.HappensBefore.Handlers.pas',
+  DRagLint.Query.HappensBefore.Pump in '..\query\DRagLint.Query.HappensBefore.Pump.pas',
   DRagLint.Query.HappensBefore in '..\query\DRagLint.Query.HappensBefore.pas',
   DRagLint.FieldRepo.Schema in '..\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.FieldRepo.FbImport in '..\sql\DRagLint.FieldRepo.FbImport.pas',

@@ -677,7 +677,9 @@ begin
   Writeln('                               <event>: write:<QName> | read:<QName> (unit variable, class var, instance field), call:<QName> (the call sites');
   Writeln('                               the index resolves to that routine), extcall:<Name>[,<Name>...] (calls of routines the index does not hold, by name),');
   Writeln('                               extwrite:<Name>[,<Name>...] (assignments to or through a variable the index does not hold), app-run:<program>|*');
-  Writeln('                               (the top-level Application.Run of that program block, * = every program), site:<file>:<line>[:<col>].');
+  Writeln('                               (the top-level Application.Run of that program block, * = every program), app-modal:<program>|*');
+  Writeln('                               (1.68: every place where the statements before Application.Run can pump messages -- a modal login form, a dialog,');
+  Writeln('                               ProcessMessages -- written in the program block or inside a routine it calls), site:<file>:<line>[:<col>].');
   Writeln('                               YES = every site of B runs after A (proven). NO = a B runs with no A before it (proven: A has no site, or');
   Writeln('                               every site of A runs after a site of B). MAY = not proven either way; every doubt answers MAY and each');
   Writeln('                               judged site carries a reason: a-not-on-every-path, a-in-other-routine, a-site-uncertain, a-sites-incomplete,');
@@ -691,6 +693,8 @@ begin
   Writeln('                               --preset randomize = --a extcall:Randomize --b extcall:Random.');
   Writeln('                               --preset format-settings = --a extwrite:FormatSettings --b extcall: of the RTL format / parse routines.');
   Writeln('                               --preset before-app-run --a <event> = B is app-run:* (does A happen before Application.Run?).');
+  Writeln('                               --preset before-login --a <event> = B is app-modal:* (does A happen before a modal login form or dialog');
+  Writeln('                               shown before Application.Run? 1.68).');
   Writeln('                               In-force question: --a free:<QName> / final-free:<QName> / held:<QName> is a STATE that lasts');
   Writeln('                               from a site of A until a re-assignment (free) or any other mention of the lock (held); B is often use:<QName>.');
   Writeln('                               free / final-free: YES = a site of B runs with A in force, NO = none can (b-never-after-a) or A never happens,');
@@ -2020,7 +2024,9 @@ begin
     Writeln('                               <event>: write:<QName> | read:<QName> (unit variable, class var, instance field), call:<QName> (the call sites');
     Writeln('                               the index resolves to that routine), extcall:<Name>[,<Name>...] (calls of routines the index does not hold, by name),');
     Writeln('                               extwrite:<Name>[,<Name>...] (assignments to or through a variable the index does not hold), app-run:<program>|*');
-    Writeln('                               (the top-level Application.Run of that program block, * = every program), site:<file>:<line>[:<col>].');
+    Writeln('                               (the top-level Application.Run of that program block, * = every program), app-modal:<program>|*');
+    Writeln('                               (1.68: every place where the statements before Application.Run can pump messages -- a modal login form, a dialog,');
+    Writeln('                               ProcessMessages -- written in the program block or inside a routine it calls), site:<file>:<line>[:<col>].');
     Writeln('                               YES = every site of B runs after A (proven). NO = a B runs with no A before it (proven: A has no site, or');
     Writeln('                               every site of A runs after a site of B). MAY = not proven either way; every doubt answers MAY and each');
     Writeln('                               judged site carries a reason: a-not-on-every-path, a-in-other-routine, a-site-uncertain, a-sites-incomplete,');
@@ -2034,6 +2040,8 @@ begin
     Writeln('                               --preset randomize = --a extcall:Randomize --b extcall:Random.');
     Writeln('                               --preset format-settings = --a extwrite:FormatSettings --b extcall: of the RTL format / parse routines.');
     Writeln('                               --preset before-app-run --a <event> = B is app-run:* (does A happen before Application.Run?).');
+    Writeln('                               --preset before-login --a <event> = B is app-modal:* (does A happen before a modal login form or dialog');
+    Writeln('                               shown before Application.Run? 1.68).');
     Writeln('                               In-force question: --a free:<QName> / final-free:<QName> / held:<QName> is a STATE that lasts');
     Writeln('                               from a site of A until a re-assignment (free) or any other mention of the lock (held); B is often use:<QName>.');
     Writeln('                               free / final-free: YES = a site of B runs with A in force, NO = none can (b-never-after-a) or A never happens,');

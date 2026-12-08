@@ -15,7 +15,9 @@ interface
 /// <remarks>
 /// Built: `randomize` (A = extcall:Randomize, B = extcall:Random); `format-settings`
 /// (A = extwrite:FormatSettings, B = extcall: of the RTL routines that format or parse with the
-/// global settings); `before-app-run` (A = the caller's --a, B = app-run:*).
+/// global settings); `before-app-run` (A = the caller's --a, B = app-run:*); `before-login` (1.68 HB-LOGIN,
+/// G-67: A = the caller's --a, B = app-modal:*, every place where the program-block prefix can pump messages,
+/// e.g. a modal login form shown before Application.Run).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.HappensBefore.Validate (DRagLint.CLI.HappensBefore.pas)</para>
 /// <para>Calls: SameText</para>
@@ -69,11 +71,12 @@ const
   PRESET_RANDOMIZE = 'randomize';
   PRESET_FORMAT_SETTINGS = 'format-settings';
   PRESET_BEFORE_APP_RUN = 'before-app-run';
+  PRESET_BEFORE_LOGIN = 'before-login';
   { the RTL routines that format or parse with the global FormatSettings when no settings argument is given }
   FORMAT_SETTINGS_USERS = 'Format,FormatFloat,FormatCurr,FormatDateTime,FloatToStr,FloatToStrF,CurrToStr,CurrToStrF,' +
     'StrToFloat,StrToFloatDef,TryStrToFloat,StrToCurr,StrToCurrDef,TryStrToCurr,DateToStr,TimeToStr,DateTimeToStr,' +
     'StrToDate,StrToDateDef,TryStrToDate,StrToTime,StrToTimeDef,TryStrToTime,StrToDateTime,StrToDateTimeDef,TryStrToDateTime';
-  PRESET_NAMES: array[0..5] of string = (PRESET_RANDOMIZE, PRESET_FORMAT_SETTINGS, PRESET_BEFORE_APP_RUN,
+  PRESET_NAMES: array[0..6] of string = (PRESET_RANDOMIZE, PRESET_FORMAT_SETTINGS, PRESET_BEFORE_APP_RUN, PRESET_BEFORE_LOGIN,
     PRESET_USE_AFTER_FREE, PRESET_FINALIZATION, PRESET_LOCK_HELD_WHEN);
   TARGET_PRESETS: array[0..2] of string = (PRESET_USE_AFTER_FREE, PRESET_FINALIZATION, PRESET_LOCK_HELD_WHEN);
   TARGET_PRESET_KINDS: array[0..2] of THbvEventKind = (hekFree, hekFinalFree, hekHeld);
@@ -101,6 +104,8 @@ begin
   end
   else if SameText(pPreset, PRESET_BEFORE_APP_RUN) then
     pB:= KIND_CODES[hekAppRun] + EVENT_SEP + APP_RUN_ALL
+  else if SameText(pPreset, PRESET_BEFORE_LOGIN) then
+    pB:= KIND_CODES[hekAppModal] + EVENT_SEP + APP_RUN_ALL
   else
     Result:= False;
 end;

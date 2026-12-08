@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.68.0-alpha -- unreleased
+
+- HAPPENS-BEFORE (HB-LOGIN, G-67, 1.52 question HBEVORD-Q1): a modal login form shown before Application.Run. New event `app-modal:<program>|*` (every place where the statements before Application.Run can pump messages -- ShowModal, ProcessMessages, a dialog -- written in the program block or inside a routine it calls, at any depth through resolved call edges) and preset `happens-before --preset before-login --a <event>` (B = app-modal:*: does A happen before the login form shows?). The handler-order heuristic of check-init / happens-before (ruling HB5) now also sees such a pump inside a ROUTINE the prefix calls and leaves the handlers unordered (a check-init SET with relied-on-handler-order across a login routine becomes MAY-BE-UNSET; the why names the pump and the call chain). Read-only, no new index fact. Runner run_v168_HBLOGIN.ps1.
+
 ## v1.67.0-alpha -- 2026-12-08
 
 - MARKERS (MARKER-FIX): `review-marker-unused` judges a marker for a project-composition rule (`unit-used-by-no-unit`, `ancestor-not-in-project`, `dependent-project-not-recompiled`, ...) against the `--shared-db` peers too, so a marker that a peer project's finding still needs is no longer reported unused (G1). `shared-unit --add-project <name>` is repeatable: every name is added, in order, a name already listed is skipped, one write (G3; before, only the last one counted).

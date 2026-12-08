@@ -591,6 +591,7 @@
         <DCCReference Include="..\query\DRagLint.Query.HappensBefore.Fields.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.HappensBefore.Receiver.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.HappensBefore.Handlers.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.HappensBefore.Pump.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.HappensBefore.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Schema.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.FbImport.pas"/>
