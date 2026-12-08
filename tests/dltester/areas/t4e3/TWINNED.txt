@@ -12,3 +12,4 @@ run_fieldrepo_calcgen.ps1	DLT.T4e3.Calcgen	29
 run_v160_FRWRITE.ps1	DLT.T4e3.V160Frwrite	49
 run_v156_GCW.ps1	DLT.T4e3.V156Gcw	32
 run_fieldrepo_dfmread.ps1	DLT.T4e3.FieldrepoDfmread	71
+run_fieldrepo_dfmwrite.ps1	DLT.T4e3.FieldrepoDfmwrite	135
