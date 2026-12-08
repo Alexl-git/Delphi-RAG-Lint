@@ -1178,9 +1178,18 @@ drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-
 | `--include-only` |  |  |  |
 | `--project` | `<file.dproj>` |  |  |
 | `--build-config` | `<Release\|Debug\|name>` |  |  |
-| `--recompile` |  |  |  |
+| `--all` |  |  |  |
+| `--fresh` |  |  |  |
+| `--only` | `<Library>` |  |  |
+| `--platform` | `<p>` |  |  |
+| `--sequential` |  |  |  |
+| `--no-keep` |  |  |  |
+| `--progress-sec` | `<n>` |  |  |
 | `--rebuild` |  |  |  |
+| `--config` | `<path>` |  |  |
 | `--dry-run` |  |  |  |
+| `--fresh-into` | `<file>` |  |  |
+| `--recompile` |  |  |  |
 | `--rule-cache-warm` | `background\|wait\|off` |  |  |
 
 Described in:
@@ -1190,6 +1199,7 @@ Described in:
 * [Format Whole Project with YADF](../../docs/wiki/Format-Whole-Project-with-YADF.md)
 * [Include-file indexing and IF evaluation](../../docs/wiki/inc-indexing.md)
 * [Index a project against its active build config](../../docs/wiki/index-build-config.md)
+* [Rebuild platform libraries from scratch (index --all --fresh)](../../docs/wiki/Maintenance.md)
 * [Rebuild Index for This Project](../../docs/wiki/Rebuild-Index-for-This-Project.md)
 * [Rescan this unit](../../docs/wiki/Rescan-this-unit.md)
 * [Library path of the project's Delphi](../../docs/wiki/target-bds-library-path.md)

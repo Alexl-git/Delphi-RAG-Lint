@@ -215,7 +215,7 @@ The platform library index holds the RTL, VCL, FireDAC and third-party units on
 your Library and Browsing paths, one database per platform. Everything below is
 done with the ordinary `index` verb on the `Library` section of the manifest.
 "On our machine" timings below are one development PC with a fast SSD; yours
-will differ.
+will differ. [Step-by-step page on the website](https://www.delphi-rag-lint.com/products/dl/library-indexes/).
 
 *Last checked against: drag-lint 1.67.0-alpha.*
 
@@ -302,9 +302,56 @@ place. On our machine, for the 1.67 upgrade, a fresh build of Win32 (6966
 files) and Win64 (7162 files) took about 1 h 50 min to 1 h 55 min each, against
 about 2.5 hours each for an update or in-place re-parse.
 
-There is no single "rebuild the library from scratch" verb. The honest manual
-way is: stop everything that holds the database, move the old files aside, let
-the normal index command create a new database, then decide about the old copy.
+**From 1.68: `index --all --fresh`.** One command rebuilds every platform
+library of the manifest from scratch, all platforms in parallel:
+
+```
+drag-lint index --all --fresh --dry-run           # the plan and the preflight verdicts; writes nothing
+drag-lint index --all --fresh                     # every platform library, in parallel
+drag-lint index --all --fresh --platform win64    # one platform
+drag-lint index --all --fresh --sequential        # one platform after the other
+drag-lint index --all --fresh --no-keep           # delete the old copy after a successful swap
+```
+
+What it does:
+
+* One child engine per platform library. Each builds a NEW file,
+  `<db>.fresh`, next to the live database. The live database keeps answering
+  queries the whole time.
+* When a child finishes cleanly, the old files (`-wal` and `-shm` included) are
+  renamed to `<db>.before-fresh` and the new file becomes `<db>`. If an older
+  `.before-fresh` copy is there, it is replaced: one old copy is kept.
+  `--no-keep` deletes the old copy after the swap.
+* If a child fails, is killed or is stopped, the live database stays as it was.
+  Its `<db>.fresh` file stays too. Run the same command again: the build
+  resumes file by file and then swaps.
+* Each child writes its output to `<db>.fresh.log`. The command prints one
+  progress line per platform every 60 seconds (`--progress-sec <n>`): files
+  done / total and an ETA. The total is the file count of the old database. At
+  the end it prints one summary line per platform.
+* Exit code: 0 when every platform was swapped in, 1 when any platform failed
+  (that platform's old database is still live), 2 when the preflight refused,
+  4 when `stop-now` stopped the run.
+
+The preflight runs before anything is written. `--dry-run` prints it and stops:
+
+| Check | Threshold | Result |
+|---|---|---|
+| A library database is held open (an engine, the IDE plugin, an editor) | the file cannot be opened without sharing | refused, exit 2. Run `drag-lint ide-release --seconds 900`, then `drag-lint stop-now --db <db>`, then run again |
+| Another index run is writing a library database | its `.indexing.lock` | refused, exit 2 |
+| Disk, per drive | the old size + 25 % for each new file (4 GB when there is no old database), minus what a part-built `.fresh` file already holds | refused, exit 2, when the free space is smaller |
+| Free RAM | about 3 GB per child (the 1.67 run: two children together used about 5.5 GB working set) | fewer children at once, with a WARNING; one at a time when only one fits |
+
+Set `DRAGLINT_FRESH_MB_PER_JOB` to change the 3 GB per child.
+
+If the database is opened again while the build runs (you restart the IDE),
+the build still finishes, but the swap is refused. The summary says
+"built, NOT swapped". Release the database as above and run the same command
+again: every file is up to date, so it only swaps.
+
+**Older versions (before 1.68), or as a fallback.** Stop everything that holds
+the database, move the old files aside, let the normal index command create a
+new database, then decide about the old copy.
 
 1. Stop what holds the database (see e). Close the IDE or hold its plugin, stop
    running engines:
@@ -355,7 +402,9 @@ against the fresh-file way; the measured speed-up above is for a fresh file.
 
 ### e. Win32 and Win64 in parallel
 
-The two platforms use two different databases, so two processes can run at the
+From 1.68, `index --all --fresh` (see d) runs the platforms in parallel for
+you, from scratch. For an in-place update or re-parse, or on an older version:
+the two platforms use two different databases, so two processes can run at the
 same time: open two terminals and run one command in each.
 
 ```

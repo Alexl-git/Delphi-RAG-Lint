@@ -708,6 +708,7 @@ uses
   DRagLint.CLI.CycleFix in 'DRagLint.CLI.CycleFix.pas',
   DRagLint.CLI.UnitContext in 'DRagLint.CLI.UnitContext.pas',
   DRagLint.CLI.LibraryReady in 'DRagLint.CLI.LibraryReady.pas',
+  DRagLint.CLI.LibraryFresh in 'DRagLint.CLI.LibraryFresh.pas',
   DRagLint.CLI.HelpText in 'DRagLint.CLI.HelpText.pas',
   DRagLint.CLI.LibraryMarker in 'DRagLint.CLI.LibraryMarker.pas',
   DRagLint.CLI.Common in 'DRagLint.CLI.Common.pas',
