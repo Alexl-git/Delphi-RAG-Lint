@@ -41,14 +41,14 @@ uses
   DLT.T5bs2.Common;
 
 const
-  cRule = 'unused-enum-value';
-  cDir = 'tests\lint-project\unused-enum-value';
-  cWant = 3;
-  cTriggers: array[0..2] of string = ('TRIGGER-UNUSED', 'TRIGGER-ALSO', 'TRIGGER-SPARE');
-  cControls: array[0..10] of string = ('CONTROL-READ', 'CONTROL-LOWHIGH', 'CONTROL-CAST', 'CONTROL-ORD', 'CONTROL-SUCC', 'CONTROL-PROP', 'CONTROL-NONE',
+  CRule = 'unused-enum-value';
+  CDir = 'tests\lint-project\unused-enum-value';
+  CWant = 3;
+  CTriggers: array[0..2] of string = ('TRIGGER-UNUSED', 'TRIGGER-ALSO', 'TRIGGER-SPARE');
+  CControls: array[0..10] of string = ('CONTROL-READ', 'CONTROL-LOWHIGH', 'CONTROL-CAST', 'CONTROL-ORD', 'CONTROL-SUCC', 'CONTROL-PROP', 'CONTROL-NONE',
     'CONTROL-TYPEMARK-A', 'CONTROL-TYPEMARK-B', 'CONTROL-FILLER-0', 'CONTROL-FILLER-1');
-  cLoop = 'for I:= Low(TIterated) to High(TIterated) do N:= N + 1;';
-  cMarkText = '// dl:ok unused-enum-value -- REVIEWED 2026-10-28 values mirror stored ordinals';
+  CLoop = 'for I:= Low(TIterated) to High(TIterated) do N:= N + 1;';
+  CMarkText = '// dl:ok unused-enum-value -- REVIEWED 2026-10-28 values mirror stored ordinals';
 
 function LineOfText(const pFile, pText: string): Integer;
 begin
@@ -63,7 +63,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t5bs2enum');
   try
-    var Fixture: string:= TDLPaths.Repo(cDir + '\uUnusedEnum.pas');
+    var Fixture: string:= TDLPaths.Repo(CDir + '\uUnusedEnum.pas');
     TDirectory.CreateDirectory(Fx.P('src'));
     TFile.Copy(Fixture, Fx.P('src\uUnusedEnum.pas'), True);
     var Ix: TDLProcResult:= TT3.Go(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
@@ -73,9 +73,9 @@ begin
 
     var All: TArray<TTwinFind>:= TT5.Json(Fx, ['lint-all', '--db', Fx.Db]);
     FRec.Add('run 1 is not vacuous (lint-all returned findings)', Length(All) > 0, 'total=' + IntToStr(Length(All)));
-    var A: TArray<TTwinFind>:= TT5.OfRule(All, cRule);
-    FRec.Add('run 1 ON by default: exactly 3 findings', Length(A) = cWant, 'count=' + IntToStr(Length(A)));
-    for var T: string in cTriggers do
+    var A: TArray<TTwinFind>:= TT5.OfRule(All, CRule);
+    FRec.Add('run 1 ON by default: exactly 3 findings', Length(A) = CWant, 'count=' + IntToStr(Length(A)));
+    for var T: string in CTriggers do
     begin
       var L: Integer:= TT5.LineOf(Fixture, T);
       FRec.Add(T + ' fires', TT5.CountAt(A, L) = 1, 'line=' + IntToStr(L));
@@ -89,7 +89,7 @@ begin
         Seen:= True;
       end;
     FRec.Add('message names the type and value', Seen and MatchesMask(Msg, '*TMixed.mxUnused*'), Msg);
-    for var C: string in cControls do
+    for var C: string in CControls do
     begin
       var L: Integer:= TT5.LineOf(Fixture, C);
       FRec.Add(C + ' stays silent', TT5.CountAt(A, L) = 0, 'line=' + IntToStr(L));
@@ -100,17 +100,17 @@ begin
     var Stale: Integer:= TT5.CountAt(TT5.OfRule(All, 'review-marker-stale'), MarkedLine);
     FRec.Add('unhashed type marker: exactly one no-@hash hint, on the type line', Stale = 1, 'count=' + IntToStr(Stale));
 
-    FRec.Add('run 2 --rule: same 3 findings', Length(TT5.OfRule(TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--rule', cRule]), cRule)) = cWant);
-    var R2d: TArray<TTwinFind>:= TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--disable', cRule]);
-    FRec.Add('run 2 --disable: no finding of the rule', Length(TT5.OfRule(R2d, cRule)) = 0, 'total=' + IntToStr(Length(R2d)));
+    FRec.Add('run 2 --rule: same 3 findings', Length(TT5.OfRule(TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--rule', CRule]), CRule)) = CWant);
+    var R2d: TArray<TTwinFind>:= TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--disable', CRule]);
+    FRec.Add('run 2 --disable: no finding of the rule', Length(TT5.OfRule(R2d, CRule)) = 0, 'total=' + IntToStr(Length(R2d)));
 
     var Sc: string:= Fx.P('src\uUnusedEnum.pas');
     var Txt: string:= TFile.ReadAllText(Sc, TEncoding.ASCII);
-    FRec.Add('fixture spells the Low/High loop', Txt.Contains(cLoop));
-    FRec.Add('fixture spells the type marker', Txt.Contains(cMarkText));
-    TFile.WriteAllText(Sc, Txt.Replace(cLoop, 'N:= N + 1;').Replace(cMarkText, '// marker removed'), TEncoding.ASCII);
+    FRec.Add('fixture spells the Low/High loop', Txt.Contains(CLoop));
+    FRec.Add('fixture spells the type marker', Txt.Contains(CMarkText));
+    TFile.WriteAllText(Sc, Txt.Replace(CLoop, 'N:= N + 1;').Replace(CMarkText, '// marker removed'), TEncoding.ASCII);
     TT3.Go(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
-    var C3: TArray<TTwinFind>:= TT5.OfRule(TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--rule', cRule]), cRule);
+    var C3: TArray<TTwinFind>:= TT5.OfRule(TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--rule', CRule]), CRule);
     FRec.Add('run 3 Low/High removed -> TIterated.itB fires', TT5.CountAt(C3, TT5.LineOf(Fixture, 'CONTROL-LOWHIGH')) = 1, 'count=' + IntToStr(Length(C3)));
     FRec.Add('run 3 type marker removed -> tmUnusedA fires', TT5.CountAt(C3, TT5.LineOf(Fixture, 'CONTROL-TYPEMARK-A')) = 1);
     FRec.Add('run 3 type marker removed -> tmUnusedB fires', TT5.CountAt(C3, TT5.LineOf(Fixture, 'CONTROL-TYPEMARK-B')) = 1);
@@ -133,10 +133,10 @@ end;
 function CheckIds: TArray<string>;
 begin
   Result:= ['index exits 0', 'run 1 is not vacuous (lint-all returned findings)', 'run 1 ON by default: exactly 3 findings'];
-  for var T: string in cTriggers do
+  for var T: string in CTriggers do
     Result:= Result + [T + ' fires'];
   Result:= Result + ['message names the type and value'];
-  for var C: string in cControls do
+  for var C: string in CControls do
     Result:= Result + [C + ' stays silent'];
   Result:= Result + ['type-level marker is NOT reported unused', 'positive control: a type marker with nothing to suppress IS reported unused',
     'unhashed type marker: exactly one no-@hash hint, on the type line', 'run 2 --rule: same 3 findings', 'run 2 --disable: no finding of the rule',

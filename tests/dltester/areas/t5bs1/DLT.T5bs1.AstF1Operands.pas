@@ -72,7 +72,7 @@ begin
     'mutable-global-variable with no section attribution (enclosing_symbol_id NULL): today, the CONTROL line is reported too'];
 end;
 
-procedure TDLT5bs1AstF1OperandsTest.SetupFixture;
+procedure TDLT5bs1AstF1OperandsTest.SetupFixture;  // dl:ok duplicate-code@4850 -- REVIEWED 2026-12-07 LINT168: twin of a runner script: the repeated block is the runner check shape transcribed 1:1, extracting it would break the map to the runner and couple unrelated twins
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t5bs1astf1');

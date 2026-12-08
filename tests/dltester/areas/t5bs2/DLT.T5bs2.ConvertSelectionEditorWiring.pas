@@ -38,8 +38,8 @@ uses
   DLT.Paths;
 
 const
-  cNoCall = 'Register does not call RegisterConvertSelectionEditor';
-  cMinVerbs = 2;
+  CNoCall = 'Register does not call RegisterConvertSelectionEditor';
+  CMinVerbs = 2;
 
 function RegisterBody(const pText: string): string;
 begin
@@ -51,13 +51,13 @@ function Wiring(const pWizard, pDpk, pUnit: string; const pCaptions: TArray<stri
 begin
   Result:= nil;
   if not TRegEx.IsMatch(RegisterBody(pWizard), '\bRegisterConvertSelectionEditor\b', [roIgnoreCase]) then
-    Result:= Result + [cNoCall];
+    Result:= Result + [CNoCall];
   if not TRegEx.IsMatch(pDpk, 'DragLint\.Plugin\.ConvertSelectionEditor in ', [roIgnoreCase]) then
     Result:= Result + ['dclDragLintWizard.dpk does not contain the unit'];
   var Verbs: TArray<string>:= nil;
   for var M: TMatch in TRegEx.Matches(pUnit, 'CONVERT_VERB_\w+\s*=\s*''([^'']+)''') do
     Verbs:= Verbs + [M.Groups[1].Value];
-  if Length(Verbs) < cMinVerbs then
+  if Length(Verbs) < CMinVerbs then
     Result:= Result + [Format('expected 2 verb captions in the unit, found %d', [Length(Verbs)])];
   for var V: string in Verbs do
   begin
@@ -99,7 +99,7 @@ begin
   var Ctrl: TArray<string>:= Wiring(Mutated, Dpk, UnitText, Captions);
   var Caught: Boolean:= False;
   for var S: string in Ctrl do
-    if S = cNoCall then
+    if S = CNoCall then
       Caught:= True;
   FRec.Add('positive control: the guard fails with the Register call removed', Caught, string.Join('; ', Ctrl));
 end;

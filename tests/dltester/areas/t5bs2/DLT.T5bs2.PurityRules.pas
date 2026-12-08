@@ -40,9 +40,9 @@ uses
   DLT.T5bs2.Common;
 
 const
-  cDiscard = 'discarded-effect-free-result';
-  cQuery = 'query-name-with-effect';
-  cWantQuery = 2;
+  CDiscard = 'discarded-effect-free-result';
+  CQuery = 'query-name-with-effect';
+  CWantQuery = 2;
 
 function FirstLine(const pFile, pPattern: string): Integer;
 begin
@@ -69,7 +69,7 @@ end;
 
 function StoredFact(pFx: TC4Fx; const pName: string): string;
 begin
-  var R: TTwinRows:= TT3.Sql(pFx, pFx.Db, 'select f.effect_summary as es, f.effect_witness as ew from symbol_facts f join symbols s on s.id = f.symbol_id where s.name = ''' + pName + '''');
+  var R: TTwinRows:= TT3.Sql(pFx, pFx.Db, 'select f.effect_summary as es, f.effect_witness as ew from symbol_facts f join symbols s on s.id = f.symbol_id where s.name = ''' + pName + '''');  // dl:ok sql-injection-concat@bb0e -- REVIEWED 2026-12-07 LINT168: test fixture: pName is a literal symbol name of the fixture under test, the query runs read-only on a throwaway index DB, no user input reaches it
   if R.Count <> 1 then
     Exit('');
   Result:= R.Cell(0, 'es') + ' ~ ' + R.Cell(0, 'ew');
@@ -88,13 +88,13 @@ begin
     var WrapLine: Integer:= FirstLine(Fixture, '^\s*Twice\(6\);');
 
     var F0: TArray<TTwinFind>:= TT5.Json(Fx, ['lint-all', '--db', Fx.Db]);
-    var D0: TArray<TTwinFind>:= TT5.OfRule(F0, cDiscard);
-    var Off1: Integer:= Length(TT5.OfRule(F0, cQuery));
-    var F3: TArray<TTwinFind>:= TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--disable', cDiscard]);
-    var Off3: Integer:= Length(TT5.OfRule(F3, cDiscard));
-    var F: TArray<TTwinFind>:= TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--enable', cDiscard + ',' + cQuery]);
-    var D: TArray<TTwinFind>:= TT5.OfRule(F, cDiscard);
-    var Q: TArray<TTwinFind>:= TT5.OfRule(F, cQuery);
+    var D0: TArray<TTwinFind>:= TT5.OfRule(F0, CDiscard);
+    var Off1: Integer:= Length(TT5.OfRule(F0, CQuery));
+    var F3: TArray<TTwinFind>:= TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--disable', CDiscard]);
+    var Off3: Integer:= Length(TT5.OfRule(F3, CDiscard));
+    var F: TArray<TTwinFind>:= TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--enable', CDiscard + ',' + CQuery]);
+    var D: TArray<TTwinFind>:= TT5.OfRule(F, CDiscard);
+    var Q: TArray<TTwinFind>:= TT5.OfRule(F, CQuery);
     var DOne: Boolean:= Length(D) = 1;
 
     FRec.Add('onDiscard', (Length(D0) = 1) and (D0[0].Line = StmtLine), 'd0=' + IntToStr(Length(D0)) + ' stmtLine=' + IntToStr(StmtLine));
@@ -107,7 +107,7 @@ begin
     FRec.Add('a3', TT5.CountLike(D, '*FillOut*') = 0);
     FRec.Add('a7(wrap)', TT5.CountAt(D, WrapLine) = 0, 'wrapLine=' + IntToStr(WrapLine));
     FRec.Add('a8(evidence)', DOne and MatchesMask(D[0].Msg, '*effect_free=1*'));
-    FRec.Add('a4', (Length(Q) = cWantQuery) and (TT5.CountLike(Q, '*GetAndBump*') = 1), IntToStr(Length(Q)));
+    FRec.Add('a4', (Length(Q) = CWantQuery) and (TT5.CountLike(Q, '*GetAndBump*') = 1), IntToStr(Length(Q)));
     FRec.Add('a5', TT5.CountLike(Q, '*IsReady*') = 0);
     FRec.Add('a6', TT5.CountLike(Q, '*GetCount*') = 0);
     var MPath: string:= StoredFact(Fx, 'GetPath');

@@ -42,9 +42,9 @@ uses
   DLT.T5bs2.Common;
 
 const
-  cRule = 'rtti-unavailable';
-  cDir = 'tests\lint-project\rtti-unavailable';
-  cMinExpect = 10;
+  CRule = 'rtti-unavailable';
+  CDir = 'tests\lint-project\rtti-unavailable';
+  CMinExpect = 10;
 
 function RuleFindings(pFx: TC4Fx; const pArgs: array of string): TArray<TTwinFind>;
 begin
@@ -53,7 +53,7 @@ begin
     A:= A + [S];
   Result:= nil;
   for var F: TTwinFind in TT5.Json(pFx, A) do
-    if F.Rule = cRule then
+    if F.Rule = CRule then
       Result:= Result + [F];
 end;
 
@@ -108,8 +108,8 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t5bs2rtti');
   try
-    TT5.CopySrc(Fx, cDir, 'src');
-    TT5.CopySrc(Fx, cDir + '\lib', 'lib');
+    TT5.CopySrc(Fx, CDir, 'src');
+    TT5.CopySrc(Fx, CDir + '\lib', 'lib');
     var Db: string:= Fx.P('rtti.sqlite');
     var LibDb: string:= Fx.P('library-rtti.sqlite');
     var Ix: TDLProcResult:= TT3.Go(Fx, ['index', Fx.P('src'), '--db', Db]);
@@ -120,9 +120,9 @@ begin
     var WantK: TArray<string>:= Expected(Objects, 'EXPECT');
     var LibK: TArray<string>:= Expected(Objects, 'LIBONLY');
     var Want: string:= SortedKeys(WantK);
-    FRec.Add('CONTROL the fixture names expectations', (Length(WantK) >= cMinExpect) and (Length(LibK) = 1), Format('%d EXPECT, %d LIBONLY', [Length(WantK), Length(LibK)]));
+    FRec.Add('CONTROL the fixture names expectations', (Length(WantK) >= CMinExpect) and (Length(LibK) = 1), Format('%d EXPECT, %d LIBONLY', [Length(WantK), Length(LibK)]));
 
-    var Hits: TArray<TTwinFind>:= RuleFindings(Fx, ['--db', Db, '--library-db', 'none', '--rule', cRule]);
+    var Hits: TArray<TTwinFind>:= RuleFindings(Fx, ['--db', Db, '--library-db', 'none', '--rule', CRule]);
     var InObj: TArray<TTwinFind>:= InObjects(Hits);
     var Got: string:= KeysOf(InObj);
     FRec.Add('RUN 1 exactly the EXPECT lines fire, with sub-kind and severity', Got = Want, 'got [' + Got + '] want [' + Want + ']');
@@ -137,22 +137,22 @@ begin
       Format('%d vs %d finding(s); got [%s]', [Length(Off), Length(Hits), OffGot]));
 
     var CliPas: string:= TDLPaths.Repo('src\cli\DRagLint.CLI.pas');
-    if TFile.Exists(CliPas) and TFile.ReadAllText(CliPas).Contains('''' + cRule + '''') then
+    if TFile.Exists(CliPas) and TFile.ReadAllText(CliPas).Contains('''' + CRule + '''') then
     begin
-      var OnE: TArray<TTwinFind>:= RuleFindings(Fx, ['--db', Db, '--library-db', 'none', '--enable', cRule]);
+      var OnE: TArray<TTwinFind>:= RuleFindings(Fx, ['--db', Db, '--library-db', 'none', '--enable', CRule]);
       FRec.Add('RUN 3 --enable turns it on (same findings as --rule)', Length(OnE) = Length(Hits), Format('%d vs %d', [Length(OnE), Length(Hits)]));
     end
     else
       FRec.Add('RUN 3 --enable turns it on (same findings as --rule)', True, 'SKIP: DRagLint.CLI.pas does not name the rule (the runner skips too)');
 
     var OneF: TArray<TTwinFind>:= nil;
-    for var F: TTwinFind in TT5.Json(Fx, ['lint', Objects, '--db', Db, '--library-db', 'none', '--rule', cRule]) do
-      if F.Rule = cRule then
+    for var F: TTwinFind in TT5.Json(Fx, ['lint', Objects, '--db', Db, '--library-db', 'none', '--rule', CRule]) do
+      if F.Rule = CRule then
         OneF:= OneF + [F];
     var OneGot: string:= KeysOf(OneF);
     FRec.Add('RUN 4 lint <file> --rule: the same findings', OneGot = Want, 'got [' + OneGot + ']');
 
-    var LibGot: string:= KeysOf(InObjects(RuleFindings(Fx, ['--db', Db, '--db', LibDb, '--rule', cRule])));
+    var LibGot: string:= KeysOf(InObjects(RuleFindings(Fx, ['--db', Db, '--db', LibDb, '--rule', CRule])));
     var LibExpect: string:= SortedKeys(WantK + LibK);
     FRec.Add('RUN 5 with the library: the LIBONLY record property fires too, TViaLib stays silent', LibGot = LibExpect, 'got [' + LibGot + ']');
   finally

@@ -41,7 +41,7 @@ const
   IDS: array[0..4] of string = ('RUN 1 exactly the TRIGGER lines fire', 'RUN 1 the message names the variable and the class', 'RUN 2 plain lint-all: the rule ships ON',
     'RUN 3 freed in a finalization: GLeaked goes', 'RUN 3 the other three stay');
 
-procedure TDLT5bs1GlobalSetInInitializationNeverFreedTest.SetupFixture;
+procedure TDLT5bs1GlobalSetInInitializationNeverFreedTest.SetupFixture;  // dl:ok duplicate-code@7a90 -- REVIEWED 2026-12-07 LINT168: twin of a runner script: the repeated block is the runner check shape transcribed 1:1, extracting it would break the map to the runner and couple unrelated twins
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t5bs1gsini');

@@ -64,7 +64,7 @@ begin
     Result:= Result + (if Result = '' then '' else ',') + pBind.Cell(I, 'name');
 end;
 
-procedure WantEv(pRec: TC4Rec; const pId: string; const pFacts: TTwinRows; const pQ, pExp: string);
+procedure WantEv(pRec: TC4Rec; const pId: string; const pFacts: TTwinRows; const pQ, pExp: string);  // dl:ok data-clump@f68e -- REVIEWED 2026-12-07 LINT168: test-helper signatures mirror the transcribed runner checks (record, query and name travel together by the 1:1 map to the runner); grouping them in a record would hide the map
 begin
   var Hit: TArray<Integer>:= pFacts.Idx(['q', pQ]);
   var Got: string:= (if Length(Hit) > 0 then pFacts.Cell(Hit[Length(Hit) - 1], 'ev') else '<no row>');

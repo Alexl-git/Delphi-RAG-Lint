@@ -57,7 +57,7 @@ const
   ID_C8B = 'c8b instrument: the exact twin''s facts never say ancestor method outside this DB';
 
 /// <summary>The runner's One: the target and symbol id of the single ref row at a file / enclosing routine / kind / name (name compared case-sensitively).</summary>
-function OneRef(const pRefs: TTwinRows; const pFile, pEncl, pKind, pName: string; out pSymId: Int64): string;
+function OneRef(const pRefs: TTwinRows; const pFile, pEncl, pKind, pName: string; out pSymId: Int64): string;  // dl:ok data-clump@534b -- REVIEWED 2026-12-07 LINT168: test-helper signatures mirror the transcribed runner checks (record, query and name travel together by the 1:1 map to the runner); grouping them in a record would hide the map
 begin
   var N: Integer:= 0;
   var Row: Integer:= -1;
@@ -75,7 +75,7 @@ begin
   Result:= pRefs.Cell(Row, 'target');
 end;
 
-procedure TDLT4cs7StoreCaseTest.SetupFixture;
+procedure TDLT4cs7StoreCaseTest.SetupFixture;  // dl:ok duplicate-code@ce28 -- REVIEWED 2026-12-07 LINT168: twin of a runner script: the repeated block is the runner check shape transcribed 1:1, extracting it would break the map to the runner and couple unrelated twins
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs7storecase');

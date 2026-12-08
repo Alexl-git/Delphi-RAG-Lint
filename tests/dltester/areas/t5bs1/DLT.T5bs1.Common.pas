@@ -241,7 +241,7 @@ class function TT5.SqlN(pFx: TC4Fx; const pDb, pQuery, pLimit: string): TTwinRow
 begin
   Result.Cols:= nil;
   Result.Rows:= nil;
-  var Txt: string:= TT3.Go(pFx, ['sql', '--db', pDb, '--json', '--limit', pLimit, '--query', pQuery]).StdOut;
+  var Txt: string:= TT3.Go(pFx, ['sql', '--db', pDb, '--json', '--limit', pLimit, '--query', pQuery]).StdOut;  // dl:ok duplicate-code@bb91 -- REVIEWED 2026-12-07 LINT168: twin of a runner script: the repeated block is the runner check shape transcribed 1:1, extracting it would break the map to the runner and couple unrelated twins
   var B: Integer:= Txt.IndexOf('{');
   if B < 0 then
     Exit;

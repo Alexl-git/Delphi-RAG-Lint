@@ -39,16 +39,16 @@ uses
   DLT.T5bs2.Common;
 
 const
-  cRule = 'parameter-type-too-wide';
-  cMinNarrow = 4;
-  cMinOther = 12;
+  CRule = 'parameter-type-too-wide';
+  CMinNarrow = 4;
+  CMinOther = 12;
 
 function RuleLines(pFx: TC4Fx; const pExtra: array of string): TArray<Integer>;
 begin
   var A: TArray<string>:= ['lint-all', '--db', pFx.Db, '--library-db', 'none'];
   for var S: string in pExtra do
     A:= A + [S];
-  Result:= TT5.RuleLines(TT5.Json(pFx, A), cRule, '*NpUse.pas');
+  Result:= TT5.RuleLines(TT5.Json(pFx, A), CRule, '*NpUse.pas');
 end;
 
 procedure TDLT5bs2ParameterTypeTooWideTest.SetupFixture;
@@ -63,8 +63,8 @@ begin
 
     var Want: TArray<Integer>:= TT5.RegexLines(Use, '//\s*NARROW \w+\s*$');
     var Other: TArray<Integer>:= TT5.RegexLines(Use, '//\s*(REFUSE [a-z-]+|NONE)\s*$');
-    FRec.Add('C0 control: the fixture holds NARROW and non-NARROW routines', (Length(Want) >= cMinNarrow) and (Length(Other) >= cMinOther), 'narrow=' + IntToStr(Length(Want)) + ' other=' + IntToStr(Length(Other)));
-    var Got: TArray<Integer>:= RuleLines(Fx, ['--rule', cRule]);
+    FRec.Add('C0 control: the fixture holds NARROW and non-NARROW routines', (Length(Want) >= CMinNarrow) and (Length(Other) >= CMinOther), 'narrow=' + IntToStr(Length(Want)) + ' other=' + IntToStr(Length(Other)));
+    var Got: TArray<Integer>:= RuleLines(Fx, ['--rule', CRule]);
     FRec.Add('RUN 1 exactly the NARROW lines fire', TT5.Show(Got) = TT5.Show(Want), 'got [' + TT5.Show(Got) + '] want [' + TT5.Show(Want) + ']');
     var Hit: Integer:= 0;
     for var L: Integer in Got do
@@ -73,8 +73,8 @@ begin
     FRec.Add('RUN 1 no REFUSE / NONE line fires', Hit = 0, IntToStr(Hit));
     var Msg: string:= '';
     var Seen: Integer:= 0;
-    for var F: TTwinFind in TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--library-db', 'none', '--rule', cRule]) do
-      if F.Rule = cRule then
+    for var F: TTwinFind in TT5.Json(Fx, ['lint-all', '--db', Fx.Db, '--library-db', 'none', '--rule', CRule]) do
+      if F.Rule = CRule then
       begin
         if Seen = 0 then
           Msg:= F.Msg;
@@ -98,7 +98,7 @@ begin
       T:= T.Remove(G.Index - 1, G.Length).Insert(G.Index - 1, #13#10'  pP.LeafOnly;'#13#10);
       TFile.WriteAllText(Use, T, TEncoding.ASCII);
       TT3.Go(Fx, ['index', '--project', Dproj, '--db', Fx.Db, '--library-db', 'none']);
-      var After: TArray<Integer>:= RuleLines(Fx, ['--rule', cRule]);
+      var After: TArray<Integer>:= RuleLines(Fx, ['--rule', CRule]);
       var Expect: TArray<Integer>:= nil;
       for var L: Integer in Want do
         if L <> Victim then

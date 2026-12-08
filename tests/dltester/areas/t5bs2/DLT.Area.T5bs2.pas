@@ -1,4 +1,4 @@
-unit DLT.Area.T5bs2;  // dl:ok unit-used-by-no-unit@7b13 -- REVIEWED 2026-12-06 DTEST5B: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
+unit DLT.Area.T5bs2;  // dl:ok unit-used-by-no-unit@ff12 -- REVIEWED 2026-12-07 LINT168: area manifest by design: DLTester1.dpr links it so its uses initialization sections register the DUnitX fixtures
 
 /// <summary>Area manifest "t5bs2": DLTester twins of the tests\lint-project PowerShell runners (DTEST5B slice 2, 1.68). Twinned list: TWINNED.txt in this folder.</summary>
 /// <remarks>The old runners stay until each twin has been GREEN in a full battery. Every engine call of these twins is a spawned engine (DLT.T5bs2.Common).</remarks>

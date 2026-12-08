@@ -60,7 +60,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T4cs6Rce1_Check', TT4cs6.RceIds(FIXTURE, Rules, True));
+  TC4Registry.Add('T4cs6Rce1_Check', TT4cs6.RceIds(FIXTURE, Rules, True));  // dl:ok heavy-initialization@85b1 -- REVIEWED 2026-12-07 LINT168: DUnitX fixture registration: the initialization section reads the runner fixture once to build the expected-result registry, this is test code that only the DLTester1 runner links
   TDUnitX.RegisterTestFixture(TDLT4cs6V166Rce1Test);
 
 end.

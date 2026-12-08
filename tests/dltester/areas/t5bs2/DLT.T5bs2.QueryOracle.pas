@@ -37,8 +37,8 @@ uses
   DLT.T5bs2.Common;
 
 const
-  cRules: array[0..4] of string = ('stream-read-result-ignored', 'constructor-call-on-instance', 'ifthen-both-branches', 'sleep-in-vcl', 'exception-text-in-response');
-  cTags: array[0..4] of string = ('STREAM', 'CTOR', 'IFTHEN', 'SLEEP', 'RESP');
+  CRules: array[0..4] of string = ('stream-read-result-ignored', 'constructor-call-on-instance', 'ifthen-both-branches', 'sleep-in-vcl', 'exception-text-in-response');
+  CTags: array[0..4] of string = ('STREAM', 'CTOR', 'IFTHEN', 'SLEEP', 'RESP');
 
 function Marked(const pFile, pKind, pTag: string): TArray<Integer>;
 begin
@@ -59,13 +59,13 @@ begin
     var WithFacts: TArray<TTwinFind>:= TT5.Json(Fx, ['lint-all', '--db', Fx.Db]);
     var NoIndex: TArray<TTwinFind>:= TT5.Json(Fx, ['lint', Use]);
     var OneFile: TArray<TTwinFind>:= TT5.Json(Fx, ['lint', Use, '--db', Fx.Db]);
-    for var I: Integer:= Low(cRules) to High(cRules) do
+    for var I: Integer:= Low(CRules) to High(CRules) do
     begin
-      var R: string:= cRules[I];
-      var Always: TArray<Integer>:= Marked(Use, 'ALWAYS', cTags[I]);
-      var Control: TArray<Integer>:= Marked(Use, 'CONTROL', cTags[I]);
-      var WantOn: TArray<Integer>:= TT5.Sorted(Always + Marked(Use, 'ORACLE-ONLY', cTags[I]));
-      var WantOff: TArray<Integer>:= TT5.Sorted(Always + Marked(Use, 'SILENCED', cTags[I]));
+      var R: string:= CRules[I];
+      var Always: TArray<Integer>:= Marked(Use, 'ALWAYS', CTags[I]);
+      var Control: TArray<Integer>:= Marked(Use, 'CONTROL', CTags[I]);
+      var WantOn: TArray<Integer>:= TT5.Sorted(Always + Marked(Use, 'ORACLE-ONLY', CTags[I]));
+      var WantOff: TArray<Integer>:= TT5.Sorted(Always + Marked(Use, 'SILENCED', CTags[I]));
       FRec.Add(R + ' fixture has an ALWAYS line and a CONTROL line', (Length(Always) > 0) and (Length(Control) > 0));
       var Got: TArray<Integer>:= TT5.RuleLines(WithFacts, R, '*uQoUse*');
       FRec.Add(R + ' lint-all with ref_types: ALWAYS + ORACLE-ONLY', TT5.Show(Got) = TT5.Show(WantOn), 'got [' + TT5.Show(Got) + '] want [' + TT5.Show(WantOn) + ']');
@@ -92,7 +92,7 @@ end;
 function CheckIds: TArray<string>;
 begin
   Result:= ['the fixture DB has ref_types rows'];
-  for var R: string in cRules do
+  for var R: string in CRules do
     Result:= Result + [R + ' fixture has an ALWAYS line and a CONTROL line', R + ' lint-all with ref_types: ALWAYS + ORACLE-ONLY',
       R + ' lint <file> --db with ref_types: ALWAYS + ORACLE-ONLY', R + ' lint <file>, no index: as before (ALWAYS + SILENCED)'];
 end;
