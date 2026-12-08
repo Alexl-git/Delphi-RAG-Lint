@@ -1004,8 +1004,8 @@
     "version": "1.66.0-alpha"
   },
   "features/rtti-unavailable.md": {
-    "hash": "afcb03afc178fdc0b6186ee9ed32bdee2b8c22cbf41c73f5fa2467f5e7a6bcd7",
-    "version": "1.66.0-alpha"
+    "hash": "1c5dc2164813bb797c308738a771160ef56a052d60b26146cf3504d8a7fc92e9",
+    "version": "1.67.0-alpha"
   },
   "features/run-ast-checks.md": {
     "hash": "542a4e4bfebe67d1b22022787d763758556ae5083d34485958397ce342922355",

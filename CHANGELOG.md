@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.68.0-alpha -- unreleased
+
+- LINT (GAPS168, G-68): `rtti-unavailable` sub-kind `anonymous-field-type` judges PUBLIC fields too (owner answer to 1.52 Q17: "also public"), and the section-less lead of a class (public, or published under {$M+}); the message says `public field` / `published field`. Typed constants of a `const` section and `class var` fields inside a class are no longer read as fields. Rule still OFF by default. Fixture tests\lint\rtti-unavailable.pas + run_v152_RTTI5 (and its DLTester twin) gain the public / section-less / class var / typed-const cases.
+
 ## v1.67.0-alpha -- 2026-12-08
 
 - MARKERS (MARKER-FIX): `review-marker-unused` judges a marker for a project-composition rule (`unit-used-by-no-unit`, `ancestor-not-in-project`, `dependent-project-not-recompiled`, ...) against the `--shared-db` peers too, so a marker that a peer project's finding still needs is no longer reported unused (G1). `shared-unit --add-project <name>` is repeatable: every name is added, in order, a name already listed is skipped, one write (G3; before, only the last one counted).
