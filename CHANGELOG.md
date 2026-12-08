@@ -3,6 +3,13 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.68.0-alpha -- unreleased
+
+- LINT (TAILS168 #1): `DRAGLINT_PROFILE` times the .scm type-oracle lookup (`scm-oracle`) and the per-file store resolution (`file-setup`) apart from `scm-rules`, so the rule-pass time no longer includes the manifest index probes (+1.3 s beside the deployed drag-lint.json); run_lint_disable_prunes_guard is layout-independent.
+- LINT (TAILS168 #2): `lint` and `lint-all` skip a built-in per-file checker (ast-checks .. v151 lanes) when every rule id it can emit is dropped by the run (--disable, config, default OFF); a rule a dl:ok marker names still runs. `lint <file> --disable <every default-on rule>`: built-in checker time 3.97 s -> 0.32 s; findings unchanged.
+- TESTS (TAILS168 #3): run_v167_RCG4_rules passes --library-db to lint / lint-all and defaults to library-Win32-D13 (21/27 -> 27/27 without a drag-lint.json beside -Exe); run_cycles_plan_partb_speed and run_query_decl_contains default to library-Win32-D13 (their library arm was silently skipped); the five heritage runners, run_all_m1_tests and nine _manifest_common runners (run_reconcile, run_reconcile_project_or_library, run_manifest, ...) honour -Exe.
+- DOCS (TAILS168 #6, WEBFIX2): internal lane names and docs\INBOX citations removed from public help (lint-rules-167, v167-rc-f1 / rc-f3 / rc-g5, repo-regen-db, Circular-Dependency-Report, Type-Name-Prefix-Origin).
+
 ## v1.67.0-alpha -- 2026-12-08
 
 - MARKERS (MARKER-FIX): `review-marker-unused` judges a marker for a project-composition rule (`unit-used-by-no-unit`, `ancestor-not-in-project`, `dependent-project-not-recompiled`, ...) against the `--shared-db` peers too, so a marker that a peer project's finding still needs is no longer reported unused (G1). `shared-unit --add-project <name>` is repeatable: every name is added, in order, a name already listed is skipped, one write (G3; before, only the last one counted).

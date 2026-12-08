@@ -81,6 +81,6 @@ name (`T` + an upper-case letter): `TryGet(X).Free` does not, and neither do low
 
 ## Overlap
 
-Proven by `tests\autotest\run_v167_RCP.ps1` (every shipped id enabled): `type-name-prefix` stays silent on the
+Proven by the regression tests (every shipped id enabled): `type-name-prefix` stays silent on the
 `type-name-suffix` lines; `redundant-cast`, `unsafe-typecast-without-is` and `upcast-then-downcast` stay silent on the
 `cast-before-free` lines (also in `lint-all` with an index).

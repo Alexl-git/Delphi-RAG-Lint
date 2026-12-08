@@ -29,8 +29,9 @@
 
   Usage: pwsh -File tests\autotest\run_reconcile_project_or_library.ps1
 #>
+param([string]$Exe = '')   # TAILS168: an explicit -Exe reaches the engine instead of being ignored
 try {
-$Exe = . "$PSScriptRoot\_manifest_common.ps1"
+$Exe = . "$PSScriptRoot\_manifest_common.ps1" -Exe $Exe
 
 $work = "$env:TEMP\drag-lint-reconcile-ownlib-$PID"
 if (Test-Path $work) { [IO.Directory]::Delete($work, $true) }

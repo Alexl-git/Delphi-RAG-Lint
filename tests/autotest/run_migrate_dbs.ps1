@@ -1,4 +1,5 @@
-$Exe = . "$PSScriptRoot\_manifest_common.ps1"
+param([string]$Exe = '')   # TAILS168: an explicit -Exe reaches the engine instead of being ignored
+$Exe = . "$PSScriptRoot\_manifest_common.ps1" -Exe $Exe
 $work = Join-Path $env:TEMP ('draglint_migrate_' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $work | Out-Null
 try {

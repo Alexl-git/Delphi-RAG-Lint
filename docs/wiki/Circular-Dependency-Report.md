@@ -88,8 +88,7 @@ predicted, the project compiling, the nominated cut, no unrelated edits.
   byte-identical, `cycles` printing exactly the predicted result, only the named
   edits. Re-run on 2026-09-28 against engine 1.19.0-alpha: PASSED 4/4 again.
 
-The protocol and both runs are recorded in
-`docs\INBOX-test-cycle-playbook-followability-haiku-flash.md`.
+Both runs followed the same written protocol.
 
 ## The report (excerpt)
 

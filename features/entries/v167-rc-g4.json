@@ -1,6 +1,6 @@
 {
   "id": "v167-rc-g4",
-  "title": "Index-backed form and call rules (RC-G4)",
+  "title": "Index-backed form and call rules",
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",

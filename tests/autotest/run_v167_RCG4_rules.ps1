@@ -21,13 +21,13 @@
   reports 0 (every check returns nil without a Store); (4) overlap: on every FIRE line the near rules the spec names
   stay silent with every catalog id enabled; (5) `rules --json` lists the id, its category / severity and its default_enabled ($OnNow).
   Parameters: -Exe <engine> (default src\cli\Win64\Debug\drag-lint.exe), -LibDb <platform library DB>
-  (default C:\Projects\.drag-lint\library-Win32.sqlite; read only). Exit 0 only when every check passed.
+  (default C:\Projects\.drag-lint\library-Win32-D13.sqlite; read only). Exit 0 only when every check passed.
 #>
 [CmdletBinding()]
 param([string]$Exe = '', [string]$LibDb = '')
 $ErrorActionPreference = 'Stop'
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
-if (-not $LibDb) { $LibDb = 'C:\Projects\.drag-lint\library-Win32.sqlite' }
+if (-not $LibDb) { $LibDb = 'C:\Projects\.drag-lint\library-Win32-D13.sqlite' }
 $script:Failed = $false
 $script:Checks = 0
 function Check($n, $ok, $d = '') {
@@ -58,14 +58,15 @@ function Invoke-Json([string[]]$Argv) {
 }
 function Get-Lint([string]$File, [string]$Db, [string[]]$Extra = @()) {
   $argv = @('lint', $File, '--json') + $Extra
-  if ($Db) { $argv += @('--db', $Db) }
+  # TAILS168: the library is named explicitly, so the answer does not depend on a drag-lint.json beside -Exe
+  if ($Db) { $argv += @('--db', $Db, '--library-db', $LibDb) }
   return Invoke-Json $argv
 }
 function Get-LintAll([string]$Proj, [string[]]$Extra = @()) {
   $out = Join-Path $Work "$Proj.lintall.json"
   if (Test-Path $out) { [IO.File]::Delete($out) }
   $argv = @('lint-all', '--db', (Join-Path $Work "$Proj.sqlite"), '--project', (Join-Path $Work "$Proj\$Proj.dpr"),
-    '--json', '--output', $out) + $Extra
+    '--json', '--output', $out, '--library-db', $LibDb) + $Extra
   $null = & { $ErrorActionPreference = 'Continue'; & $Exe @argv *>&1 }
   if (-not (Test-Path $out)) { return @() }
   return @(Get-Content $out -Raw | ConvertFrom-Json | ForEach-Object { $_ })

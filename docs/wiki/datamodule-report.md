@@ -34,8 +34,8 @@ no index); 3 unknown flag.
 
 A component counts as used when ANY code reference carries its name (a homonym on another form counts too), any
 .dfm property names it, or a string literal spells it (`FindComponent('qryX')`). Not seen: a name built at run time
-(`FindComponent('tby' + Table)`), iteration over `Components[]`. Measured on Loader2025 (75 data modules): 217
-candidates, 134 of them carrying the author's own "ZZZ" disabled marker; the god module dmFolderCheck lists 68
+(`FindComponent('tby' + Table)`), iteration over `Components[]`. Measured on a large application (75 data modules): 217
+candidates, 134 of them carrying the author's own disabled marker; the largest module, dmMain, lists 68
 (56 `tby*` lookup queries and 10 `qry*COUNT` queries that no code reference or string literal names).
 
 ## usages and impact count .dfm bindings too (gap G1)
@@ -48,7 +48,7 @@ match. `impact --qname U.TdmX.qryX` adds `dfm bindings: N in M .dfm file(s)` (JS
 a component bound only from .dfm files now answers exit 0 with `(no code callers)` instead of exit 1. The LSP
 `draglint/usages` reply and the IDE Find Usages tree carry the same group.
 
-Measured: Loader2025 `usages --name IBD` 308 bindings in 76 .dfm files (was 0); ORM3 client `usages --name
+Measured: MyApp `usages --name IBD` 308 bindings in 76 .dfm files (was 0); a client app `usages --name
 dmStyles` 311 bindings in 14 .dfm files (was 0).
 
 ## datamodule list -- one line of sizes per module (1.67, DATAMOD-2)
@@ -64,7 +64,7 @@ the code-built holders below. `--json`: `count`, `modules[]` with the same figur
 `datasources`, `fields`, `connections`, `transactions`, `updates`, `others`, `consumer_units`, `consumer_dfms`,
 `links_out`, `unused`) plus `name`, `class`, `kind`, `dfm`, `unit`.
 
-## Units without a .dfm (ORM3 ViewModels) -- report instead of refusal (1.67, DATAMOD-2)
+## Units without a .dfm (view models) -- report instead of refusal (1.67, DATAMOD-2)
 
 `datamodule report <target>` with no .dfm of that name now looks for a class (`TOrdersViewModel`) or a unit
 (`Blueprint4.ViewModel`) whose class fields are data components, at least one a dataset or data source (`FMemTable:

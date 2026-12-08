@@ -9,7 +9,7 @@ drag-lint lint <unit.pas> --rule <id>                      per-file rules
 drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (and every per-file rule over the project)
 ```
 
-## Structure / naming / size rules (lane RC-G1)
+## Structure / naming / size rules
 
 | rule | category | severity | default | what it reports |
 |---|---|---|---|---|
@@ -24,12 +24,12 @@ drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (a
 Thresholds (lint config `"thresholds"`): `class-too-large` (default 1500 implementation lines; records, helpers,
 interfaces and object types are not counted), `routine-nesting-depth` (max_depth, default 1) and
 `routine-nesting-depth.max-nested` (max_nested, default 3). `class-too-large` is a size rule: like the other size
-rules it skips generated code. Since 1.67 FP-F4 short Get* / Set* accessors (implementation <= 6 lines) are never counted
+rules it skips generated code. Since 1.67, short Get* / Set* accessors (implementation <= 6 lines) are never counted
 in a class's implementation lines (the message adds "; N short Get/Set accessors not counted"), and a class whose methods are
 at least `class-too-large.accessor-pct` per cent such accessors (default 90; 101 disables the skip) is a generated data
-class and is not reported. Runner: `tests\autotest\run_v167_RCG1_rules.ps1`.
+class and is not reported. Covered by the regression tests.
 
-## Switches, rounding, leaks, KDF (lane RC-G2)
+## Switches, rounding, leaks, KDF
 
 | rule | category | severity | default | CWE | what it reports |
 |---|---|---|---|---|---|
@@ -39,9 +39,9 @@ class and is not reported. Runner: `tests\autotest\run_v167_RCG1_rules.ps1`.
 | `manual-rounding` | bug-patterns | info | OFF | - | `Trunc` / `Int` / `Floor(X + 0.5)` instead of Round / RoundTo |
 | `kdf-low-iterations` | security | warning | OFF | CWE-916 | a PBKDF2 literal iteration count below 10000 |
 
-Runner: `tests\autotest\run_v167_RCG2_rules.ps1`.
+Covered by the regression tests.
 
-## Concurrency / test / security rules (lane RC-G3)
+## Concurrency / test / security rules
 
 | rule | category | severity | default | CWE | what it reports |
 |---|---|---|---|---|---|
@@ -55,8 +55,8 @@ Limits: `raise-in-hash-or-tostring` tells overloads apart by parameter count, so
 as one argument; `dunitx-expected-exception-without-fail` needs the [TestFixture] class declaration in the same unit
 as the method bodies; `monitor-wait-not-in-loop` knows LOCAL TConditionVariableCS / Mutex variables only (fields are
 an accepted false negative); `file-exists-toctou` matches a bare then-statement or the first statement of a
-begin..end then-block (an else branch is not matched). Runner: `tests\autotest\run_v167_RCG3_rules.ps1`.
-## Dialogs reachable from console / service programs (lane IB-D, INBOX-151 #1)
+begin..end then-block (an else branch is not matched). Covered by the regression tests.
+## Dialogs reachable from console / service programs
 
 | rule | category | severity | default | what it reports |
 |---|---|---|---|---|

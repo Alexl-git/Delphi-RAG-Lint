@@ -1,8 +1,8 @@
 # Data-module rules -- datamodule-too-large, datamodule-component-unused, datamodule-ui-unit-in-uses, dataset-shared-by-unrelated-forms
 
 Since 1.67 (data-module tooling, slice D2). Project-wide rules: they run in `lint-all` (and `lint --project`), not
-in a one-file `lint`. All four are **ON by default** (owner ruling 2026-12-02); the thresholds were tuned on the
-Loader2025 and ORM3 client indexes. They read the same model as `datamodule report` -- nothing is re-parsed.
+in a one-file `lint`. All four are **ON by default** (since 1.67); the thresholds were tuned on the
+indexes of two large applications. They read the same model as `datamodule report` -- nothing is re-parsed.
 
 A data module is a .dfm whose root class descends from `TDataModule`. Every finding sits in the data module's
 unit: at the class declaration, at a component's field declaration or at a uses entry, so a `dl:ok` marker goes
@@ -19,7 +19,7 @@ on that line.
 
 ```pascal
 type
-  TdmFolderCheck = class(TDataModule)   // 103 datasets, 1712 components -> datamodule-too-large
+  TdmMain = class(TDataModule)   // 103 datasets, 1712 components -> datamodule-too-large
 ```
 
 One module every screen depends on: a change to it rebuilds and retests everything that names it. Split it by the
@@ -40,7 +40,7 @@ Used means: any code reference carries the name (a homonym elsewhere counts too,
 side), any .dfm property names it (`DataSet = qryUsed`, `UpdateObject = updCust`, `DataSet = dmMain.qryUsed` from
 another .dfm), or a string literal spells it (`FindComponent('qryUsed')`). `with dmMain do qryX.Open` names qryX, so
 it is seen. Not seen: a name built at run time (`FindComponent('tby' + Table)`) or iteration over `Components[]` --
-review those with a `dl:ok` on the field line. Hint severity: the owner's rule for a count above 100 on Loader2025.
+review those with a `dl:ok` on the field line. Hint severity: the owner's rule for a count above 100.
 
 ## datamodule-ui-unit-in-uses
 
@@ -52,7 +52,7 @@ uses
 ```
 
 `Controls`, `Graphics` and `ImgList` are not on the list, and a module that holds no data component at all (styles,
-image lists, print dialogs -- a UI resource module such as ORM3's dmStyles) is not reported: UI is its job. One place, one finding: a form unit whose global variable `datamodule-form-global` already reports for this
+image lists, print dialogs -- a UI resource module such as a dmStyles module) is not reported: UI is its job. One place, one finding: a form unit whose global variable `datamodule-form-global` already reports for this
 module is left to that rule while it is on (`--disable datamodule-form-global` hands the place back).
 
 ## dataset-shared-by-unrelated-forms
@@ -71,17 +71,17 @@ or class -- a master opening its detail dialog) shares on purpose and is left ou
 ## datamodule-form-global (1.42, ON since 1.52) -- reviewed in 1.67
 
 The message now also counts the module's own .dfm properties that name a component of that form
-(`Its .dfm also binds 301 component(s) of frmLoader2019_Main (qryX.Connection = frmLoader2019_Main.IBD, ...)`),
+(`Its .dfm also binds 301 component(s) of frmMain (qryX.Connection = frmMain.IBD, ...)`),
 and the finding carries the form variable's declaration as its related location.
 
 ## Measured (1.67, DB copies)
 
-| Rule | Loader2025 (75 data modules, 28.6k lines) | ORM3 client (2 data modules, 114.6k lines) | precision, 12-finding sample (seed 167) |
+| Rule | MyApp (75 data modules, 28.6k lines) | client app (2 data modules, 114.6k lines) | precision, 12-finding sample (seed 167) |
 |---|---|---|---|
-| datamodule-too-large | 1 (dmFolderCheck: 103 datasets, 1711 components) | 0 | 1/1 |
-| datamodule-component-unused | 217 (7.6 per 1,000 lines; 134 carry the author's ZZZ marker) | 0 | 12/12 |
+| datamodule-too-large | 1 (dmMain: 103 datasets, 1711 components) | 0 | 1/1 |
+| datamodule-component-unused | 217 (7.6 per 1,000 lines; 134 carry the author's disabled marker) | 0 | 12/12 |
 | datamodule-ui-unit-in-uses | 75 (Vcl.Forms; every module calls Application.ProcessMessages / HandleException) | 0 (dmStyles is a UI resource module) | 12/12 |
 | dataset-shared-by-unrelated-forms | 0 (one form in the project) | 0 (its data modules hold no shared dataset) | fixture only |
 | datamodule-form-global | 75 (unchanged; the message now names the .dfm bindings) | 0 | -- |
 
-Cost: about 1 s on Loader2025 over the lint-all baseline; the four rules share one model of all modules.
+Cost: about 1 s on MyApp over the lint-all baseline; the four rules share one model of all modules.

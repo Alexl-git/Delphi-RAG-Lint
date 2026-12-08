@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.67.0-alpha",
   "summary": "contains-before-remove, empty-argument-list, explicit-tobject-inheritance, free-then-nil-to-freeandnil, pascal-style-result, use-last-element with gated fixes",
-  "intro": "Six refactoring / structure hints (1.67 RC-F1), each with a lint --fix fixer routed through the compile gate; a fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
+  "intro": "Six refactoring / structure hints (1.67), each with a lint --fix fixer routed through the compile gate; a fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
   "wikiPage": "v167-rc-f1",
   "surfaces": [
     {

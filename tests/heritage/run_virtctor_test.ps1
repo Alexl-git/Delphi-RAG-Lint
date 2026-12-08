@@ -3,9 +3,10 @@
 # store-backed check flags the call to an INHERITED virtual (VVirt, declared in
 # vbase) from TVChild's constructor -- which same-file analysis cannot see -- and
 # does NOT flag the non-virtual VPlain.
+param([string]$Exe = '')   # TAILS168: an explicit -Exe reaches the engine instead of being ignored
 $ErrorActionPreference = 'Stop'
 $dir = $PSScriptRoot
-$exe = if ($env:DRAGLINT_EXE -and (Test-Path -LiteralPath $env:DRAGLINT_EXE)) { $env:DRAGLINT_EXE } else { Join-Path $dir '..\..\third_party\dll-win64\drag-lint.exe' }
+$exe = if ($Exe) { $Exe } elseif ($env:DRAGLINT_EXE -and (Test-Path -LiteralPath $env:DRAGLINT_EXE)) { $env:DRAGLINT_EXE } else { Join-Path $dir '..\..\third_party\dll-win64\drag-lint.exe' }
 $pas = Join-Path $dir 'virtctor\vchild.pas'
 $db  = Join-Path $env:TEMP ('virtctor-test-{0}.sqlite' -f $PID)
 

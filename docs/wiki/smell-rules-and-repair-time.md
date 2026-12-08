@@ -1,6 +1,6 @@
 # Smell rules and the repair-time estimate (`data-clump`, `speculative-generality`, lint-all repair time)
 
-Two rules promoted from sections of the `metrics` verb, and one summary line of `lint-all` (1.62). Both rules are project-wide, severity `hint`; `data-clump` is ON by default since the 1.67 defaults step (measured precise after the FP-F2 fixes), `speculative-generality` stays OFF.
+Two rules promoted from sections of the `metrics` verb, and one summary line of `lint-all` (1.62). Both rules are project-wide, severity `hint`; `data-clump` is ON by default since the 1.67 defaults step (measured precise on real projects), `speculative-generality` stays OFF.
 
 ## Running them
 ```
