@@ -1,5 +1,6 @@
+param([string]$Exe = '')   # TAILS168: an explicit -Exe reaches the engine instead of being ignored
 try {
-$Exe = . "$PSScriptRoot\_manifest_common.ps1"
+$Exe = . "$PSScriptRoot\_manifest_common.ps1" -Exe $Exe
 $fx  = "$PSScriptRoot\..\fixtures\manifest"
 # STDOUT ONLY for every JSON-SHAPE assertion below (the ones that look at the
 # FIRST character). The engine writes '(loaded defaults from ...)' and the FTS5
