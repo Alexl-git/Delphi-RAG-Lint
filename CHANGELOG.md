@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.68.0-alpha -- unreleased
+
+- INDEX (LIBFRESH): `index --all --fresh` rebuilds every platform library from scratch in one command: one child engine per platform, all in parallel (`--sequential`; `--platform <p>`; fewer at once with a WARNING when free RAM is under ~3 GB per child, `DRAGLINT_FRESH_MB_PER_JOB`), each building `<db>.fresh` beside the live DB, which keeps answering; on success the old files move to `<db>.before-fresh` (one generation; `--no-keep` deletes it) and the new file takes the live name. A failed, killed or stopped child leaves the live DB untouched and its `.fresh` file for a re-run to resume per file; children die with the parent (kill-on-close job). Preflight refuses (exit 2) a held DB (`ide-release`, then `stop-now --db <db>`), another index run on it, or a drive without room for the new DB (old size + 25 %, 4 GB when none). A progress line per platform every `--progress-sec` (default 60: files / total from the old DB, ETA), a summary line each; exit 1 when any platform failed, 4 on stop-now; `--dry-run` prints the plan and the verdicts and writes nothing. Replaces the manual move-aside recipe and `tools\reparse-libraries.ps1 -Fresh` for the library phase. Test: run_library_fresh.ps1 (34 checks).
+
 ## v1.67.0-alpha -- 2026-12-08
 
 - MARKERS (MARKER-FIX): `review-marker-unused` judges a marker for a project-composition rule (`unit-used-by-no-unit`, `ancestor-not-in-project`, `dependent-project-not-recompiled`, ...) against the `--shared-db` peers too, so a marker that a peer project's finding still needs is no longer reported unused (G1). `shared-unit --add-project <name>` is repeatable: every name is added, in order, a name already listed is skipped, one write (G3; before, only the last one counted).

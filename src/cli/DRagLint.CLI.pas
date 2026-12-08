@@ -119,6 +119,7 @@ uses
   , System.Hash
   , System.IOUtils
   , DRagLint.CLI.UnitContext { usages --in with no --db: which project does this file belong to }
+  , DRagLint.CLI.LibraryFresh { 1.68 LIBFRESH: index --all --fresh orchestrator }
   , DRagLint.CLI.LibraryReady { library-first resolve: readiness probe + platform choice (plan 2026-10-28) }
   , DRagLint.CLI.LibraryMarker { the project DB's library_resolve_state marker: JSON, decision table, notice }
   , DRagLint.CLI.HelpText   { WriteVerbReference -- the generated verb reference of --help (featuregen, P7) }
@@ -1315,6 +1316,19 @@ begin
     // NOTE: --edges is parsed once, near --resolve-uses/--causes (originally
     // for 'cycles'); deps-report reuses that same Result.Edges field.
     else if A = '--all'              then Result.IndexAll       := True
+    else if A = '--fresh'            then Result.Fresh          := True
+    else if (A = '--fresh-into') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.FreshInto:= ParamStr(i);
+    end
+    else if A = '--sequential'       then Result.FreshSequential:= True
+    else if A = '--no-keep'          then Result.FreshNoKeep    := True
+    else if (A = '--progress-sec') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.FreshProgressSec:= StrToIntDef(ParamStr(i), 0);
+    end
     else if A = '--prune'            then Result.Prune          := True
     else if A = '--no-prune'         then Result.NoPrune        := True
     else if (A = '--only-type') and (i < ParamCount) then
@@ -5066,6 +5080,38 @@ begin
     for var Lib in Plan.Items do if Lib.Mode = smLibrary then Ordered:= Ordered + [Lib];
     for var Prj in Plan.Items do if Prj.Mode <> smLibrary then Ordered:= Ordered + [Prj];
     Plan.Items:= Ordered;
+  end;
+
+  { 1.68 LIBFRESH: --fresh hands the platform libraries to the orchestrator (one child per
+    platform, each building into <db>.fresh, swapped in on success); --fresh-into is that
+    child, which builds its ONE library section into the named file instead of the live DB. }
+  if AArgs.FreshInto <> '' then
+  begin
+    if (Length(Plan.Items) <> 1) or (Plan.Items[0].Mode <> smLibrary) then
+    begin
+      Writeln(ErrOutput, Format('ERROR: --fresh-into needs exactly one library section (--only <Library> --platform <p>); the plan has %d section(s)',
+        [Length(Plan.Items)]));
+      Exit(2);
+    end;
+    Plan.Items[0].DbPath:= ExpandFileName(AArgs.FreshInto);
+    Plan.Items[0].DbAliasFor:= '';
+  end
+  else if AArgs.Fresh then
+  begin
+    var Libs: TArray<TPlanSection>:= nil;
+    var NotLib: TArray<string>:= nil;
+    for var FS in Plan.Items do
+      if FS.Mode = smLibrary then Libs:= Libs + [FS]
+      else if Length(AArgs.OnlySections) > 0 then NotLib:= NotLib + [FS.Name];
+    if Length(NotLib) > 0 then
+    begin
+      Writeln(ErrOutput, Format('ERROR: --fresh rebuilds platform libraries only; --only names project section(s): %s',
+        [string.Join(', ', NotLib)]));
+      Exit(2);
+    end;
+    var LibPlan: TIndexPlan:= Plan;
+    LibPlan.Items:= Libs;
+    Exit(RunLibraryFresh(PlanBuildable(LibPlan), FreshOptionsOf(AArgs)));
   end;
 
   if AArgs.DryRun then
