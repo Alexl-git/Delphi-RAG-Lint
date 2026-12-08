@@ -10,8 +10,8 @@ if ($err) { Write-Host "BUILD FAILED:"; $err | Select-Object -First 10; exit 1 }
 $unitPass = $LASTEXITCODE -eq 0
 
 # CLI-level check (v0.81 review Minor: exit code from survivors, not raw
-# findings). suppressed_only_fixture.pas trips ONLY 'boolean-flag-parameter',
-# which is OFF-by-default. A bare run must report "0 finding(s)" AND exit 0
+# findings). suppressed_only_fixture.pas trips ONLY 'empty-argument-list',
+# which is OFF-by-default (boolean-flag-parameter went ON in 1.67 DEFAULTS167). A bare run must report "0 finding(s)" AND exit 0
 # -- proving FinalizeAndOutput derives its --fail-on-absent default from the
 # post-ShouldKeep Survivors set (CLI.pas ~4624), not from the raw AFindings
 # the caller collected before suppression.
@@ -25,8 +25,8 @@ $bare = & { $ErrorActionPreference = 'Continue'; & $exe lint $fx 2>$null } | Out
 CliCheck "suppressed-only: bare run prints 0 finding(s)" ($bare -match '0 finding\(s\)')
 CliCheck "suppressed-only: bare run exits 0"              ($LASTEXITCODE -eq 0)
 
-$enabled = & { $ErrorActionPreference = 'Continue'; & $exe lint $fx --enable boolean-flag-parameter 2>$null } | Out-String
-CliCheck "suppressed-only: --enable makes the rule fire"  ($enabled -match 'boolean-flag-parameter')
+$enabled = & { $ErrorActionPreference = 'Continue'; & $exe lint $fx --enable empty-argument-list 2>$null } | Out-String
+CliCheck "suppressed-only: --enable makes the rule fire"  ($enabled -match 'empty-argument-list')
 CliCheck "suppressed-only: --enable run exits 1"           ($LASTEXITCODE -eq 1)
 
 Write-Host ""
