@@ -130,6 +130,18 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ImplHeaderNoReturn(AId: Int64; ACallLine: Integer): Boolean;
+    /// <summary>1.67 NRFIX: the callee is a routine of THIS file declared apart from its body
+    /// (forward or interface) and the call comes BEFORE the body's header, where the compiler
+    /// knows only the declaration (W1080 fires unless the declaration says noreturn).</summary>
+    /// <param name="AId">Callee symbol id from a certain call edge.</param>
+    /// <param name="ACallLine">1-based line of the call.</param>
+    /// <param name="ANoReturn">When the result is True: the declaration header, as written,
+    /// carries noreturn.</param>
+    /// <returns>True when the case applies and the parse tree answered; False leaves the
+    /// answer to the index.</returns>
+    /// <remarks>The index cannot answer: EXT168-NORETFWD (1.67 extractor) merges a body
+    /// header's noreturn onto the declaration's directives.</remarks>
+    function DeclOnlyNoReturn(AId: Int64; ACallLine: Integer; out ANoReturn: Boolean): Boolean;
     /// <summary><!-- drag-lint:auto sum -->Every symbol of the name, in both indexes, is
     /// a routine that carries the fact: a variable, a field or a routine that returns
     /// under the same name makes the answer False.</summary>
@@ -627,6 +639,7 @@ const
   { 1.66 R5: tree-sitter node types the W1080 alignment reads }
   NODE_PROC_ATTRIBUTE = 'procAttribute';
   NODE_NORETURN_TOKEN = 'kNoreturn';
+  NODE_DECL_PROC = 'declProc';
   NODE_TRY = 'try';
   NODE_FINALLY_TOKEN = 'kFinally';
   NODE_STATEMENTS = 'statements';
@@ -712,6 +725,26 @@ begin
       for J:= 0 to Attr.NamedChildCount - 1 do
         if Attr.NamedChild(J).NodeType = NODE_NORETURN_TOKEN then Exit(True);
   end;
+end;
+
+{ 1.67 NRFIX: the routine header (declProc) that starts on ARow (0-based) under ANode; a null node
+  when there is none. Descends only into children whose rows span ARow. }
+function DeclHeaderAt(const ANode: TTSNode; ARow: Integer): TTSNode;
+var
+  I    : Integer;
+  Child: TTSNode;
+begin
+  if (ANode.NodeType = NODE_DECL_PROC) and (Integer(ANode.StartPoint.Row) = ARow) then Exit(ANode);
+  for I:= 0 to ANode.NamedChildCount - 1 do
+  begin
+    Child:= ANode.NamedChild(I);
+    if (Integer(Child.StartPoint.Row) <= ARow) and (Integer(Child.EndPoint.Row) >= ARow) then
+    begin
+      Result:= DeclHeaderAt(Child, ARow);
+      if not Result.IsNull then Exit;
+    end;
+  end;
+  Result:= Default(TTSNode);
 end;
 
 { 1.66 R5: the finally body (the statements after kFinally of a try) that holds ANode, innermost
@@ -853,6 +886,26 @@ begin
   FImplNoRet.Add(AId, Result);
 end;
 
+{ 1.67 NRFIX: before the body's header the compiler has seen only the declaration, so only a
+  noreturn written there counts. EXT168-NORETFWD merges the body header's noreturn onto the
+  declaration in the index, so the parse tree answers; without a tree the index answers. }
+function TNoReturnFacts.DeclOnlyNoReturn(AId: Int64; ACallLine: Integer; out ANoReturn: Boolean): Boolean;
+var
+  Symbol: TSymbol;
+  Parsed: TParsedFile;
+begin
+  ANoReturn:= False;
+  Result   := False;
+  if FFileId = 0 then Exit;
+  Symbol:= FStore.GetSymbolById(AId);
+  if (Symbol.Id <= 0) or (Symbol.FileId <> FFileId) or (Symbol.ImplStartLine <= 0) or
+     (Symbol.ImplStartLine = Symbol.StartLine) or (Symbol.ImplStartLine <= ACallLine) then Exit;
+  Parsed:= TAstParseCache.Get(FPath);
+  if (Parsed.Tree = nil) or (Length(Parsed.Src) <> Length(FSrc)) then Exit;
+  ANoReturn:= HeaderHasNoReturn(DeclHeaderAt(Parsed.Tree.RootNode, Symbol.StartLine - 1));
+  Result   := True;
+end;
+
 { Every symbol of the name, in both indexes, is a routine that carries the fact: a variable, a
   field or a routine that returns under the same name makes the answer False. }
 function TNoReturnFacts.NameNeverReturns(const AName: string): Boolean;
@@ -893,12 +946,17 @@ var
   Name : TTSNode;
   Owner: string;
   Id   : Int64;
+  Line : Integer;
 begin
   Result:= False;
   if (FStore = nil) or not Callee(AStatement, Name, Owner) then Exit;
   LoadEdges;
-  if FEdges.TryGetValue(SiteKey(Integer(Name.StartPoint.Row) + 1, TAstParseCache.CharCol(FPath, Name.StartPoint)), Id) then
-    Result:= SymbolNeverReturns(Id) or ImplHeaderNoReturn(Id, Integer(Name.StartPoint.Row) + 1)
+  Line:= Integer(Name.StartPoint.Row) + 1;
+  if FEdges.TryGetValue(SiteKey(Line, TAstParseCache.CharCol(FPath, Name.StartPoint)), Id) then
+  begin
+    if not DeclOnlyNoReturn(Id, Line, Result) then
+      Result:= SymbolNeverReturns(Id) or ImplHeaderNoReturn(Id, Line);
+  end
   else if (Owner = '') or MatchStr(Owner, RTL_OWNERS) then
     Result:= NameNeverReturns(NodeText(Name, FSrc));
   if Result then AddHit(AStatement);
