@@ -182,9 +182,11 @@ try {
     if (Test-Path -LiteralPath $exe2) {
       $rr = RunTests $exe2
       # 1.67 ORM167: + TOrmObject<T>Tests (6 per table with stored columns); the Component round trip of BINALL fails at its
-      # first record column (TBcd AMOUNT is not published-streamable: a generator gap of the Component format, see the 1.67 report)
+      # first column that is not published-streamable (a generator gap of the Component format, see the 1.67 report); since
+      # 1.67 L2C T-12 (c52964953) the record columns (TBcd AMOUNT, TSQLTimeStamp[Offset]) stream by hand in regions 16 / 17,
+      # so the first gap is the bytes column BLOB (TBytes), no longer AMOUNT
       Check 'R2 every generated test passes (31) but the Component round trip of BINALL' (($rr.Out -match '(?m)^30 passed, 1 failed\r?$') -and
-        ($rr.Out -match '(?s)TOrmObjectBINALLTests\.ComponentRoundTrip.{0,400}?first column that differs: AMOUNT')) $rr.Out
+        ($rr.Out -match '(?s)TOrmObjectBINALLTests\.ComponentRoundTrip.{0,400}?first column that differs: BLOB')) $rr.Out
     } else { Check 'R2 OrmBinTestsRun built' $false $exe2 }
 
     # the mutant: BinRead of BINALL forgets its last column (TITLE)
