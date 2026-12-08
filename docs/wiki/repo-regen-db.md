@@ -154,7 +154,7 @@ ROLLBACK before any write to the new file: the two renames back. After writes: r
 
 ## Rehearsal (1.66)
 
-Two copies of the ORM3 (Micronite) database, on a private embedded Firebird 4, originals only copied (sha256 equal
+Two copies of the production database, on a private embedded Firebird 4, originals only copied (sha256 equal
 before and after):
 
 | Copy | Tables | Rows | Build | regen-verify | Row counts (isql) |
@@ -187,13 +187,13 @@ TABLE-DONE  table=T rows=N batches=B chain=..
 ```
 
 Without `--via-modules` nothing changed. The default flips in 1.68 once the in-engine and module builds of the owner's
-rehearsal set are equal (T-FB-PARITY: `tests\autotest\run_v167_PIPEMOD_fb.ps1`); `--resume` of an interrupted
+rehearsal set are equal (covered by the regression tests); `--resume` of an interrupted
 `--via-modules` build is not in 1.67 (the journal lines and the resumable row seam are).
 
 Rehearsal: a copy of the Firebird 4 sample database `employee.fdb`.
 ## Tests
 
-* `tests\autotest\run_v167_RG_D.ps1` -- the public surface: the three `--help` lines, the registry entry and the docs
+* The public-surface regression test -- the public surface: the three `--help` lines, the registry entry and the docs
   carry no "internal"; on embedded Firebird 4: dry run writes nothing, `--apply` builds and verifies a NEW file and
   prints the owner's next steps (rows counted by isql, not by drag-lint), the refusals (existing target, source as
   target, `--discard` of a built target, `--for-swap` without a backup) leave the database they name byte-identical,
@@ -206,9 +206,9 @@ Rehearsal: a copy of the Firebird 4 sample database `employee.fdb`.
 * regen-verify exits 2 with a reason for a missing database.
 * regen-build (`tests\fieldrepo\regen\build\RegenBuildTests.dpr`): pure plan reader, pump, refusals, journal; live build on embedded FB4 with exact row counts, two positive controls, --discard, drop-column, seed, ARRAY refusal, INTEG_n, charset.
   1.67: section J (the journaled pump and its resume rules over fakes); `DL_TEST_VIA_MODULES=thread|<dl-data-firebird.exe>`
-  runs the whole live section again through the modules (`run_v165_RG_B.ps1 -ViaModules`).
+  runs the whole live section again through the modules.
 * legacy databases (1.66): legacy UDFs, orphaned grants, USAGE on domains, zero-length BLOBs, SQL dialect 1 refusals.
-* `tests\autotest\run_v167_PIPEMOD_fb.ps1` -- PipeModFirebirdTests: dl-data-firebird through the protocol (caps, list,
+* PipeModFirebirdTests: dl-data-firebird through the protocol (caps, list,
   describe, count, ordered read with skip, the S2 write gate with positive control, zero-length / NULL BLOBs, VARCHAR
   NONE, E_ROW rolls back one batch, truncate, the exe's hello) and T-FB-PARITY (in-engine vs --via-modules build of
   one source: verify 0 on both, every table's module checksum equal; a changed value must differ).
