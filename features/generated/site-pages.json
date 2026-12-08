@@ -632,8 +632,8 @@
     "version": "1.51.1-alpha"
   },
   "features/installation.md": {
-    "hash": "96b2df6bf8de2ff4986efea2e4c422f634c8586fdacc29145525fe11c9aa7560",
-    "version": "1.52.2-alpha"
+    "hash": "b0a49a01852b254f242e7ae36e03b3bf504d70c889ac8a1c0aa14fb4dbaa5c1b",
+    "version": "1.67.0-alpha"
   },
   "features/installed-layout-v2.md": {
     "hash": "02004283201bf5d1530628f739b9aa0c6e7d2f08ede90b839b44d28d1ea3af16",
@@ -724,8 +724,8 @@
     "version": "1.66.0-alpha"
   },
   "features/maintenance.md": {
-    "hash": "89ee56ea639f8f22baccd0679449fc4ccef44cef0649d8a2582d35c8f6db8137",
-    "version": "1.66.0-alpha"
+    "hash": "b7569992c10bd3f695569b130cb4e722db6c7b6c94abf5e67f60b335121b54f4",
+    "version": "1.67.0-alpha"
   },
   "features/mcp-config-writer.md": {
     "hash": "b1d301647916d401f68f9de6d66dfde734b1ad828e642a7b5b393fb47f48d653",
