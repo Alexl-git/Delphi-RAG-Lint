@@ -24,6 +24,9 @@ uses
   DLT.T4e10.V167PipemodFb,
   DLT.T4e10.V167Rcf1,
   DLT.T4e10.V167Rcf3,
+  DLT.T4e10.V167Tt1,
+  DLT.T4e10.V167Orm167T11,
+  DLT.T4e10.V167Tt2,
   DLT.T4e10.VerifyIndexTests;
 
 end.

@@ -1,4 +1,1 @@
 # runner	why (DTEST4E t4e10): not twinned -- the sub-slice implementer ran out of context budget after 12 of 20; each is a FIXDCC/ENGDCC build-and-run runner needing its own twin (re-dispatch)
-run_v167_ORM167_T11.ps1	not reached: the t4e10b sub-slice ran out of context budget (ORM167_T11: 6 gated compiles + embedded Firebird; TT1 / TT2: byte-exact repo text + form compile)
-run_v167_TT1.ps1	not reached: the t4e10b sub-slice ran out of context budget (ORM167_T11: 6 gated compiles + embedded Firebird; TT1 / TT2: byte-exact repo text + form compile)
-run_v167_TT2.ps1	not reached: the t4e10b sub-slice ran out of context budget (ORM167_T11: 6 gated compiles + embedded Firebird; TT1 / TT2: byte-exact repo text + form compile)
