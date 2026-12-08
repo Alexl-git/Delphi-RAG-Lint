@@ -172,8 +172,10 @@ try {
     if (Test-Path -LiteralPath $exe2) {
       $rr = RunTests $exe2
       Write-Host ($rr.Out -split "`n" | Select-String -Pattern 'passed, |Fail|first column|left this|shares' | Select-Object -First 30 | ForEach-Object { "  $_" } | Out-String)
+      # 1.67 ORMFIX: L2C T-12 (c52964953) streams record columns (TBcd AMOUNT, TSQLTimeStamp[Offset]) by hand in regions 16 / 17,
+      # so the Component gap now starts at the first bytes column (TBytes BLOB); it was AMOUNT before T-12
       Check 'R2 every object test passes but the Component round trip of BINALL' (($rr.Out -match '(?m)^\d+ passed, 1 failed\r?$') -and
-        (FailedWith $rr.Out 'TOrmObjectBINALLTests.ComponentRoundTrip' 'first column that differs: AMOUNT')) $rr.Out
+        (FailedWith $rr.Out 'TOrmObjectBINALLTests.ComponentRoundTrip' 'first column that differs: BLOB')) $rr.Out
     } else { Check 'R2 OrmT11TestsRun built' $false $exe2 }
 
     # the mutants: one column dropped from each of regions 4, 5, 3 and 11 of uNUL
