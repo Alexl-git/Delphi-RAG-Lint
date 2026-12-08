@@ -262,6 +262,7 @@ $ErrorActionPreference = 'Continue'
 # ---------------------------------------------------------------------------
 $DefaultExclusions = [ordered]@{
   'tests/run_battery.ps1' = 'this driver itself -- it is named run_*.ps1 and would recurse into itself forever'
+  'tests/autotest/run_pipemod_conformance.ps1' = 'parametrised per-kind suite: -Kind is mandatory (fake|csv|firebird|paradox|excel), run by hand or from the DLTester pipemod twin, never bare'
 }
 
 $repoRoot  = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
