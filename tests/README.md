@@ -10,7 +10,9 @@ That is the whole definition. It is enumerated dynamically by
 **Guards run under pwsh 7** (pwsh -File ...), not Windows PowerShell 5: the engine prints a stderr banner that PS5 turns into a terminating error under $ErrorActionPreference = Stop. un_battery.ps1 refuses to start under PS5 (exit 2).
 
 ```
-pwsh -File tests\run_battery.ps1                    # the battery (default: everything, serial)
+pwsh -File tests\run_battery.ps1                    # the RELEASE tier (default since 1.68, serial)
+pwsh -File tests\run_battery.ps1 -Tier weekly       # the slow / environment-bound tier (scheduled weekly)
+pwsh -File tests\run_battery.ps1 -Tier all          # everything
 pwsh -File tests\run_battery.ps1 -List              # enumerate only, run nothing
 pwsh -File tests\run_battery.ps1 -Include autodoc   # a subset, for a fast inner loop
 pwsh -File tests\run_battery.ps1 -TimeoutSec 300    # per-runner budget (default 300s)
