@@ -72,8 +72,8 @@ begin
   TDirectory.CreateDirectory(Cwd);
   TDirectory.CreateDirectory(Tmp);
   var Db: string:= TPath.Combine(Cwd, 'p.sqlite');
-  var SavedTemp: string:= GetEnvironmentVariable('TEMP');
-  var SavedTmp: string:= GetEnvironmentVariable('TMP');
+  var SavedTemp: string:= GetEnvironmentVariable('TEMP');  // dl-hyg:ok saves the process TEMP so the twin can redirect it into its own tmp- dir and restore it
+  var SavedTmp: string:= GetEnvironmentVariable('TMP');  // dl-hyg:ok saves the process TMP (restored after the run)
   SetEnvironmentVariable('TEMP', PChar(Tmp));
   SetEnvironmentVariable('TMP', PChar(Tmp));
   if pValue <> '' then
