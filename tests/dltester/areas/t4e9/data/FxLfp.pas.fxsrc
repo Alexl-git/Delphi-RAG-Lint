@@ -1,0 +1,79 @@
+unit FxLfp;
+
+interface
+
+type
+  TBase = class
+  private
+    FSize: Integer;
+  public
+    property Size: Integer read FSize write FSize;
+  end;
+
+  TBox = class(TBase)
+  private
+    FCount: Integer;
+  public
+    function Total: Integer;
+    procedure Run(const AText: string; Res: Integer);
+    procedure Grow;
+  end;
+
+function Outer(Limit: Integer): Integer;
+function Plain(const S: string): Integer;
+
+implementation
+
+function TBox.Total: Integer;
+begin
+  Result := FCount;
+end;
+
+procedure TBox.Run(const AText: string; Res: Integer);
+var
+  FIn: Integer;
+  FRes: Integer;
+  FTotal: Integer;
+begin
+  FIn := Length(AText);
+  FRes := Res + FIn;
+  FTotal := FRes + 1;
+  FCount := FTotal;
+end;
+
+procedure TBox.Grow;
+var
+  FSize: Integer;
+begin
+  FSize := FCount + 1;
+  FCount := FSize;
+end;
+
+function Outer(Limit: Integer): Integer;
+var
+  Value: Integer;
+
+  function Inner: Integer;
+  var
+    FValue: Integer;
+    FLimit: Integer;
+  begin
+    FValue := 1;
+    FLimit := 2;
+    Result := FValue + FLimit;
+  end;
+
+begin
+  Value := Limit;
+  Result := Inner;
+end;
+
+function Plain(const S: string): Integer;
+var
+  FTemp: Integer;
+begin
+  FTemp := Length(S);
+  Result := FTemp * 2;
+end;
+
+end.

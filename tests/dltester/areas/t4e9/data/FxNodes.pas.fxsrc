@@ -1,0 +1,50 @@
+unit FxNodes;
+
+interface
+
+type
+  TSNode = record
+    Id: Integer;
+  end;
+  TTSNode = TSNode;
+  TTSNodeHelper = record helper for TTSNode
+    function NamedChild(AIndex: Integer): TTSNode;
+    function ChildByField(const AName: string): TTSNode;
+    function NodeType: string;
+    function NamedChildCount: Integer;
+    class operator Equal(A: TTSNode; B: TTSNode): Boolean;
+  end;
+  TSel = record
+    Proc: TTSNode;
+  end;
+  TKind = (kA, kB);
+
+function Probe(N, ARoutine, StartN, OwnerProc, TargetList, TargetListTo: TTSNode; const ASel: TSel;
+  I: Integer; K: TKind): Integer;
+
+implementation
+
+function TTSNodeHelper.NamedChild(AIndex: Integer): TTSNode; begin Result.Id := Id + AIndex; end;
+function TTSNodeHelper.ChildByField(const AName: string): TTSNode; begin Result.Id := Length(AName); end;
+function TTSNodeHelper.NodeType: string; begin Result := 'defProc'; end;
+function TTSNodeHelper.NamedChildCount: Integer; begin Result := Id; end;
+class operator TTSNodeHelper.Equal(A: TTSNode; B: TTSNode): Boolean; begin Result := A.Id = B.Id; end;
+
+function Probe(N, ARoutine, StartN, OwnerProc, TargetList, TargetListTo: TTSNode; const ASel: TSel;
+  I: Integer; K: TKind): Integer;
+var
+  ANode: TTSNode;
+begin
+  Result := 0;
+  ANode := N;
+  if (N.NodeType = 'defProc') and (not (N = ARoutine)) then Exit;
+  if (not (ANode.NamedChild(I) = StartN)) and (not (ANode.NamedChild(I) = ANode.ChildByField('body'))) then
+    Inc(Result);
+  if (not (N = OwnerProc)) and (N.NodeType = 'defProc') then Exit;
+  if not (TargetList = TargetListTo) then Inc(Result);
+  if not (N = ASel.Proc) then Exit;
+  if (not (I = 0)) and (Result > 0) then Inc(Result);
+  if not (K = kA) then Inc(Result);
+end;
+
+end.
