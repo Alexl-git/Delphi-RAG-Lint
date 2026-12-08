@@ -18504,7 +18504,9 @@ begin
     var LEnd_lineField := Q.FieldByName('end_line'  );
     var LEnd_colField := Q.FieldByName('end_col'   );
     var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
-    var LHost_unboundField := Q.FieldByName('host_unbound');
+    { HOSTFIX-167: host_unbound is selected only when HasRefHostBindings (schema 26+); a schema 25
+      DB has no such column, so FindField (nil) and the read below is guarded. }
+    var LHost_unboundField: TField:= Q.FindField('host_unbound');
     while not Q.Eof do
     begin
       R:= Default(TReference);
@@ -18562,7 +18564,7 @@ begin
           keeps the row name-only. }
         var HostF: TField:= Q.FindField('host_rows');
         R.Resolution:=
-          if (HostF <> nil) and (HostF.AsInteger > 0) and (LHost_unboundField.AsInteger = 0) then RESOLUTION_EXACT
+          if (HostF <> nil) and (HostF.AsInteger > 0) and (LHost_unboundField <> nil) and (LHost_unboundField.AsInteger = 0) then RESOLUTION_EXACT
           else RESOLUTION_NAME_ONLY;
       end;
       List.Add(R);
@@ -21796,8 +21798,10 @@ begin
       var LStart_colField := FQGetFileUnitUses.FieldByName('start_col' );
       var LEnd_lineField := FQGetFileUnitUses.FieldByName('end_line'  );
       var LEnd_colField := FQGetFileUnitUses.FieldByName('end_col'   );
-      var LOrigin_pathField := FQGetFileUnitUses.FieldByName('origin_path' );
-      var LInclude_lineField := FQGetFileUnitUses.FieldByName('include_line');
+      { HOSTFIX-167: origin_path / include_line are selected only when HasUseOriginCols; FindField
+        (nil on an older DB), the read below is guarded on both. }
+      var LOrigin_pathField: TField:= FQGetFileUnitUses.FindField('origin_path' );
+      var LInclude_lineField: TField:= FQGetFileUnitUses.FindField('include_line');
       while not FQGetFileUnitUses.Eof do
       begin
         U.FileId:= AFileId;
@@ -21810,7 +21814,7 @@ begin
         U.EndCol   := LEnd_colField.AsInteger;
         U.OriginPath := '';
         U.IncludeLine:= 0;
-        if FQGetFileUnitUses.FindField('origin_path') <> nil then { N-06: NULL -> '' / 0 }
+        if (LOrigin_pathField <> nil) and (LInclude_lineField <> nil) then { N-06: NULL -> '' / 0 }
         begin
           U.OriginPath := LOrigin_pathField.AsString;
           U.IncludeLine:= LInclude_lineField.AsInteger;
@@ -21916,8 +21920,9 @@ begin
       var LStart_colField := FQFindUsersOfUnit.FieldByName('start_col' );
       var LEnd_lineField := FQFindUsersOfUnit.FieldByName('end_line'  );
       var LEnd_colField := FQFindUsersOfUnit.FieldByName('end_col'   );
-      var LOrigin_pathField := FQFindUsersOfUnit.FieldByName('origin_path' );
-      var LInclude_lineField := FQFindUsersOfUnit.FieldByName('include_line');
+      { HOSTFIX-167: origin_path / include_line are conditional columns (HasUseOriginCols). }
+      var LOrigin_pathField: TField:= FQFindUsersOfUnit.FindField('origin_path' );
+      var LInclude_lineField: TField:= FQFindUsersOfUnit.FindField('include_line');
       while not FQFindUsersOfUnit.Eof do
       begin
         U.FileId  := LFile_idField.AsLargeInt;
@@ -21930,7 +21935,7 @@ begin
         U.EndCol   := LEnd_colField.AsInteger;
         U.OriginPath := '';
         U.IncludeLine:= 0;
-        if FQFindUsersOfUnit.FindField('origin_path') <> nil then { N-06: NULL -> '' / 0 }
+        if (LOrigin_pathField <> nil) and (LInclude_lineField <> nil) then { N-06: NULL -> '' / 0 }
         begin
           U.OriginPath := LOrigin_pathField.AsString;
           U.IncludeLine:= LInclude_lineField.AsInteger;
