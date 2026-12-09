@@ -60,6 +60,8 @@ type
 
 var
   GFx: TC4Fx;
+  /// <summary>The runner's two failure-only checks of Sync: any call printed the usage banner (verb unknown) / exited non-zero.</summary>
+  GSyncBanner, GSyncNonZero: Boolean;
 
 /// <summary>A fixture file of this area as text.</summary>
 function Fix(const pName: string): string;
@@ -111,6 +113,9 @@ begin
     TT3.Go(GFx, ['exceptions-sync', '--db', TT4fDb.Guard(pDb), '--config', pCfg]));
   Result.Output:= R.Both;
   Result.Code:= R.ExitCode;
+  var Banner: Boolean:= TRegEx.IsMatch(R.Both, '(?m)^Usage:') or R.Both.Contains('drag-lint index <path>');
+  GSyncBanner:= GSyncBanner or Banner;
+  GSyncNonZero:= GSyncNonZero or ((R.ExitCode <> 0) and not Banner);
   Result.Ran:= (R.ExitCode = 0) and not TRegEx.IsMatch(R.Both, '(?m)^Usage:') and not R.Both.Contains('drag-lint index <path>');
 end;
 
@@ -170,6 +175,8 @@ procedure TDLT4fs1ExceptionUnitWriterTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   GFx:= TC4Fx.Create('t4fs1-exw');
+  GSyncBanner:= False;
+  GSyncNonZero:= False;
   try
     var Cwd: string:= GFx.P('cwd');
     TDirectory.CreateDirectory(Cwd);
@@ -331,6 +338,9 @@ begin
     FRec.Add('UNCONFIGURED: --apply with no exceptions block writes nothing', (BeforeC = AfterC) and SC.Ran, 'an absent block is the off switch and must stay free');
     FRec.Add('UNCONFIGURED: no unit is created', (Length(Copies(GFx.P('c'), DefsName)) = 0) and SC.Ran);
     FRec.Add('UNCONFIGURED: it says why it did nothing', M(SC.Output, '(?i)exceptions'), 'silence here reads exactly like a crash');
+    // the runner's Sync fails these two only when they break; the twin asserts them over every Sync call, so each is a check that ran
+    FRec.Add('exceptions-sync is a real verb', not GSyncBanner, 'the CLI printed its usage banner -- the verb is unknown, so every control is vacuous');
+    FRec.Add('exceptions-sync exited 0', not GSyncNonZero, 'a Sync call exited non-zero');
   finally
     FreeAndNil(GFx);
   end;
@@ -364,7 +374,8 @@ initialization
     'ROOT: the generated classes descend from the configured root', 'ROOT: the exceptions unit now USES the unit declaring the root', 'ROOT: a second run does not add uBase twice',
     'JSON: stdout parses as one document', 'JSON: no prose leaked onto stdout', 'JSON: the prose went to stderr instead', 'JSON: covered + duplicate + skipped + added == sites',
     'JSON: it names the unit it would write', 'JSON: a dry run reports applied=false', 'JSON: UNCONFIGURED still emits a DOCUMENT, not prose',
-    'UNCONFIGURED: --apply with no exceptions block writes nothing', 'UNCONFIGURED: no unit is created', 'UNCONFIGURED: it says why it did nothing']);
+    'UNCONFIGURED: --apply with no exceptions block writes nothing', 'UNCONFIGURED: no unit is created', 'UNCONFIGURED: it says why it did nothing',
+    'exceptions-sync is a real verb', 'exceptions-sync exited 0']);
   TDUnitX.RegisterTestFixture(TDLT4fs1ExceptionUnitWriterTest);
 
 end.
