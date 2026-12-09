@@ -1,0 +1,9 @@
+E1 set lint.profile strict (project scope) -> exit 0, get = strict	static+runtime	1	
+E2 set --local -> exit 0, local file exists, source = local	static+runtime	1	
+E3 unset --local: exit 0, again exit 1 and describeResult ok	static+runtime	1	
+E4 bad bool -> exit 2, describeResult ok=false with a message	static+runtime	1	
+E5 parseList on real list --json: 12 rows in spec order	static+runtime	1	
+E6 popupForms is read-only and offers no editor	static+runtime	1	
+N1 every node test passes	static+runtime	1	
+C1 command declared in package.json and registered in extension.js	static+runtime	1	
+runner: *	static	1	SKIP-ARM catch arm: printed only when node or the harness throws

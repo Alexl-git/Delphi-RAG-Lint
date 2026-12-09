@@ -35,7 +35,6 @@ uses
   System.Classes,
   System.IOUtils,
   System.JSON,
-  System.StrUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
   System.RegularExpressions,
@@ -45,6 +44,7 @@ uses
   DLT.T4fS10.Common;
 
 const
+  SideReceivers = 6;
   BdsEnv = 'DRAGLINT_TEST_BDS_REGISTRY';
   PeerEnv = 'DLPEERSHARED';
   Ancestors =
@@ -102,7 +102,7 @@ begin
           else if not Bound.ContainsKey(Row[0]) then Bound.Add(Row[0], '');
         var Keys: TArray<string>:= Bound.Keys.ToArray;
         TArray.Sort<string>(Keys, TIStringComparer.Ordinal);
-        FRec.Add('A0 sanity: six Side receivers read back', Bound.Count = 6, 'got=' + string.Join(',', Keys));
+        FRec.Add('A0 sanity: six Side receivers read back', Bound.Count = SideReceivers, 'got=' + string.Join(',', Keys));
         var Got: TFunc<string, string>:= function(pRcv: string): string
           begin
             if not Bound.TryGetValue(pRcv, Result) then Result:= '';
@@ -149,7 +149,7 @@ begin
             Result.Count:= 0;
             Result.Hits:= 0;
             var J: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut.Trim);
-            try
+            try  // dl:ok nested-try-depth@ef1d -- REVIEWED 2026-12-09 DTEST4F: JSON ownership inside the per-file loop of the runner transcription; flattening would split the try/finally from the value it frees
               var Items: TArray<TJSONValue>:= nil;
               if J is TJSONArray then
                 for var E: TJSONValue in TJSONArray(J) do Items:= Items + [E]

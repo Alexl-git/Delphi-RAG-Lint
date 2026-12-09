@@ -1,0 +1,2 @@
+TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	E1 flipped -> negated	Condition is False when True expected. [E1 set lint.profile strict (project scope) -> exit 0, get = strict failed: code=0 get={...value strict...}]
+TDLT2o1SiteSiteTest.O1SiteSiteCheck	fixture indexed -> negated	Condition is False when True expected. [fixture indexed failed: exit=0 dot.exe present=True]

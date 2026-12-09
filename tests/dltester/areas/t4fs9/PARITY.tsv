@@ -1,0 +1,334 @@
+autotest__run_post_edit_hook_guard	H1 edit of line 13 reports line 13	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_post_edit_hook_guard	H2 ... and NOT the unchanged line 9 finding	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_post_edit_hook_guard	H3 control: edit of line 9 reports line 9	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_post_edit_hook_guard	H4 ... and NOT line 13	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_post_edit_hook_guard	H5 kill switch DRAGLINT_POST_EDIT_OFF=1 is silent	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_post_edit_hook_guard	H6 lint timeout is silent (never blocks)	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_post_edit_hook_guard	H7 edit text not found in file -> silent	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	L0 control: the project routine narrows	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	L1 the library routine is not a fix	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	L2 it is refused outside-roots, with a reason	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	L3 control: with no own project the anchor is gone and LibRoutine is planned	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	B1 a bound array with a row for OwnRoutine	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	B2 the row names member, class and a reason	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	B3 no bound key without the flag	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	B4 the text form prints a bound line	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	D1 Handler is refused dfm-bound	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	D2 control: its sibling Plain narrows	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_usages_json_alias	P1 POSITIVE CONTROL --format json returns a populated document	TDLT4fs9UsagesJsonAliasTest.T1UsagesAliasCheck	exe	check-for-check
+autotest__run_usages_json_alias	T1 usages --json emits a JSON document	TDLT4fs9UsagesJsonAliasTest.T1UsagesAliasCheck	exe	check-for-check
+autotest__run_usages_json_alias	T2 usages --json matches --format json on '<*>'	TDLT4fs9UsagesJsonAliasTest.T1UsagesAliasCheck	exe	check-for-check
+autotest__run_usages_json_alias	T2 usages --json matches --format json on '<*>' count	TDLT4fs9UsagesJsonAliasTest.T1UsagesAliasCheck	exe	check-for-check
+autotest__run_usages_json_alias	T3 DISCRIMINATION the human summary is NOT printed under --json	TDLT4fs9UsagesJsonAliasTest.T1UsagesAliasCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	X1 unindexed peer lists UShared: UsedOnlyByApp2 + UsedNowhere withheld	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	X2 one stderr info line names the unindexed peer App2	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	X3 member-could-be-private: WriteChunk + OnlyLocal withheld	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	X4 control: unindexed peer NOT listing UShared -> UsedOnlyByApp2 fires, no peer line	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	X5 control: no groupproj -> UsedOnlyByApp2 fires	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C1 .dfm parse-error DIAG prints the character column 19 (byte column 22)	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C2 invisible-char after U+1F600 is at UTF-16 column 6	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C2c control: ASCII twin stays at column 5	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C3 deprecated-rtl-function after a blanked non-ASCII directive: character column	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C3c control: ASCII twin column	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C4 field-by-name-in-loop after a blanked non-ASCII directive: character column	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C4c control: ASCII twin column	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	R1 var B:= Br[K] (Br an inline TObjectDictionary) -> B.Side binds TBranch.Side	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	R2 var C:= D[K] (D a TDictionary parameter) -> C.Side binds	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	R3 control: written type var G: TBranch:= Br[K] binds	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	R4 control: var L0:= Lst[0] on TList<TBranch> binds	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	R5 negative: TDictionary<TBranch, string>[K] is a string -- K.Side stays unbound	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	0. sanity: both DBs exist	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	0b. sanity: duplicate-code fires on thing.pas under B (no marker yet)	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	0c. sanity: a dl:ok duplicate-code marker was written	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	1. FIX: lint-all --db A says the marker is left unjudged and names --shared-db	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	7. CONTROL: exactly the one shared closure-dependent marker is counted	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	2. sanity: the marker is still not called unused	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	3. CONTROL: --json stdout stays parseable	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	4a. CONTROL: --shared-db run has no single-index note	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	4b. CONTROL: --shared-db judged it	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	5. CONTROL: under B the marker is live, no note	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	6. CONTROL: lint <file> prints no note	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_readonly_verbs	index fixture exits 0	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	db created	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	fixture index (a writer, closed last) leaves no -wal/-shm	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	fixture has FTS5 sync triggers (>0)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	fixture index is WAL (header byte 18 = 2)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> exits <*>	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> leaves no -wal/-shm (a reader that closes last cleans up)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> leaves md5 unchanged	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> leaves trigger count intact	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> leaves header byte 18 (WAL)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> with a missing --db exits 2 with 'Database not found'	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> with a missing --db does not create it	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	rename --kind symbol (dry) still computes its edits	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	import-log exits 0	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	import-log imported the finding	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	import-log keeps the index WAL (header byte 18 = 2)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	import-log leaves no rollback -journal file	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	rollback fixture really is a rollback journal (byte 18 = 1)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	incremental index of a rollback-journal index exits 0	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	the writer converts it back to WAL (byte 18 = 2)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	migrate fixture index is WAL before the move	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	migrate-dbs --apply exits 0 and moves the index	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	migrate-dbs keeps the moved index WAL (header byte 18 = 2)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 fixture: the dead writer left committed pages in the -wal	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 POSITIVE CONTROL: Sidecars sees the dead writer's -wal/-shm	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 POSITIVE CONTROL: the main file ALONE lacks the row before the read	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 read verb on the dead writer's index exits 0	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 the reader, closing last, leaves no -wal/-shm	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 the main file ALONE now holds the row (the WAL was checkpointed into it)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 the reader leaves header byte 18 (WAL)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	query --name TFoo finds the class	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	v12 fixture DB created	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	read verb on v12 db exits nonzero	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	read verb on v12 db names the schema gap	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	read verb on v12 db offers a PROJECT migration command	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	read verb on v12 db offers a LIBRARY migration command	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	read verb on v12 db does NOT print a field error	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	positive control: a real index run after an edit changes the md5	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_resolver_stamp_absent_is_stale	the fixture indexed	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: the fixture indexed
+autotest__run_resolver_stamp_absent_is_stale	a fresh index carries a resolver stamp	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: a fresh index carries a resolver stamp
+autotest__run_resolver_stamp_absent_is_stale	the calls pass is skipped	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: the calls pass is skipped
+autotest__run_resolver_stamp_absent_is_stale	and it does NOT claim the resolver changed	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: and it does NOT claim the resolver changed
+autotest__run_resolver_stamp_absent_is_stale	the stamp was actually aged on disk	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: the stamp was actually aged on disk
+autotest__run_resolver_stamp_absent_is_stale	it announces the resolver change	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: it announces the resolver change
+autotest__run_resolver_stamp_absent_is_stale	and the calls pass RUNS	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: and the calls pass RUNS (B)
+autotest__run_resolver_stamp_absent_is_stale	and the calls pass RUNS	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: and the calls pass RUNS (A)
+autotest__run_resolver_stamp_absent_is_stale	as a WHOLE-DB pass	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: as a WHOLE-DB pass (B)
+autotest__run_resolver_stamp_absent_is_stale	as a WHOLE-DB pass	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: as a WHOLE-DB pass (A)
+autotest__run_resolver_stamp_absent_is_stale	as a WHOLE-DB pass	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: as a WHOLE-DB pass (D)
+autotest__run_resolver_stamp_absent_is_stale	the stamp was actually removed on disk	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: the stamp was actually removed on disk
+autotest__run_resolver_stamp_absent_is_stale	and this is a genuinely UNCHANGED corpus, so nothing else can force the pass	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: and this is a genuinely UNCHANGED corpus, so nothing else can force the pass
+autotest__run_resolver_stamp_absent_is_stale	it says the DB carries no resolver stamp	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: it says the DB carries no resolver stamp
+autotest__run_resolver_stamp_absent_is_stale	and the stamp is restored, so it now tells the truth	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: and the stamp is restored, so it now tells the truth
+autotest__run_resolver_stamp_absent_is_stale	manifest fixture present	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: manifest fixture present
+autotest__run_resolver_stamp_absent_is_stale	it announces the walk-skip	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: it announces the walk-skip
+autotest__run_resolver_stamp_absent_is_stale	and the calls pass RUNS anyway	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: and the calls pass RUNS anyway
+autotest__run_schema_semantics	schema --format json is ONE valid object	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: schema --format json is ONE valid object
+autotest__run_schema_semantics	refs.kind enumerates its vocabulary	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: refs.kind enumerates its vocabulary
+autotest__run_schema_semantics	refs.kind still declares all five verified core values	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: refs.kind still declares all five verified core values
+autotest__run_schema_semantics	symbols.section enumerates its vocabulary	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: symbols.section enumerates its vocabulary
+autotest__run_schema_semantics	symbols.section keeps the EMPTY value (it is real, not a mistake)	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: symbols.section keeps the EMPTY value (it is real, not a mistake)
+autotest__run_schema_semantics	symbols.parent_id says it is never NULL	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: symbols.parent_id says it is never NULL
+autotest__run_schema_semantics	call_edges.confidence enumerates ambiguous/certain	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: call_edges.confidence enumerates ambiguous/certain
+autotest__run_schema_semantics	negative control: an undocumented column carries NO description	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: negative control: an undocumented column carries NO description
+autotest__run_schema_semantics	the schema document actually declares closed vocabularies	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: the schema document actually declares closed vocabularies
+autotest__run_schema_semantics	*.*: name is identifier-shaped	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: *.*: name is identifier-shaped
+autotest__run_schema_semantics	*.*: SELECT DISTINCT ran	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: *.*: SELECT DISTINCT ran
+autotest__run_schema_semantics	*.*: the DISTINCT scan was not truncated	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: *.*: the DISTINCT scan was not truncated
+autotest__run_schema_semantics	*.*: the data holds NO value the document omits	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: *.*: the data holds NO value the document omits
+autotest__run_register_project_guard	scratch engine staged	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: scratch engine staged
+autotest__run_register_project_guard	the two manifest copies start identical	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: the two manifest copies start identical
+autotest__run_register_project_guard	dry run names the section it would add	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: dry run names the section it would add
+autotest__run_register_project_guard	dry run names BOTH manifest copies	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: dry run names BOTH manifest copies
+autotest__run_register_project_guard	dry run wrote NOTHING	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: dry run wrote NOTHING
+autotest__run_register_project_guard	an owned project is reported as already registered	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: an owned project is reported as already registered
+autotest__run_register_project_guard	and it names the owning section	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: and it names the owning section
+autotest__run_register_project_guard	and it wrote NOTHING even with --apply	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: and it wrote NOTHING even with --apply
+autotest__run_register_project_guard	apply reports the section as registered	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: apply reports the section as registered
+autotest__run_register_project_guard	BOTH copies changed	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: BOTH copies changed
+autotest__run_register_project_guard	and they are still byte-identical to each other	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: and they are still byte-identical to each other
+autotest__run_register_project_guard	the new section is present	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: the new section is present
+autotest__run_register_project_guard	the pre-existing section survived	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: the pre-existing section survived
+autotest__run_register_project_guard	a key the READER does not model survived the write	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: a key the READER does not model survived the write
+autotest__run_register_project_guard	settings survived the write	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: settings survived the write
+autotest__run_register_project_guard	index --all --only <Section> built the database	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: index --all --only <Section> built the database
+autotest__run_register_project_guard	and the index answers a symbol from that project	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: and the index answers a symbol from that project
+autotest__run_reparse_acceptance_selftest	setup: both scratch DBs exist	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: setup: both scratch DBs exist
+autotest__run_reparse_acceptance_selftest	A: an unexplained table delta fails (exit 1)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: A: an unexplained table delta fails (exit 1)
+autotest__run_reparse_acceptance_selftest	A: CONTROL: old vs an identical copy passes (exit 0)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: A: CONTROL: old vs an identical copy passes (exit 0)
+autotest__run_reparse_acceptance_selftest	B: at least one table changed between the two DBs	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: B: at least one table changed between the two DBs
+autotest__run_reparse_acceptance_selftest	B: every changed table explained in the right direction -> exit 0	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: B: every changed table explained in the right direction -> exit 0
+autotest__run_reparse_acceptance_selftest	B: CONTROL: an Explain row with the wrong direction does not explain (exit 1)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: B: CONTROL: an Explain row with the wrong direction does not explain (exit 1)
+autotest__run_reparse_acceptance_selftest	C: OldDb == NewDb -> exit 2	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: C: OldDb == NewDb -> exit 2
+autotest__run_reparse_acceptance_selftest	C: a DB inside a _D-RAG folder is refused -> exit 2	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: C: a DB inside a _D-RAG folder is refused -> exit 2
+autotest__run_reparse_acceptance_selftest	D: equal summaries pass	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: D: equal summaries pass
+autotest__run_reparse_acceptance_selftest	D: parse-errors grown fails	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: D: parse-errors grown fails
+autotest__run_reparse_acceptance_selftest	D: committed != attempted fails	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: D: committed != attempted fails
+autotest__run_reparse_acceptance_selftest	D: a project in one log only fails	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: D: a project in one log only fails
+autotest__run_reparse_acceptance_selftest	D: logs with no summary line fail (not vacuous)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: D: logs with no summary line fail (not vacuous)
+autotest__run_reparse_acceptance_selftest	E: true controls pass	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: E: true controls pass
+autotest__run_reparse_acceptance_selftest	E: a false control fails	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: E: a false control fails
+autotest__run_reparse_acceptance_selftest	E: a control whose query fails is a FAIL, not a skip	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: E: a control whose query fails is a FAIL, not a skip
+autotest__run_reparse_acceptance_selftest	E: an empty controls file fails	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: E: an empty controls file fails
+autotest__run_reparse_acceptance_selftest	G: setup: OLD holds 0 project copies, NEW exactly 1 (the instrument)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: G: setup: OLD holds 0 project copies, NEW exactly 1 (the instrument)
+autotest__run_reparse_acceptance_selftest	G: a run whose only growth is a project copy passes, with a 1 project copies line	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: G: a run whose only growth is a project copy passes, with a 1 project copies line
+autotest__run_reparse_acceptance_selftest	G: the copy rows are counted apart (files / symbols same, [copy rows 0 -> n])	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: G: the copy rows are counted apart (files / symbols same, [copy rows 0 -> n])
+autotest__run_reparse_acceptance_selftest	G: setup: the drop fixture really changes ProjA.dpr	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: G: setup: the drop fixture really changes ProjA.dpr
+autotest__run_reparse_acceptance_selftest	G: CONTROL: a symbol dropped from a common file still fails (symbols UNEXPLAINED)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: G: CONTROL: a symbol dropped from a common file still fails (symbols UNEXPLAINED)
+autotest__run_reparse_acceptance_selftest	G: CONTROL: a new file that is not a copy still fails (files UNEXPLAINED, named not a copy)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: G: CONTROL: a new file that is not a copy still fails (files UNEXPLAINED, named not a copy)
+autotest__run_reparse_acceptance_selftest	H: setup: OLD 2 '?' rows and no copy; NEW 2 copies, 3 rows naming a copy unit, 1 '?' row (the instrument)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: H: setup: OLD 2 '?' rows and no copy; NEW 2 copies, 3 rows naming a copy unit, 1 '?' row (the instrument)
+autotest__run_reparse_acceptance_selftest	H: rows naming a copy unit and the '?' row a copy replaced are copy rows (init_deps same, [copy rows 1 -> 3]); exit 0	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: H: rows naming a copy unit and the '?' row a copy replaced are copy rows (init_deps same, [copy rows 1 -> 3]); exit 0
+autotest__run_reparse_acceptance_selftest	H: setup: the control really edits GInit2.pas	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: H: setup: the control really edits GInit2.pas
+autotest__run_reparse_acceptance_selftest	H: CONTROL: a '?' row that vanished with NO row into a copy still fails (init_deps down, UNEXPLAINED)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: H: CONTROL: a '?' row that vanished with NO row into a copy still fails (init_deps down, UNEXPLAINED)
+autotest__run_reparse_acceptance_selftest	F: -Snapshot writes the fingerprint	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: F: -Snapshot writes the fingerprint
+autotest__run_reparse_acceptance_selftest	F: -Compare on an untouched DB passes	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: F: -Compare on an untouched DB passes
+autotest__run_reparse_acceptance_selftest	F: -Compare after a write fails	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: F: -Compare after a write fails
+autotest__run_shared_via_property_guard	fixture indexed	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: fixture indexed
+autotest__run_shared_via_property_guard	V1 A wrote GetValue's via line naming AUse	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V1 A wrote GetValue's via line naming AUse
+autotest__run_shared_via_property_guard	V2 the merged via line KEEPS the other project's AUse	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V2 the merged via line KEEPS the other project's AUse
+autotest__run_shared_via_property_guard	V2 the merged via line gains BUse	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V2 the merged via line gains BUse
+autotest__run_shared_via_property_guard	V3 adoption tags both: [A]AUse.UseIt and [B]BUse.UseIt	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V3 adoption tags both: [A]AUse.UseIt and [B]BUse.UseIt
+autotest__run_shared_via_property_guard	V3 the second via line (Twin, only B renders it) is kept by A's write	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V3 the second via line (Twin, only B renders it) is kept by A's write
+autotest__run_shared_via_property_guard	V4 A sees no doc-drift on MarkProv	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V4 A sees no doc-drift on MarkProv
+autotest__run_shared_via_property_guard	V4 B sees no doc-drift on MarkProv	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V4 B sees no doc-drift on MarkProv
+autotest__run_shared_via_property_guard	V4 idempotent under A	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V4 idempotent under A
+autotest__run_shared_via_property_guard	V4 idempotent under B	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V4 idempotent under B
+autotest__run_shared_via_property_guard	C1 A sees doc-drift once its own use is gone	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: C1 A sees doc-drift once its own use is gone
+autotest__run_shared_via_property_guard	C1 A's write reaps [A]AUse and keeps [B]BUse	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: C1 A's write reaps [A]AUse and keeps [B]BUse
+autotest__run_shared_via_property_guard	S1 no stray lint-report-<date>.txt written into the caller cwd	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: S1 no stray lint-report-<date>.txt written into the caller cwd
+autotest__run_v151_OO_dupguid_crossunit	A1 cross-unit duplicate GUID is reported (exactly one, on the second unit)	TDLT4fs9V151OODupguidCrossunitTest.T9DupguidCheck	exe	case: A1 cross-unit duplicate GUID is reported (exactly one, on the second unit)
+autotest__run_v151_OO_dupguid_crossunit	A2 dual+dispinterface in one file is not reported	TDLT4fs9V151OODupguidCrossunitTest.T9DupguidCheck	exe	case: A2 dual+dispinterface in one file is not reported
+autotest__run_v151_OO_dupguid_crossunit	A3 unique GUID is not reported	TDLT4fs9V151OODupguidCrossunitTest.T9DupguidCheck	exe	case: A3 unique GUID is not reported
+autotest__run_repo_cli_backup	C1a --repo with --connection -> exit 1	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1b a bad --verify -> exit 1	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1c another machine -> exit 1, no password	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1d purge without a usable --keep -> exit 1	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1e nothing of it wrote a list	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C2 without --connection it is the text backup of the repository	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.1 an error, nothing written: --repo .\x.dlrepo --verify full	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.2 an error, nothing written: --repo .\x.dlrepo --backup-dir .	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.3 an error, nothing written: --repo .\x.dlrepo --keep 2	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.4 an error, nothing written: --repo .\x.dlrepo --table T	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.5 an error, nothing written: --repo .\x.dlrepo --connection	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.6 an error, nothing written: --connection --repo .\x.dlrepo	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.7 an error, nothing written: --connection --json	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.8 an error, nothing written: --connection --repo .\x.dlrepo	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.9 an error, nothing written: --repo .\x.dlrepo purge --keep 2	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.10 an error, nothing written: --repo .\x.dlrepo list	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.11 an error, nothing written: prune --repo .\x.dlrepo	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.12 an error, nothing written: --repo .\x.dlrepo --apply	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.13 an error, nothing written: --repo .\x.dlrepo --replace	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.14 an error, nothing written: --repo .\x.dlrepo --repo .\x.dlrepo	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.15 an error, nothing written: list --repo .\x.dlrepo	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.16 an error, nothing written: purge --keep 1 --repo .\x.dlrepo	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.17 an error, nothing written: --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=*** --keep 2	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	pattern
+autotest__run_repo_cli_backup	C7.18 an error, nothing written: --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=*** purge	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	pattern
+autotest__run_repo_cli_backup	C7.19 an error, nothing written: list --backup-dir .	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.20 an error, nothing written: purge --keep 1 --table T	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.21 an error, nothing written: purge --keep 1 --backup-dir .	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.22 an error, nothing written: purge --keep 1 --project x.dproj	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.23 an error, nothing written: --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=*** --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=***	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	pattern
+autotest__run_repo_cli_backup	C7.24 an error, nothing written: --connection User_Name=SYSDBA	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7z control: the text backup with its own flags, twice over the same file	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C3a a verified backup beside the database, the total printed, no password	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C3b only database and backup are in the folder	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C3c --json, quick	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C3d no password in the list	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C3e DropDatabase in --connection -> exit 1, the database is still there	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C4a the backupDir of the project	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C4b --backup-dir wins	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C5a list --json	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C5b a modified file shows as changed; the foreign one is not listed	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6a dry run: nothing deleted, nothing written	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6y --apply without --connection -> exit 1, nothing deleted	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C5c list --connection: the backups of that database	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6b --dry-run wins over --apply	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6c --apply: the newest stays, the modified one is skipped, the old quick one goes, the newest verified one stays	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6x M2: both backups of the other database are still there	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6w control: with its own connection the older one goes; no password printed	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1f a variable that names another machine -> exit 1	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1g a key given twice -> exit 1	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1h Q15: --json on the text backup: an error that says --json is not supported, without a word about --repo; nothing written	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6d the foreign file and the database are untouched	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.* an error, nothing written: *	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	pattern
+autotest__run_repo_cli_backup	SKIP C3-C6 no Firebird 4 on this machine	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	skip-arm
+autotest__run_repo_cli_roundtrip	R1 restore golden into a missing repo	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R2 info --json counts 6/2/3/1 + schema_version 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R2b info text lists the table counts	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R3 backup bytes equal the fixture	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R4 second restore without --replace fails, counts unchanged	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R4b restore with --replace succeeds	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R5 malformed backup -> exit 2, "line 28", no repository left	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R6 init on an existing file -> exit 1, rows untouched	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R6b init on a fresh path -> exit 0, 0/0/0/0	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R7 info on a text file -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R7b info on a missing file -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R8 --project resolves to _DL-REPO\X.dlrepo	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R8b fieldRepository key wins, relative to the project folder	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R8c --repo beats the project key	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R9 no --repo/--project -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R9b unknown sub-verb -> exit 1 naming the verbs	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R10 gen-memtable -> exit 0, CreateFooFields on stdout	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R10b gen-memtable --output writes the file (default name FDMemTable)	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R10c bad FieldType -> exit 2	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R11 import-fb without --connection -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R11 seed-fb without --connection -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R11 refresh-schema without --connection -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R11 * without --connection -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	pattern
+autotest__run_repo_ownroots_tracked	A src/cli/_D-RAG/drag-lint-project.json tracked	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	A src/delphi-plugin/_D-RAG/drag-lint-project.json tracked	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	A tests/_D-RAG/drag-lint-project.json tracked	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	A tools/corpusscan/_D-RAG/drag-lint-project.json tracked	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	B0 CONTROL: the .dpr parses to members	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	B1 CONTROL: the default root ["."] leaves members uncovered	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	B2 HEAD declaration has ownRoots	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	B3 every member covered	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	C0 CONTROL: with ownRoots ["."] the U2 finding is dropped	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	C1 with the TRACKED declaration the U2 finding is reported	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	A * tracked	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	pattern
+autotest__run_resolve_dbs_in_uncovered	A: uncovered file -- exit 0	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	A: uncovered file -- stdout empty	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	A: uncovered file -- stderr NOTE names the file	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	B: uncovered --json -- stdout is []	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	B: uncovered --json -- stderr NOTE names the file	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	C: covered file -- prints its DB	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	C: covered file -- no NOTE	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	D: covered --json -- one DB	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	D: covered --json -- no NOTE	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	E: config root, index not built -- exit 0 and DB still printed	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	E: config root, index not built -- stderr NOTE names file and DB	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	F: index file exists -- no not-built NOTE	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_uba_with_record	SANITY: index + lint ran and produced output	TDLT4fs9UbaWithRecordTest.T1UbaWithRecordCheck	exe	exact
+autotest__run_uba_with_record	POSITIVE CONTROL: PlainUnassigned (N: Integer read unassigned) still fires	TDLT4fs9UbaWithRecordTest.T1UbaWithRecordCheck	exe	exact
+autotest__run_uba_with_record	POSITIVE CONTROL: `with B do` on an unassigned CLASS local still fires	TDLT4fs9UbaWithRecordTest.T1UbaWithRecordCheck	exe	exact
+autotest__run_uba_with_record	B-14: `with F do` on a RECORD local is not a read (no finding for "f")	TDLT4fs9UbaWithRecordTest.T1UbaWithRecordCheck	exe	exact
+autotest__run_uba_with_record	exactly the 2 true positives are reported	TDLT4fs9UbaWithRecordTest.T1UbaWithRecordCheck	exe	exact
+autotest__run_usages_project_context	A1 exit 0	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	A2 answers from the project DB	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	A3 stderr names the project and DB	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	B project in an ancestor folder	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	C1 no DB: exit 2	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	C2 prints the create command	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	C3 stdout stays empty (it is the document)	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	D1 two projects: exit 2	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	D2 both named	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	E1 library unit: exit 0	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	E2 library DB answers	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	E3 stderr says library + assumed platform	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	F1 non-library use: exit 2	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	F2 names the unit, not the library one	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	F3 asks for the project	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	J library source under an unindexed project: library answers	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	K a unit the library holds is not asked about what it uses	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	G no --in, no --db: exit 2	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	H1 explicit --db wins	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	H2 no context note	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	I missing file: exit 2	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M0 CONTROL an engine WITHOUT the key loads the CWD .drag-lint.json	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M1 register-project engine honours the key before the write	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M2 register-project --apply wrote the new section	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M3 register-project --apply kept settings.ignoreLocalConfig=true in the text	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M4 register-project: the key still takes EFFECT after the write	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M5 manifest migrate --apply wrote the roaming file and kept settings.ignoreLocalConfig=true	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M6 manifest migrate: the key still takes EFFECT from the roaming file (exe-side file renamed away)	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M7 migrate-dbs --apply took the SaveEdits path (DB moved, section "db" key gone)	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M8 migrate-dbs --apply (SaveEdits) kept settings.ignoreLocalConfig=true in the text	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	P1 CONTROL a fixture with $PSScriptRoot-derived -Exe and -RulesDir defaults inside param() is flagged	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	P1 no advanced runner has ANY default (-Exe, -RulesDir, -Repo, ...) derived from the script path inside param()	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	P1 no advanced runner has a param() default derived from $PSScriptRoot / $MyInvocation / $PSCommandPath (-Exe, -RulesDir, -Repo, ...)	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	P2 CONTROL the old shape under powershell -File does NOT get the repo (the bug is real here)	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	P2 the new shape under powershell -File gets the repo	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	X1 run_exception_unit_writer.ps1 passes on this engine	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-XPROJ	U1 alone: UsedOnlyByApp2 + UsedNowhere fire, UsedByApp1 silent	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	U2 copy mode: UsedOnlyByApp2 silent (App2 copy beside --db uses it)	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	U3 copy mode: UsedNowhere still fires	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	U4 _D-RAG + groupproj: UsedOnlyByApp2 silent, UsedNowhere fires	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	M1 alone: member-could-be-private fires WriteChunk + OnlyLocal	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	M2 copy mode: WriteChunk silent, OnlyLocal fires	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	M3 _D-RAG + groupproj: WriteChunk silent, OnlyLocal fires	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	U5 _D-RAG WITHOUT groupproj: UsedOnlyByApp2 fires again	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	B0 --lint-third-party: used-unit-not-resolvable reports UOut	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	B1 default --project run keeps used-unit-not-resolvable on UOut (outside the roots)	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	B2 no non-composition finding on UOut leaks (and --lint-third-party has some)	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	B3 the kept message names the project roots	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
