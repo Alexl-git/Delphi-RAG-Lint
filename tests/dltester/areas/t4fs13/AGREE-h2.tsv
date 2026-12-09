@@ -1,0 +1,6 @@
+run_qname_row_order	runner exit=0 pass=12 fail=0 skip=0	twin tests=12	AGREE (both PASS, check counts equal)
+run_uses_padded_name	runner exit=0 pass=14 fail=0 skip=0	twin tests=14	AGREE (both PASS, check counts equal)
+run_v1523_cli_retest	runner exit=0 pass=2 fail=0 skip=2	twin tests=11 (2 pass, 2 SKIP lines, 7 skip-arm Assert.Pass)	AGREE (both PASS with the same 2 SKIPs)
+run_resolve_dbs_library_contract	runner exit=0 pass=25 fail=0 skip=0	twin tests=25	AGREE (both PASS, check counts equal)
+run_rules_fix_default_on	runner exit=0 pass=23 fail=0 skip=0	twin tests=23	AGREE (both PASS, check counts equal; runner on scratch library copy)
+run_unwith_disk_proof	runner exit=0 pass=12 fail=0 skip=0	twin tests=12	AGREE (both PASS, check counts equal; runner on scratch library copy)
