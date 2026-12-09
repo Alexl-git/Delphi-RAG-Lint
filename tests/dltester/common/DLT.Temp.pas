@@ -199,6 +199,7 @@ const
   MAX_PATH_LONG = 32767;
   SCOPE_DELETE_TRIES = 2;
   REMNANT_NAMES = 3; { files Remnant names before `+N more` }
+  LONG_PATH_PREFIX = '\\?\';  // dl:ok hardcoded-absolute-path@938a -- REVIEWED 2026-12-09 HYGFIX: the Win32 extended-length prefix, not a location
   CLEANUP_SWITCH = '--dltester-cleanup';
   CLEANUP_WAIT_MS = 600000;
   CLEANUP_DIR_ARG = 3;
@@ -493,6 +494,36 @@ begin
   end;
 end;
 
+{ Deletes a tree through the \\?\ prefix, so paths past MAX_PATH (an npm node_modules under a long run root) and
+  read-only files do not defeat it. pLong is the already prefixed folder. Best effort: a held entry stays. }
+procedure DeleteTreeLong(const pLong: string);
+var
+  Data: TWin32FindData;
+begin
+  var H: THandle:= FindFirstFileW(PChar(pLong + '\*'), Data);
+  if H = INVALID_HANDLE_VALUE then Exit;
+  try
+    repeat
+      var Name: string:= Data.cFileName;
+      if (Name = '.') or (Name = '..') then Continue;
+      var Item: string:= pLong + '\' + Name;
+      if Data.dwFileAttributes and FILE_ATTRIBUTE_DIRECTORY <> 0 then
+      begin
+        { a reparse point (junction, symlink) is unlinked, never followed }
+        if Data.dwFileAttributes and FILE_ATTRIBUTE_REPARSE_POINT = 0 then DeleteTreeLong(Item);
+        RemoveDirectoryW(PChar(Item));
+      end
+      else
+      begin
+        SetFileAttributesW(PChar(Item), FILE_ATTRIBUTE_NORMAL);
+        DeleteFileW(PChar(Item));
+      end;
+    until not FindNextFileW(H, Data);
+  finally
+    Winapi.Windows.FindClose(H);
+  end;
+end;
+
 class function TDLTemp.DeleteTree(const pDir: string; pTries: Integer): Boolean;
 begin
   if (pDir = '') or not TDirectory.Exists(pDir) then Exit(True);
@@ -502,7 +533,12 @@ begin
     try
       TDirectory.Delete(pDir, True);
     except
-      on E: Exception do LastError:= E.Message; { held: retried below }
+      on E: Exception do LastError:= E.Message; { held, or a path past MAX_PATH: the long-path pass below }
+    end;
+    if TDirectory.Exists(pDir) then
+    begin
+      DeleteTreeLong(LONG_PATH_PREFIX + ExcludeTrailingPathDelimiter(pDir));
+      RemoveDirectoryW(PChar(LONG_PATH_PREFIX + ExcludeTrailingPathDelimiter(pDir)));
     end;
     if not TDirectory.Exists(pDir) then Exit(True);
     if I < pTries then Sleep(DELETE_RETRY_MS);
