@@ -1,0 +1,149 @@
+SANITY: the fixture base index holds call edges (an empty A/B proves nothing)	static+runtime	1	
+*: the edit applies	static	0	SKIP-ARM fail-only arm (the twin raises a fixture error when the edit text is absent)
+*: run S took the SCOPED path	static	7	
+*: run W took the WHOLE-DB path	static	7	
+*: run S re-derived a purity scope, run W every routine	static	7	
+*: scoped = whole-database resolve (0 diff rows)	static	7	
+*: scoped incremental = full reindex (0 diff rows)	static	7	
+*: narrowing line '*'	static	3	
+*: POSITIVE CONTROL -- a files-only scope (test seam) took the SCOPED path	static	1	
+*: POSITIVE CONTROL -- a files-only scope shows diff rows	static	1	
+PUR SANITY: the full index of the fixture ran purity over the whole database (no scope line)	static+runtime	1	
+PUR SANITY: Far is effect-free and UsesGone is not, before any edit	static+runtime	1	
+*: run S resolved SCOPED	static	5	
+*: run S fell back to the whole database and said why	static	1	
+*: run S re-derived a purity scope	static	4	
+*: the scope is smaller than the database (* of *)	static	4	
+*: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	static	5	
+*: scoped purity = whole purity (0 diff rows)	static	5	
+*: scoped purity = full reindex (0 diff rows)	static	5	
+*: the verdict of *, two files away, moved to not-effect-free	static	1	
+*: POSITIVE CONTROL -- the seeds-only seam ran scoped	static	1	
+*: POSITIVE CONTROL -- a scope that does not follow callers shows diff rows	static	1	
+*: POSITIVE CONTROL -- * kept its stale effect-free verdict	static	1	
+CC: the base index ran the closure walk with the cache on and computed scans it can store	static+runtime	1	
+CC: the base closure holds uDx (include cc18on.inc defines D_ON) and not uExtra / uOpt / uIfX	static+runtime	1	
+CC: the unit whose IF asks another unit for a constant is not cacheable	static+runtime	1	
+CC nothing changed: stored scans are reused and no cacheable unit is computed again	static+runtime	1	
+CC nothing changed: the cached run leaves the database as it was (0 diff rows)	static+runtime	1	
+CC *: run C reused stored scans	static	4	
+CC *: run U walked cold	static	4	
+CC *: the closure changed (* rows: full index *, cached *)	static	4	
+CC *: cached = uncached (0 diff rows)	static	4	
+CC *: cached = full index (0 diff rows)	static	4	
+CC *: POSITIVE CONTROL -- the unit-stamp-only key (test seam) reused stored scans	static	1	
+CC *: POSITIVE CONTROL -- the unit-stamp-only key leaves a STALE closure (* missing)	static	1	
+CC *: POSITIVE CONTROL -- the unit-stamp-only key shows diff rows	static	1	
+CC *: the settled edit is scanned once more and stored	static	1	
+CC *: then every stored scan answers again	static	1	
+CC *: the re-stored cache still equals the full index (0 diff rows)	static	1	
+DL: full index of the tree copy	static	0	SKIP-ARM opt-in -Dl (the twin asserts the SKIP row; a DLTester run never passes -Dl)
+DL: the one-file run re-parsed one file and took the SCOPED path	static	0	SKIP-ARM opt-in -Dl (the twin asserts the SKIP row; a DLTester run never passes -Dl)
+DL: the one-file run left the local / parameter names out of the name scope	static	0	SKIP-ARM opt-in -Dl (the twin asserts the SKIP row; a DLTester run never passes -Dl)
+DL TIMING GATE: one-file incremental index, median of 3 = * s <= * s (runs: *)	static	0	SKIP-ARM opt-in -Dl (the twin asserts the SKIP row; a DLTester run never passes -Dl)
+DL *: a known scenario	static	0	SKIP-ARM opt-in -Dl (the twin asserts the SKIP row; a DLTester run never passes -Dl)
+DL *: the edit applies	static	0	SKIP-ARM opt-in -Dl (the twin asserts the SKIP row; a DLTester run never passes -Dl)
+DL *: run S took the SCOPED path	static	0	SKIP-ARM opt-in -Dl (the twin asserts the SKIP row; a DLTester run never passes -Dl)
+DL *: run W took the WHOLE-DB path	static	0	SKIP-ARM opt-in -Dl (the twin asserts the SKIP row; a DLTester run never passes -Dl)
+DL *: run S re-derived a purity scope, run W every routine [*]	static	0	SKIP-ARM opt-in -Dl (the twin asserts the SKIP row; a DLTester run never passes -Dl)
+DL *: scoped = whole-database resolve (0 diff rows)	static	0	SKIP-ARM opt-in -Dl (the twin asserts the SKIP row; a DLTester run never passes -Dl)
+rename a local: run S took the SCOPED path	runtime	1	
+rename a local: run W took the WHOLE-DB path	runtime	1	
+rename a local: run S re-derived a purity scope, run W every routine	runtime	1	
+rename a local: scoped = whole-database resolve (0 diff rows)	runtime	1	
+rename a local: scoped incremental = full reindex (0 diff rows)	runtime	1	
+rename a local: narrowing line 'local / parameter name(s) left out of the name scope'	runtime	1	
+add a parameter: run S took the SCOPED path	runtime	1	
+add a parameter: run W took the WHOLE-DB path	runtime	1	
+add a parameter: run S re-derived a purity scope, run W every routine	runtime	1	
+add a parameter: scoped = whole-database resolve (0 diff rows)	runtime	1	
+add a parameter: scoped incremental = full reindex (0 diff rows)	runtime	1	
+add a parameter: narrowing line 'local / parameter name(s) left out of the name scope'	runtime	1	
+add a parameter: POSITIVE CONTROL -- a files-only scope (test seam) took the SCOPED path	runtime	1	
+add a parameter: POSITIVE CONTROL -- a files-only scope shows diff rows	runtime	1	
+rename a routine others call: run S took the SCOPED path	runtime	1	
+rename a routine others call: run W took the WHOLE-DB path	runtime	1	
+rename a routine others call: run S re-derived a purity scope, run W every routine	runtime	1	
+rename a routine others call: scoped = whole-database resolve (0 diff rows)	runtime	1	
+rename a routine others call: scoped incremental = full reindex (0 diff rows)	runtime	1	
+edit an enum: run S took the SCOPED path	runtime	1	
+edit an enum: run W took the WHOLE-DB path	runtime	1	
+edit an enum: run S re-derived a purity scope, run W every routine	runtime	1	
+edit an enum: scoped = whole-database resolve (0 diff rows)	runtime	1	
+edit an enum: scoped incremental = full reindex (0 diff rows)	runtime	1	
+edit a DFM-bound handler: run S took the SCOPED path	runtime	1	
+edit a DFM-bound handler: run W took the WHOLE-DB path	runtime	1	
+edit a DFM-bound handler: run S re-derived a purity scope, run W every routine	runtime	1	
+edit a DFM-bound handler: scoped = whole-database resolve (0 diff rows)	runtime	1	
+edit a DFM-bound handler: scoped incremental = full reindex (0 diff rows)	runtime	1	
+edit an include host: run S took the SCOPED path	runtime	1	
+edit an include host: run W took the WHOLE-DB path	runtime	1	
+edit an include host: run S re-derived a purity scope, run W every routine	runtime	1	
+edit an include host: scoped = whole-database resolve (0 diff rows)	runtime	1	
+edit an include host: scoped incremental = full reindex (0 diff rows)	runtime	1	
+edit an include host: narrowing line 'local / parameter name(s) kept in the name scope'	runtime	1	
+edit the include: run S took the SCOPED path	runtime	1	
+edit the include: run W took the WHOLE-DB path	runtime	1	
+edit the include: run S re-derived a purity scope, run W every routine	runtime	1	
+edit the include: scoped = whole-database resolve (0 diff rows)	runtime	1	
+edit the include: scoped incremental = full reindex (0 diff rows)	runtime	1	
+PUR a callee gains a global write: run S resolved SCOPED	runtime	1	
+PUR a callee gains a global write: run S re-derived a purity scope	runtime	1	
+PUR a callee gains a global write: the scope is smaller than the database (9 of 14)	runtime	1	
+PUR a callee gains a global write: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	runtime	1	
+PUR a callee gains a global write: scoped purity = whole purity (0 diff rows)	runtime	1	
+PUR a callee gains a global write: scoped purity = full reindex (0 diff rows)	runtime	1	
+PUR a callee gains a global write: the verdict of Far, two files away, moved to not-effect-free	runtime	1	
+PUR a callee gains a global write: POSITIVE CONTROL -- the seeds-only seam ran scoped	runtime	1	
+PUR a callee gains a global write: POSITIVE CONTROL -- a scope that does not follow callers shows diff rows	runtime	1	
+PUR a callee gains a global write: POSITIVE CONTROL -- Far kept its stale effect-free verdict	runtime	1	
+PUR a called routine is withdrawn: run S resolved SCOPED	runtime	1	
+PUR a called routine is withdrawn: run S re-derived a purity scope	runtime	1	
+PUR a called routine is withdrawn: the scope is smaller than the database (9 of 14)	runtime	1	
+PUR a called routine is withdrawn: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	runtime	1	
+PUR a called routine is withdrawn: scoped purity = whole purity (0 diff rows)	runtime	1	
+PUR a called routine is withdrawn: scoped purity = full reindex (0 diff rows)	runtime	1	
+PUR a base class gains a field a descendant writes: run S resolved SCOPED	runtime	1	
+PUR a base class gains a field a descendant writes: run S re-derived a purity scope	runtime	1	
+PUR a base class gains a field a descendant writes: the scope is smaller than the database (3 of 14)	runtime	1	
+PUR a base class gains a field a descendant writes: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	runtime	1	
+PUR a base class gains a field a descendant writes: scoped purity = whole purity (0 diff rows)	runtime	1	
+PUR a base class gains a field a descendant writes: scoped purity = full reindex (0 diff rows)	runtime	1	
+PUR a body edit that moves no verdict: run S resolved SCOPED	runtime	1	
+PUR a body edit that moves no verdict: run S re-derived a purity scope	runtime	1	
+PUR a body edit that moves no verdict: the scope is smaller than the database (1 of 14)	runtime	1	
+PUR a body edit that moves no verdict: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	runtime	1	
+PUR a body edit that moves no verdict: scoped purity = whole purity (0 diff rows)	runtime	1	
+PUR a body edit that moves no verdict: scoped purity = full reindex (0 diff rows)	runtime	1	
+PUR a procedural type appears: run S resolved SCOPED	runtime	1	
+PUR a procedural type appears: run S fell back to the whole database and said why	runtime	1	
+PUR a procedural type appears: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	runtime	1	
+PUR a procedural type appears: scoped purity = whole purity (0 diff rows)	runtime	1	
+PUR a procedural type appears: scoped purity = full reindex (0 diff rows)	runtime	1	
+CC edit a NESTED include (a define two includes down switches a uses entry on): run C reused stored scans	runtime	1	
+CC edit a NESTED include (a define two includes down switches a uses entry on): run U walked cold	runtime	1	
+CC edit a NESTED include (a define two includes down switches a uses entry on): the closure changed (uextra.pas rows: full index 1, cached 1)	runtime	1	
+CC edit a NESTED include (a define two includes down switches a uses entry on): cached = uncached (0 diff rows)	runtime	1	
+CC edit a NESTED include (a define two includes down switches a uses entry on): cached = full index (0 diff rows)	runtime	1	
+CC edit a NESTED include (a define two includes down switches a uses entry on): POSITIVE CONTROL -- the unit-stamp-only key (test seam) reused stored scans	runtime	1	
+CC edit a NESTED include (a define two includes down switches a uses entry on): POSITIVE CONTROL -- the unit-stamp-only key leaves a STALE closure (uextra.pas missing)	runtime	1	
+CC edit a NESTED include (a define two includes down switches a uses entry on): POSITIVE CONTROL -- the unit-stamp-only key shows diff rows	runtime	1	
+CC edit a NESTED include (a define two includes down switches a uses entry on): the settled edit is scanned once more and stored	runtime	1	
+CC edit a NESTED include (a define two includes down switches a uses entry on): then every stored scan answers again	runtime	1	
+CC edit a NESTED include (a define two includes down switches a uses entry on): the re-stored cache still equals the full index (0 diff rows)	runtime	1	
+CC create a MISSING include: run C reused stored scans	runtime	1	
+CC create a MISSING include: run U walked cold	runtime	1	
+CC create a MISSING include: the closure changed (uopt.pas rows: full index 1, cached 1)	runtime	1	
+CC create a MISSING include: cached = uncached (0 diff rows)	runtime	1	
+CC create a MISSING include: cached = full index (0 diff rows)	runtime	1	
+CC delete an include: run C reused stored scans	runtime	1	
+CC delete an include: run U walked cold	runtime	1	
+CC delete an include: the closure changed (udx.pas rows: full index 0, cached 0)	runtime	1	
+CC delete an include: cached = uncached (0 diff rows)	runtime	1	
+CC delete an include: cached = full index (0 diff rows)	runtime	1	
+CC edit a constant another unit's IF reads (no include): run C reused stored scans	runtime	1	
+CC edit a constant another unit's IF reads (no include): run U walked cold	runtime	1	
+CC edit a constant another unit's IF reads (no include): the closure changed (uifx.pas rows: full index 1, cached 1)	runtime	1	
+CC edit a constant another unit's IF reads (no include): cached = uncached (0 diff rows)	runtime	1	
+CC edit a constant another unit's IF reads (no include): cached = full index (0 diff rows)	runtime	1	
+PART 2 (drag-lint CLI index: timing gate + diff on real edits) -- opt-in, pass -Dl	runtime	1	

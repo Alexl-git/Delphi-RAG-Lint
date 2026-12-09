@@ -1,0 +1,42 @@
+I1a index prints the copy line	static+runtime	1	
+I1b repo_copy.state = copied, hash and format recorded	static+runtime	1	
+I1c 6 field rows + 2 table rows	static+runtime	1	
+I1d control: no repository = not configured, 0 rows, state recorded	static+runtime	1	
+I1e the concepts line counts texts and links	static+runtime	1	
+I2a caption of CUSTOMERS.NAME	static+runtime	1	
+I2b descriptions, white space collapsed	static+runtime	1	
+I2c table description on the table row	static+runtime	1	
+I2d placeholders are not copied (control: NOTES itself is a field row)	static+runtime	1	
+I3a visible / is_calculated / type_text	static+runtime	1	
+I3b the table row has no caption; the field row has one	static+runtime	1	
+I4a a differing DisplayLabel is a project text	static+runtime	1	
+I4b a DisplayLabel equal to the repository caption is stored once, as the caption	static+runtime	1	
+I4c control: the link of that field still carries the label	static+runtime	1	
+I5a `&` stripped and two columns with one caption collapse (uses = 2)	static+runtime	1	
+I5b no stored text holds an accelerator (control: the fixture DFM has one)	static+runtime	1	
+I5c TDBGrid Title.Caption is a grid caption	static+runtime	1	
+I5d hints of a grid column (line break collapsed) and of an edit control	static+runtime	1	
+I6a persistent field of a one-table SELECT	static+runtime	1	
+I6b TableName and Origin resolve	static+runtime	1	
+I6c an aliased join column resolves to its table column	static+runtime	1	
+I6d grid column through its data source	static+runtime	1	
+I6e grid column the dataset cannot resolve: the repository binding wins (repo-grid)	static+runtime	1	
+I6f edit control and TDBGrid column	static+runtime	1	
+I6g control: without the repository colOther is by name only	static+runtime	1	
+I7 every grid column has the table repo read-dfm reports (3+ columns compared)	static+runtime	1	
+I8 the FTS index answers (control: an absent word finds nothing)	static+runtime	1	
+I9a second run: repository unchanged, concepts unchanged	static+runtime	1	
+I9b copied_at and derived_at kept (control: checked_at moved)	static+runtime	1	
+I10a a changed repository is copied again; the old caption is gone	static+runtime	1	
+I10b control: no source file was parsed for it; the derived part followed	static+runtime	1	
+I11 an edited DisplayLabel: repository unchanged, new label stored, old one gone	static+runtime	1	
+I12a FieldByName on the unit's own dataset is resolved to its table	static+runtime	1	
+I12b FindField through a qualified receiver	static+runtime	1	
+I12c control: a parameter receiver is by name only, with no table	static+runtime	1	
+I12d only the name accessors make a link (no Locate row)	static+runtime	1	
+I13a repository removed from the config: its rows are gone	static+runtime	1	
+I13b control: the links survive	static+runtime	1	
+I14a unreadable: exit code of a clean run, the note, previous copy kept	static+runtime	1	
+I14b state unreadable, last_error set	static+runtime	1	
+I15 missing: the note names the path, repository rows gone	static+runtime	1	
+I16 symbols / refs / call_edges are the same with and without a repository (control: I1 ran the step)	static+runtime	1	

@@ -1,0 +1,15 @@
+baseline POSITIVE CONTROL: magic-literal fires in uMagic (drag-lint-lint.json beside the .dproj)	static+runtime	1	
+baseline POSITIVE CONTROL: taint-path-traversal fires in uEnv	static+runtime	1	
+baseline POSITIVE CONTROL: taint-command-injection fires in uEnv	static+runtime	1	
+L1 lint.config alt-lint.json: no magic-literal despite drag-lint-lint.json beside the .dproj	static+runtime	1	
+L1 POSITIVE CONTROL: --config wins over lint.config (magic-literal fires)	static+runtime	1	
+L2 prof-lint.json without a profile: magic-literal fires	static+runtime	1	
+L2 lint.profile quiet: no magic-literal	static+runtime	1	
+L2 POSITIVE CONTROL: --profile loud wins over lint.profile	static+runtime	1	
+L3 taint.envSource false: the GetEnvironmentVariable finding is gone	static+runtime	1	
+L3 ParamStr -> CreateProcess still fires	static+runtime	1	
+L3 POSITIVE CONTROL: unset -> the finding is back	static+runtime	1	
+L4 no settings file: uMagic findings equal the baseline	static+runtime	1	
+L4 no settings file: uEnv findings equal the baseline	static+runtime	1	
+L5 malformed file: exactly one stderr line names it	static+runtime	1	
+L5 malformed file: findings equal the baseline	static+runtime	1	
