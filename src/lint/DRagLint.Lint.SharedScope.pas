@@ -21,7 +21,7 @@ type
   /// <remarks>
   /// The caller owns the returned store's lifetime for the whole run.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.pas), declaration (DRagLint.Lint.ProjectRules.pas), DRagLint.CLI.MakeSiblingStoreResolver (DRagLint.CLI.pas), DRagLint.Lint.ProjectRules.CollectDependentProjectNotRecompiled (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas) (+3 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas), [drag-lint]declaration (DRagLint.Lint.ProjectRules.pas), [drag-lint]declaration (DRagLint.Lint.SharedScope.pas), [drag-lint]declaration (DRagLint.V151.Api.pas), [drag-lint]DRagLint.CLI.MakeSiblingStoreResolver (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectDependentProjectNotRecompiled (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.SharedScope.TSharedScope.Create (DRagLint.Lint.SharedScope.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiblingStoreResolver = reference to function(const AProjectName: string): ISymbolStore;
@@ -30,7 +30,7 @@ type
   /// <returns>Section names; empty when no manifest loads.</returns>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.pas), declaration (DRagLint.Lint.ProjectRules.pas), declaration (DRagLint.Lint.SharedScope.pas), DRagLint.CLI.MakeSiblingProjectLister (DRagLint.CLI.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas) (+2 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas), [drag-lint]declaration (DRagLint.Lint.ProjectRules.pas), [drag-lint]declaration (DRagLint.Lint.SharedScope.pas), [drag-lint]declaration (DRagLint.V151.Api.pas), [drag-lint]DRagLint.CLI.MakeSiblingProjectLister (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.SharedScope.TSharedScope.Create (DRagLint.Lint.SharedScope.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiblingProjectLister = reference to function: TArray<string>;
@@ -90,7 +90,7 @@ type
     /// FResolve(Trim(AName)).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas)</para>
+    /// <para>Called from: DRagLint.Lint.SharedScope.TSharedScope.Judge (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas), DRagLint.V164.DI.Project.TDiProject.Query (DRagLint.V164.DI.Project.pas) ?</para>
     /// <para>Calls: FResolve, Trim</para>
     /// <para>Reads: FResolve</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -222,33 +222,119 @@ type
   /// the lowered, trimmed receiver text before its first '&lt;'; so RefsNaming(S, N) holds the rows
   /// FindRefsNamingInFiles(S.GetAllFileIds, [N]) returns, in the same order. Stores are keyed by
   /// identity: the sibling resolver keeps each store alive for the whole run. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Lint.UnusedGlobal.pas) ?, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.TSiblingRefIndex.Create (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
+  /// <para>Used in units: DRagLint.Lint.ReadNeverAssigned, DRagLint.Lint.UnusedGlobal, DRagLint.V152.ATLB</para>
+  /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiblingRefsByName = class
   strict private
     FNames: TArray<string>;
     FByStore: TObjectDictionary<Pointer, TDictionary<string, TArray<TReference>>>;
     FLines: TObjectDictionary<Pointer, TDictionary<Int64, TArray<string>>>;
+    /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
+    /// <returns><!-- drag-lint:auto -->TDictionary&lt;string,
+    /// TArray&lt;TReference&gt;&gt; -- Observed: TDictionary&lt;string,
+    /// TArray&lt;TReference&gt;&gt;.Create.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Lint.SharedScope.TSiblingRefsByName.RefsNaming (DRagLint.Lint.SharedScope.pas)</para>
+    /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Lint.SharedScope.TSiblingRefsByName.Load.AddRow, DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey, LowerCase, Pointer</para>
+    /// <para>Reads: FByStore, FNames</para>
+    /// <para>Owns returned: new (caller owns)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Load.AddRow"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Load(const AStore: ISymbolStore): TDictionary<string, TArray<TReference>>;
   public
     /// <summary>Creates the cache for the given names; nothing is read until the first lookup.</summary>
     /// <param name="ALowerNames">The lower-cased names every later lookup asks for; a name outside
     /// this set always answers empty.</param>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.TSiblingRefIndex.Create (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FNames, FByStore, FLines</para>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Destroy"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.LinesOf"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Load"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.RefsNaming"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const ALowerNames: TArray<string>);
     /// <summary>Frees every cached row and line.</summary>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Reads: FLines, FByStore</para>
+    /// <para>Directives: override</para>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Create"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.LinesOf"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Load"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.RefsNaming"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     destructor Destroy; override;
     /// <summary>Same-receiver key the refs query matches on.</summary>
     /// <param name="AReceiver">A ref's receiver text.</param>
     /// <returns>The text before the first '&lt;', trimmed of blanks / tab / CR / LF, ASCII lower-cased.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto -->SQLite: lower(trim(CASE WHEN instr(r, '&lt;') &gt; 0 THEN substr(r,
+    /// 1, instr(r, '&lt;') - 1) ELSE r END, ' ' || char(9) || char(10) || char(13))) -- the same
+    /// four characters, ASCII lower-casing.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Lint.SharedScope.TSiblingRefsByName.Load (DRagLint.Lint.SharedScope.pas)</para>
+    /// <para>Calls: CharInSet, Copy, LowerCase, Pos</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Create"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Destroy"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.LinesOf"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Load"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.RefsNaming"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function ReceiverKey(const AReceiver: string): string; static;
     /// <summary>The refs of ASibling that FindRefsNamingInFiles(all files, [ALow]) would return.</summary>
     /// <param name="ASibling">An open sibling store; must not be nil.</param>
     /// <param name="ALow">One of the names given to Create.</param>
     /// <returns>The matching refs ordered by file id, line, column; empty when none.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas), DRagLint.Lint.UnusedGlobal.TSiblingRefIndex.NamedElsewhere (DRagLint.Lint.UnusedGlobal.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
+    /// <para>Calls: DRagLint.Lint.SharedScope.TSiblingRefsByName.Load</para>
+    /// <para>Returns: nil</para>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Load"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Create"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Destroy"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.LinesOf"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function RefsNaming(const ASibling: ISymbolStore; const ALow: string): TArray<TReference>;
     /// <summary>The lines of one of ASibling's files, read once per run.</summary>
     /// <param name="ASibling">An open sibling store; must not be nil.</param>
     /// <param name="AFileId">A file id of that store.</param>
     /// <returns>The file's lines; nil when it cannot be read.</returns>
+    /// <remarks>
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.SiblingMayWrite (DRagLint.Lint.ReadNeverAssigned.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, Pointer</para>
+    /// <para>Returns: TFile.ReadAllLines(ASibling.GetFilePath(AFileId)); nil</para>
+    /// <para>Reads: FLines</para>
+    /// <para>Catches: Exception (swallowed)</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Create"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Destroy"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.Load"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSiblingRefsByName.ReceiverKey"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function LinesOf(const ASibling: ISymbolStore; AFileId: Int64): TArray<string>;
   end;
 

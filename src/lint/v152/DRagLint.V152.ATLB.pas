@@ -101,13 +101,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.Lint.SharedScope.NoteUndecidedSite, DRagLint.Lint.SharedScope.TSharedScope.Create, DRagLint.Lint.SharedScope.TSharedScope.Judge, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V152.ATLB.Support.TMemberPrivacy.Find, DRagLint.V152.ATLB.Support.TMemberPrivacy.FindTighter, LowerCase, SameText</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.Lint.SharedScope.NoteUndecidedSite, DRagLint.Lint.SharedScope.TSharedScope.Create, DRagLint.Lint.SharedScope.TSharedScope.Judge, DRagLint.Lint.SharedScope.TSiblingRefsByName.Create, DRagLint.Lint.SharedScope.TSiblingRefsByName.RefsNaming, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V152.ATLB.Support.TMemberPrivacy.Find, DRagLint.V152.ATLB.Support.TMemberPrivacy.FindTighter, LowerCase, SameText</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
     /// <seealso cref="DRagLint.Lint.SharedScope.NoteUndecidedSite"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Create"/>
+    /// <seealso cref="DRagLint.Lint.SharedScope.TSharedScope.Judge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;

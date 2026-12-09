@@ -137,7 +137,7 @@ type
   /// <summary>One SOURCE catalogue row (rules\taint-sources.json "sources"[]).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.EvalArgOut (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.EvalRef (DRagLint.Lint.TaintRules.pas) ?</para>
+  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.ChainTailHit (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.EvalRef (DRagLint.Lint.TaintRules.pas) ? (+1 more)</para>
   /// <para>Used in units: DRagLint.Lint.TaintRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -1661,7 +1661,7 @@ begin
   if not FRefs.TryGetValue(Format('%s|%d|%d', [FileKey, ALine, ACol]), Result) then Result:= nil;
 end;
 
-function TTaintWalker.EdgesOf(AStore: Integer; AEnclosing, ARefId: Int64): TArray<TCallEdge>;  // dl:ok duplicate-code@5a40 -- REVIEWED 2026-10-27: same load-once-then-group shape as RefsAt over a different reader and element type (TCallEdge vs TReference); a generic helper would need a reader callback per call for two 15-line caches
+function TTaintWalker.EdgesOf(AStore: Integer; AEnclosing, ARefId: Int64): TArray<TCallEdge>;
 var
   RK: string;
   K : string;

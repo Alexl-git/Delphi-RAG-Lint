@@ -36,7 +36,7 @@ type
     [Test] procedure TaintControlSeesDirectRead;
     /// <summary>taint: Resolve is memoised (FResolvedAt).</summary>
     [Test] procedure TaintResolveMemoised;
-    /// <summary>unused-global: one FindRefsNamingInFiles call site (TSiblingRefIndex.Load), asked from the Judge callback.</summary>
+    /// <summary>unused-global: no FindRefsNamingInFiles call of its own (TSiblingRefIndex reads through TSiblingRefsByName), asked from the Judge callback.</summary>
     [Test] procedure UnusedGlobalOneSiblingScan;
     /// <summary>unused-global control: a per-suspect scan put back is counted.</summary>
     [Test] procedure UnusedGlobalControlSeesPerSuspectScan;
@@ -159,7 +159,7 @@ end;
 procedure TDLLintperfHotSpotsTest.UnusedGlobalOneSiblingScan;
 begin
   var S: string:= Src(UG_UNIT);
-  Assert.AreEqual(1, Count(S, REF_SCAN_RE), 'FindRefsNamingInFiles call sites');
+  Assert.AreEqual(0, Count(S, REF_SCAN_RE), 'FindRefsNamingInFiles call sites (the sibling pass is TSiblingRefsByName)');
   Assert.IsTrue(S.Contains('SibRefs.NamedElsewhere(S, Low, Path, DeclLine)'), 'the Judge callback asks the sibling index');
 end;
 
@@ -167,7 +167,7 @@ procedure TDLLintperfHotSpotsTest.UnusedGlobalControlSeesPerSuspectScan;
 begin
   var Bad: string:= Src(UG_UNIT).Replace('Result:= SibRefs.NamedElsewhere(S, Low, Path, DeclLine);',
     'for var R in S.FindRefsNamingInFiles(S.GetAllFileIds, [Low]) do Exit(True);');
-  Assert.AreEqual(2, Count(Bad, REF_SCAN_RE), 'control: the per-suspect scan is counted');
+  Assert.AreEqual(1, Count(Bad, REF_SCAN_RE), 'control: the per-suspect scan is counted');
 end;
 
 procedure TDLLintperfHotSpotsTest.ReadNeverAssignedNoPerSuspectScan;

@@ -68,15 +68,15 @@ const
 /// branch is invisible to the refs but visible to the text fallback.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: CharInSet, CommentEnd, Copy, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.SharedScope.NoteUndecidedSite, DRagLint.Lint.SharedScope.TSharedScope.Judge (+22 more)</para>
+/// <para>Calls: CharInSet, CommentEnd, Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.SharedScope.NoteUndecidedSite, DRagLint.Lint.SharedScope.TSharedScope.Judge, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (+23 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 327 lines (full implementation)</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 331 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Core.Model.TLintFinding.SortByLocation"/>
+/// <seealso cref="DRagLint.Lint.SharedScope.NoteUndecidedSite"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedScope = nil): TArray<TLintFinding>;
@@ -138,18 +138,12 @@ end;
 
 type
   { 1.68 LINTPERF: the sibling-project refs that name each suspect, read with ONE
-    FindRefsNamingInFiles pass per sibling store over every suspect name (chunked), not one
-    full refs scan per suspect -- 5+ h of the SERVER lint-all with every OFF rule on. A ref is
-    filed under exactly the keys the store's WHERE matches on: lower(name_text), and the
-    lowered, trimmed receiver text before its first '<'; so the sites under a name are the
-    rows a one-name call returns. }
+    FindRefsNamingInFiles pass per sibling store over every suspect name (TSiblingRefsByName),
+    not one full refs scan per suspect -- 5+ h of the SERVER lint-all with every OFF rule on. }
   TSiblingRefIndex = class
   private
-    FNames: TArray<string>;
-    FByStore: TObjectDictionary<Pointer, TDictionary<string, TArray<Int64>>>;
+    FRefs : TSiblingRefsByName;
     FPaths: TDictionary<string, string>;
-    class function ReceiverKey(const AReceiver: string): string; static;
-    function Load(const AStore: ISymbolStore): TDictionary<string, TArray<Int64>>;
   public
     constructor Create(const ALowerNames: TArray<string>);
     destructor Destroy; override;
@@ -157,106 +151,35 @@ type
     function NamedElsewhere(const ASibling: ISymbolStore; const ALow, APath: string; ALine: Integer): Boolean;
   end;
 
-const
-  { names per FindRefsNamingInFiles call. Every call is a full scan of the sibling's refs (lower() defeats the
-    indexes), so one call over every name beats many small ones; 20000 names keep the statement far below
-    SQLite's 1 MB SQL-length limit (1.68 LINTPERF2: 400 made YADF's sibling pass several full scans). }
-  SIBLING_NAME_CHUNK = 20000;
-
 constructor TSiblingRefIndex.Create(const ALowerNames: TArray<string>);
 begin
   inherited Create;
-  FNames  := ALowerNames;
-  FByStore:= TObjectDictionary<Pointer, TDictionary<string, TArray<Int64>>>.Create([doOwnsValues]);
-  FPaths  := TDictionary<string, string>.Create;
+  FRefs := TSiblingRefsByName.Create(ALowerNames);
+  FPaths:= TDictionary<string, string>.Create;
 end;
 
 destructor TSiblingRefIndex.Destroy;
 begin
   FPaths.Free;
-  FByStore.Free;
+  FRefs.Free;
   inherited Destroy;
-end;
-
-{ SQLite: lower(trim(CASE WHEN instr(r, '<') > 0 THEN substr(r, 1, instr(r, '<') - 1) ELSE r END,
-  ' ' || char(9) || char(10) || char(13))) -- the same four characters, ASCII lower-casing. }
-class function TSiblingRefIndex.ReceiverKey(const AReceiver: string): string;
-var
-  P, A, B: Integer;
-begin
-  Result:= AReceiver;
-  P:= Pos('<', Result);
-  if P > 0 then Result:= Copy(Result, 1, P - 1);
-  A:= 1;
-  B:= Length(Result);
-  while (A <= B) and CharInSet(Result[A], [' ', #9, #10, #13]) do Inc(A);
-  while (B >= A) and CharInSet(Result[B], [' ', #9, #10, #13]) do Dec(B);
-  Result:= LowerCase(Copy(Result, A, B - A + 1));
-end;
-
-function TSiblingRefIndex.Load(const AStore: ISymbolStore): TDictionary<string, TArray<Int64>>;
-var
-  Ids  : TArray<Int64>;
-  Chunk: TArray<string>;
-  InSet: TDictionary<string, Boolean>;
-  Sites: TArray<Int64>;
-  I    : Integer;
-  K1, K2: string;
-begin
-  if FByStore.TryGetValue(Pointer(AStore), Result) then Exit;
-  Result:= TDictionary<string, TArray<Int64>>.Create;
-  FByStore.Add(Pointer(AStore), Result);
-  Ids:= AStore.GetAllFileIds;
-  InSet:= TDictionary<string, Boolean>.Create;
-  try
-    I:= 0;
-    while I <= High(FNames) do
-    begin
-      Chunk:= Copy(FNames, I, SIBLING_NAME_CHUNK);
-      Inc(I, SIBLING_NAME_CHUNK);
-      InSet.Clear;
-      for var N: string in Chunk do InSet.AddOrSetValue(N, True);
-      for var R in AStore.FindRefsNamingInFiles(Ids, Chunk) do
-      begin
-        K1:= LowerCase(R.NameText);
-        K2:= if R.ReceiverText <> '' then ReceiverKey(R.ReceiverText) else '';
-        if InSet.ContainsKey(K1) then
-        begin
-          if not Result.TryGetValue(K1, Sites) then Sites:= nil;
-          Result.AddOrSetValue(K1, Sites + [R.FileId, R.StartLine]);
-        end;
-        if (K2 <> '') and (K2 <> K1) and InSet.ContainsKey(K2) then
-        begin
-          if not Result.TryGetValue(K2, Sites) then Sites:= nil;
-          Result.AddOrSetValue(K2, Sites + [R.FileId, R.StartLine]);
-        end;
-      end;
-    end;
-  finally
-    InSet.Free;
-  end;
 end;
 
 function TSiblingRefIndex.NamedElsewhere(const ASibling: ISymbolStore; const ALow, APath: string; ALine: Integer): Boolean;
 var
-  Sites: TArray<Int64>;
-  K    : Integer;
-  PK   : string;
-  P    : string;
+  PK: string;
+  P : string;
 begin
   Result:= False;
-  if not Load(ASibling).TryGetValue(ALow, Sites) then Exit;
-  K:= 0;
-  while K < High(Sites) do
+  for var R: TReference in FRefs.RefsNaming(ASibling, ALow) do
   begin
-    PK:= Format('%p|%d', [Pointer(ASibling), Sites[K]]);
+    PK:= Format('%p|%d', [Pointer(ASibling), R.FileId]);
     if not FPaths.TryGetValue(PK, P) then
     begin
-      P:= ASibling.GetFilePath(Sites[K]);
+      P:= ASibling.GetFilePath(R.FileId);
       FPaths.Add(PK, P);
     end;
-    if not (SameText(P, APath) and (Sites[K + 1] = ALine)) then Exit(True);
-    Inc(K, 2);
+    if not (SameText(P, APath) and (R.StartLine = ALine)) then Exit(True);
   end;
 end;
 function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedScope): TArray<TLintFinding>;
