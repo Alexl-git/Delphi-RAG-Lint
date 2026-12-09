@@ -1,0 +1,36 @@
+# autotest__run_index_never_downgrades	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_index_never_downgrades.ps1.log
+V0 info --json reports the extractor version	static+runtime	1	
+V1 fixture index exits 0	static+runtime	1	
+V2 fixture has NO pending -wal (checkpointed by the run)	static+runtime	1	
+V3 fixture stamp carries the engine extractor version	static+runtime	1	
+V4 fixture carries a numeric schema_version	static+runtime	1	
+V5 fixture is POPULATED (files rows > 0), not merely present	static+runtime	1	
+R0 exit 0	static+runtime	1	
+R0 no re-parse announced	static+runtime	1	
+R0 stamp unchanged	static+runtime	1	
+<*> precondition: planted stamp is in the main file	static+runtime	3	
+<*> REFUSES (exit 2)	static+runtime	4	
+<*> names the database's version	static+runtime	3	
+<*> names the engine's version	static+runtime	3	
+<*> says it refused	static+runtime	3	
+<*> did NOT announce a re-parse	static+runtime	3	
+<*> file byte-identical	static+runtime	3	
+<*> stamp still the NEWER one (refused, not 'nothing happened')	static+runtime	3	
+R2 precondition: found a version that sorts BELOW the engine as a string yet is numerically ABOVE it	static+runtime	1	
+R2 REFUSES (exit 2) -- a string comparison would have let this through	static+runtime	1	
+R2 file byte-identical	static+runtime	1	
+R2 stamp still the trap version	static+runtime	1	
+R3 exit 0	static+runtime	1	
+R3 re-parse announced	static+runtime	1	
+R3 stamp is now the engine version (the write happened)	static+runtime	1	
+R3 no refusal text	static+runtime	1	
+R4 REFUSES (exit 2)	static	1	SKIP-ARM not printed in the seed run
+R4 names both schema versions	static+runtime	1	
+R4 file byte-identical	static+runtime	1	
+R4 schema_version still the newer one	static+runtime	1	
+R5 precondition: the manifest section built	static+runtime	1	
+R5 exits non-zero	static+runtime	1	
+R5 names both versions	static+runtime	1	
+R5 did NOT announce a re-parse	static+runtime	1	
+R5 file byte-identical	static+runtime	1	
+R5 stamp still the NEWER one	static+runtime	1	

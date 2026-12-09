@@ -1,0 +1,7 @@
+# autotest__run_lint_file_flow_matches_lintall	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_lint_file_flow_matches_lintall.ps1.log
+lint <file> still reports the genuinely unassigned local	static+runtime	1	
+lint-all still reports the genuinely unassigned local	static+runtime	1	
+lint-all does not report the record local	static+runtime	1	
+lint <file> does not report the record local (needs the store)	static+runtime	1	
+the two verbs agree on the record local	static+runtime	1	
+the two verbs agree on the genuine defect	static+runtime	1	

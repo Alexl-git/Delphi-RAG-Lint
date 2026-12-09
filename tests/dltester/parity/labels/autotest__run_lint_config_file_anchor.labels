@@ -1,0 +1,4 @@
+# autotest__run_lint_config_file_anchor	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_lint_config_file_anchor.ps1.log
+C1 a config beside the FILE is honoured from an unrelated cwd	static+runtime	1	
+C3 the config disables ONLY the rule it names	static+runtime	1	
+C2 CONTROL: with the config REMOVED, the same run reports the rule again	static+runtime	1	

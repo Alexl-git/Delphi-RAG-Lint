@@ -1,0 +1,13 @@
+# autotest__run_lintall_project_rules_honour_exclude_paths	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_lintall_project_rules_honour_exclude_paths.ps1.log
+uVendor is indexed (so excluding it is a real decision)	static+runtime	1	
+vendored file produces project-wide findings when NOT excluded	static+runtime	1	
+no finding is reported against an excluded path	static+runtime	1	
+the run still says what it skipped	static+runtime	1	
+POSITIVE CONTROL: the vendored reader reports it when NOT excluded	static+runtime	2	
+no global-only-uses-edge survives against an excluded path	static+runtime	1	
+LIVE CONTROL: the owned reader still reports it in the same run	static+runtime	2	
+POSITIVE CONTROL: the vendored pair reports it when NOT excluded	static+runtime	1	
+no duplicate-global-decl survives against an excluded path	static+runtime	1	
+LIVE CONTROL: the owned pair still reports it in the same run	static+runtime	1	
+no uses-global-census survives against an excluded path	static+runtime	1	
+owned file still produces project-wide findings with exclude_paths set	static+runtime	1	
