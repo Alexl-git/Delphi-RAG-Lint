@@ -198,6 +198,7 @@ uses
   , DRagLint.Lint   .ExceptionUnitWriter { exceptions-sync: the managed block in the exceptions unit }
   , DRagLint.Project.Resolver
   , DRagLint.Project.ContextFile
+  , DRagLint.Core.ContextDefaults
   , DRagLint.Project.Members
   , DRagLint.Project.Coherence
   , DRagLint.Project.OwnRoots
@@ -28508,6 +28509,12 @@ var
   D        : string                                    ;
 begin
   Result:= nil;
+  { 1.68 LIBMIGRATE: the CLI side of the shared fallback -- a central defaults file that still
+    names a missing pre-rename library is moved to the -D13 name once, and stderr says so. }
+  var Notices: TArray<string>;
+  MigrateLegacyLibraryDefaults(DRagLint.Core.ContextDefaults.ContextDefaultsFile, Notices);
+  for var N: string in Notices do
+    Writeln(ErrOutput, N);
   try
     EngineDir:= ExtractFilePath(ParamStr(0));
     Manifest:= if (GLibraryManifestPath <> '') and TFile.Exists(GLibraryManifestPath)

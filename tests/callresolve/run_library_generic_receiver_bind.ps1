@@ -16,7 +16,7 @@
     G4 FDict.Add('a', nil)  field  TDictionary<string, ..>  -> ...TDictionary.Add (positive control: bound on the base)
     receiver_type_text stays the leaf 'TList' (the stored text does not change).
 
-  Needs the platform library C:\Projects\.drag-lint\library-Win64.sqlite (READ
+  Needs the platform library C:\Projects\.drag-lint\library-Win64-D13.sqlite (READ
   only). Missing library = FATAL, never a skip.
   RED on 1.49.0-alpha (150 base): G1 / G2 external_target NULL.
   Usage: pwsh -File tests\callresolve\run_library_generic_receiver_bind.ps1 [-Exe <drag-lint.exe>] [-LibraryDb <db>]
@@ -24,7 +24,7 @@
 [CmdletBinding()]
 param(
   [string]$Exe       = '',
-  [string]$LibraryDb = "C:\Projects\.drag-lint\library-Win64.sqlite",
+  [string]$LibraryDb = "C:\Projects\.drag-lint\library-Win64-D13.sqlite",
   [string]$WorkDir   = "C:\TEMP\draglint_lib_generic_$PID"
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with

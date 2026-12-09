@@ -25,7 +25,7 @@
   B2 / B4 are the mirror of B1 / B3: the same name picks the OTHER unit when the
   order or the section flips, so no fixed preference can pass all six.
 
-  Needs the platform library C:\Projects\.drag-lint\library-Win64.sqlite (READ
+  Needs the platform library C:\Projects\.drag-lint\library-Win64-D13.sqlite (READ
   only). Missing library = FATAL, never a skip.
   RED on 1.49.0-alpha (150 base): every case external_target NULL.
   Usage: pwsh -File tests\callresolve\run_library_type_uses_order_bind.ps1 [-Exe <drag-lint.exe>] [-LibraryDb <db>]
@@ -33,7 +33,7 @@
 [CmdletBinding()]
 param(
   [string]$Exe       = '',
-  [string]$LibraryDb = "C:\Projects\.drag-lint\library-Win64.sqlite",
+  [string]$LibraryDb = "C:\Projects\.drag-lint\library-Win64-D13.sqlite",
   [string]$WorkDir   = "C:\TEMP\draglint_lib_usesorder_$PID"
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with

@@ -23,7 +23,7 @@ param(
   [Parameter(Mandatory)][string]$Exe,   # no default engine: a runner must never silently test third_party\dll-win64
   [string]$YadfDb = '',
   [string]$MicDb = '',
-  [string]$LibraryWin32 = 'C:\Projects\.drag-lint\library-Win32.sqlite',
+  [string]$LibraryWin32 = 'C:\Projects\.drag-lint\library-Win32-D13.sqlite',
   [string]$YadfProj = 'C:\Projects\YADF\YADFOT.dproj',
   [string]$MicProj = 'C:\Projects\DB\ORM3\CLIENT\Micronite2027.dproj',
   [switch]$Reindex

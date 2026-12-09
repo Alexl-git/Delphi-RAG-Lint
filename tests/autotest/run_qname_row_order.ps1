@@ -4,7 +4,7 @@
 
   THE BUG (ported from feat/autodoc-phase3, whose measurements were re-derived on
   this machine by tools/measure/phase1_verify.py against the shipped, read-only
-  C:\Projects\.drag-lint\library-Win64.sqlite). The prepared query behind
+  C:\Projects\.drag-lint\library-Win64-D13.sqlite). The prepared query behind
   FindSymbolsByQualifiedName carried NO `ORDER BY` at all, so for a duplicated
   qualified name the FIRST row -- which ResolveTypeNameToClassEx, PropTree's
   ResolveClassByQName and `hover --qname` all reach for -- was whatever SQLite's

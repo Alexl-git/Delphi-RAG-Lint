@@ -27,6 +27,9 @@ path or HTML. The catalogue rows are `db-field-asstring` (`TField.AsString`), `d
 after the call, also when the index bound that member only in the platform library (refs.external_target). `AsInteger`, `AsFloat` and the other typed accessors are not sources. The sources are
 weak, so a finding they start is a warning, not an error.
 
+**SQL injection only.** A database column feeds ONLY the SQL-injection rule: the six rows carry
+`"categories": ["sql"]`, so under the command-injection and path-traversal rules a column value is trusted and the branch stops clean (a stored file name reaching `ShellExecute` or a file API gives no finding). Any other source still reaches those sinks. To widen a column to another rule, add a `taint.sources` row of your own with the wider `categories`.
+
 Before 1.68 these rows shipped `"enabled": false` and `second_order: true` turned them on; that key
 still exists for config rows. A project that trusts its database turns them off in its
 `drag-lint-lint.json`:

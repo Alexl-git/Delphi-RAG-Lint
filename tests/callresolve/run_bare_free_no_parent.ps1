@@ -8,7 +8,7 @@
   scope type, so only a library ROUTINE named Free could answer -- none does.
 
   Needs the platform library (read only): -LibraryDb, default
-  C:\Projects\.drag-lint\library-Win64.sqlite. Missing library = FATAL, never a skip.
+  C:\Projects\.drag-lint\library-Win64-D13.sqlite. Missing library = FATAL, never a skip.
 
   CASES (markers in the fixture; lines are read from it)
     B1 Free inside TFoo = class          -> external_target System.TObject.Free
@@ -22,7 +22,7 @@
 [CmdletBinding()]
 param(
   [string]$Exe       = '',
-  [string]$LibraryDb = "C:\Projects\.drag-lint\library-Win64.sqlite",
+  [string]$LibraryDb = "C:\Projects\.drag-lint\library-Win64-D13.sqlite",
   [string]$WorkDir   = "C:\TEMP\draglint_bare_free_$PID"
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with

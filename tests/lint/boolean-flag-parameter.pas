@@ -45,4 +45,11 @@ begin
     Exit;
 end;
 
+procedure Fetch(out AFound: Boolean);
+begin
+  AFound := True;
+  if AFound then
+    Exit;
+end;
+
 end.

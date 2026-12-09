@@ -1688,15 +1688,18 @@ Build the IDE plugin:
 msbuild src/delphi-plugin/dclDragLintWizard.dproj /p:Config=Debug /p:Platform=Win64
 ```
 
-Run the test battery -- **every** `run_*.ps1` under `tests/`, enumerated recursively
+Run the test battery -- by default the release tier; `-Tier all` runs every `run_*.ps1` under `tests/`, enumerated recursively
 (~10 min). The driver prints the number it found; that printed denominator is the
 count, not any figure written in a document. See [tests/README.md](tests/README.md) for
 the definition and the rules that go with it:
 ```
-pwsh -File tests\run_battery.ps1                    # the battery (default: everything)
+pwsh -File tests\run_battery.ps1                    # the RELEASE tier (default since 1.68)
+pwsh -File tests\run_battery.ps1 -Tier weekly       # slow / environment-bound runners (scheduled weekly, Sun 01:00)
+pwsh -File tests\run_battery.ps1 -Tier all          # every run_*.ps1
 pwsh -File tests\run_battery.ps1 -List              # enumerate only, print the denominator
 pwsh -File tests\run_battery.ps1 -Include autodoc   # a subset, for a fast inner loop
 ```
+Every runner has exactly one tier in `tests\battery-tiers.tsv` (with its reason). A new runner: `pwsh -File tests\autotest\battery_tiers_build.ps1 -AddMissing`; `tests\autotest\run_battery_tier_guard.ps1` fails until it is classified.
 
 Individual runners can be invoked directly, e.g.:
 ```

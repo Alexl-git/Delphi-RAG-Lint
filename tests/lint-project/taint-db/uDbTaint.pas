@@ -20,6 +20,10 @@ type
     procedure RunWide;
     procedure RunAsInteger;
     procedure RunLiteral;
+    procedure RunShellDb;
+    procedure RunPathDb;
+    procedure RunShellEnv;
+    procedure RunPathEnv;
   end;
 
 var
@@ -51,6 +55,26 @@ end;
 procedure TDbJob.RunLiteral;
 begin
   GConn.ExecSQL('select * from T'); // CONTROL literal
+end;
+
+procedure TDbJob.RunShellDb;
+begin
+  ShellExecute(0, 'open', PChar(FFld.AsString), nil, nil, 1); // NOCMD a DB column feeds SQL only (owner ruling 1.68)
+end;
+
+procedure TDbJob.RunPathDb;
+begin
+  DeleteFile(FSrc.FieldByName('P').AsString); // NOPATH a DB column feeds SQL only (owner ruling 1.68)
+end;
+
+procedure TDbJob.RunShellEnv;
+begin
+  ShellExecute(0, 'open', PChar(GetEnvironmentVariable('X')), nil, nil, 1); // CMDHIT positive control: a non-DB source still reaches the sink
+end;
+
+procedure TDbJob.RunPathEnv;
+begin
+  DeleteFile(GetEnvironmentVariable('X')); // PATHHIT positive control: a non-DB source still reaches the sink
 end;
 
 end.

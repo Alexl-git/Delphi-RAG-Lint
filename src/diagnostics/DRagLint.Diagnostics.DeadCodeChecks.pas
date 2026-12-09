@@ -40,8 +40,10 @@ unit DRagLint.Diagnostics.DeadCodeChecks;  // dl:ok unit-too-large@6d72 -- REVIE
                            repeat CONDITION, or is the case selector, inside
                            the routine body -- it selects behavior rather than
                            carrying data. Skips override methods (contract-
-                           bound signature) and event-handler-shaped routines
-                           (any parameter named Sender). Severity 'hint'.
+                           bound signature), event-handler-shaped routines
+                           (any parameter named Sender) and 'out' parameters
+                           (a result, not a flag; 'var' still flags).
+                           Severity 'hint'.
     message-chain         : (v0.79, #14, Fowler "Hide Delegate") a member-access
                            chain 'a.b.c.d...' in VALUE-expression context deeper
                            than a configurable threshold (default 4 dotted
@@ -1474,6 +1476,7 @@ var
     TypeStart: Integer;
     ParamName: string;
     HasSender: Boolean;
+    IsOutParam: Boolean;
     FullName : string;  // dl:ok duplicate-code@d7d5 -- REVIEWED 2026-11-21 SLZ-S04: 100 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     BareName : string;
     DotPos   : Integer;
@@ -1529,6 +1532,13 @@ var
       TypeNode:= ArgNode.ChildByField('type');
       if TypeNode.IsNull then Continue;
       if not SameText(Trim(NodeStr(TypeNode)), 'Boolean') then Continue;
+
+      { An 'out' parameter is a RESULT, never an input flag: skip it. 'var'
+        stays in scope (it can carry an input the body branches on). }
+      IsOutParam:= False;
+      for J:= 0 to ArgNode.ChildCount - 1 do
+        if ArgNode.Child(J).NodeType = 'kOut' then IsOutParam:= True;
+      if IsOutParam then Continue;
 
       TypeStart:= Integer(TypeNode.StartByte);
       for J:= 0 to ArgNode.NamedChildCount - 1 do
