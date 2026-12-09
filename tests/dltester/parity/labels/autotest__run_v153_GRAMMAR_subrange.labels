@@ -1,0 +1,55 @@
+P0 control: the fixture is indexed	static+runtime	1	
+P1 parse-errors=0	static+runtime	1	
+T1 TPlain type text	static+runtime	1	
+T2 TMul type text	static+runtime	1	
+T2 CMul refs	static+runtime	1	
+T3 TLow type text	static+runtime	1	
+T3 CLo refs	static+runtime	1	
+T3 CHi refs	static+runtime	1	
+T4 TShl type text	static+runtime	1	
+T4 CShl refs	static+runtime	1	
+T5 TAnd type text	static+runtime	1	
+T5 CAnd refs	static+runtime	1	
+T6 TOr type text	static+runtime	1	
+T6 COr refs	static+runtime	1	
+T7 TXor type text	static+runtime	1	
+T7 CXor refs	static+runtime	1	
+T8 TDivM type text	static+runtime	1	
+T8 CMod refs	static+runtime	1	
+T8 CParen refs	static+runtime	1	
+T9 TCall type text	static+runtime	1	
+T9 High refs	static+runtime	1	
+T10 TSetT type text	static+runtime	1	
+T10 CSetT refs	static+runtime	1	
+T11 F type text	static+runtime	1	
+T11 CRecF refs	static+runtime	1	
+T12 TNeg type text	static+runtime	1	
+T12 CNeg refs	static+runtime	1	
+T13 TNegL type text	static+runtime	1	
+T14 TChr type text	static+runtime	1	
+T15 TChrN type text	static+runtime	1	
+T16 TQual type text	static+runtime	1	
+T16 TEnumQ refs	static+runtime	1	
+T16 qA refs	static+runtime	1	
+T16 qB refs	static+runtime	1	
+T17 S type text	static+runtime	1	
+T17 CRecS refs	static+runtime	1	
+T18 TArr type text	static+runtime	1	
+T18 CIx refs	static+runtime	1	
+T18 CEl refs	static+runtime	1	
+T1/T13/T14/T15 a literal-only subrange emits no ref	static+runtime	1	
+G1 CGlob refs	static+runtime	1	
+L1 Available type text	static+runtime	1	
+L1 MAXCOLUMNCOUNT refs	static+runtime	1	
+L2 B type text	static+runtime	1	
+L2 CLoc refs	static+runtime	1	
+L3 CLocArr refs	static+runtime	1	
+L3 TElem refs	static+runtime	1	
+L4 TEnumQ refs	static+runtime	1	
+L4 TElem refs	static+runtime	1	
+L5 CLocStr refs	static+runtime	1	
+L7 CInl refs	static+runtime	1	
+L7 TElem refs	static+runtime	1	
+L8 CCase refs	static+runtime	1	
+N1 an inline record of a local adds only its member, under the local (1.68 EXT168-PARSE2)	static+runtime	1	
+N2 (N1) is still an enumeration	static+runtime	1	

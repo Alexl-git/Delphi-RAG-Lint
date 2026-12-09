@@ -1,0 +1,7 @@
+fixture indexed	static+runtime	1	
+1 an assignment rhs records a ref (GHook := Alpha.Beta.Tools.Hooked)	static+runtime	1	
+2 a call ARGUMENT records a ref (Register(Alpha.Beta.Tools.Passed))	static+runtime	1	
+3 an OPERAND records a ref (N := Alpha.Beta.Tools.Valued * 2)	static+runtime	1	
+4 and the ref is NOT recorded as a call	static+runtime	1	
+5 NEGATIVE CONTROL: a routine nobody references stays at zero refs	static+runtime	1	
+6 find-callers resolves all three qualified call sites	static+runtime	1	

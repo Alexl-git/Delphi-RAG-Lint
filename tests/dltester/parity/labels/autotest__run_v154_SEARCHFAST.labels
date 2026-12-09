@@ -1,0 +1,17 @@
+control: the fixture indexes	static+runtime	1	
+ST1 a fresh index records no tiny row count for an FTS5 data table	static+runtime	1	
+ST2 the planner seeks in symbol_search_fts_data	static+runtime	1	
+ST3 control: a recorded count of 2 makes the planner scan	static+runtime	1	
+ST4 the next writer heals a database that carries the count 2	static+runtime	1	
+control: the fresh build is complete (1200 documented routines, FTS5 intact)	static+runtime	1	
+S1a the in-place full re-parse fills in one pass	static+runtime	1	
+S1b search rows, FTS5 content and triggers equal a fresh build	static+runtime	1	
+S2a the fill is held complete but uncommitted	static+runtime	1	
+S2b a reader beside it sees no half index (all rows with their FTS5 entry, or none)	static+runtime	1	
+S2c query --concept beside it answers (0) or says not ready (3)	static+runtime	1	
+S2d the next run completes the fill: equal to a fresh build	static+runtime	1	
+S2e a run after that writes no search row	static+runtime	1	
+S3a a one-file edit patches its own rows and rebuilds nothing	static+runtime	1	
+S3b the search tables equal a fresh build of the edited sources	static+runtime	1	
+S4a control: one changed row changes the dump	static+runtime	1	
+S4b control: a search row missing behind the index breaks the integrity check	static+runtime	1	

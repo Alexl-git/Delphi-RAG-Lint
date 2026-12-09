@@ -1,0 +1,148 @@
+autotest__run_unit_qualified_routine_refs	fixture indexed	TDLT4fs16UqRefsTest.T1S16UqRefsCheck	exe	check-for-check
+autotest__run_unit_qualified_routine_refs	1 an assignment rhs records a ref (GHook := Alpha.Beta.Tools.Hooked)	TDLT4fs16UqRefsTest.T1S16UqRefsCheck	exe	check-for-check
+autotest__run_unit_qualified_routine_refs	2 a call ARGUMENT records a ref (Register(Alpha.Beta.Tools.Passed))	TDLT4fs16UqRefsTest.T1S16UqRefsCheck	exe	check-for-check
+autotest__run_unit_qualified_routine_refs	3 an OPERAND records a ref (N := Alpha.Beta.Tools.Valued * 2)	TDLT4fs16UqRefsTest.T1S16UqRefsCheck	exe	pattern
+autotest__run_unit_qualified_routine_refs	4 and the ref is NOT recorded as a call	TDLT4fs16UqRefsTest.T1S16UqRefsCheck	exe	check-for-check
+autotest__run_unit_qualified_routine_refs	5 NEGATIVE CONTROL: a routine nobody references stays at zero refs	TDLT4fs16UqRefsTest.T1S16UqRefsCheck	exe	check-for-check
+autotest__run_unit_qualified_routine_refs	6 find-callers resolves all three qualified call sites	TDLT4fs16UqRefsTest.T1S16UqRefsCheck	exe	check-for-check
+autotest__run_unused_unit_init_section	the rule fires for all three units (control: not vacuous)	TDLT4fs16UuInitSecTest.T1S16UuInitSecCheck	exe	check-for-check
+autotest__run_unused_unit_init_section	idle section (only GFlag := False) -> WARNING, dead import	TDLT4fs16UuInitSecTest.T1S16UuInitSecCheck	exe	check-for-check
+autotest__run_unused_unit_init_section	active section (calls RegisterThing) stays INFO and NAMES the callee	TDLT4fs16UuInitSecTest.T1S16UuInitSecCheck	exe	check-for-check
+autotest__run_unused_unit_init_section	section + finalization stays plain INFO (control: not everything downgraded)	TDLT4fs16UuInitSecTest.T1S16UuInitSecCheck	exe	check-for-check
+autotest__run_unused_unit_init_section	SLZ-RULE1: allow-listed registration unit (FireDAC.Stan.*) is NOT reported even though unreferenced	TDLT4fs16UuInitSecTest.T1S16UuInitSecCheck	exe	pattern
+autotest__run_unused_unit_init_section	SLZ-RULE1 POSITIVE CONTROL: an ordinary unused unit with an initialization section (uRegInit) IS still reported	TDLT4fs16UuInitSecTest.T1S16UuInitSecCheck	exe	check-for-check
+autotest__run_unused_unit_init_section	setup: copy stamped with the older resolver	TDLT4fs16UuInitSecTest.T1S16UuInitSecCheck	exe	check-for-check
+autotest__run_unused_unit_init_section	GATE: library DB from an older resolver -> unknown -> plain INFO, never WARNING	TDLT4fs16UuInitSecTest.T1S16UuInitSecCheck	exe	check-for-check
+autotest__run_unused_unit_init_section	no library DB: no section finding, no crash	TDLT4fs16UuInitSecTest.T1S16UuInitSecCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	P0 control: the fixture is indexed	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	P1 parse-errors=0	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T1 TPlain type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T2 TMul type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T2 CMul refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T3 TLow type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T3 CLo refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T3 CHi refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T4 TShl type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T4 CShl refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T5 TAnd type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T5 CAnd refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T6 TOr type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T6 COr refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T7 TXor type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T7 CXor refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T8 TDivM type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T8 CMod refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T8 CParen refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T9 TCall type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T9 High refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T10 TSetT type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T10 CSetT refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T11 F type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T11 CRecF refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T12 TNeg type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T12 CNeg refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T13 TNegL type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T14 TChr type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T15 TChrN type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T16 TQual type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T16 TEnumQ refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T16 qA refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T16 qB refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T17 S type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T17 CRecS refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T18 TArr type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T18 CIx refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T18 CEl refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	T1/T13/T14/T15 a literal-only subrange emits no ref	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	G1 CGlob refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	L1 Available type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	L1 MAXCOLUMNCOUNT refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	L2 B type text	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	L2 CLoc refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	L3 CLocArr refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	L3 TElem refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	L4 TEnumQ refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	L4 TElem refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	L5 CLocStr refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	L7 CInl refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	L7 TElem refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	L8 CCase refs	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	N1 an inline record of a local adds only its member, under the local (1.68 EXT168-PARSE2)	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_GRAMMAR_subrange	N2 (N1) is still an enumeration	TDLT4fs16V153GrammarSubrangeTest.T1S16SubrangeCheck	exe	check-for-check
+autotest__run_v153_symid_fk_classes	SANITY: the fixture indexed into a fresh database	TDLT4fs16V153SymidFkClassesTest.T1S16SymidFkCheck	exe	check-for-check
+autotest__run_v153_symid_fk_classes	SANITY: the schema holds symbol-id columns (*)	TDLT4fs16V153SymidFkClassesTest.T1S16SymidFkCheck	exe	pattern
+autotest__run_v153_symid_fk_classes	the SYMBOL_ID_COLUMN_CLASSES const is present in DRagLint.Storage.SQLite.pas	TDLT4fs16V153SymidFkClassesTest.T1S16SymidFkCheck	exe	check-for-check
+autotest__run_v153_symid_fk_classes	every symbol-id column is classified E/R/D/P (* columns)	TDLT4fs16V153SymidFkClassesTest.T1S16SymidFkCheck	exe	pattern
+autotest__run_v153_symid_fk_classes	no classified column is missing from the schema	TDLT4fs16V153SymidFkClassesTest.T1S16SymidFkCheck	exe	check-for-check
+autotest__run_v153_symid_fk_classes	POSITIVE CONTROL: dropping '*' from the list is reported	TDLT4fs16V153SymidFkClassesTest.T1S16SymidFkCheck	exe	pattern
+autotest__run_v154_SEARCHFAST	control: the fixture indexes	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	ST1 a fresh index records no tiny row count for an FTS5 data table	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	ST2 the planner seeks in symbol_search_fts_data	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	ST3 control: a recorded count of 2 makes the planner scan	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	ST4 the next writer heals a database that carries the count 2	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	control: the fresh build is complete (1200 documented routines, FTS5 intact)	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	S1a the in-place full re-parse fills in one pass	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	S1b search rows, FTS5 content and triggers equal a fresh build	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	S2a the fill is held complete but uncommitted	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	S2b a reader beside it sees no half index (all rows with their FTS5 entry, or none)	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	S2c query --concept beside it answers (0) or says not ready (3)	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	S2d the next run completes the fill: equal to a fresh build	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	S2e a run after that writes no search row	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	S3a a one-file edit patches its own rows and rebuilds nothing	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	S3b the search tables equal a fresh build of the edited sources	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	S4a control: one changed row changes the dump	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v154_SEARCHFAST	S4b control: a search row missing behind the index breaks the integrity check	TDLT4fs16V154SearchfastTest.T1S16SearchfastCheck	exe	check-for-check
+autotest__run_v156_FIXRB	M0 the three units have ONE length (fixture input: same shape, same ranges)	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	M index exits 0	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	M1 uExcAA: the handler row names EFooErr (POSITIVE CONTROL: except rows exist)	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	M2 uExcBB: the handler row names EBarErr, not the class of the unit walked before it	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	M3 uExcCC: the handler row names EQuxErr	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C0 fixture markers found (fixture input)	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C index exits 0	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-WRONG pOther.Total (a string property of TOther): POSITIVE CONTROL -- the receiver row exists	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-WRONG pOther.Total gets NO class from TOrderA.Total: Currency	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-WRONG pRec.CharLength (a string record field): POSITIVE CONTROL -- the receiver row exists	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-WRONG pRec.CharLength gets NO class from the unit function CharLength: Integer	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-WRONG FOther.Total (field of type TOther): POSITIVE CONTROL -- the pre-1.56 ref row exists	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-WRONG FOther.Total gets NO class	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-KEEP pOrder.Total (TOrderA declares Total: Currency): value row, val_class currency	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-KEEP FSelf.Total (field of type TOrderA): value row, val_class currency	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-KEEP bare Total inside a TOrderA method: value row, val_class currency	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-KEEP bare CharLength (the unit function): value row, val_class int	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-KEEP the unit variable GRate: Currency keeps its class beside a local GRate: string elsewhere	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-KEEP the local GRate: string: POSITIVE CONTROL -- the parameter reaches the sink through it	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-KEEP the local GRate: string has no class	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-OWN TOrderA.FCode: Integer: POSITIVE CONTROL -- the pre-1.56 field row is kept	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-OWN TOrderA.FCode: Integer: a value row of ITS class (int), though TOrderB.FCode is a string	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	C-OWN TOrderB.FCode: string: the field row exists and has no class	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	I0 a new DB has the index after its first index run (POSITIVE CONTROL)	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	I1 the index is dropped (fixture input: a DB of an older engine)	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	I2 a writable open that is no index run (test-store-freshness) exits 0 and does NOT build it	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_v156_FIXRB	I3 the next index run builds it	TDLT4fs16V156FixrbTest.T1S16FixrbCheck	exe	check-for-check
+autotest__run_with_and_external_refs	HAZARD: bare identifier in entity slot 2 is recorded	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	CONTROL: that name IS otherwise reachable (EntityTwo, read in MakeBox)	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	CONTROL: entity slot 1 is recorded	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	CONTROL: entity slot 1 is not DOUBLE-emitted	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	CONTROL: subscript entity in slot 2 already recurses	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	CONTROL: call entity in slot 1 already recurses	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	CONTROL: a global read outside any with is recorded	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	HAZARD: the name-expression const is recorded	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	HAZARD: the library-expression const is recorded	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	CONTROL: the same const read normally IS recorded	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	external libexpr const is not a call site	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	external name const is not a call site	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	a with-entity is not a call site	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	an identifier in a never-taken branch yields NO ref	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_with_and_external_refs	CONTROL: the same shape in the TAKEN branch fires	TDLT4fs16WithExtRefsTest.T1S16WithExtCheck	exe	check-for-check
+autotest__run_dangling_else_cfg	Bad: no used-before-assignment (out arg in the inner condition dominates both branches)	TDLT4fs16DanglingElseTest.T1S16DanglingElseCheck	exe	check-for-check
+autotest__run_dangling_else_cfg	Good: no used-before-assignment (the begin..end shape still works)	TDLT4fs16DanglingElseTest.T1S16DanglingElseCheck	exe	check-for-check
+autotest__run_dangling_else_cfg	Unsafe: the rule STILL FIRES on a genuinely unassigned read	TDLT4fs16DanglingElseTest.T1S16DanglingElseCheck	exe	check-for-check
+autotest__run_dfm_grammar_corpus_ab	SKIP: manual A/B harness, pass -BaseDll <A\tree-sitter-dfm.dll>	TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck	exe	check-for-check
+autotest__run_dfm_grammar_corpus_ab	C1 both sides classified the same * files	TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck	exe	pattern
+autotest__run_dfm_grammar_corpus_ab	C2 control *: ERR on A, OK on B	TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck	exe	pattern
+autotest__run_dfm_grammar_corpus_ab	C3 no regression: files B fails that A parsed = *	TDLT4fs16DfmCorpusAbTest.T1S16DfmAbCheck	exe	pattern
+autotest__run_flow_store_precision	all three fixture statements located	TDLT4fs16FlowStorePrecisionTest.T1S16FlowStoreCheck	exe	check-for-check
+autotest__run_flow_store_precision	both indexes built	TDLT4fs16FlowStorePrecisionTest.T1S16FlowStoreCheck	exe	check-for-check
+autotest__run_flow_store_precision	TTimer.Create(Self) is OWNED, not a leak (line *)	TDLT4fs16FlowStorePrecisionTest.T1S16FlowStoreCheck	exe	pattern
+autotest__run_flow_store_precision	TTimer.Create(nil) IS a leak (line *)	TDLT4fs16FlowStorePrecisionTest.T1S16FlowStoreCheck	exe	pattern
+autotest__run_flow_store_precision	short-circuited read after an out-def is NOT reported (line *)	TDLT4fs16FlowStorePrecisionTest.T1S16FlowStoreCheck	exe	pattern
