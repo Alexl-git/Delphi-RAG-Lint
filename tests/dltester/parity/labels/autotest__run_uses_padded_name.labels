@@ -1,0 +1,14 @@
+index exits 0	static+runtime	1	
+index reports 0 parse errors (a padded dotted name is legal Delphi and must parse)	static+runtime	1	
+P1: PadUser.pas really contains "Alpha  .Config" (interior spaces)	static+runtime	1	
+P2: Gamma.Config.pas really contains a #11 and a #12 byte	static+runtime	1	
+A1: the padded clause stored unit_name EXACTLY 'Alpha.Config'	static+runtime	1	
+A2: ...and the row RESOLVES to Alpha.Config.pas	static+runtime	1	
+A3 control: the UNPADDED 'Beta.Config' in the same clause resolves too	static+runtime	1	
+A4 sweep: no unit_uses row anywhere carries embedded whitespace	static+runtime	1	
+B1: the skUnit symbol's own name is EXACTLY 'Gamma.Config'	static+runtime	1	
+B2: a symbol the unit declares is keyed 'Gamma.Config.TGammaCtl'	static+runtime	1	
+B3 sweep: no kind=unit symbol name carries whitespace, #11 and #12 included	static+runtime	1	
+C1: no unit-name-matches-file finding on the padded 'unit Gamma<pad>.Config' in Gamma.Config.pas	static+runtime	1	
+C2 de-vacuates C1: the rule IS on and DOES fire on a genuine mismatch (Other<pad>.Thing in Mismatch.pas)	static+runtime	1	
+C3: the finding's message quotes the AUTHOR'S RAW text, padding intact	static+runtime	1	
