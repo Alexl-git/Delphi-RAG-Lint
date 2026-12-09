@@ -1,0 +1,17 @@
+X1 unindexed peer lists UShared: UsedOnlyByApp2 + UsedNowhere withheld	static+runtime	1	
+X2 one stderr info line names the unindexed peer App2	static+runtime	1	
+X3 member-could-be-private: WriteChunk + OnlyLocal withheld	static+runtime	1	
+X4 control: unindexed peer NOT listing UShared -> UsedOnlyByApp2 fires, no peer line	static+runtime	1	
+X5 control: no groupproj -> UsedOnlyByApp2 fires	static+runtime	1	
+C1 .dfm parse-error DIAG prints the character column 19 (byte column 22)	static+runtime	1	
+C2 invisible-char after U+1F600 is at UTF-16 column 6	static+runtime	1	
+C2c control: ASCII twin stays at column 5	static+runtime	1	
+C3 deprecated-rtl-function after a blanked non-ASCII directive: character column	static+runtime	1	
+C3c control: ASCII twin column	static+runtime	1	
+C4 field-by-name-in-loop after a blanked non-ASCII directive: character column	static+runtime	1	
+C4c control: ASCII twin column	static+runtime	1	
+R1 var B:= Br[K] (Br an inline TObjectDictionary) -> B.Side binds TBranch.Side	static+runtime	1	
+R2 var C:= D[K] (D a TDictionary parameter) -> C.Side binds	static+runtime	1	
+R3 control: written type var G: TBranch:= Br[K] binds	static+runtime	1	
+R4 control: var L0:= Lst[0] on TList<TBranch> binds	static+runtime	1	
+R5 negative: TDictionary<TBranch, string>[K] is a string -- K.Side stays unbound	static+runtime	1	

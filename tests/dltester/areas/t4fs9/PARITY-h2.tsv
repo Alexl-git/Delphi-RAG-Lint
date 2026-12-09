@@ -1,0 +1,94 @@
+autotest__run_resolver_stamp_absent_is_stale	the fixture indexed	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: the fixture indexed
+autotest__run_resolver_stamp_absent_is_stale	a fresh index carries a resolver stamp	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: a fresh index carries a resolver stamp
+autotest__run_resolver_stamp_absent_is_stale	the calls pass is skipped	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: the calls pass is skipped
+autotest__run_resolver_stamp_absent_is_stale	and it does NOT claim the resolver changed	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: and it does NOT claim the resolver changed
+autotest__run_resolver_stamp_absent_is_stale	the stamp was actually aged on disk	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: the stamp was actually aged on disk
+autotest__run_resolver_stamp_absent_is_stale	it announces the resolver change	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: it announces the resolver change
+autotest__run_resolver_stamp_absent_is_stale	and the calls pass RUNS	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: and the calls pass RUNS (B)
+autotest__run_resolver_stamp_absent_is_stale	and the calls pass RUNS	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: and the calls pass RUNS (A)
+autotest__run_resolver_stamp_absent_is_stale	as a WHOLE-DB pass	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: as a WHOLE-DB pass (B)
+autotest__run_resolver_stamp_absent_is_stale	as a WHOLE-DB pass	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: as a WHOLE-DB pass (A)
+autotest__run_resolver_stamp_absent_is_stale	as a WHOLE-DB pass	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: as a WHOLE-DB pass (D)
+autotest__run_resolver_stamp_absent_is_stale	the stamp was actually removed on disk	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: the stamp was actually removed on disk
+autotest__run_resolver_stamp_absent_is_stale	and this is a genuinely UNCHANGED corpus, so nothing else can force the pass	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: and this is a genuinely UNCHANGED corpus, so nothing else can force the pass
+autotest__run_resolver_stamp_absent_is_stale	it says the DB carries no resolver stamp	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: it says the DB carries no resolver stamp
+autotest__run_resolver_stamp_absent_is_stale	and the stamp is restored, so it now tells the truth	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: and the stamp is restored, so it now tells the truth
+autotest__run_resolver_stamp_absent_is_stale	manifest fixture present	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: manifest fixture present
+autotest__run_resolver_stamp_absent_is_stale	it announces the walk-skip	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: it announces the walk-skip
+autotest__run_resolver_stamp_absent_is_stale	and the calls pass RUNS anyway	TDLT4fs9ResolverStampAbsentIsStaleTest.T9StampCheck	exe	case: and the calls pass RUNS anyway
+autotest__run_schema_semantics	schema --format json is ONE valid object	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: schema --format json is ONE valid object
+autotest__run_schema_semantics	refs.kind enumerates its vocabulary	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: refs.kind enumerates its vocabulary
+autotest__run_schema_semantics	refs.kind still declares all five verified core values	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: refs.kind still declares all five verified core values
+autotest__run_schema_semantics	symbols.section enumerates its vocabulary	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: symbols.section enumerates its vocabulary
+autotest__run_schema_semantics	symbols.section keeps the EMPTY value (it is real, not a mistake)	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: symbols.section keeps the EMPTY value (it is real, not a mistake)
+autotest__run_schema_semantics	symbols.parent_id says it is never NULL	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: symbols.parent_id says it is never NULL
+autotest__run_schema_semantics	call_edges.confidence enumerates ambiguous/certain	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: call_edges.confidence enumerates ambiguous/certain
+autotest__run_schema_semantics	negative control: an undocumented column carries NO description	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: negative control: an undocumented column carries NO description
+autotest__run_schema_semantics	the schema document actually declares closed vocabularies	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: the schema document actually declares closed vocabularies
+autotest__run_schema_semantics	*.*: name is identifier-shaped	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: *.*: name is identifier-shaped
+autotest__run_schema_semantics	*.*: SELECT DISTINCT ran	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: *.*: SELECT DISTINCT ran
+autotest__run_schema_semantics	*.*: the DISTINCT scan was not truncated	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: *.*: the DISTINCT scan was not truncated
+autotest__run_schema_semantics	*.*: the data holds NO value the document omits	TDLT4fs9SchemaSemanticsTest.T9SchemaCheck	exe	case: *.*: the data holds NO value the document omits
+autotest__run_register_project_guard	scratch engine staged	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: scratch engine staged
+autotest__run_register_project_guard	the two manifest copies start identical	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: the two manifest copies start identical
+autotest__run_register_project_guard	dry run names the section it would add	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: dry run names the section it would add
+autotest__run_register_project_guard	dry run names BOTH manifest copies	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: dry run names BOTH manifest copies
+autotest__run_register_project_guard	dry run wrote NOTHING	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: dry run wrote NOTHING
+autotest__run_register_project_guard	an owned project is reported as already registered	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: an owned project is reported as already registered
+autotest__run_register_project_guard	and it names the owning section	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: and it names the owning section
+autotest__run_register_project_guard	and it wrote NOTHING even with --apply	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: and it wrote NOTHING even with --apply
+autotest__run_register_project_guard	apply reports the section as registered	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: apply reports the section as registered
+autotest__run_register_project_guard	BOTH copies changed	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: BOTH copies changed
+autotest__run_register_project_guard	and they are still byte-identical to each other	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: and they are still byte-identical to each other
+autotest__run_register_project_guard	the new section is present	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: the new section is present
+autotest__run_register_project_guard	the pre-existing section survived	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: the pre-existing section survived
+autotest__run_register_project_guard	a key the READER does not model survived the write	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: a key the READER does not model survived the write
+autotest__run_register_project_guard	settings survived the write	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: settings survived the write
+autotest__run_register_project_guard	index --all --only <Section> built the database	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: index --all --only <Section> built the database
+autotest__run_register_project_guard	and the index answers a symbol from that project	TDLT4fs9RegisterProjectGuardTest.T9RegisterCheck	exe	case: and the index answers a symbol from that project
+autotest__run_reparse_acceptance_selftest	setup: both scratch DBs exist	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: setup: both scratch DBs exist
+autotest__run_reparse_acceptance_selftest	A: an unexplained table delta fails (exit 1)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: A: an unexplained table delta fails (exit 1)
+autotest__run_reparse_acceptance_selftest	A: CONTROL: old vs an identical copy passes (exit 0)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: A: CONTROL: old vs an identical copy passes (exit 0)
+autotest__run_reparse_acceptance_selftest	B: at least one table changed between the two DBs	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: B: at least one table changed between the two DBs
+autotest__run_reparse_acceptance_selftest	B: every changed table explained in the right direction -> exit 0	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: B: every changed table explained in the right direction -> exit 0
+autotest__run_reparse_acceptance_selftest	B: CONTROL: an Explain row with the wrong direction does not explain (exit 1)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: B: CONTROL: an Explain row with the wrong direction does not explain (exit 1)
+autotest__run_reparse_acceptance_selftest	C: OldDb == NewDb -> exit 2	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: C: OldDb == NewDb -> exit 2
+autotest__run_reparse_acceptance_selftest	C: a DB inside a _D-RAG folder is refused -> exit 2	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: C: a DB inside a _D-RAG folder is refused -> exit 2
+autotest__run_reparse_acceptance_selftest	D: equal summaries pass	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: D: equal summaries pass
+autotest__run_reparse_acceptance_selftest	D: parse-errors grown fails	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: D: parse-errors grown fails
+autotest__run_reparse_acceptance_selftest	D: committed != attempted fails	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: D: committed != attempted fails
+autotest__run_reparse_acceptance_selftest	D: a project in one log only fails	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: D: a project in one log only fails
+autotest__run_reparse_acceptance_selftest	D: logs with no summary line fail (not vacuous)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: D: logs with no summary line fail (not vacuous)
+autotest__run_reparse_acceptance_selftest	E: true controls pass	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: E: true controls pass
+autotest__run_reparse_acceptance_selftest	E: a false control fails	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: E: a false control fails
+autotest__run_reparse_acceptance_selftest	E: a control whose query fails is a FAIL, not a skip	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: E: a control whose query fails is a FAIL, not a skip
+autotest__run_reparse_acceptance_selftest	E: an empty controls file fails	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: E: an empty controls file fails
+autotest__run_reparse_acceptance_selftest	G: setup: OLD holds 0 project copies, NEW exactly 1 (the instrument)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: G: setup: OLD holds 0 project copies, NEW exactly 1 (the instrument)
+autotest__run_reparse_acceptance_selftest	G: a run whose only growth is a project copy passes, with a 1 project copies line	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: G: a run whose only growth is a project copy passes, with a 1 project copies line
+autotest__run_reparse_acceptance_selftest	G: the copy rows are counted apart (files / symbols same, [copy rows 0 -> n])	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: G: the copy rows are counted apart (files / symbols same, [copy rows 0 -> n])
+autotest__run_reparse_acceptance_selftest	G: setup: the drop fixture really changes ProjA.dpr	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: G: setup: the drop fixture really changes ProjA.dpr
+autotest__run_reparse_acceptance_selftest	G: CONTROL: a symbol dropped from a common file still fails (symbols UNEXPLAINED)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: G: CONTROL: a symbol dropped from a common file still fails (symbols UNEXPLAINED)
+autotest__run_reparse_acceptance_selftest	G: CONTROL: a new file that is not a copy still fails (files UNEXPLAINED, named not a copy)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: G: CONTROL: a new file that is not a copy still fails (files UNEXPLAINED, named not a copy)
+autotest__run_reparse_acceptance_selftest	H: setup: OLD 2 '?' rows and no copy; NEW 2 copies, 3 rows naming a copy unit, 1 '?' row (the instrument)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: H: setup: OLD 2 '?' rows and no copy; NEW 2 copies, 3 rows naming a copy unit, 1 '?' row (the instrument)
+autotest__run_reparse_acceptance_selftest	H: rows naming a copy unit and the '?' row a copy replaced are copy rows (init_deps same, [copy rows 1 -> 3]); exit 0	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: H: rows naming a copy unit and the '?' row a copy replaced are copy rows (init_deps same, [copy rows 1 -> 3]); exit 0
+autotest__run_reparse_acceptance_selftest	H: setup: the control really edits GInit2.pas	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: H: setup: the control really edits GInit2.pas
+autotest__run_reparse_acceptance_selftest	H: CONTROL: a '?' row that vanished with NO row into a copy still fails (init_deps down, UNEXPLAINED)	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: H: CONTROL: a '?' row that vanished with NO row into a copy still fails (init_deps down, UNEXPLAINED)
+autotest__run_reparse_acceptance_selftest	F: -Snapshot writes the fingerprint	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: F: -Snapshot writes the fingerprint
+autotest__run_reparse_acceptance_selftest	F: -Compare on an untouched DB passes	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: F: -Compare on an untouched DB passes
+autotest__run_reparse_acceptance_selftest	F: -Compare after a write fails	TDLT4fs9ReparseAcceptanceSelftestTest.T9ReparseCheck	exe	case: F: -Compare after a write fails
+autotest__run_shared_via_property_guard	fixture indexed	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: fixture indexed
+autotest__run_shared_via_property_guard	V1 A wrote GetValue's via line naming AUse	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V1 A wrote GetValue's via line naming AUse
+autotest__run_shared_via_property_guard	V2 the merged via line KEEPS the other project's AUse	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V2 the merged via line KEEPS the other project's AUse
+autotest__run_shared_via_property_guard	V2 the merged via line gains BUse	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V2 the merged via line gains BUse
+autotest__run_shared_via_property_guard	V3 adoption tags both: [A]AUse.UseIt and [B]BUse.UseIt	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V3 adoption tags both: [A]AUse.UseIt and [B]BUse.UseIt
+autotest__run_shared_via_property_guard	V3 the second via line (Twin, only B renders it) is kept by A's write	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V3 the second via line (Twin, only B renders it) is kept by A's write
+autotest__run_shared_via_property_guard	V4 A sees no doc-drift on MarkProv	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V4 A sees no doc-drift on MarkProv
+autotest__run_shared_via_property_guard	V4 B sees no doc-drift on MarkProv	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V4 B sees no doc-drift on MarkProv
+autotest__run_shared_via_property_guard	V4 idempotent under A	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V4 idempotent under A
+autotest__run_shared_via_property_guard	V4 idempotent under B	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: V4 idempotent under B
+autotest__run_shared_via_property_guard	C1 A sees doc-drift once its own use is gone	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: C1 A sees doc-drift once its own use is gone
+autotest__run_shared_via_property_guard	C1 A's write reaps [A]AUse and keeps [B]BUse	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: C1 A's write reaps [A]AUse and keeps [B]BUse
+autotest__run_shared_via_property_guard	S1 no stray lint-report-<date>.txt written into the caller cwd	TDLT4fs9SharedViaPropertyGuardTest.T9ViaCheck	exe	case: S1 no stray lint-report-<date>.txt written into the caller cwd
+autotest__run_v151_OO_dupguid_crossunit	A1 cross-unit duplicate GUID is reported (exactly one, on the second unit)	TDLT4fs9V151OODupguidCrossunitTest.T9DupguidCheck	exe	case: A1 cross-unit duplicate GUID is reported (exactly one, on the second unit)
+autotest__run_v151_OO_dupguid_crossunit	A2 dual+dispinterface in one file is not reported	TDLT4fs9V151OODupguidCrossunitTest.T9DupguidCheck	exe	case: A2 dual+dispinterface in one file is not reported
+autotest__run_v151_OO_dupguid_crossunit	A3 unique GUID is not reported	TDLT4fs9V151OODupguidCrossunitTest.T9DupguidCheck	exe	case: A3 unique GUID is not reported

@@ -1,0 +1,21 @@
+A1 exit 0	runtime+static	1	
+A2 answers from the project DB	runtime+static	1	
+A3 stderr names the project and DB	runtime+static	1	
+B project in an ancestor folder	runtime+static	1	
+C1 no DB: exit 2	runtime+static	1	
+C2 prints the create command	runtime+static	1	
+C3 stdout stays empty (it is the document)	runtime+static	1	
+D1 two projects: exit 2	runtime+static	1	
+D2 both named	runtime+static	1	
+E1 library unit: exit 0	runtime+static	1	
+E2 library DB answers	runtime+static	1	
+E3 stderr says library + assumed platform	runtime+static	1	
+F1 non-library use: exit 2	runtime+static	1	
+F2 names the unit, not the library one	runtime+static	1	
+F3 asks for the project	runtime+static	1	
+J library source under an unindexed project: library answers	runtime+static	1	
+K a unit the library holds is not asked about what it uses	runtime+static	1	
+G no --in, no --db: exit 2	runtime+static	1	
+H1 explicit --db wins	runtime+static	1	
+H2 no context note	runtime+static	1	
+I missing file: exit 2	runtime+static	1	

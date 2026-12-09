@@ -1,0 +1,12 @@
+A: uncovered file -- exit 0	runtime+static	1	
+A: uncovered file -- stdout empty	runtime+static	1	
+A: uncovered file -- stderr NOTE names the file	runtime+static	1	
+B: uncovered --json -- stdout is []	runtime+static	1	
+B: uncovered --json -- stderr NOTE names the file	runtime+static	1	
+C: covered file -- prints its DB	runtime+static	1	
+C: covered file -- no NOTE	runtime+static	1	
+D: covered --json -- one DB	runtime+static	1	
+D: covered --json -- no NOTE	runtime+static	1	
+E: config root, index not built -- exit 0 and DB still printed	runtime+static	1	
+E: config root, index not built -- stderr NOTE names file and DB	runtime+static	1	
+F: index file exists -- no not-built NOTE	runtime+static	1	

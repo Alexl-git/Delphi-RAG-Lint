@@ -1,0 +1,38 @@
+index fixture exits 0	static+runtime	1	
+db created	static+runtime	1	
+fixture index (a writer, closed last) leaves no -wal/-shm	static+runtime	1	
+fixture has FTS5 sync triggers (>0)	static+runtime	1	
+fixture index is WAL (header byte 18 = 2)	static+runtime	1	
+<*> exits <*>	static+runtime	11	
+<*> leaves no -wal/-shm (a reader that closes last cleans up)	static+runtime	11	
+<*> leaves md5 unchanged	static+runtime	11	
+<*> leaves trigger count intact	static+runtime	11	
+<*> leaves header byte 18 (WAL)	static+runtime	11	
+<*> with a missing --db exits 2 with 'Database not found'	static+runtime	2	
+<*> with a missing --db does not create it	static+runtime	2	
+rename --kind symbol (dry) still computes its edits	static+runtime	1	
+import-log exits 0	static+runtime	1	
+import-log imported the finding	static+runtime	1	
+import-log keeps the index WAL (header byte 18 = 2)	static+runtime	1	
+import-log leaves no rollback -journal file	static+runtime	1	
+rollback fixture really is a rollback journal (byte 18 = 1)	static+runtime	1	
+incremental index of a rollback-journal index exits 0	static+runtime	1	
+the writer converts it back to WAL (byte 18 = 2)	static+runtime	1	
+migrate fixture index is WAL before the move	static+runtime	1	
+migrate-dbs --apply exits 0 and moves the index	static+runtime	1	
+migrate-dbs keeps the moved index WAL (header byte 18 = 2)	static+runtime	1	
+R21 fixture: the dead writer left committed pages in the -wal	static+runtime	1	
+R21 POSITIVE CONTROL: Sidecars sees the dead writer's -wal/-shm	static+runtime	1	
+R21 POSITIVE CONTROL: the main file ALONE lacks the row before the read	static+runtime	1	
+R21 read verb on the dead writer's index exits 0	static+runtime	1	
+R21 the reader, closing last, leaves no -wal/-shm	static+runtime	1	
+R21 the main file ALONE now holds the row (the WAL was checkpointed into it)	static+runtime	1	
+R21 the reader leaves header byte 18 (WAL)	static+runtime	1	
+query --name TFoo finds the class	static+runtime	1	
+v12 fixture DB created	static+runtime	1	
+read verb on v12 db exits nonzero	static+runtime	1	
+read verb on v12 db names the schema gap	static+runtime	1	
+read verb on v12 db offers a PROJECT migration command	static+runtime	1	
+read verb on v12 db offers a LIBRARY migration command	static+runtime	1	
+read verb on v12 db does NOT print a field error	static+runtime	1	
+positive control: a real index run after an edit changes the md5	static+runtime	1	

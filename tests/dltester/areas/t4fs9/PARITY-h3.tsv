@@ -1,0 +1,152 @@
+autotest__run_repo_cli_backup	C1a --repo with --connection -> exit 1	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1b a bad --verify -> exit 1	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1c another machine -> exit 1, no password	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1d purge without a usable --keep -> exit 1	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1e nothing of it wrote a list	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C2 without --connection it is the text backup of the repository	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.1 an error, nothing written: --repo .\x.dlrepo --verify full	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.2 an error, nothing written: --repo .\x.dlrepo --backup-dir .	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.3 an error, nothing written: --repo .\x.dlrepo --keep 2	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.4 an error, nothing written: --repo .\x.dlrepo --table T	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.5 an error, nothing written: --repo .\x.dlrepo --connection	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.6 an error, nothing written: --connection --repo .\x.dlrepo	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.7 an error, nothing written: --connection --json	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.8 an error, nothing written: --connection --repo .\x.dlrepo	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.9 an error, nothing written: --repo .\x.dlrepo purge --keep 2	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.10 an error, nothing written: --repo .\x.dlrepo list	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.11 an error, nothing written: prune --repo .\x.dlrepo	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.12 an error, nothing written: --repo .\x.dlrepo --apply	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.13 an error, nothing written: --repo .\x.dlrepo --replace	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.14 an error, nothing written: --repo .\x.dlrepo --repo .\x.dlrepo	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.15 an error, nothing written: list --repo .\x.dlrepo	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.16 an error, nothing written: purge --keep 1 --repo .\x.dlrepo	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.17 an error, nothing written: --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=*** --keep 2	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	pattern
+autotest__run_repo_cli_backup	C7.18 an error, nothing written: --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=*** purge	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	pattern
+autotest__run_repo_cli_backup	C7.19 an error, nothing written: list --backup-dir .	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.20 an error, nothing written: purge --keep 1 --table T	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.21 an error, nothing written: purge --keep 1 --backup-dir .	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.22 an error, nothing written: purge --keep 1 --project x.dproj	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.23 an error, nothing written: --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=*** --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=***	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	pattern
+autotest__run_repo_cli_backup	C7.24 an error, nothing written: --connection User_Name=SYSDBA	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7z control: the text backup with its own flags, twice over the same file	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C3a a verified backup beside the database, the total printed, no password	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C3b only database and backup are in the folder	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C3c --json, quick	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C3d no password in the list	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C3e DropDatabase in --connection -> exit 1, the database is still there	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C4a the backupDir of the project	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C4b --backup-dir wins	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C5a list --json	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C5b a modified file shows as changed; the foreign one is not listed	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6a dry run: nothing deleted, nothing written	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6y --apply without --connection -> exit 1, nothing deleted	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C5c list --connection: the backups of that database	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6b --dry-run wins over --apply	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6c --apply: the newest stays, the modified one is skipped, the old quick one goes, the newest verified one stays	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6x M2: both backups of the other database are still there	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6w control: with its own connection the older one goes; no password printed	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1f a variable that names another machine -> exit 1	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1g a key given twice -> exit 1	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C1h Q15: --json on the text backup: an error that says --json is not supported, without a word about --repo; nothing written	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C6d the foreign file and the database are untouched	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	exact
+autotest__run_repo_cli_backup	C7.* an error, nothing written: *	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	pattern
+autotest__run_repo_cli_backup	SKIP C3-C6 no Firebird 4 on this machine	TDLT4fs9RepoCliBackupTest.T1RepoCliBackupCheck	exe	skip-arm
+autotest__run_repo_cli_roundtrip	R1 restore golden into a missing repo	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R2 info --json counts 6/2/3/1 + schema_version 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R2b info text lists the table counts	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R3 backup bytes equal the fixture	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R4 second restore without --replace fails, counts unchanged	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R4b restore with --replace succeeds	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R5 malformed backup -> exit 2, "line 28", no repository left	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R6 init on an existing file -> exit 1, rows untouched	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R6b init on a fresh path -> exit 0, 0/0/0/0	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R7 info on a text file -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R7b info on a missing file -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R8 --project resolves to _DL-REPO\X.dlrepo	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R8b fieldRepository key wins, relative to the project folder	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R8c --repo beats the project key	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R9 no --repo/--project -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R9b unknown sub-verb -> exit 1 naming the verbs	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R10 gen-memtable -> exit 0, CreateFooFields on stdout	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R10b gen-memtable --output writes the file (default name FDMemTable)	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R10c bad FieldType -> exit 2	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R11 import-fb without --connection -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R11 seed-fb without --connection -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R11 refresh-schema without --connection -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	exact
+autotest__run_repo_cli_roundtrip	R11 * without --connection -> exit 1	TDLT4fs9RepoCliRoundtripTest.T1RepoCliRoundtripCheck	exe	pattern
+autotest__run_repo_ownroots_tracked	A src/cli/_D-RAG/drag-lint-project.json tracked	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	A src/delphi-plugin/_D-RAG/drag-lint-project.json tracked	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	A tests/_D-RAG/drag-lint-project.json tracked	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	A tools/corpusscan/_D-RAG/drag-lint-project.json tracked	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	B0 CONTROL: the .dpr parses to members	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	B1 CONTROL: the default root ["."] leaves members uncovered	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	B2 HEAD declaration has ownRoots	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	B3 every member covered	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	C0 CONTROL: with ownRoots ["."] the U2 finding is dropped	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	C1 with the TRACKED declaration the U2 finding is reported	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	exact
+autotest__run_repo_ownroots_tracked	A * tracked	TDLT4fs9RepoOwnrootsTrackedTest.T1RepoOwnrootsTrackedCheck	exe	pattern
+autotest__run_resolve_dbs_in_uncovered	A: uncovered file -- exit 0	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	A: uncovered file -- stdout empty	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	A: uncovered file -- stderr NOTE names the file	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	B: uncovered --json -- stdout is []	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	B: uncovered --json -- stderr NOTE names the file	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	C: covered file -- prints its DB	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	C: covered file -- no NOTE	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	D: covered --json -- one DB	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	D: covered --json -- no NOTE	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	E: config root, index not built -- exit 0 and DB still printed	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	E: config root, index not built -- stderr NOTE names file and DB	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_resolve_dbs_in_uncovered	F: index file exists -- no not-built NOTE	TDLT4fs9ResolveDbsInUncoveredTest.T1ResolveDbsInUncoveredCheck	exe	exact
+autotest__run_uba_with_record	SANITY: index + lint ran and produced output	TDLT4fs9UbaWithRecordTest.T1UbaWithRecordCheck	exe	exact
+autotest__run_uba_with_record	POSITIVE CONTROL: PlainUnassigned (N: Integer read unassigned) still fires	TDLT4fs9UbaWithRecordTest.T1UbaWithRecordCheck	exe	exact
+autotest__run_uba_with_record	POSITIVE CONTROL: `with B do` on an unassigned CLASS local still fires	TDLT4fs9UbaWithRecordTest.T1UbaWithRecordCheck	exe	exact
+autotest__run_uba_with_record	B-14: `with F do` on a RECORD local is not a read (no finding for "f")	TDLT4fs9UbaWithRecordTest.T1UbaWithRecordCheck	exe	exact
+autotest__run_uba_with_record	exactly the 2 true positives are reported	TDLT4fs9UbaWithRecordTest.T1UbaWithRecordCheck	exe	exact
+autotest__run_usages_project_context	A1 exit 0	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	A2 answers from the project DB	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	A3 stderr names the project and DB	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	B project in an ancestor folder	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	C1 no DB: exit 2	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	C2 prints the create command	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	C3 stdout stays empty (it is the document)	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	D1 two projects: exit 2	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	D2 both named	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	E1 library unit: exit 0	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	E2 library DB answers	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	E3 stderr says library + assumed platform	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	F1 non-library use: exit 2	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	F2 names the unit, not the library one	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	F3 asks for the project	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	J library source under an unindexed project: library answers	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	K a unit the library holds is not asked about what it uses	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	G no --in, no --db: exit 2	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	H1 explicit --db wins	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	H2 no context note	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_usages_project_context	I missing file: exit 2	TDLT4fs9UsagesProjectContextTest.T1UsagesProjectContextCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M0 CONTROL an engine WITHOUT the key loads the CWD .drag-lint.json	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M1 register-project engine honours the key before the write	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M2 register-project --apply wrote the new section	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M3 register-project --apply kept settings.ignoreLocalConfig=true in the text	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M4 register-project: the key still takes EFFECT after the write	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M5 manifest migrate --apply wrote the roaming file and kept settings.ignoreLocalConfig=true	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M6 manifest migrate: the key still takes EFFECT from the roaming file (exe-side file renamed away)	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M7 migrate-dbs --apply took the SaveEdits path (DB moved, section "db" key gone)	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	M8 migrate-dbs --apply (SaveEdits) kept settings.ignoreLocalConfig=true in the text	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	P1 CONTROL a fixture with $PSScriptRoot-derived -Exe and -RulesDir defaults inside param() is flagged	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	P1 no advanced runner has ANY default (-Exe, -RulesDir, -Repo, ...) derived from the script path inside param()	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	P1 no advanced runner has a param() default derived from $PSScriptRoot / $MyInvocation / $PSCommandPath (-Exe, -RulesDir, -Repo, ...)	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	P2 CONTROL the old shape under powershell -File does NOT get the repo (the bug is real here)	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	P2 the new shape under powershell -File gets the repo	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-TOOLING2B	X1 run_exception_unit_writer.ps1 passes on this engine	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
+autotest__run_v152_BK-XPROJ	U1 alone: UsedOnlyByApp2 + UsedNowhere fire, UsedByApp1 silent	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	U2 copy mode: UsedOnlyByApp2 silent (App2 copy beside --db uses it)	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	U3 copy mode: UsedNowhere still fires	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	U4 _D-RAG + groupproj: UsedOnlyByApp2 silent, UsedNowhere fires	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	M1 alone: member-could-be-private fires WriteChunk + OnlyLocal	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	M2 copy mode: WriteChunk silent, OnlyLocal fires	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	M3 _D-RAG + groupproj: WriteChunk silent, OnlyLocal fires	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	U5 _D-RAG WITHOUT groupproj: UsedOnlyByApp2 fires again	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	B0 --lint-third-party: used-unit-not-resolvable reports UOut	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	B1 default --project run keeps used-unit-not-resolvable on UOut (outside the roots)	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	B2 no non-composition finding on UOut leaks (and --lint-third-party has some)	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
+autotest__run_v152_BK-XPROJ	B3 the kept message names the project roots	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact

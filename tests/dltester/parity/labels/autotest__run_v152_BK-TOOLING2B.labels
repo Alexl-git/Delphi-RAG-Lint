@@ -1,0 +1,15 @@
+M0 CONTROL an engine WITHOUT the key loads the CWD .drag-lint.json	runtime+static	1	
+M1 register-project engine honours the key before the write	runtime+static	1	
+M2 register-project --apply wrote the new section	runtime+static	1	
+M3 register-project --apply kept settings.ignoreLocalConfig=true in the text	runtime+static	1	
+M4 register-project: the key still takes EFFECT after the write	runtime+static	1	
+M5 manifest migrate --apply wrote the roaming file and kept settings.ignoreLocalConfig=true	runtime+static	1	
+M6 manifest migrate: the key still takes EFFECT from the roaming file (exe-side file renamed away)	runtime+static	1	
+M7 migrate-dbs --apply took the SaveEdits path (DB moved, section "db" key gone)	runtime+static	1	
+M8 migrate-dbs --apply (SaveEdits) kept settings.ignoreLocalConfig=true in the text	runtime+static	1	
+P1 CONTROL a fixture with $PSScriptRoot-derived -Exe and -RulesDir defaults inside param() is flagged	runtime+static	1	
+P1 no advanced runner has ANY default (-Exe, -RulesDir, -Repo, ...) derived from the script path inside param()	runtime+static	1	
+P1 no advanced runner has a param() default derived from $PSScriptRoot / $MyInvocation / $PSCommandPath (-Exe, -RulesDir, -Repo, ...)	runtime+static	1	
+P2 CONTROL the old shape under powershell -File does NOT get the repo (the bug is real here)	runtime+static	1	
+P2 the new shape under powershell -File gets the repo	runtime+static	1	
+X1 run_exception_unit_writer.ps1 passes on this engine	runtime+static	1	

@@ -16,7 +16,6 @@ uses
   DLT.T3s8.LintSchemaRules,
   DLT.T3s8.LibraryAncestryRules,
   DLT.T3s8.StoreTests,
-  DLT.T3s8.RepoCliAlter,
-  DLT.T3s8.V152BkTooling2b;
+  DLT.T3s8.RepoCliAlter;
 
 end.

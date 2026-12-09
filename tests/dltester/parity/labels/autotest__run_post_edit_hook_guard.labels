@@ -1,0 +1,7 @@
+H1 edit of line 13 reports line 13	static+runtime	1	
+H2 ... and NOT the unchanged line 9 finding	static+runtime	1	
+H3 control: edit of line 9 reports line 9	static+runtime	1	
+H4 ... and NOT line 13	static+runtime	1	
+H5 kill switch DRAGLINT_POST_EDIT_OFF=1 is silent	static+runtime	1	
+H6 lint timeout is silent (never blocks)	static+runtime	1	
+H7 edit text not found in file -> silent	static+runtime	1	
