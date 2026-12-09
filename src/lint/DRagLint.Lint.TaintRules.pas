@@ -1158,7 +1158,7 @@ var
 begin
   K:= Format('%d|%d|%s', [AStore, AParentId, AName]);
   if FChildSyms.TryGetValue(K, Result) then Exit;
-  Result:= FStores[AStore].FindChildSymbolByName(AParentId, AName);
+  Result:= FStores[AStore].FindChildSymbolByName(AParentId, AName);  // dl:ok index-possibly-out-of-range@ca85 -- REVIEWED 2026-12-08 LINTPERF: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
   FChildSyms.Add(K, Result);
 end;
 
@@ -1168,7 +1168,7 @@ var
 begin
   K:= Format('%d|%d', [AStore, AClassId]);
   if FAncestors.TryGetValue(K, Result) then Exit;
-  Result:= FStores[AStore].GetTransitiveAncestors(AClassId);
+  Result:= FStores[AStore].GetTransitiveAncestors(AClassId);  // dl:ok index-possibly-out-of-range@1f09 -- REVIEWED 2026-12-08 LINTPERF: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
   FAncestors.Add(K, Result);
 end;
 
@@ -1178,7 +1178,7 @@ var
 begin
   K:= Format('%d|%s', [AStore, AName]);
   if FDescNames.TryGetValue(K, Result) then Exit;
-  Result:= FStores[AStore].FindDescendantNames(AName);
+  Result:= FStores[AStore].FindDescendantNames(AName);  // dl:ok index-possibly-out-of-range@e8f4 -- REVIEWED 2026-12-08 LINTPERF: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
   FDescNames.Add(K, Result);
 end;
 
@@ -1188,7 +1188,7 @@ var
 begin
   K:= Format('%d|%s', [AStore, AName]);
   if FExactSyms.TryGetValue(K, Result) then Exit;
-  Result:= FStores[AStore].FindSymbolsByExactName(AName);
+  Result:= FStores[AStore].FindSymbolsByExactName(AName);  // dl:ok index-possibly-out-of-range@13c6 -- REVIEWED 2026-12-08 LINTPERF: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
   FExactSyms.Add(K, Result);
 end;
 
@@ -1207,7 +1207,7 @@ begin
   K:= Format('%d|%s|', [AStore, AName]);
   for Id in AOwners do K:= K + IntToStr(Id) + ',';
   if FFieldWrites.TryGetValue(K, Result) then Exit;
-  Result:= FStores[AStore].GetFieldWriters(AOwners, AName);
+  Result:= FStores[AStore].GetFieldWriters(AOwners, AName);  // dl:ok index-possibly-out-of-range@1ee2 -- REVIEWED 2026-12-08 LINTPERF: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
   FFieldWrites.Add(K, Result);
 end;
 
@@ -1217,7 +1217,7 @@ var
 begin
   K:= Format('%d|%s', [AStore, AName]);
   if FGlobalWrites.TryGetValue(K, Result) then Exit;
-  Result:= FStores[AStore].GetGlobalWriters(AName, 0);
+  Result:= FStores[AStore].GetGlobalWriters(AName, 0);  // dl:ok index-possibly-out-of-range@921c -- REVIEWED 2026-12-08 LINTPERF: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
   FGlobalWrites.Add(K, Result);
 end;
 
