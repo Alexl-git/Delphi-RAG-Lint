@@ -1,0 +1,7 @@
+--version names a product version	static+runtime	1	
+the fixture indexed	static+runtime	1	
+a resolver note is printed	static+runtime	3	
+it names the product version --version prints	static+runtime	3	
+it never calls the resolver fingerprint "this build"	static+runtime	3	
+CONTROL: it carries the engine's resolver fingerprint	static+runtime	3	
+CONTROL: and the stored one	static+runtime	2	

@@ -1,0 +1,8 @@
+1. fixture indexed	static+runtime	1	
+2. effect_free / effect_summary / effect_witness columns exist	static+runtime	1	
+2b. after an index run every routine row carries a verdict (the stage filled what the walk left NULL)	static+runtime	1	
+3. a second index run keeps the columns AND every verdict (Migrate is idempotent, PutSymbolFacts does not reset them)	static+runtime	1	
+5a. legacy fixture lacks the three columns (precondition for 5b)	static+runtime	1	
+5b. read-only verb on the column-less DB: exit 0, no "no such column"	static+runtime	1	
+5c. a writable index run on the legacy DB adds the columns (Migrate ALTER)	static+runtime	1	
+4. FQPutSymbolFacts does NOT write the three columns	static+runtime	1	
