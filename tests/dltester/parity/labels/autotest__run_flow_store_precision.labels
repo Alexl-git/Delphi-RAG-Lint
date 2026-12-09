@@ -1,0 +1,5 @@
+all three fixture statements located	static+runtime	1	
+both indexes built	static+runtime	1	
+TTimer.Create(Self) is OWNED, not a leak (line *)	static+runtime	1	
+TTimer.Create(nil) IS a leak (line *)	static+runtime	1	
+short-circuited read after an out-def is NOT reported (line *)	static+runtime	1	
