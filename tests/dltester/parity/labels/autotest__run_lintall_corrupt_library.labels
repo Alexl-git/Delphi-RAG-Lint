@@ -1,0 +1,12 @@
+index project	static+runtime	1	
+index library	static+runtime	1	
+no-library run produced a count	static+runtime	1	
+positive control: intact library, no warning	static+runtime	1	
+corrupt 2nd --db: no FATAL	static+runtime	1	
+corrupt 2nd --db: exit code as without library	static+runtime	1	
+corrupt 2nd --db: warning line	static+runtime	1	
+corrupt 2nd --db: finding count equals no-library run	static+runtime	1	
+--library-db corrupt: no FATAL, count equal	static+runtime	1	
+manifest-resolved corrupt library, lint-all: no FATAL + warning	static+runtime	1	
+control lint-project (manifest-resolved): no FATAL	static+runtime	1	
+control lint-project: same warning text	static+runtime	1	
