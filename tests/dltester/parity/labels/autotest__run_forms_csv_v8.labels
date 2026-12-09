@@ -1,0 +1,13 @@
+# autotest__run_forms_csv_v8	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_forms_csv_v8.ps1.log
+<*> <*>	static+runtime	15	
+index fixture exits 0	static+runtime	1	
+menu-tree exits 0	static+runtime	1	
+two external roots mnuTools, keyed TClass.mnuTools (one per form, not merged)	static+runtime	1	
+main mnuTools: Code &Reports, Helper Export, More	static+runtime	1	
+helper item: handler bound at the call site	static+runtime	1	
+no external root named after the helper parameter	static+runtime	1	
+side mnuTools: only Side Code	static+runtime	1	
+forms-csv exits 0	static+runtime	1	
+header is row 1	static+runtime	1	
+footer names algorithm v<*> (>= 8)	static+runtime	1	
+7 data rows	static+runtime	1	

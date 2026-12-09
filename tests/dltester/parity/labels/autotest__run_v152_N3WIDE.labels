@@ -1,0 +1,7 @@
+# autotest__run_v152_N3WIDE	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v152_N3WIDE.ps1.log
+N3W-0 SANITY: the fixture index exists	static+runtime	1	
+N3W-<*>-a CLI impact count matches the width (narrow 0, else > 0)	static+runtime	3	
+N3W-<*>-b LSP answered draglint/usages	static+runtime	3	
+N3W-<*>-c LSP impact count matches the width (narrow 0, else > 0)	static+runtime	3	
+N3W-<*>-d LSP payload EQUALS the CLI payload	static+runtime	3	
+N3W-x LSP wide answer differs from LSP narrow answer	static+runtime	1	

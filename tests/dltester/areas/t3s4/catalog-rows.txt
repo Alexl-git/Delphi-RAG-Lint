@@ -5,7 +5,7 @@ run_rename_ranges_dfm.ps1	DLT.T3s4.RenameRangesDfm	t3s4	56 tests	twin; per-edit 
 run_rename_form_component.ps1	DLT.T3s4.RenameFormComponent	t3s4	17 tests	PARTIAL twin (the dcc64 load proof stays in the runner)
 run_rename_other_paths.ps1	DLT.T3s4.RenameOtherPaths	t3s4	12 tests	PARTIAL twin (LSP over stdin stays in the runner)
 run_rename_qname_local_hints.ps1	DLT.T3s4.RenameQnameLocalHints	t3s4	14 tests	twin
-run_rename_write_explicit_library.ps1	DLT.T3s4.RenameWriteExplicitLibrary	t3s4	5 tests	PARTIAL twin (MCP serve over stdin stays in the runner)
+run_rename_write_explicit_library.ps1	DLT.T3s4.RenameWriteExplicitLibrary	t3s4	7 tests	full twin (CLI + MCP arms; the t4fs7 MCP unit was merged in)
 run_rename_multiproject_gate.ps1	DLT.T3s4.RenameMultiprojectGate	t3s4	4 tests	PARTIAL twin (the msbuild gate cases stay in the runner)
 run_rename_residue.ps1	DLT.T3s4.RenameResidue	t3s4	34 tests	PARTIAL twin (10 msbuild checks stay in the runner)
 run_rename_element_type.ps1	DLT.T3s4.RenameElementType	t3s4	32 tests	PARTIAL twin (10 msbuild checks stay in the runner)

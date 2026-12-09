@@ -1,14 +1,12 @@
 unit DLT.T4fs6.V165LspbVsixPack;
 
 /// <summary>Twin of run_v165_LSPB_vsix_pack.ps1 (LSP-B, 1.65): the VS Code extension must pack into a .vsix on a box whose extension folder has NO
-/// node_modules. The runner copies the extension under a fake repo root with a LICENSE, runs `node scripts\package.js` and checks the vsix. The
-/// twin pins what that run depends on, as static text: scripts\package.js and the repo LICENSE exist, package.json carries the semver version the
-/// vsix name uses (drag-lint-&lt;version&gt;.vsix), vscode-languageclient is a runtime dependency (it must be inside the vsix) and @vscode/vsce is only a
-/// devDependency (it must stay out of it).</summary>
-/// <remarks>4 tests. These are NOT the runner's Check lines: PARTIAL, every runner check (package.js exit 0, the vsix exists, its zip holds
-/// extension/package.json and node_modules/vscode-languageclient, and not @vscode/vsce) needs node + npm and is EDITOR-ONLY. When a built
-/// dist\drag-lint-&lt;version&gt;.vsix is already present the zip content arm would be twinned with TZipFile; none is in the worktree, so none is read.
-/// Category t4fs6.</remarks>
+/// node_modules (1.64 shipped without a .vsix for exactly that). The twin copies editors\vscode\drag-lint (minus node_modules) under a scratch fake
+/// repo root with the LICENSE, runs the real `node scripts\package.js` (which runs npm ci; the npm cache or registry is needed), and checks the
+/// vsix: exit 0, dist\drag-lint-&lt;version&gt;.vsix exists, its zip holds extension/package.json and extension/node_modules/vscode-languageclient,
+/// and not extension/node_modules/@vscode/vsce.</summary>
+/// <remarks>Check for check with the runner (fixture has no node_modules, a, b, c1, c2, d, no exception). Spawns the real node.exe and, through
+/// it, npm (owner ruling 2026-12-09). The scratch root comes from TDLWorkDir and is dropped after the run. Category t4fs6 (the runner is weekly-tier: package.js takes about a minute).</remarks>
 
 interface
 
@@ -17,7 +15,7 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>run_v165_LSPB_vsix_pack.ps1 twin (static preconditions).</summary>
+  /// <summary>run_v165_LSPB_vsix_pack.ps1 twin.</summary>
   [TestFixture]
   [Category('t4fs6')]
   TDLT4fs6V165LspbVsixPackTest = class
@@ -28,7 +26,7 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Frees the recorder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>One test per static check.</summary>
+    /// <summary>One test per Check of the runner.</summary>
     /// <param name="pId">Check id.</param>
     [Test]
     [TestCaseProvider('DLTC4Checks')]
@@ -41,29 +39,88 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
+  System.Zip,
   DLT.Paths,
+  DLT.Process,
+  DLT.WorkDir,
   DLT.T4fs6.Common;
 
 const
-  ID_FILES = 'static: scripts\package.js and the repo LICENSE exist';
-  ID_VER = 'static: package.json carries a semver version (the vsix name)';
-  ID_DEP = 'static: vscode-languageclient is a runtime dependency (inside the vsix)';
-  ID_DEV = 'static: @vscode/vsce is a devDependency only (outside the vsix)';
-  EXT = 'editors\vscode\drag-lint\';
+  ID_NOMOD = 'fixture has no node_modules';
+  ID_A = '(a) package.js exits 0';
+  ID_B = '(b) vsix produced';
+  ID_C1 = '(c1) vsix holds extension/package.json';
+  ID_C2 = '(c2) vsix holds vscode-languageclient';
+  ID_D = '(d) vsix does not hold @vscode/vsce';
+  ID_EXC = 'no exception';
+  EXT = 'editors\vscode\drag-lint';
+  PACK_MS = 600000;
+
+function Entries(const pVsix: string): TArray<string>;
+begin
+  Result:= nil;
+  var Z: TZipFile:= TZipFile.Create;
+  try
+    Z.Open(pVsix, zmRead);
+    Result:= Z.FileNames;
+    Z.Close;
+  finally
+    Z.Free;
+  end;
+end;
+
+function CountPrefix(const pNames: TArray<string>; const pPrefix: string): Integer;
+begin
+  Result:= 0;
+  for var N: string in pNames do
+    if N.StartsWith(pPrefix, True) then
+      Inc(Result);
+end;
+
+/// <summary>Copies pFrom into pTo (created) recursively, skipping a top-level folder named node_modules at every level.</summary>
+procedure CopyTree(const pFrom, pTo: string);
+begin
+  TDirectory.CreateDirectory(pTo);
+  for var F: string in TDirectory.GetFiles(pFrom) do
+    TFile.Copy(F, TPath.Combine(pTo, TPath.GetFileName(F)), True);
+  for var D: string in TDirectory.GetDirectories(pFrom) do
+    if not SameText(TPath.GetFileName(D), 'node_modules') then
+      CopyTree(D, TPath.Combine(pTo, TPath.GetFileName(D)));
+end;
 
 procedure TDLT4fs6V165LspbVsixPackTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  FRec.Add(ID_FILES, TFile.Exists(TDLPaths.Repo(EXT + 'scripts\package.js')) and TFile.Exists(TDLPaths.Repo('LICENSE')));
-  var Pkg: TJSONObject:= TJSONObject.ParseJSONValue(TS6.Repo(EXT + 'package.json')) as TJSONObject;
+  var Root: string:= TDLWorkDir.New('vsixpack');
   try
-    var Ver: string:= (if Pkg = nil then '' else Pkg.GetValue<string>('version', ''));
-    FRec.Add(ID_VER, TS6.Has(Ver, '^\d+\.\d+\.\d+'), 'version=' + Ver);
-    FRec.Add(ID_DEP, (Pkg <> nil) and (Pkg.GetValue<string>('dependencies.vscode-languageclient', '') <> ''));
-    FRec.Add(ID_DEV, (Pkg <> nil) and (Pkg.GetValue<string>('devDependencies.@vscode/vsce', '') <> '') and
-      (Pkg.GetValue<string>('dependencies.@vscode/vsce', '') = ''));
+    try
+      var ExtDir: string:= TPath.Combine(Root, EXT);
+      TDirectory.CreateDirectory(ExtDir);
+      TFile.Copy(TDLPaths.Repo('LICENSE'), TPath.Combine(Root, 'LICENSE'));
+      CopyTree(TDLPaths.Repo(EXT), ExtDir);
+      FRec.Add(ID_NOMOD, not TDirectory.Exists(TPath.Combine(ExtDir, 'node_modules')));
+      var R: TDLProcResult:= TS6.NodeRun([TPath.Combine(ExtDir, 'scripts\package.js')], ExtDir, PACK_MS);
+      FRec.Add(ID_A, R.ExitCode = 0, 'exit=' + IntToStr(R.ExitCode) + ' files=' + IntToStr(Length(TDirectory.GetFiles(ExtDir, '*', TSearchOption.soAllDirectories))) + ' src=' + TDLPaths.Repo(EXT) + ' ' + Trim(R.Both));
+      var Pkg: TJSONObject:= TJSONObject.ParseJSONValue(TFile.ReadAllText(TPath.Combine(ExtDir, 'package.json'), TEncoding.UTF8)) as TJSONObject;
+      var Ver: string:= (if Pkg = nil then '' else Pkg.GetValue<string>('version', ''));
+      Pkg.Free;
+      var Vsix: string:= TPath.Combine(Root, 'dist\drag-lint-' + Ver + '.vsix');
+      FRec.Add(ID_B, TFile.Exists(Vsix), Vsix);
+      if TFile.Exists(Vsix) then
+      begin
+        var Names: TArray<string>:= Entries(Vsix);
+        var Json: Integer:= CountPrefix(Names, 'extension/package.json');
+        FRec.Add(ID_C1, Json > 0);
+        FRec.Add(ID_C2, CountPrefix(Names, 'extension/node_modules/vscode-languageclient/') > 0);
+        FRec.Add(ID_D, CountPrefix(Names, 'extension/node_modules/@vscode/vsce/') = 0);
+      end;
+      FRec.Add(ID_EXC, True);
+    except
+      on E: Exception do
+        FRec.Add(ID_EXC, False, E.Message);
+    end;
   finally
-    Pkg.Free;
+    TDLWorkDir.Drop(Root);
   end;
 end;
 
@@ -79,7 +136,7 @@ end;
 
 initialization
   //REGISTRY-BEGIN
-  TC4Registry.Add('T1V165LspbVsixPackCheck', [ID_FILES, ID_VER, ID_DEP, ID_DEV]);
+  TC4Registry.Add('T1V165LspbVsixPackCheck', [ID_NOMOD, ID_A, ID_B, ID_C1, ID_C2, ID_D, ID_EXC]);
   //REGISTRY-END
   TDUnitX.RegisterTestFixture(TDLT4fs6V165LspbVsixPackTest);
 

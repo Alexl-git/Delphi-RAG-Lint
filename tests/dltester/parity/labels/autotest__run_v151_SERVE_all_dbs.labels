@@ -1,0 +1,17 @@
+# autotest__run_v151_SERVE_all_dbs	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v151_SERVE_all_dbs.ps1.log
+built fixture indexes	static+runtime	1	
+S0 find_symbol finds the project routine (control)	static+runtime	1	
+S1 find_symbol finds the FIRST library section's routine	static+runtime	1	
+S2 find_symbol finds the SECOND library section's routine	static+runtime	1	
+S1/S2 ... each row names the file from ITS OWN database	static+runtime	1	
+S3 get_symbol_doc answers from the second library	static+runtime	1	
+S4 find_callers on a library routine lists the project call site (control)	static+runtime	1	
+S5 no "uses only the FIRST" note	static+runtime	1	
+S5 ... and stderr names every served database	static+runtime	1	
+C1 a Win32-only library section does not leak into Win64	static+runtime	1	
+C3 another project's index in the manifest is not served	static+runtime	1	
+C3 ... and stderr says one other database is not served	static+runtime	1	
+C2 a name in project and library lists the project symbol first	static+runtime	1	
+M1 find_symbol answers from the second --db	static+runtime	1	
+M1 ... and still from the first (control)	static+runtime	1	
+M2 the second --db is not reported as ignored	static+runtime	1	

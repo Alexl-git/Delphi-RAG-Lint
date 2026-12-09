@@ -79,12 +79,14 @@ begin
     var R: TT4fRpcResult:= TT4fRpc.McpSession(TT3.Exe, Fx.Work, Dbs[0], [TT4s7.InitLineId(0),
       TT4s7.CallLine(1, 'find_callers', '{"name":"Assign","receiver_type":"TGen*"}')], ['--db', TT4fDb.Guard(Dbs[1])]);
     try
+      FRec.Add('MCP serve ended within 60 s', not R.Proc.TimedOut, 'timed out');
       var Txt: string:= TT4s7.ToolText(R, 1);
       FRec.Add('N12 control: the server serves both databases', TRegEx.IsMatch(R.Proc.StdErr, 'serving 2 database', [roIgnoreCase]), 'stderr: ' + R.Proc.StdErr);
       FRec.Add('N12 receiver_type finds the site of EACH database (2 callers, one per database)', TRegEx.IsMatch(Txt, '2 caller\(s\) with receiver type matching "TGen\*"'), 'got: ' + Txt.Replace(#10, ' | '));
     finally
       R.Free;
     end;
+    FRec.Add('no exception', True);
   finally
     Fx.Free;
   end;
@@ -108,7 +110,9 @@ initialization
     'N12 control: the server serves both databases',
     'N12 receiver_type finds the site of EACH database (2 callers, one per database)',
     'N12 fixture uMcpOne indexed',
-    'N12 fixture uMcpTwo indexed']);
+    'N12 fixture uMcpTwo indexed',
+    'MCP serve ended within 60 s',
+    'no exception']);
   TDUnitX.RegisterTestFixture(TDLT4fs7V166TailsFTest);
 
 end.

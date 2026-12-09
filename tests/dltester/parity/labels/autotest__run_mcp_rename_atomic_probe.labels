@@ -1,0 +1,6 @@
+# autotest__run_mcp_rename_atomic_probe	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_mcp_rename_atomic_probe.ps1.log
+A write #2 fails: the call answers isError	static+runtime	1	
+A ... and NEITHER unit is left renamed (rolled back)	static+runtime	1	
+A control (no seam): applied, both units rewritten	static+runtime	1	
+B control TTL=0: first call fresh (1 item), second carries the note (2 items)	static+runtime	1	
+B TTL=60000: second call within the window does not re-probe (1 item)	static+runtime	1	

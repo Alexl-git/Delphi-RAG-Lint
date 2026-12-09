@@ -9,7 +9,7 @@ unit DLT.T4fs6.V152Hovercap;
 /// process the second check_init takes init orders and interface answers from the per-index-version cache and answers like a fresh CLI run.</summary>
 /// <remarks>35 tests, 1:1 with the runner's Check lines (per target ids). The DB is a SCRATCH COPY (TT4fDb.ScratchCopy, one at a time) of the drag-lint
 /// project index named by DLTESTER_HOVERCAP_DB, else the worktree's src\cli\_D-RAG\drag-lint.sqlite; the real file is only read for the copy and never
-/// given to an engine. SKIP (Assert.Pass) when neither exists, as the sibling real-index twins. The -BaseExe comparison arm of V1b is not twinned
+/// given to an engine. SKIP (Assert.Pass) when neither exists, as the sibling real-index twins. The -BaseExe comparison arm of V1b is twinned through DLTESTER_BASE_EXE
 /// (the deterministic arm is). Category t4fs6.</remarks>
 
 interface
@@ -118,9 +118,17 @@ begin
   Result:= 'V1a ' + pQ + ' uncapped answer is not budget-limited';
 end;
 
+/// <summary>The runner's -BaseExe: the pre-lane engine to compare the uncapped answer with (env DLTESTER_BASE_EXE), '' when none is given or the file is absent.</summary>
+function BaseExe: string;
+begin
+  Result:= GetEnvironmentVariable('DLTESTER_BASE_EXE');
+  if (Result <> '') and not TFile.Exists(Result) then
+    Result:= '';
+end;
+
 function IdV1b(const pQ: string): string;
 begin
-  Result:= 'V1b ' + pQ + ' uncapped answer is deterministic (no -BaseExe given)';
+  Result:= 'V1b ' + pQ + (if BaseExe <> '' then ' uncapped answer == base engine''s' else ' uncapped answer is deterministic (no -BaseExe given)');
 end;
 
 function IdH1(const pQ: string): string;
@@ -305,8 +313,16 @@ begin
     finally
       Nj.Free;
     end;
-    var Again: string:= CheckInitRaw(Q, UNCAPPED_S);
-    FRec.Add(IdV1b(Q), WithoutMs(New_) = WithoutMs(Again));
+    if BaseExe <> '' then
+    begin
+      var Old: TDLProcResult:= TDLProcess.Run(BaseExe, ['check-init', Q, '--db', FDb, '--json', '--max-seconds', IntToStr(UNCAPPED_S)], '', DLT_DEFAULT_TIMEOUT_MS);
+      FRec.Add(IdV1b(Q), WithoutMs(New_) = WithoutMs(Old.StdOut));
+    end
+    else
+    begin
+      var Again: string:= CheckInitRaw(Q, UNCAPPED_S);
+      FRec.Add(IdV1b(Q), WithoutMs(New_) = WithoutMs(Again));
+    end;
   end;
 end;
 

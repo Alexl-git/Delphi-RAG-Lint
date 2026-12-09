@@ -1,0 +1,24 @@
+# autotest__run_v152_ASYNC_hover	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v152_ASYNC_hover.ps1.log
+fixture indexed	static+runtime	1	
+engine initialized	static+runtime	1	
+P1 unannounced ask: whole answer (no deferred key, callers listed)	static+runtime	1	
+P1 unannounced ask took the injected slow time (>= <*> ms)	static+runtime	1	
+T1 announced first ask answered < <*> ms	static+runtime	1	
+T1 result.deferred names the placeholder	static+runtime	1	
+T1 model.facts carries the placeholder line	static+runtime	1	
+T1 no caller rows yet	static+runtime	1	
+T2 second ask: the whole bundle (no deferred key, both callers)	static+runtime	1	
+T2 no placeholder left in the facts	static+runtime	1	
+P2/T2 the whole answer came late (>= <*> ms) and was still caught	static+runtime	1	
+T3 the new position's first ask answered < <*> ms during the abandoned step	static+runtime	1	
+T3 the abandoned second step answered RequestCancelled (-32800)	static+runtime	1	
+T3 ... within <*> ms of the move	static+runtime	1	
+T3 no late result for the abandoned request in <*> ms	static+runtime	1	
+T4 cancelRequest: -32800 within <*> ms	static+runtime	1	
+T5 the unannounced ask elsewhere is answered whole	static+runtime	1	
+T5 the running second step still delivers its whole result	static+runtime	1	
+W1 <*> is the same text in the plugin and the server	static+runtime	2	
+W2 the dwell announces before it asks (AnnounceDeferredHover precedes RequestHoverBundleAsync in OnTick)	static+runtime	1	
+W3 a partial first answer is shown, NOT cached, and the same position asked again	static+runtime	1	
+W4 every tick drops a second step the user moved on from (DropAbandonedSecondStep -> CancelInflight)	static+runtime	1	
+runner: <*>	static	1	SKIP-ARM not printed in the seed run

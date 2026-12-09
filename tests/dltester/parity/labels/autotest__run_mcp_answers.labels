@@ -1,0 +1,27 @@
+# autotest__run_mcp_answers	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_mcp_answers.ps1.log
+SANITY: fixture indexed	static+runtime	1	
+M1 find_callers TA.Run lists CallA	static+runtime	1	
+M1 ... and not CallB (the caller of TB.Run)	static+runtime	1	
+M1 find_callers Run lists both real callers	static+runtime	1	
+M1 ... and not NoCall, whose LOCAL Run is written and read	static+runtime	1	
+M1 the CLI's find-callers --resolved no longer calls the local's read a [callback]	static+runtime	1	
+M3 a tool that raises answers isError true	static+runtime	1	
+M3 ... and the server still answers the next call	static+runtime	1	
+M6 (#32) get_context_bundle returns the slice, not only its count	static+runtime	1	
+M6 ... and keeps the summary keys	static+runtime	1	
+M6 the CLI context --format json carries the same content	static+runtime	1	
+M4 control: the copy was aged to v22	static+runtime	1	
+M4 an old-schema db is refused, naming the schema	static+runtime	1	
+M4 ... and NOT migrated (still v22)	static+runtime	1	
+M7 SANITY: rename fixture indexed	static+runtime	1	
+M7 control: the dry run lists edits and applies none	static+runtime	1	
+M7 control: ... and the sources are untouched	static+runtime	1	
+M7 rename_symbol dry_run=false answers applied, no error	static+runtime	1	
+M7 ... the declaring unit is rewritten	static+runtime	1	
+M7 ... and so is the calling unit	static+runtime	1	
+M7 ... and the index DB is byte-identical (read-only store)	static+runtime	1	
+M5 the answer stays the first item	static+runtime	1	
+M5 the freshness note is a second item	static+runtime	1	
+M5b the PROJECT db note advises index --project	static+runtime	1	
+M5b ... and never the folder form	static+runtime	1	
+M5c control: a LIBRARY (folder) db note keeps the folder form	static+runtime	1	

@@ -16,13 +16,11 @@ uses
   DLT.T4fs7.McpRenameRefusals,
   DLT.T4fs7.NeighborsGraphExport,
   DLT.T4fs7.QueryCaseInsensitive,
-  DLT.T4fs7.RenameWriteExplicitLibraryMcp,
   DLT.T4fs7.ServeMultidbWarningGuard,
   DLT.T4fs7.ServeWireUtf8,
   DLT.T4fs7.V151ServeAllDbs,
   DLT.T4fs7.V1523Gh20,
   DLT.T4fs7.V1523Gh21,
-  DLT.T4fs7.V165OrmqMcp,
   DLT.T4fs7.V166TailsF;
 
 end.

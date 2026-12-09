@@ -1,0 +1,104 @@
+# autotest__run_control_channel_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_control_channel_guard.ps1.log
+V1 fixture index exits 0	static+runtime	1	
+V2 fixture is populated and WAL	static+runtime	1	
+L1 engine A answered initialize over stdio (it is SERVING, not merely started)	static+runtime	1	
+L2 engine A announced its control pipe on stderr	static+runtime	1	
+L3 the announced pipe is enumerable in \\.\pipe (it is LISTENING)	static+runtime	1	
+N1 pipe name = drag-lint-ctl-<this SID>-s<this session>-p<pid>	static+runtime	1	
+N2a the DACL has exactly ONE allow ACE	static+runtime	1	
+N2b that ACE names THIS user's SID	static+runtime	1	
+N2c the DACL names no Everyone / Users / Authenticated Users / NULL	static+runtime	1	
+N2 POSITIVE CONTROL: the DACL reader reports an Everyone ACE on a pipe that has one	static+runtime	1	
+T1 engine A owns NO listening TCP socket	static+runtime	1	
+T2 the control-channel unit exists	static+runtime	1	
+T3 the unit names no socket API	static+runtime	1	
+T3 POSITIVE CONTROL: the scan sees a planted listen(	static+runtime	1	
+T4 the unit builds its DACL from an explicit SDDL naming one trustee	static+runtime	1	
+T5 CreateNamedPipe is handed the security attributes, not nil	static+runtime	1	
+T6 the lsp-only gate function exists and is consulted from the CLI (ONE named place)	static+runtime	1	
+U1 reply is unknown<TAB>pid	static+runtime	1	
+U2 engine A still running after the stray message	static+runtime	1	
+U3 engine A still answers hover (a stray message stopped nothing)	static+runtime	1	
+U4 status names pid and the db it holds	static+runtime	1	
+G0 the serve engine is running (fixture alive)	static+runtime	1	
+G1 no control pipe exists for the serve engine	static+runtime	1	
+D1 verb exits 0	static+runtime	1	
+D2 dry run lists engine A by pid	static+runtime	1	
+D2b dry run labels engine A (an lsp) as lsp -- positive control of the role column	static+runtime	1	
+D3 dry run lists the db engine A holds	static+runtime	1	
+D4 dry run does NOT list the serve engine	static+runtime	1	
+D5 dry run says it changed nothing	static+runtime	1	
+D6 engine A still running after the dry run	static+runtime	1	
+D7 engine A db md5 unchanged	static+runtime	1	
+D8 --db <other> selects nothing: engine A is NOT listed for a db it does not hold	static+runtime	1	
+K1 engine K answered initialize	static+runtime	1	
+K2 after TerminateProcess a sidecar remains (so S3 below can fail)	static+runtime	1	
+S1 verb exits 0	static+runtime	1	
+S2 verb reports engine A exiting and exited	static+runtime	1	
+S3 engine A process exited	static+runtime	1	
+S4 engine A exit code 0	static+runtime	1	
+S5 no -wal / -shm sidecar left behind (the difference from a kill)	static+runtime	1	
+S6 db md5 unchanged	static+runtime	1	
+S7 audit line on the engine's stderr names the ASKING pid (the verb's process)	static+runtime	1	
+S8 the audit file gained a line naming engine A	static+runtime	1	
+S9 the pipe is gone with the process	static+runtime	1	
+S10 the serve engine was left alone by --db	static+runtime	1	
+B0 engine B answered initialize	static+runtime	1	
+B1 reply is busy<TAB>pid<TAB>textDocument/didOpen	static+runtime	1	
+B2 engine B still running after the refusal	static+runtime	1	
+B3 engine B finished the request it was busy with (diagnostics published)	static+runtime	1	
+B4 db md5 unchanged after the refusal	static+runtime	1	
+B5 stderr records the refusal with the reason	static+runtime	1	
+F1-0 engine B answers hover after its busy spell (fixture alive)	static+runtime	1	
+F1-1 verb exits 0	static+runtime	1	
+F1-2 no ESCALATING line -- graceful path taken first	static+runtime	1	
+F1-3 engine B exited 0	static+runtime	1	
+F1-4 no sidecar	static+runtime	1	
+F2-0 engine F answered initialize	static+runtime	1	
+F2-1 without --force: verb reports BUSY and exits 1	static+runtime	1	
+F2-2 without --force: engine F still running	static+runtime	1	
+F2-3 with --force: says ESCALATING (loudly, naming the refusal)	static+runtime	1	
+F2-4 with --force: engine F is gone	static+runtime	1	
+F2-5 the escalation was AFTER a graceful attempt (BUSY reported first in the same output)	static+runtime	1	
+H0 engine H answered initialize	static+runtime	1	
+H1 reply is busy<TAB>pid<TAB>stand-down started but not finished	static+runtime	1	
+H2 the reply came after the grace and before the hang ended (1500 <= ms < 7000)	static+runtime	1	
+H3 stderr audits the unfinished stand-down	static+runtime	1	
+H4 engine H still exits once its store close returns	static+runtime	1	
+H-S0 engine HS answered initialize	static+runtime	1	
+H-S1 reply is the busy "not finished" answer	static+runtime	1	
+H-S2 engine HS exited promptly after its 3 s store close (< 8500 ms from the request; measured 6.1 s fixed, 11.2 s with the 5 s reply join)	static+runtime	1	
+H-S3 the audit names the grace in ms, not 0 s	static+runtime	1	
+H-P0 engine HP answered initialize	static+runtime	1	
+H-P1 reply is exiting<TAB>pid...	static+runtime	1	
+H-P2 the hang seam is live: the reply waited for it (>= 1000 ms)	static+runtime	1	
+H-P3 engine HP exited 0	static+runtime	1	
+H-P4 NEGATIVE CONTROL for H3: the exiting path writes no unfinished-stand-down audit (stderr drained)	static+runtime	1	
+W1a index engine announces a control pipe (the gate widened beyond lsp/cycles)	static+runtime	1	
+W1b index is mid-walk when asked (not finished)	static+runtime	1	
+W1d 1.39.1: the listing labels the index engine index, not lsp	static+runtime	1	
+W1c shutdown verb exits 0 and reports the index engine exiting	static+runtime	1	
+W1d index process exited by itself with the stand-down code 4 (not killed)	static+runtime	1	
+W1e no -wal / -shm left behind	static+runtime	1	
+W1f database integrity_check ok	static+runtime	1	
+W1g stopped part-way: some files committed, not all	static+runtime	1	
+W1h the same command resumes and exits 0	static+runtime	1	
+W1i resumed index holds every file	static+runtime	1	
+W1j integrity_check ok after the resume	static+runtime	1	
+W2a lint-all announces a control pipe	static+runtime	1	
+W2b shutdown verb reports the lint-all engine exiting	static+runtime	1	
+W2c lint-all exited with the stand-down code 4	static+runtime	1	
+W2d stderr says PARTIAL	static+runtime	1	
+W2e database untouched by lint-all (integrity ok, no sidecar)	static+runtime	1	
+W-P1 an unasked index completes, exit 0, every file present	static+runtime	1	
+W-P2 the pipe is gone with the process	static+runtime	1	
+ST1a an index run holds the target image	static+runtime	1	
+ST1b stager exits 0 (staged) instead of REFUSING to stage over an index run	static+runtime	1	
+ST1c the index run stood down through the channel (exit 4), it was not killed	static+runtime	1	
+ST1d the stager reports nothing was killed	static+runtime	1	
+ST1e the target is the fresh build	static+runtime	1	
+ST1f the interrupted index left a consistent database, no sidecar	static+runtime	1	
+ST2a a serve engine (no channel) holds the target image	static+runtime	1	
+ST2b LAST RESORT: with no channel to ask, the holder is stopped and staging succeeds	static+runtime	1	
+ST2c the serve engine is gone and the target is the fresh build	static+runtime	1	
+ST3 the installer stops the old engine through the channel before installing (StopRunningEngines called from PrepareToInstall)	static+runtime	1	
