@@ -8,7 +8,7 @@ run_lint_schema_rules.ps1 -> DLT.T3s8.LintSchemaRules   (46 tests, 1:1)   runner
 run_library_ancestry_rules.ps1 -> DLT.T3s8.LibraryAncestryRules   (57 tests, 1:1)   runner 57/0   AGREE
 tests\lint-store\run_store_tests.ps1 -> DLT.T3s8.StoreTests   (17 tests = one per case directory, enumerated from the repo at start-up; no Check lines in the runner)   runner 17/0   AGREE   (the runner's staging of rules\ into the exe dir is not twinned: the lane engine already carries the identical rules)
 run_repo_cli_alter.ps1 -> DLT.T3s8.RepoCliAlter   (45 tests, 1:1; the Firebird section = 39 tests is SKIP-ONLY without an installed Firebird 4, as the runner prints [SKIP])   runner 45/0   AGREE
-run_v152_BK-TOOLING2B.ps1 -> DLT.T3s8.V152BkTooling2b   PARTIAL (9 of 14 checks: M0-M8; P1 control, P1, P2 control, P2 (PowerShell AST / powershell.exe 5.1) and X1 (runs another .ps1 runner) stay in the runner)   runner 14/0   AGREE on the 9
+run_v152_BK-TOOLING2B.ps1 -> DLT.T4fs9.V152BkTooling2b   FULL twin in t4fs9 (S9 h3); the former t3s8 partial twin (9 of 14 checks) was removed
 Shared: DLT.T3s8.Common (SwapEnv for the TEMP / APPDATA / LOCALAPPDATA redirects of two twins).
 Every engine call of these twins is a spawned engine (TDLProcess, DLTESTER_ENGINE_EXE); no twin runs dcc or msbuild, none opens a library DB of the machine (library_ancestry builds its own fixture library).
 RED proofs: one flipped expectation per twin, see s8 red.txt (10/10 RED with the right message, 26 failed tests = the flips, restored byte-exact, -Rebuild, GREEN).
