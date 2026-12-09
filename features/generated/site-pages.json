@@ -1431,17 +1431,21 @@
     "hash": "2e4af94fa1e30f8753834acc4aea0d1cc0b5f5788761f9bb7eafd51aa1a23d4d",
     "version": "1.67.0-alpha"
   },
+  "features/v168-lint-all-project-phase-speed.md": {
+    "hash": "3a6ed77b2a88894c639e237cf331d1e8029e6941ffbf0c78edc530d245717fd2",
+    "version": "1.67.0-alpha"
+  },
   "features/vscode-extension.md": {
     "hash": "7a1901961f4d964e4d4e6e33c846968ccead30f54e9e98b0056f9db878d5f544",
     "version": "1.66.0-alpha"
   },
   "features/warm-rule-cache.md": {
-    "hash": "944fba5841cdab177538d176406675f077a3af61e7e5c7cb7140f39710de656e",
-    "version": "1.66.0-alpha"
+    "hash": "26eb0b3c472944ad06c11c3355942928c73608404c99795fef3fb9945e2092bd",
+    "version": "1.67.0-alpha"
   },
   "features/weak-tls-version.md": {
-    "hash": "f062a4adf1ef33464dc302ac73dc9500d02219126a673e9cf2f4b95f39319a06",
-    "version": "1.66.0-alpha"
+    "hash": "52c4dd5d5e236e8c71502587039cc24f3668ed1a941479ce67ac1bbb941b3df4",
+    "version": "1.67.0-alpha"
   },
   "features/wiki-blocks-authoring.md": {
     "hash": "7c12c61b2a160448044acba9a1e700c53922c9e03198884932d198abe193f0db",

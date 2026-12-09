@@ -332,6 +332,29 @@ begin
   end;
 end;
 
+var
+  GTypeUsed     : TDictionary<Int64, Boolean>;  { 1.68 LINTPERF3: TypeIsUsed answers of the open lint run }
+  GTypeUsedGen  : Integer;                      { the V151RunGeneration they belong to }
+  GTypeUsedStore: Pointer;                      { the store they were read from }
+
+{ TypeIsUsed through a memo that lives for one lint run (V151RunGeneration > 0) and one store: the same
+  handled class (EDatabaseError, Exception, ...) was asked once per file that handles it, each a recursive
+  refs query -- ORM3 SERVER: 257 s of the per-file scan. Outside a run scope it asks the store every time. }
+function TypeIsUsedMemo(const AStore: ISymbolStore; ATypeId: Int64): Boolean;
+begin
+  var Gen: Integer:= V151RunGeneration;
+  if Gen = 0 then Exit(TypeIsUsed(AStore, ATypeId));
+  if (GTypeUsed = nil) or (GTypeUsedGen <> Gen) or (GTypeUsedStore <> Pointer(AStore)) then
+  begin
+    FreeAndNil(GTypeUsed);
+    GTypeUsed     := TDictionary<Int64, Boolean>.Create;
+    GTypeUsedGen  := Gen;
+    GTypeUsedStore:= Pointer(AStore);
+  end;
+  if GTypeUsed.TryGetValue(ATypeId, Result) then Exit;
+  Result:= TypeIsUsed(AStore, ATypeId);
+  GTypeUsed.Add(ATypeId, Result);
+end;
 { The text of the file that declares a symbol; '' when unknown. }
 function DeclaringSource(const AStore: ISymbolStore; ASymbolId: Int64): string;
 var
@@ -361,7 +384,7 @@ begin
     for Spot in ReadSpots(ACtx.Store, 'SELECT s.id, s.name, r.start_line, r.start_col, r.end_line, r.end_col FROM refs r ' +
         'JOIN symbols s ON s.id = r.symbol_id WHERE r.file_id = :f AND r.kind = ''handle'' AND s.kind = ''class'' ORDER BY r.start_line, r.start_col', ACtx.FileId) do
     begin
-      if TypeIsUsed(ACtx.Store, Spot.Id) then Continue;
+      if TypeIsUsedMemo(ACtx.Store, Spot.Id) then Continue;
       Source:= DeclaringSource(ACtx.Store, Spot.Id);  // dl:ok query-in-loop@7186 -- REVIEWED LINTFIX-B 2026-11-27: one handled class per iteration; the lookup is a single indexed read
       if (Source = '') or IsSharedText(Source) then Continue;
       Found.Add(NewFinding(ACtx, RULE_HANDLER_NEVER_RAISED,
@@ -373,5 +396,10 @@ begin
     Found.Free;
   end;
 end;
+
+initialization
+
+finalization
+  FreeAndNil(GTypeUsed);
 
 end.

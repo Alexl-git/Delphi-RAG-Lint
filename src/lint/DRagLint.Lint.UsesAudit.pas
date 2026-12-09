@@ -68,6 +68,15 @@ type
     FIndexedUnits: TDictionary<string, Int64>;
     FNameCache   : TDictionary<string, TArray<string>>;
     FCredited    : TDictionary<Int64, TArray<string>>; { bound symbol id -> what UnitsCredited answers; the store reads were per REFERENCE }
+    FSyms        : TDictionary<Int64, TSymbol>; { 1.68 LINTPERF3: symbol rows read a FILE at a time (SymbolById) }
+    FSymFiles    : TDictionary<Int64, Boolean>; { file ids whose rows FSyms holds }
+    /// <summary>1.68 LINTPERF3: GetSymbolById through a per-file block cache. The first id of a file
+    /// reads every row of that file (FindSymbolsByFile: the same SELECT * and row mapper), so a
+    /// project audit opens one query per file instead of one per distinct bound symbol (ORM3 SERVER
+    /// uses-movable-to-implementation + unused-unit-in-uses: one TFDQuery open per symbol).</summary>
+    /// <param name="AId">symbols.id.</param>
+    /// <returns>The row; Default (Id 0) when no row has that id, exactly as GetSymbolById.</returns>
+    function SymbolById(AId: Int64): TSymbol;
     /// <summary><!-- drag-lint:auto sum -->v1511 PROJ R5: the unit stems a reference
     /// credits. A reference the resolver bound to a symbol credits ONLY that symbol's
     /// unit (a local / parameter credits none). An unbound reference falls back to the
@@ -237,6 +246,9 @@ type
 
 implementation
 
+const
+  SYM_CACHE_MAX = 200000;  { rows SymbolById keeps before it starts over (the store's pass memo uses the same cap) }
+
 class function TUsesAuditor.StemOf(const APath: string): string;
 begin
   Result:= LowerCase(ChangeFileExt(ExtractFileName(StringReplace(APath, '/', '\', [rfReplaceAll])), ''));
@@ -252,6 +264,8 @@ begin
   FIndexedUnits:= TDictionary<string, Int64>.Create;
   FNameCache   := TDictionary<string, TArray<string>>.Create;
   FCredited    := TDictionary<Int64, TArray<string>>.Create;
+  FSyms        := TDictionary<Int64, TSymbol>.Create;
+  FSymFiles    := TDictionary<Int64, Boolean>.Create;
   for Fid in FStore.GetAllFileIds do
   begin
     U:= StemOf(FStore.GetFilePath(Fid));
@@ -261,10 +275,30 @@ end;
 
 destructor TUsesAuditor.Destroy;
 begin
+  FSymFiles    .Free;
+  FSyms        .Free;
   FCredited    .Free;
   FNameCache   .Free;
   FIndexedUnits.Free;
   inherited Destroy;
+end;
+
+function TUsesAuditor.SymbolById(AId: Int64): TSymbol;
+begin
+  if FSyms.TryGetValue(AId, Result) then Exit;
+  Result:= FStore.GetSymbolById(AId);
+  if Result.Id <> AId then Exit;  { no such row: nothing to cache, the next ask reads again }
+  if not FSymFiles.ContainsKey(Result.FileId) then
+  begin
+    if FSyms.Count >= SYM_CACHE_MAX then
+    begin
+      FSyms.Clear;
+      FSymFiles.Clear;
+    end;
+    FSymFiles.Add(Result.FileId, True);
+    for var S: TSymbol in FStore.FindSymbolsByFile(FStore.GetFilePath(Result.FileId)) do FSyms.AddOrSetValue(S.Id, S);
+  end;
+  FSyms.AddOrSetValue(AId, Result);
 end;
 
 function TUsesAuditor.TryFindFile(const APath: string; out AFileId: Int64): Boolean;
@@ -282,7 +316,7 @@ begin
   if ARef.SymbolId > 0 then
   begin
     if FCredited.TryGetValue(ARef.SymbolId, Result) then Exit;
-    Sm:= FStore.GetSymbolById(ARef.SymbolId);
+    Sm:= SymbolById(ARef.SymbolId);
     if Sm.Id = ARef.SymbolId then
     begin
       Result:= nil;
@@ -306,12 +340,12 @@ var
 begin
   if (ASym.Kind = skLocalVar) or (ASym.Kind = skParam) then Exit(False);
   if ASym.ParentId <= 0 then Exit(True);
-  Par:= FStore.GetSymbolById(ASym.ParentId);
+  Par:= SymbolById(ASym.ParentId);
   if Par.Id <> ASym.ParentId then Exit(True);
   if Par.Kind = skUnit then Exit(SameText(ASym.Section, 'interface'));
   if (Par.Kind = skEnum) and (ASym.Kind = skEnumValue) then
   begin
-    Gra:= FStore.GetSymbolById(Par.ParentId);
+    Gra:= SymbolById(Par.ParentId);
     Exit((Par.ParentId <= 0) or ((Gra.Id = Par.ParentId) and (Gra.Kind = skUnit) and SameText(Par.Section, 'interface')));
   end;
   Result:= False;
@@ -327,7 +361,7 @@ var
 begin
   if IsExportOfItsUnit(ASym) then Exit(True);
   if (ASym.Kind = skLocalVar) or (ASym.Kind = skParam) or (ASym.ParentId <= 0) then Exit(False);
-  Par:= FStore.GetSymbolById(ASym.ParentId);
+  Par:= SymbolById(ASym.ParentId);
   Result:= (Par.Id = ASym.ParentId) and Par.IsHelper;
 end;
 
