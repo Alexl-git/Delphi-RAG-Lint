@@ -21,7 +21,8 @@ unit DRagLint.Lint.TaintRules;
 ///                            "sanitizers":  [ SANITIZER, ... ] }
 ///   SOURCE     { "id": str (unique), "name": str (qualified 'Vcl.StdCtrls.TCustomEdit.Text'
 ///                or bare 'ParamStr'), "kind": "call"|"read", "confidence": "certain"|"weak",
-///                "enabled": bool (default true; false = second-order, on via second_order),
+///                "enabled": bool (default true; false = off unless second_order; since 1.68 (G-73) no
+///                shipped row is off -- the database-column rows db-field-* / db-dataset-* are ON),
 ///                "categories": [ "sql"|"cmd"|"path"|"deser"|"html"|"log"|"fmt"|"redirect"|"regex",
 ///                ... ] (optional; default every rule --
 ///                under an unlisted rule the value is TRUSTED and the branch stops clean;
@@ -149,7 +150,8 @@ type
     Kind      : string ;
     /// <summary>'certain' or 'weak'.</summary>
     Confidence: string ;
-    /// <summary>False = off unless second_order (TField/TDataSet sources).</summary>
+    /// <summary>False = off unless second_order. No shipped row is False since 1.68 (G-73: the
+    /// TField / TDataSet database-column rows are ON by default); a config row may still be.</summary>
     Enabled   : Boolean;
     /// <summary>Free text.</summary>
     Note      : string ;
@@ -256,7 +258,9 @@ type
     /// <summary>JSON max_paths_per_sink: accepted for old configs and IGNORED since 1.52 (TAINTDEDUP):
     /// a sink site reports one finding and keeps every path (TLintFinding.Paths).</summary>
     MaxPathsPerSink : Integer;
-    /// <summary>JSON second_order: enable Enabled=False (TField/TDataSet) sources (default False).</summary>
+    /// <summary>JSON second_order: enable Enabled=False sources (default False). Since 1.68 it only
+    /// matters for config rows that say "enabled": false; turn the database-column sources off with
+    /// "disable": ["db-field-asstring", ...].</summary>
     SecondOrder     : Boolean;
     /// <summary>The defaults above with EMPTY catalogues (LoadConfig fills them from rules\taint-*.json).</summary>
     /// <returns>A config with every scalar at its documented default.</returns>
@@ -499,6 +503,9 @@ type
     RecvType: string ;
     { The receiver's static type leaf from index fact F1 (ref_receivers + ref_types); '' = no fact. }
     F1Type  : string ;
+    { 1.68 GAPS168: refs.external_target of the site when nothing bound it in the project
+      (`Data.DB.TField.AsString` for a chained library read); '' otherwise. }
+    ExtTarget: string;
   end;
 
   TTaintWalker = class  // dl:ok god-class@700f, high-response@700f -- REVIEWED 2026-10-27: ONE demand-driven fixpoint; its fields are the per-run caches (refs, edges, symbols, rows, memo, stack) every slot evaluator shares, and its methods are the mutually recursive evaluators of plan section 4 (ref, call, slot, callers, field, global). Splitting them would hand the memo and the cycle stack a second owner.
@@ -522,6 +529,10 @@ type
     FProjNames   : TDictionary<string, Boolean>;
     FTypeIs      : TDictionary<string, Boolean>;
     FF1Types     : TDictionary<Int64, string>;
+    FExtTargets  : TDictionary<Int64, string>;
+    FExtQuery    : TFDQuery;
+    FExtProbed   : Boolean;
+    FExtReady    : Boolean;
     FLibCands    : TDictionary<string, TArray<TSymbol>>; { 1.52 B18: library routines with a body, by exact call name }
     FLibParents  : TDictionary<string, TArray<string>>;  { 1.52 B18: their owners' names, aligned with FLibCands }
     FF1Query     : TFDQuery;
@@ -549,6 +560,8 @@ type
     class function  Tagged(const ASum: TSummary; const ATag: string): TSummary; static;
     function  PathOf(AStore: Integer; AFileId: Int64): string;
     function  CallArgText(AStore: Integer; AFileId: Int64; ALine, ACol: Integer): string;
+    function  ChainTailCol(AStore: Integer; AFileId: Int64; ALine, ACol: Integer; out ATail: string): Integer;
+    function  ChainTailHit(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow; out ASum: TSummary): Boolean;
     function  ShortName(AStore: Integer; const ASym: TSymbol): string;
     function  RefsAt(AStore: Integer; AFileId: Int64; ALine, ACol: Integer): TArray<TReference>;
     function  EdgesOf(AStore: Integer; AEnclosing, ARefId: Int64): TArray<TCallEdge>;
@@ -562,6 +575,7 @@ type
     function  DeclaredTypeOf(AStore: Integer; const X: TSymbol; const AIdent: string): string;
     function  TypeIs(AStore: Integer; AFileId: Int64; const AType, AWanted: string): Boolean;
     function  ReceiverTypeOf(AStore: Integer; const ARefs: TArray<TReference>): string;
+    function  ExternalTargetOf(AStore: Integer; const ARefs: TArray<TReference>): string;
     function  InputControlVerdict(const AType: string): TDescent;
     function  Resolve(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
                       const AName: string): TResolved;
@@ -1051,6 +1065,7 @@ begin
   FProjNames   := TDictionary<string, Boolean>.Create;
   FTypeIs      := TDictionary<string, Boolean>.Create;
   FF1Types     := TDictionary<Int64, string>.Create;
+  FExtTargets  := TDictionary<Int64, string>.Create;
   FLibCands    := TDictionary<string, TArray<TSymbol>>.Create;
   FLibParents  := TDictionary<string, TArray<string>>.Create;
   FLocSyms     := TDictionary<string, TArray<TSymbol>>.Create;
@@ -1076,6 +1091,8 @@ begin
   FProjNames.Free;
   FTypeIs.Free;
   FF1Types.Free;
+  FExtTargets.Free;
+  FExtQuery.Free;
   FLibCands.Free;
   FLibParents.Free;
   FLocSyms.Free;
@@ -1439,6 +1456,71 @@ begin
   end;
 end;
 
+{ 1.68 GAPS168 (G-73): the member read right after the call / indexed read whose name starts at
+  (ALine, ACol) -- `AsString` in `Q.FieldByName('N').AsString`, in `Q.Fields[0].AsString` -- read
+  from the source line: the name, then any balanced ( ) / [ ] groups, then `.` and an identifier.
+  Returns the tail's 1-based column and its name in ATail; 0 when there is no such tail on the line. }
+function TTaintWalker.ChainTailCol(AStore: Integer; AFileId: Int64; ALine, ACol: Integer; out ATail: string): Integer;
+begin
+  Result:= 0;
+  ATail := '';
+  var Lines: TArray<string>:= LinesOf(AStore, AFileId);
+  if (ALine < 1) or (ALine > Length(Lines)) or (ACol < 1) then Exit;
+  var S: string:= Lines[ALine - 1];
+  var P: Integer:= ACol;
+  while (P <= Length(S)) and CharInSet(S[P], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(P);
+  while (P <= Length(S)) and (S[P] = ' ') do Inc(P);
+  while (P <= Length(S)) and CharInSet(S[P], ['(', '[']) do
+  begin
+    var Depth: Integer:= 0;
+    var InStr: Boolean:= False;
+    repeat
+      if S[P] = '''' then InStr:= not InStr
+      else if (not InStr) and CharInSet(S[P], ['(', '[']) then Inc(Depth)
+      else if (not InStr) and CharInSet(S[P], [')', ']']) then Dec(Depth);
+      Inc(P);
+    until (Depth = 0) or (P > Length(S));
+    if Depth <> 0 then Exit;
+    while (P <= Length(S)) and (S[P] = ' ') do Inc(P);
+  end;
+  if (P > Length(S)) or (S[P] <> '.') or (P = ACol) then Exit;
+  Inc(P);
+  while (P <= Length(S)) and (S[P] = ' ') do Inc(P);
+  var Start: Integer:= P;
+  while (P <= Length(S)) and CharInSet(S[P], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(P);
+  if P = Start then Exit;
+  ATail := Copy(S, Start, P - Start);
+  Result:= Start;
+end;
+
+{ 1.68 GAPS168 (G-73): a src 'ref' row at a call / indexed read whose chained member is a
+  catalogued 'read' source -- `Q.FieldByName('N').AsString` is a database column read although
+  the extractor's row points at FieldByName. True when the tail is such a source: ASum then holds
+  its hit, or nothing when this rule trusts the source's categories. False when there is no tail
+  or the tail is no source (`.AsInteger`); ASum is empty then. }
+function TTaintWalker.ChainTailHit(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow; out ASum: TSummary): Boolean;
+begin
+  Result:= False;
+  ASum  := Default(TSummary);
+  var Tail: string;
+  var TailCol: Integer:= ChainTailCol(AStore, ARow.FileId, ARow.SrcLine, ARow.SrcCol, Tail);
+  if TailCol = 0 then Exit;
+  var R: TResolved:= Resolve(AStore, X, ARow.FileId, ARow.SrcLine, TailCol, Tail);
+  var Weak: Boolean;
+  for var Src: TTaintSourceEntry in FCfg.Sources do
+    if SameText(Src.Kind, KIND_READ) and (OwnerSeg(Src.Name) <> '') and NameMatches(Src.Name, R, ARow.FileId, Weak) then
+    begin
+      if (Src.Categories = nil) or InStrs(FCat, Src.Categories) then
+      begin
+        var TailRow: TDataFlowRow:= ARow;
+        TailRow.SrcCol:= TailCol;
+        AddHit(ASum, SourceHit(AStore, X, TailRow, OwnerSeg(Src.Name) + '.' + LastSeg(Src.Name), Src.Kind, '',
+          Weak or R.Weak or SameText(Src.Confidence, CONF_WEAK)));
+      end;
+      Exit(True);
+    end;
+end;
+
 function TTaintWalker.ShortName(AStore: Integer; const ASym: TSymbol): string;
 var
   P: TSymbol;
@@ -1653,6 +1735,43 @@ begin
   FTypeIs.Add(K, Result);
 end;
 
+{ 1.68 GAPS168 (G-73): refs.external_target of the first of ARefs that has one -- the library
+  member the resolver bound a site to when no project symbol is the target
+  (`Data.DB.TField.AsString` in `Q.FieldByName('N').AsString`). '' without the column, without
+  a value, or in the library store. Read-only; one prepared query, cached per ref id. }
+function TTaintWalker.ExternalTargetOf(AStore: Integer; const ARefs: TArray<TReference>): string;
+begin
+  Result:= '';
+  if (AStore <> STORE_PROJECT) or (FStores[AStore] is not TSQLiteSymbolStore) then Exit;
+  if not FExtProbed then
+  begin
+    FExtProbed:= True;
+    FExtQuery := TFDQuery.Create(nil);
+    FExtQuery.Connection:= TSQLiteSymbolStore(FStores[AStore]).GetConnection;
+    FExtQuery.SQL.Text  := 'SELECT COUNT(*) FROM pragma_table_info(''refs'') WHERE name = ''external_target''';
+    FExtQuery.Open;
+    FExtReady:= FExtQuery.Fields[0].AsInteger = 1;
+    FExtQuery.Close;
+    FExtQuery.SQL.Text := 'SELECT external_target FROM refs WHERE id = :r';
+  end;
+  if not FExtReady then Exit;
+  for var R: TReference in ARefs do
+  begin
+    if not FExtTargets.TryGetValue(R.Id, Result) then
+    begin
+      FExtQuery.ParamByName('r').AsLargeInt:= R.Id;
+      FExtQuery.Open;
+      try
+        Result:= if FExtQuery.Eof then '' else Trim(FExtQuery.Fields[0].AsString);
+      finally
+        FExtQuery.Close;
+      end;
+      FExtTargets.Add(R.Id, Result);
+    end;
+    if Result <> '' then Exit;
+  end;
+end;
+
 { The static type leaf of the receiver of one of ARefs, from the F1 facts: ref_receivers
   names the receiver's ref, ref_types its type. '' without the tables, without a row, or in
   the library store: the caller keeps today's logic. Needs no declared type, so a dotted
@@ -1778,6 +1897,8 @@ begin
     Result.F1Type:= ReceiverTypeOf(AStore, Refs);
     if Result.RecvType = '' then Result.RecvType:= Result.F1Type;
   end;
+  { 1.68 GAPS168: a site bound only to a library member (refs.external_target) }
+  if not Result.Found then Result.ExtTarget:= ExternalTargetOf(AStore, Refs);
 end;
 
 function TTaintWalker.NameMatches(const AEntry: string; const R: TResolved; AFileId: Int64; out AWeak: Boolean): Boolean;
@@ -1800,6 +1921,9 @@ begin
     P:= Sym(R.Store, R.Sym.ParentId);
     if (P.Kind in [skClass, skRecord, skInterface]) and TypeIs(R.Store, AFileId, P.Name, Owner) then Exit(True);
   end;
+  { 1.68 GAPS168: the library member the resolver bound the site to -- its owning type }
+  if (not R.Found) and (R.ExtTarget <> '') and SameText(LastSeg(R.ExtTarget), LastSeg(AEntry))
+     and TypeIs(STORE_LIB, AFileId, OwnerSeg(R.ExtTarget), Owner) then Exit(True);
   Result:= (R.RecvType <> '') and TypeIs(STORE_PROJECT, AFileId, R.RecvType, Owner);
 end;
 
@@ -2064,6 +2188,9 @@ begin
         Src.Kind, '', Weak or R.Weak or SameText(Src.Confidence, CONF_WEAK)));
       Exit;
     end;
+  { a2. 1.68 GAPS168 (G-73): the member chained after this call is a catalogued read --
+    `Q.FieldByName('N').AsString`, a database column (second-order) source by default }
+  if ChainTailHit(AStore, X, ARow, Result) then Exit;
   { e. an unresolved `X.Text` on a receiver named like an input control }
   if (not R.Found) and (FCfg.WeakReceiverRegex <> '') and SameText(R.Name, WEAK_TEXT_LEAF) and (R.Receiver <> '')
      and FWeakRegex.IsMatch(R.Receiver) then
