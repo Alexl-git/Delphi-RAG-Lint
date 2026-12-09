@@ -1,0 +1,8 @@
+the base index ran	static+runtime	1	
+SANITY: Work does not list Extra as a field before the edit	static+runtime	1	
+nothing changed: the incremental run skips the unchanged hosts (up-to-date=<*>)	static+runtime	1	
+nothing changed: the incremental run leaves the database as it was (0 diff rows)	static+runtime	1	
+<*>: POSITIVE CONTROL -- the edit changes the full index	static+runtime	3	
+<*>: POSITIVE CONTROL -- the full index lists Extra in Work's writes_fields	static+runtime	1	
+<*>: incremental = full index (0 diff rows)	static+runtime	3	
+<*>: the incremental run still skipped unaffected hosts (up-to-date=<*>)	static+runtime	3	
