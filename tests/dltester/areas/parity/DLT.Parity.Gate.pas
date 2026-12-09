@@ -58,7 +58,6 @@ type
     function Checker: TDLParityChecker;
     procedure Put(const pRel, pText: string);
     procedure Kill(const pRel: string);
-    procedure ExpectRed(const pViolations: TArray<string>; const pNeedle, pRule: string);
   public
     /// <summary>Builds a clean fixture root (see the unit remarks).</summary>
     [Setup] procedure Setup;
@@ -182,6 +181,13 @@ begin
   Result:= string.Join(#13#10, pLines);
 end;
 
+procedure ExpectRed(const pViolations: TArray<string>; const pNeedle, pRule: string);
+begin
+  var All: string:= Joined(pViolations);
+  Assert.IsTrue(Length(pViolations) > 0, pRule + ' stayed green on its planted defect');
+  Assert.IsTrue(All.Contains(pNeedle), pRule + ' fired, but not on "' + pNeedle + '":'#13#10 + All);
+end;
+
 { TDLParityRegistry }
 
 class function TDLParityRegistry.Lookup(const pFixtureTest: string): TDLPTestInfo;
@@ -262,6 +268,11 @@ end;
 
 { TDLParitySelfTest }
 
+function TDLParitySelfTest.Checker: TDLParityChecker;
+begin
+  Result:= TDLParityChecker.Create(FRoot, FakeLookup);
+end;
+
 procedure TDLParitySelfTest.Put(const pRel, pText: string);
 begin
   var P: string:= TPath.Combine(FRoot, pRel);
@@ -272,18 +283,6 @@ end;
 procedure TDLParitySelfTest.Kill(const pRel: string);
 begin
   TFile.Delete(TPath.Combine(FRoot, pRel));
-end;
-
-function TDLParitySelfTest.Checker: TDLParityChecker;
-begin
-  Result:= TDLParityChecker.Create(FRoot, FakeLookup);
-end;
-
-procedure TDLParitySelfTest.ExpectRed(const pViolations: TArray<string>; const pNeedle, pRule: string);
-begin
-  var All: string:= Joined(pViolations);
-  Assert.IsTrue(Length(pViolations) > 0, pRule + ' stayed green on its planted defect');
-  Assert.IsTrue(All.Contains(pNeedle), pRule + ' fired, but not on "' + pNeedle + '":'#13#10 + All);
 end;
 
 procedure TDLParitySelfTest.Setup;
@@ -563,6 +562,7 @@ begin
 end;
 
 initialization
+  GContext:= TRttiContext.Create;
   TDUnitX.RegisterTestFixture(TDLParityRepoTest);
   TDUnitX.RegisterTestFixture(TDLParitySelfTest);
   TDUnitX.RegisterTestFixture(TDLParityRegistryTest);

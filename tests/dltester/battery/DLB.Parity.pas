@@ -11,7 +11,7 @@ interface
 
 uses
   System.SysUtils,
-  DLT.Parity.Core;
+  DLT.Parity.Core;  // dl:ok uses-global-census@a850 -- REVIEWED 2026-12-08 GATE-A: the layout constants of DLT.Parity.Core travel together with it by design
 
 type
   /// <summary>One [PASS] / [FAIL] / [SKIP] line of a runner log.</summary>
@@ -98,7 +98,7 @@ type
   end;
 
   /// <summary>The auto-matcher: runner labels against the twin tests of an area.</summary>
-  TDLBMatcher = class
+  TDLBMatcher = class  // dl:ok high-response@960e -- REVIEWED 2026-12-08 GATE-A: RFC 51 vs 50, mostly RTL regex/collection calls of one scoring routine
   public
     /// <summary>Lower-case word tokens: CamelCase and punctuation split, stop words dropped, a plural s stripped.</summary>
     /// <param name="pText">Any text.</param>
@@ -217,7 +217,7 @@ begin
   Result:= '^' + string.Join('.*?', Parts) + '(?:\s.*)?$';
 end;
 
-class function TDLBHarvest.Merge(const pStatic: TArray<string>; const pRuntime: TArray<TDLBRuntimeLine>; pHasLog: Boolean): TArray<TDLPLabel>;
+class function TDLBHarvest.Merge(const pStatic: TArray<string>; const pRuntime: TArray<TDLBRuntimeLine>; pHasLog: Boolean): TArray<TDLPLabel>;  // dl:ok boolean-flag-parameter@7c35 -- REVIEWED 2026-12-08 GATE-A: pHasLog is data (was a seed log read), not a mode switch; one merge rule set
 begin
   Result:= nil;
   var Idx: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;

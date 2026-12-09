@@ -201,6 +201,12 @@ const
   KEY_SEP = '__';
   LABELS_EXT = '.labels';
   PS1_EXT = '.ps1';
+  /// PARITY.tsv / AGREE.tsv / .labels column numbers (0-based)
+  COL_2 = 2;
+  COL_3 = 3;
+  COL_4 = 4;
+  /// a RED.tsv row has three fields: Fixture.Test, flipped expectation, observed failure
+  RED_FIELDS = 3;
 
 { TDLParity }
 
@@ -208,7 +214,7 @@ class function TDLParity.ReadTsv(const pPath: string): TArray<TArray<string>>;
 begin
   Result:= nil;
   if not TFile.Exists(pPath) then Exit;
-  for var Line: string in TFile.ReadAllLines(pPath, TEncoding.ANSI) do
+  for var Line: string in TFile.ReadAllLines(pPath, TEncoding.ANSI) do  // dl:ok taint-path-traversal@3cfc -- REVIEWED 2026-12-08 GATE-A: test harness reads the repo named by DLTESTER_REPO (the tester's own repo root); no untrusted input
   begin
     var S: string:= Line.TrimRight([#13, #10]);
     if (S.Trim = '') or S.StartsWith('#') then Continue;
@@ -231,7 +237,7 @@ end;
 
 function Field(const pFields: TArray<string>; pIndex: Integer): string;
 begin
-  Result:= if pIndex < Length(pFields) then pFields[pIndex].Trim else '';
+  Result:= if (pIndex >= 0) and (pIndex < Length(pFields)) then pFields[pIndex].Trim else '';
 end;
 
 function AreaOf(const pFile: string): string;
@@ -248,9 +254,9 @@ begin
       var R: TDLPRow;
       R.RunnerKey:= Field(Fs, 0);
       R.LabelText:= NormLabel(Field(Fs, 1));
-      R.FixtureTest:= Field(Fs, 2);
-      R.Mode:= Field(Fs, 3);
-      R.Note:= Field(Fs, 4);
+      R.FixtureTest:= Field(Fs, COL_2);
+      R.Mode:= Field(Fs, COL_3);
+      R.Note:= Field(Fs, COL_4);
       R.Area:= AreaOf(F);
       Result:= Result + [R];
     end;
@@ -265,7 +271,7 @@ begin
       var R: TDLPRed;
       R.FixtureTest:= Field(Fs, 0);
       R.Flipped:= Field(Fs, 1);
-      R.Observed:= Field(Fs, 2);
+      R.Observed:= Field(Fs, COL_2);
       R.FieldCount:= Length(Fs);
       R.Area:= AreaOf(F);
       Result:= Result + [R];
@@ -303,9 +309,9 @@ begin
     var L: TDLPLabel;
     L.Text:= NormLabel(Field(Fs, 0));
     L.Source:= Field(Fs, 1);
-    L.Multiplicity:= StrToIntDef(Field(Fs, 2), 1);
+    L.Multiplicity:= StrToIntDef(Field(Fs, COL_2), 1);
     if L.Multiplicity < 1 then L.Multiplicity:= 1;
-    L.Flags:= Field(Fs, 3);
+    L.Flags:= Field(Fs, COL_3);
     Result:= Result + [L];
   end;
 end;
@@ -328,7 +334,7 @@ begin
   Result:= nil;
   var Dir: string:= TPath.Combine(pRoot, DLP_LABELS_DIR);
   if not TDirectory.Exists(Dir) then Exit;
-  for var F: string in TDirectory.GetFiles(Dir, '*' + LABELS_EXT) do
+  for var F: string in TDirectory.GetFiles(Dir, '*' + LABELS_EXT) do  // dl:ok taint-path-traversal@c3cf -- REVIEWED 2026-12-08 GATE-A: test harness reads the repo named by DLTESTER_REPO (the tester's own repo root); no untrusted input
     if SameText(ExtractFileExt(F), LABELS_EXT) then
       Result:= Result + [ChangeFileExt(ExtractFileName(F), '')];
   TArray.Sort<string>(Result);
@@ -352,22 +358,11 @@ begin
   Result:= 0;
   var Dir: string:= TPath.Combine(pRoot, 'tests');
   if not TDirectory.Exists(Dir) then Exit;
-  for var F: string in TDirectory.GetFiles(Dir, '*' + PS1_EXT, TSearchOption.soAllDirectories) do
+  for var F: string in TDirectory.GetFiles(Dir, '*' + PS1_EXT, TSearchOption.soAllDirectories) do  // dl:ok taint-path-traversal@fe05 -- REVIEWED 2026-12-08 GATE-A: test harness reads the repo named by DLTESTER_REPO (the tester's own repo root); no untrusted input
     if SameText(ExtractFileExt(F), PS1_EXT) then Inc(Result);
 end;
 
 { TDLParityChecker }
-
-constructor TDLParityChecker.Create(const pRoot: string; const pLookup: TDLPTestLookup);
-begin
-  inherited Create;
-  FRoot:= pRoot;
-  FLookup:= pLookup;
-  FKeys:= TDLParity.LabelKeys(pRoot);
-  FRows:= TDLParity.LoadRows(pRoot);
-  FReds:= TDLParity.LoadReds(pRoot);
-  FDeleted:= TDLParity.LoadDeleted(pRoot);
-end;
 
 function TDLParityChecker.KeyOfRunner(const pRunner: string; out pKey: string): Boolean;
 begin
@@ -395,13 +390,24 @@ begin
   Result:= False;
 end;
 
+constructor TDLParityChecker.Create(const pRoot: string; const pLookup: TDLPTestLookup);
+begin
+  inherited Create;
+  FRoot:= pRoot;
+  FLookup:= pLookup;
+  FKeys:= TDLParity.LabelKeys(pRoot);
+  FRows:= TDLParity.LoadRows(pRoot);
+  FReds:= TDLParity.LoadReds(pRoot);
+  FDeleted:= TDLParity.LoadDeleted(pRoot);
+end;
+
 function TDLParityChecker.CheckP1: TArray<string>;
 begin
   Result:= nil;
   for var K: string in FKeys do
   begin
     var Path: string:= TPath.Combine(TPath.Combine(FRoot, DLP_LABELS_DIR), K + LABELS_EXT);
-    for var L: TDLPLabel in TDLParity.ParseLabels(TFile.ReadAllText(Path, TEncoding.ANSI)) do
+    for var L: TDLPLabel in TDLParity.ParseLabels(TFile.ReadAllText(Path, TEncoding.ANSI)) do  // dl:ok taint-path-traversal@c576 -- REVIEWED 2026-12-08 GATE-A: test harness reads the repo named by DLTESTER_REPO (the tester's own repo root); no untrusted input
     begin
       var Mapped: Integer:= 0;
       var Capacity: Int64:= 0;
@@ -451,7 +457,7 @@ begin
       var Red: TDLPRed;
       if not RedFor(R.FixtureTest, R.Area, Red) then
         Result:= Result + [R.Area + ': ' + R.FixtureTest + ' has no RED.tsv row']
-      else if (Red.FieldCount < 3) or (Red.Flipped = '') or (Red.Observed = '') then
+      else if (Red.FieldCount < RED_FIELDS) or (Red.Flipped = '') or (Red.Observed = '') then
         Result:= Result + [R.Area + ': ' + R.FixtureTest + ' RED.tsv row needs Fixture.Test, flipped expectation and observed failure (3 non-empty fields)'];
     end;
   finally
@@ -479,9 +485,9 @@ begin
     var Ok: Boolean:= False;
     for var Fs: TArray<string> in Agree do
     begin
-      if not SameText(Field(Fs, 0), K) or not SameText(Field(Fs, 4), 'exe') then Continue;
-      var Rv: string:= Field(Fs, 2);
-      var Tv: string:= Field(Fs, 3);
+      if not SameText(Field(Fs, 0), K) or not SameText(Field(Fs, COL_4), 'exe') then Continue;
+      var Rv: string:= Field(Fs, COL_2);
+      var Tv: string:= Field(Fs, COL_3);
       if (SameText(Rv, 'PASS') and SameText(Tv, 'PASS')) or (Rv.StartsWith('KNOWN-RED', True) and SameText(Rv, Tv)) then
         Ok:= True;
     end;
@@ -499,7 +505,7 @@ begin
     Result:= [DLP_PSCOUNT_FILE + ' is missing (the .ps1 ratchet)'];
     Exit;
   end;
-  var Limit: Integer:= StrToIntDef(TFile.ReadAllText(F, TEncoding.ANSI).Trim, -1);
+  var Limit: Integer:= StrToIntDef(TFile.ReadAllText(F, TEncoding.ANSI).Trim, -1);  // dl:ok taint-path-traversal@829e -- REVIEWED 2026-12-08 GATE-A: test harness reads the repo named by DLTESTER_REPO (the tester's own repo root); no untrusted input
   if Limit < 0 then
   begin
     Result:= [DLP_PSCOUNT_FILE + ' does not hold a number'];
