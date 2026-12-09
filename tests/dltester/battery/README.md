@@ -26,3 +26,19 @@ Transition: every `run_*.ps1` runner, `tests\autotest\prepare_battery.ps1` and
 `tests\autotest\run_battery_temp_growth_guard.ps1` still run through `pwsh.exe` (full path, `-NoProfile -File`,
 never a shell association). The summary counts them (`external (pwsh) processes: N`); the number falls as
 the DTEST twins replace runners.
+
+## Parity gate tooling (lane GATE-A, DTEST-PARITY plan section 2)
+
+```
+DLBattery.exe --harvest-labels [--repo <dir>] [--log-dir <dir>]... [--out <dir>]
+DLBattery.exe --match-parity <area> [--repo <dir>] [--labels <dir>] [--out <dir>]
+```
+
+* `--harvest-labels` writes `<key>.labels` for every `tests\**\run_*.ps1` (default out:
+  `tests\dltester\parity\labels`): static labels (`Check '..'` / `Check ".."` with `<*>` placeholders,
+  `Assert-*` / `Expect-*`) united with the `[PASS]` / `PASS` lines of the seed logs (`*.ps1.log`; the
+  richest log wins). Columns: `label, source, multiplicity, flags` (`SKIP-ARM ..`, `SEED-FAIL`).
+* `--match-parity <area>` reads the area's `TWINNED.txt`, scores each label against the twin unit's
+  `[Test]` methods (name, summary, body literals) and provider case literals, and writes `PARITY.tsv`
+  (one-to-one, `note=auto <score>`) and `UNMATCHED.tsv` (for the owning lane). Default out: the area folder.
+* The checker is DLTester area `parity` (`tests\dltester\areas\parity`): rules P1-P3, P6-P8.

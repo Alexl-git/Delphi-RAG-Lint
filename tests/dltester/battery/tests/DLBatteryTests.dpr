@@ -15,7 +15,10 @@ uses
   DLB.Spawn in '..\DLB.Spawn.pas',
   DLB.Tree in '..\DLB.Tree.pas',
   DLB.Tests.Units in 'DLB.Tests.Units.pas',
-  DLB.Tests.Parity in 'DLB.Tests.Parity.pas';
+  DLB.Tests.Parity in 'DLB.Tests.Parity.pas',
+  DLT.Parity.Core in '..\..\areas\parity\DLT.Parity.Core.pas',
+  DLB.Parity in '..\DLB.Parity.pas',
+  DLB.Tests.Harvest in 'DLB.Tests.Harvest.pas';
 
 var
   Runner : ITestRunner;
