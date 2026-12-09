@@ -1,0 +1,6 @@
+DTEST4F slice S10 helper h1 (2026-12-09): twins of realdb / registry / project-copy runners. Area t4fS10.
+run_v152_FINDOC.ps1	TWINNED	DLT.T4fS10.Findoc
+run_cond_select.ps1	TWINNED	DLT.T4fS10.CondSelect
+run_lint_dir_skips_before_parse.ps1	TWINNED	DLT.T4fS10.LintDirSkipsBeforeParse
+run_v1523_EXT-RES-TAILS.ps1	TWINNED	DLT.T4fS10.ExtResTails
+run_v167_TAILS167_LINT.ps1	TWINNED	DLT.T4fS10.Tails167Lint

@@ -1,0 +1,32 @@
+T1.0 control: the fixture project indexes into a DB outside its folder	static+runtime	1	
+T1.1 control: with --project, ifdef-undefined-symbol reports the undefined define	static+runtime	1	
+T1.2 without --project, the project the DB recorded is used: ifdef-undefined-symbol reports it	static+runtime	1	
+T1.3 control: with --project, schema-maxlen-drift reads the repository and fires	static+runtime	1	
+T1.4 without --project, schema-maxlen-drift finds the same repository through the recorded project	static+runtime	1	
+T1.5 no project resolves (--json): stderr names both asked rules as not run	static+runtime	1	
+T1.5b control: stdout is still one JSON document	static+runtime	1	
+T1.6 text mode: the summary line counts the 2 rules not run	static+runtime	1	
+T1.7 default run, no project: the note names the default-ON platform-divergent-define	static+runtime	1	
+T1.10 a directory index holding exactly one program file (its .dproj beside it) resolves to that project	static+runtime	1	
+T1.8 project resolves but names no field repository: an asked repo rule is noted	static+runtime	1	
+T1.9 control (LINTJSON-STDERR): a default --json run on a resolvable project keeps stderr empty	static+runtime	1	KNOWN-RED env-no-platform-library 
+T1.9b control: and its ifdef / schema rules are not claimed as not run	static+runtime	1	
+T2.1 a list with review-marker-reason-unreviewed narrows: no .scm rule is compiled	static+runtime	1	
+T2.2 ... and the flow checker (not asked) does not run	static+runtime	1	
+T2.3 control: the narrowed run still reports both asked rules	static+runtime	1	
+T2.4 control: a list with review-marker-unused still runs every checker (the .scm rules compile)	static+runtime	1	
+T2.5 control: so the live empty-procedure-body marker is not reported unused	static+runtime	1	
+T3.1 with --project: no report in the project folder	static+runtime	1	
+T3.2 without --project: no report beside the DB (the project's _D-RAG)	static+runtime	1	
+T3.3 the summary names the report, under the temp folder, and it exists	static+runtime	1	
+T3.4 nothing named lint-report-* anywhere under the project copy	static+runtime	1	
+T3.5 control: --output still writes exactly there	static+runtime	1	
+T4.1 a lone ^ line without SET TERM is refused: exit 1	static+runtime	1	
+T4.2 ... the message names the file, the line and the terminator	static+runtime	1	
+T4.3 ... and nothing was written (no repository file)	static+runtime	1	
+T4.4 SET TERM ^ over the whole script: the ordinary DDL is read (domain, table, sequence applied)	static+runtime	1	
+T4.5 ... the trigger body inside the block is still skipped, not listed as unknown	static+runtime	1	
+T4.6 control: the same DDL with ; is read	static+runtime	1	
+T4.7 control: the ; script stores D_CODE with its CHECK text	static+runtime	1	
+T4.8 the SET TERM script stores the very same D_CODE row	static+runtime	1	
+T4.9 the DDL run_regen_verify_exit_codes.ps1 feeds to seed-fb is accepted	static+runtime	1	

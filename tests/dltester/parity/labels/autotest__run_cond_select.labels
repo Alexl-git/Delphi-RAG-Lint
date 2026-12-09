@@ -1,0 +1,33 @@
+I1 private library index over lib\ built, with file_build rows	static+runtime	1	
+S1 ProjA: exactly one copy, LibUnit, attributed to proj_x (PROJ_Q is undefined by the unit before its test)	static+runtime	1	
+S2 ProjA: the stage line and the Done line both say copies=1	static+runtime	1	
+S3 ProjA: LibUser (only uses LibUnit) and LibPlain (no user conditional) are not copied	static+runtime	1	
+S4 the copy is indexed with the project defines (XOnly present, QOnly absent, a project profile digest)	static+runtime	1	
+S5 the copy row names the library it was compared with	static+runtime	1	
+S6 a second run with nothing changed reuses the selection (stamp) and keeps the copy	static+runtime	1	
+S7 ProjB (no project define): copies=0, LibUnit not in the project index	static+runtime	1	
+S8 ProjC (PROJ_Y, tested only inside libcfg.inc): one copy, LibUnit, attributed to proj_y	static+runtime	1	
+S9 ProjB on Win64 (environment symbols only): no copy	static+runtime	1	
+S10 PROJ_X removed from ProjA: the copy is evicted (row gone, LibUnit gone, files= one less)	static+runtime	1	
+S11 PROJ_X restored: the copy is back	static+runtime	1	
+P1 conditionalCopies=off: copies=off, the existing copy evicted, LibUnit gone	static+runtime	1	
+P2 conditionalCopies=off on a fresh index: no copy at all	static+runtime	1	
+S23 the copy set changed (setting back to auto, the copy added): the resolve pass re-derives the WHOLE project index	static+runtime	1	
+S24 ProjS: the copy appears with no project file changed, and the resolve pass runs WHOLE-DB (not scoped to the one new file)	static+runtime	1	
+A1 auto, no libraryResolve, no --library-db (manifest library only): copies=off naming libraryResolve, no copy, LibUnit not indexed	static+runtime	1	
+A2 auto on an index that held a copy (made by on), no libraryResolve: the copy is evicted	static+runtime	1	
+A3 auto with an explicit --library-db (the CLI form of libraryResolve): the copy is made	static+runtime	1	
+S12 lint-all on ProjA reports no finding in the copy and says it skipped it as library code	static+runtime	1	
+S13 document --project (preview) would write no file under lib\	static+runtime	1	
+S14 document-all (preview) skips the copy, says so, and would write no file under lib\	static+runtime	1	
+S22 find-deadcode: LibUnit members are dead code in the library index (control), never in ProjA (the copy is library code)	static+runtime	1	
+S15 LibUnit edited after the library index: library-stale NOTE, no copy	static+runtime	1	
+S16 after the library reindex the copy is made again, and the copy set change re-derives the WHOLE index (no project file changed)	static+runtime	1	
+S17 libcfg.inc (an include of LibUnit) edited after the library index: library-stale, no copy	static+runtime	1	
+S18 the library reindex re-parses the HOST of the edited include (LibUnit), not only the include	static+runtime	1	
+S19 ... and ProjC copies LibUnit again	static+runtime	1	
+P3 a library indexed before 1.67: copies=n/a (no conditional header), no copy	static	1	SKIP-ARM no -OldExe / DRAGLINT_COND_OLD_EXE (needs a pre-1.67 engine)
+A4 index --all, ProjA section without libraryResolve, auto: cond-select copies=off, no copy	static+runtime	1	
+S20 index --all: the ProjA section (libraryResolve) prints cond-select and copies LibUnit	static+runtime	1	
+S21 real-DB guard: the real platform libraries are untouched (size + mtime)	static+runtime	1	
+P3 (no -OldExe / DRAGLINT_COND_OLD_EXE: needs a pre-1.67 engine)	runtime	1	SKIP-ARM no old engine
