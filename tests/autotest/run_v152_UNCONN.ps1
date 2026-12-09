@@ -9,6 +9,8 @@
 #      .dfm and a handler assigned only in another unit are SILENT with --db, while the
 #      dead control and the dead handler still fire; an `inherited` node of a dead control
 #      in the descendant form is not reported twice.
+#   3b. 1.68 G-69: a same-named control used by ANOTHER form (XuOther) no longer hides a dead
+#      one: a reference the index resolved to another symbol does not count (by-symbol, not by-name).
 #   4. positive control for 3: the same lint WITHOUT the index reports the three
 #      index-only cases -- so it is the index evidence that silences them, not a blind spot.
 param(
@@ -54,13 +56,13 @@ foreach ($id in 'unconnected-control', 'hanging-handler') {
 # --- 2. single-unit fixtures (text evidence) ---
 $uc = Join-Path $repo 'tests\lint\unconnected-control.pas'
 $f = @(Findings $uc 'unconnected-control')
-foreach ($n in 'btnUcDead', 'chkUcDead', 'edtUcDead', 'bbUcDead', 'mnuUcDead') {
+foreach ($n in 'btnUcDead', 'chkUcDead', 'edtUcDead', 'bbUcDead', 'mnuUcDead', 'lvUcDead', 'dbeUcDead', 'icbUcDead') {
   Assert "uc hit $n" (HasLine $f (LineOf $uc "^\s+$n\s*:"))
 }
-foreach ($n in 'btnUcBound', 'btnUcAction', 'btnUcModal', 'btnUcCode', 'chkUcRead', 'edtUcLinked', 'edtUcFind', 'lblUcText', 'bbUcClose', 'mnuUcFile', 'mnuUcSep', 'mnuUcOpen') {
+foreach ($n in 'btnUcBound', 'btnUcAction', 'btnUcModal', 'btnUcCode', 'chkUcRead', 'edtUcLinked', 'edtUcFind', 'lblUcText', 'bbUcClose', 'mnuUcFile', 'mnuUcSep', 'mnuUcOpen', 'lvUcUsed', 'dbeUcWired') {
   Assert "uc twin $n silent" (-not (HasLine $f (LineOf $uc "^\s+$n\s*:")))
 }
-Assert "uc exactly 5 findings" ($f.Count -eq 5)
+Assert "uc exactly 8 findings (1.68 G-69: + TListView, TDBEdit, TcxImageComboBox)" ($f.Count -eq 8)
 $hh = Join-Path $repo 'tests\lint\hanging-handler.pas'
 $f = @(Findings $hh 'hanging-handler')
 foreach ($n in 'hhUnboundClick', 'hhOrphanKeyPress') {
@@ -83,12 +85,16 @@ $child = Join-Path $work 'XuChild.pas'
 $fu = @(Findings $base 'unconnected-control' $db)
 $fh = @(Findings $base 'hanging-handler' $db)
 Assert "xu hit btnXuDead (index)" (HasLine $fu (LineOf $base '^\s+btnXuDead\s*:'))
+Assert "xu hit btnXuHomonym (index, 1.68 G-69): XuOther uses ITS OWN btnXuHomonym, which no longer hides this one" (HasLine $fu (LineOf $base '^\s+btnXuHomonym\s*:'))
 Assert "xu twin btnXuBound silent (index)" (-not (HasLine $fu (LineOf $base '^\s+btnXuBound\s*:')))
 Assert "xu btnXuRemote silent: referenced from XuUser (index)" (-not (HasLine $fu (LineOf $base '^\s+btnXuRemote\s*:')))
 Assert "xu hit xuDeadHandler (index)" (HasLine $fh (LineOf $base '^procedure TXuBase\.xuDeadHandler\b'))
 Assert "xu xuChildBound silent: bound in XuChild.dfm (index)" (-not (HasLine $fh (LineOf $base '^procedure TXuBase\.xuChildBound\b')))
 Assert "xu xuRemoteAssigned silent: assigned in XuUser (index)" (-not (HasLine $fh (LineOf $base '^procedure TXuBase\.xuRemoteAssigned\b')))
 Assert "xu twin btnXuBoundClick silent (index)" (-not (HasLine $fh (LineOf $base '^procedure TXuBase\.btnXuBoundClick\b')))
+$other = Join-Path $work 'XuOther.pas'
+$fo = @(Findings $other 'unconnected-control' $db)
+Assert "xu XuOther btnXuHomonym silent: its own code uses it (index)" ($fo.Count -eq 0)
 $fc = @(Findings $child 'unconnected-control' $db)
 Assert "xu child: inherited btnXuDead not reported again, btnXuChild bound" ($fc.Count -eq 0)
 

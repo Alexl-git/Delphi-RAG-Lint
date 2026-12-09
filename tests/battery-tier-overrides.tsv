@@ -1,0 +1,4 @@
+# tests\battery-tier-overrides.tsv -- explicit tier exceptions where a battery_tiers_build.ps1 rule would misclassify (1.68 BATTSPLIT).
+# One row per runner: runner<TAB>tier<TAB>reason. Every row needs a reason a reviewer can check.
+runner	tier	reason
+tests/dltester/run_dltester.ps1	release	the Delphi twins: -SkipVerified drops ~1000 runners from the release run BECAUSE this runner covers them; weekly would leave them unrun at release

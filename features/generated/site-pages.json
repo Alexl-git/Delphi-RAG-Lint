@@ -1004,8 +1004,8 @@
     "version": "1.66.0-alpha"
   },
   "features/rtti-unavailable.md": {
-    "hash": "afcb03afc178fdc0b6186ee9ed32bdee2b8c22cbf41c73f5fa2467f5e7a6bcd7",
-    "version": "1.66.0-alpha"
+    "hash": "1c5dc2164813bb797c308738a771160ef56a052d60b26146cf3504d8a7fc92e9",
+    "version": "1.67.0-alpha"
   },
   "features/run-ast-checks.md": {
     "hash": "542a4e4bfebe67d1b22022787d763758556ae5083d34485958397ce342922355",
@@ -1124,8 +1124,8 @@
     "version": "1.65.0-alpha"
   },
   "features/taint-analysis.md": {
-    "hash": "2ddb03277014f21a213c3a39abc785607f1460a1b049a6101f854d147b16ecf4",
-    "version": "1.66.0-alpha"
+    "hash": "289932e152f2e439ca61855b9ddc315d062aea187fe4fbbfc2b540380a086fd1",
+    "version": "1.67.0-alpha"
   },
   "features/target-bds-library-path.md": {
     "hash": "d5490827e71f1e614e1d0e0f767324decc50c1e71e41c6b441fbbba78ff2d249",
@@ -1336,8 +1336,8 @@
     "version": "1.66.0-alpha"
   },
   "features/v152-unconn-rules.md": {
-    "hash": "695b7affb50d8c43d8b78492eb470662857d21de51035fb8c45feb3b86041a21",
-    "version": "1.66.0-alpha"
+    "hash": "76f15af88e7596697ed1f67c003a3158e27d591d9bbb774bf12b8a04eff3859b",
+    "version": "1.67.0-alpha"
   },
   "features/v152-vsfix.md": {
     "hash": "b1fe51bce9dfab12afda1f1f2cbc24cfdd7cb80a33f070af417fe3823aa84dfa",
