@@ -43,10 +43,14 @@ uses
   DLT.T4fS10.Common;
 
 const
+  IncludeEditWaitMs = 2000;
+  ShiftHigh = 32;
+  MinFileBuildRows = 3;
+  OwnCount = 6;
   P3Id = 'P3 a library indexed before 1.67: copies=n/a (no conditional header), no copy';
   RegEnv = 'DRAGLINT_TEST_BDS_REGISTRY';
   OldEnv = 'DRAGLINT_COND_OLD_EXE';
-  RealLibDir = 'C:\Projects\.drag-lint';  // dl:ok hardcoded-absolute-path@t4s10 -- REVIEWED 2026-12-09 DTEST4F: the real platform libraries are only stat-ed (size + mtime) to prove they stay untouched; never opened for content
+  RealLibDir = 'C:\Projects\.drag-lint';  // dl:ok hardcoded-absolute-path@3b40 -- REVIEWED 2026-12-09 DTEST4F: the real platform libraries are only stat-ed (size + mtime) to prove they stay untouched; never opened for content
 
 type
   TRun = record
@@ -65,7 +69,7 @@ type
     function Run(const pArgs: array of string; const pExe: string = ''): TRun;
     function Copies(const pDb: string): TArray<TArray<string>>;
     function HasFile(const pDb, pLeaf: string): Boolean;
-    function Leafs(const pRows: TArray<TArray<string>>): string;
+    class function Leafs(const pRows: TArray<TArray<string>>): string;
     function IndexProject(const pProj, pDb: string; const pExtra: array of string): TRun;
     procedure SetCopies(const pValue: string);
     procedure SetCopiesWithLibrary(const pValue: string);
@@ -102,7 +106,7 @@ begin
     if R[0].ToLower.EndsWith('\' + pLeaf.ToLower) then Result:= True;
 end;
 
-function TScript.Leafs(const pRows: TArray<TArray<string>>): string;
+class function TScript.Leafs(const pRows: TArray<TArray<string>>): string;
 begin
   Result:= '';
   for var R: TArray<string> in pRows do Result:= Result + (if Result = '' then '' else ',') + ExtractFileName(R[0]) + '=' + R[1];
@@ -138,8 +142,8 @@ begin
       begin
         var Info: TByHandleFileInformation;
         if GetFileInformationByHandle(H, Info) then
-          Result:= Result + (if Result = '' then '' else ';') + F + '|' + IntToStr((Int64(Info.nFileSizeHigh) shl 32) or Info.nFileSizeLow) + '|' +
-            IntToStr((Int64(Info.ftLastWriteTime.dwHighDateTime) shl 32) or Info.ftLastWriteTime.dwLowDateTime);
+          Result:= Result + (if Result = '' then '' else ';') + F + '|' + IntToStr((Int64(Info.nFileSizeHigh) shl ShiftHigh) or Info.nFileSizeLow) + '|' +
+            IntToStr((Int64(Info.ftLastWriteTime.dwHighDateTime) shl ShiftHigh) or Info.ftLastWriteTime.dwLowDateTime);
         CloseHandle(H);
       end;
     end;
@@ -150,7 +154,7 @@ begin
   Result:= TRegEx.IsMatch(pText, pPattern, [roMultiLine, roIgnoreCase]);
 end;
 
-procedure TDLT4fS10CondSelectTest.SetupFixture;
+procedure TDLT4fS10CondSelectTest.SetupFixture;  // dl:ok cyclomatic-complexity@3c94 -- REVIEWED 2026-12-09 DTEST4F: one script transcribed check for check from run_cond_select.ps1; each check id maps to one FRec.Add in run order and shares the scratch state
 begin
   FRec:= TC4Rec.Create;
   var SavedReg: string:= GetEnvironmentVariable(RegEnv);
@@ -174,7 +178,7 @@ begin
         S.LibDb:= TPath.Combine(S.WorkDir, 'library.sqlite');
         var RL: TRun:= S.Run(['index', Lib, '--db', TT4fDb.Guard(S.LibDb)]);
         var Fb: TArray<TArray<string>>:= TT4S10.SqlRows(S.LibDb, 'SELECT COUNT(*) AS n FROM file_build', S.Work);
-        FRec.Add('I1 private library index over lib\ built, with file_build rows', (RL.Code = 0) and (Length(Fb) = 1) and (StrToIntDef(Fb[0][0], 0) >= 3), RL.Out);
+        FRec.Add('I1 private library index over lib\ built, with file_build rows', (RL.Code = 0) and (Length(Fb) = 1) and (StrToIntDef(Fb[0][0], 0) >= MinFileBuildRows), RL.Out);
 
         // S: ProjA
         var DbA: string:= TPath.Combine(S.WorkDir, 'projA.sqlite');
@@ -246,7 +250,7 @@ begin
 
         // S24
         var Own: TArray<string>:= [];
-        for var K: Integer:= 1 to 6 do Own:= Own + ['Own' + IntToStr(K)];
+        for var K: Integer:= 1 to OwnCount do Own:= Own + ['Own' + IntToStr(K)];
         for var U: string in Own do
           TFile.WriteAllText(TPath.Combine(S.Work, U + '.pas'), 'unit ' + U + ';'#13#10#13#10'interface'#13#10#13#10'procedure P' + U + ';'#13#10#13#10'implementation'#13#10#13#10'procedure P' + U + ';'#13#10'begin'#13#10'end;'#13#10#13#10'end.'#13#10, TEncoding.ASCII);
         TFile.WriteAllText(TPath.Combine(S.Work, 'ProjS.dpr'), 'program ProjS;'#13#10#13#10'{$APPTYPE CONSOLE}'#13#10#13#10'uses'#13#10'  LibUnit,'#13#10'  ' + string.Join(','#13#10'  ', Own) +
@@ -279,7 +283,7 @@ begin
         // S: lint-all and document
         var La: TRun:= S.Run(['lint-all', '--db', TT4fDb.Guard(DbA), '--library-db', S.LibDb, '--enable', 'magic-literal,multiple-statements-per-line,commented-out-code']);
         FRec.Add('S12 lint-all on ProjA reports no finding in the copy and says it skipped it as library code',
-          not TT4S10.Rx(La.Out, '\\lib\\LibUnit\.pas:\d') and TT4S10.Rx(La.Out, 'conditional copy of a library unit'), La.Out);
+          not TT4S10.Rx(La.Out, '\\lib\\LibUnit\.pas:\d') and TT4S10.Rx(La.Out, 'conditional copy of a library unit'), La.Out);  // dl:ok hardcoded-absolute-path@2e0f -- REVIEWED 2026-12-09 DTEST4F: a regex (escaped backslashes of lib\LibUnit.pas), not a filesystem path
         var Dp: TRun:= S.Run(['document', '--project', Pa, '--db', TT4fDb.Guard(DbA)]);
         FRec.Add('S13 document --project (preview) would write no file under lib\', not TT4S10.Rx(Dp.Out, 'File: .*\\lib\\Lib'), Dp.Out);
         var Da: TRun:= S.Run(['document-all', '--db', TT4fDb.Guard(DbA)]);
@@ -305,7 +309,7 @@ begin
         FRec.Add('S16 after the library reindex the copy is made again, and the copy set change re-derives the WHOLE index (no project file changed)',
           SameText(S.Leafs(S.Copies(DbS)), 'LibUnit.pas=proj_x') and not TT4S10.Rx(RS2.Out, 'library-stale') and TT4S10.Rx(RS2.Out, 'resolve: calls\s+starting WHOLE-DB pass'), RS2.Out);
         var Inc1: string:= TPath.Combine(Lib, 'libcfg.inc');
-        Sleep(2000);  // dl:ok magic-literal@t4s10 -- REVIEWED 2026-12-09 DTEST4F: the runner's Start-Sleep 2: the include edit must be newer than the library's parse (whole seconds), never in the future
+        Sleep(IncludeEditWaitMs);  // the runner's Start-Sleep 2: the include edit must be newer than the library's parse (whole seconds), never in the future
         TFile.AppendAllText(Inc1, '{ edited after the library index }'#13#10, TEncoding.ASCII);
         var DbCs: string:= TPath.Combine(S.WorkDir, 'projC-stale.sqlite');
         var RCs: TRun:= S.IndexProject('ProjC.dproj', DbCs, []);
@@ -334,7 +338,7 @@ begin
         var AllCopies0: string:= (if Length(AllDb0) = 1 then S.Leafs(S.Copies(AllDb0[0])) else '<' + IntToStr(Length(AllDb0)) + ' project DBs>');
         FRec.Add('A4 index --all, ProjA section without libraryResolve, auto: cond-select copies=off, no copy',
           Ml(RAll0.Out, '^\s+cond-select: copies=off \(.*libraryResolve') and (AllCopies0 = ''), 'copies=''' + AllCopies0 + '''' + #10 + RAll0.Out);
-        TFile.WriteAllText(S.Manifest, AllMan.Replace('"include": ["ProjA.dproj"] }', '"include": ["ProjA.dproj"], "libraryResolve": true }'), TEncoding.ASCII);
+        TFile.WriteAllText(S.Manifest, AllMan.Replace('"include": ["ProjA.dproj"] }', '"include": ["ProjA.dproj"], "libraryResolve": true }'), TEncoding.ASCII);  // dl:ok duplicate-code@d717 -- REVIEWED 2026-12-09 DTEST4F: the runner repeats the manifest rewrite for its two include-edit scenarios; kept 1:1 with the runner
         var RAll: TRun:= S.Run(['index', '--all', '--jobs', '1']);
         var AllDb: TArray<string>:= (if TDirectory.Exists(TPath.Combine(S.Work, '_D-RAG')) then TDirectory.GetFiles(TPath.Combine(S.Work, '_D-RAG'), 'ProjA.sqlite') else nil);
         var AllCopies: string:= (if Length(AllDb) = 1 then S.Leafs(S.Copies(AllDb[0])) else '<' + IntToStr(Length(AllDb)) + ' project DBs>');

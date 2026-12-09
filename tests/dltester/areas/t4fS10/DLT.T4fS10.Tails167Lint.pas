@@ -46,6 +46,7 @@ uses
 const
   EnvTemp = 'TEMP';
   EnvTmp = 'TMP';
+  LibWin64 = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@01e3 -- REVIEWED 2026-12-09 DTEST4F: the machine platform library the runner's engine resolves through its drag-lint.json; named only inside a scratch manifest for one run, opened read-only by the engine (owner ruling 2026-12-09)
 
 type
   TProj = record
@@ -76,7 +77,7 @@ begin
 end;
 
 { The runner's Invoke-Dl: TEMP / TMP inside the scratch (restored after the call), optional DRAGLINT_PROFILE. }
-function TTails.Dl(const pArgs: array of string; const pProfile: Boolean): TDLProcResult;
+function TTails.Dl(const pArgs: array of string; const pProfile: Boolean): TDLProcResult;  // dl:ok boolean-flag-parameter@f4f9 -- REVIEWED 2026-12-09 DTEST4F: mirrors the runner helper signature (Invoke-Dl -Profile / New-Project -WithRepo); kept 1:1 with the runner
 begin
   var OldTemp: string:= GetEnvironmentVariable(EnvTemp);
   var OldTmp: string:= GetEnvironmentVariable(EnvTmp);
@@ -93,7 +94,7 @@ begin
   end;
 end;
 
-function TTails.NewProject(const pName: string; pWithRepo: Boolean; const pDbDir: string): TProj;
+function TTails.NewProject(const pName: string; pWithRepo: Boolean; const pDbDir: string): TProj;  // dl:ok boolean-flag-parameter@394d -- REVIEWED 2026-12-09 DTEST4F: mirrors the runner helper signature (Invoke-Dl -Profile / New-Project -WithRepo); kept 1:1 with the runner
 begin
   Result.Dir:= TPath.Combine(FWorkDir, pName);
   TDirectory.Copy(TDLPaths.Repo('tests\lint\schema'), Result.Dir);
@@ -244,8 +245,17 @@ begin
       var H: TDLProcResult:= T.Dl(['lint-all', '--db', Nr.Db, '--rule', 'repo-visible-drift', '--json']);
       FRec.Add('T1.8 project resolves but names no field repository: an asked repo rule is noted',
         TT4S10.Rx(H.StdErr, 'not run') and TT4S10.Rx(H.StdErr, 'no field repository') and TT4S10.Rx(H.StdErr, 'repo-visible-drift'), 'err=[' + H.StdErr.Trim + ']');
-      var I: TDLProcResult:= T.Dl(['lint-all', '--db', Nr.Db, '--json']);
-      FRec.Add('T1.9 control (LINTJSON-STDERR): a default --json run on a resolvable project keeps stderr empty', (I.StdErr.Trim.Length = 0) or ContainsText(I.StdErr, 'no platform library for this run'), 'err=[' + I.StdErr.Trim + ']');
+      // the runner's engine finds the machine platform library through its drag-lint.json; the private engine has none, so this one run names the real Win64 library in a scratch manifest (read-only use)
+      var LibManifest: string:= TPath.Combine(T.Tmp, 'lib-manifest.json');
+      TFile.WriteAllText(LibManifest, '{"settings":{"defaultPlatform":"Win64"},"indexes":{"outDir":"' + T.Tmp.Replace('\','\\') + '","exclude":[],"sections":[{"name":"Library","db":"' + LibWin64.Replace('\','\\') + '","source":"registry-libraries","platforms":["Win64"],"include":[]}]}}', TEncoding.ASCII);
+      SetEnvironmentVariable('DRAGLINT_MANIFEST', PChar(LibManifest));
+      var I: TDLProcResult;
+      try
+        I:= T.Dl(['lint-all', '--db', Nr.Db, '--json']);
+      finally
+        SetEnvironmentVariable('DRAGLINT_MANIFEST', nil);
+      end;
+      FRec.Add('T1.9 control (LINTJSON-STDERR): a default --json run on a resolvable project keeps stderr empty', I.StdErr.Trim.Length = 0, 'err=[' + I.StdErr.Trim + ']');
       FRec.Add('T1.9b control: and its ifdef / schema rules are not claimed as not run', not TT4S10.Rx(I.StdOut + I.StdErr, 'not run'));
 
       // T2: --rule narrows execution

@@ -1,0 +1,49 @@
+fixture indexed	static+runtime	1	
+no --db / --project: exit 2	static+runtime	1	
+no --output: exit 2	static+runtime	1	
+unknown flag: exit 3	static+runtime	1	
+--max-pages 0: exit 2	static+runtime	1	
+missing index: exit 2	static+runtime	1	
+non-empty folder without the site marker: exit 2, nothing written or removed	static+runtime	1	
+site exits 0	static+runtime	1	
+A1 POSITIVE CONTROL: the fixture has 8 page symbols (3 units + 5 classes / interfaces)	static+runtime	1	
+A1 page count = indexed units + classes / interfaces (sql)	static+runtime	1	
+A1 the summary line names the count	static+runtime	1	
+hub written	static+runtime	1	
+A1 0 dead internal links (pages, hub, search index)	static+runtime	1	
+A1 POSITIVE CONTROL: the link checker finds 2 planted dead links	static+runtime	1	
+A1 every page opens offline: no remote script, style, image or fetch	static+runtime	1	
+A1 POSITIVE CONTROL: the offline check sees a planted remote script	static+runtime	1	
+one chart (svg) per unit page, two per type page	static+runtime	1	
+page loads the shared viewer v1 and the site css	static+runtime	1	
+unit chart: uses -> sibling page link (recentre = link)	static+runtime	1	
+unit chart: the focus opens its declaration (draglint://)	static+runtime	1	
+type chart: ancestor and descendant link to their pages	static+runtime	1	
+A2 Load renders its <exception cref> (EFixError, linked)	static+runtime	1	
+A2 Load renders its <remarks> (para, see cref linked)	static+runtime	1	
+A2 POSITIVE CONTROL: Save (summary only) renders neither	static+runtime	1	
+DocInsight: summary <c> -> code, params, returns	static+runtime	1	
+DocInsight: type remarks on the type page	static+runtime	1	
+private members not listed, but counted	static+runtime	1	
+a short cref resolves (TFixBase on SiteB.TFixLeaf)	static+runtime	1	
+paramref and an entity render (CountShapes)	static+runtime	1	
+unit page lists interface declarations only (CountShapes, FIX_MAX; not THidden)	static+runtime	1	
+an implementation-section class still gets its page	static+runtime	1	
+search index: every page and listed member	static+runtime	1	
+hub tree nests the classes under their unit	static+runtime	1	
+7-bit ASCII output	static+runtime	1	
+hub script, viewer.js and search-index.js parse (node --check)	static+runtime	1	
+A3 second run exits 0	static+runtime	1	
+A3 two runs on an unchanged index: byte-identical trees	static+runtime	1	
+A3 a re-run over its own site (marker) replaces it, byte-identical	static+runtime	1	
+A3 POSITIVE CONTROL: the tree comparer sees a one-byte change	static+runtime	1	
+--max-pages 3: three pages, a note, 0 dead links	static+runtime	1	
+R1 control: a second run into the same folder lays out nothing and reuses every chart	static+runtime	1	
+R2 pages another engine wrote: every chart is laid out again, none reused	static+runtime	1	
+--project without its index: exit 2 naming the index command	static+runtime	1	
+BIG site exits 0	static	1	SKIP-ARM -BigDb not given (a real project index, slow, not in the battery)
+BIG A1 page count = indexed units + classes / interfaces (sql)	static	1	SKIP-ARM -BigDb not given (a real project index, slow, not in the battery)
+BIG A1 0 dead internal links	static	1	SKIP-ARM -BigDb not given (a real project index, slow, not in the battery)
+BIG A1 offline	static	1	SKIP-ARM -BigDb not given (a real project index, slow, not in the battery)
+BIG A3 byte-identical second run	static	1	SKIP-ARM -BigDb not given (a real project index, slow, not in the battery)
+Graphviz dot.exe not found (set DRAGLINT_DOT or install Graphviz; tried: *) -- runner skipped	static	1	SKIP-ARM Graphviz dot.exe missing (runner exits 0 with [SKIP])
