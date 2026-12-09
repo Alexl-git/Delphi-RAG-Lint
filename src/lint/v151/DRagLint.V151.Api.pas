@@ -243,6 +243,22 @@ function V151Host(const AHostId: string): TV151RuleDecl;
 /// </remarks>
 function V151Narrow(const AFindings: TArray<TLintFinding>; const ANarrowRule: string): TArray<TLintFinding>;
 
+/// <summary>1.68 LINTPERF3: opens a lint run scope (lint-all): until V151EndRun a lane may keep a store answer
+/// it computed for one file and reuse it for the next file of the same run, because the index does not
+/// change during the run.</summary>
+/// <remarks>Every call starts a NEW generation, so a lane memo from an earlier run (or a scope a caller
+/// failed to close) is never read again. Not thread-safe: one lint-all per process at a time.
+/// <para>Called from: DRagLint.CLI.RunCommand (lint-all)</para></remarks>
+procedure V151BeginRun;
+
+/// <summary>1.68 LINTPERF3: closes the scope V151BeginRun opened; V151RunGeneration answers 0 again.</summary>
+procedure V151EndRun;
+
+/// <summary>1.68 LINTPERF3: the generation of the open lint run scope; 0 when none is open.</summary>
+/// <returns>A positive number that changes with every V151BeginRun, or 0: a lane memoises across files only
+/// while it is positive and drops its memo whenever it changes (and when the store does).</returns>
+function V151RunGeneration: Integer;
+
 implementation
 
 uses
@@ -251,6 +267,25 @@ uses
   , DRagLint.Core.LintBudget
   ;
 
+var
+  GRunGen : Integer;  { 1.68 LINTPERF3: generation of the last V151BeginRun }
+  GRunOpen: Boolean;  { a scope is open }
+
+procedure V151BeginRun;
+begin
+  Inc(GRunGen);
+  GRunOpen:= True;
+end;
+
+procedure V151EndRun;
+begin
+  GRunOpen:= False;
+end;
+
+function V151RunGeneration: Integer;
+begin
+  Result:= if GRunOpen then GRunGen else 0;
+end;
 function V151Rule(const AId, ACategory, ASeverity, ATitle: string; AEnabled: Boolean;
   const AParams: TArray<TRuleParam>): TV151RuleDecl;
 begin

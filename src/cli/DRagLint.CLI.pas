@@ -5678,7 +5678,8 @@ end; // function ResolveIndexDb
   it was a pointer to the growing findings ARRAY, and every append copied that
   array -- quadratic in the finding count; a TList appends in amortised O(1). }
 const
-  SCAN_SLOTS = 36;
+  SCAN_SLOTS = 38;
+  V151_PROFILE_TOP = 12;  { 1.68 LINTPERF3: v151 lanes listed by name in each profile breakdown }
   { Slots in execution order, named for the routine that owns each -- a hot slot
     should name code to open, not a rule id that several checks can emit. }
   SCAN_NAMES: array[0..SCAN_SLOTS - 1] of string = (
@@ -5693,7 +5694,9 @@ const
     { PF2 (150): the old 'NamingChecker.Check' slot was a window over five checkers }
     'AstChecker.CheckWithHiding', 'AstChecker.CheckEnumBareReadScoped',
     'MissingUsesChecker.Check', 'EnumOrdinalCastChecker.Check', 'NamingChecker.Check',
-    'DeadCodeChecker.Check');
+    'DeadCodeChecker.Check',
+    { 1.68 LINTPERF3: the old 'DeadCodeChecker.Check' slot also carried the L0 / G0 checker units and every v151 lane }
+    'L0/G0 checker units', 'V151Dispatch.CheckFile');
 var
   GScanT     : array[0..SCAN_SLOTS - 1] of Int64; { compute ticks per slot   }
   GScanN     : array[0..SCAN_SLOTS - 1] of Int64; { files the slot ran on    }
@@ -22044,6 +22047,7 @@ var
 begin
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   RuleBudgetResetSummary;
+  TV151Dispatch.SetProfiling(GetEnvironmentVariable('DRAGLINT_PROFILE') <> '');  { 1.68 LINTPERF3: per-lane rows of the profile }
   if RefuseCompileGateWithoutFix(AArgs, 'lint-all') then Exit(2);
   { wave 148 RO: an unknown --rule id was a silent empty report here (lint and lint-project already refuse it). }
   if AArgs.Rule <> '' then
@@ -22509,6 +22513,7 @@ begin
           for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
             PasPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),  // dl:ok large-magic-number@489a -- REVIEWED 2026-12-03 INT-165: catalog default thresholds passed through ThresholdFor (the config overrides them)
             Cfg.ThresholdFor('message-chain', 4), Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
+        ScanMark(35);  // dl:ok magic-literal, large-magic-number -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity
         { Clippy-parity wave (L0): the seven new per-file checker units. }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_CONTROL_FLOW) then
           for F in DRagLint.Diagnostics.ControlFlowChecks.TControlFlowChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
@@ -22540,6 +22545,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_LIFETIME_SHAPE) then
           for F in TLifetimeShapeChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath),
               (Nr = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}True)) do ScanList.Add(F);
+        ScanMark(36);  // dl:ok magic-literal, large-magic-number -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity
         { v151 lane FRAME: the v151 rule lanes, per file (same hook as DoLint). }
         if V151Wanted then
           for var V151Nr: string in V151Runs do
@@ -22549,7 +22555,7 @@ begin
             for F in TV151Dispatch.CheckFile(FileCtx) do
               if (Length(V151Runs) = 1) or SameText(F.RuleId, V151Nr) then ScanList.Add(F);
           end;
-        ScanMark(35);  // dl:ok magic-literal@4d39, large-magic-number@4d39 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
+        ScanMark(37);  // dl:ok magic-literal@4d39, large-magic-number@4d39 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
       except
         on E: Exception do Writeln(ErrOutput, Format('lint-all: skip %s (%s: %s)', [ExtractFileName(PasPath), E.ClassName, E.Message]));
       end; // try
@@ -22612,6 +22618,8 @@ begin
         Writeln(ErrOutput, Format('    %-28s %9.4f s  (%d file(s), %.2f ms/file)',
           [SCAN_NAMES[K], GScanT[K] / TStopwatch.Frequency, GScanN[K],
            GScanT[K] * 1000 / (TStopwatch.Frequency * Max(1, GScanN[K]))]));
+    for var PLine: string in TV151Dispatch.ProfileLines({AProject=}False, V151_PROFILE_TOP) do  { 1.68 LINTPERF3: the V151Dispatch.CheckFile row by lane }
+      Writeln(ErrOutput, '      v151 lane ' + PLine);
     Writeln(ErrOutput, Format('    %-28s %9.4f s  <-- the quadratic accumulation, measured at last',
       ['(Findings append)', GScanAppend / TStopwatch.Frequency]));
     Writeln(ErrOutput, Format('      %-26s %d bound-ref lookup(s), %d store read(s)',
@@ -22896,6 +22904,8 @@ begin
   LintPhase('doc-drift');
   if LintRuleWants(Nr, LINT_GATE_DOC_DRIFT) then
     Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(Store, DocRenderOptionsFor(AArgs, ProjectDb));
+  { 1.68 LINTPERF3: the v151 CheckProject lanes get a row of their own -- doc-drift's row carried them (ORM3 SERVER 532 s, of which TDocDrift 293 s). }
+  LintPhase('v151 project checks');
   { 1.52.2 Q5 (owner): unit-not-in-dpr covers the whole compile closure minus the library /
     third-party roots; computed once, for the host check below and the v152 PROJ2 lane (O05). }
   var DprLibRoots: TArray<string>:= nil;
@@ -22929,6 +22939,8 @@ begin
       V151SibOwned.Free;
     end;
   end;
+  if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then  { 1.68 LINTPERF3: the lanes of the row above }
+    for var PLine: string in TV151Dispatch.ProfileLines({AProject=}True, V151_PROFILE_TOP) do Writeln(ErrOutput, '    v151 lane ' + PLine);
   { v0.77: cross-file + within-file clone detection (#6). Runs ONLY here in
     lint-all (never the per-file Check) so within-file clones are reported once. }
   LintPhase('duplicate-code');
@@ -28284,6 +28296,18 @@ begin
   var Before: TDictionary<string, string>:= TDictionary<string, string>.Create(ANameToDb);
   try
     AddDiscoveredPeers(AArgs.DbPath, AArgs.ProjectPath, IsCopy, ANameToDb);
+    { 1.68 LINTPERF3: a --library-db of this run is the platform library, never a sibling project --
+      a copy set that keeps the library beside its project copies (a lane's db\ folder) had every
+      cross-project pass open and scan the multi-GB library as a peer. }
+    for var Key: string in ANameToDb.Keys.ToArray do
+      if not Before.ContainsKey(Key) then
+        for var Lib: string in AArgs.LibraryDbs do
+          if (Lib <> '') and SameText(ExpandFileName(Lib), ExpandFileName(ANameToDb[Key])) then
+          begin
+            PeerTrace('sibling-skipped-library ' + Key + ' -> ' + ANameToDb[Key]);
+            ANameToDb.Remove(Key);
+            Break;
+          end;
     for var Pair: TPair<string, string> in ANameToDb do
       if not Before.ContainsKey(Pair.Key) or (Before[Pair.Key] <> Pair.Value) then
         PeerTrace('sibling-discovered ' + Pair.Key + ' -> ' + Pair.Value);
@@ -31582,9 +31606,11 @@ begin
     else if Args.Command = 'check-unit'        then Result:= DoCheckUnit       (Args)
     else if Args.Command = 'lint-all'          then
     begin
+      V151BeginRun;  { 1.68 LINTPERF3: the v151 lanes may reuse a store answer across the files of this run }
       try
         Result:= DoLintAll(Args);
       finally
+        V151EndRun;
         BatchChannelClose;
       end;
     end

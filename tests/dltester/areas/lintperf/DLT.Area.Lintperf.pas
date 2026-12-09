@@ -10,6 +10,7 @@ implementation
 
 uses
   DLT.Lintperf.HotSpots,
+  DLT.Lintperf.ProjectPhase,
   DLT.Lintperf.TaintFanOut;
 
 end.

@@ -1503,6 +1503,7 @@ Described in:
 * [Data-module rules](../../docs/wiki/datamodule-rules.md)
 * [Index-backed form and call rules](../../docs/wiki/v167-rc-g4.md)
 * [Taint sinks: format string, open redirect, regex injection](../../docs/wiki/v167-rc-g5.md)
+* [Faster lint-all project phase](../../docs/wiki/lint-all-project-phase-speed.md)
 
 ### lint-project
 

@@ -207,6 +207,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [exceptions-sync](Features) | `exceptions-sync` |  |
 | [explain](explain) | `explain` |  |
 | [Fast one-file lint on a large index](one-file-lint-speed) | `lint` |  |
+| [Faster lint-all project phase](lint-all-project-phase-speed) | `lint-all` |  |
 | [Field repository DFM lint rules (repo-size-drift and five more)](repo-lint-rules) | `lint-all`; `lint-all` |  |
 | [Field repository lookup lint rules (keyfields drift, dataset missing)](repo-lint-rules) | `lint-all`; `lint-all` |  |
 | [Finalization reaching a unit already finalized (lint rule)](finalization-after-dependency) | `lint-all` |  |

@@ -1658,6 +1658,7 @@ type
 var
   Findings: TList<TLintFinding>;
   Rows    : TArray<TDuplicateDeclSite>;
+  DeclSites: TArray<TDuplicateDeclSite>;  { 1.68 LINTPERF3: FindGlobalDeclSites read once for every CompareReferencedTypes (nil = not read yet) }
 
   { Lowercased, with whitespace significant ONLY between two word characters.
     See the tbltdistrcount note above -- this is the difference between an
@@ -1817,7 +1818,8 @@ var
 
   begin
     Result:= rrUnresolved;
-    AllSites:= AStore.FindGlobalDeclSites;
+    if DeclSites = nil then DeclSites:= AStore.FindGlobalDeclSites;  { same rows, same order: the index does not change during the run }
+    AllSites:= DeclSites;
     NameText:= ReferencedNames(Rows[AFrom].Signature);
     if NameText = '' then Exit;
     Names     := NameText.Split([', ']);
@@ -5655,6 +5657,9 @@ begin
       for var Fs in CollectFormatSettingsNonAssignWrites(AStore) do Findings.Add(Fs);
     Lap(FORMATSETTINGS_MODIFIED_RULE);
     { datamodule-form-global (1.42 lane ruleset; ON since 1.52 DEFAULTS): whole-project by nature (both ends live in the index). }
+    { 1.68 LINTPERF3: the four InitSections collectors below share one index graph (BeginInitGraphShare). }
+    BeginInitGraphShare;
+    try
     if WantRule(INIT_ORDER_HAZARD_RULE) and OptedIn(INIT_ORDER_HAZARD_RULE) then
       for var Is_ in CollectInitOrderHazard(AStore) do Findings.Add(Is_);
     Lap('init-order-hazard');
@@ -5671,6 +5676,9 @@ begin
     if WantRule(GLOBAL_NEVER_FREED_RULE) and OptedIn(GLOBAL_NEVER_FREED_RULE) then
       for var Is_ in CollectGlobalNeverFreed(AStore, ALibraryStore) do Findings.Add(Is_);
     Lap('global-set-in-init-never-freed');
+    finally
+      EndInitGraphShare;
+    end;
     if WantRule(DATAMODULE_FORM_GLOBAL_RULE) and OptedIn(DATAMODULE_FORM_GLOBAL_RULE) then
       for var Dm in CollectDataModuleFormGlobal(AStore, ALibraryStore) do Findings.Add(Dm);
     Lap('datamodule-form-global');
