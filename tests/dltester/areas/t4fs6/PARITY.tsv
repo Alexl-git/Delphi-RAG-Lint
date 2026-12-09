@@ -305,3 +305,60 @@ autotest__run_init_verb	INIT-RUN-<*>)	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	h
 autotest__run_init_verb	-- run_init_verb	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	harvest/loop label; ids are the expanded cases
 autotest__run_mcp_args_leak	ASSERT: <*> calls with arguments	TDLT4fs6McpArgsLeakTest.T1McpArgsLeakCheck	exe	harvest/loop label; ids are the expanded cases
 autotest__run_v152_ASYNC_hover	runner: <*>	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	catch arm: a setup exception fails every case of the fixture
+autotest__run_control_channel_guard	H-S2 engine HS exited promptly after its 3 s store close (< 8500 ms from the request; measured 6.1 s fixed, 11.2 s with the 5 s reply join)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1a index engine announces a control pipe (the gate widened beyond lsp/cycles)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1b index is mid-walk when asked (not finished)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1d 1.39.1: the listing labels the index engine index, not lsp	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1c shutdown verb exits 0 and reports the index engine exiting	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1d index process exited by itself with the stand-down code 4 (not killed)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1e no -wal / -shm left behind	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1f database integrity_check ok	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1g stopped part-way: some files committed, not all	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1h the same command resumes and exits 0	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1i resumed index holds every file	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1j integrity_check ok after the resume	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W2a lint-all announces a control pipe	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W2b shutdown verb reports the lint-all engine exiting	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W2c lint-all exited with the stand-down code 4	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W2d stderr says PARTIAL	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W2e database untouched by lint-all (integrity ok, no sidecar)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W-P1 an unasked index completes, exit 0, every file present	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W-P2 the pipe is gone with the process	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST1a an index run holds the target image	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST1b stager exits 0 (staged) instead of REFUSING to stage over an index run	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST1c the index run stood down through the channel (exit 4), it was not killed	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST1d the stager reports nothing was killed	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST1e the target is the fresh build	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST1f the interrupted index left a consistent database, no sidecar	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST2a a serve engine (no channel) holds the target image	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST2b LAST RESORT: with no channel to ask, the holder is stopped and staging succeeds	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST2c the serve engine is gone and the target is the fresh build	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST3 the installer stops the old engine through the channel before installing (StopRunningEngines called from PrepareToInstall)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	32-bit run produced replies	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	the child image is bin\DelphiLSP.exe (positive control)	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	no 64-bit server was spawned	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@32 carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@64 carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	direct 32-bit carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@32 == proxy@64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@32 == direct 32-bit	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	the 64-bit default spawned bin64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	direct run 1 produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	direct run 2 produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	DelphiLSP is deterministic for this session	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	the reference produces only exit codes this guard knows about	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	proxied run produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	reply stream is byte-identical to a direct connection	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	the relay does not invent an exit code of its own	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	carries the initialize capabilities reply	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	carries a real completion result	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	carries the shutdown reply	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	framing survived: every reply has a Content-Length header	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	initialize answered through the proxy	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	the proxy has exactly one DelphiLSP child (positive control)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	the proxy exits once its child is gone	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	the child's -1 is relayed (the owner's 4294967295)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	stderr names the child's code and that it came before shutdown	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	the decoy DelphiLSP is running before <*> (positive control)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	<*> passes	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	the decoy survives <*>	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check

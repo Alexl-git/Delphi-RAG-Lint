@@ -1,0 +1,37 @@
+# autotest__run_index_never_downgrades_resolver	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_index_never_downgrades_resolver.ps1.log
+V0 info --json reports the resolver version	static+runtime	1	
+V1 fixture index exits 0	static+runtime	1	
+V2 fixture has NO pending -wal	static+runtime	1	
+V3 fixture resolver stamp carries the engine resolver version	static+runtime	1	
+R0 exit 0	static+runtime	1	
+R0 no refusal	static+runtime	1	
+R0 stamp unchanged	static+runtime	1	
+<*> precondition: planted stamp is in the main file	static+runtime	4	
+<*> REFUSES (exit 2)	static+runtime	5	
+<*> names the database's resolver version	static+runtime	4	
+<*> names the engine's resolver version	static+runtime	4	
+<*> says it refused	static+runtime	4	
+<*> did NOT announce a re-derive	static+runtime	4	
+<*> file byte-identical	static+runtime	4	
+<*> stamp still the NEWER one	static+runtime	5	
+R2 precondition: a lexical trap exists in one direction or the other	static+runtime	1	
+R2 REFUSES (exit 2)	static+runtime	1	
+R2 file byte-identical	static+runtime	1	
+R2-mirror: a numerically OLDER stamp (<*>) that sorts lexically NEWER is NOT refused	static	1	SKIP-ARM runs only when no lexically-lower trap version exists for the engine's digits (1.67.x has one)
+R2-mirror: the stamp is re-derived to the engine's own resolver version	static	1	SKIP-ARM runs only when no lexically-lower trap version exists for the engine's digits (1.67.x has one)
+R3 exit 0	static+runtime	1	
+R3 re-derive announced	static+runtime	1	
+R3 stamp is now the engine version	static+runtime	1	
+R3 no refusal text	static+runtime	1	
+R4 exit 0	static+runtime	1	
+R4 no refusal	static+runtime	1	
+R4 stamp written	static+runtime	1	
+N1 a note about the resolver is printed	static+runtime	1	
+N1 it calls the index NEWER	static+runtime	1	
+N1 it does NOT advise re-deriving with --resolve-only	static+runtime	1	
+N1 CONTROL: an OLDER stamp still gets the re-derive advice	static+runtime	1	
+R5 precondition: the manifest section built	static+runtime	1	
+R5 exits non-zero	static+runtime	1	
+R5 names both versions	static+runtime	1	
+R5 file byte-identical	static+runtime	1	
+R5 stamp still the NEWER one	static	1	SKIP-ARM not printed in the seed run (folded into the <*> stamp still the NEWER one group)

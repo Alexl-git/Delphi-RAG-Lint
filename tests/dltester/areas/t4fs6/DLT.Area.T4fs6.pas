@@ -12,6 +12,8 @@ uses
   DLT.T4fs6.ControlChannelGuard,
   DLT.T4fs6.InitVerb,
   DLT.T4fs6.LspProxyBitsGuard,
+  DLT.T4fs6.LspProxyByteIdentityGuard,
+  DLT.T4fs6.ProxyChildKilled,
   DLT.T4fs6.LspWatchPascalGuard,
   DLT.T4fs6.McpAnswers,
   DLT.T4fs6.McpArgsLeak,

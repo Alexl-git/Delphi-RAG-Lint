@@ -19,3 +19,4 @@ run_migrate_dbs_keeps_unmodelled_keys.ps1 -> DLT.T4fs8.MigrateDbsKeepsUnmodelled
 run_no_engine_beside_bpl.ps1 -> DLT.T4fs8.NoEngineBesideBpl   (check-for-check, labels in parity\labels\autotest__run_no_engine_beside_bpl.labels)
 run_ownroots_default_note.ps1 -> DLT.T4fs8.OwnrootsDefaultNote   (check-for-check, labels in parity\labels\autotest__run_ownroots_default_note.labels)
 run_ownroots_exclude.ps1 -> DLT.T4fs8.OwnrootsExclude   (check-for-check, labels in parity\labels\autotest__run_ownroots_exclude.labels)
+run_index_never_downgrades_resolver.ps1 -> DLT.T4fs8.IndexNeverDowngradesResolver   (check-for-check, 58 tests, labels in parity\labels\autotest__run_index_never_downgrades_resolver.labels; DTEST-PARITY TC2)

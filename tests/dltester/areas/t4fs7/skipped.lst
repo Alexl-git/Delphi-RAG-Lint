@@ -1,4 +1,1 @@
-run_proptree_prop_type_scope	619-line runner that builds scratch library DBs; needs a DLTester redesign (dedicated scratch fixture + library DB helper) -- NOT twinned in s7
-run_dfm_properties_151	python fixture plus a real DB; ON/OFF via DRAGLINT_NO_FILE_FACTS needs the FireDAC SQLite corruption workaround (precedent t2g1) -- NOT twinned in s7
-run_index_never_downgrades_resolver	writes a stamp into a DB through DlSqlite; FireDAC SQLite risk -- NOT twinned in s7
 run_docs_surface_harvest_lib	tests a PowerShell library itself plus featuregen; no engine behaviour to twin (runner stays until the parity-gate plan decides)

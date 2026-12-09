@@ -8,8 +8,8 @@ unit DLT.T4fs6.ControlChannelGuard;
 /// pipe; D: --dry-run lists and changes nothing; K: a KILLED reader leaves -shm (control for S5); S: graceful stand-down (exit 0, no sidecar, md5
 /// unchanged, audit names the asking pid); B: a busy engine answers `busy` and stays unchanged; F1/F2: --force only after a refusal, loudly; H, H-S,
 /// H-P: a host hanging in its store close gets `stand-down started but not finished` after the grace.</summary>
-/// <remarks>75 tests, 1:1 with the runner's Check lines of the sections above. UNTWINNED (listed in TWINNED.txt): W (index / lint-all stand-down with
-/// exit code 4, W-P) and ST (build\stage-engine.ps1 and the installer script). Live stdio over TS6Live / TT4fPipe on private-engine children whose
+/// <remarks>104 tests, check for check with the runner. The W / W-P / ST sections (index and lint-all stand-down with exit code 4, build\stage-engine.ps1 and
+/// the installer script) are DLT.T4fs6.ControlWide. Live stdio over TS6Live / TT4fPipe on private-engine children whose
 /// pids come from the Toolhelp diff of this process's children; the named pipe client, DACL reader and netstat parse are native. The B arm sends a
 /// 9000-procedure unit; every engine is killed in the finally. Category t4fs6.</remarks>
 
@@ -52,7 +52,8 @@ uses
   DLT.T4f.Common,
   DLT.T4fs2.Common,
   DLT.T4fs4.Common,
-  DLT.T4fs6.Common;
+  DLT.T4fs6.Common,
+  DLT.T4fs6.ControlWide;
 
 const
   ID_V1 = 'V1 fixture index exits 0';
@@ -123,7 +124,7 @@ const
   ID_H4 = 'H4 engine H still exits once its store close returns';
   ID_HS0 = 'H-S0 engine HS answered initialize';
   ID_HS1 = 'H-S1 reply is the busy "not finished" answer';
-  ID_HS2 = 'H-S2 engine HS exited promptly after its 3 s store close (< 8500 ms from the request)';
+  ID_HS2 = 'H-S2 engine HS exited promptly after its 3 s store close (< 8500 ms from the request; measured 6.1 s fixed, 11.2 s with the 5 s reply join)';
   ID_HS3 = 'H-S3 the audit names the grace in ms, not 0 s';
   ID_HP0 = 'H-P0 engine HP answered initialize';
   ID_HP1 = 'H-P1 reply is exiting<TAB>pid...';
@@ -810,6 +811,7 @@ begin
   Busy;
   Force;
   Hang;
+  TS6Wide.Run(FRec, FFx.Work, FPristine);
 end;
 
 procedure TDLT4fs6ControlChannelGuardTest.SetupFixture;
@@ -833,12 +835,18 @@ begin
   FRec.AssertCheck(pId);
 end;
 
-initialization
-  //REGISTRY-BEGIN
-  TC4Registry.Add('T1ControlChannelGuardCheck', [ID_V1, ID_V2, ID_L1, ID_L2, ID_L3, ID_N1, ID_N2A, ID_N2B, ID_N2C, ID_N2P, ID_T1, ID_T2, ID_T3, ID_T3P, ID_T4, ID_T5,
+function AllIds: TArray<string>;
+begin
+  Result:= [ID_V1, ID_V2, ID_L1, ID_L2, ID_L3, ID_N1, ID_N2A, ID_N2B, ID_N2C, ID_N2P, ID_T1, ID_T2, ID_T3, ID_T3P, ID_T4, ID_T5,
     ID_T6, ID_U1, ID_U2, ID_U3, ID_U4, ID_G0, ID_G1, ID_D1, ID_D2, ID_D2B, ID_D3, ID_D4, ID_D5, ID_D6, ID_D7, ID_D8, ID_K1, ID_K2, ID_S1, ID_S2, ID_S3, ID_S4, ID_S5,
     ID_S6, ID_S7, ID_S8, ID_S9, ID_S10, ID_B0, ID_B1, ID_B2, ID_B3, ID_B4, ID_B5, ID_F10, ID_F11, ID_F12, ID_F13, ID_F14, ID_F20, ID_F21, ID_F22, ID_F23, ID_F24,
-    ID_F25, ID_H0, ID_H1, ID_H2, ID_H3, ID_H4, ID_HS0, ID_HS1, ID_HS2, ID_HS3, ID_HP0, ID_HP1, ID_HP2, ID_HP3, ID_HP4]);
+    ID_F25, ID_H0, ID_H1, ID_H2, ID_H3, ID_H4, ID_HS0, ID_HS1, ID_HS2, ID_HS3, ID_HP0, ID_HP1, ID_HP2, ID_HP3, ID_HP4];
+  Result:= Result + TS6Wide.Ids;
+end;
+
+initialization
+  //REGISTRY-BEGIN
+  TC4Registry.Add('T1ControlChannelGuardCheck', AllIds);
   //REGISTRY-END
   TDUnitX.RegisterTestFixture(TDLT4fs6ControlChannelGuardTest);
 

@@ -1,0 +1,9 @@
+# autotest__run_v1523_PROXY_child_killed	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v1523_PROXY_child_killed.ps1.log
+initialize answered through the proxy	static+runtime	1	
+the proxy has exactly one DelphiLSP child (positive control)	static+runtime	1	
+the proxy exits once its child is gone	static+runtime	1	
+the child's -1 is relayed (the owner's 4294967295)	static+runtime	1	
+stderr names the child's code and that it came before shutdown	static+runtime	1	
+the decoy DelphiLSP is running before <*> (positive control)	static+runtime	2	
+<*> passes	static+runtime	2	
+the decoy survives <*>	static+runtime	2	

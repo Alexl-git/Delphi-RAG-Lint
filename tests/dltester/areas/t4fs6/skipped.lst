@@ -1,2 +1,1 @@
-run_lsp_proxy_byte_identity_guard	every check plays a recorded session through RAD Studio's DelphiLSP.exe (Agent child processes, dl:serial proxy family) and compares reply bytes with the proxy's; there is no engine-only arm -- redesign: spawn DelphiLSP inside a Job Object next to the proxy once such an IDE component may run on the shared host; skipped (IDE component)
-run_v1523_PROXY_child_killed	case A kills the DelphiLSP child of `lsp --proxy` (needs bin64\DelphiLSP.exe, the runner SKIPs without it); case B runs two other runners with a foreign DelphiLSP decoy -- redesign: A with TT4fPipe + TS4Proc.ChildOf once a stub child is staged; B is a runner of runners; skipped (IDE component)
+

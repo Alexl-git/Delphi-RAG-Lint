@@ -15,6 +15,8 @@ uses
   DLT.T4fs7.GhostOwnership,
   DLT.T4fs7.McpRenameRefusals,
   DLT.T4fs7.NeighborsGraphExport,
+  DLT.T4fs7.DfmProperties151,
+  DLT.T4fs7.ProptreePropTypeScope,
   DLT.T4fs7.QueryCaseInsensitive,
   DLT.T4fs7.ServeMultidbWarningGuard,
   DLT.T4fs7.ServeWireUtf8,
