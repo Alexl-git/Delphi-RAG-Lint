@@ -1,0 +1,30 @@
+setup: both scratch DBs exist	static+runtime	1	
+A: an unexplained table delta fails (exit 1)	static+runtime	1	
+A: CONTROL: old vs an identical copy passes (exit 0)	static+runtime	1	
+B: at least one table changed between the two DBs	static+runtime	1	
+B: every changed table explained in the right direction -> exit 0	static+runtime	1	
+B: CONTROL: an Explain row with the wrong direction does not explain (exit 1)	static+runtime	1	
+C: OldDb == NewDb -> exit 2	static+runtime	1	
+C: a DB inside a _D-RAG folder is refused -> exit 2	static+runtime	1	
+D: equal summaries pass	static+runtime	1	
+D: parse-errors grown fails	static+runtime	1	
+D: committed != attempted fails	static+runtime	1	
+D: a project in one log only fails	static+runtime	1	
+D: logs with no summary line fail (not vacuous)	static+runtime	1	
+E: true controls pass	static+runtime	1	
+E: a false control fails	static+runtime	1	
+E: a control whose query fails is a FAIL, not a skip	static+runtime	1	
+E: an empty controls file fails	static+runtime	1	
+G: setup: OLD holds 0 project copies, NEW exactly 1 (the instrument)	static+runtime	1	
+G: a run whose only growth is a project copy passes, with a 1 project copies line	static+runtime	1	
+G: the copy rows are counted apart (files / symbols same, [copy rows 0 -> n])	static+runtime	1	
+G: setup: the drop fixture really changes ProjA.dpr	static+runtime	1	
+G: CONTROL: a symbol dropped from a common file still fails (symbols UNEXPLAINED)	static+runtime	1	
+G: CONTROL: a new file that is not a copy still fails (files UNEXPLAINED, named not a copy)	static+runtime	1	
+H: setup: OLD 2 '?' rows and no copy; NEW 2 copies, 3 rows naming a copy unit, 1 '?' row (the instrument)	static+runtime	1	
+H: rows naming a copy unit and the '?' row a copy replaced are copy rows (init_deps same, [copy rows 1 -> 3]); exit 0	static+runtime	1	
+H: setup: the control really edits GInit2.pas	static+runtime	1	
+H: CONTROL: a '?' row that vanished with NO row into a copy still fails (init_deps down, UNEXPLAINED)	static+runtime	1	
+F: -Snapshot writes the fingerprint	static+runtime	1	
+F: -Compare on an untouched DB passes	static+runtime	1	
+F: -Compare after a write fails	static+runtime	1	

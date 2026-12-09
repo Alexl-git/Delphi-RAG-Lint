@@ -1,0 +1,15 @@
+the fixture indexed	static+runtime	1	
+a fresh index carries a resolver stamp	static+runtime	1	
+the calls pass is skipped	static+runtime	1	
+and it does NOT claim the resolver changed	static+runtime	1	
+the stamp was actually aged on disk	static+runtime	1	
+it announces the resolver change	static+runtime	1	
+and the calls pass RUNS	static+runtime	2	
+as a WHOLE-DB pass	static+runtime	3	
+the stamp was actually removed on disk	static+runtime	1	
+and this is a genuinely UNCHANGED corpus, so nothing else can force the pass	static+runtime	1	
+it says the DB carries no resolver stamp	static+runtime	1	
+and the stamp is restored, so it now tells the truth	static+runtime	1	
+manifest fixture present	static	1	SKIP-ARM fixtures\manifest\global.drag-lint.json absent (the runner prints it only then, as a FAIL)
+it announces the walk-skip	static+runtime	1	
+and the calls pass RUNS anyway	static+runtime	1	

@@ -1,0 +1,13 @@
+fixture indexed	static+runtime	1	
+V1 A wrote GetValue's via line naming AUse	static+runtime	1	
+V2 the merged via line KEEPS the other project's AUse	static+runtime	1	
+V2 the merged via line gains BUse	static+runtime	1	
+V3 adoption tags both: [A]AUse.UseIt and [B]BUse.UseIt	static+runtime	1	
+V3 the second via line (Twin, only B renders it) is kept by A's write	static+runtime	1	
+V4 A sees no doc-drift on MarkProv	static+runtime	1	
+V4 B sees no doc-drift on MarkProv	static+runtime	1	
+V4 idempotent under A	static+runtime	1	
+V4 idempotent under B	static+runtime	1	
+C1 A sees doc-drift once its own use is gone	static+runtime	1	
+C1 A's write reaps [A]AUse and keeps [B]BUse	static+runtime	1	
+S1 no stray lint-report-<date>.txt written into the caller cwd	static+runtime	1	
