@@ -1,5 +1,6 @@
 <#
-  run_v151_TXT_chars.ps1 -- raw-byte text rules of lane TXT: bidi-control, invisible-char, control-char, file-header.
+  run_v151_TXT_chars.ps1 -- raw-byte text rules of lane TXT: bidi-control, invisible-char, control-char, file-header,
+  and (1.68 SCAGAPS) the byte-level encoding rules source-utf8-without-bom and source-non-ascii.
   Fixtures are generated as BYTES at run time (the repo's .pas/.dfm files are 7-bit ASCII, so a fixture with a
   bidi mark or a NUL cannot live in tests\lint). Every must-fire has a positive control: --disable <id> -> gone.
   Usage: pwsh -File tests\autotest\run_v151_TXT_chars.ps1 -Exe <drag-lint.exe>
@@ -110,7 +111,34 @@ try {
   Check 'file-header: --disable removes it (positive control)' ((Count (@(Lint $miss @('--enable','file-header','--disable','file-header'))) 'file-header') -eq 0)
   Check 'file-header: OFF by default' ((Count (@(Lint $miss)) 'file-header') -eq 0)
   Check 'file-header: no template file -> silent' ((Count (@(Lint $ok @('--enable','file-header'))) 'file-header') -eq 0)
-}
+
+  # 1.68 SCAGAPS bug: a UTF-16 byte order mark is the encoding, not an invisible character at 1:1
+  $u16le = Put 'u16le.pas' (JoinB @([byte[]](0xFF,0xFE), [Text.Encoding]::Unicode.GetBytes($head + "// plain`r`n" + $tail)))
+  Check 'UTF-16 LE file: no invisible-char for the byte order mark' ((Count (@(Lint $u16le)) 'invisible-char') -eq 0)
+  $u16be = Put 'u16be.pas' (JoinB @([byte[]](0xFE,0xFF), [Text.Encoding]::BigEndianUnicode.GetBytes($head + "// plain`r`n" + $tail)))
+  Check 'UTF-16 BE file: no invisible-char for the byte order mark' ((Count (@(Lint $u16be)) 'invisible-char') -eq 0)
+  $u16z = Put 'u16z.pas' (JoinB @([byte[]](0xFF,0xFE), [Text.Encoding]::Unicode.GetBytes($head + "// a" + [string][char]0x200B + "b`r`n" + $tail)))
+  Check 'UTF-16 LE file: a real U+200B is still invisible-char line 4' (Has (@(Lint $u16z)) 'invisible-char' 4)
+
+  # 1.68 SCAGAPS source-utf8-without-bom: U+00FC (C3 BC) in a string literal of a BOM-less UTF-8 unit, line 4 col 14
+  $u8 = Put 'u8nobom.pas' (JoinB @((Asc $head), (Asc "const C = 'Gr"), [byte[]](0xC3,0xBC), (Asc "ezi';`r`n"), (Asc $tail)))
+  # positive-control: source-utf8-without-bom
+  Check 'source-utf8-without-bom fires at line 4 col 14' (Has (@(Lint $u8)) 'source-utf8-without-bom' 4 14)
+  Check 'source-utf8-without-bom: --disable removes it (positive control)' ((Count (@(Lint $u8 @('--disable','source-utf8-without-bom'))) 'source-utf8-without-bom') -eq 0)
+  $u8bom = Put 'u8bom.pas' (JoinB @([byte[]](0xEF,0xBB,0xBF), (Asc $head), (Asc "const C = 'Gr"), [byte[]](0xC3,0xBC), (Asc "ezi';`r`n"), (Asc $tail)))
+  Check 'source-utf8-without-bom: silent with a UTF-8 BOM' ((Count (@(Lint $u8bom)) 'source-utf8-without-bom') -eq 0)
+  $u8cp = Put 'u8cp.pas' (JoinB @((Asc "{`$CODEPAGE UTF8}`r`n"), (Asc $head), (Asc "const C = 'Gr"), [byte[]](0xC3,0xBC), (Asc "ezi';`r`n"), (Asc $tail)))
+  Check 'source-utf8-without-bom: silent under {$CODEPAGE UTF8}' ((Count (@(Lint $u8cp)) 'source-utf8-without-bom') -eq 0)
+  $cp = Put 'cp1252.pas' (JoinB @((Asc $head), (Asc "const C = 'Gr"), [byte[]](0xFC), (Asc "ezi';`r`n"), (Asc $tail)))
+  Check 'source-utf8-without-bom: silent for a cp1252 file' ((Count (@(Lint $cp)) 'source-utf8-without-bom') -eq 0)
+  Check 'source-utf8-without-bom: silent when the UTF-8 text is only in a comment' ((Count (@(Lint $acc)) 'source-utf8-without-bom') -eq 0)
+
+  # 1.68 SCAGAPS source-non-ascii (policy, OFF)
+  Check 'source-non-ascii: OFF by default' ((Count (@(Lint $cp)) 'source-non-ascii') -eq 0)
+  # positive-control: source-non-ascii
+  Check 'source-non-ascii fires on a cp1252 byte at line 4 col 14' (Has (@(Lint $cp @('--enable','source-non-ascii'))) 'source-non-ascii' 4 14)
+  Check 'source-non-ascii: a byte order mark is reported at 1:1' (Has (@(Lint $u8bom @('--enable','source-non-ascii'))) 'source-non-ascii' 1 1)
+  Check 'source-non-ascii: a 7-bit ASCII file is clean' ((Count (@(Lint $ok @('--enable','source-non-ascii'))) 'source-non-ascii') -eq 0)}
 finally {
   [IO.Directory]::Delete($work, $true)
 }

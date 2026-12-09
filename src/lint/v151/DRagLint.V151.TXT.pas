@@ -124,6 +124,16 @@ uses
 
 const
   UTF8_BOM_LEN = 3; { EF BB BF }
+  UTF8_BOM: array[0..2] of Byte = ($EF, $BB, $BF);
+  UTF16LE_BOM: array[0..1] of Byte = ($FF, $FE);
+  UTF16BE_BOM: array[0..1] of Byte = ($FE, $FF);
+
+{ True when ABytes starts with a UTF-16 LE or BE byte order mark. }
+function HasUtf16Bom(const ABytes: TBytes): Boolean;
+begin
+  Result:= (Length(ABytes) >= Length(UTF16LE_BOM))
+    and (CompareMem(@ABytes[0], @UTF16LE_BOM[0], Length(UTF16LE_BOM)) or CompareMem(@ABytes[0], @UTF16BE_BOM[0], Length(UTF16BE_BOM)));
+end;
 
 class procedure TV151TXTRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
@@ -172,6 +182,10 @@ begin
       re-reads a BOM file with an invalid byte as CP1252 (B07), which turns that byte into a
       valid character and hid the invalid-UTF-8 control-char finding. }
     Utf8:= if HadBom then Copy(ABytes, UTF8_BOM_LEN, MaxInt) else EnsureUtf8Bytes(ABytes);
+    { 1.68 SCAGAPS: a UTF-16 LE / BE file is decoded WITH its byte order mark (TEncoding.GetString keeps it), so
+      the mark came back as U+FEFF at 1:1 and was reported as invisible-char. It is the encoding, not text: drop it. }
+    if (not HadBom) and HasUtf16Bom(ABytes) and (Length(Utf8) >= UTF8_BOM_LEN) and CompareMem(@Utf8[0], @UTF8_BOM[0], UTF8_BOM_LEN) then
+      Utf8:= Copy(Utf8, UTF8_BOM_LEN, MaxInt);
     if Wants.Control or Wants.Bidi or Wants.Invis then
       TxtScanChars(Utf8, HadBom, AFilePath, Wants, Found);
     if IsPas and (ACtx.Wants('todo-comment') or ACtx.Wants('hardcoded-string') or ACtx.Wants('file-header')) then
