@@ -1,0 +1,274 @@
+autotest__run_v156_WIKIGEN	A0 restore the fixture repository	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	A1 no --out = exit 2	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	A1b the canonical --output spelling works as --out does	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	A2 run exits 0, 2 written	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	A3 note: no project index	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	A4 pages: CUSTOMER.md and ORDERS.md	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	A5 caption heading, anchor and entity	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	A6 CRLF only (no bare LF)	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	A7 dl:wiki block with TABLE.FIELD alias	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	A8 fields sorted: CITY before ID before NAME	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	A9 summary prose printed	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	B1 second run: 0 written, 2 unchanged	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	B2 --per-field: CUSTOMER.CITY.md exists, table page links it	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	B3 --per-field: table page has no field section (positive control: default page has)	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	B4 --table narrows to ORDERS.md only	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	B5 --dry-run writes nothing, reports 2	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	C1 stale generated page listed, never deleted	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	C2 hand-written page and live pages are not stale (positive control: C1)	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	D1 shown / edited / code / by-name sections	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	D2 also shown as (project text) and older-copy note	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	D3 no project sections without --db (positive control: D1)	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_v156_WIKIGEN	D4 file names only, no folder	TDLT4fs16WikigenTest.T1S16WikigenCheck	exe	exact
+autotest__run_dfm_reemit	index exits 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	rename exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	rename emits Text = 'Hi'	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	rename T class TToC	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	moved-depth exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	moved-depth writes the DOTTED path Style.Active.Font.Size	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	moved-depth emits NO classless object header	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	moved-depth DISCRIMINATION the root header is still CLASSED	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	moved-depth Size = 12 present	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	moved-depth Created lists Style.Active.Font	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	ignore: TabOrder in ignored	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	ignore: TabOrder NOT in dropped	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	unmapped Hint in dropped	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	default Enabled = False emitted	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	no #convert exit 1	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	no #convert error names header	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	round-trip exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	round-trip keeps Caption	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	round-trip keeps nested Font/Size	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	collection relocate exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	collection items unchanged (Name A)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	collection relocate Note recorded	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	binary same-type copied	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	owned-part-no-rule in ownedParts	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	contained child kept	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	contained child NOT in ownedParts	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	owned-part-with-rule exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	owned-part-with-rule emits OWN target TNewCol2	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	owned-part-with-rule does NOT emit parent target TToC for the part	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	owned-part-with-rule does NOT leave unconverted TOldCol2	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	owned-part-with-rule keeps Width = 5	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping #when exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping #when emits the mapped value Mode2 = nmB	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping #when consumes the F leaf (no bare Mode =)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping #when reports nothing NOT-applied	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping #else exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping #else emits the fallback value Mode2 = nmDefault	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping #else reports nothing NOT-applied	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping unmatched exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping unmatched records notApplied naming the mapping	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping unmatched notApplied carries the unmatched value	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping unmatched notApplied carries the source path	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping unmatched notApplied carries the #apply rule line (4)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping unmatched emits NO invented Mode2	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping absent-source exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping absent-source records a mappingNote	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping absent-source reports nothing NOT-applied	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	mapping absent-source does NOT fire the #else	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	default-superseded exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	default-superseded keeps the SOURCE value Text = 'Hi'	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	default-superseded does NOT write the #default value into the DFM	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	default-superseded records exactly one superseded #default	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	default-superseded names the T path	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	default-superseded carries the #default rule line (3)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	default-superseded carries the value that WON	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	default-superseded carries the ignored default value	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	T-only #default exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	T-only #default still fires (Enabled = False)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	T-only #default keeps the linked Text = 'Hi'	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	T-only #default reports nothing superseded	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	absent-source #default exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	absent-source #default fires (Text = 'Zzz')	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	absent-source #default reports nothing superseded	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	dotted default-superseded exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	dotted: the carried Size = 12 survives	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	dotted: the #default 99 is NOT written	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	dotted: exactly one superseded #default	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	dotted: the report names the FULL dotted path	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	dotted: the report carries the value that won (12)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	dotted control exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	dotted control: the #default fires (Size = 99)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	dotted control: the intermediates appear as a DOTTED path	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	dotted control: no classless object header was emitted	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	dotted control: nothing reported superseded	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	sparse mapping exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	sparse mapping: the #when fires on the resolved default (Mode2 = dmB)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	sparse mapping: no absent-source note is reported	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	no-default-clause exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	no-default-clause: NOTHING is invented for Plain2	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	no-default-clause: the absent-source note still fires, and says why	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	link-default exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	link-default: F's resolved default is written (Mode2 = dmA)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	link-default: T's OWN default is NOT what lands (not dmC)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	link-default: the resolution is reported	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	link-default: the report names source, target and value	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	link-default: the blanket divergence warning is GONE	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	explicit-emit exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	explicit-emit: written even though it equals T's own default	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	unresolved-note exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	unresolved-note: nothing is invented for Plain2	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	unresolved-note: the note names the offending property	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	owned-part exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	owned-part: the part block was located	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	owned-part: the part keeps its own streamed Width = 5	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	owned-part: the PARENT's property is NOT injected into the part	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	owned-part: the part does NOT get a value resolved from the PARENT's tree	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	owned-part: a part-only target is NOT written onto the parent (TToD has no Shown)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	owned-part: CONTROL -- the parent's own default still resolves (Mode2 = dmA)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	set-default exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	set-default: the whole set literal is emitted, not a truncated prefix	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	stored-veto exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	stored-veto: nothing is carried for a conditionally-stored source	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	stored-veto: it is REPORTED as unresolved rather than dropped in silence	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	diverge-dedup: CONTROL -- the note still fires and names Guarded	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	diverge-dedup: Guarded is named exactly ONCE although three #links name it	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	diverge-identity: CONTROL -- the note still names Guarded	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	diverge-identity: Name is not listed	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	diverge-identity: the event OnPing is not listed	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	remove-beats-default exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	remove-beats-default: the removed property is not resurrected	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast: the value is translated to the TARGET member (xmB)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast: the SOURCE member name is not copied through	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast: nothing reported unmapped	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast-unmapped exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast-unmapped: NOTHING is written for the untranslatable value	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast-unmapped: it is REPORTED, not dropped in silence	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast-unmapped: the report names the cast and the offending value	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast-unmapped: it carries the #link rule line (2)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast-else exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast-else: the fallback member is written (xmC)	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast-else: nothing reported unmapped	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast-unknown exit 0	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast-unknown: an unknown cast passes the value through verbatim	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	enum-cast-unknown: and reports nothing unmapped	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_dfm_reemit	no args exit 2	TDLT4fs16DfmReemitTest.T1S16DfmReemitCheck	exe	exact
+autotest__run_v153_GH18_SYMID	SANITY: the fixture base index holds call edges (an empty A/B proves nothing)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	exact
+autotest__run_v153_GH18_SYMID	*: the edit applies	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	*: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	*: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	*: KNOWN DIFFERENCE (a 1.52 incremental defect) is exactly the pinned * row(s)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	*: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	*: * name(s) in the name scope (no closure over names)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	*: the log says /*/	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	*: A1 every symbol id of the file kept	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	*: A9 shape -- 0 changed / added / removed, 0 names in the name scope	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	*: A8 the hatch keeps no id (delete + insert)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	*: A8 the hatch prints no reuse line	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	*: POSITIVE CONTROL compared	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	CHAIN *: the edit applies	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	CHAIN after *: cumulative reuse = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	R5: the edit applies	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	exact
+autotest__run_v153_GH18_SYMID	R5: the write of uChain failed and was reported (else nothing rolled back)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	exact
+autotest__run_v153_GH18_SYMID	R5: the rolled-back file kept its symbols, ids, foreign refs and call edges byte for byte; no FK violation	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	exact
+autotest__run_v153_GH18_SYMID	R5: the run after the failed one = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	exact
+autotest__run_v153_GH18_SYMID	R3: the highest symbol id of the base is uZLast.ZLast	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	exact
+autotest__run_v153_GH18_SYMID	R3: the run took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	exact
+autotest__run_v153_GH18_SYMID	R3: the id was handed out again in the same run (else this proves nothing)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	exact
+autotest__run_v153_GH18_SYMID	R3: no row of the untouched caller, no ORM link and no ancestor edge names the re-issued id	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	exact
+autotest__run_v153_GH18_SYMID	R3: incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	exact
+autotest__run_v153_GH18_SYMID	POSITIVE CONTROL (A5): the NO_FP seam shows diff rows on at least one fingerprint-only edit (* of *)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	pattern
+autotest__run_v153_GH18_SYMID	SANITY: the fixture base index holds call edges (an empty A/B proves nothing)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S1 blank line at the top of a leaf unit: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S1 blank line at the top of a leaf unit: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S1 blank line at the top of a leaf unit: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S1 blank line at the top of a leaf unit: A1 every symbol id of the file kept	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S1 blank line at the top of a leaf unit: A9 shape -- 0 changed / added / removed, 0 names in the name scope	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S2 body-only edit of a routine another unit calls: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S2 body-only edit of a routine another unit calls: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S2 body-only edit of a routine another unit calls: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S2 body-only edit of a routine another unit calls: A1 every symbol id of the file kept	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S2 body-only edit of a routine another unit calls: A9 shape -- 0 changed / added / removed, 0 names in the name scope	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S3 overload inserted before a called overload: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S3 overload inserted before a called overload: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S3 overload inserted before a called overload: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S4 parameter type change of a called routine: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S4 parameter type change of a called routine: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S4 parameter type change of a called routine: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S5 field type change under X.Field.Method: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S5 field type change under X.Field.Method: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S5 field type change under X.Field.Method: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S6 property accessor renamed: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S6 property accessor renamed: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S6 property accessor renamed: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S6b property type change under X.P.Method: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S6b property type change under X.P.Method: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S6b property type change under X.P.Method: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S7 routine renamed that other units call: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S7 routine renamed that other units call: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S7 routine renamed that other units call: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S8 type withdrawn: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S8 type withdrawn: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S9 type added with an ancestor in another unit: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S9 type added with an ancestor in another unit: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S9 type added with an ancestor in another unit: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S10a edit of an include host: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S10a edit of an include host: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S10a edit of an include host: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S10b edit of the include: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S10b edit of the include: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S10b edit of the include: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S11 blank line over a redeclared property Foo;: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S11 blank line over a redeclared property Foo;: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S11 blank line over a redeclared property Foo;: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S12 enum value added: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S12 enum value added: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S12 enum value added: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S13 routine deleted whose callers stay: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S13 routine deleted whose callers stay: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S13 routine deleted whose callers stay: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S14 hub body-only edit: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S14 hub body-only edit: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S14 hub body-only edit: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S14 hub body-only edit: A1 every symbol id of the file kept	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S14 hub body-only edit: A9 shape -- 0 changed / added / removed, 0 names in the name scope	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S15 class ancestor changed under K.Method: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S15 class ancestor changed under K.Method: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S16 head of a 12-hop receiver chain changes type: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S16 head of a 12-hop receiver chain changes type: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S17 field type change under an inline var, a with, an overload argument: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S17 field type change under an inline var, a with, an overload argument: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S17 field type change under an inline var, a with, an overload argument: the log says /by typed use in [1-9]/	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S18 function result change under an inline var: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S18 function result change under an inline var: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S19 ancestor changed, both ancestors in the file: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S19 ancestor changed, both ancestors in the file: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S19 ancestor changed, both ancestors in the file: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S20 class helper retargeted: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S20 class helper retargeted: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S20 class helper retargeted: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S21 type alias retargeted: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S21 type alias retargeted: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S21 type alias retargeted: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S22 added field hides an inherited one: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S22 added field hides an inherited one: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S22 added field hides an inherited one: the log says /follow-up pass 1/	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S23 field with a common name added: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S23 field with a common name added: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S23 field with a common name added: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	S23 field with a common name added: 1 name(s) in the name scope (no closure over names)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: run R took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: reuse = 1.52 delete + insert (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: reuse incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: A8 the hatch keeps no id (delete + insert)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	HATCH blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1: A8 the hatch prints no reuse line	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	CHAIN after S3: cumulative reuse = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	CHAIN after S6: cumulative reuse = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	CHAIN after S9: cumulative reuse = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	CHAIN after S12: cumulative reuse = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	CHAIN after S13: cumulative reuse = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	CHAIN after S14: cumulative reuse = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	CHAIN after REVERT: cumulative reuse = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	R5: the edit applies	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	R5: the write of uChain failed and was reported (else nothing rolled back)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	R5: the rolled-back file kept its symbols, ids, foreign refs and call edges byte for byte; no FK violation	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	R5: the run after the failed one = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	R3: the highest symbol id of the base is uZLast.ZLast	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	R3: the run took the SCOPED path	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	R3: the id was handed out again in the same run (else this proves nothing)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	R3: no row of the untouched caller, no ORM link and no ancestor edge names the re-issued id	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	R3: incremental = full reindex (0 diff rows)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
+autotest__run_v153_GH18_SYMID	POSITIVE CONTROL (A5): the NO_FP seam shows diff rows on at least one fingerprint-only edit (2 of 2)	TDLT4fs16Gh18SymidTest.T1S16Gh18SymidCheck	exe	concrete instance of a pattern row
