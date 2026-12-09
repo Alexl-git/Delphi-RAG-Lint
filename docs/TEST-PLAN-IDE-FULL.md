@@ -20,7 +20,7 @@ doc is the wider sweep and references it for section A.
 
 - [ ] **0.1 Indexes current (DONE).** All indexes were freshly rebuilt by the
       v0.45 engine: ORM3 (`C:\Projects\DB\ORM3\drag-lint.sqlite`), SQL,
-      per-platform libraries (`C:\Projects\.drag-lint\library-Win32.sqlite` /
+      per-platform libraries (`C:\Projects\.drag-lint\library-Win32-D13.sqlite` /
       `library-Win64.sqlite` / ...), all-projects (`C:\Projects\drag-lint-all.sqlite`),
       and the working-set DBs in `C:\Projects\.drag-lint\`. Nothing to rebuild.
 - [ ] **0.2 Install the 32-bit BPL.** Component -> Install Packages -> Add ->

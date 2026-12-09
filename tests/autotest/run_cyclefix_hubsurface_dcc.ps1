@@ -224,7 +224,7 @@ try {
   $E = New-Proj 'hubsurface' 'HubSurface' { param($r) Edit-Text (Join-Path $r 'HubSpokeA.pas') "  HubMainForm.Counter:= HubMainForm.Counter + 1;" "  HubMainForm.Counter:= HubMainForm.Tag + 1;" }
   $o = (Get-HubPlan $E).Out
   Check 'n5 an ancestor member (Tag): refused member-unsupported, only spoke A refused' ((Has $o '- refused member `Tag`: member-unsupported') -and (Has $o '- refused `HubSpokeA.pas`: member-unsupported') -and ($o -match 'spokes: 2 rewritten')) $o
-  $LibDb = 'C:\Projects\.drag-lint\library-Win64.sqlite'
+  $LibDb = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite'
   if (Test-Path -LiteralPath $LibDb) {
     $Anc = { param($r)
       Edit-Text (Join-Path $r 'HubSpokeA.pas') "  HubMainForm.Counter:= HubMainForm.Counter + 1;" "  HubMainForm.Counter:= HubMainForm.Tag + 1;"

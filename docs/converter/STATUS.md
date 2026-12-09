@@ -272,7 +272,7 @@ and already has ABC5 + Orpheus.
 
 Verify afterwards (expect ~1.9 GB, not 116 MB):
 
-- `drag-lint schema --db C:\Projects\.drag-lint\library-Win32.sqlite --format json` -> 18
+- `drag-lint schema --db C:\Projects\.drag-lint\library-Win32-D13.sqlite --format json` -> 18
 - `drag-lint query --name TabcToggleBtn --db <win32>` -> 1 match (ABC5 landed)
 - `drag-lint query --name TOvcTable --db <win32>` -> present (Orpheus landed)
 - `drag-lint query --name TabcsfRichEditDialog --db <win32>` -> **1** match.
@@ -375,7 +375,7 @@ claim was not yet true on disk). A v18 exe SKIPS a v17 DB rather than failing lo
 editor's default `--from-platform both` draws on Win32 -> the From pool would quietly lose
 Win32-only types. The stale-schema line lands on stdout but `SliceJsonObject` discards CLI
 preamble, so it would fail SILENTLY. Verify before swapping:
-`drag-lint schema --db C:\Projects\.drag-lint\library-Win64.sqlite --format json` -> expect 18
+`drag-lint schema --db C:\Projects\.drag-lint\library-Win64-D13.sqlite --format json` -> expect 18
 (same for Win32).
 
 **RE-TEST once the reindex lands: `prop_access` is now populated everywhere.** ORM3 previously

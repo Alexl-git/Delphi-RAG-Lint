@@ -25,7 +25,7 @@
 param(
   [string]$Exe       = '',
   [string]$WorkDir   = "$env:TEMP\drag-lint-unwith-$PID",
-  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64.sqlite',
+  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite',
   [string]$Rsvars    = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat',
   [switch]$KeepScratch
 )

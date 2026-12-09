@@ -186,7 +186,7 @@ uses
 
 const
   /// <summary>The runners' -LibraryDb default.</summary>
-  LibSource = 'C:\Projects\.drag-lint\library-Win64.sqlite';  // dl:ok hardcoded-absolute-path@478a -- REVIEWED 2026-12-06 DTEST3: the runners -LibraryDb default; only copied into the run root (owner ruling 2026-12-05), never given to an engine
+  LibSource = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@9fce -- REVIEWED 2026-12-06 DTEST3: the runners -LibraryDb default; only copied into the run root (owner ruling 2026-12-05), never given to an engine
   /// <summary>Free disk the copy must leave behind (4 GiB).</summary>
   LibFreeMargin = Int64(4) shl 30;
   /// <summary>Drive number base of DiskFree (A = 1).</summary>

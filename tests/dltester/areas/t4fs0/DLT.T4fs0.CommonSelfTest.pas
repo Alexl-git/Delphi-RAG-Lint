@@ -115,7 +115,7 @@ end;
 procedure TDLT4fs0CommonSelfTest.GuardKnowsRealDbs;
 begin
   Assert.IsTrue(TT4fDb.IsReal('C:\Projects\M2022\_D-RAG\Micronite.sqlite'));  // dl:ok hardcoded-absolute-path@41c7 -- REVIEWED 2026-12-06 DTEST4F: a real index path the guard must recognise or refuse; the path is never opened or written
-  Assert.IsTrue(TT4fDb.IsReal('c:\projects\.drag-lint\library-Win64.sqlite'));  // dl:ok hardcoded-absolute-path@e86a -- REVIEWED 2026-12-06 DTEST4F: a real index path the guard must recognise or refuse; the path is never opened or written
+  Assert.IsTrue(TT4fDb.IsReal('c:\projects\.drag-lint\library-Win64-D13.sqlite'));  // dl:ok hardcoded-absolute-path@55fb -- REVIEWED 2026-12-06 DTEST4F: a real index path the guard must recognise or refuse; the path is never opened or written
   Assert.IsFalse(TT4fDb.IsReal(FFx.Db));
   var Refused: Boolean:= False;
   try
