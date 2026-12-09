@@ -1,0 +1,128 @@
+autotest__run_v156_FUSAGE	A exit 0	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	A one line	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	A parses as JSON with a usage array	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	A ID = dfm,grid,code	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	A QTY = code	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	A CITY = lookup	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	A NOPE (unused) omitted	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	A field names upper-case, only usage key	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	B parses	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	B ID = dfm only (code + grid dropped)	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	B QTY, CITY unchanged	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	case-insensitive, duplicates folded	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	no use -> {"usage":[]}	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	plain text: ID: dfm, grid, code	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	no --fields -> exit 2	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	missing index -> exit 1, no stdout	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FUSAGE	sub-verb list names field-usage	TDLT4fs16FusageTest.T1FusageS16Check	exe	check id = label
+autotest__run_v156_FB2	index of the fixture exits 0	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	V1 indirect_edges holds the edges of UseCfg1 / UseCfg4 / Tick	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	V2 no edge for the two-line binding of UseCfg5 (the I5 twin stands on it)	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	V3 must_writes of TFbBig.Init is FList	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	V4 must_writes of TFbBig.InitMaybe is empty (conditional write)	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	V5 data_flows holds a VALUE arg row for GTotal (val_class <> empty)	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	<*> <*>: SET	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v156_FB2	<*> the SET names what it relied on (<*>)	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v156_FB2	I7 a use proven inside its own routine relies on no edge: SET without relied-on-indirect-edges	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	I2 twin (callback runs before the write): MAY-BE-UNSET	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	I2 judged through the slot call, not as an escaped root	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	I3 twin (slot copied away): MAY-BE-UNSET + escaped-routine	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	I3 the answer says why the edge was not enough	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	I5 twin (no edge for the binding): MAY-BE-UNSET + escaped-routine	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	I5 the answer says why (no indirect-call edge)	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	F1 FList with --max-routines 2: SET	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	F1 one flow graph only: the constructor (Init is proven by its fact, no other method has a writer)	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	F2 twin FCount (conditional writer): MAY-BE-UNSET + ctor-misses-field	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	F2 not a budget answer	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	A1 the writers of GTotal are the var arguments of the two Fill calls	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	A2 the uses are `Seen := GTotal` and `Show(GTotal)`	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	A3 GTotal is SET	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	D0 two rows (src_kind dsfield / except, source named GTotal, val_class empty) written into the copy	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	D1 a dsfield / except source named like the target is no argument event: writers unchanged	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	D2 uses unchanged	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	check id = label
+autotest__run_v156_FB2	BASE <*> is not SET without the lane	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	BASE arm (the runner -BaseExe): env DLTESTER_BASE_EXE; Assert.Pass SKIP without it, as the runner prints nothing
+autotest__run_v156_FB2	BASE FList with --max-routines 2 is a budget answer without the lane	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	BASE arm (the runner -BaseExe): env DLTESTER_BASE_EXE; Assert.Pass SKIP without it, as the runner prints nothing
+autotest__run_v156_FB2	BASE GTotal events differ without the lane (a value row read as an argument row)	TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	exe	BASE arm (the runner -BaseExe): env DLTESTER_BASE_EXE; Assert.Pass SKIP without it, as the runner prints nothing
+autotest__run_v1511_INC2_per_host_bindings	<*> B Emit, host PhA -> PhA.Emit	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> B Emit, host PhB -> PhB.Emit	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> B Emit keeps refs.symbol_id NULL (hosts differ)	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> B Clash, host PhA -> PhA.Clash	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> B Clash, host PhB -> <*>	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> B Helper (Self call in the include method body), host PhA -> PhA TWork.Helper	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> B Helper, host PhB -> PhB TWork.Helper	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> B FCount write, host PhA -> PhA TWork.FCount	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> B FCount write, host PhB -> PhB TWork.FCount	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> B header qualifier TWork, host PhA -> PhA.TWork	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> B header qualifier TWork, host PhB -> PhB.TWork	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> B cLimit read (unit const), host <*> -> its own const	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (6 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> B gTotal write (unit var), host <*> -> its own var	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (6 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> A UProc keeps refs.symbol_id (hosts agree)	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> A UProc has NO row (the ref carries the one binding)	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> A every row belongs to a ref that is unbound on the ref	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> C the single-host include writes no row	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> C SOnly (single host) is bound on the ref	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> C no row names a dead symbol	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	<*> C every row's host is PhA or PhB	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	index exit 0	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	S the index has ref_host_bindings	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	S schema_version is 26 or newer	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	fresh	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	label of the Check-PerHost call literal (no assertion of its own): the 22 per-host ids of this tag carry it
+autotest__run_v1511_INC2_per_host_bindings	R find-callers --name Emit lists the include site once	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	R ... as exact (bound per host), not name-only	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	R find-callers --resolved lists the include site for BOTH Emit declarations	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	R usages --name <*> lists the include call site	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	template label (4 printed): one id per instance, id = label with the instance text
+autotest__run_v1511_INC2_per_host_bindings	R control: usages --name PhS.SOnly lists its single-host site once	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	R control: usages --name PhU.UProc lists the agreeing site ONCE (no double count)	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	M the copy was made (no table, stamp <= 25)	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	M read-only find-callers on the v25 copy answers (no AV, no refusal)	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	M read-only find-callers --resolved on the v25 copy answers	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	M read-only usages on the v25 copy answers	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	M the read-only verbs did not migrate the copy	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	M index into the v25 copy: exit 0	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	M ... the table is present, schema_version 26 or newer	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	M ... the migration kept refs / call_edges / symbols	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	M re-resolve of the migrated copy: exit 0	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	migrated	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	label of the Check-PerHost call literal (no assertion of its own): the 22 per-host ids of this tag carry it
+autotest__run_v1511_INC2_per_host_bindings	I incremental index exit 0	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	check id = label
+autotest__run_v1511_INC2_per_host_bindings	incremental	TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	exe	label of the Check-PerHost call literal (no assertion of its own): the 22 per-host ids of this tag carry it
+autotest__run_unit_level_call_resolution	index exits 0	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	free -> free routine in the SAME unit	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	...and the edge is certain	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	METHOD -> free routine in the same unit (the 520 bucket)	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	same-unit IMPLEMENTATION-section routine still resolves	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	free -> INTERFACE routine of a USED unit	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	bare Emit in TFoo.Run -> the METHOD, not the free routine	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	...and NOT to the free ulcaller.Emit	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	implementation-section routine of ANOTHER unit does NOT bind	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	routine of a NOT-USED unit does NOT bind	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	own unit wins over a used unit (Both)	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	...and the used unit's Both does NOT also bind	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	DOTTED F.ExportedHelper does NOT bind to the free routine	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	Scaled(1) binds to the 1-argument overload	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	...and the overload choice is certain	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_unit_level_call_resolution	no call edge outside the expected set (no widening)	TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	exe	check id = label
+autotest__run_flow_same_predicate_guard	SANITY: the linter ran	TDLT4fs16FlowSamePredicateGuardTest.T1FlowSamePredicateGuardS16Check	exe	check id = label
+autotest__run_flow_same_predicate_guard	SANITY: the fixture produces used-before-assignment findings at all	TDLT4fs16FlowSamePredicateGuardTest.T1FlowSamePredicateGuardS16Check	exe	check id = label
+autotest__run_flow_same_predicate_guard	SANITY: all eight anchor lines were located	TDLT4fs16FlowSamePredicateGuardTest.T1FlowSamePredicateGuardS16Check	exe	check id = label
+autotest__run_flow_same_predicate_guard	SamePredicate: read under the SAME bare predicate is SILENT	TDLT4fs16FlowSamePredicateGuardTest.T1FlowSamePredicateGuardS16Check	exe	check id = label
+autotest__run_flow_same_predicate_guard	SamePredicateIfElse: read in the THEN arm of if..then..ELSE, same predicate, is SILENT	TDLT4fs16FlowSamePredicateGuardTest.T1FlowSamePredicateGuardS16Check	exe	check id = label
+autotest__run_flow_same_predicate_guard	SamePredicateAsgIfElse: ASSIGNMENT in the THEN arm of if..then..ELSE, read under same predicate, is SILENT	TDLT4fs16FlowSamePredicateGuardTest.T1FlowSamePredicateGuardS16Check	exe	check id = label
+autotest__run_flow_same_predicate_guard	CONTROL: TrueUnassigned STILL fires (rule not switched off)	TDLT4fs16FlowSamePredicateGuardTest.T1FlowSamePredicateGuardS16Check	exe	check id = label
+autotest__run_flow_same_predicate_guard	CONTROL: FlagReassigned STILL fires (predicate rewritten between the two guards)	TDLT4fs16FlowSamePredicateGuardTest.T1FlowSamePredicateGuardS16Check	exe	check id = label
+autotest__run_flow_same_predicate_guard	CONTROL: NotPredicate STILL fires (`if not P` is not the same predicate)	TDLT4fs16FlowSamePredicateGuardTest.T1FlowSamePredicateGuardS16Check	exe	check id = label
+autotest__run_flow_same_predicate_guard	CONTROL: ElseArm STILL fires (else arm of an ifElse node is guarded by the NEGATION)	TDLT4fs16FlowSamePredicateGuardTest.T1FlowSamePredicateGuardS16Check	exe	check id = label
+autotest__run_flow_same_predicate_guard	CONTROL: WitnessUnpaired STILL fires (differing predicates are not correlated)	TDLT4fs16FlowSamePredicateGuardTest.T1FlowSamePredicateGuardS16Check	exe	check id = label
+autotest__run_v1522_INCRPP_incremental	the base index ran	TDLT4fs16V1522IncrppIncrementalTest.T1V1522IncrppIncrementalS16Check	exe	check id = label
+autotest__run_v1522_INCRPP_incremental	nothing changed: the incremental run skips the unchanged hosts (up-to-date=<*>)	TDLT4fs16V1522IncrppIncrementalTest.T1V1522IncrppIncrementalS16Check	exe	template label (1 printed): one id per instance, id = label with the instance text
+autotest__run_v1522_INCRPP_incremental	nothing changed: the incremental run leaves the database as it was (0 diff rows)	TDLT4fs16V1522IncrppIncrementalTest.T1V1522IncrppIncrementalS16Check	exe	check id = label
+autotest__run_v1522_INCRPP_incremental	<*>: POSITIVE CONTROL -- the edit changes the full index	TDLT4fs16V1522IncrppIncrementalTest.T1V1522IncrppIncrementalS16Check	exe	template label (2 printed): one id per instance, id = label with the instance text
+autotest__run_v1522_INCRPP_incremental	<*>: incremental = full index (0 diff rows)	TDLT4fs16V1522IncrppIncrementalTest.T1V1522IncrppIncrementalS16Check	exe	template label (2 printed): one id per instance, id = label with the instance text
+autotest__run_v1522_INCRPP_incremental	<*>: the incremental run still skipped unaffected hosts (up-to-date=<*>)	TDLT4fs16V1522IncrppIncrementalTest.T1V1522IncrppIncrementalS16Check	exe	template label (2 printed): one id per instance, id = label with the instance text
+autotest__run_v1523_INCR_incremental	the base index ran	TDLT4fs16V1523IncrIncrementalTest.T1V1523IncrIncrementalS16Check	exe	check id = label
+autotest__run_v1523_INCR_incremental	SANITY: Work does not list Extra as a field before the edit	TDLT4fs16V1523IncrIncrementalTest.T1V1523IncrIncrementalS16Check	exe	check id = label
+autotest__run_v1523_INCR_incremental	nothing changed: the incremental run skips the unchanged hosts (up-to-date=<*>)	TDLT4fs16V1523IncrIncrementalTest.T1V1523IncrIncrementalS16Check	exe	template label (1 printed): one id per instance, id = label with the instance text
+autotest__run_v1523_INCR_incremental	nothing changed: the incremental run leaves the database as it was (0 diff rows)	TDLT4fs16V1523IncrIncrementalTest.T1V1523IncrIncrementalS16Check	exe	check id = label
+autotest__run_v1523_INCR_incremental	<*>: POSITIVE CONTROL -- the edit changes the full index	TDLT4fs16V1523IncrIncrementalTest.T1V1523IncrIncrementalS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1523_INCR_incremental	<*>: POSITIVE CONTROL -- the full index lists Extra in Work's writes_fields	TDLT4fs16V1523IncrIncrementalTest.T1V1523IncrIncrementalS16Check	exe	template label (1 printed): one id per instance, id = label with the instance text
+autotest__run_v1523_INCR_incremental	<*>: incremental = full index (0 diff rows)	TDLT4fs16V1523IncrIncrementalTest.T1V1523IncrIncrementalS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
+autotest__run_v1523_INCR_incremental	<*>: the incremental run still skipped unaffected hosts (up-to-date=<*>)	TDLT4fs16V1523IncrIncrementalTest.T1V1523IncrIncrementalS16Check	exe	template label (3 printed): one id per instance, id = label with the instance text
