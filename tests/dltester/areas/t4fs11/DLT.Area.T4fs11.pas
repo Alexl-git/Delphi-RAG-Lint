@@ -9,6 +9,11 @@ implementation
 
 uses
   DLT.T4fs11.CliF1CopyPeers,
+  DLT.T4fs11.CliFollowupsGuard,
+  DLT.T4fs11.CondLibver,
+  DLT.T4fs11.ConvertBookSplit,
+  DLT.T4fs11.ConvertLazyPaths,
+  DLT.T4fs11.ConvertLinkCast,
   DLT.T4fs11.CqLibraryDefaults,
   DLT.T4fs11.CtorDtorKindGuard,
   DLT.T4fs11.CyclefixB1Memberwrite,
@@ -19,6 +24,8 @@ uses
   DLT.T4fs11.CyclefixR2,
   DLT.T4fs11.DocapplyY10ReindexFacts,
   DLT.T4fs11.DocapplyY10SharedConverge,
+  DLT.T4fs11.DocapplyY9Excluderoots,
+  DLT.T4fs11.LazyFixtures,
   DLT.T4fs11.MarkerSpan,
   DLT.T4fs11.PathSeparatorGuard,
   DLT.T4fs11.ResolverAdviceForm;

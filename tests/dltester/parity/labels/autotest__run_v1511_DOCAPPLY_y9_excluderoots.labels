@@ -1,0 +1,8 @@
+setup: index built	static+runtime	1	
+setup: the vendored unit is indexed (exclusion is a real decision)	static+runtime	1	
+REL dry run does not list the vendored file	static+runtime	1	
+REL dry run names the skipped root	static+runtime	1	
+REL --apply leaves the vendored file byte-identical	static+runtime	1	
+ABS --apply leaves the vendored file byte-identical	static+runtime	1	
+CONTROL uApp.pas received engine output	static+runtime	1	
+OPTIN dry run lists the vendored file	static+runtime	1	
