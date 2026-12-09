@@ -1,0 +1,20 @@
+a1 mechanical: the fixture as shipped (`LastGage := 0` in the with body)	runtime	1	
+a1b the leaf declares the setter and a read/write property; Log stays read-only	runtime+static	1	
+a1c TDemoGagePort declares the setter and implements it as one assignment	runtime+static	1	
+a1d the prose names the setter	runtime+static	1	
+a1e the follower applies it (exit 0)	runtime+static	1	
+a1f re-indexed, no cycle remains	runtime+static	1	
+a2 mechanical: a write of a public field (`Count := 3`)	runtime	1	
+a2b setter SetCount, body `Count := pValue;`	runtime+static	1	
+a3 mechanical: the member passed to a `const` parameter is a plain read	runtime	1	
+a3b no setter (nothing is written)	runtime+static	1	
+a4 mechanical: a write into a class-typed member (`Log.Text := InBuf`)	runtime	1	
+a4b no setter for Log	runtime+static	1	
+r1 refused: member-write -- changes `LastGage` with Inc / Dec, which takes a variable	runtime	1	
+r2 refused: member-write -- changes `LastGage` with Inc / Dec, which takes a variable	runtime	1	
+r3 refused: member-write -- passes `LastGage` as an argument of `Adjust`, which may take it as a var / out parameter	runtime	1	
+r4 refused: member-write -- passes `LastGage` as an argument of `Fetch`, which may take it as a var / out parameter	runtime	1	
+r5 refused: member-write -- writes into `Origin` (of type `TPoint`), which is no class or interface	runtime	1	
+r6 refused: duplicate-identifier -- already declares `SetLastGage` (line 55), the setter the interface needs	runtime	1	
+* refused: * -- *	static	6	
+* mechanical: *	static	4	
