@@ -137,7 +137,7 @@ type
   /// <summary>One SOURCE catalogue row (rules\taint-sources.json "sources"[]).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.EvalArgOut (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.EvalRef (DRagLint.Lint.TaintRules.pas) ?</para>
+  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.ChainTailHit (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.EvalRef (DRagLint.Lint.TaintRules.pas) ? (+1 more)</para>
   /// <para>Used in units: DRagLint.Lint.TaintRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -508,7 +508,7 @@ type
     ExtTarget: string;
   end;
 
-  TTaintWalker = class  // dl:ok god-class@700f, high-response@700f -- REVIEWED 2026-10-27: ONE demand-driven fixpoint; its fields are the per-run caches (refs, edges, symbols, rows, memo, stack) every slot evaluator shares, and its methods are the mutually recursive evaluators of plan section 4 (ref, call, slot, callers, field, global). Splitting them would hand the memo and the cycle stack a second owner.
+  TTaintWalker = class  // dl:ok god-class@700f, high-response@700f, class-too-large@700f -- REVIEWED 2026-10-27: ONE demand-driven fixpoint; its fields are the per-run caches (refs, edges, symbols, rows, memo, stack) every slot evaluator shares, and its methods are the mutually recursive evaluators of plan section 4 (ref, call, slot, callers, field, global). Splitting them would hand the memo and the cycle stack a second owner.; REVIEWED 2026-12-09 LINTPERF2: the per-run read-through caches and the site memo are walker state the mutually recursive evaluators share (see god-class review on this line); moving them out would give the memo a second owner
   private
     FStores      : array[STORE_PROJECT..STORE_LIB] of ISymbolStore;
     FCfg         : TTaintConfig;
@@ -517,6 +517,7 @@ type
     FMemo        : TDictionary<string, TMemoEntry>;
     FStack       : TDictionary<string, Boolean>;
     FSites       : TDictionary<string, Boolean>;
+    FSiteMemo    : TDictionary<string, TSummary>;  { 1.68 LINTPERF2: complete value-site answers of this round }
     FRefs        : TDictionary<string, TArray<TReference>>;
     FRefFiles    : TDictionary<string, Boolean>;
     FEdges       : TDictionary<string, TArray<TCallEdge>>;
@@ -550,8 +551,26 @@ type
     FMentions    : TDictionary<string, Boolean>;         { SLZ-TAINTFP: routine body names a field, by routine + tag }
     FTagIds      : TDictionary<string, TArray<Int64>>;   { SLZ-TAINTFP: tagged field name (lower) -> its field symbols; -1 = unknown }
     FTagIdsVer   : Integer;
+    { 1.68 LINTPERF: read-through caches over the store reads the walk repeats. Both stores are
+      read-only for the run, so a cached answer IS the answer; every partial memo key re-walks its
+      branch each round of every later sink, and each of these reads cost a FireDAC open. }
+    FChildSyms   : TDictionary<string, TSymbol>;
+    FAncestors   : TDictionary<string, TArray<TTypeAncestor>>;
+    FDescNames   : TDictionary<string, TArray<string>>;
+    FExactSyms   : TDictionary<string, TArray<TSymbol>>;
+    FCallersOf   : TDictionary<Int64, TArray<TResolvedCaller>>;
+    FFieldWrites : TDictionary<string, TArray<TDataFlowRow>>;
+    FGlobalWrites: TDictionary<string, TArray<TDataFlowRow>>;
+    FResolvedAt  : TDictionary<string, TResolved>;
     procedure NoteTagId(const AName: string; AId: Int64);
     function  Sym(AStore: Integer; AId: Int64): TSymbol;
+    function  ChildNamed(AStore: Integer; AParentId: Int64; const AName: string): TSymbol;
+    function  AncestorsOf(AStore: Integer; AClassId: Int64): TArray<TTypeAncestor>;
+    function  DescendantNamesOf(AStore: Integer; const AName: string): TArray<string>;
+    function  SymbolsNamed(AStore: Integer; const AName: string): TArray<TSymbol>;
+    function  ResolvedCallersOf(ATargetId: Int64): TArray<TResolvedCaller>;
+    function  FieldWritersOf(AStore: Integer; const AOwners: TArray<Int64>; const AName: string): TArray<TDataFlowRow>;
+    function  GlobalWritersOf(AStore: Integer; const AName: string): TArray<TDataFlowRow>;
     function  LinesOf(AStore: Integer; AFileId: Int64): TArray<string>;
     function  BodyMentions(AStore: Integer; const S: TSymbol; const ANames: string): Boolean;
     function  FieldTagOf(AStore: Integer; const T: TSymbol; const ARow: TDataFlowRow): string;
@@ -579,6 +598,8 @@ type
     function  InputControlVerdict(const AType: string): TDescent;
     function  Resolve(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
                       const AName: string): TResolved;
+    function  ResolveUncached(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
+                              const AName: string): TResolved;
     function  NameMatches(const AEntry: string; const R: TResolved; AFileId: Int64; out AWeak: Boolean): Boolean;
     function  Loc(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer; const ANote: string): TLintLocation;
     function  SourceHit(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow; const AName, AKind, ANote: string;
@@ -1053,6 +1074,7 @@ begin
   FMemo        := TDictionary<string, TMemoEntry>.Create;
   FStack       := TDictionary<string, Boolean>.Create;
   FSites       := TDictionary<string, Boolean>.Create;
+  FSiteMemo    := TDictionary<string, TSummary>.Create;
   FRefs        := TDictionary<string, TArray<TReference>>.Create;
   FRefFiles    := TDictionary<string, Boolean>.Create;
   FEdges       := TDictionary<string, TArray<TCallEdge>>.Create;
@@ -1071,6 +1093,14 @@ begin
   FLocSyms     := TDictionary<string, TArray<TSymbol>>.Create;
   FMentions    := TDictionary<string, Boolean>.Create;
   FTagIds      := TDictionary<string, TArray<Int64>>.Create;
+  FChildSyms   := TDictionary<string, TSymbol>.Create;
+  FAncestors   := TDictionary<string, TArray<TTypeAncestor>>.Create;
+  FDescNames   := TDictionary<string, TArray<string>>.Create;
+  FExactSyms   := TDictionary<string, TArray<TSymbol>>.Create;
+  FCallersOf   := TDictionary<Int64, TArray<TResolvedCaller>>.Create;
+  FFieldWrites := TDictionary<string, TArray<TDataFlowRow>>.Create;
+  FGlobalWrites:= TDictionary<string, TArray<TDataFlowRow>>.Create;
+  FResolvedAt  := TDictionary<string, TResolved>.Create;
   if FCfg.WeakReceiverRegex <> '' then FWeakRegex:= TRegEx.Create(FCfg.WeakReceiverRegex, [roIgnoreCase]);
 end;
 
@@ -1079,6 +1109,7 @@ begin
   FMemo.Free;
   FStack.Free;
   FSites.Free;
+  FSiteMemo.Free;
   FRefs.Free;
   FRefFiles.Free;
   FEdges.Free;
@@ -1098,6 +1129,14 @@ begin
   FLocSyms.Free;
   FMentions.Free;
   FTagIds.Free;
+  FChildSyms.Free;
+  FAncestors.Free;
+  FDescNames.Free;
+  FExactSyms.Free;
+  FCallersOf.Free;
+  FFieldWrites.Free;
+  FGlobalWrites.Free;
+  FResolvedAt.Free;
   FF1Query.Free;
   FTypeReader.Free;
   inherited Destroy;
@@ -1112,6 +1151,77 @@ begin
   if FSyms.TryGetValue(K, Result) then Exit;
   Result:= FStores[AStore].GetSymbolById(AId);
   FSyms.Add(K, Result);
+end;
+
+{ 1.68 LINTPERF: the read-through caches below return exactly what the store returns (same
+  array, same order); the key carries every argument, the name spelled as given. }
+function TTaintWalker.ChildNamed(AStore: Integer; AParentId: Int64; const AName: string): TSymbol;
+var
+  K: string;
+begin
+  K:= Format('%d|%d|%s', [AStore, AParentId, AName]);
+  if FChildSyms.TryGetValue(K, Result) then Exit;
+  Result:= FStores[AStore].FindChildSymbolByName(AParentId, AName);  // dl:ok index-possibly-out-of-range@ca85 -- REVIEWED 2026-12-08 LINTPERF: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
+  FChildSyms.Add(K, Result);
+end;
+
+function TTaintWalker.AncestorsOf(AStore: Integer; AClassId: Int64): TArray<TTypeAncestor>;
+var
+  K: string;
+begin
+  K:= Format('%d|%d', [AStore, AClassId]);
+  if FAncestors.TryGetValue(K, Result) then Exit;
+  Result:= FStores[AStore].GetTransitiveAncestors(AClassId);  // dl:ok index-possibly-out-of-range@1f09 -- REVIEWED 2026-12-08 LINTPERF: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
+  FAncestors.Add(K, Result);
+end;
+
+function TTaintWalker.DescendantNamesOf(AStore: Integer; const AName: string): TArray<string>;
+var
+  K: string;
+begin
+  K:= Format('%d|%s', [AStore, AName]);
+  if FDescNames.TryGetValue(K, Result) then Exit;
+  Result:= FStores[AStore].FindDescendantNames(AName);  // dl:ok index-possibly-out-of-range@e8f4 -- REVIEWED 2026-12-08 LINTPERF: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
+  FDescNames.Add(K, Result);
+end;
+
+function TTaintWalker.SymbolsNamed(AStore: Integer; const AName: string): TArray<TSymbol>;
+var
+  K: string;
+begin
+  K:= Format('%d|%s', [AStore, AName]);
+  if FExactSyms.TryGetValue(K, Result) then Exit;
+  Result:= FStores[AStore].FindSymbolsByExactName(AName);  // dl:ok index-possibly-out-of-range@13c6 -- REVIEWED 2026-12-08 LINTPERF: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
+  FExactSyms.Add(K, Result);
+end;
+
+function TTaintWalker.ResolvedCallersOf(ATargetId: Int64): TArray<TResolvedCaller>;
+begin
+  if FCallersOf.TryGetValue(ATargetId, Result) then Exit;
+  Result:= FStores[STORE_PROJECT].FindResolvedCallers(ATargetId);
+  FCallersOf.Add(ATargetId, Result);
+end;
+
+function TTaintWalker.FieldWritersOf(AStore: Integer; const AOwners: TArray<Int64>; const AName: string): TArray<TDataFlowRow>;
+var
+  K : string;
+  Id: Int64;
+begin
+  K:= Format('%d|%s|', [AStore, AName]);
+  for Id in AOwners do K:= K + IntToStr(Id) + ',';
+  if FFieldWrites.TryGetValue(K, Result) then Exit;
+  Result:= FStores[AStore].GetFieldWriters(AOwners, AName);  // dl:ok index-possibly-out-of-range@1ee2 -- REVIEWED 2026-12-08 LINTPERF: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
+  FFieldWrites.Add(K, Result);
+end;
+
+function TTaintWalker.GlobalWritersOf(AStore: Integer; const AName: string): TArray<TDataFlowRow>;
+var
+  K: string;
+begin
+  K:= Format('%d|%s', [AStore, AName]);
+  if FGlobalWrites.TryGetValue(K, Result) then Exit;
+  Result:= FStores[AStore].GetGlobalWriters(AName, 0);  // dl:ok index-possibly-out-of-range@921c -- REVIEWED 2026-12-08 LINTPERF: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
+  FGlobalWrites.Add(K, Result);
 end;
 
 function TTaintWalker.PathOf(AStore: Integer; AFileId: Int64): string;
@@ -1551,7 +1661,7 @@ begin
   if not FRefs.TryGetValue(Format('%s|%d|%d', [FileKey, ALine, ACol]), Result) then Result:= nil;
 end;
 
-function TTaintWalker.EdgesOf(AStore: Integer; AEnclosing, ARefId: Int64): TArray<TCallEdge>;  // dl:ok duplicate-code@5a40 -- REVIEWED 2026-10-27: same load-once-then-group shape as RefsAt over a different reader and element type (TCallEdge vs TReference); a generic helper would need a reader callback per call for two 15-line caches
+function TTaintWalker.EdgesOf(AStore: Integer; AEnclosing, ARefId: Int64): TArray<TCallEdge>;
 var
   RK: string;
   K : string;
@@ -1638,7 +1748,7 @@ begin
   K:= LowerCase(AName);
   if FProjNames.TryGetValue(K, Result) then Exit;
   Result:= False;
-  for S in FStores[STORE_PROJECT].FindSymbolsByExactName(AName) do
+  for S in SymbolsNamed(STORE_PROJECT, AName) do
     if IsRoutine(S) then
     begin
       Result:= True;
@@ -1663,7 +1773,7 @@ begin
   if not FLibCands.TryGetValue(AName, All) then
   begin
     All:= nil;
-    for S in FStores[STORE_LIB].FindSymbolsByExactName(AName) do
+    for S in SymbolsNamed(STORE_LIB, AName) do
       if IsRoutine(S) and (S.ImplStartLine > 0) then All:= All + [S];
     FLibCands.Add(AName, All);
   end;
@@ -1694,23 +1804,23 @@ var
 begin
   Result:= '';
   if AIdent = '' then Exit;
-  C:= FStores[AStore].FindChildSymbolByName(X.Id, AIdent);
+  C:= ChildNamed(AStore, X.Id, AIdent);
   if C.Id > 0 then Exit(Trim(C.Signature));
   P:= Sym(AStore, X.ParentId);
   if P.Kind in [skClass, skRecord] then
   begin
-    C:= FStores[AStore].FindChildSymbolByName(P.Id, AIdent);
+    C:= ChildNamed(AStore, P.Id, AIdent);
     if (C.Id > 0) and (C.Kind in [skField, skProperty, skVarDecl]) then Exit(Trim(C.Signature));
-    for Anc in FStores[AStore].GetTransitiveAncestors(P.Id) do
+    for Anc in AncestorsOf(AStore, P.Id) do
       if Anc.Resolved and (Anc.SymbolId > 0) then
       begin
-        C:= FStores[AStore].FindChildSymbolByName(Anc.SymbolId, AIdent);
+        C:= ChildNamed(AStore, Anc.SymbolId, AIdent);
         if (C.Id > 0) and (C.Kind in [skField, skProperty]) then Exit(Trim(C.Signature));
       end;
   end;
   N:= 0;
   Hit:= Default(TSymbol);
-  for S in FStores[AStore].FindSymbolsByExactName(AIdent) do
+  for S in SymbolsNamed(AStore, AIdent) do
     if S.Kind = skVarDecl then
     begin
       Inc(N);
@@ -1835,8 +1945,21 @@ begin
   if AllNo then Result:= tdNo;
 end;
 
+{ 1.68 LINTPERF: Resolve is a pure function of its arguments over read-only stores (X enters
+  through its Id and ParentId only), so each site is bound once per run. }
 function TTaintWalker.Resolve(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
                               const AName: string): TResolved;
+var
+  K: string;
+begin
+  K:= Format('%d|%d|%d|%d|%d|%d|%s', [AStore, X.Id, X.ParentId, AFileId, ALine, ACol, AName]);
+  if FResolvedAt.TryGetValue(K, Result) then Exit;
+  Result:= ResolveUncached(AStore, X, AFileId, ALine, ACol, AName);
+  FResolvedAt.Add(K, Result);
+end;
+
+function TTaintWalker.ResolveUncached(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
+                                      const AName: string): TResolved;
 var
   Refs: TArray<TReference>;
   R   : TReference;
@@ -2139,13 +2262,28 @@ begin
           Inc(FCycleReads);
           Continue;
         end;
+        { 1.68 LINTPERF2: a site reached again in this round answers from the site memo. Without it a
+          chain of calls passing one var twice (Mix(S, S) ...) re-evaluated the previous call's out
+          argument once per path: 2^N (ORM3 lint-all's taint pass never finished). Only a COMPLETE
+          answer is kept -- no cycle read and no depth cap while it was computed -- so it is the
+          answer a re-evaluation would give; the memo is emptied with every new round (EvalSink). }
+        var MemoKey: string:= Format('%s|%d|%d|%s', [SiteKey, FLibDepth, Row.FileId, Row.SrcName]);
+        var Sub: TSummary;
+        if FSiteMemo.TryGetValue(MemoKey, Sub) then
+        begin
+          Merge(Result, Sub, True);
+          Continue;
+        end;
+        var Cycles0: Integer:= FCycleReads;
+        var Caps0  : Integer:= FStats.DepthCaps;
         FSites.Add(SiteKey, True);
         try
-          if Row.SrcKind = DF_SRC_REF then Merge(Result, EvalRef(AStore, X, Row), True)
-          else Merge(Result, EvalArgOut(AStore, X, Row), True);
+          Sub:= if Row.SrcKind = DF_SRC_REF then EvalRef(AStore, X, Row) else EvalArgOut(AStore, X, Row);
         finally
           FSites.Remove(SiteKey);
         end;
+        Merge(Result, Sub, True);
+        if (FCycleReads = Cycles0) and (FStats.DepthCaps = Caps0) then FSiteMemo.AddOrSetValue(MemoKey, Sub);
       end
       else if Row.SrcKind = DF_SRC_FIELD then Merge(Result, FieldSummary(AStore, Row), False)
       else if Row.SrcKind = DF_SRC_GLOBAL then Merge(Result, GlobalSummary(AStore, Row), False);
@@ -2354,11 +2492,11 @@ begin
   if not T.IsVirtual then Exit;
   Cls:= Sym(AStore, T.ParentId);
   if (Cls.Kind not in [skClass, skInterface]) then Exit;
-  for Dn in FStores[AStore].FindDescendantNames(Cls.Name) do
-    for C in FStores[AStore].FindSymbolsByExactName(LastSeg(Dn)) do
+  for Dn in DescendantNamesOf(AStore, Cls.Name) do
+    for C in SymbolsNamed(AStore, LastSeg(Dn)) do
       if C.Kind = skClass then
       begin
-        M:= FStores[AStore].FindChildSymbolByName(C.Id, T.Name);
+        M:= ChildNamed(AStore, C.Id, T.Name);
         if (M.Id > 0) and (M.Id <> T.Id) and IsRoutine(M) then Result:= Result + [M];
       end;
 end;
@@ -2373,10 +2511,10 @@ begin
   Result:= nil;
   if Pos(DIR_OVERRIDE, LowerCase(X.Directives)) = 0 then Exit;
   Cls:= Sym(STORE_PROJECT, X.ParentId);
-  for Anc in FStores[STORE_PROJECT].GetTransitiveAncestors(Cls.Id) do
+  for Anc in AncestorsOf(STORE_PROJECT, Cls.Id) do
     if Anc.Resolved and (Anc.SymbolId > 0) then
     begin
-      M:= FStores[STORE_PROJECT].FindChildSymbolByName(Anc.SymbolId, X.Name);
+      M:= ChildNamed(STORE_PROJECT, Anc.SymbolId, X.Name);
       if (M.Id > 0) and IsRoutine(M) then Result:= Result + [M];
     end;
 end;
@@ -2401,7 +2539,7 @@ begin
   try
     Bases:= [X] + BaseMethods(X);
     for B in Bases do
-      for Caller in ResolvedCallsOnly(FStores[STORE_PROJECT].FindResolvedCallers(B.Id)) do
+      for Caller in ResolvedCallsOnly(ResolvedCallersOf(B.Id)) do
       begin
         if Caller.EnclosingSymbolId <= 0 then Continue;
         if (not SameText(Caller.Confidence, CONF_CERTAIN)) and not FCfg.FollowAmbiguous then Continue;
@@ -2467,13 +2605,13 @@ begin
     Cls:= Sym(AStore, ARow.OwnerId);
     if Cls.Id > 0 then
     begin
-      for Anc in FStores[AStore].GetTransitiveAncestors(Cls.Id) do
+      for Anc in AncestorsOf(AStore, Cls.Id) do
         if Anc.Resolved and (Anc.SymbolId > 0) then Owners:= Owners + [Anc.SymbolId];
-      for Dn in FStores[AStore].FindDescendantNames(Cls.Name) do
-        for C in FStores[AStore].FindSymbolsByExactName(LastSeg(Dn)) do
+      for Dn in DescendantNamesOf(AStore, Cls.Name) do
+        for C in SymbolsNamed(AStore, LastSeg(Dn)) do
           if C.Kind = skClass then Owners:= Owners + [C.Id];
     end;
-    for W in FStores[AStore].GetFieldWriters(Owners, ARow.SrcName) do
+    for W in FieldWritersOf(AStore, Owners, ARow.SrcName) do
     begin
       { v156 FIXRA (REV-1 #1): a VALUE row (ValClass <> '') is no taint carrier, as in RowsOf }
       if W.ValClass <> '' then Continue;
@@ -2502,11 +2640,11 @@ begin
   if (AName = '') or AName.Contains('.') or (X.ParentId <= 0) then Exit;
   P:= Sym(AStore, X.ParentId);
   if P.Kind <> skClass then Exit;
-  if FStores[AStore].FindChildSymbolByName(P.Id, AName).Id > 0 then Exit;
-  for Anc in FStores[AStore].GetTransitiveAncestors(P.Id) do
+  if ChildNamed(AStore, P.Id, AName).Id > 0 then Exit;
+  for Anc in AncestorsOf(AStore, P.Id) do
     if Anc.Resolved and (Anc.SymbolId > 0) then
     begin
-      C:= FStores[AStore].FindChildSymbolByName(Anc.SymbolId, AName);
+      C:= ChildNamed(AStore, Anc.SymbolId, AName);
       if C.Id > 0 then Exit(C.Kind = skField);
     end;
 end;
@@ -2527,9 +2665,9 @@ begin
   if not Enter(Key, Result, Cyc) then Exit;
   try
     Decls:= 0;
-    for S in FStores[AStore].FindSymbolsByExactName(ARow.SrcName) do
+    for S in SymbolsNamed(AStore, ARow.SrcName) do
       if S.Kind = skVarDecl then Inc(Decls);
-    for W in FStores[AStore].GetGlobalWriters(ARow.SrcName, 0) do
+    for W in GlobalWritersOf(AStore, ARow.SrcName) do
     begin
       { v156 FIXRA (REV-1 #1): a VALUE row (ValClass <> '') is no taint carrier, as in RowsOf }
       if W.ValClass <> '' then Continue;
@@ -2593,6 +2731,7 @@ var
 begin
   FChanged:= False;
   Inc(FRound);
+  FSiteMemo.Clear;  { site answers hold for one round only (EvalRows) }
   Result:= Top(STORE_PROJECT, X, EvalRows(STORE_PROJECT, X, ARows));
   { re-query while a partial (cycle-reached) key keeps growing }
   Rounds:= 1;
@@ -2600,6 +2739,7 @@ begin
   begin
     FChanged:= False;
     Inc(FRound);
+    FSiteMemo.Clear;
     Merge(Result, Top(STORE_PROJECT, X, EvalRows(STORE_PROJECT, X, ARows)), False);
     Inc(Rounds);
   end;

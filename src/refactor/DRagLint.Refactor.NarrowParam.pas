@@ -297,6 +297,7 @@ type
     FCallPos  : TObjectDictionary<Int64, TDictionary<Int64, Boolean>>;  // file id -> start positions of its call refs; filled per file on demand
     FStray    : TDictionary<string, Integer>;  // lowercase name -> StrayReferences' answer
     FAccessors: TDictionary<string, Boolean>;  // every name after `read` / `write` in the index's files; nil = not read yet
+    FCurrent  : TDictionary<string, Boolean>;  // 1.68 LINTPERF: lowercase path -> exists and IsFileCurrent, read and hashed once per run
     function SourceOf(const pPath: string): TMaskedSource;
     function ClassesNamed(const pName: string): TArray<TChainClass>;
     function ChainOf(const pClass: TChainClass; out pMissing: string): TArray<TChainClass>;
@@ -308,6 +309,7 @@ type
     class function ScanBody(const pR: TRoutineRow; const pParam: TParamRow; pSource: TMaskedSource; pMembers: TList<string>; out pVerdict: TVerdict): Boolean; static;
     function ReachesUnit(pFromFile, pToFile: Int64): Boolean;
     function IsAccessor(const pName: string): Boolean;
+    function FileCurrent(const pPath: string): Boolean;
     function UsesPlan(const pR: TRoutineRow; const pNarrow: TChainClass; out pAdd: string; out pVerdict: TVerdict): Boolean;
     procedure Decide(const pR: TRoutineRow; const pParam: TParamRow);
     procedure AddRefused(const pR: TRoutineRow; const pParam: TParamRow; const pKind, pReason: string);
@@ -374,10 +376,12 @@ begin
   FRefused:= TList<TNarrowSite>.Create;
   FCallPos:= TObjectDictionary<Int64, TDictionary<Int64, Boolean>>.Create([doOwnsValues]);
   FStray  := TDictionary<string, Integer>.Create;
+  FCurrent:= TDictionary<string, Boolean>.Create;
 end;
 
 destructor TNarrowPlanner.Destroy;
 begin
+  FCurrent.Free;
   FStray.Free;
   FCallPos.Free;
   FBound.Free;
@@ -869,6 +873,20 @@ begin
   FRefused.Add(S);
 end;
 
+{ 1.68 LINTPERF: TFile.Exists + IsFileCurrent once per path. IsFileCurrent reads and SHA-hashes the
+  whole file, and Decide asked it for every parameter of every routine of that file (most of
+  param-too-wide on the SERVER index). The plan is made before any edit, so the answer cannot
+  change within one planner. }
+function TNarrowPlanner.FileCurrent(const pPath: string): Boolean;
+var
+  Key: string;
+begin
+  Key:= LowerCase(pPath);
+  if FCurrent.TryGetValue(Key, Result) then Exit;
+  Result:= TFile.Exists(pPath) and IsFileCurrent(FStore, pPath);
+  FCurrent.Add(Key, Result);
+end;
+
 procedure TNarrowPlanner.Decide(const pR: TRoutineRow; const pParam: TParamRow);  // dl:ok cyclomatic-complexity@211a, too-many-exit-points@92e5 -- one branch per named refusal, documented on the public function (REVIEWED 2026-11-18 INT13: re-measured after 1.52 GA-1 counts if-expressions; shape and reason unchanged)
 var
   V: TVerdict;
@@ -882,7 +900,7 @@ begin
     AddRefused(pR, pParam, 'include-file', 'an include file compiles in every unit that includes it');
     Exit;
   end;
-  if not TFile.Exists(pR.Path) or not IsFileCurrent(FStore, pR.Path) then
+  if not FileCurrent(pR.Path) then
   begin
     AddRefused(pR, pParam, 'stale-file', 'the file changed since it was indexed; re-index');
     Exit;
