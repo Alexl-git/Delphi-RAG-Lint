@@ -26,7 +26,7 @@
 param(
   [string]$Exe    = '',
   [string]$Rsvars = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat',
-  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64.sqlite',
+  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite',
   [switch]$NoCompiler
 )
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }

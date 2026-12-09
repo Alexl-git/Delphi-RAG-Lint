@@ -14,7 +14,7 @@ the re-parse, answers UNKNOWN / nothing, which reads as "rule is silent", not "r
 ```
 $R   = 'C:\TEMP\claude\b07'                       # any private dir
 $E   = "$R\engine\drag-lint.exe"                   # a COPY of the deployed 1.52 engine (+ rules\, DLLs)
-$Lib = 'C:\Projects\.drag-lint\library-Win64.sqlite'
+$Lib = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite'
 Copy-Item C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite "$R\Mic.sqlite"
 ```
 Never run against the live DB and never `lint-all` without `--db` (a no-`--db` repro can write a
