@@ -1,0 +1,56 @@
+resolve-dbs names only paths under the temp root, loads no global defaults, and resolves Hello to the fixture DB	runtime+static	1	
+eng2: resolve-dbs names only temp-root paths, and sees ITS manifest (Hello2 claimed twice)	runtime+static	1	
+fixture: library-Win64.sqlite and FolderSec.sqlite exist	runtime+static	1	
+fixture: the Library SECTION resolves to library-Win64.sqlite	runtime+static	1	
+Hello3 (registered, not yet indexed) -> Database: names its section DB	runtime+static	1	
+Hello3.sqlite was created	runtime+static	1	
+nothing was created under <cwd>\_D-RAG	runtime+static	1	
+Hello (registered) -> Database: names the section DB	runtime+static	1	
+Hello.sqlite holds Hello.dpr (the snapshot is not vacuous)	runtime+static	1	
+index --project Hello2 exits 0	runtime+static	1	
+Database: names Hello2.sqlite (the project's own _D-RAG DB)	runtime+static	1	
+Hello2.sqlite exists	runtime+static	1	
+Hello2.sqlite holds Hello2.dpr	runtime+static	1	
+Hello.sqlite file list is UNCHANGED	runtime+static	1	
+Hello.sqlite does not hold Hello2.dpr	runtime+static	1	
+Hello.sqlite size+mtime unchanged	runtime+static	1	
+Hello3.sqlite size+mtime unchanged	runtime+static	1	
+index --project refuses (non-zero exit)	runtime+static	1	
+the refusal names BOTH claiming sections	runtime+static	1	
+no Database: line was printed (nothing was opened)	runtime+static	1	
+Hello2.sqlite untouched by the refused run	runtime+static	1	
+Hello.sqlite untouched by the refused run	runtime+static	1	
+control: query --project Hello (registered) answers from Hello.sqlite	runtime+static	1	
+query --project Hello2 (unregistered, own DB exists) answers from its own DB	runtime+static	1	
+control: query --project Hello finds HelloOnlyProc (it is in Hello.sqlite)	runtime+static	1	
+query --project Hello2 does NOT find HelloOnlyProc (sibling Hello.sqlite is not read)	runtime+static	1	
+control: query --project Hello2 DOES find LibOnlyProc (the platform library stays in the set)	runtime+static	1	
+query --project Hello4 (unregistered, never indexed) does NOT answer from a sibling DB	runtime+static	1	
+and it SAYS no index owns the project	runtime+static	1	
+lint-all --project Hello4 refuses rather than linting against a sibling DB	runtime+static	1	
+no DB was created for Hello4 by a read verb	runtime+static	1	
+Hello.sqlite size+mtime unchanged by the read verbs	runtime+static	1	
+purge-locals --project Hello (no --db) refuses	runtime+static	1	
+Hello.sqlite size+mtime unchanged by purge-locals	runtime+static	1	
+exceptions-sync --project Hello4 --apply (no --db) refuses, naming --db	runtime+static	1	
+no exceptions unit was written anywhere	runtime+static	1	
+library-Win64.sqlite untouched	runtime+static	1	
+wiring --project Hello4 (no --db) refuses rather than reading the library as the project	runtime+static	1	
+positional Hello5 (unregistered) -> its own _D-RAG DB	runtime+static	1	
+positional Orphan.dpr under a FOLDER section -> its own _D-RAG DB, not the section's	runtime+static	1	
+FolderSec.sqlite untouched by the positional project index	runtime+static	1	
+Hello.sqlite untouched by the positional unregistered runs	runtime+static	1	
+positional Hello.dpr (registered) -> the section DB (ExpandSectionDb), not eng\Hello.sqlite	runtime+static	1	
+no eng\Hello.sqlite (the dead OutDir name) was created	runtime+static	1	
+index --project Hello2 from a folder with .drag-lint.json {db: x.sqlite} writes x.sqlite	runtime+static	1	
+Hello2.sqlite untouched when the config names another db	runtime+static	1	
+a SIBLING folder's config db is ignored with a warning (4b-1) -> Hello2's own DB	runtime+static	1	
+control: a command-line --db REPLACES the config db	runtime+static	1	
+refresh-findings --project Hello2 (no --db) resolved a DB (not the usage/no-db exit 2)	runtime+static	1	
+refresh-findings left Hello.sqlite alone	runtime+static	1	
+compile-check --project Hello2 (unregistered) compiled and caches into its own DB (no skip warning)	runtime+static	1	
+compile-check <unit> with no project does not cache through a FOLDER match, and says so	runtime+static	1	
+compile-check left Hello.sqlite alone	runtime+static	1	
+compile-check proj\uGreet.pas: finding paths are real files, no repeated directory	runtime+static	1	
+control: compile-check <registered .dpr> compiled, cached into Hello.sqlite, and printed no skip warning	runtime+static	1	
+Micronite2027.sqlite size+mtime unchanged	runtime+static	1	
