@@ -1,0 +1,33 @@
+RED table-relations refused as unknown question	static	1	SKIP-ARM only with -ExpectRed (base engine); twin: env DLT_T4FS10_CH2A_EXPECT_RED=1
+RED form-data-map refused as unknown question	static	1	SKIP-ARM only with -ExpectRed (base engine); twin: env DLT_T4FS10_CH2A_EXPECT_RED=1
+T1 table-relations project exits 0	static+runtime	1	
+T1 edge set equals the pinned schema relations	static+runtime	1	
+T1 meta Tables=6 ForeignKeys=4 Lookups=1 Hidden=0	static+runtime	1	
+T1 dot: AUDITLOG (no relation) is not on the page	static+runtime	1	
+T1 dot: the lookup edge is dotted and labelled with its field	static+runtime	1	
+T1 dot: an FK edge names its constraint	static+runtime	1	
+PC-T1 the edge comparer rejects the set with one edge turned round	static+runtime	1	
+T2 ORDERS depth 1: seed ORDERS, neighbours CUSTOMERS ORDER_LINES STATUSES	static+runtime	1	
+T3 orders (any case) --depth 2 adds PRODUCTS, not PRODGROUPS	static+runtime	1	
+T4 form TFDMForm: seed CUSTOMERS (qryPick), neighbour ORDERS	static+runtime	1	
+T4 meta FormDatasets=1 DatasetsWithoutTable=1, every row clickable	static+runtime	1	
+T4 dot: qryPick is linked to its table node	static+runtime	1	
+PC-T2 --cap 2: Hidden=4, the csv keeps all 5 edges	static+runtime	1	
+PC-T4 an unknown target is refused	static+runtime	1	
+PC-T3 without a configured repository the question is refused	static+runtime	1	
+PC-T5 schema without FK_ORD_CUST: ForeignKeys=3	static+runtime	1	
+F1 form-data-map FDMData exits 0	static+runtime	1	
+F1 node set pinned	static+runtime	1	
+F1 edge set pinned	static+runtime	1	
+F1 meta Datasets=5 DataSources=4 MasterDetail=3 Lookups=1 Cycles=1 CycleEdges=4 Controls=0	static+runtime	1	
+F1 dot: exactly 4 edges drawn red (the cycle)	static+runtime	1	
+F1 every drawn row is clickable	static+runtime	1	
+PC-F1 the edge comparer rejects the set with the lookup edge moved	static+runtime	1	
+F2 TFDMForm node set pinned	static+runtime	1	
+F2 TFDMForm edge set pinned	static+runtime	1	
+F2 meta Controls=4 External=2 Lookups=1 Cycles=0	static+runtime	1	
+F2 external FDMData.dsOrders resolved to qryOrders in its data module	static+runtime	1	
+F2 the grid view row counts its 2 bound columns	static+runtime	1	
+PC-F2 variant without qryCycleB.MasterSource: Cycles=0 CycleEdges=0 MasterDetail=2	static+runtime	1	
+PC-F3 --cap 1: Hidden=3, the csv keeps all 4 controls	static+runtime	1	
+PC-F4 an unknown form is refused	static+runtime	1	

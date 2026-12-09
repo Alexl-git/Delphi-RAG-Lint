@@ -1,0 +1,4 @@
+<*> <*> non-empty	static	18	SKIP-ARM no archived old engine (-OldExe or DL_DOCREGIONS_OLD_EXE): the runner prints SKIP and exits 77
+<*> <*> BYTE-EQUAL old vs new	static	18	SKIP-ARM no archived old engine (-OldExe or DL_DOCREGIONS_OLD_EXE): the runner prints SKIP and exits 77
+CONTROL determinism: old twice is byte-equal	static	1	SKIP-ARM no archived old engine (-OldExe or DL_DOCREGIONS_OLD_EXE): the runner prints SKIP and exits 77
+CONTROL positive: --no-seealso output differs (the comparison can fail)	static	1	SKIP-ARM no archived old engine (-OldExe or DL_DOCREGIONS_OLD_EXE): the runner prints SKIP and exits 77

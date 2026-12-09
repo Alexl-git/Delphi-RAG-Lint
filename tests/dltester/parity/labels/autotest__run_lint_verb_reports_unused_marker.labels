@@ -1,0 +1,8 @@
+PRECONDITION: lint-all sees an unused marker in the member	static+runtime	1	
+PRECONDITION: lint-all sees a malformed marker in the member	static+runtime	1	
+lint <file> reports review-marker-unused	static+runtime	1	
+lint <file> reports review-marker-malformed	static+runtime	1	
+CONTROL: the LIVE marker is not reported unused	static+runtime	1	
+CONTROL: and the finding it covers stays suppressed	static+runtime	1	
+lint <dir> reports the MEMBER's unused marker	static+runtime	1	
+CONTROL: lint <dir> does NOT report the NON-MEMBER's marker	static+runtime	1	
