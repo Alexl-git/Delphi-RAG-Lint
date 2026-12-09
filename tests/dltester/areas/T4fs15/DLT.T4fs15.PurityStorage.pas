@@ -113,7 +113,7 @@ begin
       C.Open;
       for var Col: string in EffectCols do
         try
-          C.ExecSQL('ALTER TABLE symbol_facts DROP COLUMN ' + Col);
+          C.ExecSQL('ALTER TABLE symbol_facts DROP COLUMN ' + Col);  // dl:ok query-in-loop@0dcb -- REVIEWED 2026-12-09 DTEST4F: one ALTER per dropped column on a scratch DB, as the runner does
         except
           on E: Exception do DropOut:= DropOut + 'DROP COLUMN ' + Col + ' failed: ' + E.Message + ' ';
         end;

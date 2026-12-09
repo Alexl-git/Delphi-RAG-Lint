@@ -113,14 +113,14 @@ begin
 
     for var C: Integer:= 0 to High(CaseNames) do
     begin
-      SetResolverStamp(Db, CaseStamps[C]);
+      SetResolverStamp(Db, CaseStamps[C]);  // dl:ok query-in-loop@1250 -- REVIEWED 2026-12-09 DTEST4F: one stamp write per case on a scratch DB, as the runner does
       var Q: TDLProcResult:= TDLProcess.Run(Eng, ['query', '--name', 'Target', '--db', Db, '--exact'], Work);
       var Note: string:= '';
       for var L: string in Q.Both.Replace(#13#10, #10).Split([#10]) do
         if TRegEx.IsMatch(L, '^\s*resolver:', [roIgnoreCase]) then
         begin
-          if Note <> '' then Note:= Note + ' ';
-          Note:= Note + L;
+          if Note <> '' then Note:= Note + ' ';  // dl:ok concat-in-loop@98a1 -- REVIEWED 2026-12-09 DTEST4F: a few output lines, not a hot path
+          Note:= Note + L;  // dl:ok concat-in-loop@a05a -- REVIEWED 2026-12-09 DTEST4F: a few output lines, not a hot path
         end;
       FRec.Add(CaseId(C, LblNote), Note <> '', Note);
       FRec.Add(CaseId(C, LblVer), (Product <> '') and Note.Contains('drag-lint ' + Product), 'want ''drag-lint ' + Product + ''' in: ' + Note);

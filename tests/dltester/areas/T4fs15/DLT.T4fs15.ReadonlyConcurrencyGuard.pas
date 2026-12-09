@@ -101,10 +101,10 @@ end;
 function HeaderBytes(const pPath: string): string;
 begin
   var B: TBytes;
-  SetLength(B, 20);
+  SetLength(B, 20);  // dl:ok magic-literal@6bbd -- REVIEWED 2026-12-09 DTEST4F: 20 = byte count of the runner header compare
   var F: TFileStream:= TFileStream.Create(pPath, fmOpenRead or fmShareDenyNone);
   try
-    F.Read(B[0], 20);
+    F.Read(B[0], 20);  // dl:ok stream-read-result-ignored@fd6a, magic-literal@fd6a -- REVIEWED 2026-12-09 DTEST4F: a short read leaves the buffer zeroed and the later compare fails visibly; 20 as above; REVIEWED 2026-12-09 DTEST4F: 20 = byte count of the runner header compare
   finally
     F.Free;
   end;
@@ -114,14 +114,14 @@ end;
 function WalState(const pDb: string): string;
 begin
   var W: string:= pDb + '-wal';
-  if TFile.Exists(W) then Result:= 'len=' + IntToStr(TFile.GetSize(W)) + ' md5=' + Md5Of(W)
+  if TFile.Exists(W) then Result:= 'len=' + IntToStr(TFile.GetSize(W)) + ' md5=' + Md5Of(W)  // dl:ok ifthen-to-if-expression@beaa -- REVIEWED 2026-12-09 DTEST4F: else-branch differs in side effects; kept in runner shape
   else Result:= 'absent';
 end;
 
 procedure ResetDb(const pD: TDb);
 begin
   for var Side: string in [pD.Db + '-wal', pD.Db + '-shm'] do
-    if TFile.Exists(Side) then TFile.Delete(Side);
+    if TFile.Exists(Side) then TFile.Delete(Side);  // dl:ok stat-gated-destructive@8cab -- REVIEWED 2026-12-09 DTEST4F: scratch -wal/-shm cleanup on a local temp DB, no network stat
   TFile.Copy(pD.Pristine, pD.Db, True);
   if TFile.Exists(pD.Pristine + '-wal') then TFile.Copy(pD.Pristine + '-wal', pD.Db + '-wal', True);
 end;
@@ -130,8 +130,8 @@ end;
 procedure ReaderWaitsForLock(pRec: TC4Rec; const pD: TDb; const pLabel: string; const pVerbArgs: array of string);
 begin
   var Exit0: Integer:= -1;
-  var Out0: string:= '';
-  var Err0: string:= '';
+  var Out0: string;
+  var Err0: string;
   var Fs: TFileStream:= TFileStream.Create(pD.Db, fmOpenReadWrite or fmShareDenyNone);
   try
     if not LockFile(Fs.Handle, SharedFirst, 0, SharedSize, 0) then RaiseLastOSError;
@@ -164,7 +164,7 @@ begin
           var R: TDLProcResult:= TDLProcess.Run(pD.Eng, ['sql', '--db', pD.Db, '--query', CountSql, '--format', 'json'], pD.Work);
           if (R.ExitCode <> 0) or not Rx(R.Both, '"n"') then pBad[pSlot * Calls + I]:= R.Both;
           pDone[pSlot * Calls + I]:= True;
-        except
+        except  // dl:ok try-except-swallowed@c9db -- REVIEWED 2026-12-09 DTEST4F: the exception text is recorded in pBad and fails the check
           on E: Exception do pBad[pSlot * Calls + I]:= E.ClassName + ': ' + E.Message;
         end;
     end);

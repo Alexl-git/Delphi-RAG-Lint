@@ -157,7 +157,7 @@ begin
     var IMk: TDictionary<string, Integer>:= TH2.Markers(TFile.ReadAllText(TPath.Combine(Src, 'uRefInitProbe.pas')));
     try
       var IRows: TArray<TH2Ref>:= TH2.RefRows(Fx, Db, 'uRefInitProbe.pas');
-      FRec.Add(ID_INIT, Length(IRows) > 0, 'rows=' + IntToStr(Length(IRows)));
+      FRec.Add(ID_INIT, Length(IRows) > 0, 'rows=' + IntToStr(Length(IRows)));  // dl:ok duplicate-code@615d -- REVIEWED 2026-12-09 DTEST4F: ported check kept check-for-check identical to its runner; the per-reftype blocks repeat by design
       for var E: TExp in InitExp do
       begin
         var Line: Integer;
@@ -180,7 +180,7 @@ begin
           if SameText(D, R.Name) then InList:= True;
         if InList and (R.Line < FreeLine + 1) then Inc(DeclHits);
       end;
-      FRec.Add(ID_DECL, DeclHits = 0, 'hits=' + IntToStr(DeclHits));
+      FRec.Add(ID_DECL, DeclHits = 0, 'hits=' + IntToStr(DeclHits));  // dl:ok duplicate-code@2e2a -- REVIEWED 2026-12-09 DTEST4F: ported check kept check-for-check identical to its runner; the per-reftype blocks repeat by design
     finally
       IMk.Free;
     end;

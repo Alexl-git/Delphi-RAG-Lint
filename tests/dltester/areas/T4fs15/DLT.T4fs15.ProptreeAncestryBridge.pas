@@ -242,7 +242,7 @@ begin
     finally
       TreePanel.Free;
     end;
-    var TreeLayout: TJSONObject:= Tree(Fx, Db, 'FMX.Layouts.TLayout', []);
+    var TreeLayout: TJSONObject:= Tree(Fx, Db, 'FMX.Layouts.TLayout', []);  // dl:ok duplicate-code@cd77 -- REVIEWED 2026-12-09 DTEST4F: ported check kept check-for-check identical to its runner; repeated phase asserts by design
     try
       var RootL: string:= (if TreeLayout = nil then '' else TreeLayout.GetValue<string>('root_type', ''));
       FRec.Add(ID_LAYOUT_CLASS, SameText(RootL, 'TLayout'), 'root_type=' + RootL);

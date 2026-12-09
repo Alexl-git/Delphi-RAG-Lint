@@ -101,7 +101,7 @@ begin
   end;
 end;
 
-procedure TDLT4fs15SchemaReadCompatTest.SetupFixture;
+procedure TDLT4fs15SchemaReadCompatTest.SetupFixture;  // dl:ok cyclomatic-complexity@3831 -- REVIEWED 2026-12-09 DTEST4F: fixture setup mirrors the runner step list; splitting would hide the order
 begin
   FRec:= TC4Rec.Create;
   FSkip:= TDictionary<string, string>.Create;
@@ -121,10 +121,10 @@ begin
     var AppU: string:= Fx.P('app\AppU.pas');
     var Lib: string:= TT4fDb.Guard(Fx.P('lib.sqlite'));
     var R: TDLProcResult:= Run(['index', Fx.P('lib'), '--db', Lib]);
-    if R.ExitCode <> 0 then raise Exception.Create('FATAL: library index exit ' + IntToStr(R.ExitCode) + #10 + R.Both);
+    if R.ExitCode <> 0 then raise Exception.Create('FATAL: library index exit ' + IntToStr(R.ExitCode) + #10 + R.Both);  // dl:ok raise-bare-exception@b74e -- REVIEWED 2026-12-09 DTEST4F: FATAL abort of the fixture, the message is the contract
     var Proj: string:= TT4fDb.Guard(Fx.P('proj.sqlite'));
     R:= Run(['index', '--project', AppDpr, '--db', Proj, '--library-db', Lib]);
-    if R.ExitCode <> 0 then raise Exception.Create('FATAL: project index exit ' + IntToStr(R.ExitCode) + #10 + R.Both);
+    if R.ExitCode <> 0 then raise Exception.Create('FATAL: project index exit ' + IntToStr(R.ExitCode) + #10 + R.Both);  // dl:ok raise-bare-exception@313e -- REVIEWED 2026-12-09 DTEST4F: FATAL abort of the fixture, the message is the contract
 
     // the engine's range
     var Schema: TJSONObject:= JsonOf(Run(['schema', '--db', Lib, '--format', 'json']).Both);
@@ -140,11 +140,11 @@ begin
         if HasKeys then EngKeyReadMin:= Schema.GetValue('engine_schema_read_min').Value;
       end;
       var Src: TMatch:= TRegEx.Match(TFile.ReadAllText(TDLPaths.Repo('src\storage\DRagLint.Storage.Schema.pas')), 'SCHEMA_READ_MIN\s*=\s*(\d+)\s*;');
-      if not Src.Success then raise Exception.Create('FATAL: SCHEMA_READ_MIN not found in DRagLint.Storage.Schema.pas');
+      if not Src.Success then raise Exception.Create('FATAL: SCHEMA_READ_MIN not found in DRagLint.Storage.Schema.pas');  // dl:ok raise-bare-exception@fb0e -- REVIEWED 2026-12-09 DTEST4F: FATAL abort of the fixture, the message is the contract
       var ReadMin: Integer:= StrToInt(Src.Groups[1].Value);
       if HasKeys then FRec.Add('R0', StrToIntDef(EngKeyReadMin, -1) = ReadMin, 'the exe reports READ_MIN v' + EngKeyReadMin + ', the repo declares v' + IntToStr(ReadMin))
       else FSkip.Add('R0', 'engine_schema_read_min key absent: the runner prints no R0');
-      if ReadMin > Engine then raise Exception.Create('FATAL: repo READ_MIN v' + IntToStr(ReadMin) + ' is above the exe''s schema v' + IntToStr(Engine));
+      if ReadMin > Engine then raise Exception.Create('FATAL: repo READ_MIN v' + IntToStr(ReadMin) + ' is above the exe''s schema v' + IntToStr(Engine));  // dl:ok raise-bare-exception@0c6a -- REVIEWED 2026-12-09 DTEST4F: FATAL abort of the fixture, the message is the contract
 
       // arm R: READ_MIN
       var LibR: string:= Fx.P('lib-r.sqlite');
@@ -205,7 +205,7 @@ begin
       FRec.Add('U3', (R.ExitCode = 2) and Rx(R.Both, 'older than this engine reads') and NoAv(R.Both), 'lint-tree --db <proj@v' + IntToStr(Old) + '>: exit ' + IntToStr(R.ExitCode) + ' + reason');
 
       R:= Run(['uses-recover', '--db', ProjU, '--hpp-dir', Fx.P('hpp')]);
-      FRec.Add('U4', Rx(R.Both, 'older than this engine reads') and NoAv(R.Both), 'uses-recover --db <proj@v' + IntToStr(Old) + '>: refused with the reason (exit ' + IntToStr(R.ExitCode) + ')');
+      FRec.Add('U4', Rx(R.Both, 'older than this engine reads') and NoAv(R.Both), 'uses-recover --db <proj@v' + IntToStr(Old) + '>: refused with the reason (exit ' + IntToStr(R.ExitCode) + ')');  // dl:ok duplicate-code@c146 -- REVIEWED 2026-12-09 DTEST4F: ported check kept check-for-check identical to its runner; the U-row asserts repeat by design
 
       if HasKeys then
       begin

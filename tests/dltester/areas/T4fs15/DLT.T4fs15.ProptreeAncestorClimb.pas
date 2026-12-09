@@ -134,7 +134,7 @@ end;
 function Field(pObj: TJSONObject; const pKey: string): string;
 begin
   Result:= '';
-  if (pObj <> nil) and (pObj.GetValue(pKey) <> nil) and not (pObj.GetValue(pKey) is TJSONNull) then Result:= pObj.GetValue(pKey).Value;
+  if (pObj <> nil) and (pObj.GetValue(pKey) <> nil) and (pObj.GetValue(pKey) is not TJSONNull) then Result:= pObj.GetValue(pKey).Value;
 end;
 
 function RootTypeIs(pTree: TJSONValue; const pWant: string): Boolean;
@@ -259,7 +259,7 @@ begin
     // CASE C: BRANCHING cycle, hard 60 s wall clock
     var RC: TDLProcResult:= TDLProcess.Run(Eng, ['proptree', '--qname', 'Cyc9.TCycHub', '--format', 'json', '--db', Db, '--no-write-back'], Work, CaseCTimeoutMs);
     var FinC: Boolean:= not RC.TimedOut;
-    FRec.Add(IdC1, FinC, 'elapsed=' + FormatFloat('0.00', RC.ElapsedMs / 1000) + 's');
+    FRec.Add(IdC1, FinC, 'elapsed=' + FormatFloat('0.00', RC.ElapsedMs / 1000) + 's');  // dl:ok magic-literal@7ffe -- REVIEWED 2026-12-09 DTEST4F: 1000 converts ms to s for the elapsed detail text, as the runner does
     FRec.Add(IdC2, FinC and (RC.ExitCode = 0), 'exit=' + (if FinC then IntToStr(RC.ExitCode) else 'TIMEOUT'));
     var TC: TJSONValue:= nil;
     if FinC then TC:= ParseTree(RC.StdOut);

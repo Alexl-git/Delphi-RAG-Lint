@@ -82,7 +82,7 @@ begin
   var Q: TFDQuery:= TFDQuery.Create(nil);
   try
     Q.Connection:= pConn;
-    Q.Open('SELECT prop_access FROM symbols WHERE qualified_name=''' + pQName + ''' AND kind=''property''');
+    Q.Open('SELECT prop_access FROM symbols WHERE qualified_name=''' + pQName + ''' AND kind=''property''');  // dl:ok sql-injection-concat@58a8, path-traversal@58a8 -- DTEST4F: pQName is a fixed fixture qualified name on a scratch DB, not user input; no path is built here; REVIEWED 2026-12-09 DTEST4F: pQName is a fixed fixture qualified name on a scratch DB, not user input; no path is built here
     if Q.IsEmpty then Result:= 'MISSING'
     else if Q.Fields[0].IsNull then Result:= 'NULL'
     else Result:= Q.Fields[0].AsString;
@@ -107,7 +107,7 @@ begin
   Result:= Dict;
   var Collect: TProc<TJSONValue>:= procedure(pNode: TJSONValue)
     begin
-      if not (pNode is TJSONObject) then Exit;
+      if pNode is not TJSONObject then Exit;
       var Props: TJSONValue:= TJSONObject(pNode).GetValue('properties');
       if Props is TJSONArray then
       begin
@@ -147,7 +147,7 @@ begin
   if pIdx.TryGetValue(pPath, O) and (O.GetValue('is_writable') <> nil) then Result:= O.GetValue('is_writable').ToJSON;
 end;
 
-procedure TDLT4fs15PropAccessExtractTest.SetupFixture;
+procedure TDLT4fs15PropAccessExtractTest.SetupFixture;  // dl:ok too-many-exit-points@3b9d -- REVIEWED 2026-12-09 DTEST4F: guard-clause exits of the fixture setup, each a distinct fatal precondition
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4fs15-propacc');
@@ -208,7 +208,7 @@ begin
       begin
         var S: TDictionary<string, TJSONObject>:= IndexByPath(RS.Tree);
         try
-          FRec.Add(IdSubW, WritableIs(S, 'RO', False), 'got=' + WritableText(S, 'RO'));
+          FRec.Add(IdSubW, WritableIs(S, 'RO', False), 'got=' + WritableText(S, 'RO'));  // dl:ok duplicate-code@e3ca -- REVIEWED 2026-12-09 DTEST4F: ported check kept check-for-check identical to its runner; the fixture-row asserts repeat by design
         finally
           S.Free;
         end;

@@ -78,7 +78,7 @@ begin
   Result.DriverName:= 'SQLite';
   Result.Params.Values['Database']:= pDb;
   Result.LoginPrompt:= False;
-  Result.Open;
+  Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-09 DTEST4F: the function returns the open dataset; the caller owns and frees it
 end;
 
 procedure MakePre(const pDb: string);
@@ -146,7 +146,7 @@ begin
     FRec.Add(IdColAdded, St.HasCol);
     FRec.Add(IdOnce, St.NCols = 1, 'cols=' + IntToStr(St.NCols));
     FRec.Add(IdNull, St.ExistingNull);
-    FRec.Add(IdVer, StrToIntDef(St.Ver, 0) > 16, '(got ' + St.Ver + ')');  // dl:ok magic-literal@ba7c -- REVIEWED 2026-12-09 DTEST4F: schema floor copied from the runner check
+    FRec.Add(IdVer, StrToIntDef(St.Ver, 0) > 16, '(got ' + St.Ver + ')');  // dl:ok magic-literal@13b0 -- REVIEWED 2026-12-09 DTEST4F: schema floor 16 copied from the runner check
 
     var Idx2: TDLProcResult:= TDLProcess.Run(Eng, ['index', Fixture, '--db', Db], Work);
     FRec.Add(IdIdx2, Idx2.ExitCode = 0, 'exit=' + IntToStr(Idx2.ExitCode) + ' ' + Idx2.Both);
