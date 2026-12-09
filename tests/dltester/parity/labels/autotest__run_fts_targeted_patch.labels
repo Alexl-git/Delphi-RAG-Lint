@@ -1,0 +1,5 @@
+bulk load from an empty table REBUILDS the text indexes	static+runtime	1	
+the incremental run PATCHES the text indexes instead of rebuilding	static+runtime	1	
+FTS5 integrity-check passes on both patched indexes	static+runtime	1	
+the patched indexes equal a rebuild of the same table (fts5vocab instance rows)	static+runtime	1	
+queries see the new text, not the old, and untouched files stay	static+runtime	1	

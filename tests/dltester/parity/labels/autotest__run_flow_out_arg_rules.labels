@@ -1,0 +1,49 @@
+T local-only-out-arg tloMethod	static+runtime	1	
+T local-only-out-arg tloKid	static+runtime	1	
+T local-only-out-arg tloAgain	static+runtime	1	
+T local-only-out-arg tloBare	static+runtime	1	
+T local-only-out-arg tloNever	static+runtime	1	
+T dead-store-before-out-arg tdsMethod	static+runtime	1	
+T dead-store-before-out-arg tdsBare	static+runtime	1	
+T dead-store-before-out-arg tdsInline	static+runtime	1	
+T used-before-assignment tbvDefinite	static+runtime	1	
+T used-before-assignment tbvConst	static+runtime	1	
+T used-before-assignment tbvKid	static+runtime	1	
+T used-before-assignment tbvMay	static+runtime	1	
+T used-before-assignment tbvOuter	static+runtime	1	
+T tloAgain is one finding, at the declaration	static+runtime	1	
+T dead-store-before-out-arg reports the store's line	static+runtime	1	
+T used-before-assignment reports the call's line	static+runtime	1	
+T used-before-assignment definite is error	static+runtime	1	
+T used-before-assignment possible is warning	static+runtime	1	
+C local-only-out-arg reports no control	static+runtime	1	
+C dead-store-before-out-arg reports no control	static+runtime	1	
+C used-before-assignment reports no control	static+runtime	1	
+C the parent write-only-local still fires	static+runtime	1	
+C the parent overwrite-before-read still fires	static+runtime	1	
+C the parent used-before-assignment still fires	static+runtime	1	
+C no line carries both overwrite-before-read and dead-store-before-out-arg	static+runtime	1	
+C dead-store-before-out-arg leaves a never-read local to local-only-out-arg	static+runtime	1	
+OFF local-only-out-arg silent without --enable	static+runtime	1	
+OFF dead-store-before-out-arg silent without --enable	static+runtime	1	
+ON used-before-assignment tbvDefinite in a default run	static+runtime	1	
+ON used-before-assignment tbvConst in a default run	static+runtime	1	
+ON used-before-assignment tbvKid in a default run	static+runtime	1	
+ON used-before-assignment tbvMay in a default run	static+runtime	1	
+ON used-before-assignment tbvOuter in a default run	static+runtime	1	
+OFF every other rule answers the same with the new ones enabled	static+runtime	1	
+NOTABLE tloMethod silent	static+runtime	1	
+NOINDEX tloMethod silent	static+runtime	1	
+NOTABLE tloKid silent	static+runtime	1	
+NOINDEX tloKid silent	static+runtime	1	
+NOTABLE tdsMethod silent	static+runtime	1	
+NOTABLE tbvDefinite silent	static+runtime	1	
+NOINDEX tbvDefinite silent	static+runtime	1	
+NOTABLE the bare out still reports	static+runtime	1	
+NOINDEX the bare out still reports	static+runtime	1	
+NOINDEX the bare dead store still reports	static+runtime	1	
+LINT-ALL reports all three	static+runtime	1	
+RULE --rule local-only-out-arg answers	static+runtime	1	
+RULE --rule dead-store-before-out-arg answers	static+runtime	1	
+RULE --rule used-before-assignment answers	static+runtime	1	
+RULE --rule used-before-assignment runs the by-value arm	static+runtime	1	

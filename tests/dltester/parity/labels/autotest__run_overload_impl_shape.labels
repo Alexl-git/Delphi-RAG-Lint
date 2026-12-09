@@ -1,0 +1,7 @@
+index exits 0	static+runtime	1	
+Calc(A, B: Integer; Scale = 1) gets its own body 17-20	static+runtime	1	
+Calc(const S; Trim = True) gets its own wrapped body 22-26	static+runtime	1	
+Save(aCfg: TA; ...) gets its own body 28-31	static+runtime	1	
+Save(aList: TObject; ...) gets its own wrapped body 33-37	static+runtime	1	
+the call at line 36 has an edge	static+runtime	1	
+its enclosing routine is the TObject overload (decl 13)	static+runtime	1	
