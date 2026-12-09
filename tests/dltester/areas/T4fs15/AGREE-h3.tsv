@@ -1,0 +1,7 @@
+run_proptree_ancestor_climb	runner exit=0 pass=24 fail=0	twin tests=24	AGREE (both PASS, check counts equal)
+run_readonly_concurrency_guard	runner exit=0 pass=45 fail=0	twin tests=45	AGREE (both PASS, check counts equal)
+run_schema_read_compat	runner exit=0 pass=13 fail=0	twin tests=13	AGREE (both PASS, check counts equal)
+run_purity_storage	runner exit=0 pass=8 fail=0	twin tests=8	AGREE (both PASS, check counts equal)
+run_prop_access_extract	runner exit=0 pass=15 fail=0	twin tests=15	AGREE (both PASS, check counts equal)
+run_prop_access_migrate	runner exit=0 pass=8 fail=0	twin tests=8	AGREE (both PASS, check counts equal)
+run_resolver_note_names_versions	runner exit=0 pass=16 fail=0	twin tests=16	AGREE (both PASS, check counts equal)

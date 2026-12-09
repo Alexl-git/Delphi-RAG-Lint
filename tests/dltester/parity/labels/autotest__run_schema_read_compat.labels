@@ -1,0 +1,15 @@
+R0 the exe reports READ_MIN v*, the repo declares v*	static+runtime	1	
+R1 index --library-db <lib@v*> attaches it (exit *)	static+runtime	1	
+R2 the call T.Run binds into the library (external_target rows=*)	static+runtime	1	
+R3 lint-all --library-db <lib@v*> pp-unresolved-if: exit *, no AV	static+runtime	1	
+R4 lint-tree --db <proj@v*>: exit *	static+runtime	1	
+R5 uses-recover --db <proj@v*>: exit *, reads it	static+runtime	1	
+R6 query --db <proj@v*> answers (exit *)	static+runtime	1	
+R7 schema reports v* readable	static+runtime	1	
+SKIP R7 schema_readable key absent (pre-150 exe)	static	1	SKIP-ARM engine_schema_read_min key absent (pre-150 exe; this engine reports it)
+U1 index --library-db <lib@v*> skips it with the named reason (exit *)	static+runtime	1	
+U2 query --db <proj@v*> is refused by name (exit *)	static+runtime	1	
+U3 lint-tree --db <proj@v*>: exit * + reason	static+runtime	1	
+U4 uses-recover --db <proj@v*>: refused with the reason (exit *)	static+runtime	1	
+U5 schema reports v* unreadable	static+runtime	1	
+SKIP U5 schema_readable key absent (pre-150 exe)	static	1	SKIP-ARM engine_schema_read_min key absent (pre-150 exe; this engine reports it)

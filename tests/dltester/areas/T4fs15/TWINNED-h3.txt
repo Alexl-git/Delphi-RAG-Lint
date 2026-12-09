@@ -1,0 +1,7 @@
+run_prop_access_migrate	TWINNED
+run_resolver_note_names_versions	TWINNED
+run_purity_storage	TWINNED
+run_prop_access_extract	TWINNED
+run_schema_read_compat	TWINNED
+run_readonly_concurrency_guard	TWINNED
+run_proptree_ancestor_climb	TWINNED

@@ -1,0 +1,8 @@
+pre-prop_access fixture DB created	static+runtime	1	
+index onto pre-prop_access db exits 0	static+runtime	1	
+symbols.prop_access column added	static+runtime	1	
+prop_access column appears exactly once	static+runtime	1	
+existing row prop_access IS NULL	static+runtime	1	
+schema_version bumped past 16	static+runtime	1	
+second index (idempotent re-migrate) exits 0	static+runtime	1	
+prop_access still appears exactly once after re-migrate	static+runtime	1	
