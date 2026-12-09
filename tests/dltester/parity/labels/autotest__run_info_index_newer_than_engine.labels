@@ -1,0 +1,11 @@
+# autotest__run_info_index_newer_than_engine	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_info_index_newer_than_engine.ps1.log
+CONTROL: an untouched index is current	static+runtime	1	
+resolver NEWER than the engine -> verdict index-newer (not resolve-owed)	static+runtime	1	
+resolver NEWER: resolver_newer=true, resolver_stale=false	static+runtime	1	
+resolver NEWER: the remedy says to use a newer engine and never advises --resolve-only	static+runtime	1	
+CONTROL: resolver OLDER than the engine is still resolve-owed	static+runtime	1	
+extractor NEWER than the engine -> verdict index-newer (not reparse-owed)	static+runtime	1	
+extractor NEWER: indexer_newer=true, indexer_stale=false	static+runtime	1	
+extractor NEWER: the remedy says to use a newer engine and does not advise a re-parse	static+runtime	1	
+CONTROL: extractor OLDER than the engine is still reparse-owed	static+runtime	1	
+run_info_index_newer_than_engine	runtime	1	

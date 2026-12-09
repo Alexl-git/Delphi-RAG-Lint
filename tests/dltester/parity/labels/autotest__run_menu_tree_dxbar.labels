@@ -1,0 +1,28 @@
+# autotest__run_menu_tree_dxbar	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_menu_tree_dxbar.ps1.log
+menu-tree --help lists --with-dfm	static+runtime	1	
+golden has rows	static+runtime	1	
+menu-tree --with-dfm --format paths exits 0	static+runtime	1	
+paths equal expected-paths.txt cell by cell	static+runtime	1	
+positive control: a one-cell golden edit is reported	static+runtime	1	
+json exits 0 and parses	static+runtime	1	
+barLists root: form + identPath = the .dfm	static+runtime	1	
+barLists children: item,separator,item,item	static+runtime	1	
+barHome children: header (TdxBarStatic), item	static+runtime	1	
+Setup submenu: item,separator,item (BeginGroup)	static+runtime	1	
+Presets inserted at 0 into Bars[0], kind submenu, derived	static+runtime	1	
+external roots: popGridMenu9 + one per class for the popGridMenu field (form links grafted)	static+runtime	1	
+popGridMenu9 children: submenu,separator,item	static+runtime	1	
+TGridMenu9.popGridMenu: identPath = uGridPopups9.pas	static+runtime	1	
+TGridMenu9.popGridMenu children: item,separator,submenu	static+runtime	1	
+TTreeMenu9.popGridMenu children: item,submenu,header	static+runtime	1	
+Pick Layout (field, filled in another method) is a submenu with Compact Layout	static+runtime	1	
+no external root left for the sub-item field	static+runtime	1	
+Pick View (passed to AddViews) holds the caller class's Flat View, not TGridMenu9.AddViews	static+runtime	1	
+same-named handler resolves in the item's own class (TTreeMenu9.DoExport)	static+runtime	1	
+NOTE sub-item without traced items names 'Recent Views'	static+runtime	1	
+the sub-item note fires once (not for Pick Layout / Pick View / Select Layout)	static+runtime	1	
+NOTE unlinked bar item btnOrphan	static+runtime	1	
+NOTE dynamic caption	static+runtime	1	
+flag off: no dfm roots	static+runtime	1	
+flag off: popGrid and barLists are external roots (form fields: keyed TfrmMain9.<field>)	static+runtime	1	
+a .dfm changed since indexing -> exit 3, names the .dfm	static+runtime	1	

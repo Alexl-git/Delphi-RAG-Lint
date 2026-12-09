@@ -1,0 +1,8 @@
+# autotest__run_lintall_unanchored_note	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_lintall_unanchored_note.ps1.log
+A: unanchored project DB -- NOTE says no ownership scoping	static+runtime	1	
+A: unanchored project DB -- NOTE names the --project remedy	static+runtime	1	
+A2: ad-hoc DB, project file here -- anchored to it: no unscoped NOTE	static+runtime	1	
+A2: ad-hoc DB, project file here -- the outside file is skipped	static+runtime	1	
+B: with --project -- no unscoped NOTE	static+runtime	1	
+B: with --project -- the outside file is skipped (scoping is live)	static+runtime	1	
+C: folder-scan DB -- no unscoped NOTE	static+runtime	1	

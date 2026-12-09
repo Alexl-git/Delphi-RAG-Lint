@@ -180,7 +180,8 @@ uses
   DLT.Area.T4fs4 in 'areas\t4fs4\DLT.Area.T4fs4.pas',
   DLT.Area.T4fs5 in 'areas\t4fs5\DLT.Area.T4fs5.pas',
   DLT.Area.T4fs6 in 'areas\t4fs6\DLT.Area.T4fs6.pas',
-  DLT.Area.T4fs7 in 'areas\t4fs7\DLT.Area.T4fs7.pas';
+  DLT.Area.T4fs7 in 'areas\t4fs7\DLT.Area.T4fs7.pas',
+  DLT.Area.T4fs8 in 'areas\t4fs8\DLT.Area.T4fs8.pas';
 
 const
   EXIT_FAILED = 1;
