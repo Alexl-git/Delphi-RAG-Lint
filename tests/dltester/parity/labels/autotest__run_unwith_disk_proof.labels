@@ -1,0 +1,12 @@
+(a) dry run: no write event on the source during the run	static+runtime	1	
+(a) dry run: bytes unchanged	static+runtime	1	
+(a) dry run: last-write time unchanged	static+runtime	1	
+(a) dry run: the proof held (no declined note)	static+runtime	1	
+(a) dry run: the proposed edit qualifies the members	static+runtime	1	
+(b) declined apply: no write event on the source during the run	static+runtime	1	
+(b) declined apply: bytes unchanged	static+runtime	1	
+(b) declined apply: last-write time unchanged	static+runtime	1	
+(b) the proof on the copy still catches the rebind	static+runtime	1	
+(c) apply: the with is gone	static+runtime	1	
+(c) apply: the members carry their prefix	static+runtime	1	
+(c) apply: the source was written	static+runtime	1	

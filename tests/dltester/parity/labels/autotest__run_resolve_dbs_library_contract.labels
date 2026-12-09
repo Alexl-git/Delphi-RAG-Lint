@@ -1,0 +1,32 @@
+the manifest beside the engine exists (precondition, named not assumed)	static+runtime	1	
+Win32 : resolve-dbs names exactly ONE library index	runtime	1	
+Win32 : it agrees with <outDir>\library-Win32.sqlite, which is what the plugin re-derives	runtime	1	
+Win32 : and does NOT name the Win64 library (the answer tracks --platform)	runtime	1	
+Win64 : resolve-dbs names exactly ONE library index	runtime	1	
+Win64 : it agrees with <outDir>\library-Win64.sqlite, which is what the plugin re-derives	runtime	1	
+Win64 : and does NOT name the Win32 library (the answer tracks --platform)	runtime	1	
+* : resolve-dbs names exactly ONE library index	static	2	
+* : it agrees with <outDir>\library-*.sqlite, which is what the plugin re-derives	static	2	
+* : and does NOT name the * library (the answer tracks --platform)	static	2	
+C1 a --config that does not exist exits NON-ZERO	static+runtime	1	
+C2 ... and emits no path at all (not a blank line, not an empty JSON entry)	static+runtime	1	
+C2b ... and says WHY, naming the path it could not find	static+runtime	1	
+C3 positive control: the same call with the REAL --config succeeds	static+runtime	1	
+C4 --json does not emit [""] for a missing config	static+runtime	1	
+N0 precondition: neither fixture DB exists	static+runtime	1	
+N1 a never-built NOTE names \library-Win64.sqlite	runtime	1	
+N1 ... and advises --only Library (the SECTION name, not the file name)	runtime	1	
+N1 ... which starts with the engine name	runtime	1	
+N1 ... and that command, run with --dry-run, exits 0	runtime	1	
+N2 a never-built NOTE names \proj\_D-RAG\Foo.sqlite	runtime	1	
+N2 ... and advises --only P-Foo (the SECTION name, not the file name)	runtime	1	
+N2 ... which starts with the engine name	runtime	1	
+N2 ... and that command, run with --dry-run, exits 0	runtime	1	
+* a never-built NOTE names *	static	2	
+* ... and advises --only * (the SECTION name, not the file name)	static	2	
+* ... which starts with the engine name	static	2	
+* ... and that command, run with --dry-run, exits 0	static	2	
+N3 the library advice carries --platform (a library section is per-platform)	static+runtime	1	
+N4 the project advice carries no --platform (a project section has none)	static+runtime	1	
+N5 with --config, the advice names P-Alt and carries the same --config	static+runtime	1	
+N5 ... and that command, run with --dry-run, exits 0	static+runtime	1	

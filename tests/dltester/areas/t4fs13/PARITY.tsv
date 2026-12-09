@@ -1,0 +1,405 @@
+autotest__run_v152_UNWITH_rows	control: the plain plan holds gen\ sites	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	control: the plain plan holds UwCases sites	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(b) --exclude-under drops every gen\ site	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(b) ... and keeps the UwCases sites	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(b) forward slashes and case are accepted	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(c) --in under an excluded folder is still planned	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(d) a non-matching --exclude-under is a no-op	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(a) lint --fix --fix-rule with-statement (no --apply) exits 0	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(a) it prints the unwith summary, equal to `unwith --plan`	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	1a with-body that never names the loop var: no finding (line 8)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	1b POSITIVE CONTROL: assignment to the loop var inside a with still fires (line 19)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	2a inferred Double sum: no finding (line 12)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	2b inferred Integer sum: no finding (line 13)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	2c inferred negative Integer sum: no finding (line 14)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	2d POSITIVE CONTROL: inferred string accumulation still fires (line 15)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	4a POSITIVE CONTROL: raise ENotImplemented (line 6) and TODO comment (line 10) both fire	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	4b message names the raise form, not only a comment	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	4c POSITIVE CONTROL: raise ENotImplemented in a NON-virtual method (line 15) still fires	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	4d raise ENotImplemented in a virtual method (line 19) is exempt	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	4e raise ENotImplemented in a virtual method with a result (line 23) is exempt	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	4f raise ENotImplemented in an override method (line 27) is exempt	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	5a POSITIVE CONTROL: legacy shape (line 4) fires	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	5b multi-word prose after the tag (line 6) does not fire	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	5c tag-first marker (line 1, 5) does not fire	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	5d prose "A, B for details" (line 7) does not fire	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	6a TcxButton(Sender) fires (line 6)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	6b TfrmMain(Sender) fires (line 7)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	6c Trim / TryFoo are not casts (lines 8, 9)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	6d same-type cast TcxGrid(G) does not fire (line 10)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	7a POSITIVE CONTROL: not (A in S) fires (line 6)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	7b message says "not in"	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	3a FireDAC.Stan.Param (inline AsInteger setter) is NOT reported	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	3b POSITIVE CONTROL: unused System.IniFiles IS reported	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	SANITY: library A indexed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	SANITY: library B indexed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	SANITY: project indexed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	SANITY M0: plan parsed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M0 no manifest: NOTE says no platform library is named	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M0b no manifest: the library cast is NOT fixed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	SANITY: explicit A+B fixes the library cast	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M1 two Win32 library sections, type only in the 2nd: default plan fixes the cast	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M2 default plan equals the explicit A+B plan	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M3 NOTE names both library DBs	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M4 section order does not change the plan	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M5 CONTROL: --library-db none does not fix the library cast	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M5b CONTROL: string(N) of an Integer is never a fix	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_typeat_index_first	index fixture exits 0	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	resolver binds the program ref to ZzGlob.Application	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	typeat names ZzGlob.Application	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	typeat does NOT name the class property AaTool.TTool.Application	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	AaTool.TTool.Application still indexed	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	typeat on a library-bound ref names Vcl.Forms.Application	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	typeat on a library-bound ref does NOT name AaTool.TTool.Application	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	usages --name Vcl.Forms.Application counts the library-bound read	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_v1523_workdir_cleanup	W1 -Keep drops library-copy.sqlite, keeps the rest	TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck	exe	check-for-check
+autotest__run_v1523_workdir_cleanup	W2 plain Remove-WorkDir removes the dir	TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck	exe	check-for-check
+autotest__run_v1523_workdir_cleanup	W3 sweep removes the dead runner pid dir (count 1), not another pid	TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck	exe	check-for-check
+autotest__run_v1523_workdir_cleanup	W4 real runner ran (PASS or SKIP) and left no new library-copy.sqlite	TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck	exe	check-for-check
+autotest__run_proptree_progress	fx the fixture index was built	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a1 proptree default: exit 0, JSON parsed	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a2 proptree --progress-interval 0: exit 0, byte-identical to the default	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a3 proptree default carries no progress line	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a4 convert-scaffold default: exit 0, a #link emitted	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a5 convert-scaffold --progress-interval 0: exit 0, byte-identical to the default	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a6 convert-scaffold default carries no progress line	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a7 a run shorter than the interval prints nothing extra (stdout+stderr == default)	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	d1 convert-apply --progress-interval 1 -> exit 3, unknown argument, no progress	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	d2 convert-validate --progress-interval 1 -> exit 3, unknown argument, no progress	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	d3 CONTROL convert-validate without the flag -> exit 0	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	e0 info --json: exit 0, JSON parsed	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	b1 exit 0 with and without the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b2 >= 2 progress lines on STDERR	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b3 no progress line on STDOUT	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b4 every progress line is one JSON object with exactly the documented keys, in order	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b5 every progress line is 7-bit ASCII	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b6 elapsed_s, classes_done and nodes are non-decreasing	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b7 verb=proptree, class=the qname, max_depth=4, 0 <= depth <= 4	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b8 STDOUT is still proptree/2 with the same node count as without the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b9 without the flag: no progress line on STDERR	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	f1 a progress line arrived while the default (write-back) run was live, and it was killed	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	f2 PRAGMA integrity_check on the killed copy = ok	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	f3 proptree --no-write-back on the killed copy still answers	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	c1 proptree --progress-interval x -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c2 convert-scaffold --progress-interval x -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c1 proptree --progress-interval -1 -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c2 convert-scaffold --progress-interval -1 -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c1 proptree --progress-interval +3 -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c2 convert-scaffold --progress-interval +3 -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c1 proptree --progress-interval $A -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c2 convert-scaffold --progress-interval $A -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c1 proptree --progress-interval 1.5 -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c2 convert-scaffold --progress-interval 1.5 -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	e1 capabilities.book_depth is [bool] true	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	e1 capabilities.progress_lines is [bool] true	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	e1 capabilities.lazy_validate is [bool] true	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	e1 capabilities.apply_unit_rules is [bool] true	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c1 proptree --progress-interval * -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c2 convert-scaffold --progress-interval * -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	e1 capabilities.* is [bool] true	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	setup: repo restore builds the repository file	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	setup: index --project exits 0 and prints "repository: copied 6 fields"	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	setup: the project with no repository indexes and says "repository: not configured"	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A1 "customer name" (the repository caption): rank 1 = repo-field CUSTOMERS.NAME, place repository, tier 2, matched caption	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A1 the method CustomerNameChanged follows it: place project, tier 3	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A1 the field carries the repository facts (caption, type string(40), visible)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A2 "client name" (a DisplayLabel of uMain.dfm): CUSTOMERS.NAME, tier 2, matched display-label; field.caption stays the repository caption	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A3 "cust name" (grid caption "Cust. &name", the & dropped at index time): tier 2, matched grid-caption	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A4 "supplier old grid" (TDBGrid Title.Caption): SUPPLIERS.NAME, tier 2, matched grid-caption	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A5 "legal name buyer" (words of the description only): tier 3, matched description, allTerms	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A6 "buyers shop" (the table description): repo-table CUSTOMERS, place repository, tier 3, no links key	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A7 "credit_limit" (a FIELD_NAME): tier 1, matched name	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A8 "name": tier 1 = the symbol Name (project), then both fields named NAME (repository)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A9 control: "supplier name" ranks SUPPLIERS.NAME first in tier 2; CUSTOMERS.NAME is not a caption-tier hit	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A10 control: a placeholder text of the repository ("Summary here") is no hit	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A11 tiers never go down in five queries	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B1 CUSTOMERS.NAME: 1 persistent field = frmMain.qryCustomersNAME of qryCustomers, via sql, caption "Client name", at its DFM line	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B1 2 grid columns (colName, colName2), 1 edit control (edtName), 1 form (TfrmMain)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B2 SUPPLIERS.NAME: persistent fields via origin (frmJoin) and table-name (frmMain); 2 forms	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B2 its grid columns: colOther through the repository grid row, the TDBGrid column through TableName; no edit control	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B2 control: no link of one field stands under the other	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B4 --links 0: the counts stay, no rows	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C1 JSON: every hit of five queries has place and tier 1..4	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C2 text: every hit line ends with " place=<p>"; the lines are as many as the header says	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C2 text: both places are there	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C3 places[]: project ok, repository copied with the path of the file index --project read, library not-configured	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C4 --place project: no repository hit, the method still there	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C4 --place repository: only repository hits, CUSTOMERS.NAME first	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C5 with a library DB: the same method is a hit of place library, after the project one	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D1 right after index --project the copy is NOT stale (size and mtime as the index stored them)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D2 no repository: exit 0, stderr "repository: not configured", no repository hit	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D2 the DisplayLabel still finds the field as a dfm-caption hit: place project, tier 2, its DFM file, its link	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 setup: call_literal_args has the FieldByName rows (*)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 setup: the re-index derives the links again and leaves the repository copy alone	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 code (*): qryCustomers.FieldByName(NAME) is under CUSTOMERS.NAME, in TfrmMain.CustomerNameChanged of uMain.pas	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 code (*): tblSuppliers.FindField(NAME) is under SUPPLIERS.NAME and not under CUSTOMERS.NAME	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 by name only (*): pDs.FieldByName(NAME) of uTools.CopyName stands under BOTH NAME fields, candidateTables 2, in neither code list	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 text: the counts line and the code / by name only rows	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D3 changed repository file: ONE stderr note "repository: copy from <when> is stale (<path> changed since); refresh: drag-lint index --project <dproj> --db <db>"	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D3 the stale copy still answers with the OLD caption	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D4 control: before the re-index the NEW caption "buyer name" is not a caption-tier hit	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D5 after index --project: copied again, "buyer name" finds CUSTOMERS.NAME in tier 2 by caption, no stale note	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D5 and "customer name" is no caption-tier hit any more (the old caption is gone from the copy)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D6 directory-scan index: note "repository: not copied (this index was made by a directory scan ...)", state not-copied-yet, symbol hits answer	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D6 it neither says "made before 1.56" nor tells the user to run index --project INTO the directory-scan DB	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D7 control: a PROJECT index with no repo_copy row keeps the 1.56 note and its index --project --db advice	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 by name only (emitted): pDs.FieldByName(NAME) of uTools.CopyName stands under BOTH NAME fields, candidateTables 2, in neither code list	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 code (emitted): tblSuppliers.FindField(NAME) is under SUPPLIERS.NAME and not under CUSTOMERS.NAME	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 code (emitted): qryCustomers.FieldByName(NAME) is under CUSTOMERS.NAME, in TfrmMain.CustomerNameChanged of uMain.pas	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 setup: call_literal_args has the FieldByName rows (emitted)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_qname_row_order	index exits 0	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	precondition: OrdKit.TFwd owns exactly 2 symbols rows	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	precondition: exactly ONE of them is a stub by the engine's own predicate	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	de-vacuator: under (file_id, start_line, id) ALONE the STUB would be first	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	ASSERT: hover --qname OrdKit.TFwd reports the BODY's line, not the stub's	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	precondition: OrdKit.TOv.Go owns exactly 2 symbols rows	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	precondition: exactly ONE of them carries an implementation span	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	de-vacuator: under (file_id, start_line, id) ALONE the ABSTRACT row would be first	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	ASSERT: hover --qname OrdKit.TOv.Go reports the IMPLEMENTED overload's line	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	precondition: OrdKit.TOther owns exactly 1 row (the control is a control)	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	control: a single-row qname still reports its own line	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	smoke: a second hover of both names repeats the first run exactly	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_uses_padded_name	index exits 0	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	index reports 0 parse errors (a padded dotted name is legal Delphi and must parse)	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	P1: PadUser.pas really contains "Alpha  .Config" (interior spaces)	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	P2: Gamma.Config.pas really contains a #11 and a #12 byte	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	A1: the padded clause stored unit_name EXACTLY 'Alpha.Config'	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	A2: ...and the row RESOLVES to Alpha.Config.pas	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	A3 control: the UNPADDED 'Beta.Config' in the same clause resolves too	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	A4 sweep: no unit_uses row anywhere carries embedded whitespace	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	B1: the skUnit symbol's own name is EXACTLY 'Gamma.Config'	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	B2: a symbol the unit declares is keyed 'Gamma.Config.TGammaCtl'	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	B3 sweep: no kind=unit symbol name carries whitespace, #11 and #12 included	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	C1: no unit-name-matches-file finding on the padded 'unit Gamma<pad>.Config' in Gamma.Config.pas	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	C2 de-vacuates C1: the rule IS on and DOES fire on a genuine mismatch (Other<pad>.Thing in Mismatch.pas)	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	C3: the finding's message quotes the AUTHOR'S RAW text, padding intact	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_v1523_cli_retest	C2 -- no YADFOT DB copy (-YadfDb / -Reindex); looked for: '*'	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	exact
+autotest__run_v1523_cli_retest	C2 -- no YADFOT DB copy (-YadfDb / -Reindex); looked for: ''	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	exact
+autotest__run_v1523_cli_retest	C2 -- library DB absent: *	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C2 positive control: a rename plan was produced	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C2 positive control: the plan decides edits	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C2 no [receiver-untyped] refusal (hard-cast receivers bound)	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C2 undecided: 0	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C3 -- no Micronite2027 DB copy (-MicDb / -Reindex); looked for: '*'	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	exact
+autotest__run_v1523_cli_retest	C3 -- no Micronite2027 DB copy (-MicDb / -Reindex); looked for: ''	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	exact
+autotest__run_v1523_cli_retest	C3 positive control: >= 8 Application read refs in Micronite2027.dpr (the 686 write-through row is the same site as its bound read) (got *)	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C3 no Application ref left with symbol_id AND external_target NULL (got * unbound; min target '*')	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C10 uT2LibUnit (in T2Lib uses) is not a dead-code candidate	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	exact
+autotest__run_v1523_cli_retest	C10 positive control: the orphan unit IS listed	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	the manifest beside the engine exists (precondition, named not assumed)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	Win32 : resolve-dbs names exactly ONE library index	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	Win32 : it agrees with <outDir>\library-Win32.sqlite, which is what the plugin re-derives	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	Win32 : and does NOT name the Win64 library (the answer tracks --platform)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	Win64 : resolve-dbs names exactly ONE library index	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	Win64 : it agrees with <outDir>\library-Win64.sqlite, which is what the plugin re-derives	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	Win64 : and does NOT name the Win32 library (the answer tracks --platform)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* : resolve-dbs names exactly ONE library index	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* : it agrees with <outDir>\library-*.sqlite, which is what the plugin re-derives	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* : and does NOT name the * library (the answer tracks --platform)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	C1 a --config that does not exist exits NON-ZERO	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	C2 ... and emits no path at all (not a blank line, not an empty JSON entry)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	C2b ... and says WHY, naming the path it could not find	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	C3 positive control: the same call with the REAL --config succeeds	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	C4 --json does not emit [""] for a missing config	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N0 precondition: neither fixture DB exists	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N1 a never-built NOTE names \library-Win64.sqlite	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N1 ... and advises --only Library (the SECTION name, not the file name)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N1 ... which starts with the engine name	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N1 ... and that command, run with --dry-run, exits 0	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N2 a never-built NOTE names \proj\_D-RAG\Foo.sqlite	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N2 ... and advises --only P-Foo (the SECTION name, not the file name)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N2 ... which starts with the engine name	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N2 ... and that command, run with --dry-run, exits 0	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* a never-built NOTE names *	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* ... and advises --only * (the SECTION name, not the file name)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* ... which starts with the engine name	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* ... and that command, run with --dry-run, exits 0	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N3 the library advice carries --platform (a library section is per-platform)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N4 the project advice carries no --platform (a project section has none)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N5 with --config, the advice names P-Alt and carries the same --config	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N5 ... and that command, run with --dry-run, exits 0	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_rules_fix_default_on	catalog read	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	O1 every rule still carries the field	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	O2 no rule is opt-in	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	O3 CONTROL: the eight naming rules stay fixable	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	D1 batch --fix --apply with a --db recases wrStr (decl AND use), no config, no flag	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	D2 CONTROL: the old opt-out note is gone	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	D3 "autofix_off": ["const-casing"] leaves wrStr alone	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	D3b ... and the file really still says wrStr	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	D4 legacy "autofix" does not gate: const-casing still applied	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	D5 ... one stderr note names "autofix_off"	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	A1 own text .dfm binds the handler through a non-On* row: .pas AND .dfm are left unchanged	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	A1b ... and the skip is counted: "skipped (dfm-unindexed): 1"	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	A2 binary .dfm referencing the handler: .pas AND .dfm are left unchanged	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	A3 ... and the skip is counted: "skipped (dfm-referenced): 1"	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	B1 the field read bare inside `with` is NOT renamed	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	B2 ... the skip is counted: "skipped (with-block): 1"	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	B3 CONTROL: the field with no `with` read IS renamed	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	U1 an unindexed text form names the handler: .pas, own .dfm and the other .dfm are all unchanged	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	U2 ... and the skip is counted: "skipped (dfm-unindexed): 1"	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	U3 CONTROL: a neighbouring form that does not name the handler does not block the rename (.pas renamed, own .dfm untouched)	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	C1 the bare read in the class's own method is renamed with the declaration	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	C2 ... and the stale "may leave a bare field read" warning is gone	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	C3 CONTROL: the matcher sees that warning text when present	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_unwith_disk_proof	(a) dry run: no write event on the source during the run	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(a) dry run: bytes unchanged	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(a) dry run: last-write time unchanged	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(a) dry run: the proof held (no declined note)	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(a) dry run: the proposed edit qualifies the members	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(b) declined apply: no write event on the source during the run	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(b) declined apply: bytes unchanged	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(b) declined apply: last-write time unchanged	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(b) the proof on the copy still catches the rebind	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(c) apply: the with is gone	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(c) apply: the members carry their prefix	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(c) apply: the source was written	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_purity_shallow_library	0. both modes indexed	TDLT4fs13PurityShallowLibraryTest.T1PurityShallowCheck	exe	check-for-check
+autotest__run_purity_shallow_library	0. the deep index holds usage refs, the shallow one none (the modes differ as assumed)	TDLT4fs13PurityShallowLibraryTest.T1PurityShallowCheck	exe	check-for-check
+autotest__run_purity_shallow_library	D1. TGate.Open writes its own field: not proven, summary s	TDLT4fs13PurityShallowLibraryTest.T1PurityShallowCheck	exe	check-for-check
+autotest__run_purity_shallow_library	D2. SetFlag writes a global: not proven, summary g	TDLT4fs13PurityShallowLibraryTest.T1PurityShallowCheck	exe	check-for-check
+autotest__run_purity_shallow_library	D3. Twice is proven in a deep file (the shallow rule does not fire)	TDLT4fs13PurityShallowLibraryTest.T1PurityShallowCheck	exe	check-for-check
+autotest__run_purity_shallow_library	D4. TGate.IsOpen (reads only) is proven in a deep file	TDLT4fs13PurityShallowLibraryTest.T1PurityShallowCheck	exe	check-for-check
+autotest__run_purity_shallow_library	S0. TGate.Open (field write seen from the facts) keeps s and its witness, and gains ?	TDLT4fs13PurityShallowLibraryTest.T1PurityShallowCheck	exe	check-for-check
+autotest__run_purity_shallow_library	S. * in a shallow file is ? with the shallow witness	TDLT4fs13PurityShallowLibraryTest.T1PurityShallowCheck	exe	check-for-check
+autotest__run_purity_shallow_library	S. uShallow.SetFlag in a shallow file is ? with the shallow witness	TDLT4fs13PurityShallowLibraryTest.T1PurityShallowCheck	exe	check-for-check
+autotest__run_purity_shallow_library	S. uShallow.Twice in a shallow file is ? with the shallow witness	TDLT4fs13PurityShallowLibraryTest.T1PurityShallowCheck	exe	check-for-check
+autotest__run_purity_shallow_library	S. uShallow.TGate.IsOpen in a shallow file is ? with the shallow witness	TDLT4fs13PurityShallowLibraryTest.T1PurityShallowCheck	exe	check-for-check
+autotest__run_query_decl_contains	the `stored` clause finds TReal.Color	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	exit 0 when there are matches	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	the declaration itself is printed as evidence	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	the `default` clause finds it too	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	the COMMENT occurrence does not produce TDecoy.Caption	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	the STRING LITERAL occurrence produces no routine match	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	FIXTURE: the comment decoy is present in the source	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	FIXTURE: the string-literal decoy is present in the source	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	exit 2, not a silent full scan	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	and it NAMES the flags that would narrow it	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	exit 1 when nothing matches	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	and it says so rather than printing nothing	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	library-Win32 answers the query that sent two readers to grep	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	and the answer is not truncated	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_decl_contains	library index not present at * -- arm 5 did not run.	TDLT4fs13QueryDeclContainsTest.T1DeclContainsCheck	exe	check-for-check
+autotest__run_query_framework_preference	index *	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	index library-Test.sqlite	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	index vclproj.sqlite	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	index fmxproj.sqlite	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	index bothproj.sqlite	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	precondition: the library fixture declares TEdit three times	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	ASSERT: with NO project context the FMX row is still first (ORDER BY qualified_name)	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	control: the bare lookup exits 0	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	ASSERT: Vcl.StdCtrls.TEdit is first	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	ASSERT: FMX.Edit.TEdit is LAST -- the rejected framework, not merely not-first	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	ASSERT: shared ground stays in the MIDDLE, ahead of the rejected framework	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	control: nothing was FILTERED -- still three rows	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	ASSERT: FMX.Edit.TEdit is first	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	ASSERT: Vcl.StdCtrls.TEdit is LAST	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	ASSERT: shared ground stays in the MIDDLE here too	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	ASSERT: the two project cases disagree, so the project is what decided	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	ASSERT: a tied project leaves the order exactly as the no-context case	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	ASSERT: two candidate projects leave the order untouched	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	control: a single-match name is unaffected and still exits 0	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_framework_preference	control: zero hits still exits 1	TDLT4fs13QueryFrameworkPreferenceTest.T1FrameworkPrefCheck	exe	check-for-check
+autotest__run_query_name_like	a kind-filtered search exits 0	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	it finds our own TSQLiteSymbolStore	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	a mid-name substring matches	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	the SAME term via --name does NOT match (its contract is intact)	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	both searches reported a count	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	--kind narrows the result set	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	and narrowing is not emptying	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	a kind filter that matches nothing still exits 0	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	the ordering check parsed some names	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	names come back shortest-first	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	--limit caps the result set	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	and SAYS so -- a silent cap reads as the whole answer	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	no cap notice when the result fits well inside --limit	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	stdout is valid JSON (the banner is on stderr)	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	and it carries the match	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	rows are labelled match_kind=substring, NOT exact	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	a term under 3 chars warns that it cannot use the trigram index	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	and it still answers rather than refusing	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	upper and lower case give the same result count	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_query_name_like	and that count is not zero (the comparison must not be vacuous)	TDLT4fs13QueryNameLikeTest.T1NameLikeCheck	exe	check-for-check
+autotest__run_resolve_dbs_missing_path	V: the project index is not built yet, the library placeholder exists	TDLT4fs13ResolveDbsMissingPathTest.T1ResolveMissingCheck	exe	check-for-check
+autotest__run_resolve_dbs_missing_path	A: --in, project index unbuilt -- the path is marked (missing) with its section build command	TDLT4fs13ResolveDbsMissingPathTest.T1ResolveMissingCheck	exe	check-for-check
+autotest__run_resolve_dbs_missing_path	A: exit 0 and stdout still the bare path	TDLT4fs13ResolveDbsMissingPathTest.T1ResolveMissingCheck	exe	check-for-check
+autotest__run_resolve_dbs_missing_path	A: read-only -- the database was not created	TDLT4fs13ResolveDbsMissingPathTest.T1ResolveMissingCheck	exe	check-for-check
+autotest__run_resolve_dbs_missing_path	B: bare list -- the library (built) is printed and NOT marked missing	TDLT4fs13ResolveDbsMissingPathTest.T1ResolveMissingCheck	exe	check-for-check
+autotest__run_resolve_dbs_missing_path	D: --project, index unbuilt -- marked with the exact index --project command	TDLT4fs13ResolveDbsMissingPathTest.T1ResolveMissingCheck	exe	check-for-check
+autotest__run_resolve_dbs_missing_path	D: --project is read-only	TDLT4fs13ResolveDbsMissingPathTest.T1ResolveMissingCheck	exe	check-for-check
+autotest__run_resolve_dbs_missing_path	C: positive control -- once the project index exists, nothing is marked missing	TDLT4fs13ResolveDbsMissingPathTest.T1ResolveMissingCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as * -- *	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- *	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds *	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as private project path -- index --project C:\Projects\DB\X\CLIENT\App.dproj	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as private project path -- "db": "C:\\Projects\\.drag-lint\\library-Win64.sqlite"	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as private project path -- file: C:/Projects/SomeTool/uA.pas	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as user profile path -- node "C:/Users/somebody/.claude/x.js"	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as user / machine name -- copy to HTRTEST	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as private database file -- wrote into Micronite2027.sqlite	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as private database file -- Verified against MICRONITEV6A.FDB	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as private database file -- ORM3-Interfaces.sqlite	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as e-mail address -- write to someone@company.com	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: reported as password -- User=SYSDBA;Password=s3cret	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\Projects\MyApp\CLIENT\MyApp.dproj	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\Projects\MyTool\_D-RAG\MyTool.sqlite	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\drag-lint-index\library-Win32.sqlite	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- Measured on ORM3 CLIENT: 14 of 117	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- Micronite, our quality software	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\Users\<you>\AppData	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- Password=...;DriverID=FB	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- C:\Projects\YADF\YADF.dproj	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	control: silent -- a `.fdb` file	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds README.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds CHANGELOG.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds INSTALL.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds docs\AI-USAGE.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds docs\converter\convrules-editor-manual.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds docs\PARSING-LAYERS.html	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds convrules\sample.rules	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds convrules\vendor\README.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds docs\examples\convrules\casts.castlib	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds rules\README.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds docs\wiki\Wiki-Blocks-Authoring.md	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	the list holds installer\drag-lint.starter.json	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	no private path / database / machine name in * shipped text files	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_shipped_docs_private_paths_guard	no private path / database / machine name in 713 shipped text files	TDLT4fs13ShippedDocsPrivatePathsGuardTest.T1PrivatePathsCheck	exe	check-for-check
+autotest__run_unit_uses_targets	index exits 0	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses *' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses Ns.Alpha' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses Plain' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses Beta' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses Gamma' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses Zed.Alpha' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses NoSuchUnit9' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses Widgets9' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses Vcl.Delta' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses DfKit' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses Shared' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses Prog' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses Pkg' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: Consumer's 'uses Upper.Kit' produced a unit_uses row	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	A: dotted 'uses Ns.Alpha' RESOLVES (criterion 12 -- was NULL for every dotted name)	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	B: bare 'uses Plain' still resolves to Plain.pas (nothing that worked was lost)	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	C: bare 'uses Beta' resolves to Ns.Beta.pas via its UNIQUE last segment	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	D: bare 'uses Gamma' stays NULL -- 'gamma' is carried by TWO stems (declining is the point)	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	E: dotted 'uses Zed.Alpha' stays NULL -- it must NOT seize Ns.Alpha.pas	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	F: 'uses NoSuchUnit9' stays NULL (no candidate file exists)	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	G: bare 'uses Widgets9' stays NULL -- rule B never infers a GUI-namespace target (criterion 5)	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	H: dotted 'uses Vcl.Delta' RESOLVES -- the GUI refusal binds rule B, never rule A	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	I/N premise: in the resolver's own `files` scan order, DFKIT.dfm comes AFTER DFKIT.PAS	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	I: 'uses DfKit' binds to DFKIT.PAS, never the DFKIT.dfm that sorts after it	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	J: 'uses Shared' stays NULL -- only Shared.inc carries that stem, and an .inc declares no unit	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	K: 'uses Prog' stays NULL -- only Prog.dpr carries that stem, and a program declares no unit	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	K2: 'uses Pkg' stays NULL -- only Pkg.dpk carries that stem, and a package declares no unit	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	L: 'uses Upper.Kit' binds to Upper.Kit.PAS -- an UPPERCASE extension is still a unit	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	M: sweep -- no uses row anywhere targets a non-.pas	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	I/J/K/K2 de-vacuator: the .dfm/.inc/.dpr/.dpk files ARE indexed and did compete	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	I/L de-vacuator: the two uppercase-extension paths really are stored uppercase	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	N de-vacuator: TDfmRec is declared TWICE, so no global-uniqueness fallback can rescue the edge	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	N: stored helper edge TKitHelper -> TDfmRec resolves to DFKIT.PAS	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	re-indexing leaves every target_file_id unchanged	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: the poison took (Ns.Alpha now points at Plain.pas)	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	fixture sanity: the poison took (Gamma now has a target at all)	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	repair: a WRONG target is corrected by the next pass	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	repair: a target that should not exist is cleared back to NULL	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check
+autotest__run_unit_uses_targets	I/N premise: in the resolver's own iles scan order, DFKIT.dfm comes AFTER DFKIT.PAS	TDLT4fs13UnitUsesTargetsTest.T1UnitUsesCheck	exe	check-for-check

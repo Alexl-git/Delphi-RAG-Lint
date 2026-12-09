@@ -1,0 +1,7 @@
+run_v152_UNWITH_rows	TWINNED
+run_rf_lint_false_positives	TWINNED
+run_redundant_cast_multi_library	TWINNED
+run_typeat_index_first	TWINNED
+run_v1523_workdir_cleanup	TWINNED
+run_proptree_progress	TWINNED
+run_v156_CONQ_e2e	TWINNED
