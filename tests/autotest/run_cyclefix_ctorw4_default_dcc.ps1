@@ -20,7 +20,7 @@
 param(
   [string]$Exe       = '',
   [string]$WorkDir   = "$env:TEMP\drag-lint-cyclefix-ctorw4-$PID",
-  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64.sqlite',
+  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite',
   [switch]$NoBuild,
   [switch]$KeepWorkDir
 )

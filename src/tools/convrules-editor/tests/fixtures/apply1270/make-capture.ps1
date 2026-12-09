@@ -7,7 +7,7 @@
 #   -Root     the folder the capture projects (and the staged engine) are built in; default a new temp folder. An
 #             existing Root is reused and overwritten in place (idempotent: sources rewritten, index incremental).
 #   -OutDir   where the captures are written (default: this folder, i.e. the checked-in fixtures).
-#   -Library  the Win64 library index (read-only --db). Default: C:\Projects\.drag-lint\library-Win64.sqlite.
+#   -Library  the Win64 library index (read-only --db). Default: C:\Projects\.drag-lint\library-Win64-D13.sqlite.
 # The staged engine gets its OWN drag-lint.json (indexes.outDir = the scratch stage, no sections), so no real
 # project DB is touched; each capture indexes Fix.dpr into its own scratch Fix.sqlite.
 #
@@ -18,7 +18,7 @@
 # Normalisation (stdout otherwise verbatim): the scratch project dir -> C:\fix (JSON-escaped), uses_reindex.ms -> 0.
 # Those are the only volatile fields; two runs are byte-identical.
 param([Parameter(Mandatory = $true)][string]$Pin, [string]$OutDir = $PSScriptRoot, [string]$Root,
-      [string]$Library = 'C:\Projects\.drag-lint\library-Win64.sqlite')
+      [string]$Library = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite')
 $ErrorActionPreference = 'Stop'
 function WriteAscii($path, $text) { [IO.File]::WriteAllText($path, ($text -replace "`r?`n", "`r`n"), [Text.ASCIIEncoding]::new()) }
 if (-not (Test-Path -LiteralPath (Join-Path $Pin 'drag-lint.exe'))) { throw "no drag-lint.exe in $Pin" }

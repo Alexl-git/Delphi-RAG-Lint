@@ -26,7 +26,7 @@
     defaults name a library that ALSO declares a routine `Add`. `lsp --db
     hints.sqlite` must not join it -- if it did, `Add` would be ambiguous and
     every Add hint would vanish (measured: 0 hints on a machine whose real
-    defaults name C:\Projects\.drag-lint\library-Win64.sqlite).
+    defaults name C:\Projects\.drag-lint\library-Win64-D13.sqlite).
 #>
 [CmdletBinding()]
 param(
