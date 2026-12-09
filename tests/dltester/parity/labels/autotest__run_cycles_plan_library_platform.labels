@@ -1,0 +1,5 @@
+w1 Win32 project, --plan: library-Win32	runtime+static	1	
+w2 Win32 project, --causes --format json: library-Win32	runtime+static	1	
+pc1 Win64 project, --plan: library-Win64	runtime+static	1	
+pc2 --platform win64 on a Win32 project: library-Win64	runtime+static	1	
+pc3 a named --library-db wins	runtime+static	1	
