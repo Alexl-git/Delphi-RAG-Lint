@@ -19,3 +19,6 @@ boolean-flag-parameter 14
 # shaped (a parameter named Sender) even though ASkip drives 'if ASkip then'
 # at line 44 -> not flagged (event signature is fixed).
 !boolean-flag-parameter 42
+# Line 48 'Fetch(out AFound: Boolean)' -- an out parameter is a RESULT, not a flag; reading it back in 'if AFound'
+# after assigning it must not flag (T4 TAILS168B). A var parameter still flags (it can carry input).
+!boolean-flag-parameter 48
