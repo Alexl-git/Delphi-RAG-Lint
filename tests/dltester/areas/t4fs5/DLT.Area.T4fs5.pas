@@ -21,6 +21,12 @@ uses
   DLT.T4fs5.OutlineResolvesFromFile,
   DLT.T4fs5.Refs142Shapes,
   DLT.T4fs5.UnitMissingBoundRefs,
-  DLT.T4fs5.ResolveDbsMembershipGuard;
+  DLT.T4fs5.ResolveDbsMembershipGuard,
+  DLT.T4fs5.OutputEncoding,
+  DLT.T4fs5.SqlVerbGuard,
+  DLT.T4fs5.TypeRefGapE,
+  DLT.T4fs5.RenameOtherPaths,
+  DLT.T4fs5.V152Cols,
+  DLT.T4fs5.ProjectDbResolve;
 
 end.

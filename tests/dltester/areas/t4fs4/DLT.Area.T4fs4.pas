@@ -25,6 +25,8 @@ uses
   DLT.T4fs4.LspTargetCompilerGuard,
   DLT.T4fs4.LspTypeDefinitionGuard,
   DLT.T4fs4.LspTypeHierarchyGuard,
-  DLT.T4fs4.LspUnownedLabelGuard;
+  DLT.T4fs4.LspUnownedLabelGuard,
+  DLT.T4fs4.LspSwitchParamsGuard,
+  DLT.T4fs4.LspSwitchVscodeGuard;
 
 end.
