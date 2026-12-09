@@ -10,6 +10,8 @@ interface
 implementation
 
 uses
-  DLT.Parity.Gate;  // dl:ok unused-unit-in-uses@693d -- REVIEWED 2026-12-08 GATE-A: area manifest: linked for the units initialization (DUnitX fixture registration)
+  DLT.Parity.Gate,  // dl:ok unused-unit-in-uses@c3e5 -- REVIEWED 2026-12-08 GATE-A: area manifest: linked for the units initialization (DUnitX fixture registration)
+  DLT.Parity.EngineMode,  // dl:ok unused-unit-in-uses@b04c -- REVIEWED 2026-12-08 GATE-B: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Parity.P4P5Gate;  // dl:ok unused-unit-in-uses@5188 -- REVIEWED 2026-12-08 GATE-B: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

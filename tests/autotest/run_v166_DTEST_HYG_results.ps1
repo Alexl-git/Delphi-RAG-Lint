@@ -24,9 +24,10 @@ function Test-ResultLines {
   param([string[]]$Lines, [string[]]$XmlKeys)
   $problems = New-Object System.Collections.Generic.List[string]
   $cols = @($Lines | ForEach-Object { , ($_ -split "`t") })
-  $bad = @($cols | Where-Object { $_.Count -ne 8 })
-  if ($bad.Count) { $problems.Add("$($bad.Count) line(s) without 8 columns") }
-  $tests = @($cols | Where-Object { $_.Count -eq 8 -and $_[4] -notin 'RUN-START', 'RUN-END' })
+  # 1.68 GATE-B: a tester's test lines carry 2 more columns (engine_spawns, engine_inproc); RUN lines keep 8.
+  $bad = @($cols | Where-Object { $_.Count -ne 8 -and $_.Count -ne 10 })
+  if ($bad.Count) { $problems.Add("$($bad.Count) line(s) without 8 or 10 columns") }
+  $tests = @($cols | Where-Object { ($_.Count -eq 8 -or $_.Count -eq 10) -and $_[4] -notin 'RUN-START', 'RUN-END' })
   $starts = @($cols | Where-Object { $_[4] -eq 'RUN-START' })
   $ends = @($cols | Where-Object { $_[4] -eq 'RUN-END' })
   if ($starts.Count -ne 1) { $problems.Add("RUN-START lines: $($starts.Count) (want 1)") }

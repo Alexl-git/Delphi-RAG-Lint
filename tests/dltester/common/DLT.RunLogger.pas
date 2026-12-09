@@ -3,7 +3,8 @@ unit DLT.RunLogger;
 /// <summary>The DUnitX logger that ties the hygiene plan together for one tester run:
 /// temp scopes (DLT.Temp), the shared results file (DLT.Results) and progress on request
 /// (DLT.Progress).</summary>
-/// <remarks>Per test: OnBeginTest opens the temp test scope and marks the current test;
+/// <remarks>Per test: OnBeginTest opens the temp test scope, marks the current test and snapshots the
+/// DLT.Process spawn and DLT.Engine in-process counters (DTEST-PARITY P4: the line carries their deltas);
 /// OnEndTest writes the results line, then -- in a finally -- closes the temp scope
 /// (folders deleted on PASS and on FAIL) and rewrites progress.json. Per fixture the
 /// same for [SetupFixture] folders. A `stop` request is honoured after the test in
@@ -30,6 +31,8 @@ type
     FProgressPath: string;
     FRunWatch: TStopwatch;
     FTestWatch: TStopwatch;
+    FTestSpawns0: Int64;
+    FTestInProc0: Int64;
     FPass: Integer;
     FFail: Integer;
     FSkip: Integer;
@@ -88,7 +91,9 @@ implementation
 uses
   System.IOUtils,
   System.Generics.Collections,
-  DLT.Temp;
+  DLT.Temp,
+  DLT.Process,
+  DLT.Engine;
 
 const
   EXIT_FAILED = 1;
@@ -152,7 +157,7 @@ end;
 procedure TDLRunLogger.OnTestingStarts(const pThreadId: TThreadID; pTestCount, pTestActiveCount: Cardinal);
 begin
   FProgress.SetTotal(pTestActiveCount);
-  FResults.RunStart(pTestActiveCount);
+  FResults.RunStart(pTestActiveCount, TDLEngine.ModeText);
   WriteProgress;
   FServer:= TDLStatusServer.Create(FProgress);
 end;
@@ -168,6 +173,8 @@ begin
   TDLTemp.Run.TakeUndeleted; { a fixture setup / teardown's notes: already on ErrOutput, not this test's }
   FProgress.BeginTest(pTest.FullName);
   WriteProgress;
+  FTestSpawns0:= TDLProcess.SpawnCount;
+  FTestInProc0:= TDLEngine.InProcCount;
   FTestWatch:= TStopwatch.StartNew;
 end;
 
@@ -188,7 +195,8 @@ begin
       doSkip: Inc(FSkip);
     end;
     FResults.TestLine(AreaOf(pTest.Test), pTest.Test.FullName, Outcome, Ms,
-      WithUndeleted(pTest.Message, TDLTemp.Run.TakeUndeleted));
+      WithUndeleted(pTest.Message, TDLTemp.Run.TakeUndeleted),
+      TDLProcess.SpawnCount - FTestSpawns0, TDLEngine.InProcCount - FTestInProc0);
   finally
     try
       TDLTemp.Run.LeaveTest(Outcome = doFail);

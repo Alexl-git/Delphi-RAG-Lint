@@ -6,6 +6,10 @@ unit DLT.Results;
 /// ISO8601, runId, exe, area, fixture.test, PASS|FAIL|SKIP, ms, message (one line, at most
 /// 200 characters). A run is framed by a RUN-START line and a
 /// RUN-END line whose message is `total=N pass=N fail=N skip=N ms=N exit=N`.
+/// DTEST-PARITY P4 (GATE-B): a tester's test lines carry two more columns after the message,
+/// engine_spawns (children started through DLT.Process during the test) and engine_inproc
+/// (in-process TDLEngine.Run calls), and its RUN-START message ends ` engine=inproc|exe`.
+/// Readers accept 8 or 10 columns: the PowerShell battery and the counter-less overloads write 8.
 /// Detail past 200 characters goes to failures.log beside the file, at most 4 KB per test.
 /// Every append holds an exclusive lock on the file (several testers may run at once).
 /// Rotation: past 20 MB the file is renamed results-&lt;date&gt;.tsv; the newest 3 are kept.
@@ -23,7 +27,7 @@ type
   /// <summary>Appends results lines under a file lock; rotates the file when it grows.</summary>
   /// <remarks>Stateless between calls besides the configured path, run id and exe name;
   /// safe to use from several threads and several processes.</remarks>
-  TDLResultsWriter = class
+  TDLResultsWriter = class  // dl:ok high-response@aa45 -- REVIEWED 2026-12-08 GATE-B: RFC 51 from the counter overloads beside the 8-column ones; the writer stays one append-only file contract
   private
     FPath: string;
     FRunId: string;
@@ -32,6 +36,7 @@ type
     FKeepRotated: Integer;
     procedure AppendRaw(const pPath, pText: string);
     procedure RotateIfDue;
+    procedure WriteDetail(const pName, pMessage: string);
   public
     /// <summary>A writer for one run.</summary>
     /// <param name="pPath">results.tsv path; its folder is created when missing.</param>
@@ -53,21 +58,49 @@ type
     /// <param name="pMessage">Free text: tabs and line breaks become spaces, cut to 200 characters.</param>
     /// <returns>The tab-separated line.</returns>
     class function FormatLine(pWhen: TDateTime; const pRunId, pExe, pArea, pName, pOutcome: string;
-      pMs: Int64; const pMessage: string): string;
+      pMs: Int64; const pMessage: string): string; overload;
+    /// <summary>Formats one 10-column results line: the 8 columns, then engine_spawns and engine_inproc.</summary>
+    /// <param name="pWhen">Timestamp.</param>
+    /// <param name="pRunId">Run id.</param>
+    /// <param name="pExe">Exe name.</param>
+    /// <param name="pArea">Area or '-'.</param>
+    /// <param name="pName">fixture.test.</param>
+    /// <param name="pOutcome">PASS / FAIL / SKIP.</param>
+    /// <param name="pMs">Elapsed milliseconds.</param>
+    /// <param name="pMessage">Free text, flattened as in the 8-column form.</param>
+    /// <param name="pSpawns">Children the test started through DLT.Process.</param>
+    /// <param name="pInProc">In-process engine runs the test made.</param>
+    /// <returns>The tab-separated line.</returns>
+    class function FormatLine(pWhen: TDateTime; const pRunId, pExe, pArea, pName, pOutcome: string;
+      pMs: Int64; const pMessage: string; pSpawns, pInProc: Int64): string; overload;
     /// <summary>The message column as written: one line, at most 200 characters.</summary>
     /// <param name="pMessage">Raw message.</param>
     /// <returns>The flattened, capped text.</returns>
     class function OneLine(const pMessage: string): string;
     /// <summary>Appends the RUN-START line (total = tests the run will execute).</summary>
     /// <param name="pTotal">Active test count.</param>
-    procedure RunStart(pTotal: Integer);
+    procedure RunStart(pTotal: Integer); overload;
+    /// <summary>Appends the RUN-START line with the engine mode: message `total=N pid=N engine=M`.</summary>
+    /// <param name="pTotal">Active test count.</param>
+    /// <param name="pEngineMode">'inproc' or 'exe' (TDLEngine.ModeText); P4 reads only exe-mode runs.</param>
+    procedure RunStart(pTotal: Integer; const pEngineMode: string); overload;
     /// <summary>Appends one test's line; a message past 200 characters also goes to failures.log (4 KB cap).</summary>
     /// <param name="pArea">Area / category.</param>
     /// <param name="pName">fixture.test.</param>
     /// <param name="pOutcome">The outcome.</param>
     /// <param name="pMs">Elapsed ms.</param>
     /// <param name="pMessage">Message (failure text for a FAIL).</param>
-    procedure TestLine(const pArea, pName: string; pOutcome: TDLOutcome; pMs: Int64; const pMessage: string);
+    procedure TestLine(const pArea, pName: string; pOutcome: TDLOutcome; pMs: Int64; const pMessage: string); overload;
+    /// <summary>Appends one test's 10-column line (engine_spawns, engine_inproc); failures.log as the 8-column form.</summary>
+    /// <param name="pArea">Area / category.</param>
+    /// <param name="pName">fixture.test.</param>
+    /// <param name="pOutcome">The outcome.</param>
+    /// <param name="pMs">Elapsed ms.</param>
+    /// <param name="pMessage">Message.</param>
+    /// <param name="pSpawns">Children the test started through DLT.Process.</param>
+    /// <param name="pInProc">In-process engine runs the test made.</param>
+    procedure TestLine(const pArea, pName: string; pOutcome: TDLOutcome; pMs: Int64; const pMessage: string;
+      pSpawns, pInProc: Int64); overload;
     /// <summary>Appends the RUN-END line.</summary>
     /// <param name="pTotal">Tests executed.</param>
     /// <param name="pPass">Passed.</param>
@@ -157,6 +190,13 @@ begin
     + pOutcome + TAB + IntToStr(pMs) + TAB + OneLine(pMessage);
 end;
 
+class function TDLResultsWriter.FormatLine(pWhen: TDateTime; const pRunId, pExe, pArea, pName, pOutcome: string;  // dl:ok too-many-parameters@0f29 -- REVIEWED 2026-12-08 GATE-B: one parameter per column of the 10-column line, in column order
+  pMs: Int64; const pMessage: string; pSpawns, pInProc: Int64): string;
+begin
+  Result:= FormatLine(pWhen, pRunId, pExe, pArea, pName, pOutcome, pMs, pMessage)
+    + TAB + IntToStr(pSpawns) + TAB + IntToStr(pInProc);
+end;
+
 procedure TDLResultsWriter.AppendRaw(const pPath, pText: string);
 var
   H: THandle;
@@ -204,9 +244,29 @@ begin
   AppendRaw(FPath, FormatLine(Now, FRunId, FExe, '-', 'RUN-START', '-', 0, Format('total=%d pid=%d', [pTotal, GetCurrentProcessId])) + CRLF);
 end;
 
+procedure TDLResultsWriter.RunStart(pTotal: Integer; const pEngineMode: string);
+begin
+  RotateIfDue;
+  AppendRaw(FPath, FormatLine(Now, FRunId, FExe, '-', 'RUN-START', '-', 0,
+    Format('total=%d pid=%d engine=%s', [pTotal, GetCurrentProcessId, pEngineMode])) + CRLF);
+end;
+
 procedure TDLResultsWriter.TestLine(const pArea, pName: string; pOutcome: TDLOutcome; pMs: Int64; const pMessage: string);
 begin
   AppendRaw(FPath, FormatLine(Now, FRunId, FExe, pArea, pName, DLT_OUTCOME_TEXT[pOutcome], pMs, pMessage) + CRLF);
+  WriteDetail(pName, pMessage);
+end;
+
+procedure TDLResultsWriter.TestLine(const pArea, pName: string; pOutcome: TDLOutcome; pMs: Int64; const pMessage: string;
+  pSpawns, pInProc: Int64);
+begin
+  AppendRaw(FPath, FormatLine(Now, FRunId, FExe, pArea, pName, DLT_OUTCOME_TEXT[pOutcome], pMs, pMessage,
+    pSpawns, pInProc) + CRLF);
+  WriteDetail(pName, pMessage);
+end;
+
+procedure TDLResultsWriter.WriteDetail(const pName, pMessage: string);
+begin
   var Flat: string:= pMessage.Trim;
   if Length(Flat) > DLT_RESULT_MSG_MAX then
   begin
