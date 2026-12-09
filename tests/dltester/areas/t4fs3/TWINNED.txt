@@ -7,7 +7,7 @@ run_lsp_execute_command_guard.ps1 -> DLT.T4fs3.LspExecuteCommandGuard   (11 test
 run_lsp_feature_registry_guard.ps1 -> DLT.T4fs3.LspFeatureRegistryGuard   (25 tests)
 run_lsp_fix_code_action_guard.ps1 -> DLT.T4fs3.LspFixCodeActionGuard   (38 tests)
 run_lsp_folding_range_guard.ps1 -> DLT.T4fs3.LspFoldingRangeGuard   (13 tests)
-run_lsp_full_rules_guard.ps1 -> DLT.T4fs3.LspFullRulesGuard   (16 tests)   (PARTIAL: 16 of the runner's checks; UNTWINNED ARMS = the child-stub group T1 / L1 / S1 / E1 (23 checks): csc.exe-compiled FullRulesChildStub.cs + 8 s budget / 12 s and 30 s burns, stays in the runner)
+run_lsp_full_rules_guard.ps1 -> DLT.T4fs3.LspFullRulesGuard   (44 tests)   (TA 2026-12-08: all of the runner's checks; the child-stub group T1 / L1 / S1 / E1 compiles FullRulesChildStub.cs with the real csc.exe; the -BaselineExe arm runs with DRAGLINT_FULLRULES_BASELINE_EXE)
 run_lsp_hover_called_from_guard.ps1 -> DLT.T4fs3.LspHoverCalledFromGuard   (12 tests)
 run_lsp_hover_directives_no_doc_guard.ps1 -> DLT.T4fs3.LspHoverDirectivesNoDocGuard   (9 tests)
 run_lsp_hover_exceptions_guard.ps1 -> DLT.T4fs3.LspHoverExceptionsGuard   (33 tests)
