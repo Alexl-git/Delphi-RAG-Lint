@@ -1,0 +1,32 @@
+# autotest__run_proptree_prop_type_scope	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_proptree_prop_type_scope.ps1.log
+index exits 0	static+runtime	1	
+fixture sanity: TVclHost3b resolves as a class	static+runtime	1	
+TVclHost3b.Thing is class-typed (it must still be recursed into)	static+runtime	1	
+TVclHost3b.Thing expands the VCL TAmb3b ('Thing.MarkVcl3b' present)	static+runtime	1	
+TVclHost3b.Thing does NOT expand the FMX TAmb3b ('Thing.MarkFmx3b' absent)	static+runtime	1	
+fixture sanity: TFmxHost3b resolves as a class	static+runtime	1	
+TFmxHost3b.Thing expands the FMX TAmb3b ('Thing.MarkFmx3b' present)	static+runtime	1	
+TFmxHost3b.Thing does NOT expand the VCL TAmb3b ('Thing.MarkVcl3b' absent)	static+runtime	1	
+fixture sanity: TZedRoot3b resolves as a class	static+runtime	1	
+fixture sanity: 'Thing' is inherited from Vcl.Mid3b.TVclMid3b (a DIFFERENT unit from the root)	static+runtime	1	
+TZedRoot3b.Thing expands the VCL TAmb3b ('Thing.MarkVcl3b' present)	static+runtime	1	
+TZedRoot3b.Thing does NOT expand the FMX TAmb3b	static+runtime	1	
+fixture sanity: TZedRootF3b resolves as a class	static+runtime	1	
+TZedRootF3b.Thing expands the FMX TAmb3b ('Thing.MarkFmx3b' present) -- same root unit, opposite framework	static+runtime	1	
+TZedRootF3b.Thing does NOT expand the VCL TAmb3b	static+runtime	1	
+fixture sanity: TVclSoleHost3b resolves as a class	static+runtime	1	
+fixture sanity: 'Thing' is still emitted, typed as written	static+runtime	1	
+Vcl.* class does NOT recurse into the lone FMX.* class ('Thing.SoleMarkFmx3b' absent)	static+runtime	1	
+the refused leaf degrades to 'scalar', not to a fabricated type	static+runtime	1	
+control: the SAME shape with a same-namespace lone candidate STILL expands	static+runtime	1	
+fixture sanity: TVclBare3b resolves as a class	static+runtime	1	
+fixture sanity: the bare 'BareMark3b' leaf is emitted at all	static+runtime	1	
+bare property does NOT take its type from the lone FMX class across the alias edge	static+runtime	1	
+bare property stays 'unknown' (a genuine decline, not a different guess)	static+runtime	1	
+control: the SAME shape with a same-namespace target STILL bridges the bare type	static+runtime	1	
+fixture sanity: TVclSysHost3b resolves as a class	static+runtime	1	
+TVclSysHost3b.Thing is class-typed	static+runtime	1	
+TVclSysHost3b.Thing expands the System.* class ('Thing.SysMark3b' present)	static+runtime	1	
+fixture sanity: TVclSysDeriv3b resolves as a class	static+runtime	1	
+Vcl.* class inherits its System.* ancestor's property across the alias edge	static+runtime	1	
+and that inherited property is attributed to the System.* declarer	static+runtime	1	

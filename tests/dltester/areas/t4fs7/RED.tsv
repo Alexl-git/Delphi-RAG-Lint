@@ -12,3 +12,5 @@ TDLT4fs7ServeWireUtf8Test.T1ServeWireUtf8Check	RED (flipped first Check: not(...
 TDLT4fs7V151ServeAllDbsTest.T1V151ServeAllDbsCheck	RED (flipped first Check: not(...))	1 failing; first: T1V151ServeAllDbsCheck.built fixture indexes (00) : Condition is False when True expected. [built fixture indexes failed: ]
 TDLT4fs7V1523Gh20Test.T1V1523Gh20Check	RED (flipped first Check: not(...))	1 failing; first: T1V1523Gh20Check.fixture indexed (00) : Condition is False when True expected. [fixture indexed failed: exit 0]
 TDLT4fs7V1523Gh21Test.T1V1523Gh21Check	RED (flipped first Check: not(...))	1 failing; first: T1V1523Gh21Check.fixture indexed (00) : Condition is False when True expected. [fixture indexed failed: exit 0]
+TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	flip: not(<condition>) of the first check 'index exits 0'	index exits 0 failed: exit=0
+TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	flip: not(<condition>) of the first check 'A0 index dfm-props-151 exits 0'	A0 index dfm-props-151 exits 0 failed: 

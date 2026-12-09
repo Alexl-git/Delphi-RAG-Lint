@@ -143,3 +143,56 @@ autotest__run_v166_TAILS_F	MCP serve ended within 60 s	TDLT4fs7V166TailsFTest.T1
 autotest__run_v166_TAILS_F	N12 control: the server serves both databases	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=N12 control: the server serves both databases
 autotest__run_v166_TAILS_F	N12 receiver_type finds the site of EACH database (2 callers, one per database; got: <*>)	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=N12 receiver_type finds the site of EACH database (2 callers, one per database)
 autotest__run_v166_TAILS_F	no exception: <*>	TDLT4fs7V166TailsFTest.T1V166TailsFCheck	exe	case=no exception
+autotest__run_proptree_prop_type_scope	index exits 0	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TVclHost3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TVclHost3b.Thing is class-typed (it must still be recursed into)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TVclHost3b.Thing expands the VCL TAmb3b ('Thing.MarkVcl3b' present)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TVclHost3b.Thing does NOT expand the FMX TAmb3b ('Thing.MarkFmx3b' absent)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TFmxHost3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TFmxHost3b.Thing expands the FMX TAmb3b ('Thing.MarkFmx3b' present)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TFmxHost3b.Thing does NOT expand the VCL TAmb3b ('Thing.MarkVcl3b' absent)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TZedRoot3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: 'Thing' is inherited from Vcl.Mid3b.TVclMid3b (a DIFFERENT unit from the root)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TZedRoot3b.Thing expands the VCL TAmb3b ('Thing.MarkVcl3b' present)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TZedRoot3b.Thing does NOT expand the FMX TAmb3b	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TZedRootF3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TZedRootF3b.Thing expands the FMX TAmb3b ('Thing.MarkFmx3b' present) -- same root unit, opposite framework	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TZedRootF3b.Thing does NOT expand the VCL TAmb3b	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TVclSoleHost3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: 'Thing' is still emitted, typed as written	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	Vcl.* class does NOT recurse into the lone FMX.* class ('Thing.SoleMarkFmx3b' absent)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	the refused leaf degrades to 'scalar', not to a fabricated type	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	control: the SAME shape with a same-namespace lone candidate STILL expands	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TVclBare3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: the bare 'BareMark3b' leaf is emitted at all	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	bare property does NOT take its type from the lone FMX class across the alias edge	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	bare property stays 'unknown' (a genuine decline, not a different guess)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	control: the SAME shape with a same-namespace target STILL bridges the bare type	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TVclSysHost3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TVclSysHost3b.Thing is class-typed	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	TVclSysHost3b.Thing expands the System.* class ('Thing.SysMark3b' present)	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	fixture sanity: TVclSysDeriv3b resolves as a class	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	Vcl.* class inherits its System.* ancestor's property across the alias edge	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_proptree_prop_type_scope	and that inherited property is attributed to the System.* declarer	TDLT4fs7ProptreePropTypeScopeTest.T1ProptreePropTypeScopeCheck	exe	check-for-check
+autotest__run_dfm_properties_151	A0 index dfm-props-151 exits 0	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	A1 uP151Main.dfm row count = expected	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	A2 uP151Main.dfm rows equal expected-uP151Main.tsv	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	A3 Windows-1252 caption decoded, character columns (1.52 BK-COLS2: was UTF-8 byte 26)	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	A4 UTF-8-BOM caption decoded, character columns (1.52 BK-COLS2: was UTF-8 byte 26)	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	A5 #nnn above $FFFF is a surrogate pair	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	A6 every object_ordinal names a dfm_objects row; Action belongs to btnAct	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	<*> index exits 0	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	<*> forms-csv exits 0 on both paths	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	<*> ID forms-csv byte-identical ON vs OFF	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	<*> OFF1 the OFF run never reads dfm_properties	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	<*> ID menu-tree --with-dfm --format paths byte-identical ON vs OFF	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	ON1 dfm-props-151 forms-csv reads dfm_properties	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	ON2 the fixture exercises all three readers on the table	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	ON3 baseline: the text-walk captions reach the csv (C1 / C3 can surface)	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	C1 a corrupted Caption row changes forms-csv (ReadCaption reads the table)	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	C2 a corrupted Visible row changes forms-csv (DfmShownOnCreate reads the table)	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	C3 a corrupted Action row changes forms-csv (ReadActionRef reads the table)	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	D1 STALE edited .dfm read from the text	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	D2 STALE output shows the edit and equals the text path	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	E1 ABS base-engine index never reads dfm_properties	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check
+autotest__run_dfm_properties_151	E2 ABS output identical to the text path	TDLT4fs7DfmProperties151Test.T1DfmProperties151Check	exe	check-for-check

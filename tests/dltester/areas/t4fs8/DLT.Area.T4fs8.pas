@@ -9,6 +9,7 @@ implementation
 
 uses
   DLT.T4fs8.IndexNeverDowngrades,
+  DLT.T4fs8.IndexNeverDowngradesResolver,
   DLT.T4fs8.InfoIndexNewerThanEngine,
   DLT.T4fs8.JsonErrorStdout,
   DLT.T4fs8.LintallExcludePaths,

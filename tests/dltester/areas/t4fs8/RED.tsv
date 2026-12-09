@@ -18,3 +18,4 @@ TDLT4fs8MigrateDbsKeepsUnmodelledKeysTest.T1MigrateKeepsKeysCheck	flip: not(<con
 TDLT4fs8NoEngineBesideBplTest.T1NoEngineCheck	flip: not(<condition>) of the first check 'positive control: auto-pull detector fires'	Condition is False when True expected. [positive control: auto-pull detector fires failed: ]
 TDLT4fs8OwnrootsDefaultNoteTest.T1DefaultNoteCheck	flip: not(<condition>) of the first check 'A0 the outside member is NOT skipped'	Condition is False when True expected. [A0 the outside member is NOT skipped failed: ]
 TDLT4fs8OwnrootsExcludeTest.T1OwnrootsExcludeCheck	flip: not(<condition>) of the first check 'fixture indexed'	Condition is False when True expected. [fixture indexed failed: ]
+TDLT4fs8IndexNeverDowngradesResolverTest.T1IndexNeverDowngradesResolverCheck	flip: not(<condition>) of the first check 'V0 info --json reports the resolver version'	V0 info --json reports the resolver version failed: resolver_version=1.67.0-alpha
