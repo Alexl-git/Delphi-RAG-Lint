@@ -1,0 +1,10 @@
+unit {0};
+interface
+type
+  TDup = class
+  public
+    procedure DupFill(var B; N: Integer);
+  end;
+implementation
+procedure TDup.DupFill(var B; N: Integer); begin end;
+end.

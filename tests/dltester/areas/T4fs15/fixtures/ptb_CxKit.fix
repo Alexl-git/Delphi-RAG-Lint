@@ -1,0 +1,36 @@
+unit CxKit;
+
+interface
+
+uses
+  VclKit;
+
+type
+  TcxBaseButton = TCustomButton;   // alias => broken edge
+
+  TcxCustomButton = class(TcxBaseButton)
+  published
+    property Align;                // bare (intermediate)
+  end;
+
+  TcxButton = class(TcxCustomButton)
+  published
+    property Align;                // bare (the queried leaf)
+    property Caption;
+  end;
+
+  TcxSpeedButton = class(TcxButton) // DESCENDANT of the queried class
+  published
+    property Align;                // bare -> must be propagated to TAlign
+  end;
+
+  TMyAlign = (maNone, maFull);
+
+  TcxTypedButton = class(TcxButton) // SAFETY CASE: explicit own type
+  published
+    property Align: TMyAlign;      // must NOT be overwritten
+  end;
+
+implementation
+
+end.

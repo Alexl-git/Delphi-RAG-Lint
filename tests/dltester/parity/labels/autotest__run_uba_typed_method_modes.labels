@@ -1,0 +1,78 @@
+SETUP the control DB really has no ref_types	static+runtime	1	
+SETUP the DB has ref_types rows	static+runtime	1	
+T tdirect1 is NOT reported with the table (the fill line)	static+runtime	1	
+T tdirect1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T toutparam1 is NOT reported with the table (the fill line)	static+runtime	1	
+T toutparam1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T tinherited1 is NOT reported with the table (the fill line)	static+runtime	1	
+T tinherited1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T tdotted1 is NOT reported with the table (the fill line)	static+runtime	1	
+T tdotted1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T tcallrecv1 is NOT reported with the table (the fill line)	static+runtime	1	
+T tcallrecv1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T tagree1 is NOT reported with the table (the fill line)	static+runtime	1	
+T tagree1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T tarity1 is NOT reported with the table (the fill line)	static+runtime	1	
+T tarity1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T trecfield1 is NOT reported with the table (the fill line)	static+runtime	1	
+T trecfield1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T tnamedarr1 is NOT reported with the table (the fill line)	static+runtime	1	
+T tnamedarr1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T ttwovar1 is NOT reported with the table (the fill line)	static+runtime	1	
+T ttwovar1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T tintf1 is NOT reported with the table (the fill line)	static+runtime	1	
+T tintf1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T trecrecv1 is NOT reported with the table (the fill line)	static+runtime	1	
+T trecrecv1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T tinif1 is NOT reported with the table (the fill line)	static+runtime	1	
+T tinif1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T tcasefold1 is NOT reported with the table (the fill line)	static+runtime	1	
+T tcasefold1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T tarity3 is NOT reported with the table (the fill line)	static+runtime	1	
+T tarity3 IS reported with no ref_types table (today's logic)	static+runtime	1	
+T tforward1 is NOT reported with the table (the fill line)	static+runtime	1	
+T tforward1 IS reported with no ref_types table (today's logic)	static+runtime	1	
+C cconst1 is reported with the table	static+runtime	1	
+C cconst1 is reported with no table	static+runtime	1	
+C cbyval1 is reported with the table	static+runtime	1	
+C cbyval1 is reported with no table	static+runtime	1	
+C cdiffer1 is reported with the table	static+runtime	1	
+C cdiffer1 is reported with no table	static+runtime	1	
+C chidden1 is reported with the table	static+runtime	1	
+C chidden1 is reported with no table	static+runtime	1	
+C chelper1 is reported with the table	static+runtime	1	
+C chelper1 is reported with no table	static+runtime	1	
+C chomonym1 is reported with the table	static+runtime	1	
+C chomonym1 is reported with no table	static+runtime	1	
+C cnosuch1 is reported with the table	static+runtime	1	
+C cnosuch1 is reported with no table	static+runtime	1	
+C cunknown1 is reported with the table	static+runtime	1	
+C cunknown1 is reported with no table	static+runtime	1	
+C cfieldcall1 is reported with the table	static+runtime	1	
+C cfieldcall1 is reported with no table	static+runtime	1	
+C cother1 is reported with the table	static+runtime	1	
+C cother1 is reported with no table	static+runtime	1	
+C cselfidx1 is reported with the table	static+runtime	1	
+C cselfidx1 is reported with no table	static+runtime	1	
+C cderef1 is reported with the table	static+runtime	1	
+C cderef1 is reported with no table	static+runtime	1	
+C cptridx1 is reported with the table	static+runtime	1	
+C cptridx1 is reported with no table	static+runtime	1	
+C cclsfield1 is reported with the table	static+runtime	1	
+C cclsfield1 is reported with no table	static+runtime	1	
+C cnested1 is reported with the table	static+runtime	1	
+C cnested1 is reported with no table	static+runtime	1	
+C calso1 is reported with the table	static+runtime	1	
+C calso1 is reported with no table	static+runtime	1	
+C cbare1 is reported with the table	static+runtime	1	
+C cbare1 is reported with no table	static+runtime	1	
+C cdflt1 is reported with the table	static+runtime	1	
+C cdflt1 is reported with no table	static+runtime	1	
+NOINDEX the rule is on (cbare1 reported)	static+runtime	1	
+NOINDEX a trigger stays reported	static+runtime	1	
+LIVENESS overwrite-before-read and write-only-local fired	static+runtime	1	
+LIVENESS byte-equal with and without the table	static+runtime	1	
+T * is NOT reported with the table (the fill line)	static	16	
+T * IS reported with no ref_types table (today's logic)	static	16	
+C * is reported with the table	static	18	
+C * is reported with no table	static	18	
