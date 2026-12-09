@@ -1,0 +1,16 @@
+Q0 precondition: the never-built NOTE is printed for the quoted section	static+runtime	1	
+Q1 the advice quotes and escapes the literal quote: --only "P\"Q"	static+runtime	1	
+L0 precondition: the project DB is named library* and the real library DB exists	static+runtime	1	
+L1 the library is the Library SECTION (its DB is named in the degrade warning), not the library-* project DB	static+runtime	1	
+L2 control: the project DB is intact and was not reported as the failing library	static+runtime	1	
+M1 the write (index --project) from another cwd built the local section DB	static+runtime	1	
+M2 the read (lint-all --project) from another cwd picks the SAME DB: scans the project (exit 0 or 1 = findings, never 2), no "no index owns"	static+runtime	1	
+C0 precondition: the unregistered project has its own _D-RAG\Tiny.sqlite	static+runtime	1	
+C1 an unregistered project with its own default DB caches (no "no database resolved" warning)	static+runtime	1	
+C2 control: with NO default DB the warning is still printed	static+runtime	1	
+R1 a comma list with an unknown id exits 2	static+runtime	1	
+R2 ... and names the unknown id	static+runtime	1	
+R3 control: a list of known ids is not refused as unknown	static+runtime	1	
+N1 lint <folder> --project over 3 units prints the note exactly once	static+runtime	1	
+H1 0xC000007B is reported as an exe that failed to start	static+runtime	1	
+H2 control: an ordinary exit code gives no hint	static+runtime	1	

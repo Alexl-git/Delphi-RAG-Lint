@@ -1,0 +1,8 @@
+the shipped sample still carries the cast line this pins	static+runtime	1	
+1. no false "FromPath not found" on the cast line (line 6)	static+runtime	1	
+1b. and the corrupted path text appears nowhere in the output	static+runtime	1	
+2. --print-parsed shows Cast as a SEPARATE labelled field	static+runtime	1	
+3. CONTROL: a genuinely missing FromPath IS still reported	static+runtime	1	
+4. CONTROL: a tail containing a DOT is not a cast	static+runtime	1	
+5. CONTROL: a tail containing a SPACE is not a cast	static+runtime	1	
+6. CONTROL: a link with no colon is untouched	static+runtime	1	
