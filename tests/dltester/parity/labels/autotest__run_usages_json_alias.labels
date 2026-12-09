@@ -1,0 +1,5 @@
+P1 POSITIVE CONTROL --format json returns a populated document	static+runtime	1	
+T1 usages --json emits a JSON document	static+runtime	1	
+T2 usages --json matches --format json on '<*>'	static+runtime	2	
+T2 usages --json matches --format json on '<*>' count	static+runtime	8	
+T3 DISCRIMINATION the human summary is NOT printed under --json	static+runtime	1	

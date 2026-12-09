@@ -1,0 +1,88 @@
+autotest__run_post_edit_hook_guard	H1 edit of line 13 reports line 13	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_post_edit_hook_guard	H2 ... and NOT the unchanged line 9 finding	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_post_edit_hook_guard	H3 control: edit of line 9 reports line 9	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_post_edit_hook_guard	H4 ... and NOT line 13	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_post_edit_hook_guard	H5 kill switch DRAGLINT_POST_EDIT_OFF=1 is silent	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_post_edit_hook_guard	H6 lint timeout is silent (never blocks)	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_post_edit_hook_guard	H7 edit text not found in file -> silent	TDLT4fs9PostEditHookTest.T1PostEditHookCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	L0 control: the project routine narrows	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	L1 the library routine is not a fix	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	L2 it is refused outside-roots, with a reason	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	L3 control: with no own project the anchor is gone and LibRoutine is planned	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	B1 a bound array with a row for OwnRoutine	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	B2 the row names member, class and a reason	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	B3 no bound key without the flag	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	B4 the text form prints a bound line	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	D1 Handler is refused dfm-bound	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_v151_NARROW_narrow_param	D2 control: its sibling Plain narrows	TDLT4fs9V151NarrowTest.T1NarrowCheck	exe	check-for-check
+autotest__run_usages_json_alias	P1 POSITIVE CONTROL --format json returns a populated document	TDLT4fs9UsagesJsonAliasTest.T1UsagesAliasCheck	exe	check-for-check
+autotest__run_usages_json_alias	T1 usages --json emits a JSON document	TDLT4fs9UsagesJsonAliasTest.T1UsagesAliasCheck	exe	check-for-check
+autotest__run_usages_json_alias	T2 usages --json matches --format json on '<*>'	TDLT4fs9UsagesJsonAliasTest.T1UsagesAliasCheck	exe	check-for-check
+autotest__run_usages_json_alias	T2 usages --json matches --format json on '<*>' count	TDLT4fs9UsagesJsonAliasTest.T1UsagesAliasCheck	exe	check-for-check
+autotest__run_usages_json_alias	T3 DISCRIMINATION the human summary is NOT printed under --json	TDLT4fs9UsagesJsonAliasTest.T1UsagesAliasCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	X1 unindexed peer lists UShared: UsedOnlyByApp2 + UsedNowhere withheld	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	X2 one stderr info line names the unindexed peer App2	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	X3 member-could-be-private: WriteChunk + OnlyLocal withheld	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	X4 control: unindexed peer NOT listing UShared -> UsedOnlyByApp2 fires, no peer line	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	X5 control: no groupproj -> UsedOnlyByApp2 fires	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C1 .dfm parse-error DIAG prints the character column 19 (byte column 22)	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C2 invisible-char after U+1F600 is at UTF-16 column 6	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C2c control: ASCII twin stays at column 5	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C3 deprecated-rtl-function after a blanked non-ASCII directive: character column	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C3c control: ASCII twin column	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C4 field-by-name-in-loop after a blanked non-ASCII directive: character column	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	C4c control: ASCII twin column	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	R1 var B:= Br[K] (Br an inline TObjectDictionary) -> B.Side binds TBranch.Side	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	R2 var C:= D[K] (D a TDictionary parameter) -> C.Side binds	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	R3 control: written type var G: TBranch:= Br[K] binds	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	R4 control: var L0:= Lst[0] on TList<TBranch> binds	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_v152_BK-TAILS-ENG	R5 negative: TDictionary<TBranch, string>[K] is a string -- K.Side stays unbound	TDLT4fs9V152BkTailsEngTest.T1TailsEngCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	0. sanity: both DBs exist	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	0b. sanity: duplicate-code fires on thing.pas under B (no marker yet)	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	0c. sanity: a dl:ok duplicate-code marker was written	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	1. FIX: lint-all --db A says the marker is left unjudged and names --shared-db	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	7. CONTROL: exactly the one shared closure-dependent marker is counted	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	2. sanity: the marker is still not called unused	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	3. CONTROL: --json stdout stays parseable	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	4a. CONTROL: --shared-db run has no single-index note	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	4b. CONTROL: --shared-db judged it	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	5. CONTROL: under B the marker is live, no note	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_shared_marker_unjudged	6. CONTROL: lint <file> prints no note	TDLT4fs9SharedMarkerUnjudgedTest.T1MarkerUnjudgedCheck	exe	check-for-check
+autotest__run_readonly_verbs	index fixture exits 0	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	db created	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	fixture index (a writer, closed last) leaves no -wal/-shm	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	fixture has FTS5 sync triggers (>0)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	fixture index is WAL (header byte 18 = 2)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> exits <*>	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> leaves no -wal/-shm (a reader that closes last cleans up)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> leaves md5 unchanged	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> leaves trigger count intact	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> leaves header byte 18 (WAL)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> with a missing --db exits 2 with 'Database not found'	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	<*> with a missing --db does not create it	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	rename --kind symbol (dry) still computes its edits	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	import-log exits 0	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	import-log imported the finding	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	import-log keeps the index WAL (header byte 18 = 2)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	import-log leaves no rollback -journal file	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	rollback fixture really is a rollback journal (byte 18 = 1)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	incremental index of a rollback-journal index exits 0	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	the writer converts it back to WAL (byte 18 = 2)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	migrate fixture index is WAL before the move	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	migrate-dbs --apply exits 0 and moves the index	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	migrate-dbs keeps the moved index WAL (header byte 18 = 2)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 fixture: the dead writer left committed pages in the -wal	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 POSITIVE CONTROL: Sidecars sees the dead writer's -wal/-shm	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 POSITIVE CONTROL: the main file ALONE lacks the row before the read	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 read verb on the dead writer's index exits 0	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 the reader, closing last, leaves no -wal/-shm	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 the main file ALONE now holds the row (the WAL was checkpointed into it)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	R21 the reader leaves header byte 18 (WAL)	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	query --name TFoo finds the class	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	v12 fixture DB created	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	read verb on v12 db exits nonzero	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	read verb on v12 db names the schema gap	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	read verb on v12 db offers a PROJECT migration command	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	read verb on v12 db offers a LIBRARY migration command	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	read verb on v12 db does NOT print a field error	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
+autotest__run_readonly_verbs	positive control: a real index run after an edit changes the md5	TDLT4fs9ReadonlyVerbsTest.T1ReadonlyCheck	exe	check-for-check
