@@ -1,0 +1,11 @@
+0. both modes indexed	static+runtime	1	
+0. the deep index holds usage refs, the shallow one none (the modes differ as assumed)	static+runtime	1	
+D1. TGate.Open writes its own field: not proven, summary s	static+runtime	1	
+D2. SetFlag writes a global: not proven, summary g	static+runtime	1	
+D3. Twice is proven in a deep file (the shallow rule does not fire)	static+runtime	1	
+D4. TGate.IsOpen (reads only) is proven in a deep file	static+runtime	1	
+S0. TGate.Open (field write seen from the facts) keeps s and its witness, and gains ?	static+runtime	1	
+S. * in a shallow file is ? with the shallow witness	static	3	
+S. uShallow.SetFlag in a shallow file is ? with the shallow witness	runtime	1	
+S. uShallow.Twice in a shallow file is ? with the shallow witness	runtime	1	
+S. uShallow.TGate.IsOpen in a shallow file is ? with the shallow witness	runtime	1	

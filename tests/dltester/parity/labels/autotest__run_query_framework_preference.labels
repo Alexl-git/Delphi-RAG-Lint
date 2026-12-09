@@ -1,0 +1,20 @@
+index *	static	4	
+index library-Test.sqlite	runtime	1	
+index vclproj.sqlite	runtime	1	
+index fmxproj.sqlite	runtime	1	
+index bothproj.sqlite	runtime	1	
+precondition: the library fixture declares TEdit three times	static+runtime	1	
+ASSERT: with NO project context the FMX row is still first (ORDER BY qualified_name)	static+runtime	1	
+control: the bare lookup exits 0	static+runtime	1	
+ASSERT: Vcl.StdCtrls.TEdit is first	static+runtime	1	
+ASSERT: FMX.Edit.TEdit is LAST -- the rejected framework, not merely not-first	static+runtime	1	
+ASSERT: shared ground stays in the MIDDLE, ahead of the rejected framework	static+runtime	1	
+control: nothing was FILTERED -- still three rows	static+runtime	2	
+ASSERT: FMX.Edit.TEdit is first	static+runtime	1	
+ASSERT: Vcl.StdCtrls.TEdit is LAST	static+runtime	1	
+ASSERT: shared ground stays in the MIDDLE here too	static+runtime	1	
+ASSERT: the two project cases disagree, so the project is what decided	static+runtime	1	
+ASSERT: a tied project leaves the order exactly as the no-context case	static+runtime	1	
+ASSERT: two candidate projects leave the order untouched	static+runtime	1	
+control: a single-match name is unaffected and still exits 0	static+runtime	1	
+control: zero hits still exits 1	static+runtime	1	
