@@ -123,7 +123,7 @@ begin
   end;
 end;
 
-class function TT14Db.Scalar(const pDb, pSql: string; out pFound: Boolean): string;  // dl:ok boolean-flag-parameter@c9d4 -- REVIEWED 2026-12-09 DTEST4F: mirrors the runner switch (-Text / found flag)
+class function TT14Db.Scalar(const pDb, pSql: string; out pFound: Boolean): string;
 begin
   var R: TArray<TArray<string>>:= Rows(pDb, pSql);
   pFound:= Length(R) > 0;
