@@ -1,0 +1,243 @@
+autotest__run_lint_all_config_db_anchor	VACUITY the fixture produces findings from the project directory	TDLT4fS10LintAllConfigDbAnchorTest.T1CfgDbAnchorCheck	exe	check-for-check
+autotest__run_lint_all_config_db_anchor	CONTROL the project config is actually in effect somewhere	TDLT4fS10LintAllConfigDbAnchorTest.T1CfgDbAnchorCheck	exe	check-for-check
+autotest__run_lint_all_config_db_anchor	A1 lint-all reports magic-literal from a FOREIGN cwd (config anchored to --db)	TDLT4fS10LintAllConfigDbAnchorTest.T1CfgDbAnchorCheck	exe	check-for-check
+autotest__run_lint_all_config_db_anchor	A1 the finding SET is identical from both directories	TDLT4fS10LintAllConfigDbAnchorTest.T1CfgDbAnchorCheck	exe	check-for-check
+autotest__run_lint_all_config_db_anchor	A2 an explicit --config still overrides the --db anchor	TDLT4fS10LintAllConfigDbAnchorTest.T1CfgDbAnchorCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	baseline POSITIVE CONTROL: magic-literal fires in uMagic (drag-lint-lint.json beside the .dproj)	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	baseline POSITIVE CONTROL: taint-path-traversal fires in uEnv	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	baseline POSITIVE CONTROL: taint-command-injection fires in uEnv	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L1 lint.config alt-lint.json: no magic-literal despite drag-lint-lint.json beside the .dproj	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L1 POSITIVE CONTROL: --config wins over lint.config (magic-literal fires)	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L2 prof-lint.json without a profile: magic-literal fires	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L2 lint.profile quiet: no magic-literal	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L2 POSITIVE CONTROL: --profile loud wins over lint.profile	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L3 taint.envSource false: the GetEnvironmentVariable finding is gone	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L3 ParamStr -> CreateProcess still fires	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L3 POSITIVE CONTROL: unset -> the finding is back	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L4 no settings file: uMagic findings equal the baseline	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L4 no settings file: uEnv findings equal the baseline	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L5 malformed file: exactly one stderr line names it	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_v153_SETTINGS_LINT	L5 malformed file: findings equal the baseline	TDLT4fS10V153SettingsLintTest.T1SettingsLintCheck	exe	check-for-check
+autotest__run_cond_select_guard	I1 planted engine folder built without the source manifest	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	G1 the guard names the planted outDir, the section db and the include	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	G2 run_cond_select.ps1 REFUSES the planted engine: exit 2, says REFUSED and names the planted db	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	G3 it refused before anything ran: no run folder, no planted DB, no outDir	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	C1 no manifest beside the engine (none resolved): nothing to refuse	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	C2 a manifest whose every path lies inside the run folder: nothing to refuse	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	C3 DRAGLINT_MANIFEST naming the planted manifest (none beside the exe): the guard follows the engine and refuses	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	C4 the same engine folder with no manifest: run_cond_select.ps1 is NOT refused and runs to its summary line	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	setup: manifest where names the work-folder drag-lint.json	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	P1 no local file: the exe-side sections are used	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	P2 local file WITHOUT "indexes" (CLI defaults only) shadows nothing	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	P2 ... and prints no shadow notice	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	P3 explicit manifest beats the exe-side one	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	S1 index --all --dry-run: the local sections ONLY	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	S2 a local section without db does not inherit the exe-side outDir	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	S3 designed key inheritance kept: settings.sizeGuardMB from the exe-side file	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	S3 ... and the local settings.maxJobs wins	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	S4 one stderr notice names the local file and the file it replaces	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	S5 local beats an explicit manifest too (sections never merged)	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	W1 impact --all-projects asks the local sections only	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	W2 resolve-dbs --platform never names an exe-side section	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F1 index --all --jobs 2: the shadow note prints ONCE (parent only, not per worker)	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F1 ... and both workers indexed their section	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F2 selftest manifest-merge runs TManifestIO.Load (local indexes -> its sections only)	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F3 manifest where --json names the local file that replaces the indexes block	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F3 ... a local file WITHOUT indexes is shown as settings-only	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F3 ... no local file: local.path is empty	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	F3 ... and the text form has a local: line naming it	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	R1 index --all exits 0	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	R2 the exe-side section was NOT indexed (no GlobalA DB anywhere)	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	R3 nothing was written under the exe-side outDir	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v167_MANIFEST_SAFE	R4 the local section WAS indexed	TDLT4fS10V167ManifestSafeTest.T1ManifestSafeCheck	exe	check-for-check
+autotest__run_v156_CONI	I1a index prints the copy line	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I1b repo_copy.state = copied, hash and format recorded	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I1c 6 field rows + 2 table rows	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I1d control: no repository = not configured, 0 rows, state recorded	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I1e the concepts line counts texts and links	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I2a caption of CUSTOMERS.NAME	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I2b descriptions, white space collapsed	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I2c table description on the table row	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I2d placeholders are not copied (control: NOTES itself is a field row)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I3a visible / is_calculated / type_text	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I3b the table row has no caption; the field row has one	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I4a a differing DisplayLabel is a project text	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I4b a DisplayLabel equal to the repository caption is stored once, as the caption	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I4c control: the link of that field still carries the label	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I5a `&` stripped and two columns with one caption collapse (uses = 2)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I5b no stored text holds an accelerator (control: the fixture DFM has one)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I5c TDBGrid Title.Caption is a grid caption	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I5d hints of a grid column (line break collapsed) and of an edit control	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6a persistent field of a one-table SELECT	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6b TableName and Origin resolve	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6c an aliased join column resolves to its table column	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6d grid column through its data source	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6e grid column the dataset cannot resolve: the repository binding wins (repo-grid)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6f edit control and TDBGrid column	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I6g control: without the repository colOther is by name only	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I7 every grid column has the table repo read-dfm reports (3+ columns compared)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I8 the FTS index answers (control: an absent word finds nothing)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I9a second run: repository unchanged, concepts unchanged	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I9b copied_at and derived_at kept (control: checked_at moved)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I10a a changed repository is copied again; the old caption is gone	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I10b control: no source file was parsed for it; the derived part followed	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I11 an edited DisplayLabel: repository unchanged, new label stored, old one gone	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I12a FieldByName on the unit's own dataset is resolved to its table	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I12b FindField through a qualified receiver	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I12c control: a parameter receiver is by name only, with no table	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I12d only the name accessors make a link (no Locate row)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I13a repository removed from the config: its rows are gone	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I13b control: the links survive	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I14a unreadable: exit code of a clean run, the note, previous copy kept	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I14b state unreadable, last_error set	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I15 missing: the note names the path, repository rows gone	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v156_CONI	I16 symbols / refs / call_edges are the same with and without a repository (control: I1 ran the step)	TDLT4fS10V156ConiTest.T1ConiCheck	exe	check-for-check
+autotest__run_v1521_INCR18	SANITY: the fixture base index holds call edges (an empty A/B proves nothing)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: the edit applies	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: narrowing line '*'	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- a files-only scope (test seam) took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- a files-only scope shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR SANITY: the full index of the fixture ran purity over the whole database (no scope line)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR SANITY: Far is effect-free and UsesGone is not, before any edit	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run S fell back to the whole database and said why	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run S re-derived a purity scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: the scope is smaller than the database (* of *)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: the verdict of *, two files away, moved to not-effect-free	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- the seeds-only seam ran scoped	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- a scope that does not follow callers shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	*: POSITIVE CONTROL -- * kept its stale effect-free verdict	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC: the base index ran the closure walk with the cache on and computed scans it can store	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC: the base closure holds uDx (include cc18on.inc defines D_ON) and not uExtra / uOpt / uIfX	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC: the unit whose IF asks another unit for a constant is not cacheable	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC nothing changed: stored scans are reused and no cacheable unit is computed again	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC nothing changed: the cached run leaves the database as it was (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: run C reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: run U walked cold	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: the closure changed (* rows: full index *, cached *)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: cached = uncached (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: cached = full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: POSITIVE CONTROL -- the unit-stamp-only key (test seam) reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: POSITIVE CONTROL -- the unit-stamp-only key leaves a STALE closure (* missing)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: POSITIVE CONTROL -- the unit-stamp-only key shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: the settled edit is scanned once more and stored	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: then every stored scan answers again	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC *: the re-stored cache still equals the full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL: full index of the tree copy	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL: the one-file run re-parsed one file and took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL: the one-file run left the local / parameter names out of the name scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL TIMING GATE: one-file incremental index, median of 3 = * s <= * s (runs: *)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL *: a known scenario	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL *: the edit applies	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL *: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL *: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL *: run S re-derived a purity scope, run W every routine [*]	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	DL *: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a local: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a local: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a local: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a local: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a local: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a local: narrowing line 'local / parameter name(s) left out of the name scope'	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: narrowing line 'local / parameter name(s) left out of the name scope'	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: POSITIVE CONTROL -- a files-only scope (test seam) took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	add a parameter: POSITIVE CONTROL -- a files-only scope shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a routine others call: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a routine others call: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a routine others call: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a routine others call: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	rename a routine others call: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an enum: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an enum: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an enum: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an enum: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an enum: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit a DFM-bound handler: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit a DFM-bound handler: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit a DFM-bound handler: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit a DFM-bound handler: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit a DFM-bound handler: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an include host: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an include host: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an include host: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an include host: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an include host: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit an include host: narrowing line 'local / parameter name(s) kept in the name scope'	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit the include: run S took the SCOPED path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit the include: run W took the WHOLE-DB path	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit the include: run S re-derived a purity scope, run W every routine	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit the include: scoped = whole-database resolve (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	edit the include: scoped incremental = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: run S re-derived a purity scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: the scope is smaller than the database (9 of 14)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: the verdict of Far, two files away, moved to not-effect-free	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: POSITIVE CONTROL -- the seeds-only seam ran scoped	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: POSITIVE CONTROL -- a scope that does not follow callers shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a callee gains a global write: POSITIVE CONTROL -- Far kept its stale effect-free verdict	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a called routine is withdrawn: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a called routine is withdrawn: run S re-derived a purity scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a called routine is withdrawn: the scope is smaller than the database (9 of 14)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a called routine is withdrawn: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a called routine is withdrawn: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a called routine is withdrawn: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a base class gains a field a descendant writes: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a base class gains a field a descendant writes: run S re-derived a purity scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a base class gains a field a descendant writes: the scope is smaller than the database (3 of 14)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a base class gains a field a descendant writes: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a base class gains a field a descendant writes: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a base class gains a field a descendant writes: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a body edit that moves no verdict: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a body edit that moves no verdict: run S re-derived a purity scope	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a body edit that moves no verdict: the scope is smaller than the database (1 of 14)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a body edit that moves no verdict: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a body edit that moves no verdict: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a body edit that moves no verdict: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a procedural type appears: run S resolved SCOPED	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a procedural type appears: run S fell back to the whole database and said why	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a procedural type appears: run P re-derived every routine (DRAGLINT_NO_SCOPED_PURITY)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a procedural type appears: scoped purity = whole purity (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PUR a procedural type appears: scoped purity = full reindex (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): run C reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): run U walked cold	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): the closure changed (uextra.pas rows: full index 1, cached 1)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): cached = uncached (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): cached = full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): POSITIVE CONTROL -- the unit-stamp-only key (test seam) reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): POSITIVE CONTROL -- the unit-stamp-only key leaves a STALE closure (uextra.pas missing)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): POSITIVE CONTROL -- the unit-stamp-only key shows diff rows	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): the settled edit is scanned once more and stored	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): then every stored scan answers again	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a NESTED include (a define two includes down switches a uses entry on): the re-stored cache still equals the full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC create a MISSING include: run C reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC create a MISSING include: run U walked cold	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC create a MISSING include: the closure changed (uopt.pas rows: full index 1, cached 1)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC create a MISSING include: cached = uncached (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC create a MISSING include: cached = full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC delete an include: run C reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC delete an include: run U walked cold	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC delete an include: the closure changed (udx.pas rows: full index 0, cached 0)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC delete an include: cached = uncached (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC delete an include: cached = full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a constant another unit's IF reads (no include): run C reused stored scans	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a constant another unit's IF reads (no include): run U walked cold	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a constant another unit's IF reads (no include): the closure changed (uifx.pas rows: full index 1, cached 1)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a constant another unit's IF reads (no include): cached = uncached (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	CC edit a constant another unit's IF reads (no include): cached = full index (0 diff rows)	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check
+autotest__run_v1521_INCR18	PART 2 (drag-lint CLI index: timing gate + diff on real edits) -- opt-in, pass -Dl	TDLT4fS10V1521Incr18Test.T1Incr18Check	exe	check-for-check

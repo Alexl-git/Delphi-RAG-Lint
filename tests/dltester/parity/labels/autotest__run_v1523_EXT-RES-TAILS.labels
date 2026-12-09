@@ -1,0 +1,11 @@
+A0 sanity: six Side receivers read back	static+runtime	1	
+A1 TBranchObjs = class(TObjectList<TBranch>): var X:= L[0] -> X.Side binds	static+runtime	1	
+A2 TOwn<T> = class(TObjectList<T>), TOwn<TBranch>: var Y:= O[0] -> Y.Side binds	static+runtime	1	
+A3 TDerived<T> = class(TBase<T>) (own generic base default): Z.Side binds	static+runtime	1	
+A4 TSub -> TMid -> TBranchList (own default two levels up): U.Side binds	static+runtime	1	
+A5 negative: TSwap<TBranch, string> = class(TBase<B>) answers string -- K.Side unbound	static+runtime	1	
+A6 negative: TNames = class(TList<string>) answers string -- N.Side unbound	static+runtime	1	
+S1 App2 reaches UShared via $(DLPEERSHARED) on DCC_UnitSearchPath -> UsedOnlyByApp2 withheld	static+runtime	1	
+S2 stderr names the unindexed peer App2	static+runtime	1	
+S3 $(DLPEERSHARED) from the process environment -> UsedOnlyByApp2 withheld	static+runtime	1	
+S4 control: $(DLPEERSHARED) undefined, no library path -> UsedOnlyByApp2 fires, no peer line	static+runtime	1	

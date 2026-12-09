@@ -186,7 +186,8 @@ uses
   DLT.Area.T4fs11 in 'areas\t4fs11\DLT.Area.T4fs11.pas',
   DLT.Area.Parity in 'areas\parity\DLT.Area.Parity.pas',
   DLT.Area.Libmig in 'areas\libmig\DLT.Area.Libmig.pas',
-  DLT.Area.Lintperf in 'areas\lintperf\DLT.Area.Lintperf.pas';
+  DLT.Area.Lintperf in 'areas\lintperf\DLT.Area.Lintperf.pas',
+  DLT.Area.T4fS10 in 'areas\t4fS10\DLT.Area.T4fS10.pas';
 
 const
   EXIT_FAILED = 1;
