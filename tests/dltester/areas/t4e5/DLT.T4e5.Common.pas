@@ -17,18 +17,20 @@ const
 
 type
   /// <summary>Static helpers shared by the t4e5 twins.</summary>
-  TT5 = class  // dl:ok high-response@4332 -- REVIEWED 2026-12-06 DTEST4E: static helper class shared by the t4e5 twins (same as TT3 in t3s1 and TT9 in t3s9)
+  TT5 = class  // dl:ok high-response@28e7 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: static helper/fixture classes call many engine entry points by design
   public
     /// <summary>Runs the engine with the scratch folder as its cwd and returns stdout + stderr (the runners' `2>&1 | Out-String`).</summary>
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pArgs">Engine arguments.</param>
     /// <returns>The combined output.</returns>
-    class function Both(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean = False): string;
+    /// <param name="pHermetic">True runs the engine with a hermetic environment (no inherited tool locations).</param>
+    class function Both(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean = False): string;  // dl:ok default-parameter@f143 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the default is the runner common case
     /// <summary>Runs the engine and returns its exit code only.</summary>
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pArgs">Engine arguments.</param>
     /// <returns>The exit code.</returns>
-    class function Code(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean = False): Integer;
+    /// <param name="pHermetic">True runs the engine with a hermetic environment (no inherited tool locations).</param>
+    class function Code(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean = False): Integer;  // dl:ok default-parameter@99f3 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the default is the runner common case
     /// <summary>A stable fingerprint of every file directly in a folder: 'name=sha256' lines in name order (the runners' Get-FileHash listing).</summary>
     /// <param name="pDir">The folder.</param>
     /// <returns>The listing.</returns>
@@ -37,7 +39,7 @@ type
     /// <param name="pText">Engine output.</param>
     /// <param name="pArray">True to look for an array start.</param>
     /// <returns>The parsed value, owned by the caller; nil when there is none or it does not parse.</returns>
-    class function Json(const pText: string; pArray: Boolean = False): TJSONValue;
+    class function Json(const pText: string; pArray: Boolean = False): TJSONValue;  // dl:ok default-parameter@f0a8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the default is the runner common case
     /// <summary>The elements of a JSON array member that is an object holding a string member with the given value.</summary>
     /// <param name="pJ">Parsed document (may be nil).</param>
     /// <param name="pArrayKey">Array member name.</param>
@@ -87,7 +89,7 @@ type
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pName">Unit name; also the file name without .pas.</param>
     /// <param name="pSub">Optional sub folder of the scratch fixture.</param>
-    class procedure Stub(pFx: TC4Fx; const pName: string; const pSub: string = '');
+    class procedure Stub(pFx: TC4Fx; const pName: string; const pSub: string = '');  // dl:ok default-parameter@fed4 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the default is the runner common case
     /// <summary>The compact JSON text of one member (a PowerShell ConvertTo-Json -Compress of the member), empty when absent.</summary>
     /// <param name="pJ">Parsed document (may be nil).</param>
     /// <param name="pKey">Member name.</param>
@@ -142,7 +144,7 @@ begin
   Result:= TT3.Go(pFx, pArgs, pHermetic).ExitCode;
 end;
 
-class function TT5.Hashes(const pDir: string): string;
+class function TT5.Hashes(const pDir: string): string;  // dl:ok duplicate-code@d30e -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Names: TList<string>:= TList<string>.Create;
   try
@@ -183,7 +185,7 @@ begin
       Inc(Result);
 end;
 
-class function TT5.Values(pJ: TJSONValue; const pArrayKey, pKey: string): TArray<string>;
+class function TT5.Values(pJ: TJSONValue; const pArrayKey, pKey: string): TArray<string>;  // dl:ok duplicate-code@b63f -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   Result:= nil;
   if pJ = nil then
@@ -199,7 +201,7 @@ begin
     end;
 end;
 
-class function TT5.Slice(const pText, pStart, pStop: string): string;
+class function TT5.Slice(const pText, pStart, pStop: string): string;  // dl:ok duplicate-code@d92f -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   Result:= '';
   var M: TMatch:= TRegEx.Match(pText, pStart, [roIgnoreCase]);
@@ -224,7 +226,7 @@ begin
       Exit(True);
 end;
 
-class function TT5.PrivateEngine(pFx: TC4Fx; const pSub: string): string;
+class function TT5.PrivateEngine(pFx: TC4Fx; const pSub: string): string;  // dl:ok duplicate-code@7a1e -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Dir: string:= ExcludeTrailingPathDelimiter(ExtractFileDir(TT3.Exe));
   var Dest: string:= pFx.P(pSub);

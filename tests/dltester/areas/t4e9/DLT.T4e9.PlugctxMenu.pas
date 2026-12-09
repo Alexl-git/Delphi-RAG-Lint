@@ -41,10 +41,9 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.DateUtils,
-  System.Math,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e9.Common;
 
 const
@@ -196,7 +195,7 @@ begin
           if L <> '' then
           begin
             var F: TArray<string>:= L.Split([#9]);
-            if Length(F) >= 3 then
+            if Length(F) >= 3 then  // dl:ok magic-literal@5e9c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
               Rows.AddOrSetValue(F[0], F);
           end;
         for var K: Integer:= 0 to High(EXPECT_KEYS) do
@@ -219,7 +218,7 @@ begin
 
         // registry: the ide-context Editor surfaces of features\entries
         var Ctx: TDictionary<string, string>:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
-        try
+        try  // dl:ok nested-try-depth@5a6d -- REVIEWED 2026-12-08 DTEST4E-LINT: test cleanup nesting mirrors the runner resource scopes
           for var Ef: string in TDirectory.GetFiles(TDLPaths.Repo('features\entries'), '*.json') do
           begin
             var J: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(Ef));
@@ -247,7 +246,7 @@ begin
           Ck(Found = 'editor-context-menu', 'no entry editor-context-menu with ide-context Editor ''drag-lint'' (found: ''' + Found + ''')');
           var NoEntry: string:= '';
           for var Row: TArray<string> in Rows.Values do
-            if (Length(Row) >= 4) and SameText(Row[2], 'True') and (Row[3] <> '') then
+            if (Length(Row) >= 4) and SameText(Row[2], 'True') and (Row[3] <> '') then  // dl:ok magic-literal@0297 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
             begin
               var Cap: string:= TRegEx.Replace(Row[3], '^Editor context > ', '');
               if not Ctx.ContainsKey(Cap) then

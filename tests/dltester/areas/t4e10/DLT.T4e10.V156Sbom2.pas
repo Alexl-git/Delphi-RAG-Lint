@@ -375,7 +375,7 @@ begin
       Result:= Result + Length(PV(E, 'bsi:unfilled'));
 end;
 
-procedure BsiChecks(pRec: TC4Rec; pSb: TSb);
+procedure BsiChecks(pRec: TC4Rec; pSb: TSb);  // dl:ok cyclomatic-complexity@268a -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   var R: TDLProcResult:= pSb.SbomRun(['--bsi', '--exe', pSb.Pe, '--app-version', '1.2.3', '--creator', 'Test Maker', '--creator-email',
     'sbom@example.org', '--map', pSb.Map]);
@@ -391,7 +391,7 @@ begin
     (JS(Meta, 'authors[0].email') = 'sbom@example.org'));
   var App: TJSONValue:= Jb.FindValue('metadata.component');
   var Sha: string:= THashSHA2.GetHashStringFromFile(pSb.Pe, SHA512).ToLower;
-  pRec.Add(C_B_APP, (JS(App, 'hashes[0].content') = Sha) and (JS(App, 'version') = '1.2.3') and
+  pRec.Add(C_B_APP, (JS(App, 'hashes[0].content') = Sha) and (JS(App, 'version') = '1.2.3') and  // dl:ok boolean-expression-complexity@d9cd -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     SameText(FileProp(App, 'bsi:component:filename'), 'SbomApp.exe') and SameText(FileProp(App, 'bsi:component:executable'), 'executable') and
     SameText(FileProp(App, 'bsi:component:archive'), 'no archive') and SameText(FileProp(App, 'bsi:component:structured'), 'unstructured'));
   pRec.Add(C_B_LIC, Absent(App, 'licenses') and HasRx(PV(App, 'bsi:unfilled'), '^licence: '));
@@ -401,7 +401,7 @@ begin
   pRec.Add(C_B_RTLF, HasRx(PV(Rtl, 'bsi:unfilled'), '^filename: .*linked') and HasRx(PV(Rtl, 'bsi:unfilled'), '^hash: ') and
     Absent(Rtl, 'hashes'));
   var Acme: TJSONValue:= Comp(Jb, REF_ACME);
-  pRec.Add(C_B_ACME, Absent(Acme, 'supplier') and Absent(Acme, 'version') and Absent(Acme, 'licenses') and
+  pRec.Add(C_B_ACME, Absent(Acme, 'supplier') and Absent(Acme, 'version') and Absent(Acme, 'licenses') and  // dl:ok boolean-expression-complexity@6dc1 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     HasRx(PV(Acme, 'bsi:unfilled'), '^supplier: ') and HasRx(PV(Acme, 'bsi:unfilled'), '^version: ') and
     HasRx(PV(Acme, 'bsi:unfilled'), '^licence: '), Joined(PV(Acme, 'bsi:unfilled')));
   var Count: Integer:= StrToIntDef(Pv1(Meta, 'sbom:bsiUnfilledCount'), 0);
@@ -427,7 +427,7 @@ begin
   var Ta: TJSONValue:= nil;
   if Jt <> nil then
     Ta:= Jt.FindValue('metadata.component');
-  pRec.Add(C_B5, (Jt <> nil) and (R.ExitCode = 0) and SameText(FileProp(Ta, 'bsi:component:filename'), 'SbomApp.exe.txt') and
+  pRec.Add(C_B5, (Jt <> nil) and (R.ExitCode = 0) and SameText(FileProp(Ta, 'bsi:component:filename'), 'SbomApp.exe.txt') and  // dl:ok boolean-expression-complexity@254e -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     (not Absent(Ta, 'hashes')) and (Length(PropRaw(Ta, 'bsi:component:executable')) = 0) and
     HasRx(PV(Ta, 'bsi:unfilled'), '^file-properties: .*MZ'));
   R:= pSb.SbomRun([]);

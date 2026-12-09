@@ -16,6 +16,9 @@
        common file -> 1; a new file that is not a copy -> 1
     H  1.67 COPYBIND-167, fixture tests\fixtures\v167\copybind (ProjG off vs auto): init_deps rows naming a copy unit
        by text and the '?' row a copy replaced are copy rows -> 0; CONTROL: a '?' row gone with no row into a copy -> 1
+    I  1.68 REPARSE-FINDINGS: -Explain base,pair (the later file overrides per table, and says so) -> 0; -WriteExplain
+       drafts a delta on new / source-changed files only as an active SRC-EDIT row that explains it on the next run;
+       CONTROL: copy gains on sha-unchanged files stay a commented TODO; a Win32 OLD vs Win64 NEW pair -> exit 2
   Run: pwsh -File tests\autotest\run_reparse_acceptance_selftest.ps1 [-Exe <drag-lint.exe>] [-WorkDir <dir>]
 #>
 [CmdletBinding()]
@@ -165,6 +168,30 @@ try {
   $hGone = Join-Path $WorkDir 'hx-gone.sqlite'; Index-Hx 'auto' $hGone
   $rq = Run-Tool @('-OldDb', $hOld, '-NewDb', $hGone, '-Explain', $hExp)
   Check "H: CONTROL: a '?' row that vanished with NO row into a copy still fails (init_deps down, UNEXPLAINED)" ($rq.Code -eq 1 -and $rq.Out -match '(?m)^\s{2}init_deps\s+\d+\s+\d+\s+-\d+\s+changed UNEXPLAINED') "exit=$($rq.Code)"
+  # I -- 1.68 REPARSE-FINDINGS (the ACCEPT-167 NO-GO on attributable deltas): layered per-pair Explain files,
+  #      the -WriteExplain draft (a delta that sits only on source-changed / new files is written as an active
+  #      SRC-EDIT row; any delta on a sha-unchanged file stays a commented TODO), a platform mismatch refused.
+  $base = (($changed | ForEach-Object { '{0}|X-BASE|any' -f $_.T }) -join "`r`n") + "`r`n"
+  $pairT = $changed[0].T
+  $ri = Run-Tool @('-OldDb', $old, '-NewDb', $new, '-Explain', ((Write-Scratch 'x-base.txt' $base) + ',' + (Write-Scratch 'x-pair.txt' "$pairT|X-PAIR|any`r`n")))
+  Check 'I: layered Explain files (base,pair in one argument) -> exit 0' ($ri.Code -eq 0) "exit=$($ri.Code)"
+  Check 'I: the later (pair) file overrides the base row for its table, and says so' (($ri.Out -match ('(?m)^\s{2}' + [regex]::Escape($pairT) + '\s.*explained by X-PAIR')) -and ($ri.Out -match ("override.*'" + [regex]::Escape($pairT) + "'"))) ''
+  $draft = Join-Path $WorkDir 'draft-ab.txt'
+  $rw = Run-Tool @('-OldDb', $old, '-NewDb', $new, '-WriteExplain', $draft)
+  $dt = if (Test-Path -LiteralPath $draft) { [IO.File]::ReadAllText($draft) } else { '' }
+  Check 'I: -WriteExplain writes the per-pair draft (run still exit 1: the draft is not yet accepted)' ($rw.Code -eq 1 -and $dt.Length -gt 0) "exit=$($rw.Code)"
+  Check 'I: a delta only on a NEW file (B.pas) is drafted as an active SRC-EDIT row (symbols)' ($dt -match '(?m)^symbols\|SRC-EDIT auto: [^|]*\|up\r?$') ''
+  $rr = Run-Tool @('-OldDb', $old, '-NewDb', $new, '-Explain', $draft)
+  Check 'I: the drafted rows explain symbols on the next run' ($rr.Out -match '(?m)^\s{2}symbols\s.*explained by SRC-EDIT auto') "exit=$($rr.Code)"
+  $draftH = Join-Path $WorkDir 'draft-h.txt'
+  [void](Run-Tool @('-OldDb', $hOld, '-NewDb', $hNew, '-WriteExplain', $draftH))
+  $dh = if (Test-Path -LiteralPath $draftH) { [IO.File]::ReadAllText($draftH) } else { '' }
+  Check 'I: CONTROL: copy gains on sha-UNCHANGED common files stay a commented TODO, never an active row (ref_types)' (($dh -match '(?m)^# ref_types\|TODO') -and ($dh -notmatch '(?m)^ref_types\|')) ''
+  $p32 = Join-Path $WorkDir 'p32.sqlite'
+  $p64 = Join-Path $WorkDir 'p64.sqlite'
+  & { $ErrorActionPreference = 'Continue'; & $Exe index $fa --db $p32 --platform Win32 2>&1 | Out-Null; & $Exe index $fb --db $p64 --platform Win64 2>&1 | Out-Null }
+  $rp = Run-Tool @('-OldDb', $p32, '-NewDb', $p64)
+  Check 'I: a Win32 OLD vs a Win64 NEW index is not comparable -> exit 2 naming the platform' ($rp.Code -eq 2 -and $rp.Out -match 'plat') "exit=$($rp.Code)"
   # F
   $snap = Join-Path $WorkDir 'real.snap'
   $rf = Run-Tool @('-Snapshot', $snap, '-RealDb', $old)

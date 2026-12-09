@@ -4195,8 +4195,19 @@ begin
   if not FDefaultsRead then
   begin
     FDefaultsRead:= True;
-    if TryLoadContextDefaults(FDefaults) then FDefaults.Libraries:= LibrariesVisibleToThisEngine(FDefaults.Libraries)
+    var Notices: TArray<string>;
+    if TryLoadContextDefaults(FDefaults, Notices) then FDefaults.Libraries:= LibrariesVisibleToThisEngine(FDefaults.Libraries)
     else FDefaults:= Default(TContextDefaults);
+    { 1.68 LIBMIGRATE: a pre-rename library name was moved to its -D13 successor; say so once
+      on stderr and in the client's output log (window/logMessage). }
+    for var N: string in Notices do
+    begin
+      Writeln(ErrOutput, N);
+      var Params: TJSONObject:= TJSONObject.Create;
+      Params.AddPair('type'   , TJSONNumber.Create(LSP_MSG_TYPE_INFO));
+      Params.AddPair('message', N);
+      QueueNotification('window/logMessage', Params);
+    end;
   end;
   Result:= FDefaults;
 end;

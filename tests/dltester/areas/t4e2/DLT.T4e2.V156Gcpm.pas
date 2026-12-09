@@ -33,7 +33,6 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,
@@ -66,7 +65,7 @@ function BuildForm(const pDir, pWork: string): string;
 begin
   var B: TDLProcResult:= TT4eDcc.RunRepoBat(GFormBat, [pDir]);
   if not B.Both.Contains('BUILD_EXITCODE=0') then
-    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));  // dl:ok large-magic-number@6cf9, magic-literal@6cf9 -- REVIEWED 2026-12-07 TWINLINT: test fixture expectation value (count/size/limit) of the checked scenario
+    Exit('BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 600, 600));  // dl:ok magic-literal@6cf9, large-magic-number@6cf9 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   Result:= TT4e2.RunExe(TPath.Combine(pDir, 'GridCopyLoad.exe'), [], pWork).StdOut.Trim;
 end;
 

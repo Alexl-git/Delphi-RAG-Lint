@@ -1,0 +1,6 @@
+# tests\battery-tier-overrides.tsv -- explicit tier exceptions where a battery_tiers_build.ps1 rule would misclassify (1.68 BATTSPLIT).
+# One row per runner: runner<TAB>tier<TAB>reason. Every row needs a reason a reviewer can check.
+runner	tier	reason
+tests/dltester/run_dltester.ps1	release	PINNED release (budget 60 min, owner 2026-12-08): the Delphi twins: -SkipVerified drops ~1000 runners from the release run BECAUSE this runner covers them; weekly would leave them unrun at release
+tests/lint/run_lint_tests.ps1	release	PINNED release (owner 2026-12-08): the core rule tests must gate a release whatever their time (1849 s measured)
+tests/run_doctests_v021.ps1	release	PINNED release (owner 2026-12-08): the DocInsight doctests must gate a release whatever their time (619 s measured)

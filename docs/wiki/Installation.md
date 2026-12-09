@@ -59,6 +59,8 @@ Win32 parser DLLs on `PATH` dies at process start with `0xC000007B`
 
 After the first install, DL builds the platform library index in the background: it parses every RTL, VCL, FireDAC and component unit on your library and browsing paths. This is heavy, CPU-bound work. On our development machine it took about 2.5 hours for Win32 and about 2.6 hours for Win64; yours may be faster or slower. Windows stays usable meanwhile, just busy. It is a one-time cost. Afterwards DL indexes incrementally and only re-reads the units that changed. An update that changes how DL reads source code rebuilds the library index once more; the release notes say when that applies.
 
+You can also build or rebuild it yourself, one platform at a time (`drag-lint index --all --only Library --platform win64`). Tip: Win32 and Win64 use separate databases, so you can run the two builds in parallel in two terminals (about 5.5 GB of memory for both on our machine), and building into a fresh, empty file is faster than re-parsing the old one (on our machine about 1 h 55 min per platform instead of about 2.5 hours). The full how-to, with the commands and how to keep or restore the old copy, is in [Maintenance](Maintenance.md), section "Platform library indexes". From 1.68, `drag-lint index --all --fresh` rebuilds every platform library from scratch, in parallel, in one command. [Step-by-step page on the website](https://www.delphi-rag-lint.com/products/dl/library-indexes/).
+
 ## 2. Build your first index
 
 The linter works on a bare `.pas` file, but navigation, callers, impact analysis

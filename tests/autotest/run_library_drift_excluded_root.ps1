@@ -7,7 +7,8 @@
 # Positive controls: the same root WITHOUT the exclude, and with a non-matching
 # exclude, is still reported MISSING -- so the negative check cannot pass with
 # the drift check simply switched off.
-. "$PSScriptRoot\_manifest_common.ps1"
+param([string]$Exe = '')   # TAILS168: an explicit -Exe reaches the engine instead of being ignored
+. "$PSScriptRoot\_manifest_common.ps1" -Exe $Exe
 try {
 $work  = Join-Path $env:TEMP "ldx_$PID"
 $libW  = Join-Path $work 'Lib\Win64'

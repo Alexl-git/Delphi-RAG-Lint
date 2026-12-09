@@ -1,6 +1,7 @@
 # Runs all M1 type/hierarchy-resolver test scripts and aggregates results.
 # Each sub-script indexes its fixtures into a throwaway DB and asserts behavior
 # via `query ancestors` / `query typecat` / `check-ast --db`.
+param([string]$Exe = '')   # TAILS168: an explicit -Exe reaches the engine instead of being ignored
 $ErrorActionPreference = 'Stop'
 $dir = $PSScriptRoot
 $scripts = @(
@@ -13,7 +14,8 @@ $scripts = @(
 $failed = 0
 foreach ($s in $scripts) {
   Write-Host "--- $s ---"
-  & (Join-Path $dir $s)
+  $xa = @{}; if ($Exe) { $xa.Exe = $Exe }
+  & (Join-Path $dir $s) @xa
   if ($LASTEXITCODE -ne 0) { $failed++ }
 }
 Write-Host ''

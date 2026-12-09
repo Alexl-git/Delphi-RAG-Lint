@@ -73,7 +73,7 @@ begin
   Result:= string.Join(#10, TT4e3.Lines(TT4e3.RunExe(GRunner, A, GWork).StdOut.TrimRight([#13, #10])));
 end;
 
-function NewForm(const pDir: string; pWithLoad: Boolean): string;
+function NewForm(const pDir: string; pWithLoad: Boolean): string;  // dl:ok boolean-flag-parameter@fb00 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   Result:= pDir;
   TDirectory.CreateDirectory(pDir);
@@ -116,7 +116,7 @@ begin
     and (Length(TDirectory.GetFiles(D, '*.before-write-dfm-*')) >= 1), 'exit=' + IntToStr(R.ExitCode) + ' out=[' + R.StdOut + ']');
   var B2: TDLProcResult:= TT4eDcc.RunRepoBat(TDLPaths.Repo('build\_build_fieldrepo_gridcopy_form_local.bat'), [D]);
   var Built2: Boolean:= B2.Both.Contains('BUILD_EXITCODE=0');
-  pSeq.Add(Built2, Copy(B2.Both, Length(B2.Both) - 600, 600));
+  pSeq.Add(Built2, Copy(B2.Both, Length(B2.Both) - 600, 600));  // dl:ok magic-literal@9225, large-magic-number@9225 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   if Built2 then
   begin
     var Load: string:= TT4e3.RunExe(TPath.Combine(D, 'GridCopyLoad.exe'), [], GWork).StdOut.Trim;
@@ -157,7 +157,7 @@ begin
   begin
     var Lines: string:= TT4e3.RunExe(GRunner, [], pWork).StdOut;
     var M: TMatch:= TRegEx.Match(TT4e3.LastLine(Lines, '^Summary: pass=(\d+) fail=(\d+)'), 'pass=(\d+) fail=(\d+)');
-    pSeq.Add(M.Success and (StrToInt(M.Groups[2].Value) = 0) and (StrToInt(M.Groups[1].Value) >= 25), TT4e3.LastLine(Lines, 'FAIL|EXC')); // dl:ok magic-literal@5c21 -- REVIEWED 2026-12-06 DTEST4E: the runner's own floor of 25 model cases
+    pSeq.Add(M.Success and (StrToInt(M.Groups[2].Value) = 0) and (StrToInt(M.Groups[1].Value) >= 25), TT4e3.LastLine(Lines, 'FAIL|EXC')); // dl:ok magic-literal@2e0b, large-magic-number@2e0b -- REVIEWED 2026-12-08 DTEST4E-LINT: the runner's own floor of 25 model cases; REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     if not pSeq.Add(TDLPaths.EngineExe <> '', 'not found: engine', True) then
       Exit;
     Part2(pSeq);

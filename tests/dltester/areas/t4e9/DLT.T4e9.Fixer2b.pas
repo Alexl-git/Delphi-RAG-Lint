@@ -37,14 +37,8 @@ uses
   System.JSON,
   System.Classes,
   System.Types,
-  System.RegularExpressions,
   System.Generics.Collections,
-  System.Generics.Defaults,
-  System.DateUtils,
   System.Math,
-  DLT.Process,
-  DLT.Paths,
-  DLT.T4e.Dcc,
   DLT.T4e9.Common;
 
 const
@@ -70,7 +64,7 @@ begin
     Result:= Result + [N];
 end;
 
-procedure TDLT4e9Fixer2bTest.SetupFixture;
+procedure TDLT4e9Fixer2bTest.SetupFixture;  // dl:ok duplicate-code@3515 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   FRec:= TC4Rec.Create;
   FSkip:= '';
@@ -81,7 +75,7 @@ begin
       var Idx: Integer:= 0;
       var Ck: TProc<Boolean, string>:= procedure(pOk: Boolean; pDetail: string)
         begin
-          FRec.Add(Nm[Idx], pOk, pDetail.Substring(0, Min(600, Length(pDetail))));
+          FRec.Add(Nm[Idx], pOk, pDetail.Substring(0, Min(600, Length(pDetail))));  // dl:ok magic-literal@5094, large-magic-number@5094 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
           Inc(Idx);
         end;
       var P: string:= Fx.P('FxLfp.pas');

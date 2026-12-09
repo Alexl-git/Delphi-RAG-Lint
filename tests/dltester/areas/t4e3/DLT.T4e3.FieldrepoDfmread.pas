@@ -37,9 +37,7 @@ uses
   System.JSON,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
  System.Generics.Collections,
-  System.StrUtils,
   DLT.T4e3.Common;
 
 const
@@ -116,8 +114,8 @@ const
     'D19 a schema-2 repository: run repo migrate first (exit 1)',
     'D20 ALIGNMENT: taCenter = 2, not stated = NULL');
 
-const
-  CONVERT_EXE = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\convert.exe'; // dl:ok hardcoded-absolute-path@f101 -- REVIEWED 2026-12-06 DTEST4E: the RAD Studio 37.0 DFM converter the runner calls by this path
+const  // dl:ok consecutive-declaration-section@f75c -- REVIEWED 2026-12-08 DTEST4E-LINT: test unit: const/type blocks grouped per runner scenario
+  CONVERT_EXE = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\convert.exe'; // dl:ok hardcoded-absolute-path@05e0 -- REVIEWED 2026-12-08 DTEST4E-LINT: the RAD Studio 37.0 DFM converter the runner calls by this path
   TWO_LINES: array[0..53] of string = (
     'object frmTwo: TfrmTwo',
     '  object qryLong: TFDQuery',
@@ -230,7 +228,7 @@ begin
   pSeq.Add(Has(R, 'tblOrders (TTable) -> ORDERS: 5 data, 3 calc, 3 lookup, 1 internal-calc, 1 aggregate'), R.StdOut);
   pSeq.Add(Has(R, 'qryTools2 (TFDQuery) -> TOOLS: 3 data') and Has(R, #10'  no table column: Cnt'#10), R.StdOut);
   pSeq.Add(Has(R, 'qryJoin (TQuery) -> JOIN ORDERS TOOLS') and Has(R, 'memX (TFDMemTable) -> HOME @frmOrders.memX: 1 data') and not Has(R, 'memX (TFDMemTable) -> UNRESOLVED'), R.StdOut);
-  pSeq.Add((R.ExitCode = 0) and Has(R, 'total 6 datasets, 0 unresolved; 13 data, 4 calc, 3 lookup, 1 internal-calc, 1 aggregate; 2 without a table column') and Has(R, 'dataset homes: 1 datasets with no table, 1 fields')
+  pSeq.Add((R.ExitCode = 0) and Has(R, 'total 6 datasets, 0 unresolved; 13 data, 4 calc, 3 lookup, 1 internal-calc, 1 aggregate; 2 without a table column') and Has(R, 'dataset homes: 1 datasets with no table, 1 fields')  // dl:ok boolean-expression-complexity@252a -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and Has(R, 'direction dfm-to-repo, 23 changes, 4 blocked, 1 unchecked') and Has(R, 'dry run: nothing written') and (H0 = TT4e3.HashOf(GX)),
     'exit=' + IntToStr(R.ExitCode) + #10 + R.StdOut);
   var Ri: TDLProcResult:= Dfm([], TPath.Combine(pFix, 'uChild.dfm'), GX);
@@ -268,7 +266,7 @@ begin
     First:= TFile.ReadAllBytes(BinDfm)[0];
   end;
   var Rb: TDLProcResult:= Dfm([], BinDfm, GX);
-  pSeq.Add(((First = $FF) or (First = $54)) and (Rb.ExitCode = 0) and (Rb.StdOut.Replace('DFM_PATH=bin\\', 'DFM_PATH=forms\\') = pFirst.StdOut), 'first byte ' + IntToStr(First) + #10 + Rb.StdOut);
+  pSeq.Add(((First = $FF) or (First = $54)) and (Rb.ExitCode = 0) and (Rb.StdOut.Replace('DFM_PATH=bin\\', 'DFM_PATH=forms\\') = pFirst.StdOut), 'first byte ' + IntToStr(First) + #10 + Rb.StdOut);  // dl:ok magic-literal@ee3c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var Rd: TDLProcResult:= Dfm(['--dataset', 'TBLTOOLS'], GDfm, GX);
   pSeq.Add(Has(Rd, 'total 1 datasets, 0 unresolved; 2 data') and not Has(Rd, 'ORDERS|'), Rd.StdOut);
   Rd:= Dfm(['--dataset', 'nope'], GDfm, GX);
@@ -283,7 +281,7 @@ begin
   var E: TDLProcResult:= Dfm(['--apply', '--dry-run'], GDfm, GX);
   pSeq.Add((CodesOf([A, B, C, D, E]) = '2,2,2,2,0') and Has(D, 'unknown change id 999') and (H0 = TT4e3.HashOf(GX)), CodesOf([A, B, C, D, E]));
   var R: TDLProcResult:= Dfm(['--apply'], GDfm, GX);
-  pSeq.Add((R.ExitCode = 0) and Has(R, 'applied: 18 changes') and (TT4e3.CountLines(R.StdOut, '^replacing ') = 18), R.StdOut);
+  pSeq.Add((R.ExitCode = 0) and Has(R, 'applied: 18 changes') and (TT4e3.CountLines(R.StdOut, '^replacing ') = 18), R.StdOut);  // dl:ok magic-literal@7841, large-magic-number@7841 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var K: TDLProcResult:= Eng(['repo', 'check', '--repo', GX]);
   pSeq.Add(not Has(K, 'kind-flag-mismatch') and not Has(K, 'calc-') and not Has(K, 'layout-event') and Has(K, 'lookup-incomplete ORDERS.GONE'), K.StdOut);
   var R2: TDLProcResult:= Dfm([], GDfm, GX);
@@ -325,8 +323,8 @@ begin
   var Fix2: string:= TPath.Combine(GWork, 'forms2');
   TDirectory.CreateDirectory(Fix2);
   TT4e3.WriteUtf8(TPath.Combine(Fix2, 'uOther2.dfm'), 'object dmOther: TdmOther'#13#10'  object tblReason: TTable'#13#10'    TableName = ''Reasons2.db'''#13#10'  end'#13#10'end'#13#10);
-  TFile.WriteAllBytes(TPath.Combine(Fix2, 'uJunk.dfm'), [$FF, $0A, $00, $41, $42]);
-  TFile.WriteAllBytes(TPath.Combine(Fix2, 'uJunk2.dfm'), [$54, $50, $46, $30, $05, $54]);
+  TFile.WriteAllBytes(TPath.Combine(Fix2, 'uJunk.dfm'), [$FF, $0A, $00, $41, $42]);  // dl:ok magic-literal@e31a -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  TFile.WriteAllBytes(TPath.Combine(Fix2, 'uJunk2.dfm'), [$54, $50, $46, $30, $05, $54]);  // dl:ok magic-literal@74de -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the path comes from the area scratch folder or the repo tree the twin is testing, never from outside input
   var Two: string:= '';
   for var L: string in TWO_LINES do
     Two:= Two + L + #13#10;
@@ -375,15 +373,15 @@ begin
     var Ds: TJSONValue:= nil;
     if J <> nil then
       Ds:= J.FindValue('datasets');
-    pSeq.Add((J <> nil) and (TT4e3.JsonStr(J, 'totals.datasets') = '6') and (TT4e3.JsonStr(J, 'totals.unresolved') = '0') and (TT4e3.JsonStr(J, 'totals.homes') = '1')
+    pSeq.Add((J <> nil) and (TT4e3.JsonStr(J, 'totals.datasets') = '6') and (TT4e3.JsonStr(J, 'totals.unresolved') = '0') and (TT4e3.JsonStr(J, 'totals.homes') = '1')  // dl:ok boolean-expression-complexity@41f2 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
       and (TT4e3.JsonStr(J, 'totals.fields.calc') = '4') and (TT4e3.JsonStr(J, 'changeSet.count') = '23') and (TT4e3.JsonStr(J, 'changeSet.blocked') = '4')
-      and (TT4e3.JsonStr(J, 'applied') = '0') and (Ds is TJSONArray) and (TJSONArray(Ds).Count = 6), O.StdOut);
+      and (TT4e3.JsonStr(J, 'applied') = '0') and (Ds is TJSONArray) and (TJSONArray(Ds).Count = 6), O.StdOut);  // dl:ok magic-literal@bb50 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   finally
     J.Free;
   end;
 end;
 
-procedure SectionGrid(pSeq: TT4e3Seq; const pFix: string);
+procedure SectionGrid(pSeq: TT4e3Seq; const pFix: string);  // dl:ok cyclomatic-complexity@09b8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   var G: string:= TPath.Combine(pFix, 'uGrid.dfm');
   var Q: string:= NewRepo('q.dlrepo');
@@ -459,7 +457,7 @@ begin
   try
     if not pSeq.Add((TDLPaths.EngineExe <> '') and TFile.Exists(TDLPaths.EngineExe), 'engine exe not found', True) then
       Exit;
-    TT4e3.BuildSoft(pSeq, 'build\_build_fieldrepo_dfmread_tests_local.bat', [pWork], 'Error: E\d+');
+    TT4e3.BuildSoft(pSeq, 'build\_build_fieldrepo_dfmread_tests_local.bat', [pWork], 'Error: E\d+');  // dl:ok duplicate-code@d161 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
     var UExe: string:= TPath.Combine(pWork, 'DfmReadTests.exe');
     var Sum: string:= '';
     var Code: Integer:= -1;

@@ -44,7 +44,7 @@ uses
   Winapi.Windows,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e8.Common,
   DLT.T4e8.RefactLab;
 
@@ -100,7 +100,7 @@ begin
 end;
 
 /// <summary>Pings parked on the host: counts them (and kills them when pKill).</summary>
-function Parked(const pHost: string; pKill: Boolean): Integer; // dl:ok boolean-flag-parameter@c4f4 -- REVIEWED 2026-12-07 DTEST4E t4e8: mirrors the runner's Parked / Stop-Parked pair in one pwsh call
+function Parked(const pHost: string; pKill: Boolean): Integer;
 begin
   var Script: string:= '$p = @(Get-CimInstance Win32_Process -Filter "Name = ''PING.EXE''" | Where-Object { "$($_.CommandLine)" -match [regex]::Escape(''' +
     pHost + ''') }); ' + (if pKill then 'foreach ($x in $p) { try { [Diagnostics.Process]::GetProcessById([int]$x.ProcessId).Kill() } catch { } }; ' else '') +
@@ -120,7 +120,7 @@ procedure RunCase(pRec: TC4Rec; pFx: TT4e8Fx; const pTag, pFixtureRel, pDproj: s
 begin
   var R: TT4e8Refact:= TT4e8Refact.Create(pFx, pFixtureRel, pDproj);
   try
-    var Held: IT4eSlot:= TT4eDcc.Slot(False); // dl:ok write-only-local@a59a -- REVIEWED 2026-12-07 DTEST4E t4e8: the reference IS the held gate slot; dropping it releases the slot
+    var Held: IT4eSlot:= TT4eDcc.Slot(False); // dl:ok write-only-local@478f -- REVIEWED 2026-12-08 DTEST4E-LINT: the reference IS the held gate slot; dropping it releases the slot
     var P: TT4e8Proj:= R.NewProject(pTag.ToLower + 'x');
     var Before: string:= TreeNames(P.Dir);
     var Host: string:= Format('127.%d.%d.%d', [Random(RANDOM_SPAN) + RANDOM_BASE, Random(RANDOM_SPAN) + RANDOM_BASE,
@@ -132,7 +132,7 @@ begin
     var Parked1: Boolean;
     var Code: Integer:= -1;
     var Left: Integer:= 0;
-    var Err: string:= '';
+    var Err: string:= '';  // dl:ok overwrite-before-read@1fcc -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
     var Run: TT4e8Bg:= TT4e8Bg.Create(TDLPaths.EngineExe, pVerb + ['--apply', '--project', P.Proj, '--db', P.Db, '--library-db', 'none',
       '--rsvars', Bat, '--build-timeout', BUILD_TIMEOUT_S], pFx.Work, pFx.P(pTag + '.out'));
     try

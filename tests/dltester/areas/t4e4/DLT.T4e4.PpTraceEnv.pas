@@ -34,7 +34,7 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
-  DLT.T3s1.Common,
+  DLT.T3s1.Common,  // dl:ok uses-global-census@6464 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.Process,
   DLT.T4e4.Common,
   Winapi.Windows;

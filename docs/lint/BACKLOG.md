@@ -1835,7 +1835,7 @@
 >
 > **PARALLEL SESSION (not me):** `9d54488`+`8e8c8f3` shipped post-resume-plan **item 1** (M2022 auto-resolve as a reference DB for ORM3 files, plugin-side + BPL rebuild). No overlap with my files.
 >
-> **THE convert-apply INVOCATION for TabcToggleBtn->TcxButton (needs THREE --db):** `drag-lint convert-apply --unit C:\Projects\DB\ORM3\CLIENT\VARINSP.PAS --rules <editor.rules> --db C:\Projects\DB\ORM3\drag-lint.sqlite --db C:\Projects\.drag-lint\library-Win64.sqlite --db C:\Projects\.drag-lint\library-Win32.sqlite [--only <name>] [--apply]`. Dry-run first; instances matched by bare type tail (bare or qualified `#convert` both work now).
+> **THE convert-apply INVOCATION for TabcToggleBtn->TcxButton (needs THREE --db):** `drag-lint convert-apply --unit C:\Projects\DB\ORM3\CLIENT\VARINSP.PAS --rules <editor.rules> --db C:\Projects\DB\ORM3\drag-lint.sqlite --db C:\Projects\.drag-lint\library-Win64-D13.sqlite --db C:\Projects\.drag-lint\library-Win32-D13.sqlite [--only <name>] [--apply]`. Dry-run first; instances matched by bare type tail (bare or qualified `#convert` both work now).
 >
 > **GOTCHAS:** (1) 34 UNPUSHED, user holds push -- do NOT push. (2) **USE drag-lint INDEXER not Grep for Delphi symbols** (user feedback this session; self-index `C:\Projects\.drag-lint\Delphi-RAG-lint.sqlite` was reindexed -- 580 files, current). (3) Deployed exe `third_party/dll-win64/drag-lint.exe` is CURRENT (md5 0d5b8c9, carries all 3 features) but is GITIGNORED (`*.exe`) -> deploy = copy only, no exe commit. (4) Pre-existing DIRTY (NOT mine this session): `docs/lint/BACKLOG.md` (this file), `docs/superpowers/plans/2026-07-19-project-coherence-reconcile-plan.md` + `.../specs/...reconcile-design.md` (prior session, offer to commit), `third_party/dll-win64/dclDragLintWizard.dcp` (parallel BPL rebuild artifact). (5) Full task-by-task history of this session's SDD work: `.superpowers/sdd/progress.md` (git-ignored scratch) + `task-*-report.md`. (6) `.pas` strict 7-bit ASCII + CRLF + DocInsight; build via `build/build_draglint_win64.bat` (Start-Process -Wait + log, EXIT:0, no `[dcc] Error`); no sqlite3 on PATH -> `python` (3.14). (7) OPEN follow-ups (non-blocking): lint-rule lib-DB-pick/IsLib test coverage; unknown-type non-bridged-persist + dead-end + descendant-idempotency asserts; convert-apply multi-#convert-pair type-selection test; platform name in the unresolvable-uses message.
 >
@@ -2028,7 +2028,7 @@
 > - Editor: `dcc64 -B src/tools/convrules-editor/ConvRulesEditor.dpr` (via a rsvars wrapper .bat run from PowerShell Start-Process -Wait); deploy exe -> `third_party/dll-win64/ConvRulesEditor.exe`.
 > - Tests: `dcc64 -B src/tools/convrules-editor/tests/ConvRulesModelTests.dpr` then run the exe -> "58 pass / 0 fail".
 > - CLI (the `descendants` verb lives in the main exe): `build/build_draglint_win64.bat` (rebuilds + stages `third_party/dll-win64/drag-lint.exe`).
-> - Verify the verb: `drag-lint query descendants --of TControl --db C:\Projects\.drag-lint\library-Win32.sqlite` -> 2239 lines.
+> - Verify the verb: `drag-lint query descendants --of TControl --db C:\Projects\.drag-lint\library-Win32-D13.sqlite` -> 2239 lines.
 > - `.pas/.dpr` are strict 7-bit ASCII + CRLF; the Write tool emits LF -- ALWAYS re-normalize to CRLF (PowerShell `[IO.File]::ReadAllText` -> replace -> WriteAllText) before committing, then rebuild once to confirm.
 >
 > **GOTCHAS for a cold start:** (1) 8 commits UNPUSHED -- USER HOLDS PUSH deliberately; do not push. (2) The editor is a SEPARATE exe -- building it does NOT need the IDE closed (unlike the plugin BPL); but a running ConvRulesEditor.exe locks its own exe (F2039 on rebuild) -> `Stop-Process ConvRulesEditor` first. (3) The tree-sitter lint reports FALSE parser-errors on valid Delphi (inline var + array of, and generics/qualified-types in var blocks as cascade) -- TRUST dcc64, not the lint parser, for compile status. (4) Headless UI verification: a non-interactive session CANNOT foreground the window for a screenshot; use a temporary `--selftest` arg + a `TFile.AppendAllText` log inside the form (the pattern used repeatedly this session), then STRIP it before commit. (5) `query descendants` uses a RECURSIVE CTE because type_ancestors stores DIRECT edges; a flat name-match returns only direct children (was the "49 descendants" bug). (6) The 3 open bugs all stem from the FROM picker being too narrow (TControl-only) + the editor pointing at the wrong ORM3 DB -- fix the DB + broaden the FROM filter together.
@@ -4507,7 +4507,7 @@ By default drag-lint should be working with these 2 SQLite DBs."
 **Design (approved 2026-06-26):**
 - Platform DB: one DB per target platform (Win32/Win64) covering Delphi RTL + VCL +
   DevExpress (all dirs on the IDE's Library Path and Browse Path for that platform).
-  Already partially exists as `C:\Projects\.drag-lint\library-Win32.sqlite` /
+  Already partially exists as `C:\Projects\.drag-lint\library-Win32-D13.sqlite` /
   `library-Win64.sqlite` -- needs to become the canonical "Platform" DB.
 - Project DB: covers all units in the project's .dpr/.dproj (including COMMON/OBJECTS,
   not just CLIENT). Already exists as `C:\Projects\DB\ORM3\drag-lint.sqlite`.

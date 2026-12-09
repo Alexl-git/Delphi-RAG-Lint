@@ -81,7 +81,7 @@ type
     Trace: string;
   end;
 
-function LintAll(pFx: TC4Fx; const pDb, pProj, pRule: string; pTable0: Boolean): TLintRes;
+function LintAll(pFx: TC4Fx; const pDb, pProj, pRule: string; pTable0: Boolean): TLintRes;  // dl:ok boolean-flag-parameter@d0fc -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   var TraceFile: string:= pFx.P('trace.txt');
   if System.IOUtils.TFile.Exists(TraceFile) then
@@ -176,7 +176,7 @@ begin
       else
         Chk('PD5', (Length(T.Findings) = 1) and MatchesMask(T.Findings[0], 'U.pas:6:1 *EUREKALOG*'), T.Text);
     end;
-    System.IOUtils.TFile.SetLastWriteTime(Fx.P('app\U.pas'), Now + 5 / 1440);
+    System.IOUtils.TFile.SetLastWriteTime(Fx.P('app\U.pas'), Now + 5 / 1440);  // dl:ok magic-literal@194c, large-magic-number@194c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     var St: TLintRes:= LintAll(Fx, Db, Proj, 'ifdef-undefined-symbol', False);
     Chk('ST', C4Rx(St.Trace, 'pp-directives: scan \S*U\.pas') and (St.Text = IfdefText), St.Trace);
   finally

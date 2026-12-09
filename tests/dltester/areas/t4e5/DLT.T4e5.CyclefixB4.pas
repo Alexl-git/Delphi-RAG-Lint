@@ -114,7 +114,7 @@ const
 function EditOf(const pTag, pT: string): string;
 begin
   Result:= pT;
-  if pTag = 'local' then
+  if pTag = 'local' then  // dl:ok string-if-chain@1207 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin mirrors the runner switch over names
     Result:= AddLocal(pT)
   else if pTag = 'localfor' then
     Result:= Rep1(pT, '  Result := Length(FOrders);'#10, '  Result := Length(FOrders);'#10'  for var O: TOrder in FOrders do'#10'    if O <> nil then Result := Result + O.Id - O.Id;'#10)
@@ -140,7 +140,7 @@ begin
 end;
 
 /// <summary>The runner's Orders.pas with a GetId accessor (accessor cases), LF text.</summary>
-function OrdersAccessor(const pOrders: string; pVirtual: Boolean): string;
+function OrdersAccessor(const pOrders: string; pVirtual: Boolean): string;  // dl:ok boolean-flag-parameter@481a -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   Result:= Rep1(pOrders, '    property Id: Integer read FId;', '    property Id: Integer read GetId;');
   Result:= Rep1(Result, '  public'#10'    constructor Create(', '    function GetId: Integer;'#10'  public'#10'    constructor Create(');
@@ -151,7 +151,7 @@ end;
 
 function ExpectOf(const pTag: string): TArray<string>;
 begin
-  if pTag = 'demo' then
+  if pTag = 'demo' then  // dl:ok string-if-chain@7253 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin mirrors the runner switch over names
     Result:= ['FOrders: TArray<TOrderBase>;']
   else if pTag = 'local' then
     Result:= ['  LLast: TOrderBase;']
@@ -183,7 +183,7 @@ begin
   pFx.Put(pTag + '\Demo.dproj', '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">'#10 +
     '  <PropertyGroup><MainSource>Demo.dpr</MainSource></PropertyGroup>'#10 +
     '  <ItemGroup>'#10'    <DelphiCompile Include="Demo.dpr"><MainSource>MainSource</MainSource></DelphiCompile>'#10 +
-    '    <DCCReference Include="Customers.pas"/>'#10'    <DCCReference Include="Orders.pas"/>'#10'  </ItemGroup>'#10'</Project>'#10);
+    '    <DCCReference Include="Customers.pas"/>'#10'    <DCCReference Include="Orders.pas"/>'#10'  </ItemGroup>'#10'</Project>'#10);  // dl:ok duplicate-code@ac07 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   var Db: string:= pFx.P(pTag + '.sqlite');
   TT3.Go(pFx, ['index', '--project', pFx.P(pTag + '\Demo.dproj'), '--db', Db]);
   var R: TDLProcResult:= TT3.Go(pFx, ['cycles', '--db', Db, '--plan', '--library-db', 'none']);
@@ -222,13 +222,13 @@ begin
         FRec.Add(IdOf(C.Tag, 'r2', 'the plan names the accessor and its directive'),
           ContainsStr(Plan, 'property `Id` is read or written through method `GetId`, which already carries directives'), Plan);
       end
-      else if C.Accepted then
+      else if C.Accepted then  // dl:ok duplicate-code@7469 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
       begin
         FRec.Add(IdOf(C.Tag, 'a0', 'planned (exit 0)'), Ex = 0, 'exit=' + IntToStr(Ex));
         var Refused: string:= FirstMatch(Plan, '^.*refused: base-class.*$');
         FRec.Add(IdOf(C.Tag, 'a1', 'no base-class refusal'), Refused = '', Refused);
         FRec.Add(IdOf(C.Tag, 'a2', 'TOrder gets the base class TOrderBase'), TRegEx.IsMatch(Plan, 'TOrder = class\(TOrderBase\)', [roIgnoreCase]), '');
-        var K: Integer:= 3;
+        var K: Integer:= 3;  // dl:ok magic-literal@296e -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
         for var E: string in ExpectOf(C.Tag) do
         begin
           FRec.Add(IdOf(C.Tag, 'a' + IntToStr(K), 'the plan switches: ' + E), ContainsStr(Plan, E), '');
@@ -238,7 +238,7 @@ begin
       else
       begin
         var Line: Integer:= BadLine(TPath.Combine(Root, SITE_FILE));
-        FRec.Add(IdOf(C.Tag, 'ctl', 'the {BAD} marker is in ' + SITE_FILE), Line > 0, 'line=' + IntToStr(Line));
+        FRec.Add(IdOf(C.Tag, 'ctl', 'the {BAD} marker is in ' + SITE_FILE), Line > 0, 'line=' + IntToStr(Line));  // dl:ok duplicate-code@6fe2 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
         FRec.Add(IdOf(C.Tag, 'r0', 'planned (exit 0)'), Ex = 0, 'exit=' + IntToStr(Ex));
         var Refused: string:= FirstMatch(Plan, '^.*`TOrder` \(class.*refused: base-class.*$');
         FRec.Add(IdOf(C.Tag, 'r1', 'TOrder is refused with base-class'), Refused <> '', '');
@@ -273,7 +273,7 @@ begin
     else if C.Accepted then
     begin
       Result:= Result + [IdOf(C.Tag, 'a0', 'planned (exit 0)'), IdOf(C.Tag, 'a1', 'no base-class refusal'), IdOf(C.Tag, 'a2', 'TOrder gets the base class TOrderBase')];
-      var K: Integer:= 3;
+      var K: Integer:= 3;  // dl:ok magic-literal@296e -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       for var E: string in ExpectOf(C.Tag) do
       begin
         Result:= Result + [IdOf(C.Tag, 'a' + IntToStr(K), 'the plan switches: ' + E)];

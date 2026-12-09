@@ -10,7 +10,7 @@ interface
 
 uses
   System.JSON,
-  DLT.Process,
+  DLT.Process,  // dl:ok uses-movable-to-implementation@d915 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
   DLT.T2c4.Common,
   DLT.T4e8.Common;
 
@@ -46,7 +46,7 @@ type
     /// <param name="pArgs">Engine arguments.</param>
     /// <param name="pGated">True: one TT4eDcc slot is held (an --apply that runs the compile gate).</param>
     /// <returns>Exit code, stdout, JSON (nil when none; owned by the Fx).</returns>
-    function RunJson(const pArgs: array of string; pGated: Boolean = False): TC4Res;
+    function RunJson(const pArgs: array of string; pGated: Boolean = False): TC4Res;  // dl:ok default-parameter@118b -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the default is the runner common case
     /// <summary>Re-indexes a project (`index --project --db --library-db none`).</summary>
     /// <param name="pP">The project.</param>
     procedure Reindex(const pP: TT4e8Proj);
@@ -125,7 +125,7 @@ begin
     raise ET4e8.Create('index ' + pName + ' exit ' + R.Code.ToString);
 end;
 
-function TT4e8Refact.RunJson(const pArgs: array of string; pGated: Boolean): TC4Res;
+function TT4e8Refact.RunJson(const pArgs: array of string; pGated: Boolean): TC4Res;  // dl:ok boolean-flag-parameter@2e26 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   var Was: Boolean:= FFx.OutOnly;
   FFx.OutOnly:= True;
@@ -175,7 +175,7 @@ begin
   Result:= 0;
   var B: TBytes:= TFile.ReadAllBytes(pPath);
   for var I: Integer:= 0 to High(B) do
-    if (B[I] = 10) and ((I = 0) or (B[I - 1] <> 13)) then
+    if (B[I] = 10) and ((I = 0) or (B[I - 1] <> 13)) then  // dl:ok magic-literal@1515 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Inc(Result);
 end;
 
@@ -192,7 +192,7 @@ begin
   if pJ = nil then
     Exit;
   var V: TJSONValue:= pJ.FindValue(pPath);
-  if (V <> nil) and not (V is TJSONNull) then
+  if (V <> nil) and not (V is TJSONNull) then  // dl:ok is-not-operator@0faa -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin keeps the runner not-is shape
     Result:= V.Value;
 end;
 

@@ -62,7 +62,7 @@ type
 
 const
   TAIL_LINES = 3;
-  LOOPBACK = '127.0.0.1'; // dl:ok hardcoded-ip-address@f2f2 -- REVIEWED 2026-12-06 DTEST4E t4e7: the loopback address the runner probes; the guard asserts the server binds ONLY here
+  LOOPBACK = '127.0.0.1'; // dl:ok hardcoded-ip-address@f2f2 -- REVIEWED 2026-12-08 DTEST4E-LINT: loopback address of the endpoint guard fixture
   HTTP_OK = 200;
   HTTP_REDIRECT = 300;
   HTTP_NOT_FOUND = 404;
@@ -161,7 +161,7 @@ begin
     ioctlsocket(S, Integer(FIONBIO), Mode);
     var A: TSockAddrIn:= LoopAddr(pIp, pPort);
     connect(S, PSockAddr(@A)^, SizeOf(A));
-    var W, E: TFDSet;
+    var W, E: TFDSet;  // dl:ok unit-missing-from-uses@fe6b -- REVIEWED 2026-12-08 DTEST4E-LINT: Winsock record declared locally to mirror the runner probe; the unit that declares it is not wanted in this test
     W.fd_count:= 1;
     W.fd_array[0]:= S;
     E.fd_count:= 1;
@@ -235,7 +235,7 @@ end;
 procedure TDLT4e7GhostTextEndpointGuardTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  var Wsa: TWSAData;
+  var Wsa: TWSAData;  // dl:ok unit-missing-from-uses@1886 -- REVIEWED 2026-12-08 DTEST4E-LINT: Winsock record declared locally to mirror the runner probe; the unit that declares it is not wanted in this test
   WSAStartup(WINSOCK_2_2, Wsa);
   var Fx: TT4e7Fx:= TT4e7Fx.Create('t4e7ghost');
   var Procs: TObjectList<TT4e7Bg>:= TObjectList<TT4e7Bg>.Create(True);

@@ -71,7 +71,7 @@ begin
     try
       var Dir: string:= TDLPaths.Repo(FIXTURE);
       var OutDir: string:= Fx.P('out');
-      var B: TDLProcResult:= TT4e7.HarnessBuild(Dir, 'MembersHarness.dpr', '-U"' + TDLPaths.Repo('src\core') + '"', OutDir);
+      var B: TDLProcResult:= TT4e7.HarnessBuild(Dir, 'MembersHarness.dpr', '-U"' + TDLPaths.Repo('src\core') + '"', OutDir);  // dl:ok duplicate-code@8c94 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
       var BuildOk: Boolean:= TT4e7.BuildOk(B);
       FRec.Add(C_BUILD, BuildOk, TT4e7.Tail(B.StdOut, TAIL_LINES));
       var Exe: string:= TPath.Combine(OutDir, 'MembersHarness.exe');

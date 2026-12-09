@@ -48,7 +48,7 @@ type
     /// <summary>Copies the fixture (plus one extra unit referenced from the .dproj, never compiled) and indexes it.</summary>
     /// <param name="pExtra">File name under the fixture's extra\ folder; '' for none.</param>
     /// <returns>The lab.</returns>
-    function NewLab(const pExtra: string = ''): TT4e8Lab;
+    function NewLab(const pExtra: string = ''): TT4e8Lab;  // dl:ok default-parameter@a850 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the default is the runner common case
     /// <summary>`rename --kind symbol --name Q --to To --plan --json` (stdout only, as the runner discards stderr).</summary>
     /// <param name="pLab">The lab.</param>
     /// <param name="pQ">Qualified name.</param>
@@ -179,7 +179,7 @@ begin
   Result:= TDLProcess.Run(Best, [], TPath.GetDirectoryName(Best)).Both;
 end;
 
-function TT4e8RenameLab.TextOf(const pPath: string): string;
+function TT4e8RenameLab.TextOf(const pPath: string): string;  // dl:ok method-could-be-static@1150 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX fixture helper kept as an instance method so the fixture can override it
 begin
   Result:= TFile.ReadAllText(pPath, TEncoding.ASCII);
 end;

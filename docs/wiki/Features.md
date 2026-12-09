@@ -87,6 +87,7 @@ Build and maintain the per-project and library indexes.
 | [pp-profile](pp-profile) | `pp-profile` |  |
 | [purge-locals](purge-locals) | `purge-locals`; drag-lint > Index & Maintenance > Shrink Index (purge locals)... |  |
 | [Rebuild Index for This Project](Rebuild-Index-for-This-Project) | drag-lint > Index & Maintenance > Rebuild Index for This Project; `index` |  |
+| [Rebuild platform libraries from scratch (index --all --fresh)](Maintenance) | `index` |  |
 | [References for declaration positions](index-declaration-refs) | `index`; `usages` |  |
 | [register-project](Features) | `register-project` |  |
 | [Resolver fixes in 1.52](library-first-resolve) | `index` |  |
@@ -222,7 +223,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Global set in initialization and never freed (lint rule)](global-set-in-initialization-never-freed) | `lint-all` |  |
 | [Heavy work in an initialization section (lint rule)](heavy-initialization) | `lint-all` |  |
 | [Identifier case mismatch (lint rule)](identifier-case-mismatch) | `lint-all` |  |
-| [Index-backed form and call rules (RC-G4)](v167-rc-g4) | `lint-all`; `lint`; `lint`; `lint` |  |
+| [Index-backed form and call rules](v167-rc-g4) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Initialization reaching a unit that initializes later (lint rule)](init-order-hazard) | `lint-all` |  |
 | [Interfaced object set to nil (lint rule)](interfaced-object-nil-leak) | `lint-all` |  |
 | [Lint Buffer (Unsaved)](Lint-Buffer-Unsaved) | About window: Lint Buffer (Unsaved); `lint` |  |

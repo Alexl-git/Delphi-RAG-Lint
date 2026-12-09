@@ -3502,7 +3502,7 @@ end; // procedure
     2. the good book: converted in place, .BCK1 for .pas and .dfm, .dfm still text. }
 procedure TestConvertRunnerLive;
 const
-  LIB64 = 'C:\Projects\.drag-lint\library-Win64.sqlite';  // dl:ok hardcoded-absolute-path@6fd2 -- REVIEWED 2026-09-29 the real Win64 library index; the test Skip()s when it is absent
+  LIB64 = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@6fd2 -- REVIEWED 2026-09-29 the real Win64 library index; the test Skip()s when it is absent
   DFM_HEAD_CHARS = 40;
 var
   Exe, Dir, Db, Dpr, Pas, Dfm, Book, Bad, Output: string;
@@ -3577,7 +3577,7 @@ end; // procedure
   RTL unit and the library must. Hits the real exe + indexes; Skips without them. }
 procedure TestListUnitsPerDb;
 const
-  LibWin64  = 'C:\Projects\.drag-lint\library-Win64.sqlite';
+  LibWin64  = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';
   ProjectDb = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite';
 var
   Exe : string        ;
@@ -3630,7 +3630,7 @@ end; // procedure
   fails) when the exe or the Win64 library index is absent. }
 procedure TestDeclaringUnit;
 const
-  LibWin64 = 'C:\Projects\.drag-lint\library-Win64.sqlite';
+  LibWin64 = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';
   { ORM3's CLIENT project index. It is per-PROJECT and lives in that project's own
     _D-RAG folder: the union DB this used to name (DB\ORM3\drag-lint.sqlite) was
     DELETED in the 2026-08-11 one-DB-per-project migration. A --db that does not
@@ -5532,7 +5532,7 @@ end;
 { Go to definition: the PURE parse behind `query --name <T> --json`.
 
   Every fixture below is VERBATIM stdout of the shipped exe against
-  C:\Projects\.drag-lint\library-Win64.sqlite, captured 2026-07-30. Three facts
+  C:\Projects\.drag-lint\library-Win64-D13.sqlite, captured 2026-07-30. Three facts
   about that contract are load-bearing, and each has its own case, because each
   fails SILENTLY -- a wrong reading yields "not found", or worse a confident jump
   to the wrong file:
@@ -5684,7 +5684,7 @@ end; // begin
   One fixture per step below, so no step can be dropped without a FAIL.
 
   Fixtures are REAL `drag-lint query --name ... --json` output captured from
-  C:\Projects\.drag-lint\library-Win64.sqlite on 2026-08-02, reduced to the exact-name
+  C:\Projects\.drag-lint\library-Win64-D13.sqlite on 2026-08-02, reduced to the exact-name
   rows (SelectQuerySymbol drops the substring rows before ranking, so they change
   nothing here). Two are re-ordered, which is stated on the fixture: engine row order
   is not contractual, and a rule that only works in one listing order is not a rule. }
@@ -14605,7 +14605,7 @@ end;
   no-edit part is asserted. Fixture conventions copied from TestConvertRunnerLive. }
 procedure TestRunnerLiveOnly;
 const
-  LIB64 = 'C:\Projects\.drag-lint\library-Win64.sqlite';  // dl:ok hardcoded-absolute-path@6fd2 -- REVIEWED 2026-10-06 the real Win64 library index; the test Skip()s when it is absent
+  LIB64 = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@6fd2 -- REVIEWED 2026-10-06 the real Win64 library index; the test Skip()s when it is absent
   JSON_HEAD_CHARS = 600;
 var
   Exe, Dir, Db, Dpr, Pas, Dfm, Book, Output, LJson, LDfm, LPasText: string;

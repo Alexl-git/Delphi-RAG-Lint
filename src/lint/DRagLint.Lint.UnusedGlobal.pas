@@ -68,15 +68,15 @@ const
 /// branch is invisible to the refs but visible to the text fallback.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: CharInSet, CommentEnd, Copy, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.SharedScope.NoteUndecidedSite, DRagLint.Lint.SharedScope.TSharedScope.Judge (+22 more)</para>
+/// <para>Calls: CharInSet, CommentEnd, Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.SharedScope.NoteUndecidedSite, DRagLint.Lint.SharedScope.TSharedScope.Judge, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (+23 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 327 lines (full implementation)</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 331 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Core.Model.TLintFinding.SortByLocation"/>
+/// <seealso cref="DRagLint.Lint.SharedScope.NoteUndecidedSite"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedScope = nil): TArray<TLintFinding>;
@@ -134,6 +134,53 @@ begin
   end;
   var Head: string:= LowerCase(TEncoding.ANSI.GetString(Buf, 0, Got));
   Result:= Head.Contains('type library') and Head.Contains('generated');
+end;
+
+type
+  { 1.68 LINTPERF: the sibling-project refs that name each suspect, read with ONE
+    FindRefsNamingInFiles pass per sibling store over every suspect name (TSiblingRefsByName),
+    not one full refs scan per suspect -- 5+ h of the SERVER lint-all with every OFF rule on. }
+  TSiblingRefIndex = class
+  private
+    FRefs : TSiblingRefsByName;
+    FPaths: TDictionary<string, string>;
+  public
+    constructor Create(const ALowerNames: TArray<string>);
+    destructor Destroy; override;
+    /// <summary>True when a ref in ASibling names ALow anywhere but line ALine of APath.</summary>
+    function NamedElsewhere(const ASibling: ISymbolStore; const ALow, APath: string; ALine: Integer): Boolean;
+  end;
+
+constructor TSiblingRefIndex.Create(const ALowerNames: TArray<string>);
+begin
+  inherited Create;
+  FRefs := TSiblingRefsByName.Create(ALowerNames);
+  FPaths:= TDictionary<string, string>.Create;
+end;
+
+destructor TSiblingRefIndex.Destroy;
+begin
+  FPaths.Free;
+  FRefs.Free;
+  inherited Destroy;
+end;
+
+function TSiblingRefIndex.NamedElsewhere(const ASibling: ISymbolStore; const ALow, APath: string; ALine: Integer): Boolean;
+var
+  PK: string;
+  P : string;
+begin
+  Result:= False;
+  for var R: TReference in FRefs.RefsNaming(ASibling, ALow) do
+  begin
+    PK:= Format('%p|%d', [Pointer(ASibling), R.FileId]);
+    if not FPaths.TryGetValue(PK, P) then
+    begin
+      P:= ASibling.GetFilePath(R.FileId);
+      FPaths.Add(PK, P);
+    end;
+    if not (SameText(P, APath) and (R.StartLine = ALine)) then Exit(True);
+  end;
 end;
 function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedScope): TArray<TLintFinding>;
 var
@@ -222,6 +269,8 @@ var
   function CommentEnd(const AText: string; AFrom: Integer): Integer;
   begin
     Result:= 0;
+    { 1.68 LINTPERF2: called for every character of every scanned file -- no Copy unless a comment can open here }
+    if not CharInSet(AText[AFrom], ['/', '{', '(']) then Exit;
     var Head: string:= Copy(AText, AFrom, Length('(*$'));
     if Head.StartsWith('//') then
     begin
@@ -396,6 +445,7 @@ begin
 
     var Suspects: TList<TSymbol>:= TList<TSymbol>.Create;
     var TlbOf: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create; { file id -> IsTypeLibraryImport }
+    var SibRefs: TSiblingRefIndex:= nil; { 1.68 LINTPERF: sibling refs per suspect name, one pass per sibling }
     try
       for var C in Cands do
         if not IsUsed(C) then
@@ -406,6 +456,7 @@ begin
         end;
       if Suspects.Count > 0 then
         for var Fi in AStore.GetAllFileIds do CountSuspects(AStore.GetFilePath(Fi), Fi, TextHits);
+      SibRefs:= TSiblingRefIndex.Create(TextHits.Keys.ToArray);
       for var C in Suspects do
       begin
         if NamedInText(C) then Continue;
@@ -433,9 +484,8 @@ begin
             var Verdict: TSharedVerdict:= AShared.Judge(Path,
               function(const S: ISymbolStore): Boolean
               begin
-                Result:= False;
-                for var R in S.FindRefsNamingInFiles(S.GetAllFileIds, [Low]) do
-                  if not (SameText(S.GetFilePath(R.FileId), Path) and (R.StartLine = DeclLine)) then Exit(True);
+                Result:= SibRefs.NamedElsewhere(S, Low, Path, DeclLine);
+                if Result then Exit;
                 Siblings:= Siblings + [S];
               end, Projs);
             if (Verdict = svUnusedEverywhere) and NamedInAnySibling(Siblings, Low) then Continue;
@@ -446,6 +496,7 @@ begin
         Report(C);
       end;
     finally
+      SibRefs.Free;
       TlbOf.Free;
       Suspects.Free;
     end;

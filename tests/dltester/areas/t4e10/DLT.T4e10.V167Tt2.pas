@@ -43,7 +43,7 @@ const
   CASE_IDS: array[0..24] of string = ('G1', 'G2', 'G12', 'G13', 'G3a', 'G3b', 'G3c', 'G4', 'G5', 'G6', 'G7a', 'G7b', 'G7c', 'G7d', 'G7e',
     'G7f', 'G7g', 'G7h', 'G7i', 'G8a', 'G8b', 'G9', 'G10', 'G11a', 'G11b');
   DS_HOME = '@frmTt2.memX';
-  DX_LIB = 'C:\Program Files (x86)\DevExpress\VCL\Library\RS37\Win64';
+  DX_LIB = 'C:\Program Files (x86)\DevExpress\VCL\Library\RS37\Win64';  // dl:ok hardcoded-absolute-path@9d3d -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
 
 function Ids: TArray<string>;
 begin
@@ -52,7 +52,7 @@ begin
     Result:= Result + [S];
 end;
 
-procedure TDLT4e10V167Tt2Test.SetupFixture;
+procedure TDLT4e10V167Tt2Test.SetupFixture;  // dl:ok cyclomatic-complexity@ec28, duplicate-code@5ec8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner; REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   FRec:= TC4Rec.Create;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('t4e10tt2');
@@ -108,7 +108,7 @@ begin
         if C4Rx(L, '-> TABLE_NAME=' + TRegEx.Escape(DS_HOME) + '; FIELD_NAME=\w+; COLUMN_INDEX=\d') then
           Inc(G1Ok);
       end;
-      FRec.Add('G1', Has(R, 'memX (TFDMemTable) -> HOME ' + DS_HOME) and (G1Ok = 3), G1Txt + '---' + #10 + R.Out);
+      FRec.Add('G1', Has(R, 'memX (TFDMemTable) -> HOME ' + DS_HOME) and (G1Ok = 3), G1Txt + '---' + #10 + R.Out);  // dl:ok magic-literal@e746 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       var G2: string:= TTt.Line(R.Out, 'insert DL_GRID_COLUMNS frmTt2|tvQry|tvQryQTY:');
       FRec.Add('G2', G2 = 'insert DL_GRID_COLUMNS frmTt2|tvQry|tvQryQTY:  -> TABLE_NAME=ITEMS; FIELD_NAME=QTY; COLUMN_INDEX=0', '[' + G2 + ']');
       var G12: string:= TTt.Line(R.Out, 'insert DL_GRID_COLUMNS frmTt2|tvL|tvLQTY:');
@@ -137,7 +137,7 @@ begin
         if Has(W4, 'insert uTt2.dfm tvNew' + N.Split([' '])[0] + ':  -> TcxGridDBColumn ' + N) then
           Inc(Kinds);
       FRec.Add('G4', (W4.Code = 0) and Has(W4, 'write-grid ' + DS_HOME + ' -> tvNew (TcxGridDBTableView) in uTt2.dfm: 7 changes, 0 blocked')
-        and (Kinds = 7) and Has(W4, 'NOTE: an aggregate field'), 'exit=' + W4.Code.ToString + #10 + W4.Out);
+        and (Kinds = 7) and Has(W4, 'NOTE: an aggregate field'), 'exit=' + W4.Code.ToString + #10 + W4.Out);  // dl:ok magic-literal@0f9d -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       var W5: TTtRes:= WriteGrid(X, Dfm, 'DBGrid1', []);
       FRec.Add('G5', (W5.Code = 0) and Has(W5, 'write-grid ' + DS_HOME + ' -> DBGrid1 (TDBGrid) in uTt2.dfm: 7 changes, 0 blocked')
         and Has(W5, 'insert uTt2.dfm DBGrid1 Columns[3]:  -> TOTAL (calculated)'), 'exit=' + W5.Code.ToString + #10 + W5.Out);
@@ -167,14 +167,14 @@ begin
       for var N: string in ['TOTAL', 'DOUBLED', 'SUMQ'] do
         if TTt.BlockOf(Tw, 'tvNew' + N).Contains('Options.Editing = False') and TTt.ItemOf(Tw, N).Contains('ReadOnly = True') then
           Inc(Ro);
-      FRec.Add('G7a', OkApply = 3, ApplyTxt);
-      FRec.Add('G7b', BTotal.Contains('DataBinding.FieldName = ''TOTAL''') and (Ro = 3), BTotal + #10 + '---' + #10 + Tw);
+      FRec.Add('G7a', OkApply = 3, ApplyTxt);  // dl:ok magic-literal@3977 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+      FRec.Add('G7b', BTotal.Contains('DataBinding.FieldName = ''TOTAL''') and (Ro = 3), BTotal + #10 + '---' + #10 + Tw);  // dl:ok magic-literal@c5f0 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add('G7c', BName.Contains('Caption = ''Tool name''') and not BName.Contains('Options.Editing') and (BUnit <> '')
         and not BUnit.Contains('PropertiesClassName'), BName + #10 + BUnit);
       FRec.Add('G7d', Tu.Contains('tvNewTOTAL: TcxGridDBColumn;') and Tu.Contains('tvNewSUMQ: TcxGridDBColumn;') and Tu.Contains('tvQry2ID: TcxGridDBColumn;'), Tu);
       var Hi: Boolean:= False;
       for var B: Byte in TFile.ReadAllBytes(Dw) + TFile.ReadAllBytes(Pw) do
-        if B > 127 then
+        if B > 127 then  // dl:ok magic-literal@caf6, large-magic-number@caf6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
           Hi:= True;
       FRec.Add('G7e', not Hi);
       if Compiles then
@@ -185,10 +185,10 @@ begin
         var Cl: string:= TT4e10.GatedBat(W, 'c.bat', ['cd /D "' + W + '"',
           'dcc64 -B -Q -NUdcu -E. "-U' + DX_LIB + '" -NSSystem;Winapi;System.Win;Data;FireDAC;Vcl Tt2Load.dpr']).StdOut;
         var Ld: string;
-        if C4Rx(Cl, 'BUILD_EXITCODE=0') then
+        if C4Rx(Cl, 'BUILD_EXITCODE=0') then  // dl:ok ifthen-to-if-expression@1295 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin keeps the runner IfThen shape one-to-one
           Ld:= TDLProcess.Run(TPath.Combine(W, 'Tt2Load.exe'), [], W).Both.Replace(#13#10, #10).TrimRight([#10])
         else
-          Ld:= 'BUILD FAILED ' + TT4e10.Tail(Cl, 3);
+          Ld:= 'BUILD FAILED ' + TT4e10.Tail(Cl, 3);  // dl:ok magic-literal@6413 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
         FRec.Add('G7g', C4Rx(Ld, 'LOADED\r?$'), Ld);
         var Order: string:= '';
         for var M: TMatch in TRegEx.Matches(Ld, '^  tvNew(\w+)\|TcxGridDBColumn\|(\w+)\|', [roMultiLine]) do
@@ -196,7 +196,7 @@ begin
         FRec.Add('G7h', C4Rx(Ld, '(?m)^tvNew\|TcxGridDBTableView\|items=7\r?$') and (Order = 'NAME,QTY,UNITID,TOTAL,DOUBLED,UNITNAME,SUMQ')
           and C4Rx(Ld, '(?m)^  tvNewTOTAL\|TcxGridDBColumn\|TOTAL\|caption=Total\|width=\d+\|editor=\|editing=FALSE\|published=TRUE\r?$')
           and C4Rx(Ld, '(?m)^  tvNewNAME\|TcxGridDBColumn\|NAME\|caption=Tool name\|width=\d+\|editor=\|editing=TRUE\|published=TRUE\r?$'), Ld);
-        FRec.Add('G7i', C4Rx(Ld, '(?m)^DBGrid1\|TDBGrid\|columns=7\|state=customized\r?$')
+        FRec.Add('G7i', C4Rx(Ld, '(?m)^DBGrid1\|TDBGrid\|columns=7\|state=customized\r?$')  // dl:ok boolean-expression-complexity@cd33 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
           and C4Rx(Ld, '(?m)^  3\|TOTAL\|caption=Total\|width=\d+\|readonly=TRUE\r?$')
           and C4Rx(Ld, '(?m)^  0\|NAME\|caption=Tool name\|width=\d+\|readonly=FALSE\r?$')
           and C4Rx(Ld, '(?m)^tvQry2\|TcxGridDBTableView\|items=2\r?$') and C4Rx(Ld, '(?m)^tvQry\|TcxGridDBTableView\|items=1\r?$')

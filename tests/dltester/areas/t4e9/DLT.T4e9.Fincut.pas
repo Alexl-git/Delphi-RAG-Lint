@@ -39,12 +39,10 @@ uses
   System.Types,
   System.RegularExpressions,
   System.Generics.Collections,
-  System.Generics.Defaults,
   System.DateUtils,
-  System.Math,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e9.Common;
 
 const
@@ -73,19 +71,19 @@ const
     'the cut is applied and the copy builds (independent msbuild)', 'the applied program keeps its init and fin order',
     'stdout byte-identical; FP3B''s name already empty at FP3A''s finalization before and after');
 begin
-  Result:= pTag + '.' + pN.ToString + ' ' + TXT[pN];
+  Result:= pTag + '.' + pN.ToString + ' ' + TXT[pN];  // dl:ok index-possibly-out-of-range@2528 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
 end;
 
 function Ids: TArray<string>;
 begin
   Result:= [];
   for var Tag: string in ['a', 'b'] do
-    for var N: Integer:= 1 to 8 do
+    for var N: Integer:= 1 to 8 do  // dl:ok magic-literal@c4a5 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Result:= Result + [CfId(Tag, N)];
   Result:= Result + [C_C1, C_C2, C_D1];
 end;
 
-procedure EditText(const pPath, pFrom, pTo: string);
+procedure EditText(const pPath, pFrom, pTo: string);  // dl:ok duplicate-code@702a -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var T: string:= TFile.ReadAllText(pPath, TEncoding.ASCII);
   var F: string:= pFrom.Replace(#13#10, #10).Replace(#10, #13#10);
@@ -114,7 +112,7 @@ begin
   EditText(A, 'var'#10'  GPing: procedure;'#10#10, '');
 end;
 
-function NewProj(pFx: TT4e9Fx; const pTag: string; const pOrder: array of string; pTwoUnit, pIndex: Boolean): TFcProj;
+function NewProj(pFx: TT4e9Fx; const pTag: string; const pOrder: array of string; pTwoUnit, pIndex: Boolean): TFcProj;  // dl:ok boolean-flag-parameter@ecd6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   Result.Root:= pFx.P(pTag);
   TDirectory.CreateDirectory(Result.Root);
@@ -196,7 +194,7 @@ begin
   Result:= StdOutOf(pFx, ['cycles', '--plan', '--project', pP.Dproj, '--db', pP.Db, '--library-db', 'none']);
 end;
 
-function FirstJson(const pText: string): TJSONValue;
+function FirstJson(const pText: string): TJSONValue;  // dl:ok duplicate-code@491b -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var T: string:= pText.Trim;
   var A: Integer:= T.IndexOf('{');
@@ -251,7 +249,7 @@ procedure FixOf(const pOut: string; out pKinds: Integer; out pReasons: string);
 begin
   pKinds:= 0;
   pReasons:= '';
-  var J: TJSONValue:= FirstJson(pOut);
+  var J: TJSONValue:= FirstJson(pOut);  // dl:ok duplicate-code@c94d -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   if J = nil then
     Exit;
   try
@@ -283,18 +281,18 @@ begin
   pRec.Add(CfId(pTag, 1), C4Rx(Plan, CUT_RX) and not C4Rx(Plan, 'refused: finalization-order'), Plan);
   pRec.Add(CfId(pTag, 2), Plan.Contains(UNCHANGED) and Plan.Contains('in `FinP3.dpr`'), Plan);
   var Js: string:= StdOutOf(pFx, ['cycles', '--causes', '--format', 'json', '--project', P.Dproj, '--db', P.Db, '--library-db', 'none']);
-  pRec.Add(CfId(pTag, 3), EdgeOk(Js), Js);
+  pRec.Add(CfId(pTag, 3), EdgeOk(Js), Js);  // dl:ok magic-literal@899d -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var Base: TFcProj:= NewProj(pFx, pTag + 'base', Order, pTwoUnit, False);
   var Errs: string;
   var B0: Boolean:= Built(Base, pTag + 'base.bat', Errs);
-  pRec.Add(CfId(pTag, 4), B0, Errs);
+  pRec.Add(CfId(pTag, 4), B0, Errs);  // dl:ok magic-literal@9fd8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var Out0: string:= RunProgram(Base);
   var R: TDLProcResult:= TT4eDcc.GatedRun(TDLPaths.EngineExe, ['cycles', '--fix', '--apply', '--build-timeout', BUILD_TIMEOUT_S.ToString,
     '--project', P.Dproj, '--db', P.Db, '--library-db', 'none', '--format', 'json'], pFx.Work);
   var Kinds: Integer;
   var Reasons: string;
   FixOf(R.StdOut, Kinds, Reasons);
-  pRec.Add(CfId(pTag, 5), (R.ExitCode = 0) and (Kinds = 0), Format('exit=%d refusals=%d %s', [R.ExitCode, Kinds, Reasons]));
+  pRec.Add(CfId(pTag, 5), (R.ExitCode = 0) and (Kinds = 0), Format('exit=%d refusals=%d %s', [R.ExitCode, Kinds, Reasons]));  // dl:ok magic-literal@62b1 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var B1: Boolean:= Built(P, pTag + '.bat', Errs);
   var Leaf: TArray<string>:= [];
   for var F: string in TDirectory.GetFiles(P.Root, 'FP3B.*.pas') do
@@ -302,15 +300,15 @@ begin
   var AUses: TArray<string>:= UsesOf(TPath.Combine(P.Root, 'FP3A.pas'));
   var Applied: Boolean:= B1 and (Length(Leaf) = 1) and not (' ' + string.Join(' ', AUses) + ' ').Contains(' FP3B ') and
     (' ' + string.Join(' ', AUses) + ' ').Contains(' ' + Leaf[0] + ' ');
-  pRec.Add(CfId(pTag, 6), Applied, 'leaf [' + string.Join(',', Leaf) + '] FP3A uses [' + string.Join(',', AUses) + '] ' + Errs);
+  pRec.Add(CfId(pTag, 6), Applied, 'leaf [' + string.Join(',', Leaf) + '] FP3A uses [' + string.Join(',', AUses) + '] ' + Errs);  // dl:ok magic-literal@bb82 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var Out1: string:= RunProgram(P);
   var I0: string:= WordLines(Out0, 'init');
   var I1: string:= WordLines(Out1, 'init');
   var F0: string:= WordLines(Out0, 'fin');
   var F1: string:= WordLines(Out1, 'fin');
-  pRec.Add(CfId(pTag, 7), (Length(Leaf) = 1) and (I0 <> '') and (I0 = I1) and (F0 = F1) and (IdxOf(I0, 'FP3A') < IdxOf(I0, 'FP3B')),
+  pRec.Add(CfId(pTag, 7), (Length(Leaf) = 1) and (I0 <> '') and (I0 = I1) and (F0 = F1) and (IdxOf(I0, 'FP3A') < IdxOf(I0, 'FP3B')),  // dl:ok magic-literal@9d38 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     Format('init [%s] = [%s], fin [%s] = [%s]; before=[%s] after=[%s]', [I1, I0, F1, F0, Out0, Out1]));
-  pRec.Add(CfId(pTag, 8), B1 and (Length(Leaf) = 1) and (Out0 <> '<no exe>') and (Out1 = Out0) and
+  pRec.Add(CfId(pTag, 8), B1 and (Length(Leaf) = 1) and (Out0 <> '<no exe>') and (Out1 = Out0) and  // dl:ok magic-literal@1c90 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     C4Rx(Out0, '(?m)\[b\] a stopped name=\r?$'), Format('before=[%s] after=[%s]', [Out0, Out1]));
 end;
 

@@ -49,7 +49,7 @@ receiver type the text cannot give), matched by simple name; a dialog reached on
 through a method of a used unit is not reported. A dialog call in a unit that no
 program of the run uses is not reported either.
 
-Since 1.67 the OFF-by-default rule `ui-call-reachable-in-console-or-service` (INBOX-151 #1) walks the index
+Since 1.67 the OFF-by-default rule `ui-call-reachable-in-console-or-service` walks the index
 backwards once from every routine that shows a dialog (or touches a VCL control): over certain call edges and
 over certain dispatch_edges rows (a call of `IGreeter.Greet` or of a virtual `TBase.Run` reaches the
 implementing / overriding method that shows the dialog -- an `inherited` call of the base does not), with one

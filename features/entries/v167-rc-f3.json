@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.67.0-alpha",
   "summary": "Four OFF declaration-section hints (consecutive / empty sections, legacy initialization, uses order) with compile-gated lint --fix",
-  "intro": "Four structure / modernize hints (1.67 RC-F3) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only.",
+  "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only.",
   "wikiPage": "v167-rc-f3",
   "surfaces": [
     {

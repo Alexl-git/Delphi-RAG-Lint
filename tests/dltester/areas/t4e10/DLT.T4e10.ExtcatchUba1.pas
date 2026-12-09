@@ -120,22 +120,22 @@ begin
       for var Ln: Integer in UbaLines do
         Seen:= Seen + (if Seen = '' then '' else ',') + Ln.ToString;
       var D: string;
-      var Ok: Boolean:= Want(Reads, 'Syn', 24, 13, 'local_var', 23, D);
+      var Ok: Boolean:= Want(Reads, 'Syn', 24, 13, 'local_var', 23, D);  // dl:ok large-magic-number@26f9 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_P1, Ok, D);
-      Ok:= Want(Reads, 'A', 28, 22, 'local_var', 28, D);
+      Ok:= Want(Reads, 'A', 28, 22, 'local_var', 28, D);  // dl:ok large-magic-number@a400 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_P2, Ok, D);
-      Ok:= Want(Reads, 'Cnt', 28, 11, 'local_var', 26, D);
+      Ok:= Want(Reads, 'Cnt', 28, 11, 'local_var', 26, D);  // dl:ok large-magic-number@b4fd -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_P3, Ok, D);
-      Ok:= Want(Reads, 'I', 36, 11, 'local_var', 35, D);
+      Ok:= Want(Reads, 'I', 36, 11, 'local_var', 35, D);  // dl:ok large-magic-number@fec6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_P4, Ok, D);
-      FRec.Add(C_P5, UbaLines.Contains(37), 'findings at lines: ' + Seen);
-      Ok:= Want(Reads, 'SYN', 23, 19, 'const', 11, D);
+      FRec.Add(C_P5, UbaLines.Contains(37), 'findings at lines: ' + Seen);  // dl:ok magic-literal@acac, large-magic-number@acac -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+      Ok:= Want(Reads, 'SYN', 23, 19, 'const', 11, D);  // dl:ok large-magic-number@6f74 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_X1, Ok, D);
-      Ok:= Want(Reads, 'CNT', 27, 5, 'const', 12, D);
+      Ok:= Want(Reads, 'CNT', 27, 5, 'const', 12, D);  // dl:ok large-magic-number@0ea0 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_X2, Ok, D);
-      Ok:= Want(Reads, 'I', 35, 21, 'var', 14, D);
+      Ok:= Want(Reads, 'I', 35, 21, 'var', 14, D);  // dl:ok large-magic-number@edec -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_X3, Ok, D);
-      FRec.Add(C_X4, not (UbaLines.Contains(23) or UbaLines.Contains(26) or UbaLines.Contains(35)), 'findings at lines: ' + Seen);
+      FRec.Add(C_X4, not (UbaLines.Contains(23) or UbaLines.Contains(26) or UbaLines.Contains(35)), 'findings at lines: ' + Seen);  // dl:ok magic-literal@ce0e, large-magic-number@ce0e -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     except
       on Ex: Exception do
         TT4e10.NotReached(FRec, Ids, FRec.Count, Ex.ClassName + ': ' + Ex.Message);

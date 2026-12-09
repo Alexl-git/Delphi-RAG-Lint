@@ -17,14 +17,14 @@
     E3 TCheckBox(FArr[i]).Checked := True     array-of-TControl element cast -> Vcl.StdCtrls.TCheckBox.Checked
     P1 rename --plan uC.TMine.Text -> proved, E1 / E2 / E3 are another symbol's (exit 0)
 
-  Needs the platform library C:\Projects\.drag-lint\library-Win64.sqlite (READ
+  Needs the platform library C:\Projects\.drag-lint\library-Win64-D13.sqlite (READ
   only). Missing library = FATAL, never a skip.
   Usage: pwsh -File tests\callresolve\run_library_cast_receiver_bind.ps1 [-Exe <drag-lint.exe>] [-LibraryDb <db>]
 #>
 [CmdletBinding()]
 param(
   [string]$Exe       = '',
-  [string]$LibraryDb = "C:\Projects\.drag-lint\library-Win64.sqlite",
+  [string]$LibraryDb = "C:\Projects\.drag-lint\library-Win64-D13.sqlite",
   [string]$WorkDir   = "C:\TEMP\draglint_lib_cast_$PID"
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with

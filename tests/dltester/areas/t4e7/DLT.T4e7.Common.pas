@@ -163,7 +163,7 @@ uses
   System.NetEncoding,
   System.RegularExpressions,
   DLT.Paths,
-  DLT.T4e.Dcc;
+  DLT.T4e.Dcc;  // dl:ok uses-global-census@7525 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
 
 const
   CLI_DPROJ = 'src\cli\drag-lint.dproj';
@@ -172,7 +172,7 @@ const
     'iOSSimARM64');
   KILL_WAIT_MS = 5000;
 
-function Evaluate(const pProp: string; pAbsolute: Boolean): TArray<string>;  // dl:ok boolean-flag-parameter@37f2 -- REVIEWED 2026-12-06 DTEST4E t4e7: the switch mirrors the same switch of the runner helper it ports
+function Evaluate(const pProp: string; pAbsolute: Boolean): TArray<string>;  // dl:ok boolean-flag-parameter@37f2, duplicate-code@37f2 -- REVIEWED 2026-12-06 DTEST4E t4e7: the switch mirrors the same switch of the runner helper it ports; REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Path: string:= TDLPaths.Repo(CLI_DPROJ);
   var CliDir: string:= TPath.GetDirectoryName(Path);
@@ -231,7 +231,7 @@ begin
     string.Join(';', Evaluate('DCC_Namespace', False)) + '"';
 end;
 
-class function TT4e7.CopyTreeSitterDlls(const pDest: string): Integer;
+class function TT4e7.CopyTreeSitterDlls(const pDest: string): Integer;  // dl:ok duplicate-code@331c -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Dlls: TArray<string>:= TDirectory.GetFiles(TDLPaths.Repo('third_party\dll-win64'), 'tree-sitter*.dll');
   if Length(Dlls) = 0 then
@@ -242,7 +242,7 @@ begin
   Result:= Length(Dlls);
 end;
 
-class function TT4e7.GatedBat(const pDir, pName: string; const pLines: array of string): TDLProcResult;
+class function TT4e7.GatedBat(const pDir, pName: string; const pLines: array of string): TDLProcResult;  // dl:ok duplicate-code@92cd -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   TDirectory.CreateDirectory(pDir);
   var Bat: string:= TPath.Combine(pDir, pName);
@@ -289,7 +289,7 @@ begin
   Result:= string.Join(' | ', L, First, Length(L) - First);
 end;
 
-class function TT4e7.KeyValues(const pText: string; pLoose: Boolean): TDictionary<string, string>;
+class function TT4e7.KeyValues(const pText: string; pLoose: Boolean): TDictionary<string, string>;  // dl:ok duplicate-code@088e -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   Result:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
   var Rx: string:= (if pLoose then '^\s*([A-Za-z0-9_.]+)=(.*)$' else '^([A-Za-z0-9_.]+)=(.*)$');
@@ -332,7 +332,7 @@ begin
   end;
 end;
 
-class function TT4e7.ReadShared(const pPath: string): string;
+class function TT4e7.ReadShared(const pPath: string): string;  // dl:ok duplicate-code@6989 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   if not TFile.Exists(pPath) then
     Exit('');
@@ -360,7 +360,7 @@ begin
   inherited Destroy;
 end;
 
-function TT4e7Fx.Run(const pArgs: array of string): TC4Res;
+function TT4e7Fx.Run(const pArgs: array of string): TC4Res;  // dl:ok duplicate-code@affe -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var R: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, pArgs, (if Cwd = '' then Work else Cwd));
   Result.Code:= R.ExitCode;
@@ -385,7 +385,7 @@ begin
   Result:= Run(A);
 end;
 
-constructor TT4e7Bg.Create(const pExe: string; const pArgs: array of string; const pWorkDir, pOutFile: string);
+constructor TT4e7Bg.Create(const pExe: string; const pArgs: array of string; const pWorkDir, pOutFile: string);  // dl:ok duplicate-code@c042 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   inherited Create;
   var Sa: TSecurityAttributes;

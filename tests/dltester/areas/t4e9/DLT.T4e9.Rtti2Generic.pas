@@ -39,12 +39,8 @@ uses
   System.Types,
   System.RegularExpressions,
   System.Generics.Collections,
-  System.Generics.Defaults,
   System.DateUtils,
-  System.Math,
-  DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
   DLT.T4e9.Common;
 
 const

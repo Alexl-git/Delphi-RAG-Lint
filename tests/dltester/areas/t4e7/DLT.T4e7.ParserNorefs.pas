@@ -44,7 +44,7 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e7.Common;
 
 type
@@ -137,7 +137,7 @@ end;
 function TNrRun.NewLab: TNrLab;
 begin
   Inc(N);
-  Result.Root:= Fx.P('p' + N.ToString);
+  Result.Root:= Fx.P('p' + N.ToString);  // dl:ok duplicate-code@fbee -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
   TDirectory.CreateDirectory(Result.Root);
   for var F: string in TDirectory.GetFiles(TDLPaths.Repo(FIXTURE)) do
   begin

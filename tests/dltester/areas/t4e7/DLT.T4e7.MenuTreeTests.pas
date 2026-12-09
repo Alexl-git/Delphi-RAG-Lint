@@ -130,7 +130,7 @@ begin
       for var L: string in TT4e7.Lines(P.Both) do
         if L.StartsWith('menutree-tests:', True) then
           Last:= L;
-      var M: TMatch:= TRegEx.Match(Last, '^menutree-tests: (\d+) passed, 0 failed$', [roIgnoreCase]);
+      var M: TMatch:= TRegEx.Match(Last, '^menutree-tests: (\d+) passed, 0 failed$', [roIgnoreCase]);  // dl:ok duplicate-code@08ad -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
       FRec.Add(C_RUN, (P.ExitCode = 0) and M.Success and (StrToInt(M.Groups[1].Value) >= MIN_TESTS),
         Format('exit %d; ''%s''; need >= %d tests', [P.ExitCode, Last, MIN_TESTS]));
     except

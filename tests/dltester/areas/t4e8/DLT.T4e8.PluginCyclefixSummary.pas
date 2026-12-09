@@ -184,7 +184,7 @@ begin
       var Ok: Boolean:= TT4e8.BuildRun(Fx, TDLPaths.Repo('tests\autotest\fixtures\cyclefix-summary'), 'CycleFixHarness.dpr',
         '-CC -U"' + Plugin + '"', False, [FixDir], B, R);
       FRec.Add(C_BUILD, Ok, TT4e8.Tail(B.StdOut, TAIL_LINES));
-      if not Ok then
+      if not Ok then  // dl:ok negated-condition-with-else@aa3a -- REVIEWED 2026-12-08 DTEST4E-LINT: test branch order mirrors the runner
         TT4e8.NotReached(FRec, Ids, FRec.Count, 'harness did not build')
       else
         RecordChecks(FRec, R.Both, FixDir, TFile.ReadAllText(TPath.Combine(Plugin, 'DragLint.Plugin.StructureForm.pas')));

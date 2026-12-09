@@ -33,7 +33,6 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,
@@ -52,7 +51,7 @@ begin
   var Fx: string:= TDLPaths.Repo('tests\fixtures\fieldrepo\lookupsrc');
   var Exe: string:= TPath.Combine(pWork, 'LookupLocalTests.exe');
   var B: TDLProcResult:= TT4eDcc.RunRepoBat(TDLPaths.Repo('build\_build_fieldrepo_lookuplocal_tests_local.bat'), [pWork]);
-  if not pSeq.Add(TT4eDcc.BuildOk(B.Both, ['BUILD_EXITCODE=0'], '\[dcc\w*\] Error|: error |Error: E\d+'), 'BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 1500, 1500), True) then  // dl:ok large-magic-number@973e, magic-literal@973e -- REVIEWED 2026-12-07 TWINLINT: test fixture expectation value (count/size/limit) of the checked scenario
+  if not pSeq.Add(TT4eDcc.BuildOk(B.Both, ['BUILD_EXITCODE=0'], '\[dcc\w*\] Error|: error |Error: E\d+'), 'BUILD FAILED ' + Copy(B.Both, Length(B.Both) - 1500, 1500), True) then  // dl:ok magic-literal@973e, large-magic-number@973e -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     Exit;
   if not TFile.Exists(Exe) then
   begin
@@ -68,7 +67,7 @@ begin
     var Dir: string:= TPath.Combine(Applied, Name);
     var F: TDLProcResult:= TT4eDcc.RunRepoBat(TDLPaths.Repo('build\_build_fieldrepo_lookuplocal_form_local.bat'), [Dir]);
     var Ok: Boolean:= TT4eDcc.BuildOk(F.Both, ['BUILD_EXITCODE=0'], '\[dcc\w*\] Error|: error |Error: E\d+');
-    if not pSeq.Add(Ok, 'BUILD FAILED ' + Copy(F.Both, Length(F.Both) - 600, 600)) then  // dl:ok large-magic-number@5db1, magic-literal@5db1 -- REVIEWED 2026-12-07 TWINLINT: test fixture expectation value (count/size/limit) of the checked scenario
+    if not pSeq.Add(Ok, 'BUILD FAILED ' + Copy(F.Both, Length(F.Both) - 600, 600)) then  // dl:ok magic-literal@5db1, large-magic-number@5db1 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     begin
       pSeq.Add(False, 'not reached: the form did not compile');
       Continue;

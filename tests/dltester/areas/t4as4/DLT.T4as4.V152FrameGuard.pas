@@ -1,7 +1,7 @@
 unit DLT.T4as4.V152FrameGuard;
 
 /// <summary>Twin of run_v152_frame_guard.ps1: the rule catalog counts (total / fixable / default-on, no duplicate id), every v152 scaffold unit exists and is in the dpr and dproj, every lane is a BuildLanes row of V151.Dispatch, RegisterProviderRules has one caller, the CLI dispatch lines, the ParseArgs flags and the Lint.Config keys are present.</summary>
-/// <remarks>Same 26 checks as the runner (its dynamic check names are fixed here): one spawned `rules --json --rules-dir`, the rest reads of the repo sources. The expected counts are the runner's defaults (603 / 160 / 474); a rule added without bumping them fails here exactly as it fails there. Category t4as4.</remarks>
+/// <remarks>Same 26 checks as the runner (its dynamic check names are fixed here): one spawned `rules --json --rules-dir`, the rest reads of the repo sources. The expected counts are the runner's defaults (603 / 160 / 473); a rule added without bumping them fails here exactly as it fails there. Category t4as4.</remarks>
 
 interface
 
@@ -51,7 +51,7 @@ const
     ('(Args.Command = ''rules'') and MatchText(Args.SubCommand, [''disable'', ''enable''])', 'RunRuleScope('));
   EXPECT_TOTAL = 603;
   EXPECT_FIXABLE = 160;
-  EXPECT_ON = 474;
+  EXPECT_ON = 473; // 1.67 DECIDE 3b411942e: public-writable-field OFF (474->473); verified with the 1.67 engine: rules --json default_enabled = 473
 
 function Src(const pRel: string): string;
 begin
@@ -176,7 +176,7 @@ begin
     FRec.Add('every v152 lane is a BuildLanes row of V151.Dispatch with its five hooks', NotWired = '', NotWired);
     var Callers: TArray<string>:= nil;
     for var F: string in TDirectory.GetFiles(TDLPaths.Repo('src'), '*.pas', TSearchOption.soAllDirectories) do
-      if (ExtractFileName(F) <> 'DRagLint.Lint.RuleCatalog.pas') and TFile.ReadAllText(F).Contains('RegisterProviderRules(') then  // dl:ok filename-compare-case@16c1 -- REVIEWED 2026-12-07 DTEST4A: reviewed fixture/twin code
+      if (ExtractFileName(F) <> 'DRagLint.Lint.RuleCatalog.pas') and TFile.ReadAllText(F).Contains('RegisterProviderRules(') then
         Callers:= Callers + [ExtractFileName(F)];
     FRec.Add('RegisterProviderRules is called from ONE unit, V151.Dispatch', (Length(Callers) = 1) and (Callers[0] = 'DRagLint.V151.Dispatch.pas'), string.Join(', ', Callers));
     // CLI verbs

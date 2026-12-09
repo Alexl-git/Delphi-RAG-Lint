@@ -107,7 +107,7 @@ const
     'D11 no --unit-file = 2',
     'D12 the check writes nothing (every file beside the unit and the repositories unchanged)');
 
-const
+const  // dl:ok consecutive-declaration-section@f75c -- REVIEWED 2026-12-08 DTEST4E-LINT: test unit: const/type blocks grouped per runner scenario
   ERR_RX = '\[dcc\w*\] Error|: error ';
   GEN4: array[0..3] of string = ('DL_FIELDS_INFO', 'DL_DATASETS_INFO', 'DL_ENUMVALUES', 'DL_ERROR_MESSAGES');
 
@@ -163,7 +163,7 @@ function SameLines(const pA, pB: TArray<string>): Boolean;
 begin
   Result:= Length(pA) = Length(pB);
   if Result then
-    for var I: Integer:= 0 to High(pA) do
+    for var I: Integer:= 0 to High(pA) do  // dl:ok index-possibly-out-of-range@c993 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
       if pA[I] <> pB[I] then
         Exit(False);
 end;
@@ -179,7 +179,7 @@ begin
     '-U"' + Sql + '";"' + pDir + '" -R"' + pDir + '" -NSSystem;Winapi;System.Win;Data;FireDAC');
   var Exe: string:= TPath.Combine(ProbeDir, 'ConstProbe.exe');
   var Built: Boolean:= TT4eDcc.BuildOk(C.Both, ['BUILD_EXITCODE=0'], ERR_RX) and TFile.Exists(Exe);
-  pSeq.Add(Built, 'case ' + pName + ' ' + Dcc + ': ' + Copy(C.Both, Length(C.Both) - 1500, 1500));
+  pSeq.Add(Built, 'case ' + pName + ' ' + Dcc + ': ' + Copy(C.Both, Length(C.Both) - 1500, 1500));  // dl:ok magic-literal@a394, large-magic-number@a394 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   if not Built then
   begin
     Fill(pSeq, 2, 'the probe did not compile (the runner records no B' + IntToStr(pK) + '.6 / B' + IntToStr(pK) + '.7 then)');
@@ -226,8 +226,8 @@ begin
   pSeq.Add(Same);
   R:= Gen(['repo', 'backup', '--repo', RepoFile, '--output', Bk]);
   pSeq.Add(R.ExitCode = 0, R.StdOut);
-  ProbeCompile(pSeq, 32, pName, D, Bk, pVersion, pK); // dl:ok magic-literal@a1c3 -- REVIEWED 2026-12-06 DTEST4E: the runner's dcc32 / dcc64 pair
-  ProbeCompile(pSeq, 64, pName, D, Bk, pVersion, pK); // dl:ok magic-literal@a1c4 -- REVIEWED 2026-12-06 DTEST4E: the runner's dcc32 / dcc64 pair
+  ProbeCompile(pSeq, 32, pName, D, Bk, pVersion, pK); // dl:ok magic-literal@10ec -- REVIEWED 2026-12-08 DTEST4E-LINT: the runner's dcc32 / dcc64 pair
+  ProbeCompile(pSeq, 64, pName, D, Bk, pVersion, pK); // dl:ok magic-literal@5edf -- REVIEWED 2026-12-08 DTEST4E-LINT: the runner's dcc32 / dcc64 pair
 end;
 
 function CheckConst(const pUnit, pRepo: string): Integer;
@@ -279,14 +279,14 @@ begin
   begin
     I:= Pos(pFrom, pText);
     if I = 0 then
-      raise Exception.Create('variant ' + pName + ' : the fixture has no ' + pFrom);
+      raise Exception.Create('variant ' + pName + ' : the fixture has no ' + pFrom);  // dl:ok raise-bare-exception@2ece -- REVIEWED 2026-12-08 DTEST4E-LINT: test setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
     Dec(I);
   end;
   var F: string:= TPath.Combine(pDir, pName + '.txt');
   TT4e3.WriteUtf8(F, Copy(pText, 1, I) + pTo + Copy(pText, I + Length(pFrom) + 1, MaxInt));
   Result:= TPath.Combine(pDir, pName + '.dlrepo');
   if Gen(['repo', 'restore', '--repo', Result, '--in', F]).ExitCode <> 0 then
-    raise Exception.Create('variant ' + pName + ' : restore failed');
+    raise Exception.Create('variant ' + pName + ' : restore failed');  // dl:ok raise-bare-exception@7f9a -- REVIEWED 2026-12-08 DTEST4E-LINT: test setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
 end;
 
 procedure SectionD(pSeq: TT4e3Seq);
@@ -357,7 +357,7 @@ begin
     Exit;
   DoCase(pSeq, 1, 'golden v1', 'golden.dlrepo.txt', 1);
   DoCase(pSeq, 2, 'edge v1', 'edge.dlrepo.txt', 1);
-  DoCase(pSeq, 3, 'golden v2', 'golden_v2.txt', 2); // dl:ok magic-literal@a1c5 -- REVIEWED 2026-12-06 DTEST4E: the runner's third case number
+  DoCase(pSeq, 3, 'golden v2', 'golden_v2.txt', 2);
   SectionC(pSeq);
   SectionD(pSeq);
 end;

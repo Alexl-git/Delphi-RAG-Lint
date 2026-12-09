@@ -65,7 +65,7 @@ begin
   Result:= '  C1 = ''' + StringOfChar('b', pLen - Length('  C1 = ''') - Length(''';')) + ''';';
 end;
 
-function NewUnit(pFx: TT4e7Fx; const pName, pLong: string): string;
+function NewUnit(pFx: TT4e7Fx; const pName, pLong: string): string;  // dl:ok parameter-type-too-wide@33ff -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
   pFx.Put(pName + '.pas', 'unit ' + pName + ';'#13#10#13#10'interface'#13#10#13#10'const'#13#10 + pLong + #13#10#13#10 +
     'implementation'#13#10#13#10'end.'#13#10);

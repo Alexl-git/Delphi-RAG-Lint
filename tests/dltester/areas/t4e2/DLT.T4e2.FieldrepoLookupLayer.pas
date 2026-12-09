@@ -33,7 +33,6 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,

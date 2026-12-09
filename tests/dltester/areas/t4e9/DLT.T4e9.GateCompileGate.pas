@@ -37,14 +37,11 @@ uses
   System.JSON,
   System.Classes,
   System.Types,
-  System.RegularExpressions,
   System.Generics.Collections,
-  System.Generics.Defaults,
   System.DateUtils,
-  System.Math,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e9.Common;
 
 const
@@ -88,7 +85,7 @@ begin
     C_D3, C_E1, C_E2];
 end;
 
-function NewCase(pFx: TT4e9Fx; const pTag, pFixture, pProj, pUnit: string): TGtCase;
+function NewCase(pFx: TT4e9Fx; const pTag, pFixture, pProj, pUnit: string): TGtCase;  // dl:ok parameter-type-too-wide@c7a3 -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
   pFx.CopyFixture(pFixture, pTag);
   Result.Dir:= pFx.P(pTag);
@@ -104,7 +101,7 @@ begin
     raise ET4e9.CreateFmt('index %s exit %d', [pTag, R.Code]);
 end;
 
-function Fix(pFx: TT4e9Fx; const pC: TGtCase; const pRule: string; pLine: Integer; const pExtra: array of string): TDLProcResult;
+function Fix(pFx: TT4e9Fx; const pC: TGtCase; const pRule: string; pLine: Integer; const pExtra: array of string): TDLProcResult;  // dl:ok parameter-type-too-wide@7b5a -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
   var A: TArray<string>:= ['lint', '--in', pC.UnitPath, '--db', pC.Db, '--enable', pRule, '--fix', '--fix-rule', pRule, '--fix-line',
     pLine.ToString, '--apply', '--no-backup', '--rsvars', T4E_RSVARS];
@@ -134,10 +131,10 @@ begin
       var A: TGtCase:= NewCase(Fx, 'a', FX_GF, 'GfDemo.dproj', 'GfUnit.pas');
       IndexCase(Fx, A, 'a');
       var Ha: string:= TT4e9.Sha1(A.UnitPath);
-      var R: TDLProcResult:= Fix(Fx, A, RULE_AS, 35, ['--project', A.Proj]);
+      var R: TDLProcResult:= Fix(Fx, A, RULE_AS, 35, ['--project', A.Proj]);  // dl:ok magic-literal@fdbe, large-magic-number@fdbe -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_A1, R.ExitCode = 1, Format('exit %d %s', [R.ExitCode, R.Both]));
       FRec.Add(C_A2, C4Rx(R.Both, 'REFUSED \(compile-error\)'), R.Both);
-      FRec.Add(C_A3, TT4e9.Sha1(A.UnitPath) = Ha, LineOf(A.UnitPath, 35));
+      FRec.Add(C_A3, TT4e9.Sha1(A.UnitPath) = Ha, LineOf(A.UnitPath, 35));  // dl:ok magic-literal@1b1c, large-magic-number@1b1c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_A4, C4Rx(R.Both, 'compile gate: build 2 error: .*E2010'), R.Both);
 
       var B: TGtCase:= NewCase(Fx, 'b', FX_GT, 'GtDemo.dproj', 'GtUnit.pas');
@@ -145,7 +142,7 @@ begin
         TEncoding.ASCII);
       IndexCase(Fx, B, 'b');
       var Hb: string:= TT4e9.Sha1(B.UnitPath);
-      R:= Fix(Fx, B, RULE_SELF, 20, ['--project', B.Proj]);
+      R:= Fix(Fx, B, RULE_SELF, 20, ['--project', B.Proj]);  // dl:ok magic-literal@2a15 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_B1, R.ExitCode = 1, Format('exit %d %s', [R.ExitCode, R.Both]));
       FRec.Add(C_B2, C4Rx(R.Both, 'REFUSED \(dirty-baseline\)'), R.Both);
       FRec.Add(C_B3, C4Rx(R.Both, 'compile gate: build 1 error: .*GateMissingOne'), R.Both);
@@ -156,9 +153,9 @@ begin
 
       var C: TGtCase:= NewCase(Fx, 'c', FX_GT, 'GtDemo.dproj', 'GtUnit.pas');
       IndexCase(Fx, C, 'c');
-      R:= Fix(Fx, C, RULE_SELF, 20, ['--project', C.Proj]);
+      R:= Fix(Fx, C, RULE_SELF, 20, ['--project', C.Proj]);  // dl:ok magic-literal@bcd0 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_C1, R.ExitCode = 0, Format('exit %d %s', [R.ExitCode, R.Both]));
-      FRec.Add(C_C2, not C4Rx(TFile.ReadAllText(C.UnitPath), 'LCount:= LCount'), LineOf(C.UnitPath, 20));
+      FRec.Add(C_C2, not C4Rx(TFile.ReadAllText(C.UnitPath), 'LCount:= LCount'), LineOf(C.UnitPath, 20));  // dl:ok magic-literal@9465 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_C3, C4Rx(R.Both, 'compile gate: build 1 \(before the write\): 0 error\(s\), 1 warning\(s\), 2 hint\(s\)'), R.Both);
       FRec.Add(C_C4, C4Rx(R.Both, 'compile gate: 1 new warning\(s\)/hint\(s\) after the write'), R.Both);
       FRec.Add(C_C5, C4Rx(R.Both, 'compile gate: new: .*H2164.*LCount'), R.Both);
@@ -167,15 +164,15 @@ begin
 
       var D: TGtCase:= NewCase(Fx, 'd', FX_GF, 'GfDemo.dproj', 'GfUnit.pas');
       IndexCase(Fx, D, 'd');
-      R:= Fix(Fx, D, RULE_AS, 35, ['--project', D.Proj, '--no-compile-gate']);
+      R:= Fix(Fx, D, RULE_AS, 35, ['--project', D.Proj, '--no-compile-gate']);  // dl:ok magic-literal@e67f, large-magic-number@e67f -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_D1, R.ExitCode = 0, Format('exit %d %s', [R.ExitCode, R.Both]));
-      FRec.Add(C_D2, LineOf(D.UnitPath, 35) = 'Take(AWalk);', LineOf(D.UnitPath, 35));
+      FRec.Add(C_D2, LineOf(D.UnitPath, 35) = 'Take(AWalk);', LineOf(D.UnitPath, 35));  // dl:ok magic-literal@1fc3, large-magic-number@1fc3 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_D3, not C4Rx(R.Both, 'compile gate: build 1'), R.Both);
 
       var E: TGtCase:= NewCase(Fx, 'e', FX_GF, 'GfDemo.dproj', 'GfUnit.pas');
       IndexCase(Fx, E, 'e');
       var He: string:= TT4e9.Sha1(E.UnitPath);
-      R:= Fix(Fx, E, RULE_AS, 27, ['--project', E.Proj, '--compile-gate', '--no-compile-gate']);
+      R:= Fix(Fx, E, RULE_AS, 27, ['--project', E.Proj, '--compile-gate', '--no-compile-gate']);  // dl:ok magic-literal@b948, large-magic-number@b948 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       FRec.Add(C_E1, R.ExitCode = 2, Format('exit %d %s', [R.ExitCode, R.Both]));
       FRec.Add(C_E2, TT4e9.Sha1(E.UnitPath) = He);
     except

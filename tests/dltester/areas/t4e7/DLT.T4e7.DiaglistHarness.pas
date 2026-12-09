@@ -214,7 +214,7 @@ begin
     try
       var OutDir: string:= Fx.P('out');
       var B: TDLProcResult:= TT4e7.HarnessBuild(TDLPaths.Repo('tests\autotest\fixtures\diaglist'), 'DiagListHarness.dpr',
-        '-U"' + TDLPaths.Repo('src\delphi-plugin') + '"', OutDir);
+        '-U"' + TDLPaths.Repo('src\delphi-plugin') + '"', OutDir);  // dl:ok duplicate-code@faa2 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
       var BuildOk: Boolean:= TT4e7.BuildOk(B);
       FRec.Add(C_BUILD, BuildOk, TT4e7.Tail(B.StdOut, TAIL_LINES));
       var Exe: string:= TPath.Combine(OutDir, 'DiagListHarness.exe');

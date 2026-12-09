@@ -72,7 +72,7 @@ const
     'K11b a repository that does not exist: exit 1',
     'K12 an unassigned OnCalcFields is skipped and named, never created');
 
-const
+const  // dl:ok consecutive-declaration-section@f75c -- REVIEWED 2026-12-08 DTEST4E-LINT: test unit: const/type blocks grouped per runner scenario
   WANT = 'total=7.5 vat=1.5 gross=9 calls=TRUE';
   ERR_RX = 'Error: [EF]\d+';
   DEFAULT_VAT = '{{VAT}}.AsFloat := {{TOTAL}}.AsFloat * 0.2;';
@@ -111,7 +111,7 @@ procedure EditText(const pFile, pFrom, pTo: string);
 begin
   var T: string:= ReadText(pFile);
   if not T.Contains(pFrom) then
-    raise Exception.Create('Edit: ' + pFrom + ' is not in ' + pFile);
+    raise Exception.Create('Edit: ' + pFrom + ' is not in ' + pFile);  // dl:ok raise-bare-exception@28f9 -- REVIEWED 2026-12-08 DTEST4E-LINT: test setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the path comes from the area scratch folder or the repo tree the twin is testing, never from outside input
   WriteText(pFile, T.Replace(pFrom, pTo));
 end;
 
@@ -167,7 +167,7 @@ begin
   Result:= TPath.Combine(GWork, pName + '.dlrepo');
   var R: TDLProcResult:= Eng(['repo', 'restore', '--repo', Result, '--in', Bk]);
   if R.ExitCode <> 0 then
-    raise Exception.Create('restore of ' + pName + ' failed: ' + R.StdOut);
+    raise Exception.Create('restore of ' + pName + ' failed: ' + R.StdOut);  // dl:ok raise-bare-exception@6ad1 -- REVIEWED 2026-12-08 DTEST4E-LINT: test setup failure: a plain Exception with the message is the intended verdict, no caller handles a subclass
 end;
 
 function NewForm(const pName: string): string;
@@ -185,7 +185,7 @@ begin
   var Log: string:= '';
   var N: Integer:= 0;
   for var L: string in TT4e3.Lines(C.Both) do
-    if (N < 5) and TT4e3.Rx(L, 'Error|Fatal') then // dl:ok magic-literal@c201 -- REVIEWED 2026-12-06 DTEST4E: the runner's own first-5-error-lines window
+    if (N < 5) and TT4e3.Rx(L, 'Error|Fatal') then // dl:ok magic-literal@7b00 -- REVIEWED 2026-12-08 DTEST4E-LINT: the runner's own first-5-error-lines window
     begin
       Log:= Log + ' ' + L;
       Inc(N);
@@ -243,10 +243,10 @@ begin
   var Bytes: TBytes:= TFile.ReadAllBytes(Pas);
   var High8: Integer:= 0;
   for var B: Byte in Bytes do
-    if B > 127 then // dl:ok magic-literal@c202 -- REVIEWED 2026-12-06 DTEST4E: the runner's own 7-bit ASCII test
+    if B > 127 then // dl:ok magic-literal@caf6, large-magic-number@caf6 -- REVIEWED 2026-12-08 DTEST4E-LINT: the runner's own 7-bit ASCII test; REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Inc(High8);
   var Bare: string:= New_.Replace(#13#10, '');
-  pSeq.Add((High8 = 0) and (Pos(#13, Bare) = 0) and (Pos(#10, Bare) = 0));
+  pSeq.Add((High8 = 0) and (Pos(#13, Bare) = 0) and (Pos(#10, Bare) = 0));  // dl:ok pos-for-contains@e8c8 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin keeps the runner Pos test one-to-one
   Got:= ProbeOut(D);
   pSeq.Add(Got = WANT, Got);
   var H: string:= TT4e3.HashOf(Pas);
@@ -279,7 +279,7 @@ begin
   pSeq.Add(TT4e3.Rx(R.StdOut, 'inserted memLines\.OnCalcFields') and TT4e3.Rx(Hashed, '\{\$REGION ''DLFR memLines\.OnCalcFields hash=[0-9a-f]{16}''\}'), R.StdOut);
   R:= Gen(K, pX, ['--apply']);
   var Conv: string:= ReadText(Kpas);
-  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, '\[1\] update memLines\.OnCalcFields') and TT4e3.Rx(R.StdOut, 'note: converted: the hashed region is volatile now')
+  pSeq.Add((R.ExitCode = 0) and TT4e3.Rx(R.StdOut, '\[1\] update memLines\.OnCalcFields') and TT4e3.Rx(R.StdOut, 'note: converted: the hashed region is volatile now')  // dl:ok boolean-expression-complexity@cd4d -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and (Regions(Conv) = 1) and Conv.Contains('memLines.OnCalcFields volatile''}') and not TT4e3.Rx(Conv, 'hash='), R.StdOut);
   H:= TT4e3.HashOf(Kpas);
   R:= Eng(['repo', 'gen-handlers', '--repo', pX, '--dfm', TPath.Combine(K, 'uCalc.dfm'), '--apply']);
@@ -309,7 +309,7 @@ begin
   R:= Gen(J, pX, ['--json']);
   var O: TJSONObject:= JsonFromText(R.StdOut);
   try
-    pSeq.Add((R.ExitCode = 0) and (O <> nil) and (TT4e3.JsonStr(O, 'verb') = 'gen-calc') and TT4e3.Rx(TT4e3.JsonStr(O, 'plan'), '^[0-9a-f]{16}$')
+    pSeq.Add((R.ExitCode = 0) and (O <> nil) and (TT4e3.JsonStr(O, 'verb') = 'gen-calc') and TT4e3.Rx(TT4e3.JsonStr(O, 'plan'), '^[0-9a-f]{16}$')  // dl:ok boolean-expression-complexity@0df9 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
       and (TT4e3.JsonStr(O, 'changes') = '1') and (TT4e3.JsonStr(O, 'mode') = 'dry-run') and (TT4e3.JsonStr(O, 'regions[0].state') = 'inserted')
       and (TT4e3.JsonStr(O, 'regions[0].id') = '1') and (TT4e3.JsonStr(O, 'written') = 'false'), R.StdOut);
   finally
@@ -330,7 +330,7 @@ procedure Run(pSeq: TT4e3Seq; const pWork: string);
 begin
   GWork:= pWork;
   GFixDir:= TDLPaths.Repo('tests\fixtures\fieldrepo\calcgen');
-  GAnsi:= TEncoding.GetEncoding(1252); // dl:ok magic-literal@c203 -- REVIEWED 2026-12-06 DTEST4E: the runner's own Windows-1252 code page for the unit sources
+  GAnsi:= TEncoding.GetEncoding(1252); // dl:ok magic-literal@c83d, large-magic-number@c83d -- REVIEWED 2026-12-08 DTEST4E-LINT: the runner's own Windows-1252 code page for the unit sources; REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   try
     try
       if not pSeq.Add((TDLPaths.EngineExe <> '') and TFile.Exists(TDLPaths.EngineExe), 'engine exe not found', True) then

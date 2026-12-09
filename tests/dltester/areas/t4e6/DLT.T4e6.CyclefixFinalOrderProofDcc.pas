@@ -51,7 +51,7 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e6.Common;
 
 type
@@ -139,7 +139,7 @@ end;
 function MId(const pKind, pFirst: string; pCut: Boolean): string;
 begin
   Result:= 'm.' + pKind + ' ' + pFirst + ' first, cut=' + BoolText(pCut);
-  if pKind = 'init' then  // dl:ok string-if-chain@7b39 -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin keeps the runner script order and shape so twin and runner read side by side
+  if pKind = 'init' then  // dl:ok string-if-chain@7b39 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin mirrors the runner switch over names
     Result:= Result + ': run = model'
   else if pKind = 'fin' then
     Result:= Result + ': finalization is the exact reverse'

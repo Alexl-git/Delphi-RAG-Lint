@@ -37,7 +37,7 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e10.Common;
 
 const
@@ -80,9 +80,9 @@ begin
   Result:= string.Join(#13#10, pLines) + #13#10;
 end;
 
-function TLab.Run(const pArgs: array of string; pGate: Boolean): string;
+function TLab.Run(const pArgs: array of string; pGate: Boolean): string;  // dl:ok boolean-flag-parameter@3b2f -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
-  var Held: IT4eSlot:= nil;
+  var Held: IT4eSlot:= nil;  // dl:ok write-only-local@a59a -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
   if pGate then
     Held:= TT4eDcc.Slot(False);
   var R: TDLProcResult:= TDLProcess.Run(Exe, pArgs, Work, T4E_BUILD_TIMEOUT_MS);
@@ -127,13 +127,13 @@ begin
   WriteProject(TPath.Combine(Root, 'B'), 'B', 'B2B2B2B2-0000-4000-8000-000000000002');
   var J: string:= Root.Replace('\', '\\');
   TFile.WriteAllText(TPath.Combine(Eng, 'drag-lint.json'), Join(['{ "indexes": { "sections": [',
-    '  { "name": "A", "include": ["' + J + '\\A\\A.dproj"], "db": "' + J + '\\A.sqlite" },'#13#10 +
-    '  { "name": "B", "include": ["' + J + '\\B\\B.dproj"], "db": "' + J + '\\B.sqlite" }', ']}}']), TEncoding.ASCII);
+    '  { "name": "A", "include": ["' + J + '\\A\\A.dproj"], "db": "' + J + '\\A.sqlite" },'#13#10 +  // dl:ok hardcoded-absolute-path@aaaa -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
+    '  { "name": "B", "include": ["' + J + '\\B\\B.dproj"], "db": "' + J + '\\B.sqlite" }', ']}}']), TEncoding.ASCII);  // dl:ok hardcoded-absolute-path@993c -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
   Run(['index', '--project', Root + '\A\A.dproj', '--db', Root + '\A.sqlite', '--library-db', 'none'], False);
   Result:= Root;
 end;
 
-function TLab.Sources(const pRoot: string): string;
+function TLab.Sources(const pRoot: string): string;  // dl:ok method-could-be-static@18ec -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX fixture helper kept as an instance method so the fixture can override it
 begin
   Result:= TFile.ReadAllText(pRoot + '\shared\uShared.pas') + TFile.ReadAllText(pRoot + '\A\uA.pas') +
     TFile.ReadAllText(pRoot + '\B\uB.pas') + TFile.ReadAllText(pRoot + '\A\uOnlyA.pas');

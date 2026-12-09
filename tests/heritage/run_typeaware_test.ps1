@@ -4,9 +4,10 @@
 #   - float-equality fires on an alias-to-Double comparison (heuristic misses)
 #   - freeandnil-on-interface fires on a non-I-prefixed interface (heuristic misses)
 #   - freeandnil-on-interface is SUPPRESSED on an I-prefixed CLASS (heuristic FPs)
+param([string]$Exe = '')   # TAILS168: an explicit -Exe reaches the engine instead of being ignored
 $ErrorActionPreference = 'Stop'
 $dir = $PSScriptRoot
-$exe = if ($env:DRAGLINT_EXE -and (Test-Path -LiteralPath $env:DRAGLINT_EXE)) { $env:DRAGLINT_EXE } else { Join-Path $dir '..\..\third_party\dll-win64\drag-lint.exe' }
+$exe = if ($Exe) { $Exe } elseif ($env:DRAGLINT_EXE -and (Test-Path -LiteralPath $env:DRAGLINT_EXE)) { $env:DRAGLINT_EXE } else { Join-Path $dir '..\..\third_party\dll-win64\drag-lint.exe' }
 $pas = Join-Path $dir 'typeaware\tc_store.pas'
 $db  = Join-Path $env:TEMP ('typeaware-test-{0}.sqlite' -f $PID)
 

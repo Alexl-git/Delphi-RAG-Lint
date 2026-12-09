@@ -137,7 +137,7 @@ begin
         Exit(C4Str(E, 'status'));
 end;
 
-function CountWhere(pJ: TJSONValue; const pUnit, pKind: string; pAny: Boolean): Integer;
+function CountWhere(pJ: TJSONValue; const pUnit, pKind: string; pAny: Boolean): Integer;  // dl:ok boolean-flag-parameter@29d3 -- REVIEWED 2026-12-08 DTEST4E-LINT: test helper: the flag selects the runner scenario variant, a two-case enum would add nothing
 begin
   Result:= 0;
   var A: TJSONValue:= (if pJ = nil then nil else pJ.FindValue('items'));

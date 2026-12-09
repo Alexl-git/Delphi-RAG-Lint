@@ -37,7 +37,6 @@ uses
   System.JSON,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
   DLT.T4e3.Common;
 
 const
@@ -48,8 +47,8 @@ const
     'ORMGEN DRIFT CONTROL: unlisted and stale drift both fail',
     'ORMGEN GOLDEN: text outside the DB-RAD regions unchanged (or SKIP without a connection / ORM3)');
 
-const
-  ORM3_ROOT = 'C:\Projects\DB\ORM3'; // dl:ok hardcoded-absolute-path@a1b2 -- REVIEWED 2026-12-06 DTEST4E: the runner's own default -Orm3 (read-only source copy)
+const  // dl:ok consecutive-declaration-section@f75c -- REVIEWED 2026-12-08 DTEST4E-LINT: test unit: const/type blocks grouped per runner scenario
+  ORM3_ROOT = 'C:\Projects\DB\ORM3'; // dl:ok hardcoded-absolute-path@7012 -- REVIEWED 2026-12-08 DTEST4E-LINT: the runner's own default -Orm3 (read-only source copy)
 
 procedure Golden(pSeq: TT4e3Seq; const pBin, pWork: string);
 begin

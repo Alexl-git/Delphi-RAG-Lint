@@ -57,7 +57,7 @@ binary off PATH. Always the full path above.
 
 - [ ] **1.3** *Indexes in use* names
       `C:\Projects\DataCopy\_D-RAG\DataCopy.sqlite` and
-      `C:\Projects\.drag-lint\library-Win64.sqlite`. Anything under a shared
+      `C:\Projects\.drag-lint\library-Win64-D13.sqlite`. Anything under a shared
       `C:\Projects\.drag-lint\<Repo>-<Project>.sqlite` is a **stale config**;
       that layout was retired.
 
@@ -69,7 +69,7 @@ binary off PATH. Always the full path above.
       $r = & $exe info --json `
              --db "C:\Projects\DataCopy\_D-RAG\DataCopy.sqlite" `
              --db "C:\Projects\DataCopy\Tests\_D-RAG\DataCopyTests.sqlite" `
-             --db "C:\Projects\.drag-lint\library-Win64.sqlite" 2>$null | ConvertFrom-Json
+             --db "C:\Projects\.drag-lint\library-Win64-D13.sqlite" 2>$null | ConvertFrom-Json
       $r.indexes | Format-Table path, verdict, indexer_stale, resolver_stale -AutoSize
       ```
 

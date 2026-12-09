@@ -99,7 +99,7 @@ begin
 end;
 
 /// <summary>CompileUnit: gated dcc64 of a bare unit against the fixture and the real DUnitX; ok = BUILD_EXITCODE=0, no Error.</summary>
-function CompileUnit(pFx: TT4e7Fx; const pPath, pTag: string; out pLog: string): Boolean;
+function CompileUnit(pFx: TT4e7Fx; const pPath, pTag: string; out pLog: string): Boolean;  // dl:ok parameter-type-too-wide@f1e3 -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
 begin
   var OutDir: string:= pFx.P('out_' + pTag);
   TDirectory.CreateDirectory(OutDir);

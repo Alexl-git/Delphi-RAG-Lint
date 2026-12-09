@@ -14,6 +14,7 @@ type
     btnXuBound: TButton;
     btnXuDead: TButton;
     btnXuRemote: TButton;
+    btnXuHomonym: TButton;
     procedure btnXuBoundClick(Sender: TObject);
     procedure xuChildBound(Sender: TObject);
     procedure xuRemoteAssigned(Sender: TObject);

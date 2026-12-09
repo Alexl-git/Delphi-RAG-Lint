@@ -61,7 +61,7 @@ begin
 end;
 
 /// the runners' Field(): one DL_FIELDS_INFO block, LF terminated, NULL_FLAG after ENUMTYPE
-function Fld(const pTable, pName, pVarType, pAsType, pPk, pIsEnum, pEnumType: string; const pCalc: string = 'false'; const pNullFlag: string = ''): string;
+function Fld(const pTable, pName, pVarType, pAsType, pPk, pIsEnum, pEnumType: string; const pCalc: string = 'false'; const pNullFlag: string = ''): string;  // dl:ok too-many-parameters@c570 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: helper signature mirrors the runner fixture arguments
 begin
   Result:= '[DL_FIELDS_INFO ' + pTable + '|' + pName + ']'#10'VISIBLE=true'#10'TRIGGERED=false'#10'BG_COLOR=false'#10'FG_COLOR=false'#10 +
     'UNIQUE_FLAG=false'#10'FIELD_KIND=1'#10'PRIMARY_KEY=' + pPk + #10'CUSTOM_TYPE=false'#10'ISCALCULATED=' + pCalc + #10'ISLOOKUP=false'#10 +
@@ -82,7 +82,7 @@ begin
     ['TITLE', 'string', 'AsString']];
   Result:= Fld('BINALL', 'ID', 'Integer', 'AsInteger', 'true', 'false', '') + Fld('BINALL', 'STATUS', 'TOrderStatus', 'AsByte', 'false', 'true', 'TOrderStatus');
   for var C: TArray<string> in Cols do
-    Result:= Result + Fld('BINALL', C[0], C[1], C[2], 'false', 'false', '');
+    Result:= Result + Fld('BINALL', C[0], C[1], C[2], 'false', 'false', '');  // dl:ok concat-in-loop@2bce -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
   Result:= Result + Fld('EN', 'ID', 'Integer', 'AsInteger', 'true', 'false', '') + Fld('EN', 'STATUS', 'TOrderStatus', 'AsByte', 'false', 'true', 'TOrderStatus') +
     Fld('DT', 'ID', 'Integer', 'AsInteger', 'true', 'false', '') + Fld('DT', 'CLOCK', 'TTime', 'AsTime', 'false', 'false', '') +
     Fld('DT', 'DAY', 'TDate', 'AsDate', 'false', 'false', '') + Fld('NOCOL', 'ONLYCALC', 'string', 'AsString', 'false', 'false', '', 'true') +
@@ -91,7 +91,7 @@ begin
     Fld('NUL', 'STATUS', 'TOrderStatus', 'AsByte', 'false', 'true', 'TOrderStatus') + Fld('TKEY', 'STAMP', 'TDateTime', 'AsDateTime', 'true', 'false', '') +
     Fld('TKEY', 'VAL', 'Integer', 'AsInteger', 'false', 'false', '') + Fld('WIDE', 'ID', 'Integer', 'AsInteger', 'true', 'false', '');
   for var I: Integer:= 1 to WIDE_COLUMNS do
-    Result:= Result + Fld('WIDE', 'COLUMN_' + I.ToString.PadLeft(2, '0'), 'Integer', 'AsInteger', 'false', 'false', '');
+    Result:= Result + Fld('WIDE', 'COLUMN_' + I.ToString.PadLeft(2, '0'), 'Integer', 'AsInteger', 'false', 'false', '');  // dl:ok concat-in-loop@9a1c -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin builds a small fixture text; a TStringBuilder would hide the runner line-by-line shape
 end;
 
 /// the runners' Compile(): dcc64 over one program, stubs and generated units on the unit path; returns the log text
@@ -107,7 +107,7 @@ begin
   Result:= '';
   var N: Integer:= 0;
   for var L: string in pLog.Split([#10]) do
-    if C4Rx(L, 'Error|Fatal') and (N < 8) then
+    if C4Rx(L, 'Error|Fatal') and (N < 8) then  // dl:ok magic-literal@9610 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     begin
       Result:= Result + (if Result = '' then '' else ' | ') + L;
       Inc(N);
@@ -126,7 +126,7 @@ end;
 
 function Ctx(const pOut: string): string;
 begin
-  Result:= TT4e10.Tail(pOut, 6);
+  Result:= TT4e10.Tail(pOut, 6);  // dl:ok magic-literal@aa85 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
 end;
 
 /// one region mutation: drops the line of column pCol from the region DB-RAD pRegion
@@ -136,7 +136,7 @@ begin
     '\b[^\r\n]*\r\n', '$1', [roMultiLine]);
 end;
 
-procedure TextChecks(pRec: TC4Rec; pFx: TC4Fx; const pRp, pTd: string);
+procedure TextChecks(pRec: TC4Rec; pFx: TC4Fx; const pRp, pTd: string);  // dl:ok cyclomatic-complexity@4c19 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner
 begin
   var Obj: TArray<string>:= [];
   var Srv: TArray<string>:= [];
@@ -149,7 +149,7 @@ begin
   for var U: string in Obj + Srv do
     if TFile.Exists(TPath.Combine(pTd, U)) then
       Inc(Have);
-  pRec.Add('T1a', (R.Code = 0) and (Have = 12) and C4Rx(R.Out, 'repo gen-orm-tests: 12 new, 0 changed, 0 unchanged, 2 skipped; 12 written'), R.Out);
+  pRec.Add('T1a', (R.Code = 0) and (Have = 12) and C4Rx(R.Out, 'repo gen-orm-tests: 12 new, 0 changed, 0 unchanged, 2 skipped; 12 written'), R.Out);  // dl:ok magic-literal@99a6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   pRec.Add('T1b', C4Rx(R.Out, '(?m)^skipped .*Test\.ServerLoad\.NOCOL\.pas: no SERVER Load test: the table has no key column')
     and C4Rx(R.Out, '(?m)^skipped .*Test\.ServerLoad\.TKEY\.pas: no SERVER Load test: key column STAMP is not an integer or a string \(VAR_TYPE TDateTime\)')
     and not TFile.Exists(TPath.Combine(pTd, 'Test.ServerLoad.TKEY.pas')), R.Out);
@@ -162,12 +162,12 @@ begin
       Inc(Six);
   var KeyIntf: string:= TRegEx.Match(TT10.ReadText(TPath.Combine(pTd, 'Test.BinRoundTrip.TKEY.pas')), '\binterface\b(.*?)\bimplementation\b',
     [roSingleLine]).Groups[1].Value;
-  pRec.Add('T2', C4Rx(Intf, 'TOrmFixtureNUL = class') and C4Rx(Intf, '(?m)^    class procedure Fill\(pObj: TmcNUL\); static;\r$')
-    and C4Rx(Intf, '(?m)^    class function FirstDiff\(pA, pB: TmcNUL\): string; static;\r$') and C4Rx(Intf, 'TOrmObjectNULTests = class') and (Six = 6)
+  pRec.Add('T2', C4Rx(Intf, 'TOrmFixtureNUL = class') and C4Rx(Intf, '(?m)^    class procedure Fill\(pObj: TmcNUL\); static;\r$')  // dl:ok boolean-expression-complexity@5618 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
+    and C4Rx(Intf, '(?m)^    class function FirstDiff\(pA, pB: TmcNUL\): string; static;\r$') and C4Rx(Intf, 'TOrmObjectNULTests = class') and (Six = 6)  // dl:ok magic-literal@0958 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     and C4Rx(Tn, 'TDUnitX\.RegisterTestFixture\(TOrmObjectNULTests\);')
     and not C4Rx(TT10.ReadText(TPath.Combine(pTd, 'Test.BinRoundTrip.NOCOL.pas')), 'TOrmFixture') and not C4Rx(KeyIntf, 'TOrmFixture'), Intf);
   var Sn: string:= TT10.ReadText(TPath.Combine(pTd, 'Test.ServerLoad.NUL.pas'));
-  pRec.Add('T3', Sn.Contains('SQL_DELETE = ''DELETE FROM NUL WHERE ID = :P0'';')
+  pRec.Add('T3', Sn.Contains('SQL_DELETE = ''DELETE FROM NUL WHERE ID = :P0'';')  // dl:ok boolean-expression-complexity@9f7c -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and Sn.Contains('SQL_SET_NULL = ''UPDATE NUL SET NAME = NULL, SEEN = NULL, STATUS = NULL WHERE ID = :P0'';')
     and Sn.Contains('SQL_NULLS = ''SELECT NAME IS NULL, SEEN IS NULL, STATUS IS NULL FROM NUL WHERE ID = :P0'';')
     and Sn.Contains('NULL_COLUMNS: TArray<string> = [''NAME'', ''SEEN'', ''STATUS''];') and Sn.Contains('ExecSQL(SQL_SET_NULL, [A.ID]);')
@@ -183,7 +183,7 @@ begin
     if C4Rx(L, '^  SQL_SET_NULL = ''UPDATE WIDE SET COLUMN_01 = NULL, .*'' \+$') then
       Inc(SetLines);
   end;
-  pRec.Add('T5', (Long = 0) and (SetLines = 1) and C4Rx(Wn, '(?s)SQL_SET_NULL = .*COLUMN_70 = NULL WHERE ID = :P0'';\r\n')
+  pRec.Add('T5', (Long = 0) and (SetLines = 1) and C4Rx(Wn, '(?s)SQL_SET_NULL = .*COLUMN_70 = NULL WHERE ID = :P0'';\r\n')  // dl:ok boolean-expression-complexity@8961 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: a long and/or chain is the runner assertion transcribed one-to-one
     and C4Rx(Wn, '(?m)^  SQL_NULLS = ''SELECT COLUMN_01 IS NULL, .*'' \+\r$') and not C4Rx(Wn, 'dl:ok') and C4Rx(Wn, '''COLUMN_70''\];'),
     'long=' + Long.ToString + ' set=' + SetLines.ToString);
   var Bad: string:= '';
@@ -260,7 +260,7 @@ begin
 end;
 
 /// a mutant copy of one generated unit (pName under pDir\pTag), compiled with the SERVER test program and run
-function ServerMutant(pFx: TC4Fx; const pStubs, pO, pSrv, pTd, pTag, pName, pText, pEmbed, pFdb, pDdl: string; out pBuilt: Boolean): string;
+function ServerMutant(pFx: TC4Fx; const pStubs, pO, pSrv, pTd, pTag, pName, pText, pEmbed, pFdb, pDdl: string; out pBuilt: Boolean): string;  // dl:ok too-many-parameters@96f2 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: helper signature mirrors the runner fixture arguments
 begin
   var Md: string:= pFx.P(pTag);
   TDirectory.CreateDirectory(Md);

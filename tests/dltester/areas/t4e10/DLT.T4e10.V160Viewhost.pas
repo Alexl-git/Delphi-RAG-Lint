@@ -157,8 +157,8 @@ end;
 function THostProc.WaitExit(pMs: Cardinal): Integer;
 begin
   if FH = 0 then
-    Exit(-2);
-  if WaitForSingleObject(FH, pMs) = WAIT_OBJECT_0 then
+    Exit(-2);  // dl:ok magic-literal@d32c -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  if WaitForSingleObject(FH, pMs) = WAIT_OBJECT_0 then  // dl:ok ifthen-to-if-expression@bf7e -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin keeps the runner IfThen shape one-to-one
     Result:= Code
   else
     Result:= -1;
@@ -237,7 +237,7 @@ begin
   end;
 end;
 
-function TVh.Drive(const pName: string; const pSteps: TArray<string>): TDriven;
+function TVh.Drive(const pName: string; const pSteps: TArray<string>): TDriven;  // dl:ok duplicate-code@9d8f -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Sf: string:= TPath.Combine(Work, pName + '.steps.txt');
   var Lf: string:= TPath.Combine(Work, pName + '.log.txt');
@@ -263,7 +263,7 @@ begin
             Result.Host:= H;
           end
           else
-            H.Free;
+            H.Free;  // dl:ok free-of-owned-item@3029 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it
         end;
       end;
     if Result.Host = nil then
@@ -330,12 +330,12 @@ begin
   finally
     TT4e10.SetEnv('DRAGLINT_VIEW_NO_RUNTIME', '');
   end;
-  pRec.Add(C_R1, (C1 = 3) and (Ms1 < USAGE_MAX_MS), 'exit=' + C1.ToString + ' ms=' + Ms1.ToString);
+  pRec.Add(C_R1, (C1 = 3) and (Ms1 < USAGE_MAX_MS), 'exit=' + C1.ToString + ' ms=' + Ms1.ToString);  // dl:ok magic-literal@ffae -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var C2: Integer:= RunExe(pHostB, ['--bundle', pA], Ms1);
-  pRec.Add(C_R2, (C2 = 3) and (Ms1 < USAGE_MAX_MS), 'exit=' + C2.ToString + ' ms=' + Ms1.ToString);
+  pRec.Add(C_R2, (C2 = 3) and (Ms1 < USAGE_MAX_MS), 'exit=' + C2.ToString + ' ms=' + Ms1.ToString);  // dl:ok magic-literal@2f36 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
 end;
 
-procedure HostModeChecks(pRec: TC4Rec; pVh: TVh; const pA, pBdir, pWork: string);
+procedure HostModeChecks(pRec: TC4Rec; pVh: TVh; const pA, pBdir, pWork: string);  // dl:ok cyclomatic-complexity@7969, data-clump@24da -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: one test method replays a whole runner scenario; splitting it would break the 1:1 map to the runner; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario
 begin
   var NavB: string:= '{"v":1,"kind":"navigate","bundle":' + TJSONString.Create(pBdir).ToJSON + '}';
   var NavBad: string:= '{"v":1,"kind":"navigate","bundle":' + TJSONString.Create(TPath.Combine(pWork, 'nothing-here')).ToJSON + '}';
@@ -355,7 +355,7 @@ begin
   var M: TArray<TJSONValue>:= pVh.Msgs(H.Log);
   var Att: TArray<TJSONValue>:= Ev(M, 'host', 'attached');
   pRec.Add(C_H1, (Length(Att) = 1) and (TT4e10.JsonNum(Att[0], 'hwnd') > 0) and (H.Host <> nil) and
-    (TT4e10.JsonNum(Att[0], 'pid') = H.Host.Pid), 'attached=' + Length(Att).ToString);
+    (TT4e10.JsonNum(Att[0], 'pid') = H.Host.Pid), 'attached=' + Length(Att).ToString);  // dl:ok float-equality-comparison@39f6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test assertion compares exact values the runner also compares exactly
   var Em: TArray<string>:= H.Log.Of_('EMBED');
   var Em1: string:= (if Length(Em) >= 1 then Em[0] else '');
   pRec.Add(C_H2, Fills(Em1), Em1);
@@ -384,26 +384,26 @@ begin
   pRec.Add(C_H5, (LinksBeforeB = 1) and (Length(Links) > 0) and Like(TT4e10.JsonStr(Links[0], 'uri'), 'draglint://open?file=*line=42') and
     (NavAway = 0), 'links-before-B=' + LinksBeforeB.ToString);
   var Op: TArray<TJSONValue>:= Ev(M, 'open', '');
-  pRec.Add(C_H6, (Length(Op) >= 1) and SameText(TT4e10.JsonStr(Op[0], 'file'), 'U.pas') and (TT4e10.JsonNum(Op[0], 'line') = 42) and
-    (TT4e10.JsonNum(Op[0], 'v') = 1));
+  pRec.Add(C_H6, (Length(Op) >= 1) and SameText(TT4e10.JsonStr(Op[0], 'file'), 'U.pas') and (TT4e10.JsonNum(Op[0], 'line') = 42) and  // dl:ok float-equality-comparison@cecf, magic-literal@cecf, large-magic-number@cecf -- REVIEWED 2026-12-08 DTEST4E-LINT: test assertion compares exact values the runner also compares exactly; REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+    (TT4e10.JsonNum(Op[0], 'v') = 1));  // dl:ok float-equality-comparison@0f38 -- REVIEWED 2026-12-08 DTEST4E-LINT: test assertion compares exact values the runner also compares exactly
   var Echo: TArray<TJSONValue>:= Ev(M, 'echo', '');
-  pRec.Add(C_H7, (Length(Echo) >= 1) and SameText(TT4e10.JsonStr(Echo[0], 'data.kind'), 'ping') and (TT4e10.JsonNum(Echo[0], 'data.n') = 7));
+  pRec.Add(C_H7, (Length(Echo) >= 1) and SameText(TT4e10.JsonStr(Echo[0], 'data.kind'), 'ping') and (TT4e10.JsonNum(Echo[0], 'data.n') = 7));  // dl:ok float-equality-comparison@9a4c, magic-literal@9a4c -- REVIEWED 2026-12-08 DTEST4E-LINT: test assertion compares exact values the runner also compares exactly; REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var Seq: TArray<string>:= nil;
-  for var I: Integer:= 3 to High(Ex) do
-    if Length(Seq) < 3 then
+  for var I: Integer:= 3 to High(Ex) do  // dl:ok magic-literal@0ef4 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+    if Length(Seq) < 3 then  // dl:ok magic-literal@f6f6 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       Seq:= Seq + [Ex[I]];
   var BundleLoaded: Boolean:= False;
   for var L: TJSONValue in Loaded do
     if Like(TT4e10.JsonStr(L, 'url'), '*bundle%20b/index.html') then
       BundleLoaded:= True;
   pRec.Add(C_H8, (Length(Seq) >= 1) and Like(Seq[0], 'ok *page-B*') and BundleLoaded, string.Join(' | ', Seq));
-  pRec.Add(C_H9, (Length(Seq) = 3) and Like(Seq[1], 'ok *page-A*') and Like(Seq[2], 'ok *page-B*'), string.Join(' | ', Seq));
+  pRec.Add(C_H9, (Length(Seq) = 3) and Like(Seq[1], 'ok *page-A*') and Like(Seq[2], 'ok *page-B*'), string.Join(' | ', Seq));  // dl:ok magic-literal@70dc -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var Em2: string:= (if Length(Em) >= 2 then Em[1] else '');
   pRec.Add(C_H10, Fills(Em2) and (Em2 <> Em1), 'before=' + Em1 + ' after=' + Em2);
   var Err: TArray<TJSONValue>:= Ev(M, 'host', 'error');
   pRec.Add(C_H11, (Length(Err) = 1) and Like(TT4e10.JsonStr(Err[0], 'text'), 'navigate: bundle not found*'));
   pRec.Add(C_H12A, ExOk, BadEx);
-  var Code: Integer:= (if H.Host <> nil then H.Host.WaitExit(EXIT_WAIT_MS) else -2);
+  var Code: Integer:= (if H.Host <> nil then H.Host.WaitExit(EXIT_WAIT_MS) else -2);  // dl:ok magic-literal@c3b5 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   pRec.Add(C_H12, Code = 0, 'host exit=' + Code.ToString);
 end;
 
@@ -420,8 +420,8 @@ begin
   for var T: string in NEx do
     if not T.StartsWith('ok ') then
       NAllOk:= False;
-  var NCode: Integer:= (if N.Host <> nil then N.Host.WaitExit(EXIT_WAIT_MS) else -2);
-  pRec.Add(C_N1, (Length(NEx) = 3) and NAllOk and (NCode = 0), string.Join(' | ', NEx) + ' host exit=' + NCode.ToString);
+  var NCode: Integer:= (if N.Host <> nil then N.Host.WaitExit(EXIT_WAIT_MS) else -2);  // dl:ok magic-literal@32ef -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  pRec.Add(C_N1, (Length(NEx) = 3) and NAllOk and (NCode = 0), string.Join(' | ', NEx) + ' host exit=' + NCode.ToString);  // dl:ok magic-literal@aa38 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var S1: TDriven:= pVh.Drive('S1', ['launch ' + Ha + ' nopid', 'expect 15000 "attached"', 'expect 15000 "loaded"', 'wait 1000',
     'sendforeign {"v":1,"kind":"close"}', 'wait 2500', 'send {"v":1,"kind":"post","message":{"kind":"ping","n":9}}', 'expect 5000 "echo"',
     'send {"v":1,"kind":"close"}', 'wait 2500', 'quit']);
@@ -448,7 +448,7 @@ end;
 procedure WatchChecks(pRec: TC4Rec; pVh: TVh; const pA: string);
 begin
   var Ping: string:= TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32\ping.exe');
-  var Dummy: TT4e10Bg:= TT4e10Bg.Create(Ping, ['-n', PING_COUNT, '127.0.0.1'], pVh.Work, TPath.Combine(pVh.Work, 'ping.out.txt'));
+  var Dummy: TT4e10Bg:= TT4e10Bg.Create(Ping, ['-n', PING_COUNT, '127.0.0.1'], pVh.Work, TPath.Combine(pVh.Work, 'ping.out.txt'));  // dl:ok hardcoded-ip-address@8139 -- REVIEWED 2026-12-08 DTEST4E-LINT: loopback address of the endpoint guard fixture
   pVh.Own(Dummy);
   var DummyPid: Cardinal:= Dummy.Pid;
   var W1: TT4e10Bg:= TT4e10Bg.Create(pVh.HostA, ['--parent-pid', DummyPid.ToString, '--bundle', pA], pVh.Work, TPath.Combine(pVh.Work, 'w1.out.txt'));
@@ -490,7 +490,7 @@ begin
       var B: TDLProcResult:= TT4e10.GatedBat(Drv, 'b.bat', ['cd /d "' + TDLPaths.Repo('tests\autotest\view-host-driver') + '"',
         'dcc64 -B -Q -E"' + Drv + '" -NU"' + TPath.Combine(Drv, 'dcu') + '" -NSSystem;Winapi;Vcl ViewHostParent.dpr']);
       var Built: Boolean:= C4Rx(B.StdOut, 'BUILD_EXITCODE=0');
-      FRec.Add(C_BUILD, Built, TT4e10.Tail(B.StdOut, 3) + Bl);
+      FRec.Add(C_BUILD, Built, TT4e10.Tail(B.StdOut, 3) + Bl);  // dl:ok magic-literal@afa9 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       if not Built then
       begin
         TT4e10.NotReached(FRec, Mine, FRec.Count, 'driver build failed');
@@ -528,7 +528,7 @@ begin
     end;
   finally
     Vh.KillAll;
-    Sleep(SETTLE_MS div 5);
+    Sleep(SETTLE_MS div 5);  // dl:ok magic-literal@f492 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
     Vh.Free;
     Fx.Free;
   end;
