@@ -39,7 +39,7 @@ uses
   DLT.T4fs13.Common;
 
 const
-  LibSource = 'C:\Projects\.drag-lint\library-Win32-D13.sqlite';  // dl:ok hardcoded-absolute-path@0000 -- REVIEWED 2026-12-09 DTEST4F: the runner's -LibDb default; only copied into the run's scratch folder, never given to an engine
+  LibSource = 'C:\Projects\.drag-lint\library-Win32-D13.sqlite';  // dl:ok hardcoded-absolute-path@5e60 -- REVIEWED 2026-12-09 DTEST4F: the runner's -LibDb default; only copied into the run's scratch folder, never given to an engine
   IdLib1 = 'library-Win32 answers the query that sent two readers to grep';
   IdLib2 = 'and the answer is not truncated';
   Phrase = 'stored IsColorStored';

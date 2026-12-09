@@ -44,7 +44,7 @@ const
   IdW2 = 'W2 plain Remove-WorkDir removes the dir';
   IdW3 = 'W3 sweep removes the dead runner pid dir (count 1), not another pid';
   IdW4 = 'W4 real runner ran (PASS or SKIP) and left no new library-copy.sqlite';
-  FakePidBase = 2000000000;
+  FakePidBase = 2000000000;  // dl:ok unreadable-literal@0005 -- REVIEWED 2026-12-09 DTEST4F: fake PID base value mirrors the runner constant
   FakePidSpan = 99999;
 
 procedure NewPlanted(const pPath: string);

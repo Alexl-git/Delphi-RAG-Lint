@@ -213,7 +213,7 @@ begin
       Result:= Result + [L];
 end;
 
-procedure TDLT4fs13ProptreeProgressTest.ArmsAtoE(pFx: TC4Fx; const pEng: string);
+procedure TDLT4fs13ProptreeProgressTest.ArmsAtoE(pFx: TC4Fx; const pEng: string);  // dl:ok unused-parameter@d784 -- REVIEWED 2026-12-09 DTEST4F: parameter kept so the arm procedure signature matches its sibling arms
 begin
   pFx.Put('fx\ProgFix.pas', ProgFixSrc);
   pFx.Put('fx\ProgForm.pas', ProgFormSrc);
@@ -328,7 +328,7 @@ begin
   var Jn: TJSONValue:= CutJson(N.StdOut);
   try
     var Cw: Integer:= Props(Jw);
-    var Cn: Integer:= (if Jn = nil then -2 else Props(Jn));
+    var Cn: Integer:= (if Jn = nil then -2 else Props(Jn));  // dl:ok magic-literal@d67d -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
     FRec.Add(IdB8, (Jw <> nil) and (StrOf(Jw, 'schema') = 'proptree/2') and (Cw = Cn) and (Cw > 0), 'with=' + IntToStr(Cw) + ' without=' + IntToStr(Cn));
   finally
     Jw.Free;

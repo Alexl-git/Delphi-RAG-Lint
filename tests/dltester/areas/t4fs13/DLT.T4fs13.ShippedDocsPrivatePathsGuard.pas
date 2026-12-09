@@ -62,7 +62,7 @@ const
     (KindMachine, '\balexanderl\b|\bHTRTEST\b|\bALEX9\b|\bMICDATA_D\b'),
     (KindDb, '(?i)(?<![\w-])(' + PrivateNames + ')\.(sqlite|dlrepo|fdb|gdb)\b|(?i)\bMICRONITEV6A\b'),
     (KindMail, '(?i)\b[A-Z0-9._%+-]+@(?!example\.)[A-Z0-9-]+\.(com|net|org|us|io|ru)\b'),
-    (KindPass, '(?i)\b(masterkey|password=(?!\.\.\.|<|\*|hunter2\b|%|\$|["''`;\s)])\w{3,})'));
+    (KindPass, '(?i)\b(masterkey|password=(?!\.\.\.|<|\*|hunter2\b|%|\$|["''`;\s)])\w{3,})'));  // dl:ok hardcoded-connection-string@ce06 -- REVIEWED 2026-12-09 DTEST4F: scanner control text for the private-path guard, not a connection the twin opens
   BadControls: array[0..9, 0..1] of string = (
     (KindPath, 'index --project C:\Projects\DB\X\CLIENT\App.dproj'),
     (KindPath, '"db": "C:\\Projects\\.drag-lint\\library-Win64.sqlite"'),
@@ -73,10 +73,10 @@ const
     (KindDb, 'Verified against MICRONITEV6A.FDB'),
     (KindDb, 'ORM3-Interfaces.sqlite'),
     (KindMail, 'write to someone@company.com'),
-    (KindPass, 'User=SYSDBA;Password=s3cret'));
-  SilentControls: array[0..8] of string = ('C:\Projects\MyApp\CLIENT\MyApp.dproj', 'C:\Projects\MyTool\_D-RAG\MyTool.sqlite',
-    'C:\drag-lint-index\library-Win32.sqlite', 'Measured on ORM3 CLIENT: 14 of 117', 'Micronite, our quality software', 'C:\Users\<you>\AppData',
-    'Password=...;DriverID=FB', 'C:\Projects\YADF\YADF.dproj', 'a `.fdb` file');
+    (KindPass, 'User=SYSDBA;Password=s3cret'));  // dl:ok hardcoded-connection-string@82f5 -- REVIEWED 2026-12-09 DTEST4F: scanner control text for the private-path guard, not a connection the twin opens
+  SilentControls: array[0..8] of string = ('C:\Projects\MyApp\CLIENT\MyApp.dproj', 'C:\Projects\MyTool\_D-RAG\MyTool.sqlite',  // dl:ok hardcoded-absolute-path@ac2e -- REVIEWED 2026-12-09 DTEST4F: path text is fixture or scanner control data, never opened as a path by the twin
+    'C:\drag-lint-index\library-Win32.sqlite', 'Measured on ORM3 CLIENT: 14 of 117', 'Micronite, our quality software', 'C:\Users\<you>\AppData',  // dl:ok hardcoded-absolute-path@3281 -- REVIEWED 2026-12-09 DTEST4F: path text is fixture or scanner control data, never opened as a path by the twin
+    'Password=...;DriverID=FB', 'C:\Projects\YADF\YADF.dproj', 'a `.fdb` file');  // dl:ok hardcoded-absolute-path@0965 -- REVIEWED 2026-12-09 DTEST4F: path text is fixture or scanner control data, never opened as a path by the twin
 
 type
   THit = record
@@ -116,7 +116,7 @@ end;
 procedure Expand(const pRepo, pRel: string; pInto: TList<string>);
 begin
   var P: string:= TPath.GetFullPath(TPath.Combine(pRepo, pRel.Replace('/', '\')));
-  if (Pos('*', P) > 0) or (Pos('?', P) > 0) then
+  if (Pos('*', P) > 0) or (Pos('?', P) > 0) then  // dl:ok pos-for-contains@7193 -- REVIEWED 2026-12-09 DTEST4F: mirrors the runner's IndexOf/-like test with the same arms; kept for parity
   begin
     var Dir: string:= ExtractFileDir(P);
     if TDirectory.Exists(Dir) then

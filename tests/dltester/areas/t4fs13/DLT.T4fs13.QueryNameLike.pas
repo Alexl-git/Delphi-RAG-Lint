@@ -125,7 +125,7 @@ begin
 
     // check 6 -- the cap announces itself, and only when it truncates
     var Cap: TDLProcResult:= Q(['--name-like', 'store', '--limit', '3']);
-    FRec.Add('--limit caps the result set', MatchCount(Cap.StdOut) = 3, 'got ' + IntToStr(MatchCount(Cap.StdOut)));
+    FRec.Add('--limit caps the result set', MatchCount(Cap.StdOut) = 3, 'got ' + IntToStr(MatchCount(Cap.StdOut)));  // dl:ok magic-literal@203e -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
     FRec.Add('and SAYS so -- a silent cap reads as the whole answer', TT4s13.RxI(Cap.StdOut, 'LIMIT REACHED'));
     var NoCap: TDLProcResult:= Q(['--name-like', 'qlitesymbol', '--limit', '50']);
     FRec.Add('no cap notice when the result fits well inside --limit', not TT4s13.RxI(NoCap.StdOut, 'LIMIT REACHED'));
@@ -141,7 +141,7 @@ begin
       if Valid then
       begin
         var First: TJSONValue:= if Doc is TJSONArray then TJSONArray(Doc).Items[0] else Doc;
-        if (First is TJSONObject) and (TJSONObject(First).GetValue('match_kind') <> nil) then
+        if (First is TJSONObject) and (TJSONObject(First).GetValue('match_kind') <> nil) then  // dl:ok ifthen-to-if-expression@99ac -- REVIEWED 2026-12-09 DTEST4F: two-branch assignment mirrors the runner's if/else; behaviour identical
           Kind:= TJSONObject(First).GetValue('match_kind').Value
         else
           Kind:= '';

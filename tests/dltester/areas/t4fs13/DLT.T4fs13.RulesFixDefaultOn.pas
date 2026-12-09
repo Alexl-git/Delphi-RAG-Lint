@@ -358,7 +358,7 @@ begin
     (Txt(TPath.Combine(D10, 'uForm.dfm')) = DfmPlain.Replace(#10, #13#10)) and (not TH12.Match(O, 'dfm-unindexed')), Say(O, 'skipped|autofix'));
 end;
 
-procedure CChecks(pRec: TC4Rec; const pRun: TRun);
+procedure CChecks(pRec: TC4Rec; const pRun: TRun);  // dl:ok duplicate-code@5270 -- REVIEWED 2026-12-09 DTEST4F: repeated check block mirrors the runner's repeated block; one twin per runner
 begin
   var D11: string:= NewProject(pRun, 'BareRead', ['uBare.pas', BareUnit], [], []);
   var Cfg11: string:= TPath.Combine(D11, 'drag-lint-lint.json');

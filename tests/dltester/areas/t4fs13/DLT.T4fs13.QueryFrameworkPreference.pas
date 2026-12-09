@@ -145,11 +145,11 @@ begin
       var FmxDb: string:= TPath.Combine(Work, 'fmxproj.sqlite');
       var BothDb: string:= TPath.Combine(Work, 'bothproj.sqlite');
       var Pairs: array[0..3, 0..1] of string;
-      Pairs[0, 0]:= LibSrc;  Pairs[0, 1]:= LibDb;
-      Pairs[1, 0]:= VclSrc;  Pairs[1, 1]:= VclDb;
-      Pairs[2, 0]:= FmxSrc;  Pairs[2, 1]:= FmxDb;
-      Pairs[3, 0]:= BothSrc; Pairs[3, 1]:= BothDb;
-      for var I: Integer:= 0 to 3 do
+      Pairs[0, 0]:= LibSrc;  Pairs[0, 1]:= LibDb;  // dl:ok multiple-statements-per-line@6b6c -- REVIEWED 2026-12-09 DTEST4F: one-line statement group mirrors the runner's one-line form; behaviour identical
+      Pairs[1, 0]:= VclSrc;  Pairs[1, 1]:= VclDb;  // dl:ok multiple-statements-per-line@d8c2 -- REVIEWED 2026-12-09 DTEST4F: one-line statement group mirrors the runner's one-line form; behaviour identical
+      Pairs[2, 0]:= FmxSrc;  Pairs[2, 1]:= FmxDb;  // dl:ok multiple-statements-per-line@1139 -- REVIEWED 2026-12-09 DTEST4F: one-line statement group mirrors the runner's one-line form; behaviour identical
+      Pairs[3, 0]:= BothSrc; Pairs[3, 1]:= BothDb;  // dl:ok multiple-statements-per-line@b513 -- REVIEWED 2026-12-09 DTEST4F: one-line statement group mirrors the runner's one-line form; behaviour identical
+      for var I: Integer:= 0 to 3 do  // dl:ok magic-literal@64dd -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
       begin
         var R: TDLProcResult:= Probe.Run(['index', Pairs[I, 0], '--db', TT4fDb.Guard(Pairs[I, 1]), '--quiet']);
         FRec.Add('index ' + ExtractFileName(Pairs[I, 1]), R.ExitCode = 0, 'exit=' + IntToStr(R.ExitCode) + '; ' + R.Both);
@@ -158,7 +158,7 @@ begin
       // POSITIVE CONTROL -- no project context
       var Bare: TArray<string>:= Probe.QNames([LibDb]);
       var BareExit: Integer:= Probe.LastExit;
-      FRec.Add('precondition: the library fixture declares TEdit three times', Length(Bare) = 3, 'rows=' + IntToStr(Length(Bare)) + ' [' + Order(Bare) + ']');
+      FRec.Add('precondition: the library fixture declares TEdit three times', Length(Bare) = 3, 'rows=' + IntToStr(Length(Bare)) + ' [' + Order(Bare) + ']');  // dl:ok magic-literal@e915 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
       FRec.Add('ASSERT: with NO project context the FMX row is still first (ORDER BY qualified_name)', SameText(At(Bare, 0), 'FMX.Edit.TEdit'), 'first=' + At(Bare, 0));
       FRec.Add('control: the bare lookup exits 0', BareExit = 0, 'exit=' + IntToStr(BareExit));
 
@@ -167,14 +167,14 @@ begin
       FRec.Add('ASSERT: Vcl.StdCtrls.TEdit is first', SameText(At(Vcl, 0), 'Vcl.StdCtrls.TEdit'), 'order=[' + Order(Vcl) + ']');
       FRec.Add('ASSERT: FMX.Edit.TEdit is LAST -- the rejected framework, not merely not-first', SameText(At(Vcl, -1), 'FMX.Edit.TEdit'), 'order=[' + Order(Vcl) + ']');
       FRec.Add('ASSERT: shared ground stays in the MIDDLE, ahead of the rejected framework', SameText(At(Vcl, 1), 'Shared.Common.TEdit'), 'order=[' + Order(Vcl) + ']');
-      FRec.Add('control: nothing was FILTERED -- still three rows', Length(Vcl) = 3, 'rows=' + IntToStr(Length(Vcl)));
+      FRec.Add('control: nothing was FILTERED -- still three rows', Length(Vcl) = 3, 'rows=' + IntToStr(Length(Vcl)));  // dl:ok magic-literal@932b -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
 
       // an FMX project
       var Fmx: TArray<string>:= Probe.QNames([LibDb, FmxDb]);
       FRec.Add('ASSERT: FMX.Edit.TEdit is first', SameText(At(Fmx, 0), 'FMX.Edit.TEdit'), 'order=[' + Order(Fmx) + ']');
       FRec.Add('ASSERT: Vcl.StdCtrls.TEdit is LAST', SameText(At(Fmx, -1), 'Vcl.StdCtrls.TEdit'), 'order=[' + Order(Fmx) + ']');
       FRec.Add('ASSERT: shared ground stays in the MIDDLE here too', SameText(At(Fmx, 1), 'Shared.Common.TEdit'), 'order=[' + Order(Fmx) + ']');
-      FRec.Add(IdFiltered2, Length(Fmx) = 3, 'rows=' + IntToStr(Length(Fmx)));
+      FRec.Add(IdFiltered2, Length(Fmx) = 3, 'rows=' + IntToStr(Length(Fmx)));  // dl:ok magic-literal@b1c9 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
       FRec.Add('ASSERT: the two project cases disagree, so the project is what decided', not SameText(At(Vcl, 0), At(Fmx, 0)), 'vcl-first=' + At(Vcl, 0) + ' fmx-first=' + At(Fmx, 0));
 
       // a tie

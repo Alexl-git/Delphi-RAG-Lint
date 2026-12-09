@@ -254,38 +254,38 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4fs13-rffp');
   try
     var H: THits:= GetHits(Fx, 'forwith.pas', Src1, 'for-bound-modified-in-body');
-    FRec.Add(Id1a, not H.Has(8), JoinHits(H));
-    FRec.Add(Id1b, H.Has(20), JoinHits(H));
+    FRec.Add(Id1a, not H.Has(8), JoinHits(H));  // dl:ok magic-literal@cc10 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
+    FRec.Add(Id1b, H.Has(20), JoinHits(H));  // dl:ok magic-literal@6c82 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
 
     H:= GetHits(Fx, 'concat.pas', Src2, 'concat-in-loop');
-    FRec.Add(Id2a, not H.Has(12), JoinHits(H));
-    FRec.Add(Id2b, not H.Has(13), JoinHits(H));
-    FRec.Add(Id2c, not H.Has(14), JoinHits(H));
-    FRec.Add(Id2d, H.Has(15), JoinHits(H));
+    FRec.Add(Id2a, not H.Has(12), JoinHits(H));  // dl:ok magic-literal@7ca1 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
+    FRec.Add(Id2b, not H.Has(13), JoinHits(H));  // dl:ok magic-literal@e9fe -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
+    FRec.Add(Id2c, not H.Has(14), JoinHits(H));  // dl:ok magic-literal@040b -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
+    FRec.Add(Id2d, H.Has(15), JoinHits(H));  // dl:ok magic-literal@7476 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
 
     H:= GetHits(Fx, 'magic.pas', Src4, 'compiler-magic-comments');
-    FRec.Add(Id4a, H.Has(6) and H.Has(10), JoinHits(H));
+    FRec.Add(Id4a, H.Has(6) and H.Has(10), JoinHits(H));  // dl:ok magic-literal@67aa -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
     FRec.Add(Id4b, TRegEx.IsMatch(H.Out, 'raise ENotImplemented'));
     H:= GetHits(Fx, 'magic2.pas', Src4b, 'compiler-magic-comments');
-    FRec.Add(Id4c, H.Has(15), JoinHits(H));
+    FRec.Add(Id4c, H.Has(15), JoinHits(H));  // dl:ok magic-literal@5291 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
     FRec.Add(Id4d, not H.Has(Line4d), JoinHits(H));
     FRec.Add(Id4e, not H.Has(Line4e), JoinHits(H));
     FRec.Add(Id4f, not H.Has(Line4f), JoinHits(H));
 
     H:= GetHits(Fx, 'shared.pas', Src5, 'shared-marker-legacy-shape');
-    FRec.Add(Id5a, H.Has(4), JoinHits(H));
-    FRec.Add(Id5b, not H.Has(6), JoinHits(H));
-    FRec.Add(Id5c, not H.Has(1) and not H.Has(5), JoinHits(H));
-    FRec.Add(Id5d, not H.Has(7), JoinHits(H));
+    FRec.Add(Id5a, H.Has(4), JoinHits(H));  // dl:ok magic-literal@cb8c -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
+    FRec.Add(Id5b, not H.Has(6), JoinHits(H));  // dl:ok magic-literal@b7da -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
+    FRec.Add(Id5c, not H.Has(1) and not H.Has(5), JoinHits(H));  // dl:ok magic-literal@b483 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
+    FRec.Add(Id5d, not H.Has(7), JoinHits(H));  // dl:ok magic-literal@28a7 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
 
     H:= GetHits(Fx, 'tc.pas', Src6, 'unsafe-typecast-without-is');
-    FRec.Add(Id6a, H.Has(6), JoinHits(H));
-    FRec.Add(Id6b, H.Has(7), JoinHits(H));
-    FRec.Add(Id6c, not H.Has(8) and not H.Has(9), JoinHits(H));
-    FRec.Add(Id6d, not H.Has(10), JoinHits(H));
+    FRec.Add(Id6a, H.Has(6), JoinHits(H));  // dl:ok magic-literal@fc30 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
+    FRec.Add(Id6b, H.Has(7), JoinHits(H));  // dl:ok magic-literal@cbe3 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
+    FRec.Add(Id6c, not H.Has(8) and not H.Has(9), JoinHits(H));  // dl:ok magic-literal@9419 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
+    FRec.Add(Id6d, not H.Has(10), JoinHits(H));  // dl:ok magic-literal@b0f8 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
 
     H:= GetHits(Fx, 'nmb.pas', Src7, 'nonminimal-bool');
-    FRec.Add(Id7a, H.Has(6), JoinHits(H));
+    FRec.Add(Id7a, H.Has(6), JoinHits(H));  // dl:ok magic-literal@35db -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
     FRec.Add(Id7b, TRegEx.IsMatch(H.Out, 'A not in S'));
 
     if TT3s5bLib.Available then

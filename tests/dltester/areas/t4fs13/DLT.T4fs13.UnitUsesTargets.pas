@@ -114,7 +114,7 @@ end;
 
 function TargetsOf(const pDb, pUnit: string): TArray<string>;
 begin
-  Result:= SqlRows(pDb, 'SELECT DISTINCT f.path FROM unit_uses u JOIN files f ON f.id=u.target_file_id WHERE LOWER(u.unit_name) = LOWER(''' + pUnit + ''')');
+  Result:= SqlRows(pDb, 'SELECT DISTINCT f.path FROM unit_uses u JOIN files f ON f.id=u.target_file_id WHERE LOWER(u.unit_name) = LOWER(''' + pUnit + ''')');  // dl:ok sql-injection-concat@e78d -- REVIEWED 2026-12-09 DTEST4F: fixed probe SQL on a scratch DB; no external input
 end;
 
 function SoleTarget(const pRows: TArray<string>; const pExpect: string): Boolean;

@@ -79,7 +79,7 @@ begin
     TT4s13.WriteAscii(TPath.Combine(Work, 'cov\A.pas'), 'unit A;');
     var Esc: string:= Work.Replace('\', '\\');
     var Cfg: string:= TPath.Combine(Work, 'm.json');
-    TT4s13.WriteAscii(Cfg, '{"indexes":{"outDir":"' + Esc + '\\out","sections":[{"name":"App","include":["' + Esc + '\\cov\\App.dproj"]},' +
+    TT4s13.WriteAscii(Cfg, '{"indexes":{"outDir":"' + Esc + '\\out","sections":[{"name":"App","include":["' + Esc + '\\cov\\App.dproj"]},' +  // dl:ok hardcoded-absolute-path@25ca -- REVIEWED 2026-12-09 DTEST4F: path text is fixture or scanner control data, never opened as a path by the twin
       '{"name":"Library","db":"library-{platform}.sqlite","source":"registry-libraries","platforms":["Win64"]}]}}');
     var Db: string:= TPath.Combine(Work, 'cov\_D-RAG\App.sqlite');
     var InFile: string:= TPath.Combine(Work, 'cov\A.pas');

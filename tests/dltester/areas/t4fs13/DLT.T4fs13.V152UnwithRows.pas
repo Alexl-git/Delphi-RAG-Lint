@@ -51,7 +51,7 @@ const
   IdD = '(d) a non-matching --exclude-under is a no-op';
   IdA1 = '(a) lint --fix --fix-rule with-statement (no --apply) exits 0';
   IdA2 = '(a) it prints the unwith summary, equal to `unwith --plan`';
-  GenRx = '\\gen\\';  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-09 DTEST4F: a regex fragment matching the gen folder inside a reported file path, never opened
+  GenRx = '\\gen\\';  // dl:ok hardcoded-absolute-path@6ef8 -- REVIEWED 2026-12-09 DTEST4F: a regex fragment matching the gen folder inside a reported file path, never opened
   MinGenSites = 20;
   MinCaseSites = 11;
 
@@ -69,7 +69,7 @@ end;
 function SiteCount(pPlan: TJSONValue; const pFileRx: string): Integer;
 begin
   Result:= 0;
-  if pPlan is TJSONObject then
+  if pPlan is TJSONObject then  // dl:ok collapsible-if@1e69 -- REVIEWED 2026-12-09 DTEST4F: nested if keeps the runner's two separate arms
     if TJSONObject(pPlan).GetValue('sites') is TJSONArray then
       for var S: TJSONValue in TJSONArray(TJSONObject(pPlan).GetValue('sites')) do
         if (S is TJSONObject) and (TJSONObject(S).GetValue('file') <> nil) and

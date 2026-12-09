@@ -117,7 +117,7 @@ begin
   Result:= pV;
   for var K: string in pPath.Split(['.']) do
   begin
-    if not (Result is TJSONObject) then
+    if not (Result is TJSONObject) then  // dl:ok is-not-operator@916f -- REVIEWED 2026-12-09 DTEST4F: negated type test mirrors the runner; behaviour identical
       Exit(nil);
     Result:= TJSONObject(Result).GetValue(K);
   end;
@@ -192,7 +192,7 @@ begin
   Result:= R.ExitCode;
 end;
 
-function RunConcept(const pDb, pWords: string; const pMore: TArray<string>; pText: Boolean = False): TCr;
+function RunConcept(const pDb, pWords: string; const pMore: TArray<string>; pText: Boolean = False): TCr;  // dl:ok boolean-flag-parameter@2c6c -- REVIEWED 2026-12-09 DTEST4F: helper flag mirrors the runner's -Text switch
 begin
   var Args: TArray<string>:= ['query', '--concept', pWords, '--db', TT4fDb.Guard(pDb)] + pMore;
   if not pText then
@@ -280,7 +280,7 @@ begin
       Inc(Result);
 end;
 
-procedure TDLT4fs13V156ConqE2eTest.SetupFixture;
+procedure TDLT4fs13V156ConqE2eTest.SetupFixture;  // dl:ok method-too-long@e501, cyclomatic-complexity@ee8b, cognitive-complexity@c9fb -- REVIEWED 2026-12-09 DTEST4F: one twin method per runner section, kept 1:1 with the runner for parity
 begin
   FRec:= TC4Rec.Create;
   GKeep:= TObjectList<TJSONValue>.Create(True);
@@ -301,7 +301,7 @@ begin
     var A: string:= TT4fDb.Guard(Fx.P('app.sqlite'));
     var Nr: string:= TT4fDb.Guard(Fx.P('norepo.sqlite'));
     Rc:= RunEng(['index', '--project', Dproj, '--db', A], Out1);
-    FRec.Add(IdSet2, (Rc = 0) and Rx(Out1, '^repository: copied 6 fields'), '(rc ' + IntToStr(Rc) + ') ' + LastLines(Out1, 4));
+    FRec.Add(IdSet2, (Rc = 0) and Rx(Out1, '^repository: copied 6 fields'), '(rc ' + IntToStr(Rc) + ') ' + LastLines(Out1, 4));  // dl:ok magic-literal@66e0 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
     var OutN: string;
     var RcN: Integer:= RunEng(['index', '--project', Fx.P('norepo\App.dproj'), '--db', Nr], OutN);
     FRec.Add(IdSet3, (RcN = 0) and Rx(OutN, '^repository: not configured'), '(rc ' + IntToStr(RcN) + ')');
@@ -309,7 +309,7 @@ begin
     // E-A caption tiers
     var R: TCr:= RunConcept(A, 'customer name', []);
     var H: TJSONValue:= FirstHit(R);
-    FRec.Add(IdA1, (R.Rc = 0) and (H <> nil) and (S(H, 'qname') = 'CUSTOMERS.NAME') and (S(H, 'kind') = 'repo-field') and (S(H, 'place') = 'repository') and (N(H, 'tier') = Tier2) and
+    FRec.Add(IdA1, (R.Rc = 0) and (H <> nil) and (S(H, 'qname') = 'CUSTOMERS.NAME') and (S(H, 'kind') = 'repo-field') and (S(H, 'place') = 'repository') and (N(H, 'tier') = Tier2) and  // dl:ok boolean-expression-complexity@1c9e -- REVIEWED 2026-12-09 DTEST4F: check condition copied 1:1 from the runner so the twin accepts exactly what it accepts
       HasStr(H, 'matched', 'caption') and (NF(H, 'score') <= 0), '(rc ' + IntToStr(R.Rc) + ', first ' + S(H, 'qname') + ' place ' + S(H, 'place') + ' tier ' + S(H, 'tier') + ')');
     var Sym: TJSONValue:= nil;
     for var X: TJSONValue in R.Hits do
@@ -322,7 +322,7 @@ begin
     FRec.Add(IdA1c, (H <> nil) and (S(H, 'field.caption') = 'Customer name') and (S(H, 'field.type') = 'string(40)') and IsTrue(H, 'field.visible') and SameText(S(H, 'file'), DlRepo));
     R:= RunConcept(A, 'client name', []);
     H:= FirstHit(R);
-    FRec.Add(IdA2, (H <> nil) and (S(H, 'qname') = 'CUSTOMERS.NAME') and (N(H, 'tier') = Tier2) and (S(H, 'place') = 'repository') and HasStr(H, 'matched', 'display-label') and (S(H, 'field.caption') = 'Customer name'), '(first ' + S(H, 'qname') + ' tier ' + S(H, 'tier') + ')');
+    FRec.Add(IdA2, (H <> nil) and (S(H, 'qname') = 'CUSTOMERS.NAME') and (N(H, 'tier') = Tier2) and (S(H, 'place') = 'repository') and HasStr(H, 'matched', 'display-label') and (S(H, 'field.caption') = 'Customer name'), '(first ' + S(H, 'qname') + ' tier ' + S(H, 'tier') + ')');  // dl:ok boolean-expression-complexity@419b -- REVIEWED 2026-12-09 DTEST4F: check condition copied 1:1 from the runner so the twin accepts exactly what it accepts
     R:= RunConcept(A, 'cust name', []);
     H:= HitOf(R, 'CUSTOMERS.NAME');
     var GcN: Integer:= 0;
@@ -338,7 +338,7 @@ begin
     FRec.Add(IdA5, (H <> nil) and (N(H, 'tier') = Tier3) and HasStr(H, 'matched', 'description') and IsTrue(H, 'allTerms') and (NF(H, 'score') > 0), '(tier ' + S(H, 'tier') + ')');
     R:= RunConcept(A, 'buyers shop', []);
     H:= FirstHit(R);
-    FRec.Add(IdA6, (H <> nil) and (S(H, 'qname') = 'CUSTOMERS') and (S(H, 'kind') = 'repo-table') and (S(H, 'place') = 'repository') and (N(H, 'tier') = Tier3) and
+    FRec.Add(IdA6, (H <> nil) and (S(H, 'qname') = 'CUSTOMERS') and (S(H, 'kind') = 'repo-table') and (S(H, 'place') = 'repository') and (N(H, 'tier') = Tier3) and  // dl:ok boolean-expression-complexity@4c89 -- REVIEWED 2026-12-09 DTEST4F: check condition copied 1:1 from the runner so the twin accepts exactly what it accepts
       HasStr(H, 'matched', 'table-description') and (TJSONObject(H).GetValue('links') = nil), '(first ' + S(H, 'qname') + ' kind ' + S(H, 'kind') + ' tier ' + S(H, 'tier') + ')');
     R:= RunConcept(A, 'credit_limit', []);
     H:= FirstHit(R);
@@ -348,7 +348,7 @@ begin
     for var X: TJSONValue in R.Hits do
       if N(X, 'tier') = 1 then
         T1:= T1 + [S(X, 'qname') + '@' + S(X, 'place')];
-    FRec.Add(IdA8, (Length(T1) = 3) and (T1[0] = 'uMain.TfrmMain.Name@project') and (T1[1] = 'CUSTOMERS.NAME@repository') and (T1[2] = 'SUPPLIERS.NAME@repository'), '(' + string.Join(' | ', T1) + ')');
+    FRec.Add(IdA8, (Length(T1) = 3) and (T1[0] = 'uMain.TfrmMain.Name@project') and (T1[1] = 'CUSTOMERS.NAME@repository') and (T1[2] = 'SUPPLIERS.NAME@repository'), '(' + string.Join(' | ', T1) + ')');  // dl:ok magic-literal@9fb4 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
     R:= RunConcept(A, 'supplier name', []);
     H:= FirstHit(R);
     var Other: TJSONValue:= HitOf(R, 'CUSTOMERS.NAME');
@@ -370,14 +370,14 @@ begin
     var Pf: TJSONValue:= nil;
     if Length(Arr(Cl, 'persistentFields.rows')) > 0 then
       Pf:= Arr(Cl, 'persistentFields.rows')[0];
-    FRec.Add(IdB1, (Cl <> nil) and (N(Cl, 'persistentFields.count') = 1) and (Pf <> nil) and (S(Pf, 'component') = 'qryCustomersNAME') and (S(Pf, 'form') = 'frmMain') and (S(Pf, 'dataset') = 'qryCustomers') and
+    FRec.Add(IdB1, (Cl <> nil) and (N(Cl, 'persistentFields.count') = 1) and (Pf <> nil) and (S(Pf, 'component') = 'qryCustomersNAME') and (S(Pf, 'form') = 'frmMain') and (S(Pf, 'dataset') = 'qryCustomers') and  // dl:ok boolean-expression-complexity@3714 -- REVIEWED 2026-12-09 DTEST4F: check condition copied 1:1 from the runner so the twin accepts exactly what it accepts
       (S(Pf, 'via') = 'sql') and (S(Pf, 'caption') = 'Client name') and SameText(S(Pf, 'file'), MainDfm) and (N(Pf, 'line') = LineOfMarker(MainDfm, 'object qryCustomersNAME')), '(count ' + S(Cl, 'persistentFields.count') + ' line ' + S(Pf, 'line') + ')');
     var Gc: string:= ',';
     for var X: TJSONValue in Arr(Cl, 'gridColumns.rows') do
       Gc:= Gc + S(X, 'component') + ',';
     var Ec: TArray<TJSONValue>:= Arr(Cl, 'editControls.rows');
     var Fm: TArray<TJSONValue>:= Arr(Cl, 'forms.rows');
-    FRec.Add(IdB1b, (Cl <> nil) and (N(Cl, 'gridColumns.count') = Tier2) and Gc.Contains(',colName,') and Gc.Contains(',colName2,') and (N(Cl, 'editControls.count') = 1) and (Length(Ec) > 0) and (S(Ec[0], 'component') = 'edtName') and
+    FRec.Add(IdB1b, (Cl <> nil) and (N(Cl, 'gridColumns.count') = Tier2) and Gc.Contains(',colName,') and Gc.Contains(',colName2,') and (N(Cl, 'editControls.count') = 1) and (Length(Ec) > 0) and (S(Ec[0], 'component') = 'edtName') and  // dl:ok boolean-expression-complexity@fa95 -- REVIEWED 2026-12-09 DTEST4F: check condition copied 1:1 from the runner so the twin accepts exactly what it accepts
       (N(Cl, 'forms.count') = 1) and (Length(Fm) > 0) and (S(Fm[0], 'class') = 'TfrmMain'), '(grid ' + Gc + ' edit ' + S(Cl, 'editControls.count') + ' forms ' + S(Cl, 'forms.count') + ')');
     var Vias: string:= '|';
     for var X: TJSONValue in Arr(Sl, 'persistentFields.rows') do
@@ -440,7 +440,7 @@ begin
     var Pp: TJSONValue:= PlaceState(R, 'project');
     var Rp: TJSONValue:= PlaceState(R, 'repository');
     var Lp: TJSONValue:= PlaceState(R, 'library');
-    FRec.Add(IdC3, (Pp <> nil) and (Rp <> nil) and (Lp <> nil) and (S(Pp, 'state') = 'ok') and (S(Rp, 'state') = 'copied') and SameText(S(Rp, 'path'), DlRepo) and (S(Lp, 'state') = 'not-configured'), '(repository ' + S(Rp, 'state') + ' ' + S(Rp, 'path') + ')');
+    FRec.Add(IdC3, (Pp <> nil) and (Rp <> nil) and (Lp <> nil) and (S(Pp, 'state') = 'ok') and (S(Rp, 'state') = 'copied') and SameText(S(Rp, 'path'), DlRepo) and (S(Lp, 'state') = 'not-configured'), '(repository ' + S(Rp, 'state') + ' ' + S(Rp, 'path') + ')');  // dl:ok boolean-expression-complexity@327c -- REVIEWED 2026-12-09 DTEST4F: check condition copied 1:1 from the runner so the twin accepts exactly what it accepts
     R:= RunConcept(A, 'customer name', ['--place', 'project']);
     var NotProj: Integer:= Length(R.Hits) - CountWhere(R.Hits, 'place', 'project');
     var Meth: Integer:= 0;
@@ -469,7 +469,7 @@ begin
     R:= RunConcept(Nr, 'client name', []);
     H:= HitOf(R, 'CUSTOMERS.NAME');
     FRec.Add(IdD2, (R.Rc = 0) and Rx(R.Err, '^repository: not configured') and (CountWhere(R.Hits, 'place', 'repository') = 0), '(rc ' + IntToStr(R.Rc) + '; err: ' + R.Err.Trim + ')');
-    FRec.Add(IdD2b, (H <> nil) and (S(H, 'kind') = 'dfm-caption') and (S(H, 'place') = 'project') and (N(H, 'tier') = Tier2) and EndsLike(S(H, 'file'), 'uMain.dfm') and (N(H, 'line') > 0) and (N(H, 'links.persistentFields.count') = 1),
+    FRec.Add(IdD2b, (H <> nil) and (S(H, 'kind') = 'dfm-caption') and (S(H, 'place') = 'project') and (N(H, 'tier') = Tier2) and EndsLike(S(H, 'file'), 'uMain.dfm') and (N(H, 'line') > 0) and (N(H, 'links.persistentFields.count') = 1),  // dl:ok boolean-expression-complexity@5e2c -- REVIEWED 2026-12-09 DTEST4F: check condition copied 1:1 from the runner so the twin accepts exactly what it accepts
       '(kind ' + S(H, 'kind') + ' place ' + S(H, 'place') + ' file ' + S(H, 'file') + ')');
 
     // E-B3 code links: seeded when the engine does not emit call_literal_args rows itself
@@ -479,11 +479,11 @@ begin
     begin
       var FileId: TFunc<string, Int64>:= function(pName: string): Int64
         begin
-          Result:= SqlScalar(A, 'SELECT id FROM files WHERE lower(path) LIKE ''%' + pName + '''');
+          Result:= SqlScalar(A, 'SELECT id FROM files WHERE lower(path) LIKE ''%' + pName + '''');  // dl:ok sql-injection-concat@b255 -- REVIEWED 2026-12-09 DTEST4F: fixed probe SQL on a scratch DB; no external input
         end;
       var SymId: TFunc<string, Int64>:= function(pName: string): Int64
         begin
-          Result:= SqlScalar(A, 'SELECT id FROM symbols WHERE name = ''' + pName + ''' AND kind IN (''method'', ''procedure'', ''function'') ORDER BY id');
+          Result:= SqlScalar(A, 'SELECT id FROM symbols WHERE name = ''' + pName + ''' AND kind IN (''method'', ''procedure'', ''function'') ORDER BY id');  // dl:ok sql-injection-concat@1b3d -- REVIEWED 2026-12-09 DTEST4F: fixed probe SQL on a scratch DB; no external input
         end;
       const Cols = 'file_id, ordinal, symbol_id, call_line, call_col, callee_name, receiver_text, arg_index, arg_count, lit_line, lit_col, lit_kind, value';
       var Rows: TArray<string>:= [
@@ -500,7 +500,7 @@ begin
     EditFile(Fx.P('app\uJoin.dfm'), 'Caption = ''Join''', 'Caption = ''Join 2''');
     var Out2: string;
     var Rc2: Integer:= RunEng(['index', '--project', Dproj, '--db', A], Out2);
-    FRec.Add(IdB3i, (Rc2 = 0) and Rx(Out2, '^concepts: \d+ project texts') and Rx(Out2, '^repository: unchanged'), LastLines(Out2, 4));
+    FRec.Add(IdB3i, (Rc2 = 0) and Rx(Out2, '^concepts: \d+ project texts') and Rx(Out2, '^repository: unchanged'), LastLines(Out2, 4));  // dl:ok magic-literal@9442 -- REVIEWED 2026-12-09 DTEST4F: numeric literal is the runner's own expected count / fixture value, kept verbatim for check-for-check parity
     R:= RunConcept(A, 'name', ['--kind', 'repo-field']);
     C:= HitOf(R, 'CUSTOMERS.NAME');
     Sp:= HitOf(R, 'SUPPLIERS.NAME');
@@ -521,7 +521,7 @@ begin
     for var X: TJSONValue in Arr(C, 'links.code.rows') do
       if EndsLike(S(X, 'file'), 'uTools.pas') then
         Inc(ToolsInCode);
-    FRec.Add(IdB3n, (Cb <> nil) and (Sb <> nil) and (N(Cb, 'count') = 1) and (N(Sb, 'count') = 1) and (N(Cb, 'candidateTables') = Tier2) and (Length(CbRows) > 0) and (S(CbRows[0], 'receiver') = 'pDs') and
+    FRec.Add(IdB3n, (Cb <> nil) and (Sb <> nil) and (N(Cb, 'count') = 1) and (N(Sb, 'count') = 1) and (N(Cb, 'candidateTables') = Tier2) and (Length(CbRows) > 0) and (S(CbRows[0], 'receiver') = 'pDs') and  // dl:ok boolean-expression-complexity@43f8 -- REVIEWED 2026-12-09 DTEST4F: check condition copied 1:1 from the runner so the twin accepts exactly what it accepts
       EndsLike(S(CbRows[0], 'in'), 'CopyName') and (ToolsInCode = 0), '(c ' + S(Cb, 'count') + ' s ' + S(Sb, 'count') + ' tables ' + S(Cb, 'candidateTables') + ')');
     Tx:= RunConcept(A, 'customer name', [], True);
     var All: string:= string.Join(#10, Tx.Lines);
@@ -550,7 +550,7 @@ begin
     RunEng(['index', '--project', Dproj, '--db', A], Out3);
     R:= RunConcept(A, 'buyer name', []);
     H:= FirstHit(R);
-    FRec.Add(IdD5, Rx(Out3, '^repository: copied 6 fields') and (H <> nil) and (S(H, 'qname') = 'CUSTOMERS.NAME') and (N(H, 'tier') = Tier2) and HasStr(H, 'matched', 'caption') and (S(H, 'field.caption') = 'Buyer name') and not Rx(R.Err, 'is stale'),
+    FRec.Add(IdD5, Rx(Out3, '^repository: copied 6 fields') and (H <> nil) and (S(H, 'qname') = 'CUSTOMERS.NAME') and (N(H, 'tier') = Tier2) and HasStr(H, 'matched', 'caption') and (S(H, 'field.caption') = 'Buyer name') and not Rx(R.Err, 'is stale'),  // dl:ok boolean-expression-complexity@fe96 -- REVIEWED 2026-12-09 DTEST4F: check condition copied 1:1 from the runner so the twin accepts exactly what it accepts
       '(first ' + S(H, 'qname') + ' tier ' + S(H, 'tier') + '; err: ' + R.Err.Trim + ')');
     R:= RunConcept(A, 'customer name', []);
     H:= HitOf(R, 'CUSTOMERS.NAME');
@@ -562,7 +562,7 @@ begin
     var RcD: Integer:= RunEng(['index', Fx.P('norepo'), '--db', D], OutD);
     R:= RunConcept(D, 'customer name', ['--project', Dproj]);
     Rp:= PlaceState(R, 'repository');
-    FRec.Add(IdD6, (RcD = 0) and (R.Rc = 0) and Rx(R.Err, '^repository: not copied \(this index was made by a directory scan and has no project file\); repository hits need a project index: drag-lint index --project ') and
+    FRec.Add(IdD6, (RcD = 0) and (R.Rc = 0) and Rx(R.Err, '^repository: not copied \(this index was made by a directory scan and has no project file\); repository hits need a project index: drag-lint index --project ') and  // dl:ok boolean-expression-complexity@d59f -- REVIEWED 2026-12-09 DTEST4F: check condition copied 1:1 from the runner so the twin accepts exactly what it accepts
       (Rp <> nil) and (S(Rp, 'state') = 'not-copied-yet') and (CountWhere(R.Hits, 'place', 'project') >= 1), '(index rc ' + IntToStr(RcD) + '; err: ' + R.Err.Trim + ')');
     FRec.Add(IdD6b, not Rx(R.Err, 'made before 1\.56') and not R.Err.Contains('--db ' + D) and not Rx(S(Rp, 'note'), '--db'), '(err: ' + R.Err.Trim + ')');
     var Pre: string:= TT4fDb.Guard(Fx.P('pre156.sqlite'));

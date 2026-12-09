@@ -1,0 +1,20 @@
+run_v152_UNWITH_rows	TWINNED
+run_rf_lint_false_positives	TWINNED
+run_redundant_cast_multi_library	TWINNED
+run_typeat_index_first	TWINNED
+run_v1523_workdir_cleanup	TWINNED
+run_proptree_progress	TWINNED
+run_v156_CONQ_e2e	TWINNED
+run_qname_row_order.ps1	TWINNED	DLT.T4fs13.QnameRowOrder
+run_resolve_dbs_library_contract.ps1	TWINNED	DLT.T4fs13.ResolveDbsLibraryContract
+run_rules_fix_default_on.ps1	TWINNED	DLT.T4fs13.RulesFixDefaultOn
+run_unwith_disk_proof.ps1	TWINNED	DLT.T4fs13.UnwithDiskProof
+run_uses_padded_name.ps1	TWINNED	DLT.T4fs13.UsesPaddedName
+run_v1523_cli_retest.ps1	TWINNED	DLT.T4fs13.V1523CliRetest
+run_purity_shallow_library.ps1	TWINNED	DLT.T4fs13.PurityShallowLibrary
+run_query_decl_contains.ps1	TWINNED	DLT.T4fs13.QueryDeclContains
+run_query_framework_preference.ps1	TWINNED	DLT.T4fs13.QueryFrameworkPreference
+run_query_name_like.ps1	TWINNED	DLT.T4fs13.QueryNameLike
+run_resolve_dbs_missing_path.ps1	TWINNED	DLT.T4fs13.ResolveDbsMissingPath
+run_shipped_docs_private_paths_guard.ps1	TWINNED	DLT.T4fs13.ShippedDocsPrivatePathsGuard
+run_unit_uses_targets.ps1	TWINNED	DLT.T4fs13.UnitUsesTargets
