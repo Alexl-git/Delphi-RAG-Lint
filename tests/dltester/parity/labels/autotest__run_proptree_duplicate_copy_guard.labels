@@ -1,0 +1,18 @@
+A: index exits 0	runtime	1	
+precondition: MidKit.TMidKit has exactly 2 class rows	runtime+static	1	
+precondition: the 2 rows have identical heritage	runtime+static	1	
+precondition: the 2 rows have identical span	runtime+static	1	
+precondition: the 2 rows are in DIFFERENT files	runtime+static	1	
+CASE A: 'Name' is a top-level leaf of RootKit.TRootKit	runtime+static	1	
+CASE A: 'Name' is declared in BaseKit.TBaseKit	runtime+static	1	
+CASE A: 'Tag' is a top-level leaf of RootKit.TRootKit	runtime+static	1	
+CASE A: Marker resolves to 'TMarkA'	runtime+static	1	
+P: index exits 0	runtime	1	
+CASE P: single copy -- 'Name' is present	runtime+static	1	
+CASE P: single copy -- Marker resolves to 'TMarkA'	runtime+static	1	
+N: index exits 0	runtime	1	
+CASE N: differing copies -- Marker still declines	runtime+static	1	
+CASE N: differing copies -- 'Name' still absent	runtime+static	1	
+CASE N: differing copies -- Marker is NOT the decoy type	runtime+static	1	
+CASE N: differing copies -- Marker is NOT 'TMarkA' either	runtime+static	1	
+*`: index exits 0	static	1	
