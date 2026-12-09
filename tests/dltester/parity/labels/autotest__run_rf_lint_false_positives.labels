@@ -1,0 +1,24 @@
+1a with-body that never names the loop var: no finding (line 8)	static+runtime	1	
+1b POSITIVE CONTROL: assignment to the loop var inside a with still fires (line 19)	static+runtime	1	
+2a inferred Double sum: no finding (line 12)	static+runtime	1	
+2b inferred Integer sum: no finding (line 13)	static+runtime	1	
+2c inferred negative Integer sum: no finding (line 14)	static+runtime	1	
+2d POSITIVE CONTROL: inferred string accumulation still fires (line 15)	static+runtime	1	
+4a POSITIVE CONTROL: raise ENotImplemented (line 6) and TODO comment (line 10) both fire	static+runtime	1	
+4b message names the raise form, not only a comment	static+runtime	1	
+4c POSITIVE CONTROL: raise ENotImplemented in a NON-virtual method (line 15) still fires	static+runtime	1	
+4d raise ENotImplemented in a virtual method (line 19) is exempt	static+runtime	1	
+4e raise ENotImplemented in a virtual method with a result (line 23) is exempt	static+runtime	1	
+4f raise ENotImplemented in an override method (line 27) is exempt	static+runtime	1	
+5a POSITIVE CONTROL: legacy shape (line 4) fires	static+runtime	1	
+5b multi-word prose after the tag (line 6) does not fire	static+runtime	1	
+5c tag-first marker (line 1, 5) does not fire	static+runtime	1	
+5d prose "A, B for details" (line 7) does not fire	static+runtime	1	
+6a TcxButton(Sender) fires (line 6)	static+runtime	1	
+6b TfrmMain(Sender) fires (line 7)	static+runtime	1	
+6c Trim / TryFoo are not casts (lines 8, 9)	static+runtime	1	
+6d same-type cast TcxGrid(G) does not fire (line 10)	static+runtime	1	
+7a POSITIVE CONTROL: not (A in S) fires (line 6)	static+runtime	1	
+7b message says "not in"	static+runtime	1	
+3a FireDAC.Stan.Param (inline AsInteger setter) is NOT reported	static+runtime	1	
+3b POSITIVE CONTROL: unused System.IniFiles IS reported	static+runtime	1	

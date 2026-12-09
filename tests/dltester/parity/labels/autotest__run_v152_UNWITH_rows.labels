@@ -1,0 +1,9 @@
+control: the plain plan holds gen\ sites	static+runtime	1	
+control: the plain plan holds UwCases sites	static+runtime	1	
+(b) --exclude-under drops every gen\ site	static+runtime	1	
+(b) ... and keeps the UwCases sites	static+runtime	1	
+(b) forward slashes and case are accepted	static+runtime	1	
+(c) --in under an excluded folder is still planned	static+runtime	1	
+(d) a non-matching --exclude-under is a no-op	static+runtime	1	
+(a) lint --fix --fix-rule with-statement (no --apply) exits 0	static+runtime	1	
+(a) it prints the unwith summary, equal to `unwith --plan`	static+runtime	1	

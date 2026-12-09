@@ -1,0 +1,149 @@
+autotest__run_v152_UNWITH_rows	control: the plain plan holds gen\ sites	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	control: the plain plan holds UwCases sites	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(b) --exclude-under drops every gen\ site	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(b) ... and keeps the UwCases sites	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(b) forward slashes and case are accepted	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(c) --in under an excluded folder is still planned	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(d) a non-matching --exclude-under is a no-op	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(a) lint --fix --fix-rule with-statement (no --apply) exits 0	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_v152_UNWITH_rows	(a) it prints the unwith summary, equal to `unwith --plan`	TDLT4fs13V152UnwithRowsTest.T1S13UnwithRowsCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	1a with-body that never names the loop var: no finding (line 8)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	1b POSITIVE CONTROL: assignment to the loop var inside a with still fires (line 19)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	2a inferred Double sum: no finding (line 12)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	2b inferred Integer sum: no finding (line 13)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	2c inferred negative Integer sum: no finding (line 14)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	2d POSITIVE CONTROL: inferred string accumulation still fires (line 15)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	4a POSITIVE CONTROL: raise ENotImplemented (line 6) and TODO comment (line 10) both fire	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	4b message names the raise form, not only a comment	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	4c POSITIVE CONTROL: raise ENotImplemented in a NON-virtual method (line 15) still fires	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	4d raise ENotImplemented in a virtual method (line 19) is exempt	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	4e raise ENotImplemented in a virtual method with a result (line 23) is exempt	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	4f raise ENotImplemented in an override method (line 27) is exempt	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	5a POSITIVE CONTROL: legacy shape (line 4) fires	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	5b multi-word prose after the tag (line 6) does not fire	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	5c tag-first marker (line 1, 5) does not fire	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	5d prose "A, B for details" (line 7) does not fire	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	6a TcxButton(Sender) fires (line 6)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	6b TfrmMain(Sender) fires (line 7)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	6c Trim / TryFoo are not casts (lines 8, 9)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	6d same-type cast TcxGrid(G) does not fire (line 10)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	7a POSITIVE CONTROL: not (A in S) fires (line 6)	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	7b message says "not in"	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	3a FireDAC.Stan.Param (inline AsInteger setter) is NOT reported	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_rf_lint_false_positives	3b POSITIVE CONTROL: unused System.IniFiles IS reported	TDLT4fs13RfLintFalsePositivesTest.T1S13RfCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	SANITY: library A indexed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	SANITY: library B indexed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	SANITY: project indexed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	SANITY M0: plan parsed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M0 no manifest: NOTE says no platform library is named	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M0b no manifest: the library cast is NOT fixed	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	SANITY: explicit A+B fixes the library cast	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M1 two Win32 library sections, type only in the 2nd: default plan fixes the cast	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M2 default plan equals the explicit A+B plan	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M3 NOTE names both library DBs	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M4 section order does not change the plan	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M5 CONTROL: --library-db none does not fix the library cast	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_redundant_cast_multi_library	M5b CONTROL: string(N) of an Integer is never a fix	TDLT4fs13RedundantCastMultiLibraryTest.T1S13RedCastCheck	exe	check-for-check
+autotest__run_typeat_index_first	index fixture exits 0	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	resolver binds the program ref to ZzGlob.Application	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	typeat names ZzGlob.Application	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	typeat does NOT name the class property AaTool.TTool.Application	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	AaTool.TTool.Application still indexed	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	typeat on a library-bound ref names Vcl.Forms.Application	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	typeat on a library-bound ref does NOT name AaTool.TTool.Application	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_typeat_index_first	usages --name Vcl.Forms.Application counts the library-bound read	TDLT4fs13TypeatIndexFirstTest.T1S13TypeatCheck	exe	check-for-check
+autotest__run_v1523_workdir_cleanup	W1 -Keep drops library-copy.sqlite, keeps the rest	TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck	exe	check-for-check
+autotest__run_v1523_workdir_cleanup	W2 plain Remove-WorkDir removes the dir	TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck	exe	check-for-check
+autotest__run_v1523_workdir_cleanup	W3 sweep removes the dead runner pid dir (count 1), not another pid	TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck	exe	check-for-check
+autotest__run_v1523_workdir_cleanup	W4 real runner ran (PASS or SKIP) and left no new library-copy.sqlite	TDLT4fs13V1523WorkdirCleanupTest.T1S13WorkdirCleanupCheck	exe	check-for-check
+autotest__run_proptree_progress	fx the fixture index was built	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a1 proptree default: exit 0, JSON parsed	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a2 proptree --progress-interval 0: exit 0, byte-identical to the default	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a3 proptree default carries no progress line	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a4 convert-scaffold default: exit 0, a #link emitted	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a5 convert-scaffold --progress-interval 0: exit 0, byte-identical to the default	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a6 convert-scaffold default carries no progress line	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	a7 a run shorter than the interval prints nothing extra (stdout+stderr == default)	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	d1 convert-apply --progress-interval 1 -> exit 3, unknown argument, no progress	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	d2 convert-validate --progress-interval 1 -> exit 3, unknown argument, no progress	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	d3 CONTROL convert-validate without the flag -> exit 0	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	e0 info --json: exit 0, JSON parsed	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	b1 exit 0 with and without the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b2 >= 2 progress lines on STDERR	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b3 no progress line on STDOUT	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b4 every progress line is one JSON object with exactly the documented keys, in order	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b5 every progress line is 7-bit ASCII	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b6 elapsed_s, classes_done and nodes are non-decreasing	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b7 verb=proptree, class=the qname, max_depth=4, 0 <= depth <= 4	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b8 STDOUT is still proptree/2 with the same node count as without the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	b9 without the flag: no progress line on STDERR	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	f1 a progress line arrived while the default (write-back) run was live, and it was killed	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	f2 PRAGMA integrity_check on the killed copy = ok	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	f3 proptree --no-write-back on the killed copy still answers	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check; SKIP-ARM -LibDb not given (1.67 log: b/f SKIPPED)
+autotest__run_proptree_progress	c1 proptree --progress-interval x -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c2 convert-scaffold --progress-interval x -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c1 proptree --progress-interval -1 -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c2 convert-scaffold --progress-interval -1 -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c1 proptree --progress-interval +3 -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c2 convert-scaffold --progress-interval +3 -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c1 proptree --progress-interval $A -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c2 convert-scaffold --progress-interval $A -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c1 proptree --progress-interval 1.5 -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c2 convert-scaffold --progress-interval 1.5 -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	e1 capabilities.book_depth is [bool] true	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	e1 capabilities.progress_lines is [bool] true	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	e1 capabilities.lazy_validate is [bool] true	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	e1 capabilities.apply_unit_rules is [bool] true	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c1 proptree --progress-interval * -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	c2 convert-scaffold --progress-interval * -> exit 2 naming the flag	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_proptree_progress	e1 capabilities.* is [bool] true	TDLT4fs13ProptreeProgressTest.T1S13ProgressCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	setup: repo restore builds the repository file	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	setup: index --project exits 0 and prints "repository: copied 6 fields"	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	setup: the project with no repository indexes and says "repository: not configured"	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A1 "customer name" (the repository caption): rank 1 = repo-field CUSTOMERS.NAME, place repository, tier 2, matched caption	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A1 the method CustomerNameChanged follows it: place project, tier 3	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A1 the field carries the repository facts (caption, type string(40), visible)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A2 "client name" (a DisplayLabel of uMain.dfm): CUSTOMERS.NAME, tier 2, matched display-label; field.caption stays the repository caption	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A3 "cust name" (grid caption "Cust. &name", the & dropped at index time): tier 2, matched grid-caption	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A4 "supplier old grid" (TDBGrid Title.Caption): SUPPLIERS.NAME, tier 2, matched grid-caption	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A5 "legal name buyer" (words of the description only): tier 3, matched description, allTerms	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A6 "buyers shop" (the table description): repo-table CUSTOMERS, place repository, tier 3, no links key	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A7 "credit_limit" (a FIELD_NAME): tier 1, matched name	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A8 "name": tier 1 = the symbol Name (project), then both fields named NAME (repository)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A9 control: "supplier name" ranks SUPPLIERS.NAME first in tier 2; CUSTOMERS.NAME is not a caption-tier hit	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A10 control: a placeholder text of the repository ("Summary here") is no hit	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-A11 tiers never go down in five queries	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B1 CUSTOMERS.NAME: 1 persistent field = frmMain.qryCustomersNAME of qryCustomers, via sql, caption "Client name", at its DFM line	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B1 2 grid columns (colName, colName2), 1 edit control (edtName), 1 form (TfrmMain)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B2 SUPPLIERS.NAME: persistent fields via origin (frmJoin) and table-name (frmMain); 2 forms	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B2 its grid columns: colOther through the repository grid row, the TDBGrid column through TableName; no edit control	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B2 control: no link of one field stands under the other	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B4 --links 0: the counts stay, no rows	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C1 JSON: every hit of five queries has place and tier 1..4	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C2 text: every hit line ends with " place=<p>"; the lines are as many as the header says	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C2 text: both places are there	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C3 places[]: project ok, repository copied with the path of the file index --project read, library not-configured	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C4 --place project: no repository hit, the method still there	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C4 --place repository: only repository hits, CUSTOMERS.NAME first	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-C5 with a library DB: the same method is a hit of place library, after the project one	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D1 right after index --project the copy is NOT stale (size and mtime as the index stored them)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D2 no repository: exit 0, stderr "repository: not configured", no repository hit	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D2 the DisplayLabel still finds the field as a dfm-caption hit: place project, tier 2, its DFM file, its link	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 setup: call_literal_args has the FieldByName rows (*)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 setup: the re-index derives the links again and leaves the repository copy alone	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 code (*): qryCustomers.FieldByName(NAME) is under CUSTOMERS.NAME, in TfrmMain.CustomerNameChanged of uMain.pas	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 code (*): tblSuppliers.FindField(NAME) is under SUPPLIERS.NAME and not under CUSTOMERS.NAME	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 by name only (*): pDs.FieldByName(NAME) of uTools.CopyName stands under BOTH NAME fields, candidateTables 2, in neither code list	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 text: the counts line and the code / by name only rows	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D3 changed repository file: ONE stderr note "repository: copy from <when> is stale (<path> changed since); refresh: drag-lint index --project <dproj> --db <db>"	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D3 the stale copy still answers with the OLD caption	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D4 control: before the re-index the NEW caption "buyer name" is not a caption-tier hit	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D5 after index --project: copied again, "buyer name" finds CUSTOMERS.NAME in tier 2 by caption, no stale note	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D5 and "customer name" is no caption-tier hit any more (the old caption is gone from the copy)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D6 directory-scan index: note "repository: not copied (this index was made by a directory scan ...)", state not-copied-yet, symbol hits answer	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D6 it neither says "made before 1.56" nor tells the user to run index --project INTO the directory-scan DB	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-D7 control: a PROJECT index with no repo_copy row keeps the 1.56 note and its index --project --db advice	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 by name only (emitted): pDs.FieldByName(NAME) of uTools.CopyName stands under BOTH NAME fields, candidateTables 2, in neither code list	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 code (emitted): tblSuppliers.FindField(NAME) is under SUPPLIERS.NAME and not under CUSTOMERS.NAME	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 code (emitted): qryCustomers.FieldByName(NAME) is under CUSTOMERS.NAME, in TfrmMain.CustomerNameChanged of uMain.pas	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
+autotest__run_v156_CONQ_e2e	E-B3 setup: call_literal_args has the FieldByName rows (emitted)	TDLT4fs13V156ConqE2eTest.T1S13ConqCheck	exe	check-for-check
