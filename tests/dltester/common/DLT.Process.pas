@@ -65,6 +65,10 @@ type
     /// <param name="pArg">The raw argument.</param>
     /// <returns>pArg unchanged when it has no whitespace or quote and is not empty; else quoted.</returns>
     class function QuoteArg(const pArg: string): string;
+    /// <summary>How many children this process has started through Run / RunStdIn (DTEST-PARITY
+    /// P4: the results logger writes the per-test delta as results.tsv column engine_spawns).</summary>
+    /// <returns>The running count; monotonic, thread-safe. A CreateProcess that failed is not counted.</returns>
+    class function SpawnCount: Int64;
   end;
 
 implementation
@@ -73,7 +77,11 @@ uses
   Winapi.Windows,
   System.Diagnostics,
   System.IOUtils,
+  System.SyncObjs,
   DLT.WorkDir;
+
+var
+  GSpawnCount: Int64;
 
 const
   JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG = $00002000;
@@ -196,6 +204,7 @@ begin
       Sw:= TStopwatch.StartNew;
       if not CreateProcess(PChar(ResolveExe(pExe)), PChar(CmdLine), nil, nil, True, CREATE_SUSPENDED or CREATE_NO_WINDOW, nil,
         if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
+      TInterlocked.Increment(GSpawnCount);
       try
         AssignProcessToJobObject(Job, Pi.hProcess);
         ResumeThread(Pi.hThread);
@@ -253,6 +262,11 @@ begin
     end;
   end;
   Result:= Result + StringOfChar('\', Slashes * 2) + '"';
+end;
+
+class function TDLProcess.SpawnCount: Int64;
+begin
+  Result:= TInterlocked.Read(GSpawnCount);
 end;
 
 end.
