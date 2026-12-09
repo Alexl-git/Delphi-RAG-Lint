@@ -1,0 +1,26 @@
+index exits 0	static+runtime	1	
+pristine copy: the prop-types memos were cleared (the probe has rows to write)	static+runtime	1	
+CxKit.TcxButton has property 'Align'	static	1	SKIP-ARM prints only when TcxButton has no Align property
+Align type resolves to 'TAlign' (bridged across the alias break)	static+runtime	1	
+Align is NOT the FMX decoy 'TAlignLayout' (scope disambiguation)	static+runtime	1	
+Align is NOT 'unknown'	static+runtime	1	
+queried TcxButton.Align memoized ': TAlign'	static+runtime	1	
+intermediate TcxCustomButton.Align propagated	static+runtime	1	
+descendant TcxSpeedButton.Align propagated	static+runtime	1	
+SAFETY: TcxTypedButton.Align NOT overwritten	static+runtime	1	
+idempotent: TcxSpeedButton.Align unchanged on re-query	static+runtime	1	
+--no-write-back still resolves Align=TAlign	static+runtime	1	
+--no-write-back leaves the DB byte-identical (SHA-256 unchanged)	static+runtime	1	
+POSITIVE CONTROL: the same query WITHOUT the flag DOES change the DB (probe is not blind)	static+runtime	1	
+fixture sanity: TPanel's ancestor row exists in type_ancestors	static+runtime	1	
+Vcl.ExtCtrls.TPanel's ambiguous 'TCustomControl' resolves into Vcl.WinControls, not FMX.WinControls (criteria 3+5)	static+runtime	1	
+Vcl.ExtCtrls.TPanel's ambiguous 'TCustomControl' NEVER resolves into the FMX decoy (criterion 5)	static+runtime	1	
+fixture sanity: TLayout's ancestor row exists in type_ancestors	static+runtime	1	
+FMX.Layouts.TLayout's ambiguous 'TCustomControl' resolves into FMX.WinControls, not Vcl.WinControls (criterion 5, reverse direction)	static+runtime	1	
+FMX.Layouts.TLayout's ambiguous 'TCustomControl' NEVER resolves into the Vcl decoy (criterion 5, reverse direction)	static+runtime	1	
+fixture sanity: Vcl.ExtCtrls.TPanel resolves as a class (root_type='TPanel')	static+runtime	1	
+Vcl.ExtCtrls.TPanel.Kind is NOT the FMX decoy type 'TFmxKind' (criterion 5)	static+runtime	1	
+Vcl.ExtCtrls.TPanel.Kind resolves to VCL's 'TWinKind' (criterion 3: framework-prefix scope rule)	static+runtime	1	
+fixture sanity: FMX.Layouts.TLayout resolves as a class (root_type='TLayout')	static+runtime	1	
+FMX.Layouts.TLayout.Kind is NOT the Vcl decoy type 'TWinKind' (criterion 5, reverse direction)	static+runtime	1	
+FMX.Layouts.TLayout.Kind resolves to FMX's 'TFmxKind' (criterion 3, reverse direction)	static+runtime	1	

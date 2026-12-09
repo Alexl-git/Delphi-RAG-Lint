@@ -1,0 +1,26 @@
+unit VclKit;
+
+interface
+
+type
+  TAlign = (alNone, alTop, alBottom, alClient);
+
+  TControl = class(TPersistent)
+  private
+    FAlign: TAlign;
+  published
+    property Align: TAlign read FAlign write FAlign;
+  end;
+
+  TWinControl = class(TControl)
+  end;
+
+  TButtonControl = class(TWinControl)
+  end;
+
+  TCustomButton = class(TButtonControl)
+  end;
+
+implementation
+
+end.

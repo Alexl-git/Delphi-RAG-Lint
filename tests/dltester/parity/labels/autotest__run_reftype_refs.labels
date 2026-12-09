@@ -1,0 +1,59 @@
+probe indexed (type_use rows present)	static+runtime	1	
+M-REFFUNC type_use TRtParamA	static+runtime	1	
+M-REFFUNC type_use TRtResA	static+runtime	1	
+M-REFPROC type_use TRtParamB	static+runtime	1	
+M-METHFUNC type_use TRtParamC	static+runtime	1	
+M-METHFUNC type_use TRtResC	static+runtime	1	
+M-PLAINPROC type_use TRtParamD	static+runtime	1	
+M-GENRES type_use TFunc	static+runtime	1	
+M-GENRES type_use TRtGenE	static+runtime	1	
+M-GENPARAM type_use TProc	static+runtime	1	
+M-GENPARAM type_use TRtGenF	static+runtime	1	
+M-OPENARR type_use TRtOpenG	static+runtime	1	
+M-DEFAULT type_use TRtDefH	static+runtime	1	
+M-ARRRES type_use TArray	static+runtime	1	
+M-ARRRES type_use TRtArrI	static+runtime	1	
+M-SETOF type_use TRtSetO	static+runtime	1	
+M-ARROF type_use TRtArrP	static+runtime	1	
+M-IDXARR type_use TRtIdxQ	static+runtime	1	
+M-IDXARR type_use TRtElemQ	static+runtime	1	
+M-CLASSOF type_use TRtClsR	static+runtime	1	
+M-NESTGEN type_use TRtGenS	static+runtime	1	
+M-NESTGEN type_use TRtArgS	static+runtime	1	
+M-FIELD type_use TRtFieldJ	static+runtime	1	
+M-METHOPEN type_use TRtOpenK	static+runtime	1	
+M-METHDEF type_use TRtDefL	static+runtime	1	
+M-METHDEF type_use TRtResL	static+runtime	1	
+M-CONST type_use TRtConstM	static+runtime	1	
+M-VAR type_use TRtVarN	static+runtime	1	
+M-VAR type_use TRtVarResN	static+runtime	1	
+no parameter NAME is a type_use	static+runtime	1	
+uses-audit returned a JSON array	static+runtime	1	
+uses-audit keeps uRefTypeOnlyDefs (signature-only use)	static+runtime	1	
+init probe indexed (rows present)	static+runtime	1	
+M-UNTYPED ref RiA	static+runtime	1	
+M-TYPED ref RiB	static+runtime	1	
+M-ARRAY ref RiC1	static+runtime	1	
+M-ARRAY ref RiC2	static+runtime	1	
+M-RECORD ref RiD	static+runtime	1	
+M-DEFVAL ref RiF	static+runtime	1	
+M-FREEDEF ref RiF	static+runtime	1	
+M-ENUMVAL ref RiH	static+runtime	1	
+M-RESSTR ref RiS	static+runtime	1	
+M-VARINIT ref RiJ	static+runtime	1	
+M-SUBRANGE ref RiLo	static+runtime	1	
+M-SUBRANGE ref RiHi	static+runtime	1	
+M-ARRBOUND ref RiLo2	static+runtime	1	
+M-ARRBOUND ref RiHi2	static+runtime	1	
+M-ATTR ref RiAttr	static+runtime	1	
+M-ATTR ref RiG	static+runtime	1	
+M-EXPR ref RiE	static+runtime	1	
+M-SIZEOF ref TRiSz	static+runtime	1	
+M-SET ref riK1	static+runtime	1	
+M-SET ref riK2	static+runtime	1	
+no declared name in an initializer line is a ref	static+runtime	1	
+uses-audit (init) returned a JSON array	static+runtime	1	
+uses-audit keeps uRefInitOnlyDefs (initializer-only use)	static+runtime	1	
+* marker found	static	34	SKIP-ARM prints only when the marker is missing from the probe
+* type_use *	static	28	
+* ref *	static	20	
