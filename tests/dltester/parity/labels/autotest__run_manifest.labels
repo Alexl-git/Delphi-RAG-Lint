@@ -1,0 +1,101 @@
+dry-run exits 0	runtime+static	1	
+plan is json	runtime+static	1	
+section Proj	runtime+static	1	
+section SQL	runtime+static	1	
+settings parsed	runtime+static	1	
+manifest-merge keeps global currentProjectsIndexing	runtime+static	1	
+section-db selftest (derived _D-RAG path)	runtime+static	1	
+glob selftest	runtime+static	1	
+ignore-files selftest	runtime+static	1	
+ignore-stress completes (no hang/segfault)	runtime+static	1	
+ignore-stress indexed deep ios/sub file	runtime+static	1	
+ignore-stress dropped "* - Copy*" file	static	1	
+ignore-stress kept hg-regexp-line file	runtime+static	1	
+proj keep.pas indexed	runtime+static	1	
+proj drop.log NOT indexed	runtime+static	1	
+proj build/ pruned	runtime+static	1	
+proj sub/a.tmp ignored	runtime+static	1	
+proj sub/keep.tmp kept	runtime+static	1	
+proj Unit_OLD excluded	runtime+static	1	
+proj sub/b.pas indexed	runtime+static	1	
+sql keeps MS*.SQL	static	1	
+sql drops .pas	runtime+static	1	
+sql drops non-MS .SQL	runtime+static	1	
+closure has uAlpha	runtime+static	1	
+closure has uBeta	runtime+static	1	
+closure has uGamma (transitive)	runtime+static	1	
+closure has inc	runtime+static	1	
+closure has uStale (referenced)	runtime+static	1	
+orphan excluded	runtime+static	1	
+stale match warned	runtime+static	1	
+plan lib expands Win32	runtime+static	1	
+plan lib expands Win64	runtime+static	1	
+plan Proj mode folderTree	runtime+static	1	
+plan All dedups proj root	runtime+static	1	
+index --only exits 0	runtime+static	1	
+manifest built Proj.sqlite	runtime+static	1	
+manifest built SQL.sqlite	runtime+static	1	
+manifest built All.sqlite	runtime+static	1	
+manifest Proj keep.pas	runtime+static	1	
+manifest SQL MS only	runtime+static	1	
+index --only Proj exits 0	runtime+static	1	
+parallel build exits 0	runtime+static	1	
+parallel built Proj	runtime+static	1	
+parallel built SQL	runtime+static	1	
+parallel built All	runtime+static	1	
+parallel Proj has keep.pas	runtime+static	1	
+dbselect includes Proj	runtime+static	1	
+dbselect includes library-Win64	runtime+static	1	
+dbselect excludes library-Win32	runtime+static	1	
+size guard warns	runtime+static	1	
+resolve-dbs lists Proj	runtime+static	1	
+resolve-dbs --json is array	runtime+static	1	
+size-guard index exits 0	runtime+static	1	
+size-guard prints SKIP for Huge.inc	runtime+static	1	
+size-guard: Huge.inc NOT in index	runtime+static	1	
+bad indexes: exit non-zero	runtime+static	1	
+bad indexes: stderr names the key and types	runtime+static	1	
+bad indexes: no class-typecast text	runtime+static	1	
+bad bool: exit non-zero	runtime+static	1	
+bad bool: stderr names the key PATH	runtime+static	1	
+bad syntax: exit non-zero	runtime+static	1	
+bad syntax: stderr says it is not valid JSON	runtime+static	1	
+setup: index --project builds the owner DB	runtime+static	1	
+setup: index --project --db builds DB y	runtime+static	1	
+isolation: resolve-dbs names only the scratch section	runtime+static	1	
+read verb (resolve-dbs) still runs: exit 0	runtime+static	1	
+read verb warns, naming the key	runtime+static	1	
+local bad: index --all REFUSES (exit 2)	runtime+static	1	
+local bad: index --all names the key	runtime+static	1	
+local bad: the GLOBAL plan did not run	runtime+static	1	
+local bad: index <folder> (no --db) REFUSES	runtime+static	1	
+local bad: index <folder> names the key	runtime+static	1	
+local bad: index <folder> wrote no DB	runtime+static	1	
+local bad: index <folder> warns ONCE	runtime+static	1	
+local bad: index --project (no --db) REFUSES	runtime+static	1	
+local bad: index --project names the key	runtime+static	1	
+local bad: index --project wrote no DB	runtime+static	1	
+local bad: index --project warns ONCE	runtime+static	1	
+local bad: index --project --db REFUSES too	runtime+static	1	
+local bad: index --project --db wrote no DB	runtime+static	1	
+local bad: refresh-findings --db PROCEEDS	runtime+static	1	
+local bad: refresh-findings (no --db) REFUSES	runtime+static	1	
+local bad: refresh-findings names the key	runtime+static	1	
+local bad: compile-check says it will not cache	runtime+static	1	
+local bad: compile-check left the owner DB untouched	runtime+static	1	
+local bad: compile-check prints no generic --db advice	runtime+static	1	
+defaults bad bool: a reader still runs (exit 0)	runtime+static	1	
+defaults bad bool: the warning names the key	runtime+static	1	
+defaults bad bool: a writer REFUSES (exit 2)	runtime+static	1	
+defaults bad bool: the refusal names the key	runtime+static	1	
+defaults bad bool: compile-check says it will not cache	runtime+static	1	
+defaults bad bool: compile-check gives no --db advice	runtime+static	1	
+defaults bad bool: compile-check left the DB untouched	runtime+static	1	
+defaults bad number: a reader still runs (exit 0)	runtime+static	1	
+defaults bad number: the warning names the key	runtime+static	1	
+control: good local -> index --all --dry-run exit 0	runtime+static	1	
+control: good local -> the plan names IsoSrc	runtime+static	1	
+control: good local -> no WARNING	runtime+static	1	
+register-project --apply REFUSES (exit 2)	runtime+static	1	
+register-project names the key path	runtime+static	1	
+register-project left the manifest byte-identical	runtime+static	1	
