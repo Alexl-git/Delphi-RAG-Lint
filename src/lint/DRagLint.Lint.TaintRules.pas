@@ -508,7 +508,7 @@ type
     ExtTarget: string;
   end;
 
-  TTaintWalker = class  // dl:ok god-class@700f, high-response@700f -- REVIEWED 2026-10-27: ONE demand-driven fixpoint; its fields are the per-run caches (refs, edges, symbols, rows, memo, stack) every slot evaluator shares, and its methods are the mutually recursive evaluators of plan section 4 (ref, call, slot, callers, field, global). Splitting them would hand the memo and the cycle stack a second owner.
+  TTaintWalker = class  // dl:ok god-class@700f, high-response@700f, class-too-large@700f -- REVIEWED 2026-10-27: ONE demand-driven fixpoint; its fields are the per-run caches (refs, edges, symbols, rows, memo, stack) every slot evaluator shares, and its methods are the mutually recursive evaluators of plan section 4 (ref, call, slot, callers, field, global). Splitting them would hand the memo and the cycle stack a second owner.; REVIEWED 2026-12-09 LINTPERF2: the per-run read-through caches and the site memo are walker state the mutually recursive evaluators share (see god-class review on this line); moving them out would give the memo a second owner
   private
     FStores      : array[STORE_PROJECT..STORE_LIB] of ISymbolStore;
     FCfg         : TTaintConfig;
@@ -517,6 +517,7 @@ type
     FMemo        : TDictionary<string, TMemoEntry>;
     FStack       : TDictionary<string, Boolean>;
     FSites       : TDictionary<string, Boolean>;
+    FSiteMemo    : TDictionary<string, TSummary>;  { 1.68 LINTPERF2: complete value-site answers of this round }
     FRefs        : TDictionary<string, TArray<TReference>>;
     FRefFiles    : TDictionary<string, Boolean>;
     FEdges       : TDictionary<string, TArray<TCallEdge>>;
@@ -1073,6 +1074,7 @@ begin
   FMemo        := TDictionary<string, TMemoEntry>.Create;
   FStack       := TDictionary<string, Boolean>.Create;
   FSites       := TDictionary<string, Boolean>.Create;
+  FSiteMemo    := TDictionary<string, TSummary>.Create;
   FRefs        := TDictionary<string, TArray<TReference>>.Create;
   FRefFiles    := TDictionary<string, Boolean>.Create;
   FEdges       := TDictionary<string, TArray<TCallEdge>>.Create;
@@ -1107,6 +1109,7 @@ begin
   FMemo.Free;
   FStack.Free;
   FSites.Free;
+  FSiteMemo.Free;
   FRefs.Free;
   FRefFiles.Free;
   FEdges.Free;
@@ -2259,13 +2262,28 @@ begin
           Inc(FCycleReads);
           Continue;
         end;
+        { 1.68 LINTPERF2: a site reached again in this round answers from the site memo. Without it a
+          chain of calls passing one var twice (Mix(S, S) ...) re-evaluated the previous call's out
+          argument once per path: 2^N (ORM3 lint-all's taint pass never finished). Only a COMPLETE
+          answer is kept -- no cycle read and no depth cap while it was computed -- so it is the
+          answer a re-evaluation would give; the memo is emptied with every new round (EvalSink). }
+        var MemoKey: string:= Format('%s|%d|%d|%s', [SiteKey, FLibDepth, Row.FileId, Row.SrcName]);
+        var Sub: TSummary;
+        if FSiteMemo.TryGetValue(MemoKey, Sub) then
+        begin
+          Merge(Result, Sub, True);
+          Continue;
+        end;
+        var Cycles0: Integer:= FCycleReads;
+        var Caps0  : Integer:= FStats.DepthCaps;
         FSites.Add(SiteKey, True);
         try
-          if Row.SrcKind = DF_SRC_REF then Merge(Result, EvalRef(AStore, X, Row), True)
-          else Merge(Result, EvalArgOut(AStore, X, Row), True);
+          Sub:= if Row.SrcKind = DF_SRC_REF then EvalRef(AStore, X, Row) else EvalArgOut(AStore, X, Row);
         finally
           FSites.Remove(SiteKey);
         end;
+        Merge(Result, Sub, True);
+        if (FCycleReads = Cycles0) and (FStats.DepthCaps = Caps0) then FSiteMemo.AddOrSetValue(MemoKey, Sub);
       end
       else if Row.SrcKind = DF_SRC_FIELD then Merge(Result, FieldSummary(AStore, Row), False)
       else if Row.SrcKind = DF_SRC_GLOBAL then Merge(Result, GlobalSummary(AStore, Row), False);
@@ -2713,6 +2731,7 @@ var
 begin
   FChanged:= False;
   Inc(FRound);
+  FSiteMemo.Clear;  { site answers hold for one round only (EvalRows) }
   Result:= Top(STORE_PROJECT, X, EvalRows(STORE_PROJECT, X, ARows));
   { re-query while a partial (cycle-reached) key keeps growing }
   Rounds:= 1;
@@ -2720,6 +2739,7 @@ begin
   begin
     FChanged:= False;
     Inc(FRound);
+    FSiteMemo.Clear;
     Merge(Result, Top(STORE_PROJECT, X, EvalRows(STORE_PROJECT, X, ARows)), False);
     Inc(Rounds);
   end;

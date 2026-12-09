@@ -784,6 +784,7 @@ var
   Findings   : TList<TLintFinding>;
   TypedWrites: TObjectDictionary<string, TList<string>>;  { name -> receiver type leaves of the unbound writes }
   RcvQuery   : TFDQuery;                                  { nil: no ref_receivers / ref_types facts }
+  SibRefs    : TSiblingRefsByName;                        { 1.68 LINTPERF2: sibling refs of every suspect name, one pass per sibling }
 
   function ParentOf(const ASym: TSymbol; out AParent: TSymbol): Boolean; forward;
 
@@ -944,29 +945,16 @@ var
            function(const S: ISymbolStore): Boolean
            begin
              Result:= False;
-             var Cache: TDictionary<Int64, TArray<string>>:= TDictionary<Int64, TArray<string>>.Create;
-             try
-               for var R in S.FindRefsNamingInFiles(S.GetAllFileIds, [Low]) do
-               begin
-                 if SameText(R.Kind, REF_WRITE) then Exit(True);
-                 if not (SameText(R.Kind, REF_READ) or SameText(R.Kind, REF_MEMBER_ACCESS)) or (R.StartLine < 1) then Continue;
-                 var Src: TArray<string>;
-                 if not Cache.TryGetValue(R.FileId, Src) then
-                 begin
-                   try
-                     Src:= TFile.ReadAllLines(S.GetFilePath(R.FileId));
-                   except
-                     on Exception do Src:= nil;  { unreadable: counts as no write evidence from this file }
-                   end;
-                   Cache.Add(R.FileId, Src);
-                 end;
-                 if R.StartLine > Length(Src) then Continue;
-                 var At: Integer:= Src[R.StartLine - 1].ToLower.IndexOf(Low, Max(0, R.StartCol - 2));
-                 if At < 0 then Continue;
-                 if TRegEx.IsMatch(Copy(Src[R.StartLine - 1], At + Length(Low) + 1, MaxInt), '^(\s*(\[[^\]]*\]|\.\w+|\^))*\s*:=') then Exit(True);
-               end;
-             finally
-               Cache.Free;
+             { 1.68 LINTPERF2: the rows a one-name FindRefsNamingInFiles returned, from one pass per sibling }
+             for var R in SibRefs.RefsNaming(S, Low) do
+             begin
+               if SameText(R.Kind, REF_WRITE) then Exit(True);
+               if not (SameText(R.Kind, REF_READ) or SameText(R.Kind, REF_MEMBER_ACCESS)) or (R.StartLine < 1) then Continue;
+               var Src: TArray<string>:= SibRefs.LinesOf(S, R.FileId);  { nil when unreadable: no write evidence }
+               if R.StartLine > Length(Src) then Continue;
+               var At: Integer:= Src[R.StartLine - 1].ToLower.IndexOf(Low, Max(0, R.StartCol - 2));
+               if At < 0 then Continue;
+               if TRegEx.IsMatch(Copy(Src[R.StartLine - 1], At + Length(Low) + 1, MaxInt), '^(\s*(\[[^\]]*\]|\.\w+|\^))*\s*:=') then Exit(True);
              end;
            end, Projs) of
       svUsedElsewhere: Result:= True;
@@ -1012,6 +1000,7 @@ begin
   NameWritten:= TDictionary<string, Boolean>.Create;
   TypedWrites:= TObjectDictionary<string, TList<string>>.Create([doOwnsValues]);
   RcvQuery   := nil;
+  SibRefs    := nil;
   Pending    := TObjectDictionary<Int64, TList<TReference>>.Create([doOwnsValues]);
   Parents    := TDictionary<Int64, TSymbol>.Create;
   Coll       := TCollector.Create(AStore, ALibStore);
@@ -1081,6 +1070,12 @@ begin
             var W: string:= Coll.WriteAccessor(Pr);
             if W <> '' then PropWrites.AddOrSetValue(W, True);
           end;
+          if AShared <> nil then
+          begin
+            var OpenLow: TArray<string>;  { TSiblingRefsByName drops repeated names }
+            for var S in Open do OpenLow:= OpenLow + [LowerCase(S.Name)];
+            SibRefs:= TSiblingRefsByName.Create(OpenLow);
+          end;
           for var S in Open do
           begin
             var Lc: string:= LowerCase(S.Name);
@@ -1109,6 +1104,7 @@ begin
     Result:= Findings.ToArray;
   finally
     Findings.Free;
+    SibRefs.Free;
     Coll.Free;
     Parents.Free;
     Pending.Free;

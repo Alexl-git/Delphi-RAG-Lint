@@ -176,7 +176,8 @@ uses
   DLT.Area.T4e8 in 'areas\t4e8\DLT.Area.T4e8.pas',
   DLT.Area.T4e10 in 'areas\t4e10\DLT.Area.T4e10.pas',
   DLT.Area.Parity in 'areas\parity\DLT.Area.Parity.pas',
-  DLT.Area.Libmig in 'areas\libmig\DLT.Area.Libmig.pas';
+  DLT.Area.Libmig in 'areas\libmig\DLT.Area.Libmig.pas',
+  DLT.Area.Lintperf in 'areas\lintperf\DLT.Area.Lintperf.pas';
 
 const
   EXIT_FAILED = 1;

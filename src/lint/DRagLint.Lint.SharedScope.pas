@@ -9,6 +9,7 @@ interface
 uses
   System.SysUtils,
   System.Generics.Collections,
+  DRagLint.Core.Model,
   DRagLint.Core.Interfaces;
 
 type
@@ -208,6 +209,47 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Judge(const AUnitPath: string; const AUsed: TSiblingUse; out AProjects: string): TSharedVerdict;
+  end;
+
+  /// <summary>The refs of a sibling store that name each of a fixed set of lower-cased names,
+  /// read with ONE FindRefsNamingInFiles pass per sibling (chunked) instead of one full refs
+  /// scan per name, plus a per-sibling cache of source lines.</summary>
+  /// <remarks>
+  /// 1.68 LINTPERF2: a TSiblingUse callback that called FindRefsNamingInFiles(All, [Name]) once per
+  /// suspect scanned the whole refs table per suspect (lower() defeats every index) -- the
+  /// read-never-assigned pass of the all-OFF-rules lint-all spent most of its time there.
+  /// A ref is filed under exactly the keys the store's WHERE matches on: lower(name_text), and
+  /// the lowered, trimmed receiver text before its first '&lt;'; so RefsNaming(S, N) holds the rows
+  /// FindRefsNamingInFiles(S.GetAllFileIds, [N]) returns, in the same order. Stores are keyed by
+  /// identity: the sibling resolver keeps each store alive for the whole run. Not thread-safe.
+  /// </remarks>
+  TSiblingRefsByName = class
+  strict private
+    FNames: TArray<string>;
+    FByStore: TObjectDictionary<Pointer, TDictionary<string, TArray<TReference>>>;
+    FLines: TObjectDictionary<Pointer, TDictionary<Int64, TArray<string>>>;
+    function Load(const AStore: ISymbolStore): TDictionary<string, TArray<TReference>>;
+  public
+    /// <summary>Creates the cache for the given names; nothing is read until the first lookup.</summary>
+    /// <param name="ALowerNames">The lower-cased names every later lookup asks for; a name outside
+    /// this set always answers empty.</param>
+    constructor Create(const ALowerNames: TArray<string>);
+    /// <summary>Frees every cached row and line.</summary>
+    destructor Destroy; override;
+    /// <summary>Same-receiver key the refs query matches on.</summary>
+    /// <param name="AReceiver">A ref's receiver text.</param>
+    /// <returns>The text before the first '&lt;', trimmed of blanks / tab / CR / LF, ASCII lower-cased.</returns>
+    class function ReceiverKey(const AReceiver: string): string; static;
+    /// <summary>The refs of ASibling that FindRefsNamingInFiles(all files, [ALow]) would return.</summary>
+    /// <param name="ASibling">An open sibling store; must not be nil.</param>
+    /// <param name="ALow">One of the names given to Create.</param>
+    /// <returns>The matching refs ordered by file id, line, column; empty when none.</returns>
+    function RefsNaming(const ASibling: ISymbolStore; const ALow: string): TArray<TReference>;
+    /// <summary>The lines of one of ASibling's files, read once per run.</summary>
+    /// <param name="ASibling">An open sibling store; must not be nil.</param>
+    /// <param name="AFileId">A file id of that store.</param>
+    /// <returns>The file's lines; nil when it cannot be read.</returns>
+    function LinesOf(const ASibling: ISymbolStore; AFileId: Int64): TArray<string>;
   end;
 
 /// <summary>Records that the SHARED-UNIT-SCOPE verdict for a finding site was svUndecided, so
@@ -796,6 +838,123 @@ begin
     if AUsed(St) then Exit(svUsedElsewhere);
   end;
   Result:= svUnusedEverywhere;
+end;
+
+const
+  { names per FindRefsNamingInFiles call: each call is a full refs scan, so few large calls; 20000 names stay far
+    below SQLite's 1 MB SQL-length limit }
+  SIBLING_REF_NAME_CHUNK = 20000;
+
+function TSiblingRefsByName.Load(const AStore: ISymbolStore): TDictionary<string, TArray<TReference>>;
+var
+  Ids  : TArray<Int64>;
+  Chunk: TArray<string>;
+  InSet: TDictionary<string, Boolean>;
+  I    : Integer;
+  K1, K2: string;
+  Acc  : TObjectDictionary<string, TList<TReference>>;
+  L    : TList<TReference>;
+
+  procedure AddRow(const AKey: string; const ARef: TReference);
+  begin
+    if not Acc.TryGetValue(AKey, L) then
+    begin
+      L:= TList<TReference>.Create;
+      Acc.Add(AKey, L);
+    end;
+    L.Add(ARef);
+  end;
+
+begin
+  if FByStore.TryGetValue(Pointer(AStore), Result) then Exit;
+  Result:= TDictionary<string, TArray<TReference>>.Create;
+  FByStore.Add(Pointer(AStore), Result);
+  Ids:= AStore.GetAllFileIds;
+  Acc:= TObjectDictionary<string, TList<TReference>>.Create([doOwnsValues]);
+  InSet:= TDictionary<string, Boolean>.Create;
+  try
+    I:= 0;
+    while I <= High(FNames) do
+    begin
+      Chunk:= Copy(FNames, I, SIBLING_REF_NAME_CHUNK);
+      Inc(I, SIBLING_REF_NAME_CHUNK);
+      InSet.Clear;
+      for var N: string in Chunk do InSet.AddOrSetValue(N, True);
+      { rows come back ordered by file, line, column, so each name's list keeps that order }
+      for var R in AStore.FindRefsNamingInFiles(Ids, Chunk) do
+      begin
+        K1:= LowerCase(R.NameText);
+        K2:= if R.ReceiverText <> '' then ReceiverKey(R.ReceiverText) else '';
+        if InSet.ContainsKey(K1) then AddRow(K1, R);
+        if (K2 <> '') and (K2 <> K1) and InSet.ContainsKey(K2) then AddRow(K2, R);
+      end;
+    end;
+    for var P in Acc do Result.Add(P.Key, P.Value.ToArray);
+  finally
+    InSet.Free;
+    Acc.Free;
+  end;
+end;
+
+constructor TSiblingRefsByName.Create(const ALowerNames: TArray<string>);
+begin
+  inherited Create;
+  { each name once: a name in two chunks would file its refs twice }
+  var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    for var N: string in ALowerNames do Seen.AddOrSetValue(N, True);
+    FNames:= Seen.Keys.ToArray;
+  finally
+    Seen.Free;
+  end;
+  FByStore:= TObjectDictionary<Pointer, TDictionary<string, TArray<TReference>>>.Create([doOwnsValues]);
+  FLines  := TObjectDictionary<Pointer, TDictionary<Int64, TArray<string>>>.Create([doOwnsValues]);
+end;
+
+destructor TSiblingRefsByName.Destroy;
+begin
+  FLines.Free;
+  FByStore.Free;
+  inherited Destroy;
+end;
+
+{ SQLite: lower(trim(CASE WHEN instr(r, '<') > 0 THEN substr(r, 1, instr(r, '<') - 1) ELSE r END,
+  ' ' || char(9) || char(10) || char(13))) -- the same four characters, ASCII lower-casing. }
+class function TSiblingRefsByName.ReceiverKey(const AReceiver: string): string;
+var
+  P, A, B: Integer;
+begin
+  Result:= AReceiver;
+  P:= Pos('<', Result);
+  if P > 0 then Result:= Copy(Result, 1, P - 1);
+  A:= 1;
+  B:= Length(Result);
+  while (A <= B) and CharInSet(Result[A], [' ', #9, #10, #13]) do Inc(A);
+  while (B >= A) and CharInSet(Result[B], [' ', #9, #10, #13]) do Dec(B);
+  Result:= LowerCase(Copy(Result, A, B - A + 1));
+end;
+
+function TSiblingRefsByName.RefsNaming(const ASibling: ISymbolStore; const ALow: string): TArray<TReference>;
+begin
+  if not Load(ASibling).TryGetValue(ALow, Result) then Result:= nil;
+end;
+
+function TSiblingRefsByName.LinesOf(const ASibling: ISymbolStore; AFileId: Int64): TArray<string>;
+var
+  ByFile: TDictionary<Int64, TArray<string>>;
+begin
+  if not FLines.TryGetValue(Pointer(ASibling), ByFile) then
+  begin
+    ByFile:= TDictionary<Int64, TArray<string>>.Create;
+    FLines.Add(Pointer(ASibling), ByFile);
+  end;
+  if ByFile.TryGetValue(AFileId, Result) then Exit;
+  try
+    Result:= TFile.ReadAllLines(ASibling.GetFilePath(AFileId));
+  except
+    on Exception do Result:= nil;  { unreadable: no evidence from this file }
+  end;
+  ByFile.Add(AFileId, Result);
 end;
 
 initialization

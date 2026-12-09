@@ -158,8 +158,10 @@ type
   end;
 
 const
-  { names per FindRefsNamingInFiles call: keeps the inline IN list of a statement modest }
-  SIBLING_NAME_CHUNK = 400;
+  { names per FindRefsNamingInFiles call. Every call is a full scan of the sibling's refs (lower() defeats the
+    indexes), so one call over every name beats many small ones; 20000 names keep the statement far below
+    SQLite's 1 MB SQL-length limit (1.68 LINTPERF2: 400 made YADF's sibling pass several full scans). }
+  SIBLING_NAME_CHUNK = 20000;
 
 constructor TSiblingRefIndex.Create(const ALowerNames: TArray<string>);
 begin
@@ -344,6 +346,8 @@ var
   function CommentEnd(const AText: string; AFrom: Integer): Integer;
   begin
     Result:= 0;
+    { 1.68 LINTPERF2: called for every character of every scanned file -- no Copy unless a comment can open here }
+    if not CharInSet(AText[AFrom], ['/', '{', '(']) then Exit;
     var Head: string:= Copy(AText, AFrom, Length('(*$'));
     if Head.StartsWith('//') then
     begin

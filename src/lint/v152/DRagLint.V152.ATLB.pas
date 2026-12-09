@@ -162,26 +162,37 @@ begin
   { 1.52 BK-XPROJ (FPM finding): a member of a unit another project also compiles may be
     called from that project (COMMON Pipes.Chunks WriteChunk from SERVER). The peer's index
     answers; a peer that cannot answer withholds the finding (svUndecided). }
-  var Shared: TSharedScope:= TSharedScope.Create(ACtx.Store, ACtx.SiblingStore, ACtx.SiblingNames);
+  var Found: TArray<TLintFinding>:= TMemberPrivacy.Find(ACtx.Store, ACtx.LibStore, RULE_MEMBER_PRIVATE);
+  { 1.68 LINTPERF2: every suspect's sibling refs in one pass per sibling -- a one-name
+    FindRefsNamingInFiles per finding scanned the whole refs table each time (YADF 2600 s). }
+  var Names: TArray<string>;
+  SetLength(Names, Length(Found));
+  for var I:= 0 to High(Found) do Names[I]:= LowerCase(Found[I].SymbolName);
+  var SibRefs: TSiblingRefsByName:= TSiblingRefsByName.Create(Names);
   try
-    for var F: TLintFinding in TMemberPrivacy.Find(ACtx.Store, ACtx.LibStore, RULE_MEMBER_PRIVATE) do
-    begin
-      var Low : string:= LowerCase(F.SymbolName);
-      var Decl: string:= F.FilePath;
-      var Projs: string;
-      var Verdict: TSharedVerdict:= Shared.Judge(Decl,
-        function(const S: ISymbolStore): Boolean
-        begin
-          Result:= False;
-          for var R in S.FindRefsNamingInFiles(S.GetAllFileIds, [Low]) do
-            if not SameText(S.GetFilePath(R.FileId), Decl) then Exit(True);
-        end, Projs);
-      if Verdict = svUndecided then NoteUndecidedSite(Decl, F.StartLine, RULE_MEMBER_PRIVATE);
-      if Verdict in [svUsedElsewhere, svUndecided] then Continue;
-      Result:= Result + [F];
+    var Shared: TSharedScope:= TSharedScope.Create(ACtx.Store, ACtx.SiblingStore, ACtx.SiblingNames);
+    try
+      for var F: TLintFinding in Found do
+      begin
+        var Low : string:= LowerCase(F.SymbolName);
+        var Decl: string:= F.FilePath;
+        var Projs: string;
+        var Verdict: TSharedVerdict:= Shared.Judge(Decl,
+          function(const S: ISymbolStore): Boolean
+          begin
+            Result:= False;
+            for var R in SibRefs.RefsNaming(S, Low) do
+              if not SameText(S.GetFilePath(R.FileId), Decl) then Exit(True);
+          end, Projs);
+        if Verdict = svUndecided then NoteUndecidedSite(Decl, F.StartLine, RULE_MEMBER_PRIVATE);
+        if Verdict in [svUsedElsewhere, svUndecided] then Continue;
+        Result:= Result + [F];
+      end;
+    finally
+      Shared.Free;
     end;
   finally
-    Shared.Free;
+    SibRefs.Free;
   end;
 end;
 
