@@ -1,0 +1,7 @@
+index exits 0	static+runtime	1	
+line 8, method declaration: 1 ref (unchanged)	static+runtime	1	
+line 11, free routine declaration: 1 ref (unchanged)	static+runtime	1	
+line 15, free routine implementation header: 1 ref	static+runtime	1	
+line 19, implementation-only function: param + return	static+runtime	1	
+line 21, nested routine param: 1 ref	static+runtime	1	
+line 29, method implementation header: 1 ref (unchanged)	static+runtime	1	

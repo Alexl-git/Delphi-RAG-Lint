@@ -1,0 +1,113 @@
+autotest__run_init_dependency_facts	A1 stamp init_deps_format = 1	TDLT4fs14InitDependencyFactsTest.T1InitDependencyFactsCheck	exe	exact
+autotest__run_init_dependency_facts	A1 uOrphanReg > uLonely	TDLT4fs14InitDependencyFactsTest.T1InitDependencyFactsCheck	exe	exact
+autotest__run_init_dependency_facts	A2 uReg > uRegistry (through RegisterAll)	TDLT4fs14InitDependencyFactsTest.T1InitDependencyFactsCheck	exe	exact
+autotest__run_init_dependency_facts	A3 uIncomplete carries the ? row	TDLT4fs14InitDependencyFactsTest.T1InitDependencyFactsCheck	exe	exact
+autotest__run_init_dependency_facts	A3 control: uReg has no ? row (own routine is followed, not unknown)	TDLT4fs14InitDependencyFactsTest.T1InitDependencyFactsCheck	exe	exact
+autotest__run_init_dependency_facts	A4 uReg: registry reached by uConsumer -> no finding	TDLT4fs14InitDependencyFactsTest.T1InitDependencyFactsCheck	exe	exact
+autotest__run_init_dependency_facts	A5 POSITIVE CONTROL uOrphanReg -> WARNING naming uLonely	TDLT4fs14InitDependencyFactsTest.T1InitDependencyFactsCheck	exe	exact
+autotest__run_init_dependency_facts	A5 POSITIVE CONTROL facts win over the allow-list: dxSkinFakeReg -> WARNING	TDLT4fs14InitDependencyFactsTest.T1InitDependencyFactsCheck	exe	exact
+autotest__run_init_dependency_facts	A6 uIncomplete: incomplete facts -> fallback (old INFO, not the facts message)	TDLT4fs14InitDependencyFactsTest.T1InitDependencyFactsCheck	exe	exact
+autotest__run_init_dependency_facts	A7 POSITIVE CONTROL unstamped: uReg back to the old INFO finding	TDLT4fs14InitDependencyFactsTest.T1InitDependencyFactsCheck	exe	exact
+autotest__run_init_dependency_facts	A7 unstamped: dxSkinFakeReg skipped by the allow-list again	TDLT4fs14InitDependencyFactsTest.T1InitDependencyFactsCheck	exe	exact
+autotest__run_index_stamp_fast_path	1: every files row carries the size of its file	TDLT4fs14IndexStampFastPathTest.T1IndexStampFastPathCheck	exe	exact
+autotest__run_index_stamp_fast_path	2: a run with nothing changed parses nothing	TDLT4fs14IndexStampFastPathTest.T1IndexStampFastPathCheck	exe	exact
+autotest__run_index_stamp_fast_path	3: a changed file is re-parsed	TDLT4fs14IndexStampFastPathTest.T1IndexStampFastPathCheck	exe	exact
+autotest__run_index_stamp_fast_path	3: and its new declaration is in the index	TDLT4fs14IndexStampFastPathTest.T1IndexStampFastPathCheck	exe	exact
+autotest__run_index_stamp_fast_path	4: a row with no recorded size is still up to date (full test)	TDLT4fs14IndexStampFastPathTest.T1IndexStampFastPathCheck	exe	exact
+autotest__run_index_stamp_fast_path	4: and the full test records the size	TDLT4fs14IndexStampFastPathTest.T1IndexStampFastPathCheck	exe	exact
+autotest__run_fresh_db_notes	the DB does not exist before the run	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	the fixture indexed	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	A1 no "no resolver stamp" note	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	A2 no "records no scan_type" note	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	A3 no one-in-three reason / "limit 0"	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	A4 no "expensive shape" line on a 3-file DB	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	A5 the whole-DB reason names the new database	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	A6 and gives the real file count (3 new)	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	A7 the edges were still derived (calls pass ran)	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	B1 "no resolver stamp" note appears	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	B2 "records no scan_type" note appears	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	D1 slow-pass line returns when the threshold is lowered	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	C1 the one-in-three reason appears	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	C2 with real counts (3 written: 0 new, 3 changed)	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	C3 and not the new-database reason	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_fresh_db_notes	C4 no "expensive shape" line at default threshold	TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	exe	exact
+autotest__run_index_halfread_guard	HR1 a reader during the calls pass never sees fewer resolved refs than before	TDLT4fs14IndexHalfreadGuardTest.T1IndexHalfreadGuardCheck	exe	exact
+autotest__run_index_halfread_guard	HR2 --resolve-only ends 0 with the same resolved-ref count	TDLT4fs14IndexHalfreadGuardTest.T1IndexHalfreadGuardCheck	exe	exact
+autotest__run_index_halfread_guard	HR3 a reader while the index lock is held says an index run is writing	TDLT4fs14IndexHalfreadGuardTest.T1IndexHalfreadGuardCheck	exe	exact
+autotest__run_index_halfread_guard	HR4 positive control: no lock, no in-progress NOTE	TDLT4fs14IndexHalfreadGuardTest.T1IndexHalfreadGuardCheck	exe	exact
+autotest__run_index_path_relative	absolute index writes exactly one files row	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	re-indexing under a RELATIVE root does NOT add a row	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	the symbol was not duplicated	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	the stored path is ABSOLUTE	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	relative-then-absolute also yields one row	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	relative-first still ends up stored ABSOLUTE	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	control: the reader ran and exited 0	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	control: the reader found the symbol	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	a freshly-indexed tree reports NO stale files to the reader	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	precondition: the DB is split across two rows	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	precondition: the injected row carries its own symbol	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	the split is repaired to one row	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	the survivor is stored ABSOLUTE	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	the stale row's dependent symbols went with it	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	the STALE row is the one deleted	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	no orphaned symbol rows survive the merge	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	precondition: the newer-duplicate DB is split	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	exactly one row survives the newer-duplicate case	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	the FRESHER row is the survivor, not the absolutely-spelled one	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_index_path_relative	and it is rewritten to the absolute spelling	TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	exe	exact
+autotest__run_member_access_refs	index exits 0	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	exact
+autotest__run_member_access_refs	refs has >=1 member-access row for Prop	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	exact
+autotest__run_member_access_refs	at least 3 member-access rows for Prop (Edit1.Prop write, obj.Prop write, Edit1.Prop read)	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	exact
+autotest__run_member_access_refs	refs has ZERO member-access rows for client (Self.-qualified access)	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	exact
+autotest__run_member_access_refs	refs has ZERO member-access rows for Edit1 (bare identifier, no member)	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	exact
+autotest__run_member_access_refs	flood-check index exits 0	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	skip-arm
+autotest__run_member_access_refs	flood-check: total refs > 0	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	skip-arm
+autotest__run_member_access_refs	flood-check: member-access count > 0 (new kind emitted on a real unit)	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	skip-arm
+autotest__run_member_access_refs	flood-check: member-access is LESS than the sum of all other kinds (does not dominate)	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	skip-arm
+autotest__run_member_access_refs	flood-check: read count > 0 (existing kind intact)	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	skip-arm
+autotest__run_member_access_refs	flood-check: write count > 0 (existing kind intact)	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	skip-arm
+autotest__run_member_access_refs	flood-check: type_use count > 0 (existing kind intact)	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	skip-arm
+autotest__run_member_access_refs	flood-check: call count > 0 (existing kind intact)	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	skip-arm
+autotest__run_member_access_refs	flood-check: member-access sample rows carry a non-empty member name_text	TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	exe	skip-arm
+autotest__run_info_verb	schema is info/1	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	name is drag-lint	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	version present	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	license is MIT	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	build_date looks like a date	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	tree_sitter block present	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	tree_sitter.dll_delphi13 names a loaded module	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	tree_sitter.dll_dfm names a loaded module	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	tree_sitter.* carries an mtime	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	pattern
+autotest__run_info_verb	tree_sitter.dll_delphi13 carries an mtime	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	tree_sitter.dll_dfm carries an mtime	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	tree_sitter.* carries a byte size	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	pattern
+autotest__run_info_verb	tree_sitter.dll_delphi13 carries a byte size	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	tree_sitter.dll_dfm carries a byte size	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	tree_sitter.* path resolves to a real file (*)	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	pattern
+autotest__run_info_verb	tree_sitter.dll_delphi13 path resolves to a real file (*)	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	pattern
+autotest__run_info_verb	tree_sitter.dll_dfm path resolves to a real file (*)	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	pattern
+autotest__run_info_verb	tree_sitter.abi_note says these numbers are ABI versions	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	capabilities block present	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	exe_path resolves to a real file	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	platform is Win32|Win64	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	info (text) exits 0	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	text form mentions MIT	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	text form labels the tree-sitter number as an ABI version	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	text form prints the delphi13 DLL stamp	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	FIXTURE: scratch index built with explicit --db	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	info --db (text) exits 0	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	FIXTURE: JSON verdicts are current/missing (got '*'/'*')	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	pattern
+autotest__run_info_verb	FIXTURE: JSON verdicts are current/missing (got 'current'/'missing')	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	text names the built index with the JSON verdict '*'	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	pattern
+autotest__run_info_verb	text names the built index with the JSON verdict 'current'	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	text names the absent index with the JSON verdict '*'	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	pattern
+autotest__run_info_verb	text names the absent index with the JSON verdict 'missing'	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	text prints no remedy line when no verdict owes one	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	CONTROL: without --db the text form prints no index line	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	FIXTURE: sqlite3.dll beside the engine (*)	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	pattern
+autotest__run_info_verb	FIXTURE: older resolver stamp planted (sqlite rc=*)	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	pattern
+autotest__run_info_verb	FIXTURE: older resolver stamp planted (sqlite rc=0)	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	FIXTURE: planted older resolver stamp reads resolve-owed with a remedy (got '*')	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	pattern
+autotest__run_info_verb	FIXTURE: planted older resolver stamp reads resolve-owed with a remedy (got 'resolve-owed')	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	text carries the resolve-owed verdict	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact
+autotest__run_info_verb	text prints the SAME remedy the JSON form reports	TDLT4fs14InfoVerbTest.T1InfoVerbCheck	exe	exact

@@ -1,0 +1,60 @@
+setup: the fixture indexes	static+runtime	1	
+setup: variant * filled	static+runtime	4	
+Q1 "customer name": rank 1 is the repository field CUSTOMERS.NAME	static+runtime	1	
+Q1 it carries place = repository, tier = 2, matched has caption	static+runtime	1	
+Q1 the symbol hit CustomerNameChanged follows with place = project, tier 3	static+runtime	1	
+Q1 control: --place project,library has no repo-field hit and still has CustomerNameChanged	static+runtime	1	
+Q2 "client name" finds CUSTOMERS.NAME through display-label; field.caption is the repository caption	static+runtime	1	
+Q2 control: "supplier name" ranks SUPPLIERS.NAME first; CUSTOMERS.NAME is not a caption-tier hit	static+runtime	1	
+Q3 "cust name" finds CUSTOMERS.NAME in tier 2 through grid-caption	static+runtime	1	
+Q4 "legal name buyer" finds CUSTOMERS.NAME in tier 3 through description; allTerms true	static+runtime	1	
+Q5 "limit": the symbol named Limit is tier 1, the caption hit tier 2, CreditLimitChanged tier 3	static+runtime	1	
+Q5 tiers never go down; exact identifier < caption hit < fuzzy identifier	static+runtime	1	
+Q5 control: the same check with the expected order inverted is RED	static+runtime	1	
+Q5 a hit appears once (the tier-1 symbol is not repeated in tier 3)	static+runtime	1	
+Q5 count / allTermsCount agree with the hits; tier 1 and 2 have score 0	static+runtime	1	
+Q5 "name": tier 1 = the symbol Name (project), then the fields NAMED name (repository), by qname	static+runtime	1	
+Q5 tier-2 sub-order: the caption that IS the query stands before one holding the words in any order	static+runtime	1	
+Q5 words spread over prose only: "legal name" is tier 3 (description + hint hold both words), never tier 2	static+runtime	1	
+Q6 "credit_limit" (a FIELD_NAME): tier 1 repo-field, matched has name	static+runtime	1	
+Q6 "customers" (a TABLE_NAME): tier 1 repo-table, no links key	static+runtime	1	
+Q7 links of CUSTOMERS.NAME: 1 persistent field, 1 grid column, 1 edit control, 1 form	static+runtime	1	
+Q7 code holds the FieldByName row and the persistent-field row, both in TfrmMain.Save	static+runtime	1	
+Q7 the persistent-field row names form, component, dataset, caption, via	static+runtime	1	
+Q7 control: SUPPLIERS.NAME has code.count 0 and 1 persistent field via origin	static+runtime	1	
+Q8 pDs.FieldByName(NAME) is by name only under BOTH NAME fields, candidateTables 2	static+runtime	1	
+Q8 and it is in neither code list	static+runtime	1	
+Q8 texts[] lists the repository caption first, then the project texts with uses	static+runtime	1	
+Q9 ID is in 8 tables: by name only shows the count 4 and rows []	static+runtime	1	
+Q9 control: --links 3 prints 3 of the 4 rows	static+runtime	1	
+Q9 --links 0 = counts only	static+runtime	1	
+Q9 --links x is a usage error (exit 2)	static+runtime	1	
+Q10 control: fresh copy -- note "repository: copy from <when> of <path>", stale false, no "is stale"	static+runtime	1	
+Q10 the JSON on stdout carries no note line	static+runtime	1	
+Q10 a place narrowed out prints no note and reads state skipped	static+runtime	1	
+Q12 every 1.55 key of a hit is present with its type	static+runtime	1	
+Q12 the text line of a symbol hit ends with " place=project"	static+runtime	1	
+Q12 and matches the 1.55 line once that token is removed	static+runtime	1	
+Q12 the header line is the 1.55 one	static+runtime	1	
+Q16 text: the repo-field line and its caption line	static+runtime	1	
+Q16 text: the counts line	static+runtime	1	
+Q16 text: link rows (persistent-field, grid-column, code, by name only)	static+runtime	1	
+Q13 --place bogus: exit 2 and the usage error	static+runtime	1	
+Q13 control: --place repository exits 0 with only place = repository hits	static+runtime	1	
+Q14 with a library DB a symbol hit from it has place = library; places[] reads ok	static+runtime	1	
+Q14 tie-break: the project hit stands before the library hit of the same name	static+runtime	1	
+Q14 with none: stderr "library: not configured", state not-configured, no library hit	static+runtime	1	
+Q15 --kind repo-field: only repo-field hits	static+runtime	1	
+Q15 control: --kind method has CustomerNameChanged and no repository hit	static+runtime	1	
+Q11 no repository: stderr "repository: not configured", exit 0	static+runtime	1	
+Q11 the caption is a dfm-caption hit with place = project, tier 2, and its DFM file	static+runtime	1	
+Q11 control: the same query on app has no "not configured" repository line	static+runtime	1	
+Q18 a caption whose table is not resolved is ?.PHONE, dfm-caption, place project, with its by-name link	static+runtime	1	
+Q18 words no text holds give no repository hit	static+runtime	1	
+Q17 no repo_copy row in a directory-scan index: "repository: not copied (this index was made by a directory scan ...", state not-copied-yet, symbol hits still answer	static+runtime	1	
+Q17 state missing: "repository: not found at index time: <path>"	static+runtime	1	
+Q17 no hit anywhere: exit 1, count 0	static+runtime	1	
+Q10 changed file: stderr "repository: copy from ... is stale ...; refresh: drag-lint index --project C:\P\App.dproj --db <db>"	static+runtime	1	
+Q10 the stale copy still answers	static+runtime	1	
+Q10 exactly one repository note line	static+runtime	1	
+Q10 file gone: "repository: copy from <when>; <path> no longer exists"	static+runtime	1	

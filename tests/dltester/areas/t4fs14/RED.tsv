@@ -1,0 +1,20 @@
+TDLT4fs14FlowOutArgRulesTest.T1FlowOutArgCheck	'T local-only-out-arg <n>' (first Add) -> negated	Condition is False when True expected. [T local-only-out-arg tloMethod failed: ] (5 cases red)
+TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	'index <project>' (first Add) -> negated	Condition is False when True expected. [index RootInput failed: no DB written] (4 cases red)
+TDLT4fs14IndexResumePerFileTest.T1IndexResumeCheck	'step 1 exits 0' -> negated	Condition is False when True expected. [step 1 exits 0 failed: Database: ...]
+TDLT4fs14HelperMethodEdgesTest.T1HelperEdgeCheck	'CONTROL: type_helpers is populated' -> negated	Condition is False when True expected. [CONTROL: type_helpers is populated failed: rows=2]
+TDLT4fs14FtsTargetedPatchTest.T1FtsPatchCheck	'bulk load from an empty table REBUILDS the text indexes' -> negated	Condition is False when True expected. [bulk load from an empty table REBUILDS the text indexes failed: Database: ...]
+TDLT4fs14OverloadImplShapeTest.T1OverloadImplCheck	'index exits 0' -> negated	Condition is False when True expected. [index exits 0 failed: exit=0; Database: ...]
+TDLT4fs14IndexStaleLibraryGuardTest.T1StaleLibraryCheck	'P1 current-schema library is attached' -> negated	Condition is False when True expected. [P1 current-schema library is attached (exit 0) failed: ...]
+TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	all 12 expectations negated (flip-build-run)	12/12 failed, e.g. 'index probe fixture exits 0 failed: Database: ...'
+TDLT4fs14ImplHeaderTypeRefsTest.T1ImplHeaderCheck	all 7 expectations negated	7/7 failed, e.g. 'index exits 0 failed: exit=0; Database: ...'
+TDLT4fs14NestedRoutineRefsTest.T1NestedRefsCheck	all 6 expectations negated	6/6 failed, e.g. 'a call made INSIDE a nested routine is recorded failed: refs=1'
+TDLT4fs14IndexPruneTest.T1IndexPruneCheck	all 12 expectations negated	12/12 failed, e.g. 'baseline indexed all 4 units failed: count=4'
+TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	all 20 expectations negated	20/20 failed, e.g. 'index exits 0 failed: exit=0; Database: ...'
+TDLT4fs14V156ConqTest.T1ConqCheck	all 63 expectations negated	63/63 failed, e.g. 'setup: the fixture indexes failed: (rc 0)'
+TDLT4fs14FreshDbNotesTest.T1FreshDbNotesCheck	not (<expectation of first check: the DB does not exist before the run>)	the DB does not exist before the run failed: <run-root>
+TDLT4fs14IndexHalfreadGuardTest.T1IndexHalfreadGuardCheck	not (<expectation of first check: HR1 a reader during the calls pass never sees fewer resolved refs than before>)	HR1 a reader during the calls pass never sees fewer resolved refs than before failed: before=20 min=20 samples=27
+TDLT4fs14IndexPathRelativeTest.T1IndexPathRelativeCheck	not (<expectation of first check: absolute index writes exactly one files row>)	absolute index writes exactly one files row failed: rows=1
+TDLT4fs14InfoVerbTest.T1InfoVerbCheck	not (<expectation of first check: schema is info/1>)	schema is info/1 failed: 
+TDLT4fs14InitDependencyFactsTest.T1InitDependencyFactsCheck	not (<expectation of first check: A1 stamp init_deps_format = 1>)	A1 stamp init_deps_format = 1 failed: { "schema": "sql/1", "db": "C:\\TEMP\\claude\\lanes\\v168\\S14\\cwd\\tmp-h3-a2\\dltester\\20261209-135540-6012\\work\\t4fs14-initdep-A9625C59\\lib.sqlite", "colum
+TDLT4fs14MemberAccessRefsTest.T1MemberAccessRefsCheck	not (<expectation of first check: index exits 0>)	index exits 0 failed: exit=0; Database: <run-root> | Usage refs (deep): True | Preprocess: ON (per-config directive resolution; platform=Win32) | New database (resolver r=1.67.0-alpha;schema=29). | In
+TDLT4fs14IndexStampFastPathTest.T1IndexStampFastPathCheck	not (<expectation of first check: 1: every files row carries the size of its file>)	1: every files row carries the size of its file failed: BAD_COUNT=0

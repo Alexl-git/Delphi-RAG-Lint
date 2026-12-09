@@ -1,0 +1,12 @@
+index probe fixture exits 0	static+runtime	1	
+exactly 1 type_helpers edge for TColor	static+runtime	1	
+edge helper symbol is TColorHelper	static+runtime	1	
+edge helper_kind = record	static+runtime	1	
+0 type_helpers edges for TPlain	static+runtime	1	
+ToByte (helper method) is indexed as a member	static+runtime	1	
+v14 fixture DB created	static+runtime	1	
+index onto v14 db exits 0 (no "no such table/column" error)	static+runtime	1	
+symbols.is_helper column added	static+runtime	1	
+schema_version stamped >= 15	static+runtime	1	
+type_helpers table created	static+runtime	1	
+type_helpers populated post-migrate	static+runtime	1	

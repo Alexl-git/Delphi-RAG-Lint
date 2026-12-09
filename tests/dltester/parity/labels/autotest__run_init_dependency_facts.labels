@@ -1,0 +1,11 @@
+A1 stamp init_deps_format = 1	static+runtime	1	
+A1 uOrphanReg > uLonely	static+runtime	1	
+A2 uReg > uRegistry (through RegisterAll)	static+runtime	1	
+A3 uIncomplete carries the ? row	static+runtime	1	
+A3 control: uReg has no ? row (own routine is followed, not unknown)	static+runtime	1	
+A4 uReg: registry reached by uConsumer -> no finding	static+runtime	1	
+A5 POSITIVE CONTROL uOrphanReg -> WARNING naming uLonely	static+runtime	1	
+A5 POSITIVE CONTROL facts win over the allow-list: dxSkinFakeReg -> WARNING	static+runtime	1	
+A6 uIncomplete: incomplete facts -> fallback (old INFO, not the facts message)	static+runtime	1	
+A7 POSITIVE CONTROL unstamped: uReg back to the old INFO finding	static+runtime	1	
+A7 unstamped: dxSkinFakeReg skipped by the allow-list again	static+runtime	1	
