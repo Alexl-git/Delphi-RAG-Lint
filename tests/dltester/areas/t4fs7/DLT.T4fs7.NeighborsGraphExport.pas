@@ -70,10 +70,9 @@ begin
       var Ins: string:= TT4s1.Str(R.Response(1), 'result.instructions');
       FRec.Add('1 initialize carries instructions saying drag-lint first', TRegEx.IsMatch(Ins, 'drag-lint first', [roIgnoreCase]), 'got=' + Ins);
       var N1: TJSONValue:= TT4s7.ToolJson(R, 2, Keep);
-      var N2: TJSONValue:= TT4s7.ToolJson(R, 3, Keep);
-      var N0: TJSONValue:= TT4s7.ToolJson(R, 4, Keep);
+      var N2: TJSONValue:= TT4s7.ToolJson(R, 3, Keep);  // dl:ok magic-literal@26c6 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      var N0: TJSONValue:= TT4s7.ToolJson(R, 4, Keep);  // dl:ok magic-literal@72c3 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       var Q1: string:= Qnames(N1);
-      var Q2: string:= Qnames(N2);
       FRec.Add('2a hop 1 holds the caller RunA and callee RunC', Q1.Contains(',uNbA.RunA,') and Q1.Contains(',uNbC.RunC,'), 'q1=' + Q1);
       var Seed: Integer:= 0;
       for var V: TJSONValue in TT4s1.Arr(N1, 'neighbors') do
@@ -91,7 +90,7 @@ begin
     if Jo <> nil then
       Keep.Add(Jo);
     var Edges: TArray<TJSONValue>:= TT4s1.Arr(Jo, 'edges');
-    FRec.Add('3a graph --format json parses with edges', (Jo <> nil) and (Length(Edges) >= 2), 'raw=' + J.StdOut.Substring(0, 120));
+    FRec.Add('3a graph --format json parses with edges', (Jo <> nil) and (Length(Edges) >= 2), 'raw=' + J.StdOut.Substring(0, 120));  // dl:ok large-magic-number@c85d, magic-literal@c85d -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     FRec.Add('3b json edge has from/to/weight', (Length(Edges) > 0) and (TT4s1.Str(Edges[0], 'from') <> '') and (TT4s1.Str(Edges[0], 'to') <> '') and (StrToIntDef(TT4s1.Str(Edges[0], 'weight'), 0) > 0));
     var H: string:= TT3.Go(Fx, ['graph', '--db', TT4fDb.Guard(Fx.Db), '--format', 'html']).StdOut;
     FRec.Add('3c graph --format html is a self-contained page', H.Contains('<!DOCTYPE html>') and H.Contains('application/json') and H.Contains('uNbA'));

@@ -106,8 +106,8 @@ begin
     try
       FRec.Add('header is row 1', Csv.Header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes', Csv.Header);
       var Algo: string:= TRegEx.Match(TFile.ReadAllText(TDLPaths.Repo('src\forms\DRagLint.FormsMap.pas'), TEncoding.ANSI), 'FORMS_CSV_ALGORITHM\s*=\s*''(\d+)''').Groups[1].Value;
-      FRec.Add('footer names the current algorithm (>= 8)', (Algo <> '') and (StrToIntDef(Algo, 0) >= 8) and TRegEx.IsMatch(Csv.Footer, '^,{13}"# forms-csv algorithm v' + Algo + ' \|'), Csv.Footer);
-      FRec.Add('7 data rows', Csv.RowCount = 7, 'got ' + IntToStr(Csv.RowCount));
+      FRec.Add('footer names the current algorithm (>= 8)', (Algo <> '') and (StrToIntDef(Algo, 0) >= 8) and TRegEx.IsMatch(Csv.Footer, '^,{13}"# forms-csv algorithm v' + Algo + ' \|'), Csv.Footer);  // dl:ok magic-literal@70ec -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add('7 data rows', Csv.RowCount = 7, 'got ' + IntToStr(Csv.RowCount));  // dl:ok magic-literal@e9a1 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add('frmDesign8 How to open', Csv.CellIs('frmDesign8', 'How to open', 'Main menu: Tools > Design Item'), 'want [Main menu: Tools > Design Item] got [' + Csv.Got('frmDesign8', 'How to open') + ']');
       FRec.Add('frmDesign8 Handler', Csv.CellIs('frmDesign8', 'Handler', 'TfrmMain8.mnuDesignClick'), 'want [TfrmMain8.mnuDesignClick] got [' + Csv.Got('frmDesign8', 'Handler') + ']');
       FRec.Add('frmReports8 How to open', Csv.CellIs('frmReports8', 'How to open', 'Main menu: Tools > Code Reports'), 'want [Main menu: Tools > Code Reports] got [' + Csv.Got('frmReports8', 'How to open') + ']');

@@ -106,22 +106,22 @@ begin
     try
       var T1: string:= TT4s7.ToolText(R, 1);
       var T2: string:= TT4s7.ToolText(R, 2);
-      var T3: string:= TT4s7.ToolText(R, 3);
+      var T3: string:= TT4s7.ToolText(R, 3);  // dl:ok magic-literal@5fa2 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       var Err: string:= R.Proc.StdErr;
       FRec.Add('S0 find_symbol finds the project routine (control)', T1.Contains('ProjUnit.DriveProject'), 'got: [' + T1 + '] err: [' + Err + ']');
       FRec.Add('S1 find_symbol finds the FIRST library section''s routine', T2.Contains('LibOneUnit.LibOneRoutine'), 'got: [' + T2 + ']');
       FRec.Add('S2 find_symbol finds the SECOND library section''s routine', T3.Contains('LibTwoUnit.LibTwoOnlyRoutine'), 'got: [' + T3 + ']');
       FRec.Add('S1/S2 ... each row names the file from ITS OWN database', TRegEx.IsMatch(T2, 'lib1src[\\/]LibOneUnit\.pas:\d+') and TRegEx.IsMatch(T3, 'lib2src[\\/]LibTwoUnit\.pas:\d+'),
         'got: [' + T2 + '] [' + T3 + ']');
-      FRec.Add('S3 get_symbol_doc answers from the second library', TT4s7.ToolText(R, 4).Contains('Only the second library section'), 'got: [' + TT4s7.ToolText(R, 4) + ']');
-      FRec.Add('S4 find_callers on a library routine lists the project call site (control)', TRegEx.IsMatch(TT4s7.ToolText(R, 5), 'ProjUnit\.pas:\d+'), 'got: [' + TT4s7.ToolText(R, 5) + ']');
+      FRec.Add('S3 get_symbol_doc answers from the second library', TT4s7.ToolText(R, 4).Contains('Only the second library section'), 'got: [' + TT4s7.ToolText(R, 4) + ']');  // dl:ok magic-literal@19c2 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add('S4 find_callers on a library routine lists the project call site (control)', TRegEx.IsMatch(TT4s7.ToolText(R, 5), 'ProjUnit\.pas:\d+'), 'got: [' + TT4s7.ToolText(R, 5) + ']');  // dl:ok magic-literal@be66 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add('S5 no "uses only the FIRST" note', not TRegEx.IsMatch(Err, 'only the first', [roIgnoreCase]), 'err: [' + Err + ']');
       FRec.Add('S5 ... and stderr names every served database', Err.Contains('Proj.sqlite') and Err.Contains('library-Win64.sqlite') and Err.Contains('libextra-Win64.sqlite'), 'err: [' + Err + ']');
-      FRec.Add('C1 a Win32-only library section does not leak into Win64', not TT4s7.ToolText(R, 6).Contains('LibWin32Unit.LibWin32OnlyRoutine') and not Err.Contains('libw32'), 'got: [' + TT4s7.ToolText(R, 6) + ']');
-      var T8: string:= TT4s7.ToolText(R, 8);
+      FRec.Add('C1 a Win32-only library section does not leak into Win64', not TT4s7.ToolText(R, 6).Contains('LibWin32Unit.LibWin32OnlyRoutine') and not Err.Contains('libw32'), 'got: [' + TT4s7.ToolText(R, 6) + ']');  // dl:ok magic-literal@8b35 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      var T8: string:= TT4s7.ToolText(R, 8);  // dl:ok magic-literal@ca1d -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add('C3 another project''s index in the manifest is not served', not T8.Contains('OtherUnit.OtherProjectRoutine') and not Err.Contains('Other.sqlite'), 'got: [' + T8 + ']');
       FRec.Add('C3 ... and stderr says one other database is not served', Err.Contains('1 other database'), 'err: [' + Err + ']');
-      var T7: string:= TT4s7.ToolText(R, 7);
+      var T7: string:= TT4s7.ToolText(R, 7);  // dl:ok magic-literal@0c6c -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       var IP: Integer:= T7.IndexOf('ProjUnit.SharedName');
       var IL: Integer:= T7.IndexOf('LibOneUnit.SharedName');
       FRec.Add('C2 a name in project and library lists the project symbol first', (IP >= 0) and (IL > IP), 'got: [' + T7 + ']');

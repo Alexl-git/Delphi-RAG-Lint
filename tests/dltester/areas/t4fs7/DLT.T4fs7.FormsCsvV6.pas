@@ -72,7 +72,7 @@ begin
       var Algo: string:= TRegEx.Match(TFile.ReadAllText(TDLPaths.Repo('src\forms\DRagLint.FormsMap.pas'), TEncoding.ANSI), 'FORMS_CSV_ALGORITHM\s*=\s*''(\d+)''').Groups[1].Value;
       FRec.Add('FORMS_CSV_ALGORITHM read from FormsMap.pas', Algo <> '', 'got [' + Algo + ']');
       FRec.Add('footer names the current algorithm', (Algo <> '') and TRegEx.IsMatch(Csv.Footer, '^,{13}"# forms-csv algorithm v' + Algo + ' \|'), Csv.Footer);
-      FRec.Add('20 data rows', Csv.RowCount = 20, 'got ' + IntToStr(Csv.RowCount));
+      FRec.Add('20 data rows', Csv.RowCount = 20, 'got ' + IntToStr(Csv.RowCount));  // dl:ok magic-literal@b7a5 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add('frmMain6 How to open', Csv.CellIs('frmMain6', 'How to open', 'Main form (opens at startup)'), 'want [Main form (opens at startup)] got [' + Csv.Got('frmMain6', 'How to open') + ']');
       FRec.Add('frmMain6 Confidence', Csv.CellIs('frmMain6', 'Confidence', 'traced'), 'want [traced] got [' + Csv.Got('frmMain6', 'Confidence') + ']');
       FRec.Add('frmGroups6 Unit', Csv.CellIs('frmGroups6', 'Unit', 'uGroups6'), 'want [uGroups6] got [' + Csv.Got('frmGroups6', 'Unit') + ']');

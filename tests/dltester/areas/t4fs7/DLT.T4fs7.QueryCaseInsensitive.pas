@@ -49,7 +49,7 @@ const
   Variants: array[0..3] of string = ('TFDRDBMSDataSet', 'tfdrdbmsdataset', 'TFDRDBMSDATASET', 'tFdRdBmSdAtAsEt');
 
 /// <summary>The rows of `query --name pName --json` (stderr dropped: the stdout is the one JSON document); empty when no JSON array came back.</summary>
-function QRows(pFx: TC4Fx; const pDb, pFlag, pName: string; pCaseSensitive: Boolean; pKeep: TObjectList<TJSONValue>): TArray<TJSONValue>;
+function QRows(pFx: TC4Fx; const pDb, pFlag, pName: string; pCaseSensitive: Boolean; pKeep: TObjectList<TJSONValue>): TArray<TJSONValue>;  // dl:ok boolean-flag-parameter@5bd9 -- REVIEWED 2026-12-08 DTEST4F: test helper mirroring one runner function switch; splitting it would duplicate the session script
 begin
   var Args: TArray<string>:= ['query', pFlag, pName, '--db', TT4fDb.Guard(pDb), '--json'];
   if pCaseSensitive then

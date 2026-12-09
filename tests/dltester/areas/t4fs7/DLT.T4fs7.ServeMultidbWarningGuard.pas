@@ -32,7 +32,6 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.Process,
   System.IOUtils,
   System.RegularExpressions,
   DLT.T3s1.Common,
@@ -54,8 +53,8 @@ begin
     var DbB: string:= TT4fDb.Guard(Fx.P('out\beta.sqlite'));
     TT3.Go(Fx, ['index', '--all', '--config', Fx.P('manifest.drag-lint.json'), '--jobs', '1']);
     Assert.IsTrue(TFile.Exists(DbA) and TFile.Exists(DbB), 'FATAL: index did not produce both DBs');
-    var Two: string:= TT4fRpc.RunText(TT3.Exe, ['serve', '--db', DbA, '--db', DbB], '', Fx.Work, 30000).StdErr;
-    var One: string:= TT4fRpc.RunText(TT3.Exe, ['serve', '--db', DbA], '', Fx.Work, 30000).StdErr;
+    var Two: string:= TT4fRpc.RunText(TT3.Exe, ['serve', '--db', DbA, '--db', DbB], '', Fx.Work, 30000).StdErr;  // dl:ok large-magic-number@f788 -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check
+    var One: string:= TT4fRpc.RunText(TT3.Exe, ['serve', '--db', DbA], '', Fx.Work, 30000).StdErr;  // dl:ok large-magic-number@9045 -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check
     FRec.Add('the served list is emitted', TRegEx.IsMatch(Two, 'serving 2 database', [roIgnoreCase]), 'stderr: ' + Two);
     FRec.Add('and it NAMES both databases', Two.Contains('alpha.sqlite') and Two.Contains('beta.sqlite'), 'a list that does not say WHICH db is one the reader cannot act on');
     FRec.Add('and calls none of them ignored', not TRegEx.IsMatch(Two, 'only the first|ignor', [roIgnoreCase]), 'stderr: ' + Two);

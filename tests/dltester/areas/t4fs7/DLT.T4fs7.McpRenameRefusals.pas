@@ -32,7 +32,6 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.Process,
   System.IOUtils,
   System.Generics.Collections,
   System.JSON,
@@ -79,7 +78,7 @@ begin
     var RA: TT4fRpcResult:= RenameSession(Fx, 'A', DbA, ['Other', 'Helper2']);
     try
       var C: TJSONValue:= TT4s7.ToolJson(RA, 2, Keep);
-      var N: TJSONValue:= TT4s7.ToolJson(RA, 3, Keep);
+      var N: TJSONValue:= TT4s7.ToolJson(RA, 3, Keep);  // dl:ok magic-literal@3a33 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add('conflict: replied', C <> nil);
       FRec.Add('conflict: applied=false', TT4s1.Str(C, 'applied') = 'false', 'applied=' + TT4s1.Str(C, 'applied'));
       FRec.Add('conflict: error says cannot rename', TT4s1.Str(C, 'error').ToLower.Contains('cannot rename'), 'error=' + TT4s1.Str(C, 'error'));

@@ -57,8 +57,8 @@ begin
     try
       FRec.Add('header is row 1', Csv.Header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes', Csv.Header);
       var Algo: Integer:= StrToIntDef(TRegEx.Match(Csv.Footer, 'algorithm v(\d+) \|').Groups[1].Value, 0);
-      FRec.Add('footer names algorithm v9 or later (v10: dispatch launches)', (Algo >= 9) and TRegEx.IsMatch(Csv.Footer, '^,{13}"# forms-csv algorithm v\d+ \|'), Csv.Footer);
-      FRec.Add('7 data rows', Csv.RowCount = 7, 'got ' + IntToStr(Csv.RowCount));
+      FRec.Add('footer names algorithm v9 or later (v10: dispatch launches)', (Algo >= 9) and TRegEx.IsMatch(Csv.Footer, '^,{13}"# forms-csv algorithm v\d+ \|'), Csv.Footer);  // dl:ok magic-literal@14a8 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add('7 data rows', Csv.RowCount = 7, 'got ' + IntToStr(Csv.RowCount));  // dl:ok magic-literal@e9a1 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       FRec.Add('frmA9 How to open', Csv.CellIs('frmA9', 'How to open', 'Main menu: Setup > Groups'), 'want [Main menu: Setup > Groups] got [' + Csv.Got('frmA9', 'How to open') + ']');
       FRec.Add('frmA9 Control type', Csv.CellIs('frmA9', 'Control type', 'TdxBarButton'), 'want [TdxBarButton] got [' + Csv.Got('frmA9', 'Control type') + ']');
       FRec.Add('frmB9 How to open', Csv.CellIs('frmB9', 'How to open', 'Ribbon: Lists > Lists Bar > Customer List'), 'want [Ribbon: Lists > Lists Bar > Customer List] got [' + Csv.Got('frmB9', 'How to open') + ']');

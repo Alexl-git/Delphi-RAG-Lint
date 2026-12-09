@@ -32,13 +32,11 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.Process,
   System.IOUtils,
   System.JSON,
   DLT.T4fs1.Common,
   DLT.T4fs7.Common,
-  DLT.T3s1.Common,
-  DLT.T4f.Common;
+  DLT.T3s1.Common;
 
 /// <summary>One serve session with pArgs-encoding pEnc: stdin = pReq, returns the raw stdout bytes.</summary>
 function Wire(pFx: TC4Fx; const pEnc: string; const pReq: TBytes): TBytes;
@@ -46,7 +44,7 @@ begin
   var InP: string:= pFx.P('req.json');
   var OutP: string:= pFx.P('out-' + pEnc + '.bin');
   TFile.WriteAllBytes(InP, pReq);
-  var Code: Integer:= TT4s7.RawRun(TT3.Exe, ['serve', '--output-encoding', pEnc], InP, OutP, pFx.Work, 30000);
+  var Code: Integer:= TT4s7.RawRun(TT3.Exe, ['serve', '--output-encoding', pEnc], InP, OutP, pFx.Work, 30000);  // dl:ok large-magic-number@445a, magic-literal@445a -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
   if Code = -1 then
     raise EInvalidOpException.Create('serve --output-encoding ' + pEnc + ' did not exit in 30 s');
   Result:= TFile.ReadAllBytes(OutP);
@@ -76,9 +74,9 @@ begin
     var N: Integer:= Length(Ascii);
     var Clean: Boolean:= N > 1;
     for var B: Byte in Ascii do
-      if (B >= $80) or (B = 0) then
+      if (B >= $80) or (B = 0) then  // dl:ok magic-literal@2515 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
         Clean:= False;
-    var OneLine: Boolean:= (N > 1) and (Ascii[N - 1] = 10) and (Ascii[N - 2] <> 13) and (CountOf(Ascii, 10) = 1);
+    var OneLine: Boolean:= (N > 1) and (Ascii[N - 1] = 10) and (Ascii[N - 2] <> 13) and (CountOf(Ascii, 10) = 1);  // dl:ok magic-literal@cdaa -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     var Parsed: TJSONValue:= TJSONObject.ParseJSONValue(Txt);
     var Code: string:= '';
     try
@@ -93,7 +91,7 @@ begin
     var W16: TBytes:= Wire(Fx, 'utf16', Req);
     FRec.Add('S3 utf16: the same UTF-8 bytes as ascii (no re-encoding)', SameBytes(W16, Ascii), 'bytes=' + IntToStr(Length(W16)) + ' (ascii ' + IntToStr(N) + '), NUL bytes=' + IntToStr(CountOf(W16, 0)));
     // S4: the request side. The method name carries U+00E9 as its raw UTF-8 bytes (C3 A9).
-    var Name: string:= 'no_such_m' + Char($E9) + 'thod';
+    var Name: string:= 'no_such_m' + Char($E9) + 'thod';  // dl:ok magic-literal@b043 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     var Wm: TBytes:= Wire(Fx, 'ascii', TEncoding.UTF8.GetBytes('{"jsonrpc":"2.0","id":8,"method":"' + Name + '"}'#10));
     var P4: TJSONValue:= TJSONObject.ParseJSONValue(TEncoding.UTF8.GetString(Wm));
     var Msg: string:= '';

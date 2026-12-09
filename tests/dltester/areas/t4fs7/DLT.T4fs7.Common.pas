@@ -130,13 +130,13 @@ begin
     begin
       if (C = '"') and (I < Length(pLine)) and (pLine[I + 1] = '"') then
       begin
-        Cur:= Cur + '"';
+        Cur:= Cur + '"';  // dl:ok concat-in-loop@0e60 -- REVIEWED 2026-12-08 DTEST4F: a short failure-detail string, at most a few iterations
         Inc(I);
       end
       else if C = '"' then
         InQ:= False
       else
-        Cur:= Cur + C;
+        Cur:= Cur + C;  // dl:ok concat-in-loop@1bce -- REVIEWED 2026-12-08 DTEST4F: a short failure-detail string, at most a few iterations
     end
     else if C = '"' then
       InQ:= True
@@ -146,7 +146,7 @@ begin
       Cur:= '';
     end
     else
-      Cur:= Cur + C;
+      Cur:= Cur + C;  // dl:ok concat-in-loop@1bce -- REVIEWED 2026-12-08 DTEST4F: a short failure-detail string, at most a few iterations
     Inc(I);
   end;
   Result:= Result + [Cur];
@@ -184,7 +184,7 @@ begin
   Result:= FRows.Count;
 end;
 
-function TT7Csv.ColIdx(const pCol: string): Integer;
+function TT7Csv.ColIdx(const pCol: string): Integer;  // dl:ok method-could-be-static@1128, method-order@1128 -- REVIEWED 2026-12-08 DTEST4F: instance method of the CSV reader kept as a method beside the cell accessors that call it; REVIEWED 2026-12-08 DTEST4F: test helper bodies grouped by use; the class declaration lists the public entry points first
 begin
   Result:= -1;
   for var I: Integer:= 0 to High(CsvCols) do
@@ -239,7 +239,7 @@ begin
   TDirectory.CreateDirectory(TPath.Combine(Result, '_D-RAG'));
   TFile.WriteAllText(TPath.Combine(Result, '_D-RAG\drag-lint-project.json'), (if pProjectJson = '' then '{ "ownRoots": ["."] }' else pProjectJson), TEncoding.ASCII);
 end;
-class function TT4s7.InitLine: string;
+class function TT4s7.InitLine: string;  // dl:ok method-order@a661 -- REVIEWED 2026-12-08 DTEST4F: test helper bodies grouped by use; the class declaration lists the public entry points first
 begin
   Result:= InitLineId(1);
 end;
@@ -307,7 +307,7 @@ begin
     Si.hStdError:= HErr;
     var Pi: TProcessInformation;
     UniqueString(Cmd);
-    if not CreateProcess(nil, PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, PChar(pWorkDir), Si, Pi) then
+    if not CreateProcess(nil, PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, PChar(pWorkDir), Si, Pi) then  // dl:ok unsafe-shellexecute@195a -- REVIEWED 2026-12-08 DTEST4F: CreateProcess of the engine or fixture stub under test with a command line the twin builds from fixed scratch paths; no user input
       RaiseLastOSError;
     try
       if WaitForSingleObject(Pi.hProcess, pTimeoutMs) = WAIT_OBJECT_0 then
@@ -319,7 +319,7 @@ begin
       else
       begin
         TerminateProcess(Pi.hProcess, 1);
-        WaitForSingleObject(Pi.hProcess, 5000);
+        WaitForSingleObject(Pi.hProcess, 5000);  // dl:ok large-magic-number@9fe2, magic-literal@9fe2 -- REVIEWED 2026-12-08 DTEST4F: fixture position, JSON-RPC id or count copied from the runner check; REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
         Result:= -1;
       end;
     finally

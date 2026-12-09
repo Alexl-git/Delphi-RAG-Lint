@@ -32,7 +32,6 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.Process,
   System.IOUtils,
   System.RegularExpressions,
   System.JSON,
@@ -69,8 +68,8 @@ begin
       var P1: TJSONValue:= TT4s7.ToolJson(R, 1, Keep);
       var L1: TArray<TJSONValue>:= Levels(P1);
       FRec.Add('MCP get_impact TCircle.Draw depth 1 = 2 callers / 2 units', (Length(L1) > 0) and (TT4s1.Str(L1[0], 'callers') = '2') and (TT4s1.Str(L1[0], 'units') = '2'), TT4s7.ToolText(R, 1));
-      var L4: TArray<TJSONValue>:= Levels(TT4s7.ToolJson(R, 4, Keep));
-      FRec.Add('MCP get_impact TSquare.Draw depth 1 = 1 caller / 1 unit', (Length(L4) > 0) and (TT4s1.Str(L4[0], 'callers') = '1'), TT4s7.ToolText(R, 4));
+      var L4: TArray<TJSONValue>:= Levels(TT4s7.ToolJson(R, 4, Keep));  // dl:ok magic-literal@6c59 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add('MCP get_impact TSquare.Draw depth 1 = 1 caller / 1 unit', (Length(L4) > 0) and (TT4s1.Str(L4[0], 'callers') = '1'), TT4s7.ToolText(R, 4));  // dl:ok magic-literal@5cf0 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       var Cli: string:= TT3.Go(Fx, ['impact', '--qname', 'Shapes.TCircle.Draw', '--depth', '2', '--format', 'json', '--db', TT4fDb.Guard(Fx.Db)]).StdOut;
       var Cp: TJSONValue:= TJSONObject.ParseJSONValue(Cli.Trim);
       if Cp <> nil then
@@ -83,8 +82,8 @@ begin
           if (TT4s1.Str(Lc[I], 'callers') <> TT4s1.Str(Lm[I], 'callers')) or (TT4s1.Str(Lc[I], 'units') <> TT4s1.Str(Lm[I], 'units')) then
             Same:= False;
       FRec.Add('MCP depth 2 levels equal the CLI impact levels (and there are 2)', Same, 'cli=' + Cli.Trim + ' mcp=' + TT4s7.ToolText(R, 2));
-      FRec.Add('MCP get_impact for a qname naming no symbol: isError true', (R.Response(3) <> nil) and (TT4s1.Str(R.Response(3), 'result.isError') = 'true'), TT4s1.Str(R.Response(3), 'result'));
-      FRec.Add('MCP get_impact unknown qname: no callers reported', not TRegEx.IsMatch(TT4s7.ToolText(R, 3), '"callers":\s*[1-9]'), TT4s7.ToolText(R, 3));
+      FRec.Add('MCP get_impact for a qname naming no symbol: isError true', (R.Response(3) <> nil) and (TT4s1.Str(R.Response(3), 'result.isError') = 'true'), TT4s1.Str(R.Response(3), 'result'));  // dl:ok magic-literal@d854 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+      FRec.Add('MCP get_impact unknown qname: no callers reported', not TRegEx.IsMatch(TT4s7.ToolText(R, 3), '"callers":\s*[1-9]'), TT4s7.ToolText(R, 3));  // dl:ok magic-literal@e8bb -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     finally
       R.Free;
     end;

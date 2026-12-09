@@ -57,7 +57,7 @@ begin
     try
       FRec.Add('header is row 1', Csv.Header = '#,Form,Unit,How to open,Click,Control type,Handler,Opened by,Modal,Before you start,Other ways in,Confidence,Tester result,Notes', Csv.Header);
       FRec.Add('footer names algorithm v10', TRegEx.IsMatch(Csv.Footer, '^,{13}"# forms-csv algorithm v10 \|'), Csv.Footer);
-      FRec.Add('4 data rows', Csv.RowCount = 4, 'got ' + IntToStr(Csv.RowCount));
+      FRec.Add('4 data rows', Csv.RowCount = 4, 'got ' + IntToStr(Csv.RowCount));  // dl:ok magic-literal@9717 -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
       var NA: string:= Csv.Got('frmA', 'Notes');
       FRec.Add('frmA Notes found by: index', TRegEx.IsMatch(NA, '(^|; )found by: index(;|$)'), '[' + NA + ']');
       FRec.Add('frmA Notes names the dispatch hop', NA.Contains('via DF.Base.IPlan.EditForm (interface dispatch)'), '[' + NA + ']');
