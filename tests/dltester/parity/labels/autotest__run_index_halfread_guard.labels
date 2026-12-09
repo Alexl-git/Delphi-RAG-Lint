@@ -1,0 +1,4 @@
+HR1 a reader during the calls pass never sees fewer resolved refs than before	static+runtime	1	
+HR2 --resolve-only ends 0 with the same resolved-ref count	static+runtime	1	
+HR3 a reader while the index lock is held says an index run is writing	static+runtime	1	
+HR4 positive control: no lock, no in-progress NOTE	static+runtime	1	

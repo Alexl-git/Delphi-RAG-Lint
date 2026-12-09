@@ -1,0 +1,20 @@
+absolute index writes exactly one files row	static+runtime	1	
+re-indexing under a RELATIVE root does NOT add a row	static+runtime	1	
+the symbol was not duplicated	static+runtime	1	
+the stored path is ABSOLUTE	static+runtime	1	
+relative-then-absolute also yields one row	static+runtime	1	
+relative-first still ends up stored ABSOLUTE	static+runtime	1	
+control: the reader ran and exited 0	static+runtime	1	
+control: the reader found the symbol	static+runtime	1	
+a freshly-indexed tree reports NO stale files to the reader	static+runtime	1	
+precondition: the DB is split across two rows	static+runtime	1	
+precondition: the injected row carries its own symbol	static+runtime	1	
+the split is repaired to one row	static+runtime	1	
+the survivor is stored ABSOLUTE	static+runtime	1	
+the stale row's dependent symbols went with it	static+runtime	1	
+the STALE row is the one deleted	static+runtime	1	
+no orphaned symbol rows survive the merge	static+runtime	1	
+precondition: the newer-duplicate DB is split	static+runtime	1	
+exactly one row survives the newer-duplicate case	static+runtime	1	
+the FRESHER row is the survivor, not the absolutely-spelled one	static+runtime	1	
+and it is rewritten to the absolute spelling	static+runtime	1	
