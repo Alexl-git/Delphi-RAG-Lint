@@ -1,0 +1,8 @@
+DTEST4F slice S15 (1.68, helper h1): twins of python / node blocked runners, under the parity gate (check-for-check, no PARTIAL). Area T4fs15.
+run_preprocess_compiler_version.ps1	TWINNED	DLT.T4fs15.PreprocessCompilerVersion	15 tests
+run_purity_stage.ps1	TWINNED	DLT.T4fs15.PurityStage	55 tests
+run_scoped_resolve_additions.ps1	TWINNED	DLT.T4fs15.ScopedResolveAdditions	9 tests
+run_scoped_resolve_equivalence.ps1	TWINNED	DLT.T4fs15.ScopedResolveEquivalence	5 tests
+run_scoped_resolve_eviction.ps1	TWINNED	DLT.T4fs15.ScopedResolveEviction	23 tests
+run_schema_unreadable_openers.ps1	TWINNED	DLT.T4fs15.SchemaUnreadableOpeners	16 tests
+run_type_decl_shapes.ps1	TWINNED	DLT.T4fs15.TypeDeclShapes	25 tests

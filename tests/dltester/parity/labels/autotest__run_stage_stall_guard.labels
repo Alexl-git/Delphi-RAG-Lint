@@ -1,0 +1,6 @@
+S1 a standing counter, not armed: reason line, exit 0, same rows	static+runtime	1	
+S2 a standing counter, armed: STALLED, exit 8, and --resolve-only restores the rows	static+runtime	1	
+S3 NO FALSE KILL: a moving counter over the limit runs to exit 0	static+runtime	1	
+S4 a standing counter, armed, RAM critical: LOW MEMORY, exit 9, at a quarter of the limit	static+runtime	1	
+S5 NO FALSE KILL: a moving counter short of RAM says so and runs to exit 0	static+runtime	1	
+S6 the flag is accepted and a short hold is not stopped	static+runtime	1	

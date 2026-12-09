@@ -1,0 +1,414 @@
+autotest__run_preprocess_compiler_version	index exits 0	TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck	exe	check id = label (repeats #n)
+autotest__run_preprocess_compiler_version	ASSERT: {$IF CompilerVersion >= 30} takes the THEN branch (ModernApi)	TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck	exe	check id = label (repeats #n)
+autotest__run_preprocess_compiler_version	ASSERT: ... and not the ELSE branch (AncientApi absent)	TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck	exe	check id = label (repeats #n)
+autotest__run_preprocess_compiler_version	ASSERT: VER330 is defined for a 10.3 root (RioOnly)	TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck	exe	check id = label (repeats #n)
+autotest__run_preprocess_compiler_version	ASSERT: VER370 is NOT defined for a 10.3 root (FlorenceOnly absent)	TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck	exe	check id = label (repeats #n)
+autotest__run_preprocess_compiler_version	ASSERT: CompilerVersion is 37 -> ModernApi	TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck	exe	check id = label (repeats #n)
+autotest__run_preprocess_compiler_version	ASSERT: VER370, not VER330, for a 13 root	TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck	exe	check id = label (repeats #n)
+autotest__run_preprocess_compiler_version	ASSERT: --target-compiler 10.3 defines VER330 on a 13 box (RioOnly)	TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck	exe	check id = label (repeats #n)
+autotest__run_preprocess_compiler_version	ASSERT: ... and not VER370 (FlorenceOnly absent)	TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck	exe	check id = label (repeats #n)
+autotest__run_preprocess_compiler_version	ASSERT: CompilerVersion 33 >= 30 -> ModernApi	TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck	exe	check id = label (repeats #n)
+autotest__run_preprocess_compiler_version	ASSERT: a 10.3 index is stamped cv=33	TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck	exe	check id = label (repeats #n)
+autotest__run_preprocess_compiler_version	CONTROL: a Delphi 13 index keeps the stamp it always had (no cv= limb)	TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck	exe	check id = label (repeats #n)
+autotest__run_preprocess_compiler_version	ASSERT: a --target-compiler 10.3 index is stamped cv=33	TDLT4fs15PreprocessCompilerVersionTest.T1S15PreprocessCvCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	0. fixture indexed	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	10. one stage: purity -- done in line	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	15. the resolve: purity line carries unbound count and top names	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	15. the top list names Trim, Free and SubString (the three unbound callees)	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	7. the resolve: purity line carries the unlexable, stale, gated and pass counts (unlexable EXACTLY 1 -- see uEffects.UnlexableArgs)	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	7. a directive inside a p0 callee argument list is UNLEXABLE: the caller is ? with the not-lexed witness	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	7-control. an ordinary SetLength argument list still lexes (the routine stays proven)	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	1. WriteGlobal = g, witness names GCounter	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	1. caller of a g routine is 0	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	2. FillOut = p0	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	3. p0 through a local: proven	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	4. p0 through a global: not proven, witness names FillOut, #0 and GCounter	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	5. SetLength(LocalArr): proven	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	5. SetLength(FBuffer): s	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	6. locals+Result only: empty summary, proven	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	field setter = s	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	D12. free function assigning its own name: proven	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	D12. method assigning its own name: proven	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	D12. nested routine assigning the OUTER function's name: proven	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	D12. the outer function, judged through Fill: proven	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	D12-control. own-name write plus a global write: g, witness names GLast	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	8. mutually recursive pair with no effect: both proven	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	9. cycle reaching a global write: all three 0	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	9. the witness is translated through the call chain	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	10. self-loop terminates and is proven	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	11. unbound Trim: 0, witness calls Trim (unbound)	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	11. unbound value-receiver call names the receiver	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	12. Exit/Length/Ord alone: proven	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	13. Dispose: h	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	14. New(LocalP) alone: proven	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	16. virtual callee: 0	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	17. AOther.FCount := 1 (bound member write on a parameter): p0, witness names FCount	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	18. unbound member: 0	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	19. with statement (the only blocker): 0, witness ^with	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	20. inherited with the ancestor outside this DB: 0	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	20-control. inherited with the ancestor IN this DB is judged by the callee: ancestor writes a global -> g	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	20-control. inherited with a PROVEN ancestor in this DB: proven	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	T2-ii. a local passed through Addr() escapes: FillOut(L) is not a local write	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	22. ancestor field write is s, witness names TBase	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	21/23. nested routine with an extracted local is judged (GCounter write -> g), NOT gated	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	21b. the OUTER routine is not gated by the nested routine's var block: judged through Inner -> g	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	21. gate control precondition: exactly one local_var row was dropped	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	21. --resolve-only runs the stage	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	21. gate: var block + no local_var row -> unknown, witness says the local table is incomplete	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	21. the resolve: purity line counts the gated routine	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	28. after an incremental run every routine has a verdict again	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	28. the stage ran on that run	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	28. the re-parse restored the local_var row, so the gate no longer fires	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	a no-change run SKIPS the stage and says so	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	a no-change run prints no resolve: purity line	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	R7. a routine in a file edited since indexing is ? with the stale witness	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	R7. a routine in an UNCHANGED file keeps its verdict	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	R7. the resolve: purity line counts one stale file	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	R7. a real reindex of the edited file restores its verdict	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_purity_stage	R7. and reports no stale file	TDLT4fs15PurityStageTest.T1S15PurityStageCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_additions	CONTROL: whole-DB run took the WHOLE DB path	TDLT4fs15ScopedResolveAdditionsTest.T1S15ScopedAddCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_additions	THE FLIP: with NOTHING set, an addition run takes the SCOPED path	TDLT4fs15ScopedResolveAdditionsTest.T1S15ScopedAddCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_additions	CONTROL: permissive run took the SCOPED path too	TDLT4fs15ScopedResolveAdditionsTest.T1S15ScopedAddCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_additions	OFF SWITCH: =0 sends the same addition run to the WHOLE DB	TDLT4fs15ScopedResolveAdditionsTest.T1S15ScopedAddCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_additions	OFF SWITCH: and it declines on the TYPE-NAME gate, not something else	TDLT4fs15ScopedResolveAdditionsTest.T1S15ScopedAddCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_additions	CONTROL: the whole-DB run really does bind X.Ping to the untouched TBase.Ping	TDLT4fs15ScopedResolveAdditionsTest.T1S15ScopedAddCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_additions	DEFAULT addition-scoped resolve equals the whole-DB resolve	TDLT4fs15ScopedResolveAdditionsTest.T1S15ScopedAddCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_additions	OFF SWITCH: its declined pass is byte-identical to the whole-DB pass	TDLT4fs15ScopedResolveAdditionsTest.T1S15ScopedAddCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_additions	POSITIVE CONTROL: permissive (widening off) DROPS the inherited edge	TDLT4fs15ScopedResolveAdditionsTest.T1S15ScopedAddCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_equivalence	POSITIVE CONTROL: run A took the SCOPED path	TDLT4fs15ScopedResolveEquivalenceTest.T1S15ScopedEquivCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_equivalence	POSITIVE CONTROL: run B took the WHOLE DB path	TDLT4fs15ScopedResolveEquivalenceTest.T1S15ScopedEquivCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_equivalence	SANITY: there are call edges to compare (an empty A/B proves nothing)	TDLT4fs15ScopedResolveEquivalenceTest.T1S15ScopedEquivCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_equivalence	SANITY: there are refs to compare	TDLT4fs15ScopedResolveEquivalenceTest.T1S15ScopedEquivCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_equivalence	SCOPED and WHOLE-DB resolve produce IDENTICAL refs + call edges	TDLT4fs15ScopedResolveEquivalenceTest.T1S15ScopedEquivCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C1 the stale X.Ping edge is gone	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C1 VACUITY: that same run still produced edges	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2 it now takes the SCOPED pass	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2 and it is NOT declining on the type gate any more	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2 and NOT on the old blunt eviction latch	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2 and NOT on the 1-in-3 size limit (the fixture would be too small)	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2p permissive still takes the SCOPED pass	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2p and WITHOUT the widening the stale X.Ping edge is STILL gone (150-RS2 (6) receiver-side scope)	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2p VACUITY: the permissive run still produced edges	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2h permissive + hatch still takes the SCOPED pass	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2h with both closures off the stale X.Ping edge SURVIVES (the guard can fail)	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2h VACUITY: the hatch run still produced edges	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2h hatch alone (widening on): the stale edge is still gone, same edges as C1	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2o off goes WHOLE-DB	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2o and declines on the TYPE gate specifically	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2o and the whole-DB answer is still correct	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C2o ORACLE: widened and off produce IDENTICAL edge sets	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C3 the scoped pass is taken	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C4 ORACLE: the whole-DB control really took the whole-DB path	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C4 scoped and whole-database edge sets are IDENTICAL	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C5 the delta really removed the call to the evicted routine	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	C5 and the scoped run agrees it is gone	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_scoped_resolve_eviction	VACUITY: the runs produced edges at all	TDLT4fs15ScopedResolveEvictionTest.T1S15ScopedEvictCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	O1 butterfly (Charts.Q.Butterfly) on a v* index: named reason, no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	C1 butterfly (Charts.Q.Butterfly) on the current index: no refusal, no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	O2 menu-tree (MenuTree) on a v* index: named reason, no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	C2 menu-tree (MenuTree) on the current index: no refusal, no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	O3 forms-csv (FormsMap) on a v* index: named reason, no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	C3 forms-csv (FormsMap) on the current index: no refusal, no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	O4 unwith --plan (Refactor.Unwith) on a v* index: named reason, no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	C4 unwith --plan (Refactor.Unwith) on the current index: no refusal, no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	U1 lint-tree (OpenReadable) on an UNSTAMPED index: refused as UNSTAMPED (not 'older'), no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	U4 menu-tree (CreateReadable) on an UNSTAMPED populated index: no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	U3 lint-tree (OpenReadable) on a STAMPED v* index still refused with the reason (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	E1 lint-tree (OpenReadable) on an EMPTY unstamped index (empty-0byte.sqlite): opens, answers empty ('does not cover'), no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	E2 lint-tree (OpenReadable) on an EMPTY unstamped index (empty-meta.sqlite): opens, answers empty ('does not cover'), no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	E3 schema --json (JSON probes) on the 0-byte index: parses, stale=false, no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	E4 sql --json (JSON probes) on the schema_meta-only index: parses, stale=false, no AV (exit *)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_schema_unreadable_openers	E5 the 0-byte index is not written (still 0 bytes, no -wal/-shm)	TDLT4fs15SchemaUnreadableOpenersTest.T1S15SchemaOpenersCheck	exe	check id = label (repeats #n)
+autotest__run_type_decl_shapes	index exits 0	TDLT4fs15TypeDeclShapesTest.T1S15TypeDeclShapesCheck	exe	check id = label (repeats #n)
+autotest__run_type_decl_shapes	* is indexed	TDLT4fs15TypeDeclShapesTest.T1S15TypeDeclShapesCheck	exe	check id = label (repeats #n)
+autotest__run_type_decl_shapes	* carries its target text	TDLT4fs15TypeDeclShapesTest.T1S15TypeDeclShapesCheck	exe	check id = label (repeats #n)
+autotest__run_type_decl_shapes	BOTH `= string` and `= type string` index	TDLT4fs15TypeDeclShapesTest.T1S15TypeDeclShapesCheck	exe	check id = label (repeats #n)
+autotest__run_type_decl_shapes	both resolve to the same target text	TDLT4fs15TypeDeclShapesTest.T1S15TypeDeclShapesCheck	exe	check id = label (repeats #n)
+autotest__run_type_decl_shapes	the fixture indexes exactly 13 symbols	TDLT4fs15TypeDeclShapesTest.T1S15TypeDeclShapesCheck	exe	check id = label (repeats #n)
+autotest__run_type_decl_shapes	9 declarations carry kind=type	TDLT4fs15TypeDeclShapesTest.T1S15TypeDeclShapesCheck	exe	check id = label (repeats #n)
+autotest__run_type_decl_shapes	TEnum keeps its own kind=enum	TDLT4fs15TypeDeclShapesTest.T1S15TypeDeclShapesCheck	exe	check id = label (repeats #n)
+autotest__run_stage_stall_guard	S1 a standing counter, not armed: reason line, exit 0, same rows	TDLT4fs15StageStallGuardTest.T1S15StageStallCheck	exe	check-for-check
+autotest__run_stage_stall_guard	S2 a standing counter, armed: STALLED, exit 8, and --resolve-only restores the rows	TDLT4fs15StageStallGuardTest.T1S15StageStallCheck	exe	check-for-check
+autotest__run_stage_stall_guard	S3 NO FALSE KILL: a moving counter over the limit runs to exit 0	TDLT4fs15StageStallGuardTest.T1S15StageStallCheck	exe	check-for-check
+autotest__run_stage_stall_guard	S4 a standing counter, armed, RAM critical: LOW MEMORY, exit 9, at a quarter of the limit	TDLT4fs15StageStallGuardTest.T1S15StageStallCheck	exe	check-for-check
+autotest__run_stage_stall_guard	S5 NO FALSE KILL: a moving counter short of RAM says so and runs to exit 0	TDLT4fs15StageStallGuardTest.T1S15StageStallCheck	exe	check-for-check
+autotest__run_stage_stall_guard	S6 the flag is accepted and a short hold is not stopped	TDLT4fs15StageStallGuardTest.T1S15StageStallCheck	exe	check-for-check
+autotest__run_self_field_refs	index exits 0	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	refs has >=1 read row for client	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	client read row(s) are NOT on the field-declaration line	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	the read-side Self.client (rhs) is captured as exactly ONE read	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	the write-side Self.client (lhs) is captured as exactly ONE write	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	both Self.client use sites captured (2 sites, read + write)	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	refs has ZERO read rows for Method (non-Self access: other.Method)	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_self_field_refs	refs has ZERO read rows for Prop (non-Self access: obj.Prop)	TDLT4fs15SelfFieldRefsTest.T1S15SelfFieldCheck	exe	check-for-check
+autotest__run_purity_emit	0. index exits 0	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	26a. proven routine hover carries "Effect-free (proven)" exactly once	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	26b. "Pure" is never emitted on any of the three	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	26c. CONTROL a global write is NOT proven, so it has NO effect line	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	26d. CONTROL its CALLER is not proven either (the verdict is interprocedural)	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	12a. hover JSON exposes effect_free / effect_summary / effect_witness	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	12b. proven: effect_free 1, empty summary, empty witness	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	29a. the managed block carries the new line in the fixed slot (last Phase 3 line)	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	29b. no <para>Pure</para> survives anywhere in the regenerated file	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	29c. CONTROL all three routines got a managed block	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	27a. the verdict was cleared on every facts row	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	27b. a NULL verdict prints no effect line (and no Pure)	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_purity_emit	27c. JSON effect_free is -1 ("not computed"), never 0 ("not proven")	TDLT4fs15PurityEmitTest.T1S15PurityEmitCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	index exits 0	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	pristine copy: the prop-types memos were cleared (the probe has rows to write)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	CxKit.TcxButton has property 'Align'	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Align type resolves to 'TAlign' (bridged across the alias break)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Align is NOT the FMX decoy 'TAlignLayout' (scope disambiguation)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Align is NOT 'unknown'	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	queried TcxButton.Align memoized ': TAlign'	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	intermediate TcxCustomButton.Align propagated	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	descendant TcxSpeedButton.Align propagated	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	SAFETY: TcxTypedButton.Align NOT overwritten	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	idempotent: TcxSpeedButton.Align unchanged on re-query	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	--no-write-back still resolves Align=TAlign	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	--no-write-back leaves the DB byte-identical (SHA-256 unchanged)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	POSITIVE CONTROL: the same query WITHOUT the flag DOES change the DB (probe is not blind)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	fixture sanity: TPanel's ancestor row exists in type_ancestors	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Vcl.ExtCtrls.TPanel's ambiguous 'TCustomControl' resolves into Vcl.WinControls, not FMX.WinControls (criteria 3+5)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Vcl.ExtCtrls.TPanel's ambiguous 'TCustomControl' NEVER resolves into the FMX decoy (criterion 5)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	fixture sanity: TLayout's ancestor row exists in type_ancestors	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	FMX.Layouts.TLayout's ambiguous 'TCustomControl' resolves into FMX.WinControls, not Vcl.WinControls (criterion 5, reverse direction)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	FMX.Layouts.TLayout's ambiguous 'TCustomControl' NEVER resolves into the Vcl decoy (criterion 5, reverse direction)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	fixture sanity: Vcl.ExtCtrls.TPanel resolves as a class (root_type='TPanel')	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Vcl.ExtCtrls.TPanel.Kind is NOT the FMX decoy type 'TFmxKind' (criterion 5)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	Vcl.ExtCtrls.TPanel.Kind resolves to VCL's 'TWinKind' (criterion 3: framework-prefix scope rule)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	fixture sanity: FMX.Layouts.TLayout resolves as a class (root_type='TLayout')	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	FMX.Layouts.TLayout.Kind is NOT the Vcl decoy type 'TWinKind' (criterion 5, reverse direction)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_proptree_ancestry_bridge	FMX.Layouts.TLayout.Kind resolves to FMX's 'TFmxKind' (criterion 3, reverse direction)	TDLT4fs15ProptreeAncestryBridgeTest.T1S15ProptreeBridgeCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	SETUP the control DB really has no ref_types	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	SETUP the DB has ref_types rows	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tdirect1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tdirect1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T toutparam1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T toutparam1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tinherited1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tinherited1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tdotted1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tdotted1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tcallrecv1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tcallrecv1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tagree1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tagree1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tarity1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tarity1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T trecfield1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T trecfield1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tnamedarr1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tnamedarr1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T ttwovar1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T ttwovar1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tintf1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tintf1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T trecrecv1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T trecrecv1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tinif1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tinif1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tcasefold1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tcasefold1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tarity3 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tarity3 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tforward1 is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T tforward1 IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cconst1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cconst1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cbyval1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cbyval1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cdiffer1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cdiffer1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C chidden1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C chidden1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C chelper1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C chelper1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C chomonym1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C chomonym1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cnosuch1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cnosuch1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cunknown1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cunknown1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cfieldcall1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cfieldcall1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cother1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cother1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cselfidx1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cselfidx1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cderef1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cderef1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cptridx1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cptridx1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cclsfield1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cclsfield1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cnested1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cnested1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C calso1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C calso1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cbare1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cbare1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cdflt1 is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C cdflt1 is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	NOINDEX the rule is on (cbare1 reported)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	NOINDEX a trigger stays reported	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	LIVENESS overwrite-before-read and write-only-local fired	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	LIVENESS byte-equal with and without the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T * is NOT reported with the table (the fill line)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	T * IS reported with no ref_types table (today's logic)	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C * is reported with the table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_uba_typed_method_modes	C * is reported with no table	TDLT4fs15UbaTypedMethodModesTest.T1S15UbaModesCheck	exe	check-for-check
+autotest__run_reftype_refs	probe indexed (type_use rows present)	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-REFFUNC type_use TRtParamA	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-REFFUNC type_use TRtResA	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-REFPROC type_use TRtParamB	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-METHFUNC type_use TRtParamC	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-METHFUNC type_use TRtResC	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-PLAINPROC type_use TRtParamD	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-GENRES type_use TFunc	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-GENRES type_use TRtGenE	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-GENPARAM type_use TProc	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-GENPARAM type_use TRtGenF	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-OPENARR type_use TRtOpenG	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-DEFAULT type_use TRtDefH	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARRRES type_use TArray	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARRRES type_use TRtArrI	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-SETOF type_use TRtSetO	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARROF type_use TRtArrP	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-IDXARR type_use TRtIdxQ	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-IDXARR type_use TRtElemQ	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-CLASSOF type_use TRtClsR	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-NESTGEN type_use TRtGenS	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-NESTGEN type_use TRtArgS	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-FIELD type_use TRtFieldJ	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-METHOPEN type_use TRtOpenK	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-METHDEF type_use TRtDefL	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-METHDEF type_use TRtResL	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-CONST type_use TRtConstM	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-VAR type_use TRtVarN	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-VAR type_use TRtVarResN	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	no parameter NAME is a type_use	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	uses-audit returned a JSON array	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	uses-audit keeps uRefTypeOnlyDefs (signature-only use)	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	init probe indexed (rows present)	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-UNTYPED ref RiA	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-TYPED ref RiB	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARRAY ref RiC1	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARRAY ref RiC2	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-RECORD ref RiD	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-DEFVAL ref RiF	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-FREEDEF ref RiF	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ENUMVAL ref RiH	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-RESSTR ref RiS	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-VARINIT ref RiJ	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-SUBRANGE ref RiLo	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-SUBRANGE ref RiHi	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARRBOUND ref RiLo2	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ARRBOUND ref RiHi2	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ATTR ref RiAttr	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-ATTR ref RiG	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-EXPR ref RiE	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-SIZEOF ref TRiSz	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-SET ref riK1	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	M-SET ref riK2	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	no declared name in an initializer line is a ref	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	uses-audit (init) returned a JSON array	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	uses-audit keeps uRefInitOnlyDefs (initializer-only use)	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	* marker found	TDLT4fs15ReftypeRefsTest.T1S15ReftypeMarkerCheck	exe	check-for-check
+autotest__run_reftype_refs	* type_use *	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_reftype_refs	* ref *	TDLT4fs15ReftypeRefsTest.T1S15ReftypeCheck	exe	check-for-check
+autotest__run_prop_access_migrate	pre-prop_access fixture DB created	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	index onto pre-prop_access db exits 0	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	symbols.prop_access column added	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	prop_access column appears exactly once	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	existing row prop_access IS NULL	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	schema_version bumped past 16	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	second index (idempotent re-migrate) exits 0	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_prop_access_migrate	prop_access still appears exactly once after re-migrate	TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	--version names a product version	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	the fixture indexed	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	a resolver note is printed	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	it names the product version --version prints	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	it never calls the resolver fingerprint "this build"	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	CONTROL: it carries the engine's resolver fingerprint	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_resolver_note_names_versions	CONTROL: and the stored one	TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	exe	check-for-check
+autotest__run_purity_storage	1. fixture indexed	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	2. effect_free / effect_summary / effect_witness columns exist	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	2b. after an index run every routine row carries a verdict (the stage filled what the walk left NULL)	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	3. a second index run keeps the columns AND every verdict (Migrate is idempotent, PutSymbolFacts does not reset them)	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	5a. legacy fixture lacks the three columns (precondition for 5b)	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	5b. read-only verb on the column-less DB: exit 0, no "no such column"	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	5c. a writable index run on the legacy DB adds the columns (Migrate ALTER)	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_purity_storage	4. FQPutSymbolFacts does NOT write the three columns	TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	exe	check-for-check
+autotest__run_prop_access_extract	index exits 0	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase.RO prop_access == 'ro'	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase.RW prop_access == 'rw'	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase.WO prop_access == 'wo'	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccSub.RO (bare) prop_access IS NULL	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccSubW.RO prop_access == 'rw'	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase proptree exits 0	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase proptree parses as JSON	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase.RO is_writable == false (read-only)	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase.RW is_writable == true (read-write)	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccBase.WO is_writable == true (write-only)	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccSub proptree exits 0	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccSub.RO is_writable == false (INHERITED read-only)	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccSubW proptree exits 0	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_prop_access_extract	TAccSubW.RO is_writable == true (own rw)	TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	exe	check-for-check
+autotest__run_schema_read_compat	R0 the exe reports READ_MIN v*, the repo declares v*	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R1 index --library-db <lib@v*> attaches it (exit *)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R2 the call T.Run binds into the library (external_target rows=*)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R3 lint-all --library-db <lib@v*> pp-unresolved-if: exit *, no AV	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R4 lint-tree --db <proj@v*>: exit *	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R5 uses-recover --db <proj@v*>: exit *, reads it	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R6 query --db <proj@v*> answers (exit *)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	R7 schema reports v* readable	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	SKIP R7 schema_readable key absent (pre-150 exe)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	U1 index --library-db <lib@v*> skips it with the named reason (exit *)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	U2 query --db <proj@v*> is refused by name (exit *)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	U3 lint-tree --db <proj@v*>: exit * + reason	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	U4 uses-recover --db <proj@v*>: refused with the reason (exit *)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	U5 schema reports v* unreadable	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_schema_read_compat	SKIP U5 schema_readable key absent (pre-150 exe)	TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	index fixture exits 0	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	positive control: the DB under test is WAL (header 2,2)	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	positive control: sql answers with a row	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	* waits out a * ms lock and exits 0	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	* printed its result	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	* did not report 'database is locked'	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	* keeps the WAL header	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	* leaves the DB bytes unchanged	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	* leaves the -wal unchanged	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	stress: * of * calls completed	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	stress: 0 failed calls	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	stress leaves the DB bytes unchanged	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	v12 fixture DB created	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	query on a pre-migration DB exits nonzero	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	query on a pre-migration DB names the schema gap	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	query on a pre-migration DB does NOT migrate it	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	sql on a pre-migration DB does NOT migrate it	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_readonly_concurrency_guard	sql on a pre-migration DB keeps its header	TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	index exits 0	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	Mid9A.TMid9's 'TAmb9' edge is UNRESOLVED (the fallback is what must fix it)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	Zed.Root9.TRoot9's 'TMid9' edge IS resolved (so the climb reaches a 2nd unit)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	fixture sanity: TRoot9 resolves as a class	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRoot9 reaches 'Marker' at all (the climb crossed the unresolved TAmb9 edge)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRoot9.Marker resolves to the Vcl candidate 'TMarkVcl9'	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRoot9.Marker is NOT the FMX decoy 'TMarkFmx9' (criterion 5)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRoot9 climb reached Vcl.Cand9.TAmb9, not FMX.Cand9.TAmb9	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	fixture sanity: TRootF9 resolves as a class	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRootF9 reaches 'Marker' at all	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRootF9.Marker resolves to the FMX candidate 'TMarkFmx9'	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRootF9.Marker is NOT the Vcl decoy 'TMarkVcl9' (criterion 5, reverse)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	TRootF9 climb reached FMX.Cand9.TAmb9, not Vcl.Cand9.TAmb9	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	branching cycle: terminates within 60 s (RED without the visited set: 2^64 branching)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	branching cycle: exits 0 (no stack overflow)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	branching cycle: root_type='TCycHub'	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	branching cycle: 'SelfMark' emitted exactly once	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	fixture sanity: TDeep9_000 resolves as a class	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	depth cap: marker at hop 40 (INSIDE the cap) IS reached	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	depth cap: marker at hop 80 (BEYOND the cap) is NOT reached	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	fixture sanity: TVclSole9's alias edge is UNRESOLVED (so the fallback runs)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	fixture sanity: TVclSole9 resolves as a class	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	Vcl.Sole9.TVclSole9 does NOT inherit the FMX-only ancestor's 'SoleMark' (criterion 5)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check
+autotest__run_proptree_ancestor_climb	control: the SAME shape with a same-namespace target still bridges (guard is not a blanket refusal)	TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	exe	check-for-check

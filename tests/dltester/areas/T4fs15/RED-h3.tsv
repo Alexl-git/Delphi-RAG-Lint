@@ -1,0 +1,7 @@
+TDLT4fs15PropAccessExtractTest.T1S15PropAccessExtractCheck	not (<expectation of first check: index exits 0>)	Condition is False when True expected. [index exits 0 failed: exit=0; Database: <scratch>
+TDLT4fs15PropAccessMigrateTest.T1S15PropAccessMigrateCheck	not (<expectation of first check: pre-prop_access fixture DB created>)	Condition is False when True expected. [pre-prop_access fixture DB created failed: ]
+TDLT4fs15ProptreeAncestorClimbTest.T1S15AncestorClimbCheck	not (<expectation of first check: index exits 0>)	Condition is False when True expected. [index exits 0 failed: exit=0; Database: <scratch>
+TDLT4fs15PurityStorageTest.T1S15PurityStorageCheck	not (<expectation of first check: 1. fixture indexed>)	Condition is False when True expected. [1. fixture indexed failed: <scratch>]
+TDLT4fs15ReadonlyConcurrencyGuardTest.T1S15ReadonlyConcurrencyCheck	not (<expectation of first check: index fixture exits 0>)	Condition is False when True expected. [index fixture exits 0 failed: Database: <scratch>
+TDLT4fs15ResolverNoteNamesVersionsTest.T1S15ResolverNoteCheck	not (<expectation of first check: --version names a product version>)	Condition is False when True expected. [--version names a product version failed: drag-lint 1.67.0-alpha]
+TDLT4fs15SchemaReadCompatTest.T1S15SchemaReadCompatCheck	not (<expectation of first check: R0>)	Condition is False when True expected. [R0 failed: the exe reports READ_MIN v23, the repo declares v23]

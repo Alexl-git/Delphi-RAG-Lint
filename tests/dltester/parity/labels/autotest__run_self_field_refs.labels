@@ -1,0 +1,8 @@
+index exits 0	static+runtime	1	
+refs has >=1 read row for client	static+runtime	1	
+client read row(s) are NOT on the field-declaration line	static+runtime	1	
+the read-side Self.client (rhs) is captured as exactly ONE read	static+runtime	1	
+the write-side Self.client (lhs) is captured as exactly ONE write	static+runtime	1	
+both Self.client use sites captured (2 sites, read + write)	static+runtime	1	
+refs has ZERO read rows for Method (non-Self access: other.Method)	static+runtime	1	
+refs has ZERO read rows for Prop (non-Self access: obj.Prop)	static+runtime	1	

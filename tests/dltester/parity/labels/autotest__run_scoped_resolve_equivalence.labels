@@ -1,0 +1,5 @@
+POSITIVE CONTROL: run A took the SCOPED path	static+runtime	1	
+POSITIVE CONTROL: run B took the WHOLE DB path	static+runtime	1	
+SANITY: there are call edges to compare (an empty A/B proves nothing)	static+runtime	1	
+SANITY: there are refs to compare	static+runtime	1	
+SCOPED and WHOLE-DB resolve produce IDENTICAL refs + call edges	static+runtime	1	
