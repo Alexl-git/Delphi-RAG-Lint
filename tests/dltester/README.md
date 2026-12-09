@@ -85,5 +85,10 @@ from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree
   and run time; every tester links the whole engine, so more testers = more build cost, not less.
 * Battery shards = DUnitX categories (`-Include <area>`), one process each, run in parallel
   after ONE build in the prepare step.
-  Implemented by `run_dltester.ps1` itself (TAILS167 R7): with neither `-Include` nor `-Run` it enumerates the`n  `[Category('x')]` attributes under `areas\`, runs at most `-ShardJobs` (default 4) DLTester processes at once, each with its own`n  XML / console log / work folder and the `-TimeoutMin` cap, plus one catch-all `--exclude:<every category>` shard for tests`n  without a category. Output: the usual `[PASS]`/`[FAIL]` lines, one `DLTESTER <Tester> shard=<cat> ...` line per shard and a`n  `shard=all` total; exit = the worst shard code. A shard that selects 0 tests is fine when sharding. The shards share`n  `%DLTESTER_RESULTS%` (file lock) and the temp base (run roots are per pid); a new category needs no edit here.
+  Implemented by `run_dltester.ps1` itself (TAILS167 R7): with neither `-Include` nor `-Run` it enumerates the
+  `[Category('x')]` attributes under `areas\`, runs at most `-ShardJobs` (default 4) DLTester processes at once, each with its own
+  XML / console log / work folder and the `-TimeoutMin` cap, plus one catch-all `--exclude:<every category>` shard for tests
+  without a category. Output: the usual `[PASS]`/`[FAIL]` lines, one `DLTESTER <Tester> shard=<cat> ...` line per shard and a
+  `shard=all` total; exit = the worst shard code. A shard that selects 0 tests is fine when sharding. The shards share
+  `%DLTESTER_RESULTS%` (file lock) and the temp base (run roots are per pid); a new category needs no edit here.
 * Fixture data stays where it is (`tests\<area>\fixtures\...`); read it through `TDLPaths.Repo`.

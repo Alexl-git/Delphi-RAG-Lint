@@ -36,7 +36,7 @@
     },
     {
       "ask": "Why does an RTL file opened in the editor show no flow or type-aware findings such as used-before-assignment?",
-      "command": "drag-lint lint <library unit.pas> --db library-Win64.sqlite"
+      "command": "drag-lint lint <library unit.pas> --db library-Win64-D13.sqlite"
     },
     {
       "ask": "Will a slow machine make the editor lose the full-rules findings of a big file?",

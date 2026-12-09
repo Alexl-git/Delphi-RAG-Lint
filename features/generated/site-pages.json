@@ -72,8 +72,8 @@
     "version": "1.65.0-alpha"
   },
   "features/caption-concepts.md": {
-    "hash": "df119430a39028fd44fedb08650bacd602d2ca06835c1911ef179c0d424edbcc",
-    "version": "1.55.0-alpha"
+    "hash": "3527143fcac7bff37c5c1139000d2df36e31cbffb7c587539362f80a82a22b97",
+    "version": "1.67.0-alpha"
   },
   "features/chart-engine-dot-lookup.md": {
     "hash": "9068ec47ced54aef7af39bd8a6d8fd82ada6dfe10b851145d8ad7a091aa0a105",
@@ -828,20 +828,20 @@
     "version": "1.55.0-alpha"
   },
   "features/query-descendants.md": {
-    "hash": "9cc74b7b74220ae5b2b3b99b34965491d2879904083ba471b93ea06074c2a873",
-    "version": "1.55.0-alpha"
+    "hash": "a37c2027804e5de16e72f54807d76952d7b9bc0462725add2ff77444c98bbfe3",
+    "version": "1.67.0-alpha"
   },
   "features/query-find-callers.md": {
     "hash": "87b4031605bda460d19d64f7a0a43f0849ceb2eed17629ec52cca711bc31c6e2",
     "version": "1.65.0-alpha"
   },
   "features/query-kind-all.md": {
-    "hash": "6679273e11946c782601d6deab20a9cb62964587ede92aeb7d7f00670371fb0e",
-    "version": "1.55.0-alpha"
+    "hash": "379d763c84c1dd13ed7b72421a2e45b841afc848a6c11f068a204a3a116cda4e",
+    "version": "1.67.0-alpha"
   },
   "features/query-name-like.md": {
-    "hash": "cdc2f744eca5149defe0626b91f8602589ed996431237640e24142bcea612ab6",
-    "version": "1.66.0-alpha"
+    "hash": "abf045018478e5848df9a90020f284a3076205b2f103c1f90071a4e5a4a5cc92",
+    "version": "1.67.0-alpha"
   },
   "features/query-regions.md": {
     "hash": "3d01ed3e301646f4b1f584393011a4ac5a6d6a032934dfef68d409ed468a9747",
@@ -860,8 +860,8 @@
     "version": "1.65.0-alpha"
   },
   "features/query-unit-usage.md": {
-    "hash": "95e8bb09bf70518a289d49a2f3f8be6aed4564cbd26e32850c3b2baa52e4fb46",
-    "version": "1.65.0-alpha"
+    "hash": "35dc8f64060ae7745449160e6ca6c328acc2963bc8331c02b3ebe4a4282c4e27",
+    "version": "1.67.0-alpha"
   },
   "features/quick-fix-add-unit-for-inline-hint-h2443-at-cursor.md": {
     "hash": "d0c4528dfb85d8e231e6ef78372cc45ad2d1b94be30bff0ed34c05a86ee75ac0",
@@ -1280,7 +1280,7 @@
     "version": "1.67.0-alpha"
   },
   "features/v1511-res-fixes.md": {
-    "hash": "1975710279d4c79c7aec3921a109c6f1300ea1b827b3e0007beafc9dab55bddd",
+    "hash": "1a9e6737d9c52787ac930bbe4e7c554a382c622ed84e19fb3b7d94b3c7842d1f",
     "version": "1.67.0-alpha"
   },
   "features/v152-atla-rules.md": {
@@ -1312,7 +1312,7 @@
     "version": "1.61.0-alpha"
   },
   "features/v152-extr-resolve.md": {
-    "hash": "78e0852e9967081cadc82dc9dbeee03c476687bd6f1eafd1a43d37118d6ef736",
+    "hash": "1bca9e7f2ee43734cc20543a5a5c7d2058896278d5db441b3065a840f9f2705a",
     "version": "1.67.0-alpha"
   },
   "features/v152-extract-constant.md": {
