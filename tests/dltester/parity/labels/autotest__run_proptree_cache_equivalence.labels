@@ -1,0 +1,26 @@
+a0 the fixture index was built	runtime+static	1	
+a1[default] new proptree exits 0 and has no private node	runtime	1	
+a2[default] equals the golden (old engine minus private)	runtime	1	
+a1[refs] new proptree exits 0 and has no private node	runtime	1	
+a2[refs] equals the golden (old engine minus private)	runtime	1	
+a1[depth1] new proptree exits 0 and has no private node	runtime	1	
+a1[depth2r] new proptree exits 0 and has no private node	runtime	1	
+a1[self] new proptree exits 0 and has no private node	runtime	1	
+a5 TShared expands on all three public paths (A.Hue, Mirror.Hue, B.Shared.Hue)	runtime+static	1	
+a6 the private property Hidden and its whole public subtree are gone	runtime+static	1	
+a7 private and strict private fields are gone; protected and public fields stay	runtime+static	1	
+a8 the self-reference stops at the cycle guard (C.Next is a leaf, no C.Next.*)	static	1	
+a9 R11: the private redeclaration of Color shadows the ancestor published Color (no Color node; Size kept)	runtime+static	1	
+a10 --refs-as-leaves: Ref is a reference leaf (kind=class, is_class_typed=false, no Ref.*)	static	1	
+a11 R11: ResolvePath on the shadowed Color is UNREACHABLE, naming TRoot's private Color (warning, exit 0)	runtime+static	1	
+a12 R11 positive control: on TBase (no redeclaration) Color resolves	runtime+static	1	
+a1[*] new proptree exits 0 and has no private node	static	5	
+a2[*] equals the golden (old engine minus private): * nodes, order and every key; truncated equal	static	1	
+a3[*] equals the LIVE old engine minus private: * nodes, order and every key; truncated equal	static	1	SKIP-ARM needs -OldExe (twin: env DLT_PT_OLDEXE)
+a4[*] text mode equals the old engine's minus private, line for line (*	static	1	SKIP-ARM needs -OldExe (twin: env DLT_PT_OLDEXE)
+* depth * runs in < * s (*	static	1	SKIP-ARM needs -LibDb (twin: runs when the platform library DB exists, one scratch copy)
+* node set equals the old depth-4 dump cut to depth *, minus private (*	static	1	SKIP-ARM needs -LibDb and -OldDumpDir (twin: library + env DLT_PT_OLDDUMP)
+* node ORDER equals the old walk's (DFS emission from the cache)	static	1	SKIP-ARM needs -LibDb and -OldDumpDir (twin: library + env DLT_PT_OLDDUMP)
+c truncated equals the old depth-4 dump	static	1	SKIP-ARM needs -LibDb and -OldDumpDir (twin: library + env DLT_PT_OLDDUMP)
+d --min-visibility * (depth 2) equals the old engine's, minus private (*	static	1	SKIP-ARM needs -LibDb and -OldDumpDir (twin: library + env DLT_PT_OLDDUMP)
+e convert-scaffold text equals the old engine's minus lines naming a private member (*	static	1	SKIP-ARM needs -LibDb and -OldExe (twin: library + env DLT_PT_OLDEXE)

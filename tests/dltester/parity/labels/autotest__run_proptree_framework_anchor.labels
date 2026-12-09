@@ -1,0 +1,33 @@
+index exits 0	runtime+static	1	
+MarkerA is class-typed (the scope rule decided, not declined)	runtime	1	
+MarkerA expands into 'VclOnlyA'	runtime	1	
+MarkerA does NOT expand into 'FmxOnlyA' (wrong-framework pick)	runtime	1	
+MarkerB is class-typed (the scope rule decided, not declined)	runtime	1	
+MarkerB expands into 'MenusOnlyB'	runtime	1	
+MarkerB does NOT expand into 'WidgetsOnlyB' (wrong-framework pick)	runtime	1	
+MarkerC is class-typed (the scope rule decided, not declined)	runtime	1	
+MarkerC expands into 'FmxOnlyC'	runtime	1	
+MarkerC does NOT expand into 'VclOnlyC' (wrong-framework pick)	runtime	1	
+MarkerD is NOT class-typed (genuine decline)	runtime	1	
+MarkerD does NOT expand into 'VclOnlyD'	runtime	1	
+MarkerD does NOT expand into 'FmxOnlyD'	runtime	1	
+MarkerE is NOT class-typed (genuine decline)	runtime	1	
+MarkerE does NOT expand into 'VclOnlyE'	runtime	1	
+MarkerE does NOT expand into 'FmxOnlyE'	runtime	1	
+MarkerF is class-typed (the scope rule decided, not declined)	runtime	1	
+MarkerF expands into 'FmxOnlyF'	runtime	1	
+MarkerF does NOT expand into 'VclOnlyF' (wrong-framework pick)	runtime	1	
+MarkerG is class-typed (the scope rule decided, not declined)	runtime	1	
+MarkerG expands into 'VclOnlyG'	runtime	1	
+MarkerG does NOT expand into 'FmxOnlyG' (wrong-framework pick)	runtime	1	
+MarkerH is NOT class-typed (genuine decline)	runtime	1	
+MarkerH does NOT expand into 'FmxOnlyH'	runtime	1	
+MarkerH does NOT expand into 'OtherOnlyH'	runtime	1	
+MarkerI is NOT class-typed (genuine decline)	runtime	1	
+MarkerI does NOT expand into 'FmxOnlyI'	runtime	1	
+MarkerI does NOT expand into 'OtherOnlyI'	runtime	1	
+* is class-typed (the scope rule decided, not declined)	static	5	
+* expands into '*'	static	5	
+* does NOT expand into '*' (wrong-framework pick)	static	5	
+* is NOT class-typed (genuine decline)	static	4	
+* does NOT expand into '*'	static	9	
