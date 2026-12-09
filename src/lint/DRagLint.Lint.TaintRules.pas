@@ -539,8 +539,26 @@ type
     FMentions    : TDictionary<string, Boolean>;         { SLZ-TAINTFP: routine body names a field, by routine + tag }
     FTagIds      : TDictionary<string, TArray<Int64>>;   { SLZ-TAINTFP: tagged field name (lower) -> its field symbols; -1 = unknown }
     FTagIdsVer   : Integer;
+    { 1.68 LINTPERF: read-through caches over the store reads the walk repeats. Both stores are
+      read-only for the run, so a cached answer IS the answer; every partial memo key re-walks its
+      branch each round of every later sink, and each of these reads cost a FireDAC open. }
+    FChildSyms   : TDictionary<string, TSymbol>;
+    FAncestors   : TDictionary<string, TArray<TTypeAncestor>>;
+    FDescNames   : TDictionary<string, TArray<string>>;
+    FExactSyms   : TDictionary<string, TArray<TSymbol>>;
+    FCallersOf   : TDictionary<Int64, TArray<TResolvedCaller>>;
+    FFieldWrites : TDictionary<string, TArray<TDataFlowRow>>;
+    FGlobalWrites: TDictionary<string, TArray<TDataFlowRow>>;
+    FResolvedAt  : TDictionary<string, TResolved>;
     procedure NoteTagId(const AName: string; AId: Int64);
     function  Sym(AStore: Integer; AId: Int64): TSymbol;
+    function  ChildNamed(AStore: Integer; AParentId: Int64; const AName: string): TSymbol;
+    function  AncestorsOf(AStore: Integer; AClassId: Int64): TArray<TTypeAncestor>;
+    function  DescendantNamesOf(AStore: Integer; const AName: string): TArray<string>;
+    function  SymbolsNamed(AStore: Integer; const AName: string): TArray<TSymbol>;
+    function  ResolvedCallersOf(ATargetId: Int64): TArray<TResolvedCaller>;
+    function  FieldWritersOf(AStore: Integer; const AOwners: TArray<Int64>; const AName: string): TArray<TDataFlowRow>;
+    function  GlobalWritersOf(AStore: Integer; const AName: string): TArray<TDataFlowRow>;
     function  LinesOf(AStore: Integer; AFileId: Int64): TArray<string>;
     function  BodyMentions(AStore: Integer; const S: TSymbol; const ANames: string): Boolean;
     function  FieldTagOf(AStore: Integer; const T: TSymbol; const ARow: TDataFlowRow): string;
@@ -565,6 +583,8 @@ type
     function  InputControlVerdict(const AType: string): TDescent;
     function  Resolve(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
                       const AName: string): TResolved;
+    function  ResolveUncached(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
+                              const AName: string): TResolved;
     function  NameMatches(const AEntry: string; const R: TResolved; AFileId: Int64; out AWeak: Boolean): Boolean;
     function  Loc(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer; const ANote: string): TLintLocation;
     function  SourceHit(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow; const AName, AKind, ANote: string;
@@ -1056,6 +1076,14 @@ begin
   FLocSyms     := TDictionary<string, TArray<TSymbol>>.Create;
   FMentions    := TDictionary<string, Boolean>.Create;
   FTagIds      := TDictionary<string, TArray<Int64>>.Create;
+  FChildSyms   := TDictionary<string, TSymbol>.Create;
+  FAncestors   := TDictionary<string, TArray<TTypeAncestor>>.Create;
+  FDescNames   := TDictionary<string, TArray<string>>.Create;
+  FExactSyms   := TDictionary<string, TArray<TSymbol>>.Create;
+  FCallersOf   := TDictionary<Int64, TArray<TResolvedCaller>>.Create;
+  FFieldWrites := TDictionary<string, TArray<TDataFlowRow>>.Create;
+  FGlobalWrites:= TDictionary<string, TArray<TDataFlowRow>>.Create;
+  FResolvedAt  := TDictionary<string, TResolved>.Create;
   if FCfg.WeakReceiverRegex <> '' then FWeakRegex:= TRegEx.Create(FCfg.WeakReceiverRegex, [roIgnoreCase]);
 end;
 
@@ -1081,6 +1109,14 @@ begin
   FLocSyms.Free;
   FMentions.Free;
   FTagIds.Free;
+  FChildSyms.Free;
+  FAncestors.Free;
+  FDescNames.Free;
+  FExactSyms.Free;
+  FCallersOf.Free;
+  FFieldWrites.Free;
+  FGlobalWrites.Free;
+  FResolvedAt.Free;
   FF1Query.Free;
   FTypeReader.Free;
   inherited Destroy;
@@ -1095,6 +1131,77 @@ begin
   if FSyms.TryGetValue(K, Result) then Exit;
   Result:= FStores[AStore].GetSymbolById(AId);
   FSyms.Add(K, Result);
+end;
+
+{ 1.68 LINTPERF: the read-through caches below return exactly what the store returns (same
+  array, same order); the key carries every argument, the name spelled as given. }
+function TTaintWalker.ChildNamed(AStore: Integer; AParentId: Int64; const AName: string): TSymbol;
+var
+  K: string;
+begin
+  K:= Format('%d|%d|%s', [AStore, AParentId, AName]);
+  if FChildSyms.TryGetValue(K, Result) then Exit;
+  Result:= FStores[AStore].FindChildSymbolByName(AParentId, AName);
+  FChildSyms.Add(K, Result);
+end;
+
+function TTaintWalker.AncestorsOf(AStore: Integer; AClassId: Int64): TArray<TTypeAncestor>;
+var
+  K: string;
+begin
+  K:= Format('%d|%d', [AStore, AClassId]);
+  if FAncestors.TryGetValue(K, Result) then Exit;
+  Result:= FStores[AStore].GetTransitiveAncestors(AClassId);
+  FAncestors.Add(K, Result);
+end;
+
+function TTaintWalker.DescendantNamesOf(AStore: Integer; const AName: string): TArray<string>;
+var
+  K: string;
+begin
+  K:= Format('%d|%s', [AStore, AName]);
+  if FDescNames.TryGetValue(K, Result) then Exit;
+  Result:= FStores[AStore].FindDescendantNames(AName);
+  FDescNames.Add(K, Result);
+end;
+
+function TTaintWalker.SymbolsNamed(AStore: Integer; const AName: string): TArray<TSymbol>;
+var
+  K: string;
+begin
+  K:= Format('%d|%s', [AStore, AName]);
+  if FExactSyms.TryGetValue(K, Result) then Exit;
+  Result:= FStores[AStore].FindSymbolsByExactName(AName);
+  FExactSyms.Add(K, Result);
+end;
+
+function TTaintWalker.ResolvedCallersOf(ATargetId: Int64): TArray<TResolvedCaller>;
+begin
+  if FCallersOf.TryGetValue(ATargetId, Result) then Exit;
+  Result:= FStores[STORE_PROJECT].FindResolvedCallers(ATargetId);
+  FCallersOf.Add(ATargetId, Result);
+end;
+
+function TTaintWalker.FieldWritersOf(AStore: Integer; const AOwners: TArray<Int64>; const AName: string): TArray<TDataFlowRow>;
+var
+  K : string;
+  Id: Int64;
+begin
+  K:= Format('%d|%s|', [AStore, AName]);
+  for Id in AOwners do K:= K + IntToStr(Id) + ',';
+  if FFieldWrites.TryGetValue(K, Result) then Exit;
+  Result:= FStores[AStore].GetFieldWriters(AOwners, AName);
+  FFieldWrites.Add(K, Result);
+end;
+
+function TTaintWalker.GlobalWritersOf(AStore: Integer; const AName: string): TArray<TDataFlowRow>;
+var
+  K: string;
+begin
+  K:= Format('%d|%s', [AStore, AName]);
+  if FGlobalWrites.TryGetValue(K, Result) then Exit;
+  Result:= FStores[AStore].GetGlobalWriters(AName, 0);
+  FGlobalWrites.Add(K, Result);
 end;
 
 function TTaintWalker.PathOf(AStore: Integer; AFileId: Int64): string;
@@ -1556,7 +1663,7 @@ begin
   K:= LowerCase(AName);
   if FProjNames.TryGetValue(K, Result) then Exit;
   Result:= False;
-  for S in FStores[STORE_PROJECT].FindSymbolsByExactName(AName) do
+  for S in SymbolsNamed(STORE_PROJECT, AName) do
     if IsRoutine(S) then
     begin
       Result:= True;
@@ -1581,7 +1688,7 @@ begin
   if not FLibCands.TryGetValue(AName, All) then
   begin
     All:= nil;
-    for S in FStores[STORE_LIB].FindSymbolsByExactName(AName) do
+    for S in SymbolsNamed(STORE_LIB, AName) do
       if IsRoutine(S) and (S.ImplStartLine > 0) then All:= All + [S];
     FLibCands.Add(AName, All);
   end;
@@ -1612,23 +1719,23 @@ var
 begin
   Result:= '';
   if AIdent = '' then Exit;
-  C:= FStores[AStore].FindChildSymbolByName(X.Id, AIdent);
+  C:= ChildNamed(AStore, X.Id, AIdent);
   if C.Id > 0 then Exit(Trim(C.Signature));
   P:= Sym(AStore, X.ParentId);
   if P.Kind in [skClass, skRecord] then
   begin
-    C:= FStores[AStore].FindChildSymbolByName(P.Id, AIdent);
+    C:= ChildNamed(AStore, P.Id, AIdent);
     if (C.Id > 0) and (C.Kind in [skField, skProperty, skVarDecl]) then Exit(Trim(C.Signature));
-    for Anc in FStores[AStore].GetTransitiveAncestors(P.Id) do
+    for Anc in AncestorsOf(AStore, P.Id) do
       if Anc.Resolved and (Anc.SymbolId > 0) then
       begin
-        C:= FStores[AStore].FindChildSymbolByName(Anc.SymbolId, AIdent);
+        C:= ChildNamed(AStore, Anc.SymbolId, AIdent);
         if (C.Id > 0) and (C.Kind in [skField, skProperty]) then Exit(Trim(C.Signature));
       end;
   end;
   N:= 0;
   Hit:= Default(TSymbol);
-  for S in FStores[AStore].FindSymbolsByExactName(AIdent) do
+  for S in SymbolsNamed(AStore, AIdent) do
     if S.Kind = skVarDecl then
     begin
       Inc(N);
@@ -1716,8 +1823,21 @@ begin
   if AllNo then Result:= tdNo;
 end;
 
+{ 1.68 LINTPERF: Resolve is a pure function of its arguments over read-only stores (X enters
+  through its Id and ParentId only), so each site is bound once per run. }
 function TTaintWalker.Resolve(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
                               const AName: string): TResolved;
+var
+  K: string;
+begin
+  K:= Format('%d|%d|%d|%d|%d|%d|%s', [AStore, X.Id, X.ParentId, AFileId, ALine, ACol, AName]);
+  if FResolvedAt.TryGetValue(K, Result) then Exit;
+  Result:= ResolveUncached(AStore, X, AFileId, ALine, ACol, AName);
+  FResolvedAt.Add(K, Result);
+end;
+
+function TTaintWalker.ResolveUncached(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
+                                      const AName: string): TResolved;
 var
   Refs: TArray<TReference>;
   R   : TReference;
@@ -2227,11 +2347,11 @@ begin
   if not T.IsVirtual then Exit;
   Cls:= Sym(AStore, T.ParentId);
   if (Cls.Kind not in [skClass, skInterface]) then Exit;
-  for Dn in FStores[AStore].FindDescendantNames(Cls.Name) do
-    for C in FStores[AStore].FindSymbolsByExactName(LastSeg(Dn)) do
+  for Dn in DescendantNamesOf(AStore, Cls.Name) do
+    for C in SymbolsNamed(AStore, LastSeg(Dn)) do
       if C.Kind = skClass then
       begin
-        M:= FStores[AStore].FindChildSymbolByName(C.Id, T.Name);
+        M:= ChildNamed(AStore, C.Id, T.Name);
         if (M.Id > 0) and (M.Id <> T.Id) and IsRoutine(M) then Result:= Result + [M];
       end;
 end;
@@ -2246,10 +2366,10 @@ begin
   Result:= nil;
   if Pos(DIR_OVERRIDE, LowerCase(X.Directives)) = 0 then Exit;
   Cls:= Sym(STORE_PROJECT, X.ParentId);
-  for Anc in FStores[STORE_PROJECT].GetTransitiveAncestors(Cls.Id) do
+  for Anc in AncestorsOf(STORE_PROJECT, Cls.Id) do
     if Anc.Resolved and (Anc.SymbolId > 0) then
     begin
-      M:= FStores[STORE_PROJECT].FindChildSymbolByName(Anc.SymbolId, X.Name);
+      M:= ChildNamed(STORE_PROJECT, Anc.SymbolId, X.Name);
       if (M.Id > 0) and IsRoutine(M) then Result:= Result + [M];
     end;
 end;
@@ -2274,7 +2394,7 @@ begin
   try
     Bases:= [X] + BaseMethods(X);
     for B in Bases do
-      for Caller in ResolvedCallsOnly(FStores[STORE_PROJECT].FindResolvedCallers(B.Id)) do
+      for Caller in ResolvedCallsOnly(ResolvedCallersOf(B.Id)) do
       begin
         if Caller.EnclosingSymbolId <= 0 then Continue;
         if (not SameText(Caller.Confidence, CONF_CERTAIN)) and not FCfg.FollowAmbiguous then Continue;
@@ -2340,13 +2460,13 @@ begin
     Cls:= Sym(AStore, ARow.OwnerId);
     if Cls.Id > 0 then
     begin
-      for Anc in FStores[AStore].GetTransitiveAncestors(Cls.Id) do
+      for Anc in AncestorsOf(AStore, Cls.Id) do
         if Anc.Resolved and (Anc.SymbolId > 0) then Owners:= Owners + [Anc.SymbolId];
-      for Dn in FStores[AStore].FindDescendantNames(Cls.Name) do
-        for C in FStores[AStore].FindSymbolsByExactName(LastSeg(Dn)) do
+      for Dn in DescendantNamesOf(AStore, Cls.Name) do
+        for C in SymbolsNamed(AStore, LastSeg(Dn)) do
           if C.Kind = skClass then Owners:= Owners + [C.Id];
     end;
-    for W in FStores[AStore].GetFieldWriters(Owners, ARow.SrcName) do
+    for W in FieldWritersOf(AStore, Owners, ARow.SrcName) do
     begin
       { v156 FIXRA (REV-1 #1): a VALUE row (ValClass <> '') is no taint carrier, as in RowsOf }
       if W.ValClass <> '' then Continue;
@@ -2375,11 +2495,11 @@ begin
   if (AName = '') or AName.Contains('.') or (X.ParentId <= 0) then Exit;
   P:= Sym(AStore, X.ParentId);
   if P.Kind <> skClass then Exit;
-  if FStores[AStore].FindChildSymbolByName(P.Id, AName).Id > 0 then Exit;
-  for Anc in FStores[AStore].GetTransitiveAncestors(P.Id) do
+  if ChildNamed(AStore, P.Id, AName).Id > 0 then Exit;
+  for Anc in AncestorsOf(AStore, P.Id) do
     if Anc.Resolved and (Anc.SymbolId > 0) then
     begin
-      C:= FStores[AStore].FindChildSymbolByName(Anc.SymbolId, AName);
+      C:= ChildNamed(AStore, Anc.SymbolId, AName);
       if C.Id > 0 then Exit(C.Kind = skField);
     end;
 end;
@@ -2400,9 +2520,9 @@ begin
   if not Enter(Key, Result, Cyc) then Exit;
   try
     Decls:= 0;
-    for S in FStores[AStore].FindSymbolsByExactName(ARow.SrcName) do
+    for S in SymbolsNamed(AStore, ARow.SrcName) do
       if S.Kind = skVarDecl then Inc(Decls);
-    for W in FStores[AStore].GetGlobalWriters(ARow.SrcName, 0) do
+    for W in GlobalWritersOf(AStore, ARow.SrcName) do
     begin
       { v156 FIXRA (REV-1 #1): a VALUE row (ValClass <> '') is no taint carrier, as in RowsOf }
       if W.ValClass <> '' then Continue;

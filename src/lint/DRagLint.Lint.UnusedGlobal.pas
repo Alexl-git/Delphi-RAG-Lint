@@ -135,6 +135,128 @@ begin
   var Head: string:= LowerCase(TEncoding.ANSI.GetString(Buf, 0, Got));
   Result:= Head.Contains('type library') and Head.Contains('generated');
 end;
+
+type
+  { 1.68 LINTPERF: the sibling-project refs that name each suspect, read with ONE
+    FindRefsNamingInFiles pass per sibling store over every suspect name (chunked), not one
+    full refs scan per suspect -- 5+ h of the SERVER lint-all with every OFF rule on. A ref is
+    filed under exactly the keys the store's WHERE matches on: lower(name_text), and the
+    lowered, trimmed receiver text before its first '<'; so the sites under a name are the
+    rows a one-name call returns. }
+  TSiblingRefIndex = class
+  private
+    FNames: TArray<string>;
+    FByStore: TObjectDictionary<Pointer, TDictionary<string, TArray<Int64>>>;
+    FPaths: TDictionary<string, string>;
+    class function ReceiverKey(const AReceiver: string): string; static;
+    function Load(const AStore: ISymbolStore): TDictionary<string, TArray<Int64>>;
+  public
+    constructor Create(const ALowerNames: TArray<string>);
+    destructor Destroy; override;
+    /// <summary>True when a ref in ASibling names ALow anywhere but line ALine of APath.</summary>
+    function NamedElsewhere(const ASibling: ISymbolStore; const ALow, APath: string; ALine: Integer): Boolean;
+  end;
+
+const
+  { names per FindRefsNamingInFiles call: keeps the inline IN list of a statement modest }
+  SIBLING_NAME_CHUNK = 400;
+
+constructor TSiblingRefIndex.Create(const ALowerNames: TArray<string>);
+begin
+  inherited Create;
+  FNames  := ALowerNames;
+  FByStore:= TObjectDictionary<Pointer, TDictionary<string, TArray<Int64>>>.Create([doOwnsValues]);
+  FPaths  := TDictionary<string, string>.Create;
+end;
+
+destructor TSiblingRefIndex.Destroy;
+begin
+  FPaths.Free;
+  FByStore.Free;
+  inherited Destroy;
+end;
+
+{ SQLite: lower(trim(CASE WHEN instr(r, '<') > 0 THEN substr(r, 1, instr(r, '<') - 1) ELSE r END,
+  ' ' || char(9) || char(10) || char(13))) -- the same four characters, ASCII lower-casing. }
+class function TSiblingRefIndex.ReceiverKey(const AReceiver: string): string;
+var
+  P, A, B: Integer;
+begin
+  Result:= AReceiver;
+  P:= Pos('<', Result);
+  if P > 0 then Result:= Copy(Result, 1, P - 1);
+  A:= 1;
+  B:= Length(Result);
+  while (A <= B) and CharInSet(Result[A], [' ', #9, #10, #13]) do Inc(A);
+  while (B >= A) and CharInSet(Result[B], [' ', #9, #10, #13]) do Dec(B);
+  Result:= LowerCase(Copy(Result, A, B - A + 1));
+end;
+
+function TSiblingRefIndex.Load(const AStore: ISymbolStore): TDictionary<string, TArray<Int64>>;
+var
+  Ids  : TArray<Int64>;
+  Chunk: TArray<string>;
+  InSet: TDictionary<string, Boolean>;
+  Sites: TArray<Int64>;
+  I    : Integer;
+  K1, K2: string;
+begin
+  if FByStore.TryGetValue(Pointer(AStore), Result) then Exit;
+  Result:= TDictionary<string, TArray<Int64>>.Create;
+  FByStore.Add(Pointer(AStore), Result);
+  Ids:= AStore.GetAllFileIds;
+  InSet:= TDictionary<string, Boolean>.Create;
+  try
+    I:= 0;
+    while I <= High(FNames) do
+    begin
+      Chunk:= Copy(FNames, I, SIBLING_NAME_CHUNK);
+      Inc(I, SIBLING_NAME_CHUNK);
+      InSet.Clear;
+      for var N: string in Chunk do InSet.AddOrSetValue(N, True);
+      for var R in AStore.FindRefsNamingInFiles(Ids, Chunk) do
+      begin
+        K1:= LowerCase(R.NameText);
+        K2:= if R.ReceiverText <> '' then ReceiverKey(R.ReceiverText) else '';
+        if InSet.ContainsKey(K1) then
+        begin
+          if not Result.TryGetValue(K1, Sites) then Sites:= nil;
+          Result.AddOrSetValue(K1, Sites + [R.FileId, R.StartLine]);
+        end;
+        if (K2 <> '') and (K2 <> K1) and InSet.ContainsKey(K2) then
+        begin
+          if not Result.TryGetValue(K2, Sites) then Sites:= nil;
+          Result.AddOrSetValue(K2, Sites + [R.FileId, R.StartLine]);
+        end;
+      end;
+    end;
+  finally
+    InSet.Free;
+  end;
+end;
+
+function TSiblingRefIndex.NamedElsewhere(const ASibling: ISymbolStore; const ALow, APath: string; ALine: Integer): Boolean;
+var
+  Sites: TArray<Int64>;
+  K    : Integer;
+  PK   : string;
+  P    : string;
+begin
+  Result:= False;
+  if not Load(ASibling).TryGetValue(ALow, Sites) then Exit;
+  K:= 0;
+  while K < High(Sites) do
+  begin
+    PK:= Format('%p|%d', [Pointer(ASibling), Sites[K]]);
+    if not FPaths.TryGetValue(PK, P) then
+    begin
+      P:= ASibling.GetFilePath(Sites[K]);
+      FPaths.Add(PK, P);
+    end;
+    if not (SameText(P, APath) and (Sites[K + 1] = ALine)) then Exit(True);
+    Inc(K, 2);
+  end;
+end;
 function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedScope): TArray<TLintFinding>;
 var
   UnitIds   : TDictionary<Int64, Boolean>;
@@ -396,6 +518,7 @@ begin
 
     var Suspects: TList<TSymbol>:= TList<TSymbol>.Create;
     var TlbOf: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create; { file id -> IsTypeLibraryImport }
+    var SibRefs: TSiblingRefIndex:= nil; { 1.68 LINTPERF: sibling refs per suspect name, one pass per sibling }
     try
       for var C in Cands do
         if not IsUsed(C) then
@@ -406,6 +529,7 @@ begin
         end;
       if Suspects.Count > 0 then
         for var Fi in AStore.GetAllFileIds do CountSuspects(AStore.GetFilePath(Fi), Fi, TextHits);
+      SibRefs:= TSiblingRefIndex.Create(TextHits.Keys.ToArray);
       for var C in Suspects do
       begin
         if NamedInText(C) then Continue;
@@ -433,9 +557,8 @@ begin
             var Verdict: TSharedVerdict:= AShared.Judge(Path,
               function(const S: ISymbolStore): Boolean
               begin
-                Result:= False;
-                for var R in S.FindRefsNamingInFiles(S.GetAllFileIds, [Low]) do
-                  if not (SameText(S.GetFilePath(R.FileId), Path) and (R.StartLine = DeclLine)) then Exit(True);
+                Result:= SibRefs.NamedElsewhere(S, Low, Path, DeclLine);
+                if Result then Exit;
                 Siblings:= Siblings + [S];
               end, Projs);
             if (Verdict = svUnusedEverywhere) and NamedInAnySibling(Siblings, Low) then Continue;
@@ -446,6 +569,7 @@ begin
         Report(C);
       end;
     finally
+      SibRefs.Free;
       TlbOf.Free;
       Suspects.Free;
     end;
