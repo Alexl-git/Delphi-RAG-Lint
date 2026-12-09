@@ -1,0 +1,7 @@
+run_purity_shallow_library	runner exit=0 pass=10 fail=0	twin tests=10	AGREE (both PASS, check counts equal)
+run_query_decl_contains	runner exit=0 pass=14 fail=0	twin tests=14	AGREE (both PASS, check counts equal)
+run_query_framework_preference	runner exit=0 pass=20 fail=0	twin tests=20	AGREE (both PASS, check counts equal)
+run_query_name_like	runner exit=0 pass=20 fail=0 (scratch copy of src\cli\_D-RAG\drag-lint.sqlite)	twin tests=20	AGREE (both PASS, check counts equal)
+run_resolve_dbs_missing_path	runner exit=0 pass=8 fail=0	twin tests=8	AGREE (both PASS, check counts equal)
+run_shipped_docs_private_paths_guard	runner exit=1 pass=31 fail=1 (known-red: private path in a shipped doc)	twin tests=32	AGREE (both RED on the same last check, 31 pass)
+run_unit_uses_targets	runner exit=0 pass=38 fail=0	twin tests=38	AGREE (both PASS, check counts equal)

@@ -1,0 +1,15 @@
+the `stored` clause finds TReal.Color	static+runtime	1	
+exit 0 when there are matches	static+runtime	1	
+the declaration itself is printed as evidence	static+runtime	1	
+the `default` clause finds it too	static+runtime	1	
+the COMMENT occurrence does not produce TDecoy.Caption	static+runtime	1	
+the STRING LITERAL occurrence produces no routine match	static+runtime	1	
+FIXTURE: the comment decoy is present in the source	static+runtime	1	
+FIXTURE: the string-literal decoy is present in the source	static+runtime	1	
+exit 2, not a silent full scan	static+runtime	1	
+and it NAMES the flags that would narrow it	static+runtime	1	
+exit 1 when nothing matches	static+runtime	1	
+and it says so rather than printing nothing	static+runtime	1	
+library-Win32 answers the query that sent two readers to grep	static+runtime	1	
+and the answer is not truncated	static+runtime	1	
+library index not present at * -- arm 5 did not run.	static	1	SKIP-ARM the runner default -LibDb exists on this machine (the twin skips arm 5 under the same condition)
