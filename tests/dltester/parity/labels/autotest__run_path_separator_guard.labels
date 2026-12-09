@@ -1,0 +1,3 @@
+source files scanned	static+runtime	1	
+no platform dir literal is concatenated without its separator	static+runtime	1	
+no directory variable is concatenated without a trailing separator	static+runtime	1	

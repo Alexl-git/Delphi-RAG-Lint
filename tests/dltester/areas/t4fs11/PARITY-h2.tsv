@@ -1,0 +1,112 @@
+autotest__run_v1511_DOCAPPLY_y9_excluderoots	setup: index built	TDLT4fs11DocapplyY9ExcluderootsTest.T1ExcludeRootsCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y9_excluderoots	setup: the vendored unit is indexed (exclusion is a real decision)	TDLT4fs11DocapplyY9ExcluderootsTest.T1ExcludeRootsCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y9_excluderoots	REL dry run does not list the vendored file	TDLT4fs11DocapplyY9ExcluderootsTest.T1ExcludeRootsCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y9_excluderoots	REL dry run names the skipped root	TDLT4fs11DocapplyY9ExcluderootsTest.T1ExcludeRootsCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y9_excluderoots	REL --apply leaves the vendored file byte-identical	TDLT4fs11DocapplyY9ExcluderootsTest.T1ExcludeRootsCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y9_excluderoots	ABS --apply leaves the vendored file byte-identical	TDLT4fs11DocapplyY9ExcluderootsTest.T1ExcludeRootsCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y9_excluderoots	CONTROL uApp.pas received engine output	TDLT4fs11DocapplyY9ExcluderootsTest.T1ExcludeRootsCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y9_excluderoots	OPTIN dry run lists the vendored file	TDLT4fs11DocapplyY9ExcluderootsTest.T1ExcludeRootsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	Q0 precondition: the never-built NOTE is printed for the quoted section	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	Q1 the advice quotes and escapes the literal quote: --only "P\"Q"	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	L0 precondition: the project DB is named library* and the real library DB exists	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	L1 the library is the Library SECTION (its DB is named in the degrade warning), not the library-* project DB	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	L2 control: the project DB is intact and was not reported as the failing library	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	M1 the write (index --project) from another cwd built the local section DB	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	M2 the read (lint-all --project) from another cwd picks the SAME DB: scans the project (exit 0 or 1 = findings, never 2), no "no index owns"	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	C0 precondition: the unregistered project has its own _D-RAG\Tiny.sqlite	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	C1 an unregistered project with its own default DB caches (no "no database resolved" warning)	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	C2 control: with NO default DB the warning is still printed	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	R1 a comma list with an unknown id exits 2	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	R2 ... and names the unknown id	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	R3 control: a list of known ids is not refused as unknown	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	N1 lint <folder> --project over 3 units prints the note exactly once	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	H1 0xC000007B is reported as an exe that failed to start	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cli_followups_guard	H2 control: an ordinary exit code gives no hint	TDLT4fs11CliFollowupsGuardTest.T1CliFollowupsCheck	exe	check-for-check
+autotest__run_cond_libver	A0 the dry run printed a plan JSON	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	A  Library db = library-Win32-D13.sqlite	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	A  Library compiler = D13, skip_build false	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	B  pinned section db = libold-Win32-D12.sqlite	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	B  pinned section skip_build true	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	B  text dry run builds 1 section (the D12 one is skipped)	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	C  resolve-dbs returns the legacy path	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	C  resolve-dbs says it is the legacy name (NOTE ... legacy name)	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	C  resolve-dbs does not list the fresh name as a file	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	D  migrate-dbs dry run names the rename and touches nothing	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	D  migrate-dbs --apply exits 0	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	D  legacy file gone, fresh file present, bytes identical	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	D  resolve-dbs now returns the fresh name, no NOTE	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	E  both files: fresh name returned, legacy name absent from the answer, no NOTE	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	E  both files: the legacy file is untouched	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	F  shipped dll-win32 manifest names library-{platform}-{compiler}.sqlite	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_cond_libver	F  shipped dll-win64 manifest names library-{platform}-{compiler}.sqlite	TDLT4fs11CondLibverTest.T1CondLibverCheck	exe	check-for-check
+autotest__run_convert_book_split	A0 the three dry runs answer (ok, apply/1)	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	A1 the fixture converts all 8 From instances (positive control for the comparison)	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	A2 BDE UNION Data.DB plans exactly the pre-split items / warnings / converted / unlinked / uses	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	A4 expected difference (Q4b): only the split BDE book applies the UpdateRecordTypes member migrate, exactly once	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	A3 identifier #migrate (1.38): the split books rename every site the pre-split book renames (non-vacuous: >= 15)	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	A3b expected difference: only the split Data.DB book renames TDBScreenCursor (the pre-split line spells TDBScreenCursors, which resolves nowhere)	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	C1 control: a BDE book with one #link deleted is detected (A2 goes red)	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	C1 control book built	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	C2 control: a Data.DB book with one TAutoIncField #link deleted is detected (A2 goes red)	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	C2 control book built	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	B0 both apply sequences ran	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	B1 .dfm after BDE book then Data.DB book is byte-identical to the pre-split single book	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	B2 .pas identical after dropping audit stamps and sorting the FireDAC uses units	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	B4 expected difference (Q4b): only the split sequence rewrote UpdateRecordTypes to FilterChanges in the .pas	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	B3 the TAutoIncField lost its BDE-format Origin; the unconverted TStringField kept its own	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_book_split	C3 control: without "#remove DFM: Origin" in Book-2 the stale Origin survives (B1/B3 go red)	TDLT4fs11ConvertBookSplitTest.T1BookSplitCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	V the fixture index was built	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	B6 Secret.Typo: UNREACHABLE naming Secret (the tail past a private member is not checked)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	A1 a 4-segment path validates	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	A2 a 9-segment path validates with no --depth (old engine: not found at depth 6)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	A3 control: a 9-segment path with a bogus leaf fails	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	B1 a path to a PRIVATE property warns (stdout), exit 0, OK -- not "not found"	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	B4 NOT-FOUND control, FROM side: a misspelled member is still an error (exit 1)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	B5 NOT-FOUND control, TO side: a misspelled member is still an error (exit 1)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	B2 proptree lists no private member (Secret, FP1, FSecret gone; P1 kept)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	B3 proptree still lists the protected and public members (ProtPart, Items, PubLeaf)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	C1 convert-apply: Conn.Params.Name (through a TComponent reference) is not found	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	C2 convert-validate (references expanded, as before): it validates	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	C3 control: the reference itself (Conn) is a leaf and resolves	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	D1 a public class-typed hop to a published leaf (Items.Name) passes	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	D2 a public LEAF on the .dfm surface warns (unreachable), exit 0	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	D3 a protected hop on the .dfm surface warns, naming the hop, exit 0	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	D4 NOT-FOUND wins: a protected hop to a misspelled leaf is an error, not a warning	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	K1 proptree TShDesc: neither Color nor FPubF (the private redeclarations shadow the ancestor's)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	K2 positive control: proptree TShBase lists Color and the public field FPubF	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	K3 R11 property: a path to the shadowed Color warns, naming the DESCENDANT's private member	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	K4 R11 FIELD: a path to the shadowed public field warns, naming the DESCENDANT's private field	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	K5 control: on TShBase the same field is the ancestor's PUBLIC field (a public leaf on the .dfm surface)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	U1 convert-apply --format json: exit 0, ok=true, the unit still converts (src1), stdout is ONE JSON document	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	U2 apply/1 unreachable[]: 2 objects, keys EXACTLY line,path,member,visibility,class,reason,message	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	U3 unreachable[] values: line 2 Secret private in TLazySrc; line 3 PubTo public in TUnrDst; reason=unreachable; message = the text line	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	U4 apply/1 warnings[] stays an array of STRINGS and carries each unreachable message	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	U5 items[] mirrors them as kind rule-path-unreachable (field warnings, rule_line)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	U6 the reachable rule on line 4 still ran (Shade default 3 carried to Title)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	U7 text mode: exit 0; each warning is a line on STDOUT; the skipped #default wrote nothing (no PubTo in the plan)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	U8 convert-reemit skips the unreachable #default (no PubTo) and lists it in unreachable[]; Title = 7 still carried	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	M1 branch 1 matches: its REACHABLE target is set (A = 11), the unreachable one is not (no PubT), and #else does NOT fire (no C)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	M2 control: branch 2 still matches its own value (B = 22), nothing else	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	M3 unreachable #when SOURCE: the WHOLE mapping is skipped -- no branch, NO #else (no A, no C); warned naming PKind	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	M4 shared mapping, JSON: exit 0; exactly ONE unreachable record, naming block 2's class (LibLazy.TMapDst2) only	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	M5 shared mapping, dry-run plan: block 1 still applies it (m1 gets A = 5); block 2 does not (m2 has no A)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	E1 dry run ok	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	E2 resolved_defaults names P1.P2.Leaf2 -> Deep = 5	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	G1 apply/1 has no trees_built key	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	G2 apply/1 classes_built = 4 (TLazySrc, TP1, TP2, TLazyDst)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	F1 the parent carries its own absent default (Hue = 3, at the parent's indent)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	F2 the owned part gets NO Hue -- not answered from the parent's class	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	H1 convert-reemit output equals the old engine's, properties ahead of the nested part (1.25.1)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	R1a TQuery block (unedited): < 30 s; exit 0, NO errors, exactly 4 unreachable warnings on the FieldOptions.* links (protected in TDataSet; owner ruling T2h)	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	R1b TQuery block without the R8-rejected links: exit 0 in < 30 s	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	R2a whole book (unedited): < 60 s; exit 0, ok=true, qry1 converted, 0 rule errors, exactly 16 unreachable warnings on the R8 lines	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	R2b whole book without the R8-rejected links: exit 0, ok=true, qry1 converted, < 60 s	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_lazy_paths	R3 every book path: new found/not-found == old depth-6/4/2 tree minus private, under R8	TDLT4fs11ConvertLazyPathsTest.T1LazyPathsCheck	exe	check-for-check
+autotest__run_convert_link_cast	the shipped sample still carries the cast line this pins	TDLT4fs11ConvertLinkCastTest.T1LinkCastCheck	exe	check-for-check
+autotest__run_convert_link_cast	1. no false "FromPath not found" on the cast line (line 6)	TDLT4fs11ConvertLinkCastTest.T1LinkCastCheck	exe	check-for-check
+autotest__run_convert_link_cast	1b. and the corrupted path text appears nowhere in the output	TDLT4fs11ConvertLinkCastTest.T1LinkCastCheck	exe	check-for-check
+autotest__run_convert_link_cast	2. --print-parsed shows Cast as a SEPARATE labelled field	TDLT4fs11ConvertLinkCastTest.T1LinkCastCheck	exe	check-for-check
+autotest__run_convert_link_cast	3. CONTROL: a genuinely missing FromPath IS still reported	TDLT4fs11ConvertLinkCastTest.T1LinkCastCheck	exe	check-for-check
+autotest__run_convert_link_cast	4. CONTROL: a tail containing a DOT is not a cast	TDLT4fs11ConvertLinkCastTest.T1LinkCastCheck	exe	check-for-check
+autotest__run_convert_link_cast	5. CONTROL: a tail containing a SPACE is not a cast	TDLT4fs11ConvertLinkCastTest.T1LinkCastCheck	exe	check-for-check
+autotest__run_convert_link_cast	6. CONTROL: a link with no colon is untouched	TDLT4fs11ConvertLinkCastTest.T1LinkCastCheck	exe	check-for-check
