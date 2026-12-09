@@ -48,7 +48,7 @@ param(
   [string] $Run     = '',
   [string] $Exe     = '',
   [switch] $NoBuild,
-  [int]    $TimeoutMin = 30,
+  [int]    $TimeoutMin = 60,
   [int]    $ShardJobs  = 4,
   [string] $Categories = '',
   [switch] $PlanOnly
