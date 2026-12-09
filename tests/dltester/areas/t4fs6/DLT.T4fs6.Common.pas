@@ -11,7 +11,12 @@ uses
   System.SysUtils,
   System.JSON,
   System.Generics.Collections,
+  DLT.Process,
   DLT.T4f.Common;
+
+const
+  /// <summary>Default hard limit of one node run: 2 minutes.</summary>
+  NODE_DEFAULT_MS = 120000;
 
 type
   /// <summary>Static helpers of the t4fs6 twins.</summary>
@@ -70,6 +75,20 @@ type
     /// <param name="pName">The constant name.</param>
     /// <returns>The text between the quotes.</returns>
     class function ConstText(const pSrc, pName: string): string;
+    /// <summary>True when `node` starts (it is on PATH).</summary>
+    /// <returns>Whether node answered `--version` with exit 0.</returns>
+    class function NodeFound: Boolean;
+    /// <summary>Runs `node pArgs` with stdout and stderr captured (the runners' `node x 2&gt;&amp;1`).</summary>
+    /// <param name="pArgs">node arguments (a script path first, or -e and the code).</param>
+    /// <param name="pWorkDir">Working directory; '' = this process's.</param>
+    /// <param name="pTimeoutMs">Hard limit.</param>
+    /// <returns>Exit code and merged output; ExitCode -1 when node is missing.</returns>
+    class function NodeRun(const pArgs: array of string; const pWorkDir: string = ''; pTimeoutMs: Cardinal = NODE_DEFAULT_MS): TDLProcResult;  // dl:ok default-parameter@0001 -- REVIEWED 2026-12-09 TC: mirrors TDLProcess.Run; every caller is rebuilt with it
+    /// <summary>The sorted file names matching pMask directly under a repo folder.</summary>
+    /// <param name="pRelDir">Repo-relative folder.</param>
+    /// <param name="pMask">File mask, e.g. *.test.js.</param>
+    /// <returns>File names only (no path); empty when the folder is absent.</returns>
+    class function FilesIn(const pRelDir, pMask: string): TArray<string>;
   end;
 
   /// <summary>One message read from a live session with the session clock (ms) at which it arrived.</summary>
@@ -221,6 +240,35 @@ uses
 const
   VERB_DRAIN_MS = 300;
 
+class function TS6.NodeFound: Boolean;
+begin
+  var R: TDLProcResult:= NodeRun(['--version']);
+  Result:= (R.ExitCode = 0) and not R.TimedOut;
+end;
+
+class function TS6.NodeRun(const pArgs: array of string; const pWorkDir: string; pTimeoutMs: Cardinal): TDLProcResult;
+begin
+  try
+    Result:= TDLProcess.Run('node.exe', pArgs, pWorkDir, pTimeoutMs);
+  except
+    on EOSError do
+    begin
+      Result:= Default(TDLProcResult);
+      Result.ExitCode:= -1;
+      Result.StdErr:= 'node not found';
+    end;
+  end;
+end;
+
+class function TS6.FilesIn(const pRelDir, pMask: string): TArray<string>;
+begin
+  var Dir: string:= TDLPaths.Repo(pRelDir);
+  Result:= nil;
+  if not TDirectory.Exists(Dir) then Exit;
+  for var F: string in TDirectory.GetFiles(Dir, pMask) do
+    Result:= Result + [TPath.GetFileName(F)];
+  TArray.Sort<string>(Result);
+end;
 class function TS6.Repo(const pRel: string): string;
 begin
   var P: string:= TDLPaths.Repo(pRel);

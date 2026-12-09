@@ -43,6 +43,8 @@ uses
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
+  DLT.Paths,
+  DLT.Process,
   DLT.T4f.Common,
   DLT.T4fs2.Common,
   DLT.T4fs4.Common,
@@ -57,6 +59,17 @@ const
   ID_V1B = 'V1 the markdown carries the placeholder and no facts yet';
   ID_V2A = 'V2 second hover: the whole markdown (Called from, no placeholder)';
   ID_V2B = 'V2 the whole answer took the injected slow time (>= 1400 ms)';
+  ID_R1A = 'R1 fast part shown: no placeholder, footer kept';
+  ID_R1B = 'R1 companion part: the Called from fact, no footer repeated';
+  ID_N1P = 'N1 node on PATH';
+  ID_N1D = 'N1 deferredhover.test.js passes';
+  ID_N1X = 'N1 disablerule.test.js passes';
+  ID_E1L = 'E1 lib\disablerule.js exists';
+  ID_E1UA = 'E1 unit scope: the engine accepts the extension''s argv (exit 0) and writes the override';
+  ID_E1UB = 'E1 unit scope: describeResult reads the engine''s --json answer as done';
+  ID_E1PA = 'E1 project scope: the engine accepts the extension''s argv (exit 0) and writes the override';
+  ID_E1PB = 'E1 project scope: describeResult reads the engine''s --json answer as done';
+  VS_DIR = 'editors\vscode\drag-lint\';
   ID_V3 = 'V3 cancelRequest: -32800 within 300 ms';
   ID_V4A = 'V4 a move abandons the second step (-32800)';
   ID_V4B = 'V4 the new position gets its fast step';
@@ -199,6 +212,90 @@ begin
   pRec.Add(ID_W2B, TRegEx.IsMatch(Ext, W2B_RX, [roSingleLine]));
 end;
 
+/// <summary>R1: lib\deferredhover.js fastPart / remainder over the first (fast) and second (whole) hover markdown, run by node.</summary>
+procedure FastSplit(pRec: TC4Rec; pFx: TC4Fx; const pFirst, pSecond: string);
+begin
+  var Lib: string:= TDLPaths.Repo(VS_DIR + 'lib\deferredhover.js');
+  var Shown, Rest, Raw: string;
+  if TFile.Exists(Lib) and TS6.NodeFound then
+  begin
+    var FA: string:= pFx.P('v1.md');
+    var FB: string:= pFx.P('v2.md');
+    TFile.WriteAllText(FA, pFirst, TEncoding.UTF8);
+    TFile.WriteAllText(FB, pSecond, TEncoding.UTF8);
+    var Js: string:= 'const d=require(''' + Lib.Replace('\', '/') + ''');const fs=require(''fs'');const a=fs.readFileSync(process.argv[1],''utf8''),' +
+      'b=fs.readFileSync(process.argv[2],''utf8'');const s=d.fastPart(a);process.stdout.write(JSON.stringify({shown:s,rest:d.remainder(s,b)}));';
+    var R: TDLProcResult:= TS6.NodeRun(['-e', Js, FA, FB]);
+    Raw:= Trim(R.Both);
+    var O: TJSONObject:= TS6.ObjIn(R.StdOut);
+    try
+      if O <> nil then
+      begin
+        Shown:= O.GetValue<string>('shown', '');
+        Rest:= O.GetValue<string>('rest', '');
+      end;
+    finally
+      O.Free;
+    end;
+  end;
+  pRec.Add(ID_R1A, (Shown <> '') and not Shown.Contains(PLACEHOLDER) and TS6.Has(Shown, 'context:'), 'shown=' + Shown + ' ' + Raw);
+  pRec.Add(ID_R1B, TS6.Has(Rest, 'Called from') and not TS6.Has(Rest, 'context:'), 'rest=' + Rest + ' ' + Raw);
+end;
+
+/// <summary>N1 and E1: the extension's two node tests, and the argv lib\disablerule.js builds against the real engine's `rules disable`.</summary>
+procedure NodeChecks(pRec: TC4Rec; pFx: TC4Fx; const pFile: string);
+begin
+  var Node: Boolean:= TS6.NodeFound;
+  pRec.Add(ID_N1P, Node, 'node not found');
+  if not Node then
+    Exit;
+  var Names: TArray<string>:= ['deferredhover', 'disablerule'];
+  var Ids: TArray<string>:= [ID_N1D, ID_N1X];
+  for var K: Integer:= 0 to High(Names) do
+  begin
+    var Tf: string:= TDLPaths.Repo(VS_DIR + 'test\' + Names[K] + '.test.js');
+    var R: TDLProcResult:= (if TFile.Exists(Tf) then TS6.NodeRun([Tf]) else Default(TDLProcResult));
+    pRec.Add(Ids[K], TFile.Exists(Tf) and (R.ExitCode = 0) and R.Both.Contains('all assertions passed'), Trim(R.Both));
+  end;
+  var Lib: string:= TDLPaths.Repo(VS_DIR + 'lib\disablerule.js');
+  pRec.Add(ID_E1L, TFile.Exists(Lib));
+  if not TFile.Exists(Lib) then
+    Exit;
+  var Cfg: string:= pFx.P('drag-lint-lint.json');
+  TFile.WriteAllText(Cfg, '{'#10'}'#10, TEncoding.ASCII);
+  var LibJs: string:= Lib.Replace('\', '/');
+  var Scopes: TArray<string>:= ['unit', 'project'];
+  var IdA: TArray<string>:= [ID_E1UA, ID_E1PA];
+  var IdB: TArray<string>:= [ID_E1UB, ID_E1PB];
+  for var K: Integer:= 0 to High(Scopes) do
+  begin
+    var Js: string:= 'const d=require(''' + LibJs + ''');process.stdout.write(JSON.stringify(d.buildArgs({rule:''empty-except'',scope:''' + Scopes[K] +
+      ''',file:process.argv[1],line:5,reason:''lane test''})));';
+    var A: TDLProcResult:= TS6.NodeRun(['-e', Js, pFile]);
+    var Argv: TArray<string>:= nil;
+    var Arr: TJSONValue:= TJSONObject.ParseJSONValue(A.StdOut);
+    try
+      if Arr is TJSONArray then
+        for var E: TJSONValue in TJSONArray(Arr) do
+          Argv:= Argv + [E.Value];
+    finally
+      Arr.Free;
+    end;
+    var Eng: TDLProcResult:= TDLProcess.Run(TS2.Exe, Argv, pFx.Work);
+    var CfgText: string:= TFile.ReadAllText(Cfg, TEncoding.ASCII);
+    var Want: string:= (if Scopes[K] = 'unit' then '"exclude_units"\s*:\s*\[\s*"uVsHover"' else '"enabled"\s*:\s*false');
+    pRec.Add(IdA[K], (Length(Argv) > 0) and (Eng.ExitCode = 0) and TS6.Has(CfgText, Want),
+      'argv=' + string.Join(' ', Argv) + ' exit=' + IntToStr(Eng.ExitCode) + ' out=' + Eng.Both + ' cfg=' + CfgText);
+    var D: TDLProcResult:= TS6.NodeRun(['-e', 'const d=require(''' + LibJs + ''');const r=d.describeResult(process.argv[1], 0);process.stdout.write(JSON.stringify(r));', Eng.Both]);
+    var Parsed: TJSONObject:= TS6.ObjIn(D.StdOut);
+    try
+      pRec.Add(IdB[K], (Parsed <> nil) and (Parsed.GetValue<TJSONValue>('ok', nil) is TJSONTrue) and (Parsed.GetValue<string>('message', '') <> ''), D.Both);
+    finally
+      Parsed.Free;
+    end;
+  end;
+end;
+
 procedure Session(pRec: TC4Rec; pFx: TC4Fx; const pDb, pFile: string);
 begin
   var Text: string:= TFile.ReadAllText(pFile, TEncoding.ASCII);
@@ -239,6 +336,8 @@ begin
     var R2: Integer:= L.WaitId(11, WAIT_MS);  // dl:ok magic-literal@a88c -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
     pRec.Add(ID_V2A, Whole(HoverMd(Ctx, R2)), L.RawAt(R2));
     pRec.Add(ID_V2B, L.MsSince(R2, T2) >= SLOW_MS - 100, 'ms=' + IntToStr(L.MsSince(R2, T2)));  // dl:ok magic-literal@96fb -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
+    // R1 the client's split over these real replies (node): the companion part is the facts, not the footer
+    FastSplit(pRec, pFx, HoverMd(Ctx, R1), HoverMd(Ctx, R2));
     // V3 $/cancelRequest of a running second step
     Defer(Ctx, LT, CT);
     Ask(Ctx, 12, LT, CT);  // dl:ok magic-literal@035c -- REVIEWED 2026-12-08 DTEST4F: fixture position, column, JSON-RPC id or count copied from the runner check
@@ -293,6 +392,7 @@ begin
     FRec.Add(ID_IDX, FileExists(Db));
     Session(FRec, Fx, Db, Fx.P('src\uVsHover.pas'));
     SourcePins(FRec);
+    NodeChecks(FRec, Fx, Fx.P('src\uVsHover.pas'));
   finally
     TS4.SetEnv('DRAGLINT_CONTEXT_DEFAULTS', '');
     Fx.Free;
@@ -311,8 +411,8 @@ end;
 
 initialization
   //REGISTRY-BEGIN
-  TC4Registry.Add('T1V152BkVshoverCheck', [ID_IDX, ID_INIT, ID_P1A, ID_P1B, ID_V1A, ID_V1B, ID_V2A, ID_V2B, ID_V3, ID_V4A, ID_V4B, ID_S1A, ID_S1B, ID_S2, ID_A1A,
-    ID_A1B, ID_A1C, ID_S3A, ID_S3B, ID_W1A, ID_W1B, ID_W2A, ID_W2B]);
+  TC4Registry.Add('T1V152BkVshoverCheck', [ID_IDX, ID_INIT, ID_P1A, ID_P1B, ID_V1A, ID_V1B, ID_V2A, ID_V2B, ID_R1A, ID_R1B, ID_V3, ID_V4A, ID_V4B, ID_S1A, ID_S1B, ID_S2, ID_A1A,
+    ID_A1B, ID_A1C, ID_S3A, ID_S3B, ID_W1A, ID_W1B, ID_W2A, ID_W2B, ID_N1P, ID_N1D, ID_N1X, ID_E1L, ID_E1UA, ID_E1UB, ID_E1PA, ID_E1PB]);
   //REGISTRY-END
   TDUnitX.RegisterTestFixture(TDLT4fs6V152BkVshoverTest);
 

@@ -1,0 +1,30 @@
+# autotest__run_v152_HOVERCAP	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v152_HOVERCAP.ps1.log
+P0 <*> resolves and has set_by	static+runtime	4	
+T1a hover {0}: solve clock <= {1}+{2} s	static	1	SKIP-ARM not printed in the seed run
+T1b hover {0}: wall - B0 <= {1}+{2} s	static	1	SKIP-ARM not printed in the seed run
+T4 capped hover <*> keeps every writer	static+runtime	2	
+T2 control: at least one capped hover was stopped by the cap (timed_out)	static+runtime	1	
+T3 check-init {0} --max-seconds {1}: budget.ms and wall - B0 <= {1}+{2} s	static	1	SKIP-ARM not printed in the seed run
+T3b check-init <*> says it was stopped	static+runtime	2	
+V1a <*> uncapped answer is not budget-limited	static+runtime	4	
+V1b <*> uncapped answer == base engine's	static	1	SKIP-ARM not printed in the seed run
+V1b <*> uncapped answer is deterministic (no -BaseExe given)	static+runtime	4	
+U1 DRAGLINT_PROFILE hover prints the used-in directions line with >= 1 call	static+runtime	1	
+H1 hover {0}: total (median of {1}) <= {2} s + {3} ms	static	1	SKIP-ARM not printed in the seed run
+C1 serve prints one CHECK-INIT PROFILE line per check_init	static+runtime	1	
+C2 second check_init: init-orders and interface-answers come from the cache	static+runtime	1	
+C3 the cached answer == a fresh process answer (minus ms)	static+runtime	1	
+T1a hover DRagLint.Core.ControlChannel.GBeat: solve clock <= 2+1 s set-by ms 1859, state budget-exceeded, timed_out True	runtime	1	
+T1b hover DRagLint.Core.ControlChannel.GBeat: wall - B0 <= 2+1 s wall 1.98 s - B0 0.14 s	runtime	1	
+T1a hover DRagLint.Core.LintBudget.GClock: solve clock <= 2+1 s set-by ms 1947, state budget-exceeded, timed_out True	runtime	1	
+T1b hover DRagLint.Core.LintBudget.GClock: wall - B0 <= 2+1 s wall 2.10 s - B0 0.14 s	runtime	1	
+T1a hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: solve clock <= 2+1 s set-by ms 1860, state budget-exceeded, timed_out True	runtime	1	
+T1b hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: wall - B0 <= 2+1 s wall 2.01 s - B0 0.14 s	runtime	1	
+T1a hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: solve clock <= 2+1 s set-by ms 1403, state budget-exceeded, timed_out True	runtime	1	
+T1b hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: wall - B0 <= 2+1 s wall 2.16 s - B0 0.14 s	runtime	1	
+T3 check-init DRagLint.Core.ControlChannel.GBeat --max-seconds 2: budget.ms and wall - B0 <= 2+1 s ms 2030, wall 2.10 s, verdict MAY-BE-UNSET, timed_out True	runtime	1	
+T3 check-init DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn --max-seconds 2: budget.ms and wall - B0 <= 2+1 s ms 2049, wall 2.14 s, verdict UNKNOWN-CALLEE, timed_out True	runtime	1	
+H1 hover DRagLint.Core.ControlChannel.GBeat: total (median of 3) <= 5 s + 200 ms runs [4930, 4945, 4881] ms, median 4930	runtime	1	
+H1 hover DRagLint.Core.LintBudget.GClock: total (median of 3) <= 5 s + 200 ms runs [4884, 4884, 4888] ms, median 4884	runtime	1	
+H1 hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: total (median of 3) <= 5 s + 200 ms runs [4923, 4941, 4917] ms, median 4923	runtime	1	
+H1 hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: total (median of 3) <= 5 s + 200 ms runs [4174, 3997, 4230] ms, median 4174	runtime	1	

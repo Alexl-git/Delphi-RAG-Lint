@@ -44,6 +44,7 @@ uses
   System.Classes,
   System.RegularExpressions,
   DLT.Paths,
+  DLT.Process,
   DLT.T4fs6.Common;
 
 const
@@ -62,6 +63,11 @@ const
   ID_F1 = 'dragLint.fullRules is contributed as a boolean';
   ID_F2 = 'dragLint.fullRules defaults to true (the old default was none)';
   ID_F3 = 'lib/serverargs.js exists and extension.js uses it';
+  ID_S1 = 'unset setting (nothing saved) runs the server WITH --full-rules';
+  ID_S2 = 'true runs the server with --full-rules';
+  ID_S3 = 'false (user switched it off) runs the plain lsp with NO --full-rules';
+  ID_S4 = 'databases still become --db pairs beside --full-rules';
+  SERVERARGS_JS = 'const a=require(process.argv[1]);const o=[a.buildArgs([],undefined),a.buildArgs([],true),a.buildArgs([],false),a.buildArgs([process.argv[2]],true)];console.log(JSON.stringify({r:o}))';
   ID_F4 = 'changing dragLint.fullRules restarts the server (a running server keeps its old argv)';
   ID_L1 = 'package-lock.json exists';
   ID_L2 = 'lock top-level version == package.json version (regen: npm install --package-lock-only)';
@@ -70,6 +76,7 @@ const
   EXT_DIR = 'editors\vscode\drag-lint\';
   STOCK_RESTARTS = 5;
   MIN_MAJOR = 9;
+  SERVERARGS_ROWS = 4;
 
 function MajorOf(const pText: string): Integer;
 begin
@@ -109,6 +116,39 @@ begin
   for var S: string in pFrom do
     if not InList(pIn, S) then
       Inc(Result);
+end;
+
+/// <summary>The four lib\serverargs.js buildArgs checks of the runner (node -e, one JSON row per call), recorded into pRec.</summary>
+procedure ServerArgs(pRec: TC4Rec);
+begin
+  var Sa: string:= TDLPaths.Repo(EXT_DIR + 'lib\serverargs.js');
+  var Rows: TArray<string>:= nil;
+  var Raw: string:= '';
+  if TFile.Exists(Sa) then
+  begin
+    var R: TDLProcResult:= TS6.NodeRun(['-e', SERVERARGS_JS, Sa, 'X.sqlite']);
+    Raw:= Trim(R.Both);
+    var Doc: TJSONObject:= TJSONObject.ParseJSONValue(R.StdOut) as TJSONObject;
+    try
+      var Arr: TJSONArray:= (if Doc = nil then nil else Doc.GetValue<TJSONArray>('r', nil));
+      if Arr <> nil then
+        for var Row: TJSONValue in Arr do
+        begin
+          var Words: string:= '';
+          for var W: TJSONValue in TJSONArray(Row) do
+            Words:= Words + (if Words = '' then '' else ' ') + W.Value;
+          Rows:= Rows + [Words];
+        end;
+    finally
+      Doc.Free;
+    end;
+  end;
+  var Need: Boolean:= Length(Rows) = SERVERARGS_ROWS;
+  var D: string:= 'rows=' + IntToStr(Length(Rows)) + ' ' + Raw;
+  pRec.Add(ID_S1, Need and (' ' + Rows[0] + ' ').Contains(' --full-rules '), D);
+  pRec.Add(ID_S2, Need and (' ' + Rows[1] + ' ').Contains(' --full-rules '), D);
+  pRec.Add(ID_S3, Need and (Rows[2] = 'lsp'), D);
+  pRec.Add(ID_S4, Need and (Rows[3] = 'lsp --db X.sqlite --full-rules'), D);
 end;
 
 procedure TDLT4fs6VscodeExtensionContractTest.SetupFixture;
@@ -153,6 +193,7 @@ begin
     FRec.Add(ID_F1, (Prop <> nil) and (Prop.GetValue<string>('type', '') = 'boolean'));
     FRec.Add(ID_F2, (Prop <> nil) and (Prop.GetValue<TJSONValue>('default', nil) is TJSONTrue));
     FRec.Add(ID_F3, TFile.Exists(TDLPaths.Repo(EXT_DIR + 'lib\serverargs.js')) and Ext.Contains('serverargs'));
+    ServerArgs(FRec);
     FRec.Add(ID_F4, TRegEx.IsMatch(Ext, 'affectsConfiguration\(.dragLint\.fullRules.\)'));
     var LockText: string:= TS6.Repo(EXT_DIR + 'package-lock.json');
     FRec.Add(ID_L1, LockText <> '');
@@ -189,7 +230,7 @@ end;
 initialization
   //REGISTRY-BEGIN
   TC4Registry.Add('T1VscodeExtensionContractCheck', [ID_L4, ID_C1, ID_C2, ID_C3, ID_C4, ID_C5, ID_R1, ID_R2, ID_R3, ID_R4, ID_R5, ID_D1, ID_D2, ID_F1, ID_F2, ID_F3,
-    ID_F4, ID_L1, ID_L2, ID_L3]);
+    ID_S1, ID_S2, ID_S3, ID_S4, ID_F4, ID_L1, ID_L2, ID_L3]);
   //REGISTRY-END
   TDUnitX.RegisterTestFixture(TDLT4fs6VscodeExtensionContractTest);
 

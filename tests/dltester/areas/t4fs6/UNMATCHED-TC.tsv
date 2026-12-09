@@ -1,0 +1,38 @@
+run_control_channel_guard	H-S2 engine HS exited promptly after its 3 s store close (< 8500 ms from the request; measured 6.1 s fixed, 11.2 s with the 5 s reply join)
+run_control_channel_guard	W1a index engine announces a control pipe (the gate widened beyond lsp/cycles)
+run_control_channel_guard	W1b index is mid-walk when asked (not finished)
+run_control_channel_guard	W1d 1.39.1: the listing labels the index engine index, not lsp
+run_control_channel_guard	W1c shutdown verb exits 0 and reports the index engine exiting
+run_control_channel_guard	W1d index process exited by itself with the stand-down code 4 (not killed)
+run_control_channel_guard	W1e no -wal / -shm left behind
+run_control_channel_guard	W1f database integrity_check ok
+run_control_channel_guard	W1g stopped part-way: some files committed, not all
+run_control_channel_guard	W1h the same command resumes and exits 0
+run_control_channel_guard	W1i resumed index holds every file
+run_control_channel_guard	W1j integrity_check ok after the resume
+run_control_channel_guard	W2a lint-all announces a control pipe
+run_control_channel_guard	W2b shutdown verb reports the lint-all engine exiting
+run_control_channel_guard	W2c lint-all exited with the stand-down code 4
+run_control_channel_guard	W2d stderr says PARTIAL
+run_control_channel_guard	W2e database untouched by lint-all (integrity ok, no sidecar)
+run_control_channel_guard	W-P1 an unasked index completes, exit 0, every file present
+run_control_channel_guard	W-P2 the pipe is gone with the process
+run_control_channel_guard	ST1a an index run holds the target image
+run_control_channel_guard	ST1b stager exits 0 (staged) instead of REFUSING to stage over an index run
+run_control_channel_guard	ST1c the index run stood down through the channel (exit 4), it was not killed
+run_control_channel_guard	ST1d the stager reports nothing was killed
+run_control_channel_guard	ST1e the target is the fresh build
+run_control_channel_guard	ST1f the interrupted index left a consistent database, no sidecar
+run_control_channel_guard	ST2a a serve engine (no channel) holds the target image
+run_control_channel_guard	ST2b LAST RESORT: with no channel to ask, the holder is stopped and staging succeeds
+run_control_channel_guard	ST2c the serve engine is gone and the target is the fresh build
+run_control_channel_guard	ST3 the installer stops the old engine through the channel before installing (StopRunningEngines called from PrepareToInstall)
+run_lsp_proxy_bits_guard	32-bit run produced replies
+run_lsp_proxy_bits_guard	the child image is bin\DelphiLSP.exe (positive control)
+run_lsp_proxy_bits_guard	no 64-bit server was spawned
+run_lsp_proxy_bits_guard	proxy@32 carries a capabilities object
+run_lsp_proxy_bits_guard	proxy@64 carries a capabilities object
+run_lsp_proxy_bits_guard	direct 32-bit carries a capabilities object
+run_lsp_proxy_bits_guard	proxy@32 == proxy@64
+run_lsp_proxy_bits_guard	proxy@32 == direct 32-bit
+run_lsp_proxy_bits_guard	the 64-bit default spawned bin64

@@ -1,4 +1,4 @@
-run_v165_ORMQ.ps1	DLT.T3s10.V165Ormq	t3s10	32 tests	PARTIAL twin (32 of 33 checks; "MCP find_callers receiver_type TGen* gives 2 sites" feeds JSON-RPC to `serve` on a redirected stdin file, the twin process has NUL stdin; stays in the runner)
+run_v165_ORMQ.ps1	DLT.T3s10.V165Ormq	t3s10	33 tests	full twin (33 of 33 checks; the MCP arm was merged in from t4fs7, DTEST-PARITY TC)
 run_v165_ORMT_A1.ps1	DLT.T3s10.V165OrmtA1	t3s10	12 tests	PARTIAL twin (12 of 15 checks; R1a-R1c compile the generated units with dcc64 + OrmEnumRun and stay in the runner, its -SkipCompile prints them SKIPPED)
 run_v165_ORMT_A2.ps1	DLT.T3s10.V165OrmtA2	t3s10	16 tests	PARTIAL twin (16 of 19 checks; R1a-R1c compile with dcc64 + OrmTemplateRun and stay in the runner)
 run_v165_ORMT_A3.ps1	DLT.T3s10.V165OrmtA3	t3s10	15 tests	PARTIAL twin (15 of 17 checks; R1 / R2 compile with dcc64 + OrmEnumRun and stay in the runner)

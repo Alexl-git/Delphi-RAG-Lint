@@ -1,0 +1,34 @@
+# autotest__run_v165_ORMQ	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v165_ORMQ.ps1.log
+fixture indexed	runtime	1	
+control: 3 resolved Assign sites unfiltered (got 3)	runtime	1	
+TGen* exit 0 (got 0)	runtime	1	
+TGen* keeps 2 sites (got 2)	runtime	1	
+TGen* sites are lines 40,41 (got 40,41)	runtime	1	
+receiver_type is TGenFoo then TGenBar	runtime	1	
+caller_qname is uOrmq.UseAll	runtime	1	
+TGenBar receiver still resolves to TGenFoo.Assign	runtime	1	
+text row for THand (case-insensitive mask) at line 42	runtime	1	
+text total line names the mask	runtime	1	
+text total counts the 2 other-type sites	runtime	1	
+qualified mask uOrmq.TGenBar keeps 1 site	runtime	1	
+no match: [] and exit 1 (got exit 1)	runtime	1	
+MCP find_callers receiver_type TGen* gives 2 sites (got: C:\TEMP\drag-lint-v165-ormq-49324\fx\uOrmq.pas:40:5	runtime	1	
+regions exit 0 (got 0)	runtime	1	
+3 regions (got 3)	runtime	1	
+region 1: id, key, span 21-25	runtime	1	
+region 1 holds 1 symbol (TGenFoo.Assign impl; param left out) (got 1)	runtime	1	
+region 2 (listed third, regions open in file order) holds 1 symbol (UseAll impl; locals left out) (got 1)	runtime	1	
+no symbols array without --list	runtime	1	
+region 3 (body fragment) holds 0 symbols, inside uOrmq.THand.Assign	runtime	1	
+region 1 (whole routine) has no inside key	runtime	1	
+--region 'DB-RAD 2' (bare file name) gives 1 region (got 1)	runtime	1	
+--list names uOrmq.UseAll	runtime	1	
+UseAll is in the region by its implementation	runtime	1	
+text row for region 1	runtime	1	
+text --list row for TGenFoo.Assign	runtime	1	
+text total line	runtime	1	
+control: unknown region id gives [] and exit 1 (got exit 1)	runtime	1	
+app indexed with --library-db	runtime	1	
+library-bound L.Assign kept once (got 1)	runtime	1	
+library row: target uOrmqLib.TLibList.Assign, confidence external, line 10, caller uOrmqApp.Go	runtime	1	
+control: the library site counts as other-type for a different mask	runtime	1	
