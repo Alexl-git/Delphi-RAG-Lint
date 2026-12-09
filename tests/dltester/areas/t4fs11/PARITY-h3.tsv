@@ -1,0 +1,183 @@
+autotest__run_cq_library_defaults	SANITY: indexed library-Fixture.sqlite	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	SANITY: indexed stdlib.sqlite	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	A1 project DB named library-*.sqlite (no section): project-rules pass runs	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	pattern
+autotest__run_cq_library_defaults	A1b same: circular-uses is reported	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	A2 CONTROL: a manifest library section db (no library- prefix): no project-rules pass	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	A2b CONTROL: same: no circular-uses finding	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	A2c CONTROL: same: the store still serves the per-file checkers	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	SANITY A3: both TEdit rows exist	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	A3 manifest names library-Pair as a library: the VCL project context puts Vcl.StdCtrls.TEdit first	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	A3b CONTROL: a library-*.sqlite no section names is a project DB: two project DBs give no single context (SQL order, FMX first)	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	pattern
+autotest__run_cq_library_defaults	SANITY B: library indexed	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	SANITY B: project indexed	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	SANITY B: explicit --library-db yields fixes	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	B1 default (no --library-db): NOTE names the manifest library db	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	B2 default plan has the same fixes as the explicit --library-db plan	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	B3 CONTROL: --library-db none refuses the library class cast (fewer fixes)	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	exact
+autotest__run_cq_library_defaults	SANITY: indexed *	TDLT4fs11CqLibraryDefaultsTest.T1CqLibraryCheck	exe	pattern
+autotest__run_ctor_dtor_kind_guard	fixture indexed	TDLT4fs11CtorDtorKindGuardTest.T1CtorKindCheck	exe	exact
+autotest__run_ctor_dtor_kind_guard	TWidget.Create is kind=constructor	TDLT4fs11CtorDtorKindGuardTest.T1CtorKindCheck	exe	exact
+autotest__run_ctor_dtor_kind_guard	TWidget.Destroy is kind=destructor	TDLT4fs11CtorDtorKindGuardTest.T1CtorKindCheck	exe	exact
+autotest__run_ctor_dtor_kind_guard	MakeLoose is kind=constructor	TDLT4fs11CtorDtorKindGuardTest.T1CtorKindCheck	exe	exact
+autotest__run_ctor_dtor_kind_guard	a class procedure is still kind=method	TDLT4fs11CtorDtorKindGuardTest.T1CtorKindCheck	exe	exact
+autotest__run_ctor_dtor_kind_guard	a class function is still kind=method	TDLT4fs11CtorDtorKindGuardTest.T1CtorKindCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	a1 mechanical: the fixture as shipped (`LastGage := 0` in the with body)	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	a1b the leaf declares the setter and a read/write property; Log stays read-only	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	a1c TDemoGagePort declares the setter and implements it as one assignment	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	a1d the prose names the setter	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	a1e the follower applies it (exit 0)	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	a1f re-indexed, no cycle remains	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	a2 mechanical: a write of a public field (`Count := 3`)	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	a2b setter SetCount, body `Count := pValue;`	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	a3 mechanical: the member passed to a `const` parameter is a plain read	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	a3b no setter (nothing is written)	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	a4 mechanical: a write into a class-typed member (`Log.Text := InBuf`)	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	a4b no setter for Log	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	r1 refused: member-write -- changes `LastGage` with Inc / Dec, which takes a variable	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	r2 refused: member-write -- changes `LastGage` with Inc / Dec, which takes a variable	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	r3 refused: member-write -- passes `LastGage` as an argument of `Adjust`, which may take it as a var / out parameter	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	r4 refused: member-write -- passes `LastGage` as an argument of `Fetch`, which may take it as a var / out parameter	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	r5 refused: member-write -- writes into `Origin` (of type `TPoint`), which is no class or interface	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	r6 refused: duplicate-identifier -- already declares `SetLastGage` (line 55), the setter the interface needs	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	exact
+autotest__run_cyclefix_b1_memberwrite	* refused: * -- *	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	pattern
+autotest__run_cyclefix_b1_memberwrite	* mechanical: *	TDLT4fs11CyclefixB1MemberwriteTest.T1MemberwriteCheck	exe	pattern
+autotest__run_cyclefix_c1_guarded	s0 the platform library was copied into the scratch dir	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	exact
+autotest__run_cyclefix_c1_guarded	pc0 clean pair: mechanical, no refusal	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	exact
+autotest__run_cyclefix_c1_guarded	guardedas a0 mechanical, no refusal	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	exact
+autotest__run_cyclefix_c1_guarded	guardedas a1 line 52 becomes with TComponent(GetOwner) as IDemoGagePortSurface do	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	exact
+autotest__run_cyclefix_c1_guarded	guardedcast a0 mechanical, no refusal	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	exact
+autotest__run_cyclefix_c1_guarded	guardedcast a1 line 62 becomes (TComponent(GetOwner) as IDemoGagePortSurface).Log.Add('g');	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	exact
+autotest__run_cyclefix_c1_guarded	unguardedas a0 mechanical, no refusal	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	exact
+autotest__run_cyclefix_c1_guarded	unguardedas a1 line 52 becomes with AsDemoGagePortSurface(GetOwner) do	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	exact
+autotest__run_cyclefix_c1_guarded	guardelsewhere r0 refused: receiver-unknown, naming the missing guard	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	exact
+autotest__run_cyclefix_c1_guarded	kg0 mechanical, no refusal	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	exact
+autotest__run_cyclefix_c1_guarded	kg1 the hand-over step names GetLog as reused, not declared	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	exact
+autotest__run_cyclefix_c1_guarded	kg2 positive control: the clean pair (no kept getter) carries no such clause	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	exact
+autotest__run_cyclefix_c1_guarded	z1 the real library DBs are unchanged (size + mtime)	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	exact
+autotest__run_cyclefix_c1_guarded	* a0 mechanical, no refusal	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	pattern
+autotest__run_cyclefix_c1_guarded	*	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	pattern
+autotest__run_cyclefix_c1_guarded	* r0 refused: receiver-unknown, naming the missing guard	TDLT4fs11CyclefixC1GuardedTest.T1GuardedCheck	exe	pattern
+autotest__run_cyclefix_c7_typecast	s0 the platform library was copied into the scratch dir	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	pc0 clean pair: mechanical, no refusal	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castmember a0 mechanical, no refusal	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castmember a1 line 60 becomes (TComponent(Sender) as IDemoGagePortSurface).Log.Add('cast');	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castmember a2 the plan states the EIntfCastError behaviour change for the hard cast (line 60)	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castowner a0 mechanical, no refusal	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castowner a1 line 52 becomes (Owner as IDemoGagePortSurface).Log.Add('attach cast');	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castowner a2 the plan states the EIntfCastError behaviour change for the hard cast (line 52)	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castwrite a0 mechanical, no refusal	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castwrite a1 line 60 becomes (TComponent(Sender) as IDemoGagePortSurface).LastGage := 0;	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castwrite a3 the plan carries: property LastGage: Integer read GetLastGage write SetLastGage;	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castwrite a2 the plan states the EIntfCastError behaviour change for the hard cast (line 60)	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castnil r0 refused: type-cast (casts to `TDemoGagePort`)	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castnil r1 the refusal names line 60	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castwith r0 refused: type-cast (casts to `TDemoGagePort`)	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castwith r1 the refusal names line 60	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castinherited r0 refused: type-cast (`Name`)	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castinherited r1 the refusal names line 60	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castmethod r0 refused: type-cast (`ReadGage`)	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castmethod r1 the refusal names line 60	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castunknownrecv r0 refused: receiver-unknown (`GetOwner`)	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	castunknownrecv r1 the refusal names line 60	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	z1 the real library DBs are unchanged (size + mtime)	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	exact
+autotest__run_cyclefix_c7_typecast	* a0 mechanical, no refusal	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	pattern
+autotest__run_cyclefix_c7_typecast	*	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	pattern
+autotest__run_cyclefix_c7_typecast	* r1 the refusal names line 60	TDLT4fs11CyclefixC7TypecastTest.T1TypecastCheck	exe	pattern
+autotest__run_cyclefix_instmethod	a1 mechanical by member hand-over	TDLT4fs11CyclefixInstmethodTest.T1InstmethodCheck	exe	exact
+autotest__run_cyclefix_instmethod	a2 the leaf interface declares the three methods, signatures verbatim, directives dropped	TDLT4fs11CyclefixInstmethodTest.T1InstmethodCheck	exe	exact
+autotest__run_cyclefix_instmethod	a3 the prose names the carried methods	TDLT4fs11CyclefixInstmethodTest.T1InstmethodCheck	exe	exact
+autotest__run_cyclefix_instmethod	a4 no getter for a method (no GetMark / GetTouch / GetReset / GetGetNamePath)	TDLT4fs11CyclefixInstmethodTest.T1InstmethodCheck	exe	exact
+autotest__run_cyclefix_instmethod	a5 the follower applies cycle 1 (exit 0)	TDLT4fs11CyclefixInstmethodTest.T1InstmethodCheck	exe	exact
+autotest__run_cyclefix_instmethod	a6 the class keeps its methods and directives, and implements the interface	TDLT4fs11CyclefixInstmethodTest.T1InstmethodCheck	exe	exact
+autotest__run_cyclefix_instmethod	a7 no cycle remains after a re-index	TDLT4fs11CyclefixInstmethodTest.T1InstmethodCheck	exe	exact
+autotest__run_cyclefix_instmethod	b1 a call through the class name stays refused: class-method	TDLT4fs11CyclefixInstmethodTest.T1InstmethodCheck	exe	exact
+autotest__run_cyclefix_instmethod	c1 refused: class-method (line 67 calls `Stamp`, a class method of `TDemoGagePort`)	TDLT4fs11CyclefixInstmethodTest.T1InstmethodCheck	exe	exact
+autotest__run_cyclefix_instmethod	d1 refused: with-member (`Mark` at line 67 names a member of `TDemoGagePort`)	TDLT4fs11CyclefixInstmethodTest.T1InstmethodCheck	exe	exact
+autotest__run_cyclefix_instmethod	e1 refused: signature-in-cycle (names `TDemoGageUnit`, declared in `demogageport`)	TDLT4fs11CyclefixInstmethodTest.T1InstmethodCheck	exe	exact
+autotest__run_cyclefix_instmethod	f1 refused: class-method (line 68 names the method `Touch` without calling it)	TDLT4fs11CyclefixInstmethodTest.T1InstmethodCheck	exe	exact
+autotest__run_cyclefix_metaclass_initorder	a.0 the plan is not empty	TDLT4fs11CyclefixMetaclassInitorderTest.T1MetainitCheck	exe	exact
+autotest__run_cyclefix_metaclass_initorder	a.1 recipe: metaclass hand-over	TDLT4fs11CyclefixMetaclassInitorderTest.T1MetainitCheck	exe	exact
+autotest__run_cyclefix_metaclass_initorder	a.2 the proof line is printed	TDLT4fs11CyclefixMetaclassInitorderTest.T1MetainitCheck	exe	exact
+autotest__run_cyclefix_metaclass_initorder	a.3 the pass step says the initialization reaches the calls	TDLT4fs11CyclefixMetaclassInitorderTest.T1MetainitCheck	exe	exact
+autotest__run_cyclefix_metaclass_initorder	a.4 no "Checked: its own initialization section makes none" sentence	TDLT4fs11CyclefixMetaclassInitorderTest.T1MetainitCheck	exe	exact
+autotest__run_cyclefix_metaclass_initorder	a.5 Fix it is mechanical	TDLT4fs11CyclefixMetaclassInitorderTest.T1MetainitCheck	exe	exact
+autotest__run_cyclefix_metaclass_initorder	a.6 edge choice says metaclass hand-over	TDLT4fs11CyclefixMetaclassInitorderTest.T1MetainitCheck	exe	exact
+autotest__run_cyclefix_metaclass_initorder	a.7 Fix it cuts line says metaclass hand-over	TDLT4fs11CyclefixMetaclassInitorderTest.T1MetainitCheck	exe	exact
+autotest__run_cyclefix_metaclass_initorder	a.8 no routine-call inversion label on the metaclass edge	TDLT4fs11CyclefixMetaclassInitorderTest.T1MetainitCheck	exe	exact
+autotest__run_cyclefix_metaclass_initorder	b.1 the edge mia -> mib is refused init-order	TDLT4fs11CyclefixMetaclassInitorderTest.T1MetainitCheck	exe	exact
+autotest__run_cyclefix_metaclass_initorder	b.2 no proof line	TDLT4fs11CyclefixMetaclassInitorderTest.T1MetainitCheck	exe	exact
+autotest__run_cyclefix_r2	s0 the platform library was copied into the scratch dir	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	s1 a stub library (one empty unit) was indexed	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a0 demo indexed	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a1 cycles --plan exit 0	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a2 Steps 3-4 of cycle 2 equal the oracle (code lines; GUID by pattern)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a2c positive control: a one-line oracle change is detected	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a3 the GUID is MD5(`DemoGagePort.Untangle.IDemoGagePortSurface`) as {8-4-4-4-12}	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a4 the plan of cycle 2 is mechanical, no refusal (plan dump)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a5 line 57 (Sender: TObject) is cast through TComponent	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a6 line 49 (Owner: TComponent) is cast as is	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a7 the follower applies cycle 2 (exit 0)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a8 DemoGagePort.Untangle carries the interface with read-only properties	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a9 TDemoGagePort implements it (heritage + getter bodies)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a10 the code of DemoUIConnect no longer names DemoGagePort or TDemoGagePort	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a11 re-indexed	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a12 `cycles` prints 2 groups, [4] and [3], as the plan predicts	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	b1 (B1) mechanical: the write becomes a read/write property with a setter (run_cyclefix_b1_memberwrite.ps1)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	b2 positive control: without the write the same pair IS cut by R2 (leaf created)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	b3 the follower applies it (exit 0)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	b4 re-indexed	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	b5 no cycle remains	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	c1 refused: class-method, naming ClassName	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	d1 Step 3: DemoGagePort.Untangle already exists and receives the interface; no new unit	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	d2 the interface goes after line 11 (TDemoGageUnit), inside its type block	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	d3 the leaf gains System.Classes in a new interface uses clause	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	d4 the follower applies it (exit 0); no second leaf	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	d5 re-indexed	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	d6 no cycle remains	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	e1 one insert after `interface`, led by the new uses clause, then `type` and the interface	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	e2 the follower applies it (exit 0)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	e3 re-indexed	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	e4 no cycle remains	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f1 refused: class-method (line 65 calls `Stamp`, a class method of `TDemoGagePort`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f2 refused: construction (line 52 constructs `TDemoGagePort`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f3 refused: class-ref (passes the class `TDemoGagePort` as a value)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f4 refused: type-decl (declares something of type `TDemoGagePort`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f5 refused: type-cast (casts to `TDemoGagePort`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f6 refused: other-ref (uses `GDemoGageCount`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f7 refused: with-member (`Free` is a method of the library ancestor)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f8 refused: qualified-ref (names `TDemoGagePort` qualified by its unit)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f8b refused: qualified-ref (names `TDemoGagePort` qualified by its unit)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f9 refused: member-unsupported (`TDemoGagePort.Lines` is an indexed property this plan cannot carry)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f10 refused: duplicate-identifier (`TDemoGagePort` already declares `GetLog`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f12 refused: manual-edit (the heritage of `TDemoGagePort` is not on its declaration line)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f13 refused: no-iinterface (no ancestor of `TDemoGagePort` implements IInterface)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f14 refused: ref-counted (descends from `TInterfacedObject`, which counts references)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f15 refused: receiver-unknown (the static type of `GetOwner`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f17 refused: with-member (`Free` is a method of the library ancestor `TObject`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f18 refused: ancestry-unknown (the ancestry of `TDemoGagePort` stops at `TComponent`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f19 refused: leaf-uses-cycle (`TDemoGageUnit`, the type of `TDemoGagePort.GageUnit`, is declared in `demogageport`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f20 refused: type-unresolved (which unit declares `TNoSuchGauge`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f21 refused: edge-still-used (still uses `DemoGagePort`: `LastGage`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f22 refused: leaf-uses-cycle (`TDemoGageInfo.TKind`, the type of `TDemoGagePort.Kind`, is declared in `demogageport`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f24 refused: exception-semantics (line 51 casts with `as TDemoGagePort` without an `is` guard)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f23 a nested member type declared OUTSIDE the cycle: cut, the leaf uses its owner unit DemoGageKinds (never `uses TDemoGageInfo`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f25 control for f24: EInvalidCast handled, but every `as` follows its `is` guard -- still cut	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f24h EInvalidCast handled, unguarded `as`: cut through AsDemoGagePortSurface	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f16c1 (C1) the cast-unseen walk continues past the cycle ancestor: cut, no cast-unseen	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f16c1 (C1) the receiver is cast through TComponent, never through TDemoGageBase (a class of the cycle)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f26 a dotted unit-qualified signature type `System.Classes.TStrings`: cut, the leaf uses System.Classes (never `uses System`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f26n a dotted type the library does not declare: cut, the leaf uses System.Classes via the uses entry `Classes` (never `uses System`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f27 a type of a dotted PROJECT unit `DemoGage.Kinds.TGageScale` (whole dotted prefix is a project stem): cut, the leaf uses DemoGage.Kinds (never `uses DemoGage`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f28 an unresolvable dotted type `System.NoSuchUnit.TNoSuchGauge`: refused unresolved-qualified-type	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f26x --library-db none, a parameter receiver: cut, the leaf uses System.Classes (never `uses System`)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f29 DCC_Namespace=MyCo: `MyCo.Classes.TNoSuchInClasses` (uses Classes) is the unit MyCo.Classes: cut, the leaf uses it	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f29c control: the same without MyCo in DCC_Namespace is refused (MyCo is no unit scope)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	f30 DCC_Namespace=MyCo: an unresolvable `MyCo.NoSuchUnit.TNoSuchGauge` refuses unresolved-qualified-type	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	a13 the demo plan names the exception change of `as` (EInvalidCast -> EIntfCastError)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	i1 `--library-db none`: exit 0, the note says no library, no "reads class ancestry from" line	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	i2 and cycle 2 is refused, as without a library	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	i3 control: with a library given the note names it	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	g0 a fresh demo copy indexed	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	g1 with the stub library cycle 2 is refused, not cut (the library is what makes it mechanical)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	h1 an explicit --library-db that does not exist: exit 2, ERROR	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
+autotest__run_cyclefix_r2	z1 the real library DBs are unchanged (size + mtime)	TDLT4fs11CyclefixR2Test.T1CyclefixR2FullCheck	exe	exact
