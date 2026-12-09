@@ -744,11 +744,11 @@ $effectiveTimeout = $(if ($Jobs -gt 1) { $TimeoutSec * 2 } else { $TimeoutSec })
 # 1.52.3 INT-FINAL (2026-11-22): run_lint_tests took 1135 s standalone at INT-W2b and 1423 s standalone
 # (458/0) on the merged INT-FINAL build -- TIMEOUT at 1200 both in the -Jobs 4 battery and serially;
 # floor raised to 2100 (~1.5x the measured standalone time).
-$RunnerBudgetSec = @{ 'run_doctests_v021.ps1' = 3000; 'run_lint_tests.ps1' = 2100; 'run_fix_fixtures.ps1' = 1200; 'run_docregions_equivalence.ps1' = 2400; 'run_featuregen_tests.ps1' = 1500; 'run_dltester.ps1' = 2400; 'run_pipemod_paradox.ps1' = 1800 }
+$RunnerBudgetSec = @{ 'run_doctests_v021.ps1' = 3000; 'run_lint_tests.ps1' = 2100; 'run_fix_fixtures.ps1' = 1200; 'run_docregions_equivalence.ps1' = 2400; 'run_featuregen_tests.ps1' = 1500; 'run_dltester.ps1' = 3600; 'run_pipemod_paradox.ps1' = 1800 }
 # run_featuregen_tests (v164 BATTFIX): builds FeatureGenTests + harvests the live plugin index; 794 s in the 1.63 INT
 # battery (-Jobs, budget 1200) and 918 s on 2026-11-29 -> TIMEOUT at the serial 600 s default in 1.64 INT; floor 1500 s.
 # run_pipemod_paradox (v167 COLLECTOR): C-MEM alone generates the 2,000,000-row table in 579 s (INT battery, serial), so the 600 s default timed out before the later steps; floor 1800 s.
-# run_dltester (v167 TAILS167 R7): DLTester1 is 9082 tests, ~43 min serial; the runner shards it by category, 4 processes at once -> floor 2400 s.
+# run_dltester (v167 TAILS167 R7): DLTester1 is 9082 tests, ~43 min serial; the runner shards it by category, 4 processes at once -> floor 2400 s; raised to 3600 s (60 min) by the 1.68 owner ruling after it timed out at 2400 s in the 1.67 battery.
 # run_docregions_equivalence: 14 engine runs per project over a copy of a real DB; measured standalone 2026-11-16
 # 627 s for TableTools370P ALONE (DataCopy + YADF took the first ~550 s of the 600 s default) -> floor 2400 s.
 
