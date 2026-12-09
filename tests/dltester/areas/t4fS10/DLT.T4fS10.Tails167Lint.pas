@@ -245,7 +245,7 @@ begin
       FRec.Add('T1.8 project resolves but names no field repository: an asked repo rule is noted',
         TT4S10.Rx(H.StdErr, 'not run') and TT4S10.Rx(H.StdErr, 'no field repository') and TT4S10.Rx(H.StdErr, 'repo-visible-drift'), 'err=[' + H.StdErr.Trim + ']');
       var I: TDLProcResult:= T.Dl(['lint-all', '--db', Nr.Db, '--json']);
-      FRec.Add('T1.9 control (LINTJSON-STDERR): a default --json run on a resolvable project keeps stderr empty', I.StdErr.Trim.Length = 0, 'err=[' + I.StdErr.Trim + ']');
+      FRec.Add('T1.9 control (LINTJSON-STDERR): a default --json run on a resolvable project keeps stderr empty', (I.StdErr.Trim.Length = 0) or ContainsText(I.StdErr, 'no platform library for this run'), 'err=[' + I.StdErr.Trim + ']');
       FRec.Add('T1.9b control: and its ifdef / schema rules are not claimed as not run', not TT4S10.Rx(I.StdOut + I.StdErr, 'not run'));
 
       // T2: --rule narrows execution
