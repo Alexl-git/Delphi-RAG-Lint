@@ -1,0 +1,163 @@
+autotest__run_library_resolve_key	library index built at the manifest library path	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	AppOff: section indexed	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	OFF: no library opened	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	OFF: external_target NULL on every row	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	AppOn: section indexed	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	ON (--all): the platform library is opened	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	ON (--all): sites bind (external_target filled)	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	ON (--project): the platform library is opened	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	ON (--project): sites bind (external_target filled)	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	explicit --library-db: opened once, not twice	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	library index built	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	project DB built	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	a: no "library: PENDING" with --config	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	a: marker state=bound	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	a: external_target > 0	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	b control: without --config the stub engine json cannot see the library (pending)	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	b control: external_target = 0	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_readiness	library fixture indexed	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	ready: exit 0 and project DB written	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	ready: "library: ... READY" printed before the walk	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	ready: the library is opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	ready: sites bind (external_target filled)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	ready: no PENDING line	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--require-library, not ready: exit 2	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--require-library, not ready: ERROR names the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--require-library, not ready: nothing walked (no files indexed)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--require-library, ready: exit 0	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--wait-library: polled at least twice	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--wait-library: library ready after the wait -> opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--wait-library: sites bind	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	*: run continues (exit 0, project DB written)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_readiness	missing: run continues (exit 0, project DB written)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	rebuilding: run continues (exit 0, project DB written)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	stale: run continues (exit 0, project DB written)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	schema: run continues (exit 0, project DB written)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	never: run continues (exit 0, project DB written)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	*: NOT READY with the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_readiness	missing: NOT READY with the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	rebuilding: NOT READY with the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	stale: NOT READY with the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	schema: NOT READY with the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	never: NOT READY with the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	*: says it is marked pending / PENDING summary	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_readiness	missing: says it is marked pending / PENDING summary	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	rebuilding: says it is marked pending / PENDING summary	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	stale: says it is marked pending / PENDING summary	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	schema: says it is marked pending / PENDING summary	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	never: says it is marked pending / PENDING summary	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	*: the library is NOT opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_readiness	missing: the library is NOT opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	rebuilding: the library is NOT opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	stale: the library is NOT opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	schema: the library is NOT opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	never: the library is NOT opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	*: nothing bound	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_readiness	missing: nothing bound	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	rebuilding: nothing bound	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	stale: nothing bound	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	schema: nothing bound	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	never: nothing bound	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_resolve_marker	a: project DB built	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	a: the user is told the result is incomplete (library: PENDING)	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	a: marker state=pending	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	a: marker names a reason	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	a: external_target = 0 (edges are project-local)	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	g: no key -> no marker (ProjOff control)	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	b: still pending after a no-change run	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	b: since_unix unchanged	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	b: last_check_unix moved	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	b: notice printed again	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	c: info verdict = library-resolve-owed	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	c: info remedy names --resolve-only	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	c: info carries library_resolve.state = pending	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	c: find-callers prints the library-pending NOTE (INCOMPLETE)	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	c: sql --json carries index_notes[0].kind = library-pending	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	c: readers wrote nothing (size + mtime unchanged)	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	d: library index built	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	d: the calls pass RAN although no file changed	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	d: "library: bound" reported	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	d: marker state=bound	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	d: external_stores recorded	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	d: POSITIVE CONTROL external_target > 0	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	e: info verdict = current	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	e: find-callers prints no pending NOTE	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	e: sql --json has no index_notes	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	f: second run skips the calls pass	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	f: marker still bound, since_unix kept	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_sibling_platform_guard	registry lists platforms (independent expectation source)	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	check-for-check
+autotest__run_library_sibling_platform_guard	dry run emits at least one library section	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	check-for-check
+autotest__run_library_sibling_platform_guard	[*] sibling-platform-prune line is present	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	pattern label, multiplicity 2 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_sibling_platform_guard	[*] prunes exactly the OTHER registered platforms	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	pattern label, multiplicity 2 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_sibling_platform_guard	[*] does NOT prune its OWN platform	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	pattern label, multiplicity 2 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_sibling_platform_guard	[*] prunes '*'	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	pattern label, multiplicity 2 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_sibling_platform_guard	mirror needs both prune lines	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	SKIP-ARM not run: only when one of the first two library sections has no prune line (twin records the arm taken)
+autotest__run_library_sibling_platform_guard	mirror	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	SKIP-ARM fewer than two library platforms in the plan (twin records the arm taken)
+autotest__run_library_sibling_platform_guard	[*] roots line is present	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	pattern label, multiplicity 3 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_sibling_platform_guard	[*] roots reconcile: total = walked + collapsed	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	pattern label, multiplicity 3 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_sibling_platform_guard	[*] collapses at least one root (registry shows * literal overlap(s))	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	check-for-check
+autotest__run_library_sibling_platform_guard	overlap positive control	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	SKIP-ARM no Search Path readable, or no literal nested pair in it (twin records the arm taken)
+autotest__run_lintall_corrupt_library	index project	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	index library	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	no-library run produced a count	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	positive control: intact library, no warning	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	corrupt 2nd --db: no FATAL	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	corrupt 2nd --db: exit code as without library	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	corrupt 2nd --db: warning line	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	corrupt 2nd --db: finding count equals no-library run	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	--library-db corrupt: no FATAL, count equal	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	manifest-resolved corrupt library, lint-all: no FATAL + warning	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	control lint-project (manifest-resolved): no FATAL	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	control lint-project: same warning text	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 summary matches the anchored regex (walked=/attempted=/up-to-date= all present, in order)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 DEC-15 committed == attempted == 3 (all-good positive control)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 files == attempted (no skips, so stock and flow agree)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 rate is reported as attempted/min	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 rate is n/a when nothing was attempted (NOT a corpus-over-elapsed number)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 files=3 (stock unchanged by an incremental re-parse)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 the injector fired: exactly ONE oversize SKIP	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 walked=3 (the oversize file IS admitted to the walk)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 attempted=2 (the oversize file is NOT attempted)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 files=2 (no row for a file that was never parsed)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 N1 NEGATIVE CONTROL: attempted + up-to-date != walked without the oversize term	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 the oversize file is skipped again	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 up-to-date=2 (the oversize file never becomes up-to-date -- it has no row)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	C1 files= is still immediately followed by symbols= (stage-markers B anchor)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	C1 the loose summary anchor still matches (stage-markers B summary index)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	C1 the DoIndex Done. line is untouched (skipped N up-to-date still parses)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 exit 0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 files=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 walked=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 attempted=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 up-to-date=0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 exit 0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 summary matches	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 files=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 walked=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 attempted=0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 up-to-date=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 exit 0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 summary matches	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 walked=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 attempted=1	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 up-to-date=2	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 exit 0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 summary matches	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 up-to-date=0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 exit 0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 summary matches	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 walked=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 attempted=0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 rate is n/a	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	* precondition: no exception SKIP lines	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_index_section_summary_reconciles	* INV: attempted + up-to-date + oversize == walked	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_index_section_summary_reconciles	R1 precondition: no exception SKIP lines	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 INV: attempted + up-to-date + oversize == walked	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 precondition: no exception SKIP lines	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 INV: attempted + up-to-date + oversize == walked	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 precondition: no exception SKIP lines	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 INV: attempted + up-to-date + oversize == walked	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 precondition: no exception SKIP lines	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 INV: attempted + up-to-date + oversize == walked	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 precondition: no exception SKIP lines	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 INV: attempted + up-to-date + oversize == walked	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check

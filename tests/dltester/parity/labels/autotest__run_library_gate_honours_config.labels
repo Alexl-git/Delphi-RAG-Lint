@@ -1,0 +1,7 @@
+library index built	static+runtime	1	
+project DB built	static+runtime	1	
+a: no "library: PENDING" with --config	static+runtime	1	
+a: marker state=bound	static+runtime	1	
+a: external_target > 0	static+runtime	1	
+b control: without --config the stub engine json cannot see the library (pending)	static+runtime	1	
+b control: external_target = 0	static+runtime	1	
