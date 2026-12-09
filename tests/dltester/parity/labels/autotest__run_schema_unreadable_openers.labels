@@ -1,0 +1,16 @@
+O1 butterfly (Charts.Q.Butterfly) on a v* index: named reason, no AV (exit *)	static+runtime	1	
+C1 butterfly (Charts.Q.Butterfly) on the current index: no refusal, no AV (exit *)	static+runtime	1	
+O2 menu-tree (MenuTree) on a v* index: named reason, no AV (exit *)	static+runtime	1	
+C2 menu-tree (MenuTree) on the current index: no refusal, no AV (exit *)	static+runtime	1	
+O3 forms-csv (FormsMap) on a v* index: named reason, no AV (exit *)	static+runtime	1	
+C3 forms-csv (FormsMap) on the current index: no refusal, no AV (exit *)	static+runtime	1	
+O4 unwith --plan (Refactor.Unwith) on a v* index: named reason, no AV (exit *)	static+runtime	1	
+C4 unwith --plan (Refactor.Unwith) on the current index: no refusal, no AV (exit *)	static+runtime	1	
+U1 lint-tree (OpenReadable) on an UNSTAMPED index: refused as UNSTAMPED (not 'older'), no AV (exit *)	static+runtime	1	
+U4 menu-tree (CreateReadable) on an UNSTAMPED populated index: no AV (exit *)	static+runtime	1	
+U3 lint-tree (OpenReadable) on a STAMPED v* index still refused with the reason (exit *)	static+runtime	1	
+E1 lint-tree (OpenReadable) on an EMPTY unstamped index (empty-0byte.sqlite): opens, answers empty ('does not cover'), no AV (exit *)	static+runtime	1	
+E2 lint-tree (OpenReadable) on an EMPTY unstamped index (empty-meta.sqlite): opens, answers empty ('does not cover'), no AV (exit *)	static+runtime	1	
+E3 schema --json (JSON probes) on the 0-byte index: parses, stale=false, no AV (exit *)	static+runtime	1	
+E4 sql --json (JSON probes) on the schema_meta-only index: parses, stale=false, no AV (exit *)	static+runtime	1	
+E5 the 0-byte index is not written (still 0 bytes, no -wal/-shm)	static+runtime	1	

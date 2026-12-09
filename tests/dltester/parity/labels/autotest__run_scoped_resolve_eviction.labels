@@ -1,0 +1,23 @@
+C1 the stale X.Ping edge is gone	static+runtime	1	
+C1 VACUITY: that same run still produced edges	static+runtime	1	
+C2 it now takes the SCOPED pass	static+runtime	1	
+C2 and it is NOT declining on the type gate any more	static+runtime	1	
+C2 and NOT on the old blunt eviction latch	static+runtime	1	
+C2 and NOT on the 1-in-3 size limit (the fixture would be too small)	static+runtime	1	
+C2p permissive still takes the SCOPED pass	static+runtime	1	
+C2p and WITHOUT the widening the stale X.Ping edge is STILL gone (150-RS2 (6) receiver-side scope)	static+runtime	1	
+C2p VACUITY: the permissive run still produced edges	static+runtime	1	
+C2h permissive + hatch still takes the SCOPED pass	static+runtime	1	
+C2h with both closures off the stale X.Ping edge SURVIVES (the guard can fail)	static+runtime	1	
+C2h VACUITY: the hatch run still produced edges	static+runtime	1	
+C2h hatch alone (widening on): the stale edge is still gone, same edges as C1	static+runtime	1	
+C2o off goes WHOLE-DB	static+runtime	1	
+C2o and declines on the TYPE gate specifically	static+runtime	1	
+C2o and the whole-DB answer is still correct	static+runtime	1	
+C2o ORACLE: widened and off produce IDENTICAL edge sets	static+runtime	1	
+C3 the scoped pass is taken	static+runtime	1	
+C4 ORACLE: the whole-DB control really took the whole-DB path	static+runtime	1	
+C4 scoped and whole-database edge sets are IDENTICAL	static+runtime	1	
+C5 the delta really removed the call to the evicted routine	static+runtime	1	
+C5 and the scoped run agrees it is gone	static+runtime	1	
+VACUITY: the runs produced edges at all	static+runtime	1	
