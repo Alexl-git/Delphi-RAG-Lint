@@ -1,0 +1,53 @@
+autotest__run_marker_span	all four fixture lines located	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	wrapped statement (anchor <*>, marker <*>) is suppressed	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	single-line statement (line <*>) is suppressed	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	unmarked statement (line <*>) STILL fires	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	exactly one finding survives	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	fixture indexed	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	the wrapped statement's marker (line <*>) is NOT called unused	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	nor is the anchor line (<*>)	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	nor the single-line marker (<*>)	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	a genuinely dead marker (line <*>) IS still reported unused	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	exactly one marker is reported unused	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	the wrapped concat fires before annotation	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	the fixture really is a WRAPPED statement (anchor line has no ";")	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	after allow --fix-line <reported line>, the finding is SUPPRESSED	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	and no review-marker-unused appeared	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_marker_span	and no review-marker-stale appeared	TDLT4fs11MarkerSpanTest.T1MarkerSpanCheck	exe	check-for-check
+autotest__run_path_separator_guard	source files scanned	TDLT4fs11PathSeparatorGuardTest.T1PathSeparatorCheck	exe	check-for-check
+autotest__run_path_separator_guard	no platform dir literal is concatenated without its separator	TDLT4fs11PathSeparatorGuardTest.T1PathSeparatorCheck	exe	check-for-check
+autotest__run_path_separator_guard	no directory variable is concatenated without a trailing separator	TDLT4fs11PathSeparatorGuardTest.T1PathSeparatorCheck	exe	check-for-check
+autotest__run_resolver_advice_names_project_form	V both fixture indexes were built	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
+autotest__run_resolver_advice_names_project_form	V project DB: info says resolve-owed	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
+autotest__run_resolver_advice_names_project_form	T1 project DB: info remedy names `index --project`	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
+autotest__run_resolver_advice_names_project_form	T1b project DB: info remedy never names `index <dir>`	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
+autotest__run_resolver_advice_names_project_form	T1c project DB: info remedy names the real DB path	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
+autotest__run_resolver_advice_names_project_form	V project DB: the stderr resolver note fires	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
+autotest__run_resolver_advice_names_project_form	T2 project DB: the stderr note names `index --project ... --resolve-only`	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
+autotest__run_resolver_advice_names_project_form	T2b project DB: the stderr note never names `index <dir>`	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
+autotest__run_resolver_advice_names_project_form	P1 CONTROL library DB: info remedy keeps the `<dir>` form	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
+autotest__run_resolver_advice_names_project_form	P1b CONTROL library DB: the stderr note keeps the `<dir>` form	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
+autotest__run_resolver_advice_names_project_form	P2 the advised project command exits 0	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
+autotest__run_resolver_advice_names_project_form	P2b and clears the owed verdict	TDLT4fs11ResolverAdviceFormTest.T1ResolverAdviceCheck	exe	check-for-check
+autotest__run_v1511_CLI_f1_copy_skips_real_peers	0. sanity: both registered DBs exist	TDLT4fs11CliF1CopyPeersTest.T1CopySkipsPeersCheck	exe	check-for-check
+autotest__run_v1511_CLI_f1_copy_skips_real_peers	A1. registered --db: the peer b.sqlite is run (text note)	TDLT4fs11CliF1CopyPeersTest.T1CopySkipsPeersCheck	exe	check-for-check
+autotest__run_v1511_CLI_f1_copy_skips_real_peers	A2. registered --db: the trace records the peer run	TDLT4fs11CliF1CopyPeersTest.T1CopySkipsPeersCheck	exe	check-for-check
+autotest__run_v1511_CLI_f1_copy_skips_real_peers	A3. registered --db: no peers-skipped	TDLT4fs11CliF1CopyPeersTest.T1CopySkipsPeersCheck	exe	check-for-check
+autotest__run_v1511_CLI_f1_copy_skips_real_peers	B1. copy --db: no peer lint-all is run	TDLT4fs11CliF1CopyPeersTest.T1CopySkipsPeersCheck	exe	check-for-check
+autotest__run_v1511_CLI_f1_copy_skips_real_peers	B2. copy --db: one note says the peer DBs were skipped	TDLT4fs11CliF1CopyPeersTest.T1CopySkipsPeersCheck	exe	check-for-check
+autotest__run_v1511_CLI_f1_copy_skips_real_peers	B3. copy --db: the trace records peers-skipped	TDLT4fs11CliF1CopyPeersTest.T1CopySkipsPeersCheck	exe	check-for-check
+autotest__run_v1511_CLI_f1_copy_skips_real_peers	B4. copy --db: no trace line opens or runs a registered out\ DB	TDLT4fs11CliF1CopyPeersTest.T1CopySkipsPeersCheck	exe	check-for-check
+autotest__run_v1511_CLI_f1_copy_skips_real_peers	B5. copy --db: the sibling b.sqlite is remapped to the copy beside --db	TDLT4fs11CliF1CopyPeersTest.T1CopySkipsPeersCheck	exe	check-for-check
+autotest__run_v1511_CLI_f1_copy_skips_real_peers	B6. copy --db: --shared-db (explicit peers) still runs	TDLT4fs11CliF1CopyPeersTest.T1CopySkipsPeersCheck	exe	check-for-check
+autotest__run_v1511_CLI_f1_copy_skips_real_peers	C1. YADF copy: the peer pass was reached and skipped	TDLT4fs11CliF1CopyPeersTest.T1CopySkipsPeersCheck	exe	check-for-check; SKIP arm as the runner (needs -YadfDb copy: env DLTESTER_YADFDB)
+autotest__run_v1511_CLI_f1_copy_skips_real_peers	C2. YADF copy: no trace line names C:\Projects\YADF\_D-RAG	TDLT4fs11CliF1CopyPeersTest.T1CopySkipsPeersCheck	exe	check-for-check; SKIP arm as the runner (needs -YadfDb copy: env DLTESTER_YADFDB)
+autotest__run_v1511_DOCAPPLY_y10_reindex_facts	setup: index built	TDLT4fs11DocapplyY10ReindexFactsTest.T1ReindexFactsCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y10_reindex_facts	setup: plain index computes the complexity	TDLT4fs11DocapplyY10ReindexFactsTest.T1ReindexFactsCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y10_reindex_facts	setup: document --apply --reindex ran	TDLT4fs11DocapplyY10ReindexFactsTest.T1ReindexFactsCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y10_reindex_facts	CONTROL the apply edited (shifted) uLib.pas	TDLT4fs11DocapplyY10ReindexFactsTest.T1ReindexFactsCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y10_reindex_facts	FACTS complexity survives the in-process --reindex	TDLT4fs11DocapplyY10ReindexFactsTest.T1ReindexFactsCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y10_reindex_facts	FIXED a dry run right after has nothing to document	TDLT4fs11DocapplyY10ReindexFactsTest.T1ReindexFactsCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y10_shared_converge	setup: <*> index built	TDLT4fs11DocapplyY10SharedConvergeTest.T1SharedConvergeCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y10_shared_converge	CONVERGE <*> dry run has nothing to document	TDLT4fs11DocapplyY10SharedConvergeTest.T1SharedConvergeCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y10_shared_converge	SUMMARY the shared unit carries the harvested summary	TDLT4fs11DocapplyY10SharedConvergeTest.T1SharedConvergeCheck	exe	check-for-check
+autotest__run_v1511_DOCAPPLY_y10_shared_converge	CONTROL the unmarked unit still demotes it (no summary from the comment)	TDLT4fs11DocapplyY10SharedConvergeTest.T1SharedConvergeCheck	exe	check-for-check

@@ -1,0 +1,4 @@
+setup: <*> index built	static+runtime	2	
+CONVERGE <*> dry run has nothing to document	static+runtime	2	
+SUMMARY the shared unit carries the harvested summary	static+runtime	1	
+CONTROL the unmarked unit still demotes it (no summary from the comment)	static+runtime	1	
