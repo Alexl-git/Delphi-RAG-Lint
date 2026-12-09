@@ -1,0 +1,53 @@
+C1a --repo with --connection -> exit 1	runtime+static	1	
+C1b a bad --verify -> exit 1	runtime+static	1	
+C1c another machine -> exit 1, no password	runtime+static	1	
+C1d purge without a usable --keep -> exit 1	runtime+static	1	
+C1e nothing of it wrote a list	runtime+static	1	
+C2 without --connection it is the text backup of the repository	runtime+static	1	
+C7.1 an error, nothing written: --repo .\x.dlrepo --verify full	runtime	1	
+C7.2 an error, nothing written: --repo .\x.dlrepo --backup-dir .	runtime	1	
+C7.3 an error, nothing written: --repo .\x.dlrepo --keep 2	runtime	1	
+C7.4 an error, nothing written: --repo .\x.dlrepo --table T	runtime	1	
+C7.5 an error, nothing written: --repo .\x.dlrepo --connection	runtime	1	
+C7.6 an error, nothing written: --connection --repo .\x.dlrepo	runtime	1	
+C7.7 an error, nothing written: --connection --json	runtime	1	
+C7.8 an error, nothing written: --connection --repo .\x.dlrepo	runtime	1	
+C7.9 an error, nothing written: --repo .\x.dlrepo purge --keep 2	runtime	1	
+C7.10 an error, nothing written: --repo .\x.dlrepo list	runtime	1	
+C7.11 an error, nothing written: prune --repo .\x.dlrepo	runtime	1	
+C7.12 an error, nothing written: --repo .\x.dlrepo --apply	runtime	1	
+C7.13 an error, nothing written: --repo .\x.dlrepo --replace	runtime	1	
+C7.14 an error, nothing written: --repo .\x.dlrepo --repo .\x.dlrepo	runtime	1	
+C7.15 an error, nothing written: list --repo .\x.dlrepo	runtime	1	
+C7.16 an error, nothing written: purge --keep 1 --repo .\x.dlrepo	runtime	1	
+C7.17 an error, nothing written: --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=*** --keep 2	runtime	1	
+C7.18 an error, nothing written: --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=*** purge	runtime	1	
+C7.19 an error, nothing written: list --backup-dir .	runtime	1	
+C7.20 an error, nothing written: purge --keep 1 --table T	runtime	1	
+C7.21 an error, nothing written: purge --keep 1 --backup-dir .	runtime	1	
+C7.22 an error, nothing written: purge --keep 1 --project x.dproj	runtime	1	
+C7.23 an error, nothing written: --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=*** --connection Server=srv.invalid;Database=C:\x.fdb;User_Name=SYSDBA;Password=***	runtime	1	
+C7.24 an error, nothing written: --connection User_Name=SYSDBA	runtime	1	
+C7z control: the text backup with its own flags, twice over the same file	runtime+static	1	
+C3a a verified backup beside the database, the total printed, no password	runtime+static	1	
+C3b only database and backup are in the folder	runtime+static	1	
+C3c --json, quick	runtime+static	1	
+C3d no password in the list	runtime+static	1	
+C3e DropDatabase in --connection -> exit 1, the database is still there	runtime+static	1	
+C4a the backupDir of the project	runtime+static	1	
+C4b --backup-dir wins	runtime+static	1	
+C5a list --json	runtime+static	1	
+C5b a modified file shows as changed; the foreign one is not listed	runtime+static	1	
+C6a dry run: nothing deleted, nothing written	runtime+static	1	
+C6y --apply without --connection -> exit 1, nothing deleted	runtime+static	1	
+C5c list --connection: the backups of that database	runtime+static	1	
+C6b --dry-run wins over --apply	runtime+static	1	
+C6c --apply: the newest stays, the modified one is skipped, the old quick one goes, the newest verified one stays	runtime+static	1	
+C6x M2: both backups of the other database are still there	runtime+static	1	
+C6w control: with its own connection the older one goes; no password printed	runtime+static	1	
+C1f a variable that names another machine -> exit 1	runtime+static	1	
+C1g a key given twice -> exit 1	runtime+static	1	
+C1h Q15: --json on the text backup: an error that says --json is not supported, without a word about --repo; nothing written	runtime+static	1	
+C6d the foreign file and the database are untouched	runtime+static	1	
+C7.* an error, nothing written: *	static	24	
+SKIP C3-C6 no Firebird 4 on this machine	static	1	SKIP-ARM printed only when no Firebird 4 is installed (the twin passes the 20 live checks with Assert.Pass SKIP)
