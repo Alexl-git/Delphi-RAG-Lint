@@ -425,6 +425,12 @@ const
   SEV_ERROR      = 'error';
   SEV_WARNING    = 'warning';
   SEV_INFO       = 'info';
+  SEV_HINT       = 'hint';
+  { 1.68 FP151-5: an existence test on one identifier (FileExists / DirectoryExists /
+    TFile.Exists / TDirectory.Exists of X); group 1 = X }
+  EXISTS_GUARD_RX = '\b(?:FileExists|DirectoryExists|T(?:File|Directory)\s*\.\s*Exists)\s*\(\s*([A-Za-z_]\w*)\s*\)';
+  { 1.68 FP151-5: `V := ...` at the start of a line; group 1 = V }
+  ASSIGN_LHS_RX   = '^\s*([A-Za-z_]\w*)\s*:=';
   CONF_CERTAIN   = 'certain';
   CONF_WEAK      = 'weak';
   KIND_CALL      = 'call';
@@ -575,6 +581,7 @@ type
     function  BodyMentions(AStore: Integer; const S: TSymbol; const ANames: string): Boolean;
     function  FieldTagOf(AStore: Integer; const T: TSymbol; const ARow: TDataFlowRow): string;
     function  FieldPruned(const H: THit; const ASink: TSymbol): Boolean;
+    function  ExistsGuarded(const X: TSymbol; const ARow: TDataFlowRow): Boolean;
     class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean = False); static;
     class function  Tagged(const ASum: TSummary; const ATag: string): TSummary; static;
     function  PathOf(AStore: Integer; AFileId: Int64): string;
@@ -1442,6 +1449,48 @@ begin
     end;
   end;
   FMentions.AddOrSetValue(K, Result);
+end;
+
+{ 1.68 FP168-MISC-B FP151-5 (owner ruling OQ10: FileExists is no sanitizer, but a guarded
+  command sink is a hint). True when the body of sink routine X, from its first line up to the
+  sink line ARow.DstLine, tests FileExists(G) / DirectoryExists(G) / TFile.Exists(G) /
+  TDirectory.Exists(G) and the sink line names G or a
+  local assigned from G after the test (`CmdLine := '"' + G + '" ' + Args`, one assignment
+  level). Text-level over CodeOnly lines; a guard on another value (a config file) is no guard.
+  The guard's own text is blanked on the sink line first, so `if FileExists(Cfg) then
+  ShellExecute(.., Exe, ..)` does not count as guarding Exe. }
+function TTaintWalker.ExistsGuarded(const X: TSymbol; const ARow: TDataFlowRow): Boolean;
+var
+  Lines : TArray<string>;
+  Code  : TArray<string>;
+  Last  : Integer;
+  I, J  : Integer;
+  G     : TMatch;
+  A     : TMatch;
+  Names : TArray<string>;
+  Sink  : string;
+  Gate  : string;
+begin
+  Result:= False;
+  Lines:= LinesOf(STORE_PROJECT, X.FileId);
+  if (X.ImplStartLine <= 0) or (ARow.DstLine < X.ImplStartLine) or (ARow.DstLine > Length(Lines)) then Exit;
+  Code:= CodeOnly(Lines, X.ImplStartLine - 1, ARow.DstLine - 1);
+  Last:= High(Code);
+  if Last < 0 then Exit;
+  Sink:= TRegEx.Replace(Code[Last], EXISTS_GUARD_RX, '', [roIgnoreCase]);
+  for I:= 0 to Last do
+    for G in TRegEx.Matches(Code[I], EXISTS_GUARD_RX, [roIgnoreCase]) do
+    begin
+      Names:= [G.Groups[1].Value];
+      for J:= I + 1 to Last - 1 do
+      begin
+        A:= TRegEx.Match(Code[J], ASSIGN_LHS_RX);
+        Gate:= '\b(' + string.Join('|', Names) + ')\b';
+        if A.Success and TRegEx.IsMatch(Copy(Code[J], A.Length + 1, MaxInt), Gate, [roIgnoreCase]) then
+          Names:= Names + [A.Groups[1].Value];
+      end;
+      if TRegEx.IsMatch(Sink, '\b(' + string.Join('|', Names) + ')\b', [roIgnoreCase]) then Exit(True);
+    end;
 end;
 
 { SLZ-TAINTFP: the fields of out parameter ARow.DstName that the sources of the 'outparam'
@@ -2759,6 +2808,7 @@ var
   H      : THit;
   F      : TLintFinding;
   Weak   : Boolean;
+  Guarded: Boolean;
   L      : TLintLocation;
   Sink   : TLintLocation;
   Names  : string;
@@ -2809,6 +2859,8 @@ begin
     Weak:= Uniq[0].Weak or AWeakSink;
     F.Severity:= RuleBaseSeverity(ARule);
     if Weak and FCfg.WeakSeverityDrop then F.Severity:= DropSeverity(F.Severity);
+    Guarded:= SameText(ARule, TAINT_RULE_CMD) and ExistsGuarded(X, ARow);
+    if Guarded then F.Severity:= SEV_HINT;
     Sink:= Loc(STORE_PROJECT, X, ARow.FileId, ARow.DstLine, ARow.DstCol, 'sink ' + ARow.DstName);
     F.Path:= Copy(Uniq[0].Path) + [Sink];
     Names:= '';
@@ -2824,6 +2876,8 @@ begin
     F.Message:= Format('%s %s from %s (%s) via %s (%d hops, %d via fields/globals%s) -- %s',
       [TAINT_MSG_PREFIX, ARow.DstName, Uniq[0].SrcName, Uniq[0].SrcKind, Names, Hops - 1,
        Uniq[0].Fields, IfThen(Weak, ', weak'), SinkCweText(ACwe, ARule)]);
+    if Guarded then
+      F.Message:= F.Message + ' (hint: the value is checked with FileExists first, which proves the file exists but does not sanitize the command)';
     if Length(Uniq) > 1 then
     begin
       F.Message:= F.Message + Format(' (%d %s, %d paths)',

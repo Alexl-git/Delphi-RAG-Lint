@@ -38,6 +38,16 @@ still exists for config rows. A project that trusts its database turns them off 
 { "taint": { "disable": ["db-field-asstring", "db-field-value", "db-field-aswidestring",
                          "db-field-asansistring", "db-field-asvariant", "db-dataset-fieldvalues"] } }
 ```
+
+## An existence check lowers a command finding to a hint (1.68)
+
+Since 1.68 (FP151-5) a `taint-command-injection` finding whose tainted value is checked with
+`FileExists`, `DirectoryExists`, `TFile.Exists` or `TDirectory.Exists` earlier in the same routine is
+reported at severity **hint** instead of error. The sink line must name the checked identifier, or a
+local assigned from it after the check (`CmdLine := '"' + AExe + '" ' + AArgs`). The finding is not
+dropped: an existence check proves the program is there, not that the command line is safe, so it is
+not a sanitizer. A check on another value (a config file) does not count.
+
 ## Reaching it in the IDE
 No dedicated IDE surface. The findings appear with the other lint findings of the project.
 

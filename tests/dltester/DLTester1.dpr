@@ -77,6 +77,7 @@ uses
   DLT.Area.T2o1 in 'areas\t2o1\DLT.Area.T2o1.pas',
   DLT.Area.UiReach in 'areas\uireach\DLT.Area.UiReach.pas',
   DLT.Area.Tails167 in 'areas\tails167\DLT.Area.Tails167.pas',
+  DLT.Area.Fp168 in 'areas\fp168\DLT.Area.Fp168.pas',
   DLT.Area.Pipemod in 'areas\pipemod\DLT.Area.Pipemod.pas',
   DLT.Area.T3s1 in 'areas\t3s1\DLT.Area.T3s1.pas',
   DLT.Area.T3s2 in 'areas\t3s2\DLT.Area.T3s2.pas',
