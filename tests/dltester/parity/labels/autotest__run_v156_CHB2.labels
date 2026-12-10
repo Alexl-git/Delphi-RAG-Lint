@@ -1,0 +1,15 @@
+control-flow exits 0	static+runtime	1	
+control-flow: 8 nodes	static+runtime	1	
+control-flow: 9 edges	static+runtime	1	
+control-flow: nothing hidden, no cap label	static+runtime	1	
+PC-1 variant with one more if: 10 nodes, 12 edges	static+runtime	1	
+PC-2 --cap 4: 4 nodes drawn, the rest counted as hidden	static+runtime	1	
+PC-2 --cap 4: the dot label names the cut	static+runtime	1	
+PC-3 unknown routine is refused	static+runtime	1	
+sent-not-handled exits 0	static+runtime	1	
+2 commands sent, 1 handled -> 1 never handled	static+runtime	1	
+PC-5 the red node is cmdTwo, the green one cmdOne	static+runtime	1	
+no counterpart db: refused, says what is missing	static+runtime	1	
+PC-4 far side handles both: NeverHandled=0	static+runtime	1	
+RED control-flow refused as unknown question	static	1	SKIP-ARM only with -ExpectRed (needs the BASE engine, which must refuse both questions; the arm is outside a green run)
+RED sent-not-handled refused as unknown question	static	1	SKIP-ARM only with -ExpectRed (needs the BASE engine, which must refuse both questions; the arm is outside a green run)

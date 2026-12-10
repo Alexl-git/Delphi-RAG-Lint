@@ -1,0 +1,103 @@
+autotest__run_proptree_polymorphic	index exits 0	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TCheckBox: exits 0	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TCheckBox: --format json parses	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TCheckBox: Props.type == 'TCheckProps'	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TCheckBox: has 'Props.CheckOnly'	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TCheckBox: excludes 'Props.BtnOnly' (wrong-sibling leaf must NEVER appear)	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TBtnEdit: exits 0	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TBtnEdit: Props.type == 'TBtnProps'	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TBtnEdit: has 'Props.BtnOnly'	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TBtnEdit: excludes 'Props.CheckOnly'	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TCheckBoxEx: exits 0	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TCheckBoxEx: Props.type == 'TCheckProps' (NOT collapsed to base)	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TCheckBoxEx: has 'Props.CheckOnly'	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TInterfaceDerived: exits 0	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TInterfaceDerived: Props.type == 'TBaseProps' (NOT the interface's 'TWeirdProps')	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TInterfaceDerived: has 'Props.Common'	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TInterfaceDerived: excludes 'Props.WeirdOnly' (wrong-class leaf from the interface must NEVER appear)	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TBridgeInterfaceDerived: exits 0	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TBridgeInterfaceDerived: Props.type == 'TCheckProps' (via the bridge, NOT the interface's 'TWeirdProps')	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TBridgeInterfaceDerived: has 'Props.CheckOnly'	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TBridgeInterfaceDerived: excludes 'Props.WeirdOnly' (wrong-class leaf from the interface must NEVER appear)	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	check-for-check
+autotest__run_proptree_polymorphic	TCheckBox: Props node present	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	skip-arm
+autotest__run_proptree_polymorphic	TBtnEdit: Props node present	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	skip-arm
+autotest__run_proptree_polymorphic	TBtnEdit: --format json parses	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	skip-arm
+autotest__run_proptree_polymorphic	TCheckBoxEx: Props node present	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	skip-arm
+autotest__run_proptree_polymorphic	TCheckBoxEx: --format json parses	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	skip-arm
+autotest__run_proptree_polymorphic	TInterfaceDerived: Props node present	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	skip-arm
+autotest__run_proptree_polymorphic	TInterfaceDerived: --format json parses	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	skip-arm
+autotest__run_proptree_polymorphic	TBridgeInterfaceDerived: Props node present	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	skip-arm
+autotest__run_proptree_polymorphic	TBridgeInterfaceDerived: --format json parses	TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	exe	skip-arm
+autotest__run_v151_GR11_grammar_shapes	* P1 no parse error in any fixture file	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* C1 code-page type on line * refers to its base AnsiString	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* C2 code page given by a constant is a read of it	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* C3 code-page type signature is the base type	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* L1 Gr11Jump extracted once as GR11Labels.Gr11Jump	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* L1 parameter reads around the numeric labels are bound	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* L2 no stray 'end' ref	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* L3 goto-statement fires on every active goto (numeric target included)	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* L3 POSITIVE CONTROL: --disable goto-statement silences it	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* O1 orphan field belongs to TGr11Dock	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* O1 orphan method belongs to TGr11Dock	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* O1 orphan method is a method	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* O1 TGr11Dock keeps the THEN-branch heritage	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* O2 TGr11Dock is an ordinary class of TGr11Base with its members	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* O2 the class after the orphan is intact	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* O2 inherited call after the orphan is bound	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v151_GR11_grammar_shapes	* I1 all three include-root headers are routines	TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	index the plugin project	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	menu-tree --format paths ran	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	control: static path present: *	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	row: *	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	handler of it ends in .*	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	no <dynamic: Cmd.* / LevelName> row is left	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	hidden row absent: *	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	visible row present: *	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	json: drag-lint root parsed	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	json: exactly one '*' submenu under drag-lint	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	json: 'Code Quality' keeps its static items AND gains the table rows	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	control: featuregen check full ran and read the menu tree	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	featuregen: no C line for 'drag-lint > Find Usages > *' (menu or Editor context)	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_v152_INT_menutree_cmd152	featuregen: a TaskDialog caption is not an Editor context item	TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	B1 is-always-true on `is TBase` (positive control)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	B2 is-always-true on `is GA_IsDotted.TBase` (typerefDot)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	B3 is-always-true on `is TBase and pFlag` (grouping)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	B4 no is-always-true on `is TOther` (negative control)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	A1 constant-condition on `if True then .. else ..`	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	A1 constant-condition on `if False then .. else ..`	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	A2 else-after-exit on `if .. then Exit else DoB`	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	A2 identical-then-else on `if .. then DoA else DoA`	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	C1 not-comparison-precedence on `not pA < pB`	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	C1 unsigned-compare-always-true on `pW < 0` (positive control)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	C1 no unsigned-compare-always-true on `pA + pW < 0`	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	D1 GA_NewSyntax.pas parses (no syntax-error / parser-error)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_grammar_shape_audit	D1 positive control: the unit is linted (unprotected-object-free fires)	TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	fixture indexed	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	ask who-writes exits 0	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	page written	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	POSITIVE CONTROL: page embeds the chart svg and its draglint links	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	zoom toolbar: Fit / 100% / + / - buttons	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	wheel zoom at the cursor	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	drag pans	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	a drag does not fire a click (capture-phase swallow)	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	key 0 = fit	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	opens Fit width with a 9 pt label floor and a Fit whole toggle (G-77 S2, owner Q158-G77-2)	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	the wheel scrolls; Ctrl+wheel zooms (G-77 S2)	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	unresolved legend text	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	unresolved node/edge/line styling	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	END TRACE unresolved count jumps	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	stays offline (no http(s) src/href/import in the page script)	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	7-bit ASCII page script and style (the shipped source)	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	page script parses (node --check)	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	check-for-check
+autotest__run_v1512_chartzoom	Graphviz dot.exe not found (set DRAGLINT_DOT or install Graphviz; tried: *) -- runner skipped	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	skip-arm
+autotest__run_v1512_chartzoom	node not on PATH: script syntax check	TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	exe	skip-arm
+autotest__run_grammar_shape_audit_149	N1 RG_149.pas (named arguments) parses	TDLT4fs17GrammarShapeAudit149Test.T1S17Gsa149Check	exe	check-for-check
+autotest__run_grammar_shape_audit_149	N2 used-before-assignment ignores named-argument labels	TDLT4fs17GrammarShapeAudit149Test.T1S17Gsa149Check	exe	check-for-check
+autotest__run_grammar_shape_audit_149	N3 used-before-assignment still fires on a real read (positive control)	TDLT4fs17GrammarShapeAudit149Test.T1S17Gsa149Check	exe	check-for-check
+autotest__run_grammar_shape_audit_149	N4 named-argument VALUE lTmp is a read ref	TDLT4fs17GrammarShapeAudit149Test.T1S17Gsa149Check	exe	check-for-check
+autotest__run_grammar_shape_audit_149	N4 named-argument LABEL Format/FileName is no ref	TDLT4fs17GrammarShapeAudit149Test.T1S17Gsa149Check	exe	check-for-check
+autotest__run_v152_DFMDUP_single_decl	TDfmNode declared once (found *: *)	TDLT4fs17V152DfmdupSingleDeclTest.T1S17DfmdupCheck	exe	check-for-check
+autotest__run_v152_DFMDUP_single_decl	TDfmProp declared once in DRagLint.V151.Dfm.Common (positive control, found: *)	TDLT4fs17V152DfmdupSingleDeclTest.T1S17DfmdupCheck	exe	check-for-check
+autotest__run_v152_DFMDUP_single_decl	TReemitDfmNode declared once in Convert.DfmReemit (found *)	TDLT4fs17V152DfmdupSingleDeclTest.T1S17DfmdupCheck	exe	check-for-check
+autotest__run_v152_DFMDUP_single_decl	no converter unit uses the old TDfmNode name (offenders: *)	TDLT4fs17V152DfmdupSingleDeclTest.T1S17DfmdupCheck	exe	check-for-check
+autotest__run_v152_DFMDUP_single_decl	index: query --name TDfmNode --exact = 1 declaration (got *)	TDLT4fs17V152DfmdupSingleDeclTest.T1S17DfmdupCheck	exe	skip-arm

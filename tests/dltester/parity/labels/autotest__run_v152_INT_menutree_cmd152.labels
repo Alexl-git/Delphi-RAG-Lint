@@ -1,0 +1,14 @@
+index the plugin project	static+runtime	1	
+menu-tree --format paths ran	static+runtime	1	
+control: static path present: *	static	2	
+row: *	static	11	
+handler of it ends in .*	static	8	
+no <dynamic: Cmd.* / LevelName> row is left	static	1	
+hidden row absent: *	static	1	
+visible row present: *	static	2	
+json: drag-lint root parsed	static+runtime	1	
+json: exactly one '*' submenu under drag-lint	static	4	
+json: 'Code Quality' keeps its static items AND gains the table rows	static+runtime	1	
+control: featuregen check full ran and read the menu tree	static+runtime	1	
+featuregen: no C line for 'drag-lint > Find Usages > *' (menu or Editor context)	static	4	
+featuregen: a TaskDialog caption is not an Editor context item	static+runtime	1	
