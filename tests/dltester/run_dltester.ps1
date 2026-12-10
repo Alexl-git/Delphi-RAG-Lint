@@ -138,6 +138,12 @@ if (-not $NoBuild) {
   if ($LASTEXITCODE -ne 0) { Write-Host "FATAL: $Tester did not build" -ForegroundColor Red; exit 2 }
 }
 if (-not (Test-Path -LiteralPath $testerExe)) { Write-Host "FATAL: $testerExe not found (run build_dltester.ps1)" -ForegroundColor Red; exit 2 }
+# 1.68.2: a lane worktree has no engine of its own (third_party\dll-win64 and src\cli\Win64\Debug are untracked build outputs): without -Exe every
+# process-route test then fails with the same cryptic 'no engine exe'. Say so once, naming -Exe, and stop.
+if (-not $Exe -and -not $env:DLTESTER_ENGINE_EXE) {
+  $own = @('src\cli\Win64\Debug\drag-lint.exe', 'third_party\dll-win64\drag-lint.exe') | Where-Object { Test-Path -LiteralPath (Join-Path $repo $_) }
+  if (-not $own) { Write-Host "FATAL: no engine under $repo (neither src\cli\Win64\Debug nor third_party\dll-win64 holds drag-lint.exe, as in a lane worktree): pass -Exe <drag-lint.exe> or set DLTESTER_ENGINE_EXE" -ForegroundColor Red; exit 2 }
+}
 # A machine drag-lint.json beside -Exe would outrank the ported guards' fixtures (run_hermetic_engine_guard H1): run a manifest-less copy.
 if ($Exe) { . (Join-Path $repo 'tests\autotest\lib\HermeticEngine.ps1'); $env:DLTESTER_ENGINE_EXE = Get-HermeticEngine $Exe }
 

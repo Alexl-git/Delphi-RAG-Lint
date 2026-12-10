@@ -253,18 +253,26 @@ begin
     Result:= Result.Substring(0, Result.Length - 1);
 end;
 
+{ A killed child is a NAMED failure (1.68.2 t4e10 hang): the step text leads the output, so a check that greps it fails on the step name, not on a silent empty answer. }
+function StepTimedOut(const pR: TDLProcResult; const pArgs: array of string): string;
+begin
+  Result:= '';
+  if pR.TimedOut then
+    Result:= 'STEP TIMED OUT after ' + IntToStr(pR.ElapsedMs) + ' ms (engine killed): ' + string.Join(' ', pArgs) + #13#10;
+end;
+
 class function TT10.Run(pFx: TC4Fx; const pArgs: array of string): TOrmRun;
 begin
   var R: TDLProcResult:= TT3.Go(pFx, pArgs);
   Result.Code:= R.ExitCode;
-  Result.Out:= Norm(R.Both);
+  Result.Out:= StepTimedOut(R, pArgs) + Norm(R.Both);
 end;
 
 class function TT10.RunOut(pFx: TC4Fx; const pArgs: array of string): TOrmRun;
 begin
   var R: TDLProcResult:= TT3.Go(pFx, pArgs);
   Result.Code:= R.ExitCode;
-  Result.Out:= Norm(R.StdOut);
+  Result.Out:= StepTimedOut(R, pArgs) + Norm(R.StdOut);
 end;
 
 class function TT10.Doc(pArena: TObjectList<TJSONValue>; const pText: string): TJSONValue;
