@@ -32,6 +32,7 @@ type
 implementation
 
 uses
+  DLT.Temp,
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
@@ -96,8 +97,8 @@ const
 
 function Eng(pFx: TC4Fx; const pTmp: string; const pArgs: array of string): TDLProcResult;
 begin
-  var OldTemp: string:= GetEnvironmentVariable('TEMP');
-  var OldTmp: string:= GetEnvironmentVariable('TMP');
+  var OldTemp: string:= TPath.Combine(TDLTemp.Run.Root, 'tmp');  // the run's redirected TEMP = TMP
+  var OldTmp: string:= OldTemp;
   SetEnvironmentVariable('TEMP', PChar(pTmp));
   SetEnvironmentVariable('TMP', PChar(pTmp));
   try

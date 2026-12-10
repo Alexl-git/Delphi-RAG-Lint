@@ -37,6 +37,7 @@ type
 implementation
 
 uses
+  DLT.Temp,
   System.SysUtils,
   System.IOUtils,
   System.JSON,
@@ -154,7 +155,7 @@ begin
       FRec.Add(C_NEG1, Length(Cc2) = 0, 'got ' + Length(Cc2).ToString);
       FRec.Add(C_NEG2, not C4IsTrue(R2, 'compiled'));
 
-      var Left: TArray<string>:= TDirectory.GetDirectories(TPath.GetTempPath, 'draglint_tree_*');
+      var Left: TArray<string>:= TDirectory.GetDirectories(TPath.Combine(TDLTemp.Run.Root, 'tmp'), 'draglint_tree_*');
       FRec.Add(C_LEFT, Length(Left) = 0, 'found ' + Length(Left).ToString);
     except
       on E: Exception do
