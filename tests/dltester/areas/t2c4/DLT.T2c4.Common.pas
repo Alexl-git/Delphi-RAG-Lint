@@ -50,8 +50,23 @@ type
     /// <summary>Registers the ids of one test method (method names are unique over the area).</summary>
     /// <param name="pMethod">Test method name.</param>
     /// <param name="pIds">The check ids in runner order.</param>
-    /// <exception cref="EArgumentException">Raised when the method name is already registered (a second twin would silently replace the first twin's ids and turn it red).</exception>
+    /// <remarks>Runs in unit initialization sections, where an exception ends the process with a bare "Runtime error 217". A duplicate method name (a second twin would silently replace the first twin's ids and turn it red) therefore prints DuplicateMessage to stderr and halts with exit code 3 instead of raising.</remarks>
     class procedure Add(const pMethod: string; const pIds: array of string);
+    /// <summary>Non-halting form of Add.</summary>
+    /// <param name="pMethod">Test method name.</param>
+    /// <param name="pIds">The check ids in runner order.</param>
+    /// <param name="pError">Empty on success; on a duplicate, the DuplicateMessage text.</param>
+    /// <returns>True when registered; False when the method name was already registered (the first ids are kept).</returns>
+    class function TryAdd(const pMethod: string; const pIds: array of string; out pError: string): Boolean;
+    /// <summary>Text of the duplicate-registration refusal.</summary>
+    /// <param name="pMethod">The duplicated method name.</param>
+    /// <param name="pUnits">The units that declare a class with that method (UnitsDeclaring).</param>
+    /// <returns>One line naming the method and every unit.</returns>
+    class function DuplicateMessage(const pMethod: string; const pUnits: TArray<string>): string;
+    /// <summary>Units declaring a class that has a method of this name (RTTI of the linked program).</summary>
+    /// <param name="pMethod">Method name.</param>
+    /// <returns>The unit names, sorted, without duplicates.</returns>
+    class function UnitsDeclaring(const pMethod: string): TArray<string>;
     /// <summary>The ids of a test method.</summary>
     /// <param name="pMethod">Test method name.</param>
     /// <returns>The ids.</returns>
@@ -314,14 +329,55 @@ begin
   Result:= FOk.Count;
 end;
 
-class procedure TC4Registry.Add(const pMethod: string; const pIds: array of string);
+class function TC4Registry.DuplicateMessage(const pMethod: string; const pUnits: TArray<string>): string;
 begin
+  Result:= 'TC4Registry: duplicate test method name ' + pMethod + ' declared in units: ' + string.Join(', ', pUnits)
+    + ' (rename one; the second registration would silently replace the first twin''s ids)';
+end;
+
+class function TC4Registry.UnitsDeclaring(const pMethod: string): TArray<string>;
+begin
+  var Names: TStringList:= TStringList.Create;
+  try
+    Names.Sorted:= True;
+    Names.Duplicates:= dupIgnore;
+    var Ctx: TRttiContext:= TRttiContext.Create;
+    try
+      for var T: TRttiType in Ctx.GetTypes do
+        if T.IsInstance and (T.GetDeclaredMethod(pMethod) <> nil) then
+          Names.Add(T.AsInstance.DeclaringUnitName);
+    finally
+      Ctx.Free;
+    end;
+    Result:= Names.ToStringArray;
+  finally
+    Names.Free;
+  end;
+end;
+
+class function TC4Registry.TryAdd(const pMethod: string; const pIds: array of string; out pError: string): Boolean;
+begin
+  pError:= '';
+  Result:= not GIds.ContainsKey(pMethod);
+  if not Result then
+  begin
+    pError:= DuplicateMessage(pMethod, UnitsDeclaring(pMethod));
+    Exit;
+  end;
   var A: TArray<string>:= nil;
   for var S: string in pIds do
     A:= A + [S];
-  if GIds.ContainsKey(pMethod) then
-    raise EArgumentException.Create('TC4Registry: duplicate test method name ' + pMethod + ' (ids would be silently replaced)');
   GIds.Add(pMethod, A);
+end;
+
+class procedure TC4Registry.Add(const pMethod: string; const pIds: array of string);
+begin
+  var Err: string;
+  if not TryAdd(pMethod, pIds, Err) then
+  begin
+    Writeln(ErrOutput, Err);
+    Halt(3);  // dl:ok magic-literal@0000 -- REVIEWED 2026-12-09 TAILS168C: exit code 3 = duplicate registration, distinct from the 217 it replaces
+  end;
 end;
 
 class function TC4Registry.Ids(const pMethod: string): TArray<string>;
