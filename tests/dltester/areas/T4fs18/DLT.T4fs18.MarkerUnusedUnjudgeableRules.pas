@@ -36,13 +36,29 @@ uses
   System.RegularExpressions,
   DLT.T3s1.Common;
 
-/// <summary>The runner's UnitSource: one routine body long enough for duplicate-code under a unit and routine name.</summary>
+/// <summary>The runner's UnitSource: one routine body long enough for duplicate-code (over the 150-token default since 1.68; about 220 tokens) under a unit and routine name.</summary>
 function UnitSource(const pName, pProc: string): string;
 begin
   Result:= 'unit ' + pName + ';'#10#10'interface'#10#10'procedure ' + pProc + '(var A, B, C: Integer);'#10#10'implementation'#10#10'procedure ' + pProc + '(var A, B, C: Integer);'#10 +
     'begin'#10'  A := B + C * 2 - 7;'#10'  B := A - C + 11 * B;'#10'  C := A * B - 13 + C;'#10'  if A > B then A := A - B else B := B - A;'#10 +
     '  if B > C then B := B - C else C := C - B;'#10'  if C > A then C := C - A else A := A - C;'#10'  A := A + B + C + 17;'#10'  B := B * 3 + A - C;'#10 +
-    '  C := C * 5 + B - A;'#10'  if A + B > C * 2 then C := A + B else A := C - B;'#10'end;'#10#10'end.'#10;
+    '  C := C * 5 + B - A;'#10'  if A + B > C * 2 then C := A + B else A := C - B;'#10 +
+    '  while A < 100 do'#10 +
+    '  begin'#10 +
+    '    A := A + B;'#10 +
+    '    if A mod 2 = 0 then B := B + 1;'#10 +
+    '  end;'#10 +
+    '  for A := 1 to 10 do'#10 +
+    '    C := C + A * B;'#10 +
+    '  repeat'#10 +
+    '    B := B - 1;'#10 +
+    '  until B <= 0;'#10 +
+    '  case A of'#10 +
+    '    1: B := 2;'#10 +
+    '    2: C := 3;'#10 +
+    '  else A := 0;'#10 +
+    '  end;'#10 +
+    'end;'#10#10'end.'#10;
 end;
 
 /// <summary>PowerShell -match on a text, case-insensitive, no multiline anchors.</summary>
