@@ -1,0 +1,8 @@
+run_proptree_polymorphic.ps1	exit=0	PASS
+run_v151_GR11_grammar_shapes.ps1	exit=0	run_v151_GR11_grammar_shapes: PASS
+run_v152_INT_menutree_cmd152.ps1	exit=0	RESULT: PASS
+run_grammar_shape_audit.ps1	exit=0	run_grammar_shape_audit: PASS
+run_v1512_chartzoom.ps1	exit=0	PASS run_v1512_chartzoom
+run_grammar_shape_audit_149.ps1	exit=0	run_grammar_shape_audit_149: PASS
+run_v152_DFMDUP_single_decl.ps1	exit=0	ALL PASS
+AGREE-DONE

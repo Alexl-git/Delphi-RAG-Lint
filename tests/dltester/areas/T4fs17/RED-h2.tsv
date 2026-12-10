@@ -1,0 +1,7 @@
+TDLT4fs17V1512ChartzoomTest.T1S17ChartzoomCheck	all expectations negated (flip-build-run)	17/17 failed, e.g. [fixture indexed failed: ]
+TDLT4fs17V152DfmdupSingleDeclTest.T1S17DfmdupCheck	all expectations negated (flip-build-run)	5/5 failed, e.g. [TDfmNode declared once failed: found 1: DRagLint.V151.Dfm.Common.pas]
+TDLT4fs17V151Gr11GrammarShapesTest.T1S17Gr11Check	all expectations negated (flip-build-run)	33/33 failed, e.g. [A] P1 no parse error in any fixture file (00) : Condition is False when True expected. [[A] P1 no parse error in any fixture file failed: ]
+TDLT4fs17GrammarShapeAuditTest.T1S17GrammarShapeCheck	all expectations negated (flip-build-run)	13/13 failed, e.g. [B1 is-always-true on `is TBase` (positive control) failed: ]
+TDLT4fs17GrammarShapeAudit149Test.T1S17Gsa149Check	all expectations negated (flip-build-run)	5/5 failed, e.g. [N1 RG_149.pas (named arguments) parses failed: errors at lines ]
+TDLT4fs17V152IntMenutreeCmd152Test.T1S17MenutreeCheck	all expectations negated (flip-build-run)	39/39 failed, e.g. [index the plugin project failed: (exit 0)]
+TDLT4fs17ProptreePolymorphicTest.T1S17PolymorphicCheck	all expectations negated (flip-build-run)	21/21 failed, e.g. [index exits 0 failed: exit=0; Database: C:\TEMP\claude\lanes\v168\S17\cwd\tmp-h2-r1\dltester\20261209-225311-44884\work\t4fs17-polytree-E27A4AF3\polyfix.sqlite

@@ -1,0 +1,5 @@
+TDfmNode declared once (found *: *)	static	1	
+TDfmProp declared once in DRagLint.V151.Dfm.Common (positive control, found: *)	static	1	
+TReemitDfmNode declared once in Convert.DfmReemit (found *)	static	1	
+no converter unit uses the old TDfmNode name (offenders: *)	static	1	
+index: query --name TDfmNode --exact = 1 declaration (got *)	static	1	SKIP-ARM runner arm needs -Exe and -Db (not given in the 1.67 log); twin runs it on a scratch DB of the three declaring units

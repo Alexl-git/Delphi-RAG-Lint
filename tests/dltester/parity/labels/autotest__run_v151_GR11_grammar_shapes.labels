@@ -1,0 +1,17 @@
+* P1 no parse error in any fixture file	static	2	
+* C1 code-page type on line * refers to its base AnsiString	static	6	
+* C2 code page given by a constant is a read of it	static	2	
+* C3 code-page type signature is the base type	static	2	
+* L1 Gr11Jump extracted once as GR11Labels.Gr11Jump	static	2	
+* L1 parameter reads around the numeric labels are bound	static	2	
+* L2 no stray 'end' ref	static	2	
+* L3 goto-statement fires on every active goto (numeric target included)	static	2	
+* L3 POSITIVE CONTROL: --disable goto-statement silences it	static	2	
+* O1 orphan field belongs to TGr11Dock	static	1	
+* O1 orphan method belongs to TGr11Dock	static	1	
+* O1 orphan method is a method	static	1	
+* O1 TGr11Dock keeps the THEN-branch heritage	static	1	
+* O2 TGr11Dock is an ordinary class of TGr11Base with its members	static	1	
+* O2 the class after the orphan is intact	static	2	
+* O2 inherited call after the orphan is bound	static	2	
+* I1 all three include-root headers are routines	static	2	
