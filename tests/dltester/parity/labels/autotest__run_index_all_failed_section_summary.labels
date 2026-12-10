@@ -1,0 +1,15 @@
+CAPTURE: the one-handle capture preserves write order 5/5	static+runtime	1	
+CAPTURE control: the order checker rejects a known-bad order	static+runtime	1	
+C1 sequential: the healthy section between two failures STILL BUILDS	static+runtime	1	
+C2 sequential: the run still exits non-zero	static+runtime	1	
+sequential: a FAILED sections roll-up is printed	static+runtime	1	
+sequential: the roll-up NAMES both failed sections	static+runtime	1	
+sequential: it counts them (2 of 3)	static+runtime	1	
+sequential: the roll-up comes AFTER the last section trailer (single-handle capture)	static+runtime	1	
+N1 sequential: the roll-up does NOT name the healthy section	static+runtime	1	
+C3 parallel: the healthy section STILL BUILDS	static+runtime	1	
+parallel: a FAILED sections roll-up is printed	static+runtime	1	
+parallel: the roll-up NAMES both failed sections	static+runtime	1	
+N2 an all-healthy run prints NO roll-up	static+runtime	1	
+N2 control: and that run really did build both sections	static+runtime	1	
+N2 control: and exits zero	static+runtime	1	

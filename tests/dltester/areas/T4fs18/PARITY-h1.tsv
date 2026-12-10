@@ -1,0 +1,100 @@
+autotest__run_install_vsix_missing_code_guard	missing code -> exit 1	TDLT4fs18VsixMissingCodeGuardTest.T1S18VsixMissingCodeCheck	exe	check id = label
+autotest__run_install_vsix_missing_code_guard	message names the command	TDLT4fs18VsixMissingCodeGuardTest.T1S18VsixMissingCodeCheck	exe	check id = label
+autotest__run_install_vsix_missing_code_guard	positive control: working code -> exit 0	TDLT4fs18VsixMissingCodeGuardTest.T1S18VsixMissingCodeCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	fixture index built	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	1 lint: no unused hint on the {$IFDEF} inactive line	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	1 lint: no unused hint on the DECLARED inactive line	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	4 CONTROL lint: the active {$ELSE} line still reports unused	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	4 CONTROL lint: the plain active line still reports unused	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	2 lint-all: no unused hint on the {$IFDEF} inactive line	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	2 lint-all: no unused hint on the DECLARED inactive line	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	5 CONTROL lint-all: the active {$ELSE} line still reports unused	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	5 CONTROL lint-all: the plain active line still reports unused	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	3 lint include: no unused hint on the inactive include line	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_marker_unused_inactive_line	6 CONTROL --no-preprocess judges the line again	TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	RED thread-map refused as unknown question	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	thread-map exits 0	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	the (entry, touch, target, mode, via, hops) table equals the pinned one	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	meta pinned (4 entries: 3 classes + 1 task; 1 UI, 1 marshalled; 2 globals, 3 writes, 1 shared; DI 2 = 1 singleton + 1 per-thread)	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	dot: TMainForm node red, GCounter shared (2 threads), ILog per-thread green, ICache singleton orange	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	dot: no OnMainThread, no TReportWorker.Report entry	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	every drawn entry and touch is clickable	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-1 the comparer rejects the table with a row removed	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-2 ShowStatus wraps Synchronize: UiTouches=0, UiMarshalled=2	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-3 GLastError written inside the TTask lambda: StartBackground writes it, SharedGlobals=2	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-4a --target TQuietWorker draws one entry	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-4b --target NoSuchThing is refused	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-5 --cap 1: one entry drawn, Hidden=3, csv keeps all 7 rows	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_v166_CH2b_thread_map	PC-6 an index without thread code is refused (NO thread code)	TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	SANITY: fixture indexed with no errors	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	D1  the 25% rule -- unused-unit-in-uses is now reported PER FILE	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	D1b CONTROL: lint-all reports it too (the fixture really does trigger it)	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	D2a FORWARD: every lint-all rule id for this file is reported per-file	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	D2b REVERSE: the per-file run reports NOTHING lint-all does not	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	D3  --project-rules turns doc-drift ON for the file	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_lint_file_project_rule_parity	D3b CONTROL: without --project-rules the SAME file does not report it	TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	exe	check id = label
+autotest__run_index_file_failure_exit	P1 exit 0	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	P1 no ERROR indexing line	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	P1 Done. without a failed note	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	F1 exit 1	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	F1 ERROR line names the file on STDERR	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	F1 ERROR line NOT on stdout	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	F1 Done. summary counts the failure	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	F2 healthy sibling still indexed	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	F2 failed file has no rows (rolled back)	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A1 exit 1	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A1 roll-up names WithBroken	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A1 roll-up does NOT name AllGood	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A1 DEC-15 WithBroken committed = attempted - 1	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A1 DEC-15 AllGood committed = attempted (control)	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A2 exit 1	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A2 roll-up names WithBroken	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A2 roll-up does NOT name AllGood	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A2 DEC-15 WithBroken committed = attempted - 1	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A2 DEC-15 AllGood committed = attempted (control)	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A0 exit 0 and no roll-up	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_file_failure_exit	A0 DEC-15 no fault: committed = attempted = 2	TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	CAPTURE: the one-handle capture preserves write order 5/5	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	CAPTURE control: the order checker rejects a known-bad order	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	C1 sequential: the healthy section between two failures STILL BUILDS	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	C2 sequential: the run still exits non-zero	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	sequential: a FAILED sections roll-up is printed	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	sequential: the roll-up NAMES both failed sections	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	sequential: it counts them (2 of 3)	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	sequential: the roll-up comes AFTER the last section trailer (single-handle capture)	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	N1 sequential: the roll-up does NOT name the healthy section	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	C3 parallel: the healthy section STILL BUILDS	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	parallel: a FAILED sections roll-up is printed	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	parallel: the roll-up NAMES both failed sections	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	N2 an all-healthy run prints NO roll-up	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	N2 control: and that run really did build both sections	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_index_all_failed_section_summary	N2 control: and exits zero	TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	exe	check id = label
+autotest__run_format_verb_guard	A1 POSITIVE CONTROL an above-board formatter run exits 0	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A1b POSITIVE CONTROL and the file really was rewritten	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A2 a formatter that corrupts the file exits NON-ZERO	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A2b and the original file is RESTORED byte-for-byte	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A2c and the message says what diverged	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A3 --dry-run exits 0	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A3b --dry-run writes NOTHING	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A3c --dry-run names the binary it WOULD run	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A4 --diff exits 0	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A4b --diff writes NOTHING	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A4c --diff emits a unified-diff body	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A5 ABSENCE CONTROL an unresolvable YADF exits non-zero	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A5b ABSENCE CONTROL and writes nothing	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A5c ABSENCE CONTROL the message names the two real routes (--yadf-path / registry)	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A5d ABSENCE CONTROL no hardcoded Win32 dev-box path is mentioned	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A6 version-floor refusal	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A6 a BELOW-FLOOR YADF (*) is refused	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A6b and nothing is written	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A6c the refusal names the found version, the floor, and the path	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A7 POSITIVE CONTROL an ABOVE-floor YADF (*) is accepted	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A7b POSITIVE CONTROL the accepted run is not refused for version	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A6/A7 version-floor assertions	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A8 a YADF decline (exit 3) exits 0	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A8b and the file is unchanged	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A8c and the output says it was declined	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A8d and it is not reported as a failure	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A8e a decline under --diff exits 0	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A9 CONTROL a YADF failure (exit 1) still exits non-zero	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
+autotest__run_format_verb_guard	A9b CONTROL and the original is restored	TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	exe	check id = label
