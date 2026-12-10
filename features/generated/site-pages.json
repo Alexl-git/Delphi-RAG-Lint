@@ -1432,16 +1432,16 @@
     "version": "1.67.0-alpha"
   },
   "features/v168-defaults.md": {
-    "hash": "432a68d3a3f4e1f1c0e0ffd2360c8f8801f5bdd5c2a4a64c49a9c436ba0d5eed",
-    "version": "1.67.0-alpha"
+    "hash": "26f217ebc6931583213844b7ff73bab66e6adbb0a89ea75a32a1f98c352acc46",
+    "version": "1.68.0-alpha"
   },
   "features/v168-lint-all-project-phase-speed.md": {
-    "hash": "e2b4767cccc87a4be89c8d6a9637a9f49f38bad46c7edd3949aba8dcc1652e20",
-    "version": "1.67.0-alpha"
+    "hash": "21cc2eb65760d18308949090d37eb7f6c2c388c7b3bb35be2279d7eba0d2ffec",
+    "version": "1.68.0-alpha"
   },
   "features/v168-sca-gap-rules.md": {
-    "hash": "4533e98557e16f259a8eb12edf4df369381f03ef0ac4cd26d28d8a886868c7a6",
-    "version": "1.67.0-alpha"
+    "hash": "8348ec457286c911142ee12d1f1c596e81aaac11e05604adba8c74c19501de8a",
+    "version": "1.68.0-alpha"
   },
   "features/vscode-extension.md": {
     "hash": "7a1901961f4d964e4d4e6e33c846968ccead30f54e9e98b0056f9db878d5f544",
