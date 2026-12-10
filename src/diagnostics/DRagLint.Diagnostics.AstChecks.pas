@@ -589,7 +589,9 @@ type
       /// block or a public / protected `class var` block. Not reported: locals, the implementation section
       /// and a program / library file (unit-private), `threadvar` blocks, class-body `var` blocks (fields),
       /// private class vars, the IDE form variable of a form unit, and a variable whose every indexed
-      /// write sits in the initialization section.</summary>
+      /// write sits in the initialization section. A variable whose every indexed write (outside the
+      /// initialization / finalization sections) sits in ONE routine -- the lazy-singleton accessor -- is
+      /// reported as a hint naming that routine (1.68, owner ruling OQ10 on FP151-3).</summary>
       /// <param name="AFile"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore = nil</param>
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64 = 0</param>
@@ -777,6 +779,9 @@ type
       /// tests/lint/try-except-swallowed.pas's LocalOnly and CaptureThenCheck cases) -- which is
       /// why the .Message/.ClassName test is restricted to a call and not an assignment.
       /// try-finally is ignored. Pure AST; no DB. Never raises.
+      /// 1.68 (ORM3S-16): a captured local read inside an anonymous method after the try counts as acted on
+      /// (unless the lambda declares its own variable of that name); an EMPTY handler around nothing but
+      /// best-effort teardown (Close / Free / FreeAndNil / := nil / := False) is reported as a hint, not a warning.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: AddDeclaredNames, AddValueArgs, CollectAssignedNames, CollectHandlingAssignTargets, CollectOwnLocals, Copy, Default, Delete, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get (+20 more)</para>
@@ -6290,6 +6295,8 @@ begin
 end;
 
 class function TAstChecker.CheckMutableGlobalVars(const AFile: string; const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>;
+type
+  TKindSet = set of TSymbolKind;
 var
   Src     : TBytes;
   PF      : TParsedFile;
@@ -6305,52 +6312,83 @@ var
     Result:= TEncoding.UTF8.GetString(B);
   end;
 
-  { 1.45 la (row 21, index fact F2): True when the variable declared at ALine has at least one write
-    and EVERY write the index knows sits inside this unit's initialization section: a value set once
-    before the program runs is not shared MUTABLE state. Writes are the refs of kind 'write' bound to
-    the variable (any unit), plus the same-named refs of this file the resolver left unbound; the
-    first one outside an initialization section, or one with no enclosing symbol, answers False.
-    No store, no section attribution (an index older than 1.44) or no write at all: False, the
-    variable is reported as before. }
-  function WrittenOnlyInInitialization(const AName: string; ALine: Integer): Boolean;
+  { The writes the index knows of the variable this file declares at ALine: the refs of kind 'write' bound
+    to it (any unit), plus the same-named write refs of this file the resolver left unbound. AFound is False
+    when there is no store or no such variable symbol (the caller then reports as before). }
+  function WritesOf(const AName: string; ALine: Integer; out AFound: Boolean): TArray<TReference>;
   const
     REF_KIND_WRITE = 'write';
-
-    function InInitialization(const ARef: TReference): Boolean;
-    begin
-      Result:= (ARef.EnclosingSymbolId > 0) and (AStore.GetSymbolById(ARef.EnclosingSymbolId).Kind = skInitialization);
-    end;
   var
-    S      : TSymbol;
-    R      : TReference;
-    Writes : Integer;
-    Bound  : TDictionary<Int64, Boolean>;
+    S    : TSymbol;
+    R    : TReference;
+    Bound: TDictionary<Int64, Boolean>;
   begin
-    Result:= False;
+    Result:= nil;
+    AFound:= False;
     if (AStore = nil) or (AFileId <= 0) then Exit;
     for S in AStore.FindSymbolsByExactName(AName) do
     begin
       if (S.Kind <> skVarDecl) or (S.FileId <> AFileId) or (S.StartLine <> ALine) then Continue;
-      Writes:= 0;
-      Bound := TDictionary<Int64, Boolean>.Create;
+      AFound:= True;
+      Bound:= TDictionary<Int64, Boolean>.Create;
       try
         for R in AStore.FindReferencesTo(S.Id) do
         begin
           Bound.AddOrSetValue(R.Id, True);
-          if R.Kind <> REF_KIND_WRITE then Continue;
-          if not InInitialization(R) then Exit;
-          Inc(Writes);
+          if R.Kind = REF_KIND_WRITE then Result:= Result + [R];
         end;
         for R in AStore.GetReferencesFromFile(AFileId) do
-          if (not Bound.ContainsKey(R.Id)) and (R.Kind = REF_KIND_WRITE) and (R.ReceiverText = '') and SameText(R.NameText, AName)
-             and not InInitialization(R) then Exit;
+          if (not Bound.ContainsKey(R.Id)) and (R.Kind = REF_KIND_WRITE) and (R.ReceiverText = '') and SameText(R.NameText, AName) then
+            Result:= Result + [R];
       finally
         Bound.Free;
       end;
-      Exit(Writes > 0);
+      Exit;
     end;
   end;
 
+  { True when a symbol encloses ARef and its kind is one of AKinds. }
+  function EnclosingIsSection(const ARef: TReference; const AKinds: TKindSet): Boolean;
+  begin
+    Result:= (ARef.EnclosingSymbolId > 0) and (AStore.GetSymbolById(ARef.EnclosingSymbolId).Kind in AKinds);
+  end;
+
+  { 1.45 la (row 21, index fact F2): True when the variable declared at ALine has at least one write
+    and EVERY write the index knows (WritesOf) sits inside this unit's initialization section: a value set
+    once before the program runs is not shared MUTABLE state. A write outside it, or one with no enclosing
+    symbol, answers False. No store, no section attribution (an index older than 1.44) or no write at all:
+    False, the variable is reported as before. }
+  function WrittenOnlyInInitialization(const AName: string; ALine: Integer): Boolean;
+  var
+    Found : Boolean;
+    Writes: TArray<TReference>;
+  begin
+    Writes:= WritesOf(AName, ALine, Found);
+    Result:= Found and (Length(Writes) > 0);
+    for var R: TReference in Writes do
+      if not EnclosingIsSection(R, [skInitialization]) then Exit(False);
+  end;
+
+  { 1.68 FP168-MISC FP151-3 (owner ruling OQ10: the lazy singleton stays, as a hint): the name of the ONE
+    routine that holds every write (WritesOf) of the variable declared at ALine outside the initialization /
+    finalization sections -- the `if G = nil then G:= T.Create` accessor shape. '' when there is no store, no
+    such write, two routines write it, or a write has no enclosing symbol. }
+  function SoleWriterRoutine(const AName: string; ALine: Integer): string;
+  var
+    Found: Boolean;
+    Owner: Int64;
+  begin
+    Result:= '';
+    Owner:= 0;
+    for var R: TReference in WritesOf(AName, ALine, Found) do
+    begin
+      if R.EnclosingSymbolId <= 0 then Exit;
+      if EnclosingIsSection(R, [skInitialization, skFinalization]) then Continue;
+      if (Owner <> 0) and (Owner <> R.EnclosingSymbolId) then Exit;
+      Owner:= R.EnclosingSymbolId;
+    end;
+    if Owner > 0 then Result:= AStore.GetSymbolById(Owner).Name;
+  end;
   { 1.51.1 R8 (docs\INBOX-orm3-fp-hunt-151.md RESULT-A, ~58% of the CLIENT sample): True for
     the IDE form variable of a form unit -- `frmX: TfrmX` where the unit has a .dfm beside it whose
     root object is `object frmX: TfrmX` (or inherited / inline). That variable is the designer's
@@ -6486,6 +6524,7 @@ var
           P:= NameId.StartPoint;
           if IsDfmFormVariable(VarName, Trim(NodeStr(DVType))) then Continue;
           if WrittenOnlyInInitialization(VarName, Integer(P.Row) + 1) then Continue;
+          var Writer: string:= SoleWriterRoutine(VarName, Integer(P.Row) + 1);
           F:= Default(TLintFinding);
           F.RuleId  := 'mutable-global-variable';
           F.Severity:= 'info';
@@ -6497,6 +6536,11 @@ var
           F.StartCol := TAstParseCache.CharCol(AFile, P); { 1.52 BK-COLS2: character column }
           F.EndLine  := F.StartLine;
           F.EndCol   := F.StartCol + Length(VarName);
+          if Writer <> '' then  { 1.68 FP151-3: the lazy singleton stays, as a hint naming its one writer }
+          begin
+            F.Severity:= 'hint';
+            F.Message := F.Message + Format(' Only %s writes it (one writer, e.g. a lazy singleton accessor): move the variable to the implementation section and read it through a function.', [Writer]);
+          end;
           Findings.Add(F);
         end;
       end;
@@ -9073,21 +9117,6 @@ var
     end;
   end;
 
-  { True when the routine AScope reads AName (lowercased) after ATry ends. }
-  function ReadAfterTry(const N: TTSNode; const AName: string; const ATry, AScope: TTSNode): Boolean;
-  var
-    I: Integer;
-  begin
-    Result:= False;
-    if N.IsNull or (N.EndByte <= ATry.EndByte) then Exit;
-    if IsRoutineScope(N) and (not SameNode(N, AScope)) then Exit;
-    if (N.NodeType = 'identifier') and (N.StartByte >= ATry.EndByte)
-       and (LowerCase(Trim(NodeStr(N))) = AName)
-       and IsReadOccurrence(N) and (not InOtherHandler(N, ATry, AScope)) then Exit(True);
-    for I:= 0 to N.ChildCount - 1 do
-      if ReadAfterTry(N.Child(I), AName, ATry, AScope) then Exit(True);
-  end;
-
   { Appends (lowercased) the names declared DIRECTLY by declaration node N:
     its own identifier children, not identifiers inside its type. }
   procedure AddDeclaredNames(const N: TTSNode; var ANames: TArray<string>);
@@ -9152,6 +9181,29 @@ var
     else
       for I:= 0 to AScope.NamedChildCount - 1 do
         if AScope.NamedChild(I).NodeType = 'declArgs' then AddValueArgs(AScope.NamedChild(I), Result);
+  end;
+
+  { True when the routine AScope reads AName (lowercased) after ATry ends. }
+  function ReadAfterTry(const N: TTSNode; const AName: string; const ATry, AScope: TTSNode): Boolean;
+  var
+    I: Integer;
+  begin
+    Result:= False;
+    if N.IsNull or (N.EndByte <= ATry.EndByte) then Exit;
+    { 1.68 FP168-MISC ORM3S-16: an ANONYMOUS METHOD after the try that reads the captured local hands the
+      value on -- `TThread.Queue(nil, procedure begin Apply(LBuf, LErr) end)` (ORM3 uJobList2.pas:322) -- so
+      its read counts, unless the lambda declares its own variable of that name. A nested NAMED routine
+      still does not (nothing says it runs). }
+    if (N.NodeType = 'lambda') and (not SameNode(N, AScope)) then
+    begin
+      if IndexStr(AName, RoutineLocals(N)) >= 0 then Exit;
+    end
+    else if IsRoutineScope(N) and (not SameNode(N, AScope)) then Exit;
+    if (N.NodeType = 'identifier') and (N.StartByte >= ATry.EndByte)
+       and (LowerCase(Trim(NodeStr(N))) = AName)
+       and IsReadOccurrence(N) and (not InOtherHandler(N, ATry, AScope)) then Exit(True);
+    for I:= 0 to N.ChildCount - 1 do
+      if ReadAfterTry(N.Child(I), AName, ATry, AScope) then Exit(True);
   end;
 
   { v161 FP-ORM3B: a handler that hands the exception OBJECT to a callee --
@@ -9231,6 +9283,64 @@ var
     for M in MARKERS do
       if SameText(Copy(S, 1, Length(M)), M) then Exit(False);
     Result:= True;
+  end;
+
+  { 1.68 FP168-MISC ORM3S-16: True for a best-effort TEARDOWN statement -- a call of Close / Free / FreeAndNil /
+    DisposeOf / Disconnect / Release / Terminate / CoUninitialize / CloseHandle / Unlock, an assignment of nil
+    or False (`Port.Open:= False`, `Buf:= nil`), an if whose arms are teardown, or a begin..end of them. }
+  function IsTeardownStmt(const N: TTSNode): Boolean;
+  const
+    TEARDOWN_CALLS: array[0..9] of string = ('close', 'free', 'freeandnil', 'disposeof', 'disconnect',
+      'release', 'terminate', 'couninitialize', 'closehandle', 'unlock');
+  var
+    I     : Integer;
+    K, Txt: string;
+    C     : TTSNode;
+  begin
+    Result:= False;
+    K:= if N.IsNull then '' else N.NodeType;
+    if (K = 'statement') and (N.NamedChildCount > 0) then Result:= IsTeardownStmt(N.NamedChild(0))
+    else if K = 'assignment' then
+    begin
+      Txt:= LowerCase(Trim(NodeStr(N.ChildByField('rhs'))));
+      Result:= (Txt = 'nil') or (Txt = 'false');
+    end
+    else if (K = 'block') or (K = 'statements') or (K = 'if') or (K = 'ifElse') then
+      for I:= 0 to N.NamedChildCount - 1 do
+      begin
+        C:= N.NamedChild(I);
+        if (C.NodeType = 'comment') or C.NodeType.StartsWith('k') then Continue;
+        { an if's condition is not a statement: skip the child that sits before kThen }
+        if ((K = 'if') or (K = 'ifElse')) and (I + 1 < N.NamedChildCount) and (N.NamedChild(I + 1).NodeType = 'kThen') then Continue;
+        if not IsTeardownStmt(C) then Exit(False);
+        Result:= True;
+      end
+    else if K <> '' then
+    begin
+      C:= if K = 'exprCall' then N.ChildByField('entity') else N;
+      if (not C.IsNull) and ((C.NodeType = 'identifier') or (C.NodeType = 'exprDot')) then
+      begin
+        Txt:= LowerCase(Trim(NodeStr(C)));
+        if Txt.Contains('.') then Txt:= Copy(Txt, Txt.LastIndexOf('.') + 2, MaxInt);
+        Result:= IndexStr(Trim(Txt), TEARDOWN_CALLS) >= 0;
+      end;
+    end;
+  end;
+  { True when every statement of ATry's protected part (between `try` and `except`) is teardown. }
+  function TryBodyIsTeardown(const ATry: TTSNode): Boolean;
+  var
+    I: Integer;
+    C: TTSNode;
+  begin
+    Result:= False;
+    for I:= 0 to ATry.ChildCount - 1 do
+    begin
+      C:= ATry.Child(I);
+      if C.NodeType = 'kExcept' then Break;
+      if (not C.IsNamed) or (C.NodeType = 'comment') or (C.NodeType = 'kTry') then Continue;
+      if not IsTeardownStmt(C) then Exit(False);
+      Result:= True;
+    end;
   end;
 
   procedure Visit(const N: TTSNode);
@@ -9351,6 +9461,14 @@ var
         F.RuleId  := 'try-except-swallowed';
         F.Severity:= 'warning';
         F.Message := 'Exception silently swallowed -- add raise, logging, or Application.HandleException.';
+        { 1.68 FP168-MISC ORM3S-16: an EMPTY handler around nothing but best-effort teardown
+          (`try RS.Close; except end;` in a finally, a FormDestroy that frees and nils) is the
+          cleanup idiom, not lost work: a hint, still visible. A handler that runs code is not this. }
+        if CommentsOnly and TryBodyIsTeardown(N) then
+        begin
+          F.Severity:= 'hint';
+          F.Message := 'Exception swallowed around best-effort cleanup (Close / Free / nil) -- acceptable in teardown; log it if a failed cleanup matters.';
+        end;
         if ServiceHint then
           F.Message:= F.Message + ' In a service or console program nobody sees a dialog: write the exception to a log file and an EurekaLog report with the call stack.';
         F.FilePath:= AFile;

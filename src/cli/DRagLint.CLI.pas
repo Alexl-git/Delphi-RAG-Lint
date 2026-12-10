@@ -17042,9 +17042,10 @@ begin
         type-name-prefix ancestry hop (the exception-ancestry chain continues
         into the library index), and param-name-prefix (1.65 FP165: the methods of a
         library interface the class implements, e.g. IInterface / ToolsAPI), and
-        property-accessor-name (1.67 L5-LINTFIX: a library ancestor's virtual Get/Set<Prop>). }
+        property-accessor-name (1.67 L5-LINTFIX: a library ancestor's virtual Get/Set<Prop>) and
+        hides-ancestor-virtual (1.68 FP168-MISC ORM3S-17: the same library ancestor walk). }
       if (FlowStore <> nil) and
-         (LintRuleWants(NarrowRule, ['with-hides-outer-symbol', 'enum-read-inside-with', 'property-accessor-name'])  // dl:ok boolean-expression-complexity@1117 -- REVIEWED 2026-12-07 L5-LINTFIX: one OR per independent checker family that reads the library store; naming each sub-expression would only restate the rule list
+         (LintRuleWants(NarrowRule, ['with-hides-outer-symbol', 'enum-read-inside-with', 'property-accessor-name', 'hides-ancestor-virtual'])  // dl:ok boolean-expression-complexity@536c -- REVIEWED 2026-12-10 FP168-MISC-A: one OR per independent checker family that reads the library store (hides-ancestor-virtual joins property-accessor-name); naming each sub-expression would only restate the rule list
           or LintRuleWants(NarrowRule, LINT_GATE_FLOW) or LintRuleWants(NarrowRule, LINT_GATE_PROJECT_RULES)
           or LintRuleWants(NarrowRule, ['type-name-prefix', 'param-name-prefix', MISSING_USES_RULE])
           or LintRuleWants(NarrowRule, LINT_GATE_TYPE_AWARE) or LintRuleWants(NarrowRule, LINT_GATE_DEAD_CODE)

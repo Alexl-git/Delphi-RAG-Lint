@@ -2775,6 +2775,179 @@ begin
     if FlowHasJump(N.NamedChild(I), ASrc) then Break;
   end;
 end;
+{ 1.68 FP168-MISC ORM3S-12: True when AExpr is a call -- under
+ot / parentheses at most -- one of whose
+  arguments is the bare identifier ALowName (lower case). }
+function CallPassesVar(const AExpr: TTSNode; const ALowName: string; const ASrc: TBytes): Boolean;
+var
+  I      : Integer;
+  N, Args: TTSNode;
+begin
+  Result := False;
+  N := AExpr;
+  while (not N.IsNull) and (N.NodeType <> 'exprCall') do
+  begin
+    if (N.NodeType <> 'exprUnary') and (N.NodeType <> 'exprParens') then Exit;
+    var Inner: TTSNode := Default(TTSNode);
+    for I := 0 to N.NamedChildCount - 1 do
+      if not N.NamedChild(I).NodeType.StartsWith('k') then Inner := N.NamedChild(I);
+    N := Inner;
+  end;
+  if N.IsNull then Exit;
+  Args := N.ChildByField('args');
+  if not Args.IsNull then
+    for I := 0 to Args.NamedChildCount - 1 do
+      if (Args.NamedChild(I).NodeType = 'identifier') and (LowerCase(Trim(NodeStr(Args.NamedChild(I), ASrc))) = ALowName) then Exit(True);
+end;
+{ 1.68 FP168-MISC ORM3S-12: True when the case arm AArm leaves no path on which the plain variable ALowName
+  (lower case) is still unassigned at its end: the arm is that assignment, a divert (IsDivertStmt), or a
+  begin..end / statement list one of whose DIRECT statements is such an assignment, divert or settled
+  nested list. Also a call that receives the variable as a bare argument -- the statement itself, or the
+  WHOLE condition of an if,
+ot allowed (if not Z19_UpperQI(.., acc_QI) then exit;, ORM3 uPLANLIST.PAS):
+  the read was reported MAY, so the flow lattice already counts that call as the write. Anything else inside
+  a conditional is not inspected (not a proof) and answers False. }
+function CaseArmSettles(const AArm: TTSNode; const ALowName: string; const ASrc: TBytes): Boolean;
+var
+  I  : Integer;
+  Lhs: TTSNode;
+  K  : string;
+begin
+  Result := False;
+  if AArm.IsNull then Exit;
+  if IsDivertStmt(AArm, ASrc) then Exit(True);
+  K := AArm.NodeType;
+  if (K = 'statement') and (AArm.NamedChildCount > 0) then Result := CaseArmSettles(AArm.NamedChild(0), ALowName, ASrc)
+  else if K = 'assignment' then
+  begin
+    Lhs := AArm.ChildByField('lhs');
+    Result := (not Lhs.IsNull) and (Lhs.NodeType = 'identifier') and (LowerCase(Trim(NodeStr(Lhs, ASrc))) = ALowName);
+  end
+  else if (K = 'block') or (K = 'statements') then
+  begin
+    for I := 0 to AArm.NamedChildCount - 1 do
+      if CaseArmSettles(AArm.NamedChild(I), ALowName, ASrc) then Exit(True);
+  end
+  else if (K = 'if') or (K = 'ifElse') then
+  begin
+    for I := 0 to AArm.NamedChildCount - 1 do
+      if not AArm.NamedChild(I).NodeType.StartsWith('k') then Exit(CallPassesVar(AArm.NamedChild(I), ALowName, ASrc));
+  end
+  else
+    Result := CallPassesVar(AArm, ALowName, ASrc);
+end;
+
+{ 1.68 FP168-MISC ORM3S-12: True when every label of the case arm AArm (the text before its body ABody) is a
+  name -- an enum member, a..b of names -- not a number or character literal. The ruling covers a case over
+  an ENUM: an integer selector (ItemIndex) has values outside its arms as a matter of course (-1). }
+function CaseLabelsAreNames(const AArm, ABody: TTSNode; const ASrc: TBytes): Boolean;
+var
+  Len: Integer;
+  Txt: string;
+begin
+  Result := False;
+  if ABody.IsNull then Exit;
+  Len := Integer(ABody.StartByte) - Integer(AArm.StartByte);
+  if Len <= 0 then Exit;
+  Txt := TEncoding.UTF8.GetString(ASrc, Integer(AArm.StartByte), Len);
+  Txt := Trim(Txt).TrimRight([':']);
+  Result := (Txt <> '') and TRegEx.IsMatch(Txt, '^\s*[A-Za-z_][\w.]*(\s*\.\.\s*[A-Za-z_][\w.]*)?(\s*,\s*[A-Za-z_][\w.]*(\s*\.\.\s*[A-Za-z_][\w.]*)?)*\s*$');
+end;
+{ 1.68 FP168-MISC ORM3S-12: True when the case selector ASel is a bare identifier the routine declares once with
+  a bare type name, and THIS unit declares a type of that name (CountVarDecls / CollectEnumMembers, the walk
+  FP168-FLOW's SelectorEnumMembers uses): such a case is FP168-FLOW's to judge -- full coverage silent there, a
+  missing member or an explicit-ordinal enum (gA = 1, gB = 5: the gap values are legal) a warning. }
+function SelectorTypeDeclaredHere(const ASel, ARoutine: TTSNode; const ASrc: TBytes): Boolean;
+var
+  I, Cnt, Seen: Integer;
+  Ty          : string;
+  Bad         : Boolean;
+  Root        : TTSNode;
+  Members     : TList<string>;
+begin
+  Result := False;
+  if ASel.IsNull or (ASel.NodeType <> 'identifier') then Exit;
+  Cnt := 0;
+  Ty  := '';
+  for I := 0 to ARoutine.NamedChildCount - 1 do
+    CountVarDecls(ARoutine.NamedChild(I), Trim(NodeStr(ASel, ASrc)), ASrc, Cnt, Ty);
+  if (Cnt <> 1) or not TRegEx.IsMatch(Ty, '^[a-z_][a-z0-9_]*$') then Exit;
+  Root := ARoutine;
+  while not Root.Parent.IsNull do Root := Root.Parent;
+  Seen := 0;
+  Bad  := False;
+  Members := TList<string>.Create;
+  try
+    CollectEnumMembers(Root, Ty, ASrc, Members, Seen, Bad);
+  finally
+    Members.Free;
+  end;
+  Result := Seen > 0;
+end;
+{ 1.68 FP168-MISC ORM3S-12: True when the case statement ACase has no else, at least one arm, every arm labelled
+  by names (CaseLabelsAreNames) and settling ALowName (CaseArmSettles), and a selector whose type this unit does
+  not declare -- a selector type this unit declares is FP168-FLOW's to judge (SelectorTypeDeclaredHere): covered
+  in full it is silent there, a missing member or an ordinal gap a true warning. The hint is for a selector whose
+  type this unit cannot list (another unit's enum, a field selector), which is the ORM3S-12 shape. }
+function UncoveredCaseSettles(const ACase, ARoutine: TTSNode; const ALowName: string; const ASrc: TBytes): Boolean;
+var
+  J     : Integer;
+  C, Sel: TTSNode;
+  Arms  : Integer;
+begin
+  Result := False;
+  Arms := 0;
+  Sel := Default(TTSNode);
+  for J := 0 to ACase.NamedChildCount - 1 do
+  begin
+    C := ACase.NamedChild(J);
+    if C.NodeType = 'kElse' then Exit;
+    if C.NodeType <> 'caseCase' then
+    begin
+      if Sel.IsNull and not C.NodeType.StartsWith('k') then Sel := C;
+      Continue;
+    end;
+    Inc(Arms);
+    if not CaseLabelsAreNames(C, C.ChildByField('body'), ASrc) then Exit;
+    if not CaseArmSettles(C.ChildByField('body'), ALowName, ASrc) then Exit;
+  end;
+  Result := (Arms > 0) and not SelectorTypeDeclaredHere(Sel, ARoutine, ASrc);
+end;
+{ 1.68 FP168-MISC ORM3S-12 (owner ruling OQ10: hint). True when a `case` statement with NO else, every arm of
+  which settles ALowName (CaseArmSettles) and is labelled by names (CaseLabelsAreNames), is an earlier sibling
+  of ARead -- or of one of its ancestors below ARoutine -- in a statement list. That case then lies on every path
+  to the read, and after it the variable is unassigned only on the path where the selector matches no arm. A
+  selector whose type THIS unit declares is left to FP168-FLOW (SelectorTypeDeclaredHere).
+  ALine: the case's 1-based line, else 0. }
+function ReadAfterUncoveredCase(const ARead, ARoutine: TTSNode; const ALowName: string; const ASrc: TBytes;
+  out ALine: Integer): Boolean;
+var
+  Cur, Par, Cs: TTSNode;
+  I           : Integer;
+begin
+  Result := False;
+  ALine := 0;
+  Cur := ARead;
+  while (not Cur.IsNull) and (Cur.StartByte >= ARoutine.StartByte) and (Cur.EndByte <= ARoutine.EndByte)
+        and not ((Cur.StartByte = ARoutine.StartByte) and (Cur.EndByte = ARoutine.EndByte)) do
+  begin
+    Par := Cur.Parent;
+    if Par.IsNull then Exit;
+    if (Par.NodeType = 'block') or (Par.NodeType = 'statements') then
+      for I := 0 to Par.NamedChildCount - 1 do
+      begin
+        Cs := Par.NamedChild(I);
+        if Cs.EndByte > Cur.StartByte then Break;
+        if (Cs.NodeType = 'statement') and (Cs.NamedChildCount > 0) then Cs := Cs.NamedChild(0);
+        if (Cs.NodeType = 'case') and UncoveredCaseSettles(Cs, ARoutine, ALowName, ASrc) then
+        begin
+          ALine := Integer(Cs.StartPoint.Row) + 1;
+          Exit(True);
+        end;
+      end;
+    Cur := Par;
+  end;
+end;
 { 1.68 FP168-FLOW (ORM3S-11, "DEB x13"): a `case` over an ENUM with no else whose labels name every
   member of the enum, and whose every arm either stores AName or leaves (raise / Exit):
 
@@ -5015,7 +5188,15 @@ var
                     path runs -- so calling it an error would assert something not
                     known. Definite -> error, may -> warning keeps the certainty
                     distinction the analysis actually computes. }
-                  if CurMay[RIx] then
+                  var CaseLine: Integer := 0;
+                  if CurMay[RIx] and ReadAfterUncoveredCase(It.Node, Cfg.RoutineNode, LowerCase(V.Name), PF.Src, CaseLine) then
+                    { 1.68 FP168-MISC ORM3S-12, owner ruling OQ10: the only unassigned path is a case selector that
+                      matches none of the arms (no else). Kept, as a hint: a value outside the arms is possible
+                      in principle (a cast, a later enum member) but is not what the analysis sees. }
+                    Emit('used-before-assignment', 'hint',
+                      Format('%s "%s" may be used before it is assigned: only when the case at line %d matches none of its arms (it has no else).',
+                             [UbaNoun(V), V.Name, CaseLine]), ROW, COL)
+                  else if CurMay[RIx] then
                   begin
                     { A recognised witness-flag pairing says POSSIBLE and names the
                       flag. It is not suppressed, because the pairing cannot be
