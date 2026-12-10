@@ -2632,19 +2632,31 @@ begin
   Result:= ResolveActiveBuild(ADproj, EffectiveIndexPlatform(APlatform, ADproj), AConfig, True);
 end;
 
-/// <summary>The build an `index --all` section preprocesses with: the active build of its
-/// .dproj when it is a single-project closure section, the built-ins build otherwise.</summary>
+/// <summary>The build an `index --all` section preprocesses with: the active build of the
+/// FIRST .dproj root of a closure section (manifest order), the built-ins build otherwise.</summary>
 /// <param name="AItem">The plan section.</param>
 /// <param name="ABuildConfig">--build-config; '' = the project's own active config.</param>
-/// <returns>The resolved build (Dproj = '' for library / folder / multi-root sections).</returns>
+/// <returns>The resolved build (Dproj = '' for library / folder sections and for a closure
+/// section that lists no .dproj).</returns>
+/// <remarks>1.68.2 lane IDX: a multi-root closure section (DragLint-Cli = drag-lint.dproj +
+/// ChartsTests.dpr) used to get the built-ins build, i.e. the manifest's defaultPlatform (Win32)
+/// and no cfg limb, while `index --project drag-lint.dproj` on the SAME database resolved the
+/// .dproj's Win64 Debug build. The two fingerprints differed, so every switch between the entry
+/// points re-parsed the whole database. Taking the first .dproj root makes `index --all` stamp
+/// exactly what `index --project &lt;that .dproj&gt;` stamps; the other roots are preprocessed with
+/// that project's defines (a database carries ONE build).</remarks>
 function SectionIndexBuild(const AItem: TPlanSection; const ABuildConfig: string): TActiveBuild;
 var
   Dproj: string;
 begin
   Dproj:= '';
-  if (AItem.Mode = smClosure) and (Length(AItem.Roots) = 1) and
-     SameText(ExtractFileExt(AItem.Roots[0]), '.dproj') then
-    Dproj:= AItem.Roots[0];
+  if AItem.Mode = smClosure then
+    for var Root: string in AItem.Roots do
+      if SameText(ExtractFileExt(Root), '.dproj') then
+      begin
+        Dproj:= Root;
+        Break;
+      end;
   Result:= ResolveIndexBuild(Dproj, AItem.Platform, ABuildConfig);
 end;
 
@@ -4180,9 +4192,9 @@ begin
     Indexer:= TIndexer.Create(Store, [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create], ADocs);
 
     // PP-Task-9: per-config directive resolution for this section (default ON).
-    // A single-project closure section resolves defines from its .dproj; every
-    // other section uses the platform built-ins (library sections carry their
-    // platform; a closure section takes its .dproj's active Platform; folder/multi-root
+    // A closure section resolves defines from its first .dproj root (1.68.2 IDX:
+    // multi-root sections too, so `index --project` agrees); every other section
+    // uses the platform built-ins (library sections carry their platform; folder
     // sections and a project naming none are Win32 -- ruling a3).
 
     // Resolve the section profile ONCE and reuse it for both the indexer and
