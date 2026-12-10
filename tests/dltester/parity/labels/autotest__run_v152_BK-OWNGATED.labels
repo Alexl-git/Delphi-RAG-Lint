@@ -1,0 +1,22 @@
+GA control: statement if is cyclomatic 2	static+runtime	1	
+GA control: no branch is cyclomatic 1	static+runtime	1	
+GA control: statement if is cognitive 1	static+runtime	1	
+GA cyclomatic counts each if-expression (2 -> 3)	static+runtime	1	
+GA cyclomatic counts an else-if expression chain (3)	static+runtime	1	
+GA cyclomatic counts if-expression under an if (3)	static+runtime	1	
+GA cognitive: two flat if-expressions = 2	static+runtime	1	
+GA cognitive: else-if expression arm is hybrid (+1) = 2	static+runtime	1	
+GA cognitive: if-expression nested in an if pays nesting = 3	static+runtime	1	
+EX index built	static+runtime	1	
+EX control: bare Use(cbvBare) reports under used-before-assignment	static+runtime	1	
+EX default run: G.Take(tbvDefinite) reports under used-before-assignment, error	static+runtime	1	
+EX default run: G.TakeC(tbvConst) reports (const counts as by value)	static+runtime	1	
+EX default run: possible path is a warning	static+runtime	1	
+EX reports once, on the call line	static+runtime	1	
+EX negative: <*> silent	static+runtime	2	
+EX the old id never appears in a finding	static+runtime	1	
+EX --rule used-before-assignment runs the by-value pass	static+runtime	1	
+EX lint-all default reports the by-value site	static+runtime	1	
+EX control: lint-all default reports the bare site	static+runtime	1	
+EX catalogue: old id removed	static+runtime	1	
+EX catalogue: used-before-assignment listed	static+runtime	1	
