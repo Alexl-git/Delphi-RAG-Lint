@@ -1,0 +1,2 @@
+# Negative control for local-field-prefix: locals without the F prefix stay silent.
+!local-field-prefix

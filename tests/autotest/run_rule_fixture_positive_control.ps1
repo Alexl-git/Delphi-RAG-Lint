@@ -274,6 +274,9 @@ $OwnRunner = @{
     'datamodule-component-unused' = 'tests\autotest\run_v167_DATAMOD2.ps1'
     'datamodule-ui-unit-in-uses' = 'tests\autotest\run_v167_DATAMOD2.ps1'
     'dataset-shared-by-unrelated-forms' = 'tests\autotest\run_v167_DATAMOD2.ps1'
+    # 1.68 SCAGAPS: byte-level rules -- a tests\lint fixture would need non-ASCII bytes (encoding guard exempts only 5 named files); run_v151_TXT_chars.ps1 builds them at run time
+    'source-utf8-without-bom' = 'tests\autotest\run_v151_TXT_chars.ps1'
+    'source-non-ascii' = 'tests\autotest\run_v151_TXT_chars.ps1'
 }
 function HasOwnRunner([string]$Id, [hashtable]$Map = $OwnRunner) {
   if (-not $Map.ContainsKey($Id)) { return $false }

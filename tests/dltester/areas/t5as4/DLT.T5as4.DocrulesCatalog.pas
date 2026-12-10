@@ -1,7 +1,7 @@
 unit DLT.T5as4.DocrulesCatalog;
 
-/// <summary>Twin of run_docrules_catalog.ps1: the documentation rules and the built-in total are pinned in `rules --json --rules-dir <repo>\rules` (source, category, default_enabled, fixable, default_severity; 467 built-ins, 8 in the documentation category).</summary>
-/// <remarks>24 runner checks -> 24 tests, 1:1 (ids c01..c24). The runner skips the per-rule checks when a rule is absent; the twin does the same, so an absent rule fails its `present` test and the per-rule tests report "never ran". The engine is spawned (TT4.RulesJson). The expected built-in total is 395 + 27 + 17 + 28 as in the runner. Category t5as4.</remarks>
+/// <summary>Twin of run_docrules_catalog.ps1: the documentation rules and the built-in total are pinned in `rules --json --rules-dir <repo>\rules` (source, category, default_enabled, fixable, default_severity; 471 built-ins, 9 in the documentation category).</summary>
+/// <remarks>24 runner checks -> 24 tests, 1:1 (ids c01..c24). The runner skips the per-rule checks when a rule is absent; the twin does the same, so an absent rule fails its `present` test and the per-rule tests report "never ran". The engine is spawned (TT4.RulesJson). The expected built-in total is 395 + 27 + 17 + 28 + 4 as in the runner (v168 SCAGAPS +4, +1 documentation: param-name-mismatch). Category t5as4.</remarks>
 
 interface
 
@@ -59,8 +59,8 @@ uses
   DLT.T5as4.Common;
 
 const
-  EXPECTED_BUILTINS = 395 + 27 + 17 + 28;
-  EXPECTED_DOC_BUILTINS = 8;
+  EXPECTED_BUILTINS = 395 + 27 + 17 + 28 + 4;
+  EXPECTED_DOC_BUILTINS = 9;
 
 procedure TDLT5as4DocrulesCatalogTest.SetupFixture;
 begin
