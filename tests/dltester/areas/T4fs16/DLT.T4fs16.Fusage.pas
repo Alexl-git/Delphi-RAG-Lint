@@ -69,7 +69,7 @@ begin
   Result:= string.Join(pSep, pLines);
 end;
 
-procedure NewFixture(pFx: TC4Fx; const pDir: string; pWithIdCode, pWithIdGrid: Boolean);
+procedure NewFixture(pFx: TC4Fx; const pDir: string; pWithIdCode, pWithIdGrid: Boolean);  // dl:ok boolean-flag-parameter@85fc -- REVIEWED 2026-12-09 DTEST4F: twin helper mirrors the runner switch parameter
 begin
   var Pas: string:= 'unit Unit1;'#10#10'interface'#10#10'implementation'#10#10'uses'#10'  FireDAC.Comp.Client;'#10#10'procedure Touch(pQuery: TFDQuery);'#10'begin'#10;
   if pWithIdCode then Pas:= Pas + '  pQuery.FieldByName(''ID'').AsInteger := 1;'#10;
@@ -108,7 +108,7 @@ begin
   for var I: Integer:= 0 to High(pNames) do
   begin
     var N: string:= '''' + pNames[I].Replace('''', '''''') + '''';
-    var Ln: string:= IntToStr(10 + I);
+    var Ln: string:= IntToStr(10 + I);  // dl:ok magic-literal@bf85 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
     TH2.Exec(pDb, 'insert into ds_field_accesses values (' + F + ', ' + S + ', ' + IntToStr(I) + ', ''read'', ' + Ln + ', 3, ''FieldByName'', ''pQuery'', ' + N + ', ' + N +  // dl:ok sql-injection-concat@a19e -- REVIEWED 2026-12-09 DTEST4F: scratch fixture DB of the twin; values are the runner own seed constants
       ', ''literal'', ' + N + ', ''AsInteger'', '''', '''', -1, '''', 0, 0, 0, 0, ' + Ln + ', 3)');
   end;
@@ -135,7 +135,7 @@ begin
   Result:= '';
   pFound:= False;
   var U: TJSONValue:= (if pParsed is TJSONObject then TJSONObject(pParsed).GetValue('usage') else nil);
-  if not (U is TJSONArray) then Exit;
+  if not (U is TJSONArray) then Exit;  // dl:ok is-not-operator@776e -- REVIEWED 2026-12-09 DTEST4F: mirrors the runner -not (... -is ...) condition; same truth table
   for var E: TJSONValue in TJSONArray(U) do
     if (E is TJSONObject) and SameText(TJSONObject(E).GetValue('field').Value, pField) then
     begin
@@ -164,7 +164,7 @@ begin
   end;
 end;
 
-procedure TDLT4fs16FusageTest.SetupFixture;
+procedure TDLT4fs16FusageTest.SetupFixture;  // dl:ok too-many-exit-points@38c9 -- REVIEWED 2026-12-09 DTEST4F: guard-clause Exit per runner SKIP/FAIL arm, one per runner condition
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4fs16-fusage');

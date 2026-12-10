@@ -60,7 +60,7 @@ type
   /// <summary>One scenario row of the runner's $scenarios table.</summary>
   TSc = class
   public
-    Id, Name, FileName, Log: string;
+    Id, Name, FileName, LogRx: string;
     Edits, Known: TArray<string>;
     Names: Integer;
     KeepAll, Control, Hatch: Boolean;
@@ -134,14 +134,14 @@ begin
   Add('S16', 'head of a 12-hop receiver chain changes type', 'uChain.pas', ['    N2: TC2;', '    N2: Integer;']);
   var S17: TSc:= Add('S17', 'field type change under an inline var, a with, an overload argument', 'uChain.pas',
     ['    Item: TDt;', '    Item: TOt;', '    List: TArray<TDt>;', '    List: TArray<TOt>;']);
-  S17.Log:= 'by typed use in [1-9]';
+  S17.LogRx:= 'by typed use in [1-9]';
   Add('S18', 'function result change under an inline var', 'uChain.pas', ['function Make: TDt;', 'function Make: TOt;', 'function TBox.Make: TDt;', 'function TBox.Make: TOt;']);
   Add('S19', 'ancestor changed, both ancestors in the file', 'uChain.pas', ['TLocalKid = class(TLocalAnc)', 'TLocalKid = class(TLocalAnc2)']);
   Add('S20', 'class helper retargeted', 'uChain.pas', ['class helper for TDt', 'class helper for TOt']);
   Add('S21', 'type alias retargeted', 'uChain.pas', ['TAlias = TDt;', 'TAlias = TOt;']);
   var S22: TSc:= Add('S22', 'added field hides an inherited one', 'uChain.pas', ['  public' + CrLf + '    procedure Dummy;',
     '  public' + CrLf + '    Field: TOt;' + CrLf + '    Items: TArray<TOt>;' + CrLf + '    procedure Dummy;']);
-  S22.Log:= 'follow-up pass 1';
+  S22.LogRx:= 'follow-up pass 1';
   Add('S23', 'field with a common name added', 'uChain.pas', ['    Item: TDt;', '    Item: TDt;' + CrLf + '    Count: Integer;']).Names:= 1;
   Add('HATCH', 'blank line, DRAGLINT_NO_SYMBOL_ID_REUSE=1', 'uLeaf.pas', ['unit uLeaf;', CrLf + 'unit uLeaf;']).Hatch:= True;
   Result:= List;
@@ -170,8 +170,8 @@ begin
       Add(Lbl(S, 'reuse incremental = full reindex (0 diff rows)'));
       if S.Names > 0 then
         Add(Lbl(S, IntToStr(S.Names) + ' name(s) in the name scope (no closure over names)'));
-      if S.Log <> '' then
-        Add(Lbl(S, 'the log says /' + S.Log + '/'));
+      if S.LogRx <> '' then
+        Add(Lbl(S, 'the log says /' + S.LogRx + '/'));
       if S.KeepAll then
       begin
         Add(Lbl(S, 'A1 every symbol id of the file kept'));
@@ -425,8 +425,8 @@ begin
       N:= StrToInt(M.Groups[6].Value);
     FRec.Add(Lbl(Sc, IntToStr(Sc.Names) + ' name(s) in the name scope (no closure over names)'), N = Sc.Names, IntToStr(N));
   end;
-  if Sc.Log <> '' then
-    FRec.Add(Lbl(Sc, 'the log says /' + Sc.Log + '/'), TT16.Rx(OutR, Sc.Log), Head(OutR));
+  if Sc.LogRx <> '' then
+    FRec.Add(Lbl(Sc, 'the log says /' + Sc.LogRx + '/'), TT16.Rx(OutR, Sc.LogRx), Head(OutR));
 
   var Kept, Base, After: Integer;
   var KText: string;

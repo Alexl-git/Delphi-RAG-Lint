@@ -146,7 +146,7 @@ begin
     Result:= Result + [IdOf(C)];
 end;
 
-procedure TDLT4fs16V153GrammarSubrangeTest.SetupFixture;
+procedure TDLT4fs16V153GrammarSubrangeTest.SetupFixture;  // dl:ok cyclomatic-complexity@a3eb -- REVIEWED 2026-12-09 DTEST4F: one routine per runner check block, check for check; splitting would separate arms the runner keeps together
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4fs16-subrange');

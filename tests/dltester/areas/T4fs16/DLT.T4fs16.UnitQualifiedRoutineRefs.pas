@@ -79,7 +79,7 @@ begin
     for var Nm: string in ['Hooked', 'Passed', 'Valued'] do
       if TT3.Go(Fx, ['query', 'find-callers', '--name', Nm, '--db', TT4fDb.Guard(Fx.Db)]).StdOut.ToLower.Contains('uconsumer.pas') then
         Inc(Seen);
-    FRec.Add('6 find-callers resolves all three qualified call sites', Seen = 3, IntToStr(Seen) + ' of 3');
+    FRec.Add('6 find-callers resolves all three qualified call sites', Seen = 3, IntToStr(Seen) + ' of 3');  // dl:ok magic-literal@700d -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
   finally
     Fx.Free;
   end;

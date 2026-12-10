@@ -36,7 +36,7 @@ type
     /// <param name="pArgs">Engine arguments.</param>
     /// <param name="pExe">The engine to spawn (empty = the private engine under test).</param>
     /// <returns>Exit code and captured output.</returns>
-    class function Eng(const pWork: string; const pArgs: array of string; const pExe: string = ''): TDLProcResult;
+    class function Eng(const pWork: string; const pArgs: array of string; const pExe: string = ''): TDLProcResult;  // dl:ok default-parameter@37dd -- REVIEWED 2026-12-09 DTEST4F: twin helper mirrors the runner default argument
     /// <summary>The runners' Invoke-Rows: `sql --json` rows mapped onto the column names (columns may be objects with a name or plain strings).</summary>
     /// <param name="pWork">Child cwd.</param>
     /// <param name="pDb">Scratch DB.</param>
@@ -44,7 +44,7 @@ type
     /// <param name="pLimit">The --limit value (empty = none).</param>
     /// <param name="pExe">The engine to spawn (empty = the private engine under test).</param>
     /// <returns>The rows; empty on a non-zero exit or unparsable output.</returns>
-    class function Rows(const pWork, pDb, pQuery: string; const pLimit: string = ''; const pExe: string = ''): TTwinRows;
+    class function Rows(const pWork, pDb, pQuery: string; const pLimit: string = ''; const pExe: string = ''): TTwinRows;  // dl:ok default-parameter@23c6 -- REVIEWED 2026-12-09 DTEST4F: twin helper mirrors the runner default argument
     /// <summary>The runners' "Substring(IndexOf) ... ConvertFrom-Json": the first JSON array or object in pText, parsed.</summary>
     /// <param name="pText">Engine output.</param>
     /// <returns>The value (the caller frees it); nil when none parses.</returns>
@@ -126,17 +126,17 @@ begin
   if I >= 0 then Result:= TJSONObject.ParseJSONValue(pText.Substring(I));
 end;
 
-class function TH2.Rows(const pWork, pDb, pQuery, pLimit, pExe: string): TTwinRows;
+class function TH2.Rows(const pWork, pDb, pQuery, pLimit, pExe: string): TTwinRows;  // dl:ok method-order@a321 -- REVIEWED 2026-12-09 DTEST4F: body order follows the unit helper grouping; no behaviour effect
 begin
   Result.Cols:= nil;
   Result.Rows:= nil;
   var R: TDLProcResult;
-  if pLimit = '' then R:= Eng(pWork, ['sql', '--db', pDb, '--json', '--query', pQuery], pExe)
+  if pLimit = '' then R:= Eng(pWork, ['sql', '--db', pDb, '--json', '--query', pQuery], pExe)  // dl:ok ifthen-to-if-expression@fd40 -- REVIEWED 2026-12-09 DTEST4F: both branches kept as in the runner so each arm maps to one runner statement
   else R:= Eng(pWork, ['sql', '--query', pQuery, '--db', pDb, '--json', '--limit', pLimit], pExe);
   if R.ExitCode <> 0 then Exit;
   var J: TJSONValue:= JsonOf(R.StdOut);
   try
-    if not (J is TJSONObject) then Exit;
+    if not (J is TJSONObject) then Exit;  // dl:ok is-not-operator@0c27 -- REVIEWED 2026-12-09 DTEST4F: mirrors the runner -not (... -is ...) condition; same truth table
     var Cs: TJSONValue:= TJSONObject(J).GetValue('columns');
     if Cs is TJSONArray then
       for var C: TJSONValue in TJSONArray(Cs) do

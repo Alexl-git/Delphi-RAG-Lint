@@ -99,7 +99,7 @@ begin
 end;
 
 /// <summary>The runner's `index` helper of the I group: the idx_refs_file_line count, after an optional drop.</summary>
-function IdxCount(const pDb: string; pDrop: Boolean): string;
+function IdxCount(const pDb: string; pDrop: Boolean): string;  // dl:ok boolean-flag-parameter@931b -- REVIEWED 2026-12-09 DTEST4F: twin helper mirrors the runner switch parameter
 begin
   if pDrop then
     TS8Sql.Exec(pDb, 'DROP INDEX IF EXISTS idx_refs_file_line');
@@ -160,7 +160,7 @@ begin
       var All: TArray<TRow>:= Where(RowsOf(Fx, DbC), function(const R: TRow): Boolean begin Result:= R.DstKind = 'arg'; end);
       var At: TFunc<string, TArray<TRow>>:= function(pMark: string): TArray<TRow>
         begin
-          var L: Integer:= (if Marks.ContainsKey(pMark) then Marks[pMark] else -2);
+          var L: Integer:= (if Marks.ContainsKey(pMark) then Marks[pMark] else -2);  // dl:ok magic-literal@57f4 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
           Result:= Where(All, function(const R: TRow): Boolean begin Result:= R.DstLine = L; end);
         end;
       var NoClass: TPred:= function(const R: TRow): Boolean begin Result:= R.ValClass <> ''; end;
@@ -192,7 +192,7 @@ begin
       FRec.Add('C-KEEP bare CharLength (the unit function): value row, val_class int',
         Has(At('M-BARE'), function(const R: TRow): Boolean begin Result:= (R.SrcKind = 'ref') and (R.ValClass = 'int'); end), Cls('M-BARE'));
       FRec.Add('C-KEEP the unit variable GRate: Currency keeps its class beside a local GRate: string elsewhere',
-        Has(At('M-GLOBAL'), function(const R: TRow): Boolean begin Result:= (R.SrcKind = 'global') and (R.ValClass = 'currency'); end), Cls('M-GLOBAL'));
+        Has(At('M-GLOBAL'), function(const R: TRow): Boolean begin Result:= (R.SrcKind = 'global') and (R.ValClass = 'currency'); end), Cls('M-GLOBAL'));  // dl:ok duplicate-code@61cf -- REVIEWED 2026-12-09 DTEST4F: repeated arms mirror repeated runner blocks one for one
       FRec.Add('C-KEEP the local GRate: string: POSITIVE CONTROL -- the parameter reaches the sink through it', Has(At('M-LOCAL'), Recv), Cls('M-LOCAL'));
       FRec.Add('C-KEEP the local GRate: string has no class', not Has(At('M-LOCAL'), NoClass), Cls('M-LOCAL'));
       FRec.Add('C-OWN TOrderA.FCode: Integer: POSITIVE CONTROL -- the pre-1.56 field row is kept',

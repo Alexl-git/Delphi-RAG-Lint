@@ -142,7 +142,7 @@ end;
 function Plan(const pDb: string): string;
 begin
   var R: TArray<TArray<string>>:= TS16Sqlite.Rows(pDb, 'EXPLAIN QUERY PLAN DELETE FROM symbol_search_fts_data WHERE id>=1 AND id<=2');
-  Result:= (if (Length(R) > 0) and (Length(R[0]) > 3) then R[0][3] else '');
+  Result:= (if (Length(R) > 0) and (Length(R[0]) > 3) then R[0][3] else '');  // dl:ok magic-literal@cc57 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
 end;
 
 function Stat(const pDb: string): string;
@@ -223,7 +223,7 @@ begin
       C0:= Counts(Db);
       FRec.Add('S2b a reader beside it sees no half index (all rows with their FTS5 entry, or none)', TRegEx.IsMatch(C0, '^(0 0|12\d\d 12\d\d) 1200$'), C0);
       Q:= RunExe(Fx, ['query', '--concept', 'lantern', '--db', TT4fDb.Guard(Db)]);
-      FRec.Add('S2c query --concept beside it answers (0) or says not ready (3)', (Q.Code = 0) or (Q.Code = 3), 'exit=' + IntToStr(Q.Code));
+      FRec.Add('S2c query --concept beside it answers (0) or says not ready (3)', (Q.Code = 0) or (Q.Code = 3), 'exit=' + IntToStr(Q.Code));  // dl:ok magic-literal@1f85 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
       if Held then
         Pipe.Kill;
       Pipe.WaitExit(StartTimeoutMs);

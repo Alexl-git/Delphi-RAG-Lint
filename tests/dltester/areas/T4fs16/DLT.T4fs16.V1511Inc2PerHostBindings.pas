@@ -119,7 +119,7 @@ begin
     begin
       var R: TTwinRows:= TH2.Rows(pWork, pDb, 'SELECT COALESCE(tf.path, '''') AS target, COALESCE(s.start_line, 0) AS tline FROM refs r JOIN files f ON f.id = r.file_id ' +
         'LEFT JOIN symbols s ON s.id = r.symbol_id LEFT JOIN files tf ON tf.id = s.file_id ' +
-        'WHERE f.path LIKE ''%PhShared.inc'' AND r.name_text = ''' + pName + ''' AND r.start_line = ' + IntToStr(pLine));  // dl:ok sql-injection-concat@ee11 -- REVIEWED 2026-12-09 DTEST4F: scratch fixture DB, name and line are constants of the runner own checks
+        'WHERE f.path LIKE ''%PhShared.inc'' AND r.name_text = ''' + pName + ''' AND r.start_line = ' + IntToStr(pLine));
       if R.Count <> 1 then Exit('<' + IntToStr(R.Count) + ' refs>');
       Result:= (if R.Cell(0, 'target') = '' then '' else Leaf(R.Cell(0, 'target')) + ':' + R.Cell(0, 'tline'));
     end;
@@ -212,7 +212,7 @@ begin
       if (SiteCount = 1) and (Fc is TJSONArray) then
         for var E: TJSONValue in TJSONArray(Fc) do
           if (E is TJSONObject) and (TJSONObject(E).GetValue('file_path') <> nil) and SameText(Leaf(TJSONObject(E).GetValue('file_path').Value), 'PhShared.inc') and
-            (StrToIntDef(TJSONObject(E).GetValue('start_line').Value, -1) = 3) then
+            (StrToIntDef(TJSONObject(E).GetValue('start_line').Value, -1) = 3) then  // dl:ok magic-literal@14ba -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
             Exact:= (TJSONObject(E).GetValue('resolution') <> nil) and SameText(TJSONObject(E).GetValue('resolution').Value, 'exact');
       FRec.Add(IdRExact, (SiteCount = 1) and Exact);
     finally

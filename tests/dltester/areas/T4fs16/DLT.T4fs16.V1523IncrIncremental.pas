@@ -70,7 +70,7 @@ const
 
 function Edits: TArray<TEdit>;
 begin
-  SetLength(Result, 3);
+  SetLength(Result, 3);  // dl:ok magic-literal@84f2 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
   Result[0].Name:= EditNames[0];
   Result[0].FileRel:= 'sub\incnear_opt.inc';
   Result[0].Text:= '{$DEFINE NEAR_ON}';

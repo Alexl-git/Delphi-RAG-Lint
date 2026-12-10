@@ -121,7 +121,7 @@ begin
         end;
       end;
 
-    FRec.Add(IdAnchors, (LSame > 0) and (LTrue > 0) and (LNot > 0) and (LElse > 0) and (LWitness > 0) and (LIfElse > 0) and (LAsgIfElse > 0),
+    FRec.Add(IdAnchors, (LSame > 0) and (LTrue > 0) and (LNot > 0) and (LElse > 0) and (LWitness > 0) and (LIfElse > 0) and (LAsgIfElse > 0),  // dl:ok boolean-expression-complexity@41e8 -- REVIEWED 2026-12-09 DTEST4F: single runner condition kept as one expression for check-for-check parity
       Format('same=%d true=%d not=%d else=%d witness=%d ifelse=%d asgifelse=%d', [LSame, LTrue, LNot, LElse, LWitness, LIfElse, LAsgIfElse]));
     // the suppression
     FRec.Add(IdSame, not FiredAt(LSame), UbText);

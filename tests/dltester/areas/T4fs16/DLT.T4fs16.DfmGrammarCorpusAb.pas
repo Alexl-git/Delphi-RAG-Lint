@@ -65,7 +65,7 @@ type
 
   TVerdicts = TDictionary<string, string>;
 
-function Export_(pLib: HMODULE; const pName: string): Pointer;
+function Export_(pLib: HMODULE; const pName: string): Pointer;  // dl:ok method-pascalcase@8580 -- REVIEWED 2026-12-09 DTEST4F: name follows the runner export helper for label parity
 begin
   Result:= GetProcAddress(pLib, PChar(pName));
   if Result = nil then
@@ -89,28 +89,28 @@ begin
     var B0: Integer:= pB[I];
     var Extra: Integer;
     var Cp, Min: UInt32;
-    if B0 < $80 then
+    if B0 < $80 then  // dl:ok magic-literal@af24 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
     begin
       Inc(I);
       Continue;
     end
-    else if (B0 >= $C2) and (B0 <= $DF) then
+    else if (B0 >= $C2) and (B0 <= $DF) then  // dl:ok manual-inrange@7b2c, magic-literal@7b2c -- REVIEWED 2026-12-09 DTEST4F: byte-range test written as in the runner UTF-8 decode, bounds kept literal for parity; REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
     begin
       Extra:= 1;
-      Cp:= B0 and $1F;
-      Min:= $80;
+      Cp:= B0 and $1F;  // dl:ok magic-literal@6994 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
+      Min:= $80;  // dl:ok magic-literal@48de -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
     end
-    else if (B0 >= $E0) and (B0 <= $EF) then
+    else if (B0 >= $E0) and (B0 <= $EF) then  // dl:ok manual-inrange@f8d1, magic-literal@f8d1 -- REVIEWED 2026-12-09 DTEST4F: byte-range test written as in the runner UTF-8 decode, bounds kept literal for parity; REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
     begin
       Extra:= 2;
-      Cp:= B0 and $0F;
-      Min:= $800;
+      Cp:= B0 and $0F;  // dl:ok magic-literal@0dc1 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
+      Min:= $800;  // dl:ok magic-literal@9723 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
     end
-    else if (B0 >= $F0) and (B0 <= $F4) then
+    else if (B0 >= $F0) and (B0 <= $F4) then  // dl:ok manual-inrange@97e6, magic-literal@97e6 -- REVIEWED 2026-12-09 DTEST4F: byte-range test written as in the runner UTF-8 decode, bounds kept literal for parity; REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
     begin
-      Extra:= 3;
-      Cp:= B0 and $07;
-      Min:= $10000;
+      Extra:= 3;  // dl:ok magic-literal@5a1c -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
+      Cp:= B0 and $07;  // dl:ok magic-literal@8581 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
+      Min:= $10000;  // dl:ok magic-literal@bb40 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
     end
     else
       Exit(False);
@@ -119,11 +119,11 @@ begin
     for var J: Integer:= 1 to Extra do
     begin
       var C: Integer:= pB[I + J];
-      if (C and $C0) <> $80 then
+      if (C and $C0) <> $80 then  // dl:ok magic-literal@035d -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
         Exit(False);
-      Cp:= (Cp shl 6) or UInt32(C and $3F);
+      Cp:= (Cp shl 6) or UInt32(C and $3F);  // dl:ok magic-literal@3ff3 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
     end;
-    if (Cp < Min) or ((Cp >= $D800) and (Cp <= $DFFF)) or (Cp > Utf8Max4) then
+    if (Cp < Min) or ((Cp >= $D800) and (Cp <= $DFFF)) or (Cp > Utf8Max4) then  // dl:ok manual-inrange@1692, magic-literal@1692 -- REVIEWED 2026-12-09 DTEST4F: byte-range test written as in the runner UTF-8 decode, bounds kept literal for parity; REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
       Exit(False);
     I:= I + Extra + 1;
   end;
@@ -132,16 +132,16 @@ end;
 
 function ToUtf8(const pB: TBytes): TBytes;
 begin
-  var Ansi: TEncoding:= TEncoding.GetEncoding(1252);
+  var Ansi: TEncoding:= TEncoding.GetEncoding(1252);  // dl:ok large-magic-number@73df, magic-literal@73df -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the runner literal; same value as the PowerShell runner; REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
   try
-    if (Length(pB) >= BomLen) and (pB[0] = $EF) and (pB[1] = $BB) and (pB[2] = $BF) then
+    if (Length(pB) >= BomLen) and (pB[0] = $EF) and (pB[1] = $BB) and (pB[2] = $BF) then  // dl:ok magic-literal@e227 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
     begin
       var R: TBytes:= Copy(pB, BomLen, Length(pB) - BomLen);
       Exit(if ValidUtf8(R, 0) then R else TEncoding.UTF8.GetBytes(Ansi.GetString(R)));
     end;
-    if (Length(pB) >= 2) and (pB[0] = $FF) and (pB[1] = $FE) then
+    if (Length(pB) >= 2) and (pB[0] = $FF) and (pB[1] = $FE) then  // dl:ok magic-literal@9a39 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
       Exit(TEncoding.UTF8.GetBytes(TEncoding.Unicode.GetString(pB, 2, Length(pB) - 2)));
-    if (Length(pB) >= 2) and (pB[0] = $FE) and (pB[1] = $FF) then
+    if (Length(pB) >= 2) and (pB[0] = $FE) and (pB[1] = $FF) then  // dl:ok magic-literal@0c37 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
       Exit(TEncoding.UTF8.GetBytes(TEncoding.BigEndianUnicode.GetString(pB, 2, Length(pB) - 2)));
     Result:= (if ValidUtf8(pB, 0) then pB else TEncoding.UTF8.GetBytes(Ansi.GetString(pB)));
   finally
@@ -172,8 +172,8 @@ begin
     var Verdict: string;
     try
       var Raw: TBytes:= TFile.ReadAllBytes(Path);
-      if ((Length(Raw) >= 4) and (Raw[0] = Ord('T')) and (Raw[1] = Ord('P')) and (Raw[2] = Ord('F')) and (Raw[3] = Ord('0'))) or
-        ((Length(Raw) >= 3) and (Raw[0] = $FF) and (Raw[1] = $0A) and (Raw[2] = 0)) then
+      if ((Length(Raw) >= 4) and (Raw[0] = Ord('T')) and (Raw[1] = Ord('P')) and (Raw[2] = Ord('F')) and (Raw[3] = Ord('0'))) or  // dl:ok boolean-expression-complexity@031a, magic-literal@031a -- REVIEWED 2026-12-09 DTEST4F: single runner condition kept as one expression for check-for-check parity; REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
+        ((Length(Raw) >= 3) and (Raw[0] = $FF) and (Raw[1] = $0A) and (Raw[2] = 0)) then  // dl:ok magic-literal@7aa8 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
         Verdict:= 'BIN'
       else
       begin
@@ -237,10 +237,10 @@ begin
     else
     begin
       var Roots: TArray<string>;
-      if Env('ROOTS') <> '' then
+      if Env('ROOTS') <> '' then  // dl:ok ifthen-to-if-expression@74b0 -- REVIEWED 2026-12-09 DTEST4F: both branches kept as in the runner so each arm maps to one runner statement
         Roots:= Env('ROOTS').Split([';'])
       else
-        Roots:= TArray<string>.Create('C:\Program Files (x86)\Embarcadero\Studio\37.0\source', 'C:\Program Files (x86)\DevExpress\VCL', 'C:\Users\Public\Documents\Embarcadero\Studio\37.0\Samples');
+        Roots:= TArray<string>.Create('C:\Program Files (x86)\Embarcadero\Studio\37.0\source', 'C:\Program Files (x86)\DevExpress\VCL', 'C:\Users\Public\Documents\Embarcadero\Studio\37.0\Samples');  // dl:ok hardcoded-absolute-path@d884 -- REVIEWED 2026-12-09 DTEST4F: the runner own default corpus roots, kept verbatim for parity; the twin only reads them when present
       for var R: string in Roots do
         if TDirectory.Exists(R) then
         begin
@@ -258,7 +258,7 @@ begin
     if Env('NOCONTROL') <> '1' then
     begin
       var Ctl: TArray<string>;
-      if Env('CONTROLS') <> '' then
+      if Env('CONTROLS') <> '' then  // dl:ok ifthen-to-if-expression@fccd -- REVIEWED 2026-12-09 DTEST4F: both branches kept as in the runner so each arm maps to one runner statement
         Ctl:= Env('CONTROLS').Split([';'])
       else
         Ctl:= TArray<string>.Create(TDLPaths.Repo('tests\fixtures\dfm-nonascii\FormAnsi.dfm'), TDLPaths.Repo('tests\fixtures\dfm-nonascii\FormUtf8.dfm'));

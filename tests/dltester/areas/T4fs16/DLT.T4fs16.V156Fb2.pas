@@ -114,7 +114,7 @@ begin
   var V: TJSONValue:= Member(pO, pKey);
   if V is TJSONArray then
     for var E: TJSONValue in TJSONArray(V) do Result:= Result + [E]
-  else if (V <> nil) and not (V is TJSONNull) then Result:= [V];
+  else if (V <> nil) and not (V is TJSONNull) then Result:= [V];  // dl:ok is-not-operator@0ffe -- REVIEWED 2026-12-09 DTEST4F: mirrors the runner -not (... -is ...) condition; same truth table
 end;
 
 { The runner's truthiness of a JSON member: true / non-zero / non-empty. }
@@ -130,7 +130,7 @@ function Strs(const pItems: TArray<TJSONValue>): TArray<string>;
 begin
   Result:= nil;
   for var E: TJSONValue in pItems do
-    if not (E is TJSONNull) and (E.Value <> '') then Result:= Result + [E.Value];
+    if not (E is TJSONNull) and (E.Value <> '') then Result:= Result + [E.Value];  // dl:ok is-not-operator@6cfe -- REVIEWED 2026-12-09 DTEST4F: mirrors the runner -not (... -is ...) condition; same truth table
 end;
 
 function Uniq(const pList: TArray<string>): TArray<string>;
@@ -201,7 +201,7 @@ end;
 
 function Nth(const pList: TArray<Integer>; pIndex: Integer): string;
 begin
-  Result:= (if pIndex < Length(pList) then IntToStr(pList[pIndex]) else '');
+  Result:= (if pIndex < Length(pList) then IntToStr(pList[pIndex]) else '');  // dl:ok index-possibly-out-of-range@d274 -- REVIEWED 2026-12-09 DTEST4F: upper bound guarded by the if on the same line; callers pass non-negative loop indices
 end;
 
 function FirstLine(const pList: TArray<Integer>): string;
@@ -209,7 +209,7 @@ begin
   Result:= Nth(pList, 0);
 end;
 
-procedure TDLT4fs16V156Fb2Test.SetupFixture;
+procedure TDLT4fs16V156Fb2Test.SetupFixture;  // dl:ok cyclomatic-complexity@a06a -- REVIEWED 2026-12-09 DTEST4F: one routine per runner check block, check for check; splitting would separate arms the runner keeps together
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4fs16-fb2');

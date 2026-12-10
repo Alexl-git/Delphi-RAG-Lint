@@ -161,7 +161,7 @@ begin
   Result:= '';
   for var I: Integer:= 0 to High(Cols) do
     if SameText(Cols[I], pCol) then
-      Exit(Rows[pRow][I]);
+      Exit(Rows[pRow][I]);  // dl:ok index-possibly-out-of-range@5116 -- REVIEWED 2026-12-09 DTEST4F: pRow is the caller row loop index as in the runner $rows[$i]; an out-of-range row is a twin bug that must fail loudly
 end;
 
 class function TT4s16.SqlRows(pFx: TC4Fx; const pDb, pQuery: string): TS16Rows;

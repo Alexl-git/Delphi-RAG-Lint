@@ -139,7 +139,7 @@ begin
     FRec.Add('HAZARD: bare identifier in entity slot 2 is recorded', SlotTwoOnly >= 1, 'refs=' + IntToStr(SlotTwoOnly));
     FRec.Add('CONTROL: that name IS otherwise reachable (EntityTwo, read in MakeBox)', EntityTwo >= 1, 'refs=' + IntToStr(EntityTwo));
     FRec.Add('CONTROL: entity slot 1 is recorded', EntityOne >= 1, 'refs=' + IntToStr(EntityOne));
-    FRec.Add('CONTROL: entity slot 1 is not DOUBLE-emitted', EntityOne = 3, 'refs=' + IntToStr(EntityOne) + ', expected exactly 3');
+    FRec.Add('CONTROL: entity slot 1 is not DOUBLE-emitted', EntityOne = 3, 'refs=' + IntToStr(EntityOne) + ', expected exactly 3');  // dl:ok magic-literal@07e6 -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
     FRec.Add('CONTROL: subscript entity in slot 2 already recurses', HolderArr >= 1, 'refs=' + IntToStr(HolderArr));
     FRec.Add('CONTROL: call entity in slot 1 already recurses', MakeBox >= 1, 'refs=' + IntToStr(MakeBox));
     FRec.Add('CONTROL: a global read outside any with is recorded', PlainGlobal >= 1, 'refs=' + IntToStr(PlainGlobal));

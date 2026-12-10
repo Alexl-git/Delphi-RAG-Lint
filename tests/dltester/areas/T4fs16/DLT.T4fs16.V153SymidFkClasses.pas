@@ -115,7 +115,7 @@ begin
           Result:= CompareStr(A, B);
         end));
       var SchemaCols: TArray<string>:= FkSet.ToArray;
-      FRec.Add('SANITY: the schema holds symbol-id columns (*)', Length(SchemaCols) >= 30, Join(SchemaCols));
+      FRec.Add('SANITY: the schema holds symbol-id columns (*)', Length(SchemaCols) >= 30, Join(SchemaCols));  // dl:ok magic-literal@c42b -- REVIEWED 2026-12-09 DTEST4F: twin mirrors the PowerShell runner literal for literal, check for check; a named constant would not change what is accepted
       // The class list, parsed out of the source (no debug verb by design).
       var Pas: string:= TFile.ReadAllText(TDLPaths.Repo('src\storage\DRagLint.Storage.SQLite.pas'));
       var Classes: TStrSet:= TStrSet.Create;
@@ -137,7 +137,7 @@ begin
           TArray.Sort<string>(Keys);
           var Victim: string:= Keys[0];
           var Copy: TStrSet:= TStrSet.Create;
-          try
+          try  // dl:ok nested-try-depth@2e03 -- REVIEWED 2026-12-09 DTEST4F: nesting mirrors the runner try/finally cleanup order
             for var K: string in Classes.Keys do
               if K <> Victim then
                 Copy.Add(K, Classes[K]);
