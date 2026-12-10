@@ -1,0 +1,9 @@
+G1 info capability glyph_stitch is true	static+runtime	1	
+G2 --help: convert-apply describes --glyph-stitch	static+runtime	1	
+G3 --help: convert-validate describes --glyph-stitch	static+runtime	1	
+G4 README.md describes the flag	static+runtime	1	
+G5 AI-USAGE.md describes the flag	static+runtime	1	
+G6 registry entry convert-glyph-stitch: exists, a workflow surface, a question names the flag	static+runtime	1	
+G7 wiki page named by the entry exists	static+runtime	1	
+G8 positive control: matcher rejects the usage-line-only help (the 1.55 shape)	static+runtime	1	
+G9 behaviour control: run_convert_glyph_strip.ps1 has no [FAIL]	static+runtime	1	

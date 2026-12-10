@@ -1,0 +1,16 @@
+RED import-coverage is not a verb of the base engine	static	1	SKIP-ARM -ExpectRed not given (the arm needs the BASE engine)
+RED ask risk refused as unknown question	static	1	SKIP-ARM -ExpectRed not given (the arm needs the BASE engine)
+import: the canonical --in spelling works as --file does	static+runtime	1	
+import exits 0	static+runtime	1	
+import counts: 5 records, 3 matched, 2 unmatched records, 1 indexed routine without a record	static+runtime	1	
+unmatched file is named: Ghost.pas	static+runtime	1	
+unmatched records are named (TCalc.Removed, TGhost.Boo)	static+runtime	1	
+sidecar keeps all 5 records (nothing dropped)	static+runtime	1	
+text output lists the unmatched file and record	static+runtime	1	
+ask risk exits 0	static+runtime	1	
+risk ranking and scores equal the hand-computed table	static+runtime	1	
+meta: Scored=4, WithCoverage=3, WithoutCoverage=1, CoverageImported	static+runtime	1	
+PC-2 the score comparer rejects the table with one score changed by 1	static+runtime	1	
+PC-1 Branchy at 100% leaves rank 1, scores its cc (6.000); Middling is rank 1	static+runtime	1	
+PC-3 no import: CoverageImported=false, WithCoverage=0, Middling scores 20.000	static+runtime	1	
+PC-4 a file that is no coverage report is refused (exit 2) and writes no sidecar	static+runtime	1	

@@ -1,0 +1,126 @@
+autotest__run_v1511_NAMING_accessors	field-name-prefix-lowercase-f*	TDLT4fs18NamingAccessorsTest.T1S18NamingAccessorsCheck	exe	check-for-check
+autotest__run_v1511_NAMING_accessors	method-pascalcase-accessor*	TDLT4fs18NamingAccessorsTest.T1S18NamingAccessorsCheck	exe	check-for-check
+autotest__run_v1511_NAMING_accessors	mpa_TLB*	TDLT4fs18NamingAccessorsTest.T1S18NamingAccessorsCheck	exe	check-for-check
+autotest__run_v1511_TLSPERF	SKIP: no -DbPath and DL_V1511_DB unset	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	exe	check-for-check
+autotest__run_v1511_TLSPERF	SKIP: not found: *	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	exe	check-for-check
+autotest__run_v1511_TLSPERF	timing: * s < * s	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	exe	check-for-check
+autotest__run_v1511_TLSPERF	behaviour: tls-verification-disabled fixtures	TDLT4fs18TlsperfTest.T1S18TlsperfCheck	exe	check-for-check
+autotest__run_v156_CHA1	RED * refused as unknown question	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	dependency-matrix exits 0	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	matrix cells equal unit_uses pairs (*)	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	matrix: Units=4, Edges=4, LibraryUnits=2	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	PC-2 the set comparer rejects the pair set with one pair removed	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	PC-1 variant (UD also uses UC): Edges=5 and cells equal unit_uses again	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	main-sequence exits 0	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	main-sequence: Ca/Ce/I/A/D per unit equal the hand-computed table	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	main-sequence: Units=4, OffSequence=1 (UC)	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	PC-4 the metric comparer rejects UA with I changed by 0.1	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v156_CHA1	PC-3 variant (UC types are interfaces): UC A=1.000 D=0.000, OffSequence=0	TDLT4fs18Cha1Test.T1S18Cha1Check	exe	check-for-check
+autotest__run_v152_EXTR_resolve	g1 TObjectList<TExtrBox>.Create typed through the library	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	g1c CONTROL TStringList.Create stays typed	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	g2 TExtrBag<Integer>.Create binds the project constructor	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	g2c CONTROL TExtrBox.Create is not a TExtrBag member	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	t1 Copy(...).Trim: receiver_type_text is not the routine name	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	t1 no library: StyleServices(pOwner).GetSystemColor receiver_type_text ''	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	t1c CONTROL with library: StyleServices(...) typed by its result	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	t1c CONTROL project hard cast TExtrBox(pHolder) keeps TExtrBox	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	t1c CONTROL no library: hard cast TStringList(pOwner) keeps TStringList	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	t1c CONTROL with library: TStringList(pOwner).Add binds	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	x4 no edge / member access claims a program, unit or package receiver	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	x4c CONTROL GExtrBox.Grow in the .dpr keeps class receiver	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	x4c CONTROL .dpr bare call still binds	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	r1 resolve-only (library) = full run	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	r1 resolve-only twice is idempotent	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	r1c CONTROL the with-bound Grow is in the snapshot	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	r2 resolve-only without a library keeps call external targets	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	r2c CONTROL a DB never resolved against the library holds no external_target	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	o1 refs / edges identical in both file orders	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	o1 returns_owner identical in both file orders	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_EXTR_resolve	o1c CONTROL TExtrUser.GetThing returns_owner is recorded	TDLT4fs18ExtrResolveTest.T1S18ExtrResolveCheck	exe	check-for-check
+autotest__run_v152_BK-COLS2	C0 (*): lint --json answered	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	C (*) * line * at *	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	F *: the non-ASCII line and its ASCII twin are both fixed	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	F *: the non-ASCII text survives	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	D line * * at *-*: *	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	H1 the read after non-ASCII text (hoMain.pas:*) is at character column 15	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_v152_BK-COLS2	H2 @GCfg after non-ASCII text in a UTF-8 .dpr is an address-of writer at character column 17	TDLT4fs18BkCols2Test.T1S18BkCols2Check	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	fixture indexed	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint-all reports duplicate-code	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	per-file lint does NOT report the cross-file pair	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint-all names the hash for the hashless marker	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint-all: duplicate-code suppressed	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint-all: no review-marker-* on the marker	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint <file> --db: NO review-marker-unused on line *	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint <file> (no --db): NO review-marker-unused for unused-public-symbol	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	review-marker-unused fires on uDupA.pas:3	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_marker_unused_unjudgeable_rules	lint-all reports the planted duplicate-code marker unused	TDLT4fs18MarkerUnusedUnjudgeableTest.T1S18MarkerUnjudgeableCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-USAGE-NOTARGET	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-USAGE-FLAG	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-USAGE-NOVALUE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-USAGE-ALLPATH	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-USAGE-NAME	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-USAGE-NOFILE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-NODB	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-MISS	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-MISS-NOBAK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-MISS-NOBOM	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-MISS-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-MISS-CRLF	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-EMPTY	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-EMPTY-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-EMPTY-BAK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ADD-BLANK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-DRYRUN	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-DRYRUN-AFTER	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-DRYRUN-MISSING	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE-OTHER	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE-NUMTEXT	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-EOL-LF	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE-BAK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE-NOTMP	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-UNCHANGED	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-UNCHANGED-NOWRITE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REMOVE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REMOVE-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ABSENT	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-UPDATE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-UPDATE-MASK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-UPDATE-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-UPDATE-NOLEAK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-NOTOURS-NOLEAK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-NOTOURS-BEFORE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-NOTOURS-HTTP-NOWRITE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-HEADERS	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-HEADERS-MASK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-HEADERS-NOLEAK	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-HEADERS-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-COMMENTS-RM	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-EOL-CRLF	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BOM	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ALL-SKIP	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ALL-SKIP-NOFILE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-NAMED-NOTINSTALLED	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-DOTCLAUDE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CCD	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-CONTROL-ABSENT	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-ADDED	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-UNCHANGED	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-DRYRUN-REMOVE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-JSON-REMOVE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-CURSOR-CONFIGPATH-ONE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-ENGINE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-JSON	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REAL-CURSOR	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REAL-VSCODE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REAL-CLAUDE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REAL-NOSIBLINGS	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-BESIDE-KEEP-*	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	*	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	*-NOWRITE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-NOTOURS-HTTP *	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	*-PARITY-ACTION	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	*-PARITY-TREE	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
+autotest__run_mcp_config_verb	MC-REAL-CCD	TDLT4fs18McpConfigVerbTest.T1S18McpConfigCheck	exe	check-for-check
