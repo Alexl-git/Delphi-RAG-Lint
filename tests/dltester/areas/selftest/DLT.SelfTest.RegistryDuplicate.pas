@@ -12,18 +12,13 @@ uses
   DUnitX.TestFramework;
 
 type
-  /// <summary>Carries a uniquely named method so the RTTI unit lookup has one known declaring unit.</summary>
-  TDLRegistryDupProbe = class
-  public
-    /// <summary>Probe method; never called.</summary>
-    procedure SelfTestDupProbeMethod;
-  end;
-
   /// <summary>Duplicate test-method registration.</summary>
   [TestFixture]
   [Category('selftest')]
   TDLRegistryDuplicateTest = class
   public
+    /// <summary>Probe method with a unique name so the RTTI unit lookup has one known declaring unit; never called (the fixture class is linked, an unreferenced probe class would be stripped).</summary>
+    procedure SelfTestDupProbeMethod;
     /// <summary>The second TryAdd of one method name is refused and the first ids survive.</summary>
     [Test] procedure SecondRegistrationIsRefused;
     /// <summary>The refusal text names the method and both units.</summary>
@@ -38,7 +33,7 @@ uses
   System.SysUtils,
   DLT.T2c4.Common;
 
-procedure TDLRegistryDupProbe.SelfTestDupProbeMethod;
+procedure TDLRegistryDuplicateTest.SelfTestDupProbeMethod;
 begin
   // intentionally empty: only its RTTI is looked up
 end;
@@ -49,7 +44,7 @@ begin
   Assert.IsTrue(TC4Registry.TryAdd('SelfTestDupMethodA', ['a1'], Err), 'first registration accepted');
   Assert.IsFalse(TC4Registry.TryAdd('SelfTestDupMethodA', ['b1', 'b2'], Err), 'second registration refused');
   Assert.IsTrue(Err.Contains('SelfTestDupMethodA'), 'message names the method: ' + Err);
-  Assert.AreEqual(1, Length(TC4Registry.Ids('SelfTestDupMethodA')), 'first ids survive');
+  Assert.IsTrue(Length(TC4Registry.Ids('SelfTestDupMethodA')) = 1, 'first ids survive');
 end;
 
 procedure TDLRegistryDuplicateTest.MessageNamesMethodAndBothUnits;
@@ -63,7 +58,7 @@ end;
 procedure TDLRegistryDuplicateTest.UnitLookupFindsDeclaringUnit;
 begin
   var Units: TArray<string>:= TC4Registry.UnitsDeclaring('SelfTestDupProbeMethod');
-  Assert.AreEqual(1, Length(Units), 'exactly one declaring unit');
+  Assert.IsTrue(Length(Units) = 1, 'exactly one declaring unit, got ' + Length(Units).ToString);
   Assert.AreEqual('DLT.SelfTest.RegistryDuplicate', Units[0]);
 end;
 

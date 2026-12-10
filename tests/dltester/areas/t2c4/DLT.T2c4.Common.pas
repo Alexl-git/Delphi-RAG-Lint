@@ -338,7 +338,7 @@ begin
   var Err: string;
   if not TryAdd(pMethod, pIds, Err) then
   begin
-    Writeln(ErrOutput, Err);
+    System.Writeln(ErrOutput, Err);
     Halt(EXIT_DUPLICATE_REGISTRATION);  // dl:ok halt-in-library@f4e8 -- REVIEWED 2026-12-09 TAILS168C: Add runs in unit initialization sections, where an exception ends the process with a bare Runtime error 217; stderr message plus Halt(3) is the clear failure
   end;
 end;
@@ -373,8 +373,10 @@ begin
     var Ctx: TRttiContext:= TRttiContext.Create;
     try
       for var T: TRttiType in Ctx.GetTypes do
-        if T.IsInstance and (T.GetDeclaredMethod(pMethod) <> nil) then
-          Names.Add(T.AsInstance.DeclaringUnitName);
+        if T.IsInstance then
+          for var M: TRttiMethod in T.GetDeclaredMethods do
+            if SameText(M.Name, pMethod) then
+              Names.Add(T.AsInstance.DeclaringUnitName);
     finally
       Ctx.Free;
     end;
