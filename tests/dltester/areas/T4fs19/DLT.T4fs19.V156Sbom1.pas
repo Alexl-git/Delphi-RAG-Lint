@@ -260,7 +260,7 @@ begin
   end;
 end;
 
-procedure TDLT4fs19V156Sbom1Test.SetupFixture;
+procedure TDLT4fs19V156Sbom1Test.SetupFixture;  // dl:ok cyclomatic-complexity@e08d, cognitive-complexity@acdd -- REVIEWED 2026-12-09 DTEST4F: one SetupFixture mirrors the whole runner script check for check
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4fs19-sbom1');

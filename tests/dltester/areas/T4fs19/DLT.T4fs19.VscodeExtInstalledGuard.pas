@@ -333,7 +333,7 @@ begin
   var RealUser: string:= TPath.Combine(GetEnvironmentVariable('APPDATA'), 'Code\User');
   var RealExt: string:= TPath.Combine(GetEnvironmentVariable('USERPROFILE'), '.vscode\extensions');
   var RealDist: string:= TDLPaths.Repo('dist');
-  if not TDirectory.Exists(RealUser) then
+  if not TDirectory.Exists(RealUser) then  // dl:ok negated-condition-with-else@6f88 -- REVIEWED 2026-12-09 DTEST4F: the no-user-dir SKIP arm first mirrors the runner's if (-not (Test-Path)) order
   begin
     FRec.Add(IdRealNoUser, True, 'SKIP: ' + RealUser);
     FRec.Add(IdRealNoVsix, True, 'arm not taken (no user dir)');

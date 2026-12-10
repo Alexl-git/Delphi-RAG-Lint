@@ -1,0 +1,7 @@
+runner	runner verdict	twin verdict	note
+run_v152_ATLA.ps1	PASS 10/10	PASS 10/10	
+run_v156_HB5.ps1	PASS 32/32	PASS 49/49 (32 + 13 index + 4 BASE skip)	
+run_v156_SBOM1.ps1	PASS 73/73	PASS 74/74 (73 + NOTE skip arm)	
+run_v165_doc_cache_per_db.ps1	PASS (2 tests, -NoBuild)	PASS	
+run_v167_DOCLFR_nolib_keeps_library_targets.ps1	PASS	PASS 7/7	
+run_vscode_extension_installed_guard.ps1	FAIL (real VS Code engine copy 1.66.0-alpha vs engine 1.67.0-alpha)	FAIL same single check (every private engine copy runs the deployed engine version)	KNOWN-RED same machine-state defect (stale VS Code engine copy; reload window)

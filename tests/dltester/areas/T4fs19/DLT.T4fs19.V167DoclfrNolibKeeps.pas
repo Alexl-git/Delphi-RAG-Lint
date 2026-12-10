@@ -76,9 +76,19 @@ begin
   var Counts: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
   try
     for var S: string in pBefore do
-      Counts.AddOrSetValue(S, Counts.GetValueOrDefault(S, 0) + 1);
+      begin
+        var N: Integer;
+        if not Counts.TryGetValue(S, N) then
+          N:= 0;
+        Counts.AddOrSetValue(S, N + 1);
+      end;
     for var S: string in pAfter do
-      Counts.AddOrSetValue(S, Counts.GetValueOrDefault(S, 0) - 1);
+      begin
+        var N: Integer;
+        if not Counts.TryGetValue(S, N) then
+          N:= 0;
+        Counts.AddOrSetValue(S, N - 1);
+      end;
     Result:= 0;
     for var V: Integer in Counts.Values do
       Inc(Result, Abs(V));

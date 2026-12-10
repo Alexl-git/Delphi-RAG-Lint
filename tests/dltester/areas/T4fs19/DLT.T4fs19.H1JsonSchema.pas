@@ -49,13 +49,13 @@ uses
 function TypeOk(pInst: TJSONValue; const pType: string): Boolean;
 begin
   case IndexStr(pType, ['object', 'array', 'string', 'boolean', 'null', 'number', 'integer']) of
-    0: Result:= pInst is TJSONObject;
-    1: Result:= pInst is TJSONArray;
-    2: Result:= pInst is TJSONString;
-    3: Result:= pInst is TJSONBool;
-    4: Result:= pInst is TJSONNull;
-    5: Result:= pInst is TJSONNumber;
-    6: Result:= (pInst is TJSONNumber) and (Frac(TJSONNumber(pInst).AsDouble) = 0);
+    0: Result:= pInst is TJSONObject;  // dl:ok case-magic-numbers@1886 -- REVIEWED 2026-12-09 DTEST4F: case index of IndexStr over the fixed JSON type-name list on the line above
+    1: Result:= pInst is TJSONArray;  // dl:ok case-magic-numbers@5647 -- REVIEWED 2026-12-09 DTEST4F: case index of IndexStr over the fixed JSON type-name list on the line above
+    2: Result:= pInst is TJSONString;  // dl:ok case-magic-numbers@e894 -- REVIEWED 2026-12-09 DTEST4F: case index of IndexStr over the fixed JSON type-name list on the line above
+    3: Result:= pInst is TJSONBool;  // dl:ok case-magic-numbers@4688 -- REVIEWED 2026-12-09 DTEST4F: case index of IndexStr over the fixed JSON type-name list on the line above
+    4: Result:= pInst is TJSONNull;  // dl:ok case-magic-numbers@9019 -- REVIEWED 2026-12-09 DTEST4F: case index of IndexStr over the fixed JSON type-name list on the line above
+    5: Result:= pInst is TJSONNumber;  // dl:ok case-magic-numbers@fad3 -- REVIEWED 2026-12-09 DTEST4F: case index of IndexStr over the fixed JSON type-name list on the line above
+    6: Result:= (pInst is TJSONNumber) and (Frac(TJSONNumber(pInst).AsDouble) = 0);  // dl:ok case-magic-numbers@95ab -- REVIEWED 2026-12-09 DTEST4F: case index of IndexStr over the fixed JSON type-name list on the line above
   else
     Result:= True;
   end;
@@ -139,7 +139,7 @@ begin
   end;
 end;
 
-function TH1JsonSchema.CheckObject(pSchema: TJSONObject; pInst: TJSONObject; const pPath: string): Boolean;
+function TH1JsonSchema.CheckObject(pSchema: TJSONObject; pInst: TJSONObject; const pPath: string): Boolean;  // dl:ok too-many-exit-points@65eb -- REVIEWED 2026-12-09 DTEST4F: guard-clause validator, each Exit is one distinct schema violation
 begin
   Result:= True;
   var Req: TJSONValue:= pSchema.GetValue('required');
@@ -287,7 +287,7 @@ begin
   end;
 end;
 
-function TH1JsonSchema.Check(pSchema, pInst: TJSONValue; const pPath: string): Boolean;
+function TH1JsonSchema.Check(pSchema, pInst: TJSONValue; const pPath: string): Boolean;  // dl:ok too-many-exit-points@6f82 -- REVIEWED 2026-12-09 DTEST4F: guard-clause validator, each Exit is one distinct schema violation
 begin
   if pSchema is TJSONBool then
     Exit(TJSONBool(pSchema).AsBoolean or Fail(pPath, 'schema false'));
