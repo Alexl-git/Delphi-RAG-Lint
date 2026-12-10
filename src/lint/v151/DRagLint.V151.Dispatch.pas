@@ -562,7 +562,7 @@ begin
       var T0: Int64:= LaneStamp;
       try
         Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnFile(ACtx); end);
-      except  // dl:ok try-except-swallowed@e084 -- REVIEWED 2026-11-13 v151 FRAME: logged to stderr by LaneFailed; one lane failing must not stop the others
+      except
         on X: Exception do LaneFailed(E.Name, 'CheckFile', ACtx.Path, X);
       end;
       ChargeLane(GFileCost, E.Name, T0);
@@ -583,7 +583,7 @@ begin
     var T0: Int64:= LaneStamp;
     try
       Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnDfm(ACtx); end);
-    except  // dl:ok try-except-swallowed@a178 -- REVIEWED 2026-11-13 v151 FRAME: logged to stderr by LaneFailed; one lane failing must not stop the others
+    except
       on X: Exception do LaneFailed(E.Name, 'CheckDfm', ACtx.DfmPath, X);
     end;
     ChargeLane(GFileCost, E.Name, T0);
@@ -599,7 +599,7 @@ begin
   if (Length(GIds) = 0) or (AFilePath = '') then Exit;
   try
     Bytes:= TFile.ReadAllBytes(AFilePath);
-  except  // dl:ok try-except-swallowed@1bbf -- REVIEWED 2026-11-13 v151 FRAME: logged to stderr by LaneFailed; one lane failing must not stop the others
+  except
     on X: Exception do
     begin
       LaneFailed('-', 'CheckRawBytes', AFilePath, X);
@@ -611,7 +611,7 @@ begin
     var T0: Int64:= LaneStamp;
     try
       Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnBytes(ACtx, AFilePath, Bytes); end);
-    except  // dl:ok try-except-swallowed@0740 -- REVIEWED 2026-11-13 v151 FRAME: logged to stderr by LaneFailed; one lane failing must not stop the others
+    except
       on X: Exception do LaneFailed(E.Name, 'CheckRawBytes', AFilePath, X);
     end;
     ChargeLane(GFileCost, E.Name, T0);
@@ -628,7 +628,7 @@ begin
     var T0: Int64:= LaneStamp;
     try
       Result:= Result + E.OnProj(ACtx);
-    except  // dl:ok try-except-swallowed@a704 -- REVIEWED 2026-11-13 v151 FRAME: logged to stderr by LaneFailed; one lane failing must not stop the others
+    except
       on X: Exception do LaneFailed(E.Name, 'CheckProject', ACtx.ProjectPath, X);
     end;
     ChargeLane(GProjCost, E.Name, T0);
