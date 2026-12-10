@@ -1052,8 +1052,8 @@
     "version": "1.61.0-alpha"
   },
   "features/shared-unit.md": {
-    "hash": "5dc7e0969376b9907f9bd8c68e35b3defe448c9c57bb51b059cd271cce51c12b",
-    "version": "1.66.0-alpha"
+    "hash": "f22e3cd95607517eb6d7f18e7191840989e0cfe86c4f1377c12fa831aa11db9e",
+    "version": "1.67.0-alpha"
   },
   "features/show-completion.md": {
     "hash": "2ac0e4577f2741660d89f07431932d1bc4600935fc458a969eaa133d73efd6c8",
@@ -1128,7 +1128,7 @@
     "version": "1.65.0-alpha"
   },
   "features/taint-analysis.md": {
-    "hash": "227bb2419f6e8970cfa5db5a919256eee8d344958680e3730c634bc31345c991",
+    "hash": "f334756cfcdd5db66befb9b455e5734528aac58c90ccdfdce115859f7d829a4b",
     "version": "1.67.0-alpha"
   },
   "features/target-bds-library-path.md": {

@@ -26579,7 +26579,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden (bug-patterns, warning)",
+        "summary": "Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden; ance... (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
