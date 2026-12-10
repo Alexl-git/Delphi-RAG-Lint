@@ -1,0 +1,23 @@
+unit DLT.RuleCounts;
+
+/// <summary>The rule-catalog counts every DLTester frame guard pins, kept in ONE place so a new
+/// rule is a one-line bump here instead of a hunt through shards (1.68.2 TESTS item 2).</summary>
+/// <remarks>The values are the live `rules --json` of the engine the tester links:
+/// summary.total, the rows with fixable = true, the rows with default_enabled = true. They are
+/// pinned, not derived: a count taken from the engine under test would make the guard unable to
+/// fail. After adding a rule, edit the three constants below (and the PS runners'
+/// run_v151_frame_guard.ps1 / run_v152_frame_guard.ps1 defaults) and nothing else.</remarks>
+
+interface
+
+const
+  /// <summary>Rules in the catalog (`rules --json` summary.total). 1.68.1: 607.</summary>
+  RULES_EXPECT_TOTAL = 607;
+  /// <summary>Rules with fixable = true. 1.68.1: 161.</summary>
+  RULES_EXPECT_FIXABLE = 161;
+  /// <summary>Rules with default_enabled = true. 1.68.1: 474.</summary>
+  RULES_EXPECT_ON = 474;
+
+implementation
+
+end.
