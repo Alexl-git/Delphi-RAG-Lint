@@ -13,12 +13,13 @@
 
   Plus the flag itself: a named library that does not exist is refused, exit 2.
 
-  Usage: pwsh -File tests\autotest\run_library_ancestry_rules.ps1 [-Exe <drag-lint.exe>]
+  Usage: pwsh -File tests\autotest\run_library_ancestry_rules.ps1 [-Exe <drag-lint.exe>]  (default: third_party\dll-win64\drag-lint.exe; exit 2 with a message when it is missing)
 #>
 param([string]$Exe = '')
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 if ($Exe -eq '') { $Exe = Join-Path $repo 'third_party\dll-win64\drag-lint.exe' }
+if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FAIL  engine not found: $Exe -- build it or pass -Exe <path\drag-lint.exe>" -ForegroundColor Red; exit 2 }
 $exePath = (Resolve-Path $Exe).Path
 $tmp = Join-Path $env:TEMP "draglint_libanc_$PID"
 [void][IO.Directory]::CreateDirectory($tmp)

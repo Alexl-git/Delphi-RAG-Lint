@@ -1,7 +1,7 @@
 # Rule defaults changed in 1.68
 
 1.68 changes the default of six rules and the threshold of two. Each change was measured on DB copies of four real
-projects: drag-lint itself (DL), the ORM3 CLIENT and SERVER, and YADF. The counts below are findings / files at the
+projects: drag-lint itself (DL), a large client project, a large server project and a desktop application. The counts below are findings / files at the
 old default. `drag-lint explain <rule>` prints the same reason on its `Default why:` line, and `rules --json` prints it
 as `default_reason`.
 
@@ -9,7 +9,7 @@ as `default_reason`.
 
 Both rules fired rarely, and every finding in the sample was a real case.
 
-| rule | DL | CLIENT | SERVER | YADF | sample | why |
+| rule | DL | client | server | app | sample | why |
 |---|---|---|---|---|---|---|
 | `sql-select-star` | 9 / 3 | 0 | 0 | 0 | 9 of 9 true | ON since 1.68: rare and precise; every hit was a literal SELECT * assigned to SQL.Text |
 | `processmessages-in-handler` | 0 | 6 / 5 | 0 | 0 | 6 of 6 true | ON since 1.68: rare and precise; every hit was ProcessMessages called directly in an event handler |
@@ -20,7 +20,7 @@ These rules flooded the projects with style and design hints. In LoopZero on dra
 hundreds of `dl:ok` lines, not by fixes. Turn one back on with `--enable <rule>` or `"enabled": ["<rule>"]` in the
 project lint config.
 
-| rule | DL | CLIENT | SERVER | YADF | sample | why |
+| rule | DL | client | server | app | sample | why |
 |---|---|---|---|---|---|---|
 | `boolean-flag-parameter` | 566 / 251 | 49 / 27 | 30 / 9 | 14 / 4 | 1 of 4 worth splitting | OFF since 1.68: most flagged parameters are mode or endianness switches, not two routines in one |
 | `data-clump` | 382 / 163 | 29 / 12 | 34 / 12 | 3 / 2 | 1 of 4 a real clump | OFF since 1.68: half the sample were context parameters (connection + transaction, session context) or vendored code |
@@ -29,7 +29,7 @@ project lint config.
 
 ## New thresholds (the rules stay ON)
 
-| rule | old | new | DL | CLIENT | SERVER | why |
+| rule | old | new | DL | client | server | why |
 |---|---|---|---|---|---|---|
 | `routine-nesting-depth` | max_depth 1, max_nested 3 | 2, 6 | 216 -> 49 | 6 -> 1 | 9 -> 3 | limits 2 / 6 since 1.68: a depth-2 helper or six helpers in one routine is normal Delphi; the routines still reported nest 7 to 20 routines |
 | `duplicate-code` | 90 tokens | 150 tokens | 180 -> 25 | 270 -> 99 | 59 -> 16 | threshold 150 since 1.68: at 150, 5 of 5 sampled hits were real copies (ViewModel twins of 190-338 tokens); at 90, case arms and declaration windows were reported |
@@ -42,8 +42,8 @@ The old values are still available in the lint config:
 
 ## Unchanged after measurement
 
-* `uses-global-census` stays ON (owner ruling 2026-08-30). Its findings were sampled 10 of 10 true on DL and 7 of 8
-  on ORM3. Counts: DL 184, CLIENT 247, SERVER 195.
+* `uses-global-census` stays ON (a deliberate choice, kept). Its findings were sampled 10 of 10 true on DL and 7 of 8
+  on the large projects. Counts: DL 184, client 247, server 195.
 * The other OFF rules stay OFF. These were measured with every OFF rule enabled (MEASURE-ON2 / MEASURE-ON3), and each
   falls into one of these groups:
   * Zero findings on all four projects: no evidence either way.
