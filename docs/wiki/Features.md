@@ -148,7 +148,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**607 rules. 161 have an auto-fix. 476 are on by default.** 471 are built-in checks; 136 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**607 rules. 161 have an auto-fix. 474 are on by default.** 471 are built-in checks; 136 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -268,6 +268,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [RTL collection and environment lint rules](v151-rtl-collection-rules) | `lint`; `lint-all` |  |
 | [RTL string and path lint rules](v151-rtlstr-rules) | `lint` | experimental |
 | [RTTI unavailable (lint rule)](rtti-unavailable) | `lint-all` |  |
+| [Rule defaults measured in 1.68](rule-defaults-168) | `rules`; `explain` |  |
 | [Run AST Checks](Run-AST-Checks) | About window: Run AST Checks; `check-ast` |  |
 | [Run Diagnostics (didSave)](Run-Diagnostics-didSave) | About window: Run Diagnostics (didSave) |  |
 | [Run Lint All (Full Report)](Run-Lint-All-Full-Report) | drag-lint > Code Quality > Run Lint All (Full Report)...; `lint-all` |  |

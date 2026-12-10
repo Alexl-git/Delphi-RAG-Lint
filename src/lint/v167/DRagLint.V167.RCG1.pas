@@ -13,8 +13,8 @@ unit DRagLint.V167.RCG1;
     at least thresholds."class-too-large.accessor-pct" (default 90) per cent short accessors is a generated data class
     and is not reported at all (MEASURE-ON: 10 of 28 samples were DB-RAD / settings accessor classes).
   routine-nesting-depth (G1.6, complexity, info): a routine with more than max_depth (thresholds."routine-nesting-depth",
-    default 1) defProc ancestors reports on its header ("nested N levels deep"); a routine with more than max_nested
-    (thresholds."routine-nesting-depth.max-nested", default 3) directly nested routines reports on its own header.
+    default 2 since 1.68, was 1) defProc ancestors reports on its header ("nested N levels deep"); a routine with more than max_nested
+    (thresholds."routine-nesting-depth.max-nested", default 6 since 1.68, was 3) directly nested routines reports on its own header.
     Anonymous methods are not routines here; a forward declaration of a nested routine is a declProc, not counted.
 
   Called only by DRagLint.V151.Dispatch (the ONE provider mechanism; INT adds the RuleCatalog row and HelpText). }
@@ -37,9 +37,9 @@ const
   /// <summary>Default for class-too-large: implementation lines of one class.</summary>
   DEFAULT_CLASS_LINES = 1500;
   /// <summary>Default max_depth of routine-nesting-depth: defProc ancestors a routine may have.</summary>
-  DEFAULT_MAX_DEPTH = 1;
+  DEFAULT_MAX_DEPTH = 2;  { 1.68 DEFAULTS168: was 1 (DefaultReasonFor('routine-nesting-depth')) }
   /// <summary>Default max_nested of routine-nesting-depth: routines one routine may directly nest.</summary>
-  DEFAULT_MAX_NESTED = 3;
+  DEFAULT_MAX_NESTED = 6;  { 1.68 DEFAULTS168: was 3 }
   /// <summary>Config threshold key of max_nested (max_depth uses the rule id itself).</summary>
   THRESHOLD_MAX_NESTED = 'routine-nesting-depth.max-nested';
   /// <summary>Longest implementation (lines, header to end) of a Get* / Set* method that class-too-large treats as a
@@ -400,8 +400,8 @@ begin
     'path; short Get*/Set* accessors (at most 6 lines) are not counted, and a class whose methods are 90 % or more such ' +
     'accessors (class-too-large.accessor-pct) is a generated data class and is skipped. Records, helpers, interfaces and object ' +
     'types are not classes here. Split the class', True));
-  ADecls.Add(V151Rule(RULE_ROUTINE_NESTING_DEPTH, CATEGORY, SEV_INFO, 'A routine nested inside more than max_depth (1) routines, ' +
-    'or a routine that directly nests more than max_nested (3) routines. Anonymous methods and forward declarations are not ' +
+  ADecls.Add(V151Rule(RULE_ROUTINE_NESTING_DEPTH, CATEGORY, SEV_INFO, 'A routine nested inside more than max_depth (2) routines, ' +
+    'or a routine that directly nests more than max_nested (6) routines. Anonymous methods and forward declarations are not ' +
     'counted. Move the helpers out', True));
 end;
 

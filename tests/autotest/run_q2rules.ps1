@@ -11,8 +11,8 @@
     RUN 1 lint-all --rule <id> on the positive unit      exactly the EXPECT lines fire
                                                          (POSITIVE CONTROL: an engine without the rule, or with it
                                                          switched off, finds nothing and fails here)
-    RUN 2 plain lint-all on the same index               speculative-generality ships OFF: nothing; data-clump is ON by
-                                                         default since 1.67 (DEFAULTS167): the same lines as RUN 1
+    RUN 2 plain lint-all on the same index               both ship OFF: nothing (data-clump was ON in 1.67,
+                                                         OFF again since 1.68 DEFAULTS168)
     RUN 3 lint-all --enable <id>                         ON through the config path: same findings as RUN 1
     RUN 4 lint-all --rule <id> on the negative unit      nothing (the negative fixture)
   G-52:
@@ -72,8 +72,8 @@ try {
   $posSpec  = Index-Fixture @('uSpecPos.pas')  'specpos'
   $negSpec  = Index-Fixture @('uSpecNeg.pas')  'specneg'
 
-  # ON by default since 1.67 (DEFAULTS167); speculative-generality stays OFF
-  $OnNow = @('data-clump')
+  # data-clump: ON in 1.67 (DEFAULTS167), OFF again since 1.68 (DEFAULTS168); speculative-generality stays OFF
+  $OnNow = @()
   $cases = @(
     @{ Rule = 'data-clump';             Pos = $posClump; Neg = $negClump; File = 'uClumpPos.pas' },
     @{ Rule = 'speculative-generality'; Pos = $posSpec;  Neg = $negSpec;  File = 'uSpecPos.pas' })
