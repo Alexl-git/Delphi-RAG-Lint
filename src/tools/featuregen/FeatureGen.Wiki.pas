@@ -1319,6 +1319,8 @@ var
   lAliases: TArray<TFlagAlias>;
 begin
   lEngine := (if pEngine <> '' then pEngine else TPath.Combine(pRepo, 'third_party\dll-win64\drag-lint.exe'));
+  if pEngine = '' then
+    Writeln(ErrOutput, 'featuregen: warning: no --engine given; falling back to ' + lEngine + ' (pass --engine <drag-lint.exe> to name the engine the generated pages are built against)');
   lM := TWikiModel.Create;
   try
     LoadModel(pRepo, lEngine, lM);
