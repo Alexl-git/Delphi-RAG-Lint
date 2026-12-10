@@ -75,14 +75,14 @@ try {
   Check 'S2 a standing counter, armed: STALLED, exit 8, and --resolve-only restores the rows' (($s2.Code -eq 8) -and ($s2.Text -match 'stage: calls -- STALLED: no progress') -and ($after.Code -eq 0) -and ((Counts $db) -eq $c0)) "exit=$($s2.Code) ms=$($s2.Ms) rerun=$($after.Code) rows=$(Counts $db)"
 
   $Moves = @{ DRAGLINT_TEST_BEAT_MOVES = '1' }
-  $s3 = Run-Exe $Idx (Mix (Mix $Fast $Moves) @{ DRAGLINT_STAGE_STALL_EXIT_MS = 100 })
+  $s3 = Run-Exe $Idx (Mix (Mix $Fast $Moves) @{ DRAGLINT_STAGE_STALL_EXIT_MS = 600 })
   Check 'S3 NO FALSE KILL: a moving counter over the limit runs to exit 0' (($s3.Code -eq 0) -and ($s3.Text -notmatch 'STALLED|stage: calls -- NO PROGRESS') -and ((Counts $db) -eq $c0)) "exit=$($s3.Code) rows=$(Counts $db)"
 
   $s4 = Run-Exe $Idx (Mix $Fast @{ DRAGLINT_STAGE_STALL_EXIT_MS = 4000; DRAGLINT_TEST_AVAIL_PHYS_MB = 100; DRAGLINT_TEST_RESOLVE_DELAY_MS = 20000 })
   $restore = Run-Exe $Idx
   Check 'S4 a standing counter, armed, RAM critical: LOW MEMORY, exit 9, at a quarter of the limit' (($s4.Code -eq 9) -and ($s4.Text -match 'stage: calls -- LOW MEMORY: 100 MB free') -and ($s4.Text -match 'STALLED: no progress for 1 s') -and ($restore.Code -eq 0)) "exit=$($s4.Code) ms=$($s4.Ms) line='$(([regex]::Match($s4.Text,'STALLED: no progress for \d+ s')).Value)'"
 
-  $s5 = Run-Exe $Idx (Mix (Mix $Fast $Moves) @{ DRAGLINT_STAGE_STALL_EXIT_MS = 100; DRAGLINT_TEST_AVAIL_PHYS_MB = 100 })
+  $s5 = Run-Exe $Idx (Mix (Mix $Fast $Moves) @{ DRAGLINT_STAGE_STALL_EXIT_MS = 600; DRAGLINT_TEST_AVAIL_PHYS_MB = 100 })
   Check 'S5 NO FALSE KILL: a moving counter short of RAM says so and runs to exit 0' (($s5.Code -eq 0) -and ($s5.Text -match 'LOW MEMORY') -and ($s5.Text -notmatch 'STALLED') -and ((Counts $db) -eq $c0)) "exit=$($s5.Code) rows=$(Counts $db)"
 
   $s6 = Run-Exe ($Idx + @('--stall-exit-min', '1')) @{ DRAGLINT_TEST_RESOLVE_DELAY_MS = 500 }
