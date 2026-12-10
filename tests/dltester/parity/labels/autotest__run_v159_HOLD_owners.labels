@@ -1,0 +1,30 @@
+A1 two owned holds are written	static+runtime	1	
+A1 build-1's resume leaves reparse-1's hold	static+runtime	1	
+A1 the last owner resumes: not held, no bare file left	static+runtime	1	
+A2 a 1.58 hold survives an owned hold and its resume	static+runtime	1	
+A2 status names it the unowned hold	static+runtime	1	
+A3 the bare file is one deadline, the longest live one	static+runtime	1	
+A3 after the owner resumes, the shorter 1.58 hold is still there	static+runtime	1	
+A4 a bare --resume leaves an owned hold	static+runtime	1	
+A4 and the bare file now carries the owned deadline	static+runtime	1	
+A5 --resume --all clears every hold	static+runtime	1	
+A6 an invalid --owner is refused	static+runtime	1	
+A6 positive control: a valid --owner is accepted	static+runtime	1	
+A7 a resume while a reader holds the bare file briefly retries and lands	static+runtime	1	
+A7 a resume blocked past its retries reports failure	static+runtime	1	
+A7 after the failed resume the owner still holds (nothing half-applied)	static+runtime	1	
+A7 the retried resume clears the hold (no unowned adoption)	static+runtime	1	
+A8 a shortening hold blocked past its retries reports failure	static+runtime	1	
+A8 after the failed shortening the owner holds its OLD deadline, nothing unowned	static+runtime	1	
+A8 the retried shortening lands: one owner, the short deadline, in the bare file too	static+runtime	1	
+A8b a blocked lengthening fails and adopts nothing	static+runtime	1	
+B0 the mutant differs from the stager (a resume call line was deleted)	static+runtime	1	
+B1 the recovery path ran and staged	static+runtime	1	
+B1 no hold is left after a successful recovery	static+runtime	1	
+B2 the recovery path ran	static+runtime	1	
+B2 the re-parse's hold survives the stage's resume	static+runtime	1	
+B2 and the stage left no hold of its own	static+runtime	1	
+B3 the recovery path ran	static+runtime	1	
+B3 a 1.58 hold survives the stage	static+runtime	1	
+B4 positive control: the mutant ran the recovery path	static+runtime	1	
+B4 positive control: without the resume call a hold is left behind	static+runtime	1	

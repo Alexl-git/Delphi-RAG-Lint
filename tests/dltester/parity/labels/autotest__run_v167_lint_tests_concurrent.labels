@@ -1,0 +1,14 @@
+setup: the engine copy has a rules folder with a sentinel and no empty-* rule	static+runtime	1	
+serial run finished within the bound	static+runtime	1	
+serial run printed a lint-tests summary line	static+runtime	1	
+positive control: the serial run passed at least one fixture (N > 0)	static+runtime	1	
+serial run left <engine>\rules untouched	static+runtime	1	
+both concurrent runs finished within the bound	static+runtime	1	
+concurrent run * exits with the serial run's code (*)	static	2	
+concurrent run * prints the serial run's summary line	static	2	
+concurrent run a exits with the serial run's code (0)	runtime	1	
+concurrent run a prints the serial run's summary line	runtime	1	
+concurrent run b exits with the serial run's code (0)	runtime	1	
+concurrent run b prints the serial run's summary line	runtime	1	
+after the concurrent runs <engine>\rules is byte-for-byte untouched (file set, size, SHA-256, LastWriteTimeUtc)	static+runtime	1	
+no private staging folder of these runs is left in TEMP	static+runtime	1	
