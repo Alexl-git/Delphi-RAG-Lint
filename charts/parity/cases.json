@@ -1,8 +1,8 @@
 {
   "_comment": [
-    "Parity cases for charts/src/Test-Parity.ps1: one entry per Ask-Report question id (26).",
+    "Parity cases for the retired charts/src/Test-Parity.ps1 (removed v168): one entry per Ask-Report question id (26).",
     "Harvested from charts/src/Test-Emitters.ps1 (the first emitter call of each Step 'E-*' block: its",
-    "target and the DbPath / ServerDbPath / SqlDbPath / CounterpartDb it passes) and Test-AskReport.ps1.",
+    "target and the DbPath / ServerDbPath / SqlDbPath / CounterpartDb it passes) and the retired Test-AskReport.ps1.",
     "db, serverDb, sqlDb, counterpartDb are file names under charts/scratch/db (the frozen clones); '' = not passed.",
     "extra holds Ask-Report arguments that have no field of their own (path needs -To).",
     "cycles and architecture select the PROJECT: the literal target 'project' (New-DiagramArtifact.ps1)."
