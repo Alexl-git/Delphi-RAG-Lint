@@ -1,0 +1,14 @@
+# autotest__run_lsp_proxy_bits_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_lsp_proxy_bits_guard.ps1.log
+--delphi-lsp-bits 16 exits 3	static+runtime	1	
+the message says the flag takes 32 or 64	static+runtime	1	
+--merge-budget-ms <*> exits 3	static+runtime	2	
+the message names --merge-budget-ms (<*>)	static+runtime	2	
+32-bit run produced replies	static+runtime	1	
+the child image is bin\DelphiLSP.exe (positive control)	static+runtime	1	
+no 64-bit server was spawned	static+runtime	1	
+proxy@32 carries a capabilities object	static+runtime	1	
+proxy@64 carries a capabilities object	static+runtime	1	
+direct 32-bit carries a capabilities object	static+runtime	1	
+proxy@32 == proxy@64	static+runtime	1	
+proxy@32 == direct 32-bit	static+runtime	1	
+the 64-bit default spawned bin64	static+runtime	1	

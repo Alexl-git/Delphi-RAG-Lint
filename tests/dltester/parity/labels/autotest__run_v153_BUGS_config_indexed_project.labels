@@ -1,0 +1,14 @@
+C1 control: the original index applies the repo config	static+runtime	1	
+C2 a copy of the index applies the same config	static+runtime	1	
+C3 a copy + --project finds the config above the project	static+runtime	1	
+C4 control: --config wins	static+runtime	1	
+C5 control: a config beside the copy wins	static+runtime	1	
+C6 --json on the copy: parseable, the rule is there, no note	static+runtime	1	
+C7 project folder gone: one stderr note, naming --config and the DB folder	static+runtime	1	
+C8 the same under --json: no note	static+runtime	1	
+C9 control: folder-scan index: no note	static+runtime	1	
+C10 control: project exists without a config: no note	static+runtime	1	
+C11 control: the project setting lint.config applies to the original index	static+runtime	1	
+C11 the project setting lint.config follows the copy	static+runtime	1	
+C12 control: the package index applies the config	static+runtime	1	
+C12 a copy of a package index applies the config	static+runtime	1	

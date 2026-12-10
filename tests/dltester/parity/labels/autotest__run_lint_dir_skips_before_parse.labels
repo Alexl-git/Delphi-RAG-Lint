@@ -1,0 +1,6 @@
+PRECONDITION: an ordinary run reports no FINDING for the non-member	static+runtime	1	
+PRECONDITION: and it does not SKIP-error on anything	static+runtime	1	
+the non-member is genuinely locked (fixture integrity)	static+runtime	1	
+a LOCKED non-member produces no SKIP error -- it was never opened	static+runtime	1	
+CONTROL: the members are still linted (bare-except fires on uMemberA)	static+runtime	1	
+CONTROL: with no --db the walk is unscoped and still lints the loose file	static+runtime	1	

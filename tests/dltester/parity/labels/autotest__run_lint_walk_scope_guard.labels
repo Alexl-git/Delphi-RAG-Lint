@@ -1,0 +1,16 @@
+# autotest__run_lint_walk_scope_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_lint_walk_scope_guard.ps1.log
+SETUP: InClosure.pas IS in the compile closure	static+runtime	1	
+SETUP: OutOfClosure.pas is NOT in the closure	static+runtime	1	
+WALK: an edit is still produced for the in-closure unit	static+runtime	1	
+WALK: NO edit is produced for the out-of-closure unit	static+runtime	1	
+WALK: the skip is REPORTED, not silent	static+runtime	1	
+WALK: and it names the file it skipped	static+runtime	1	
+WALK: the fixable count reflects the SCOPED set	static+runtime	1	
+REPORT: the in-closure file IS still reported	static+runtime	1	
+REPORT: the out-of-closure file is NOT reported	static+runtime	1	
+REPORT: and the skip is NAMED, not silent	static+runtime	1	
+EXPLICIT: pointing at the very same file DOES offer the fix	static+runtime	1	
+EXPLICIT: and nothing is reported as skipped	static+runtime	1	
+4a LOCKED NON-MEMBER: the walk never opened it (no SKIP line)	static+runtime	1	
+4b and the in-closure finding is still reported	static+runtime	1	
+4c POSITIVE CONTROL: locking a MEMBER does produce a SKIP line	static+runtime	1	

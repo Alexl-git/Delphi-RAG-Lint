@@ -1,0 +1,27 @@
+index RootInput	static+runtime	1	
+index DefaultProp	static+runtime	1	
+index Guard	static+runtime	1	
+index DfmUnused	static+runtime	1	
+rules --json: dfm-input-control-on-form-root	static+runtime	1	
+rules --json: explicit-default-property-reference	static+runtime	1	
+rules --json: unused-guard-interface	static+runtime	1	
+rules --json: dfm-component-unused	static+runtime	1	
+G4.1 fires on the five root input controls, nothing else (panel children, button, label, TcxLabel silent)	static+runtime	1	
+G4.1 near-miss: an edit on a frame root is silent	static+runtime	1	
+G4.1 positive control: rule OFF -> 0	static+runtime	1	
+G4.1 without an index -> 0	static+runtime	1	
+G4.1 overlap: every other id silent on the FIRE lines	static+runtime	1	
+G4.2 fires on L.Items[..], SL.Strings[..], B.Item[..], L.Items [..] only (TCollection.Items, Self, cast, with silent)	static+runtime	1	
+G4.2 ON by default (1.67 DEFAULTS167): a plain lint without --enable reports exactly the FIRE lines	static+runtime	1	
+G4.2 without an index -> 0	static+runtime	1	
+G4.2 overlap: every other id silent on the FIRE lines	static+runtime	1	
+G4.3 fires on AcquireLock(..); FLocker.Lock; BeginBatch; only (kept result, IFoo, Integer, constructor silent)	static+runtime	1	
+G4.3 positive control: rule OFF -> 0	static+runtime	1	
+G4.3 without an index -> 0	static+runtime	1	
+G4.3 overlap: function-result-ignored / ignored-must-use-result / discarded-effect-free-result silent on the FIRE lines (lint-all, all ids)	static+runtime	1	
+G4.3 overlap run reported the rule itself on the FIRE lines	static+runtime	1	
+G4.4 fixture names five FIRE objects	static+runtime	1	
+G4.4 fires on qryOld, tmrIdle, alUnused, actDead, qryLonely only (links, events, code refs, FindComponent, cross-form link, used nested action, controls, grid parts, fields silent)	static+runtime	1	
+G4.4 positive control: rule OFF -> 0	static+runtime	1	
+G4.4 is lint-all only: per-file lint reports 0	static+runtime	1	
+G4.4 overlap / step-0: unused-public-symbol, unused-private-member, unconnected-control, form-object-without-field silent on the FIRE objects	static+runtime	1	

@@ -1,0 +1,115 @@
+autotest__run_helper_edges	index probe fixture exits 0	TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	exe	case=index probe fixture exits 0
+autotest__run_helper_edges	exactly 1 type_helpers edge for TColor	TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	exe	case=exactly 1 type_helpers edge for TColor
+autotest__run_helper_edges	edge helper symbol is TColorHelper	TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	exe	case=edge helper symbol is TColorHelper
+autotest__run_helper_edges	edge helper_kind = record	TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	exe	case=edge helper_kind = record
+autotest__run_helper_edges	0 type_helpers edges for TPlain	TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	exe	case=0 type_helpers edges for TPlain
+autotest__run_helper_edges	ToByte (helper method) is indexed as a member	TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	exe	case=ToByte (helper method) is indexed as a member
+autotest__run_helper_edges	v14 fixture DB created	TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	exe	case=v14 fixture DB created
+autotest__run_helper_edges	index onto v14 db exits 0 (no "no such table/column" error)	TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	exe	case=index onto v14 db exits 0 (no "no such table/column" error)
+autotest__run_helper_edges	symbols.is_helper column added	TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	exe	case=symbols.is_helper column added
+autotest__run_helper_edges	schema_version stamped >= 15	TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	exe	case=schema_version stamped >= 15
+autotest__run_helper_edges	type_helpers table created	TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	exe	case=type_helpers table created
+autotest__run_helper_edges	type_helpers populated post-migrate	TDLT4fs14HelperEdgesTest.T1HelperEdgesCheck	exe	case=type_helpers populated post-migrate
+autotest__run_impl_header_type_refs	index exits 0	TDLT4fs14ImplHeaderTypeRefsTest.T1ImplHeaderCheck	exe	case=index exits 0
+autotest__run_impl_header_type_refs	line 8, method declaration: 1 ref (unchanged)	TDLT4fs14ImplHeaderTypeRefsTest.T1ImplHeaderCheck	exe	case=line 8, method declaration: 1 ref (unchanged)
+autotest__run_impl_header_type_refs	line 11, free routine declaration: 1 ref (unchanged)	TDLT4fs14ImplHeaderTypeRefsTest.T1ImplHeaderCheck	exe	case=line 11, free routine declaration: 1 ref (unchanged)
+autotest__run_impl_header_type_refs	line 15, free routine implementation header: 1 ref	TDLT4fs14ImplHeaderTypeRefsTest.T1ImplHeaderCheck	exe	case=line 15, free routine implementation header: 1 ref
+autotest__run_impl_header_type_refs	line 19, implementation-only function: param + return	TDLT4fs14ImplHeaderTypeRefsTest.T1ImplHeaderCheck	exe	case=line 19, implementation-only function: param + return
+autotest__run_impl_header_type_refs	line 21, nested routine param: 1 ref	TDLT4fs14ImplHeaderTypeRefsTest.T1ImplHeaderCheck	exe	case=line 21, nested routine param: 1 ref
+autotest__run_impl_header_type_refs	line 29, method implementation header: 1 ref (unchanged)	TDLT4fs14ImplHeaderTypeRefsTest.T1ImplHeaderCheck	exe	case=line 29, method implementation header: 1 ref (unchanged)
+autotest__run_nested_routine_refs	a call made INSIDE a nested routine is recorded	TDLT4fs14NestedRoutineRefsTest.T1NestedRefsCheck	exe	case=a call made INSIDE a nested routine is recorded
+autotest__run_nested_routine_refs	a call to the nested routine itself is still recorded	TDLT4fs14NestedRoutineRefsTest.T1NestedRefsCheck	exe	case=a call to the nested routine itself is still recorded
+autotest__run_nested_routine_refs	an export nobody calls has no refs	TDLT4fs14NestedRoutineRefsTest.T1NestedRefsCheck	exe	case=an export nobody calls has no refs
+autotest__run_nested_routine_refs	find-callers resolves the nested call site	TDLT4fs14NestedRoutineRefsTest.T1NestedRefsCheck	exe	case=find-callers resolves the nested call site
+autotest__run_nested_routine_refs	the nested-called export is NOT called dead	TDLT4fs14NestedRoutineRefsTest.T1NestedRefsCheck	exe	case=the nested-called export is NOT called dead
+autotest__run_nested_routine_refs	a genuinely uncalled export IS still reported	TDLT4fs14NestedRoutineRefsTest.T1NestedRefsCheck	exe	case=a genuinely uncalled export IS still reported
+autotest__run_index_prune	baseline indexed all 4 units	TDLT4fs14IndexPruneTest.T1IndexPruneCheck	exe	case=baseline indexed all 4 units
+autotest__run_index_prune	baseline has Gone.pas symbols	TDLT4fs14IndexPruneTest.T1IndexPruneCheck	exe	case=baseline has Gone.pas symbols
+autotest__run_index_prune	--no-prune leaves the vanished file row alone	TDLT4fs14IndexPruneTest.T1IndexPruneCheck	exe	case=--no-prune leaves the vanished file row alone
+autotest__run_index_prune	default-prune index exits 0	TDLT4fs14IndexPruneTest.T1IndexPruneCheck	exe	case=default-prune index exits 0
+autotest__run_index_prune	it reports what it removed	TDLT4fs14IndexPruneTest.T1IndexPruneCheck	exe	case=it reports what it removed
+autotest__run_index_prune	vanished file is GONE from the index	TDLT4fs14IndexPruneTest.T1IndexPruneCheck	exe	case=vanished file is GONE from the index
+autotest__run_index_prune	surviving files are untouched	TDLT4fs14IndexPruneTest.T1IndexPruneCheck	exe	case=surviving files are untouched
+autotest__run_index_prune	dependent symbols went with it	TDLT4fs14IndexPruneTest.T1IndexPruneCheck	exe	case=dependent symbols went with it
+autotest__run_index_prune	surviving symbols are untouched	TDLT4fs14IndexPruneTest.T1IndexPruneCheck	exe	case=surviving symbols are untouched
+autotest__run_index_prune	a MISSING file OUTSIDE the walked root is NOT pruned	TDLT4fs14IndexPruneTest.T1IndexPruneCheck	exe	case=a MISSING file OUTSIDE the walked root is NOT pruned
+autotest__run_index_prune	second run reports nothing to remove	TDLT4fs14IndexPruneTest.T1IndexPruneCheck	exe	case=second run reports nothing to remove
+autotest__run_index_prune	second run changed nothing	TDLT4fs14IndexPruneTest.T1IndexPruneCheck	exe	case=second run changed nothing
+autotest__run_generic_typeref_refs	index exits 0	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=index exits 0
+autotest__run_generic_typeref_refs	control: type_use TStringList at its declaration	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=control: type_use TStringList at its declaration
+autotest__run_generic_typeref_refs	control: read TStringList at the construction site	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=control: read TStringList at the construction site
+autotest__run_generic_typeref_refs	control: member-access Create with receiver_text=TStringList	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=control: member-access Create with receiver_text=TStringList
+autotest__run_generic_typeref_refs	field decl FMap: TDictionary<string, Boolean> emits type_use TDictionary	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=field decl FMap: TDictionary<string, Boolean> emits type_use TDictionary
+autotest__run_generic_typeref_refs	local decl L: TList<Integer> emits type_use TList	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=local decl L: TList<Integer> emits type_use TList
+autotest__run_generic_typeref_refs	construction TList<Integer>.Create emits read TList	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=construction TList<Integer>.Create emits read TList
+autotest__run_generic_typeref_refs	construction emits member-access Create whose receiver_text names TList	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=construction emits member-access Create whose receiver_text names TList
+autotest__run_generic_typeref_refs	that receiver_text keeps its type arguments verbatim	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=that receiver_text keeps its type arguments verbatim
+autotest__run_generic_typeref_refs	fixture line lookup resolved	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=fixture line lookup resolved
+autotest__run_generic_typeref_refs	TDictionary<string, Boolean> emits type_use Boolean ON THE DECLARATION LINE (*)	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=TDictionary<string, Boolean> emits type_use Boolean ON THE DECLARATION LINE (*)
+autotest__run_generic_typeref_refs	TList<Integer> emits type_use Integer ON THE DECLARATION LINE (*)	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=TList<Integer> emits type_use Integer ON THE DECLARATION LINE (*)
+autotest__run_generic_typeref_refs	TBox<T> = class emits ZERO type_use rows for T	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=TBox<T> = class emits ZERO type_use rows for T
+autotest__run_generic_typeref_refs	TBox<T> = class emits ZERO read rows for T	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=TBox<T> = class emits ZERO read rows for T
+autotest__run_generic_typeref_refs	the TBox declaration name is not itself a type_use	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=the TBox declaration name is not itself a type_use
+autotest__run_generic_typeref_refs	query type-usage exits 0	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=query type-usage exits 0
+autotest__run_generic_typeref_refs	query type-usage --json parses	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=query type-usage --json parses
+autotest__run_generic_typeref_refs	query type-usage reports * as referenced=true	TDLT4fs14GenericTypeRefRefsTest.T1GenericRefsCheck	exe	case=query type-usage reports * as referenced=true
+autotest__run_v156_CONQ	setup: the fixture indexes	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=setup: the fixture indexes
+autotest__run_v156_CONQ	setup: variant * filled	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=setup: variant * filled
+autotest__run_v156_CONQ	Q1 "customer name": rank 1 is the repository field CUSTOMERS.NAME	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q1 "customer name": rank 1 is the repository field CUSTOMERS.NAME
+autotest__run_v156_CONQ	Q1 it carries place = repository, tier = 2, matched has caption	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q1 it carries place = repository, tier = 2, matched has caption
+autotest__run_v156_CONQ	Q1 the symbol hit CustomerNameChanged follows with place = project, tier 3	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q1 the symbol hit CustomerNameChanged follows with place = project, tier 3
+autotest__run_v156_CONQ	Q1 control: --place project,library has no repo-field hit and still has CustomerNameChanged	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q1 control: --place project,library has no repo-field hit and still has CustomerNameChanged
+autotest__run_v156_CONQ	Q2 "client name" finds CUSTOMERS.NAME through display-label; field.caption is the repository caption	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q2 "client name" finds CUSTOMERS.NAME through display-label; field.caption is the repository caption
+autotest__run_v156_CONQ	Q2 control: "supplier name" ranks SUPPLIERS.NAME first; CUSTOMERS.NAME is not a caption-tier hit	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q2 control: "supplier name" ranks SUPPLIERS.NAME first; CUSTOMERS.NAME is not a caption-tier hit
+autotest__run_v156_CONQ	Q3 "cust name" finds CUSTOMERS.NAME in tier 2 through grid-caption	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q3 "cust name" finds CUSTOMERS.NAME in tier 2 through grid-caption
+autotest__run_v156_CONQ	Q4 "legal name buyer" finds CUSTOMERS.NAME in tier 3 through description; allTerms true	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q4 "legal name buyer" finds CUSTOMERS.NAME in tier 3 through description; allTerms true
+autotest__run_v156_CONQ	Q5 "limit": the symbol named Limit is tier 1, the caption hit tier 2, CreditLimitChanged tier 3	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q5 "limit": the symbol named Limit is tier 1, the caption hit tier 2, CreditLimitChanged tier 3
+autotest__run_v156_CONQ	Q5 tiers never go down; exact identifier < caption hit < fuzzy identifier	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q5 tiers never go down; exact identifier < caption hit < fuzzy identifier
+autotest__run_v156_CONQ	Q5 control: the same check with the expected order inverted is RED	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q5 control: the same check with the expected order inverted is RED
+autotest__run_v156_CONQ	Q5 a hit appears once (the tier-1 symbol is not repeated in tier 3)	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q5 a hit appears once (the tier-1 symbol is not repeated in tier 3)
+autotest__run_v156_CONQ	Q5 count / allTermsCount agree with the hits; tier 1 and 2 have score 0	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q5 count / allTermsCount agree with the hits; tier 1 and 2 have score 0
+autotest__run_v156_CONQ	Q5 "name": tier 1 = the symbol Name (project), then the fields NAMED name (repository), by qname	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q5 "name": tier 1 = the symbol Name (project), then the fields NAMED name (repository), by qname
+autotest__run_v156_CONQ	Q5 tier-2 sub-order: the caption that IS the query stands before one holding the words in any order	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q5 tier-2 sub-order: the caption that IS the query stands before one holding the words in any order
+autotest__run_v156_CONQ	Q5 words spread over prose only: "legal name" is tier 3 (description + hint hold both words), never tier 2	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q5 words spread over prose only: "legal name" is tier 3 (description + hint hold both words), never tier 2
+autotest__run_v156_CONQ	Q6 "credit_limit" (a FIELD_NAME): tier 1 repo-field, matched has name	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q6 "credit_limit" (a FIELD_NAME): tier 1 repo-field, matched has name
+autotest__run_v156_CONQ	Q6 "customers" (a TABLE_NAME): tier 1 repo-table, no links key	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q6 "customers" (a TABLE_NAME): tier 1 repo-table, no links key
+autotest__run_v156_CONQ	Q7 links of CUSTOMERS.NAME: 1 persistent field, 1 grid column, 1 edit control, 1 form	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q7 links of CUSTOMERS.NAME: 1 persistent field, 1 grid column, 1 edit control, 1 form
+autotest__run_v156_CONQ	Q7 code holds the FieldByName row and the persistent-field row, both in TfrmMain.Save	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q7 code holds the FieldByName row and the persistent-field row, both in TfrmMain.Save
+autotest__run_v156_CONQ	Q7 the persistent-field row names form, component, dataset, caption, via	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q7 the persistent-field row names form, component, dataset, caption, via
+autotest__run_v156_CONQ	Q7 control: SUPPLIERS.NAME has code.count 0 and 1 persistent field via origin	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q7 control: SUPPLIERS.NAME has code.count 0 and 1 persistent field via origin
+autotest__run_v156_CONQ	Q8 pDs.FieldByName(NAME) is by name only under BOTH NAME fields, candidateTables 2	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q8 pDs.FieldByName(NAME) is by name only under BOTH NAME fields, candidateTables 2
+autotest__run_v156_CONQ	Q8 and it is in neither code list	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q8 and it is in neither code list
+autotest__run_v156_CONQ	Q8 texts[] lists the repository caption first, then the project texts with uses	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q8 texts[] lists the repository caption first, then the project texts with uses
+autotest__run_v156_CONQ	Q9 ID is in 8 tables: by name only shows the count 4 and rows []	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q9 ID is in 8 tables: by name only shows the count 4 and rows []
+autotest__run_v156_CONQ	Q9 control: --links 3 prints 3 of the 4 rows	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q9 control: --links 3 prints 3 of the 4 rows
+autotest__run_v156_CONQ	Q9 --links 0 = counts only	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q9 --links 0 = counts only
+autotest__run_v156_CONQ	Q9 --links x is a usage error (exit 2)	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q9 --links x is a usage error (exit 2)
+autotest__run_v156_CONQ	Q10 control: fresh copy -- note "repository: copy from <when> of <path>", stale false, no "is stale"	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q10 control: fresh copy -- note "repository: copy from <when> of <path>", stale false, no "is stale"
+autotest__run_v156_CONQ	Q10 the JSON on stdout carries no note line	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q10 the JSON on stdout carries no note line
+autotest__run_v156_CONQ	Q10 a place narrowed out prints no note and reads state skipped	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q10 a place narrowed out prints no note and reads state skipped
+autotest__run_v156_CONQ	Q12 every 1.55 key of a hit is present with its type	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q12 every 1.55 key of a hit is present with its type
+autotest__run_v156_CONQ	Q12 the text line of a symbol hit ends with " place=project"	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q12 the text line of a symbol hit ends with " place=project"
+autotest__run_v156_CONQ	Q12 and matches the 1.55 line once that token is removed	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q12 and matches the 1.55 line once that token is removed
+autotest__run_v156_CONQ	Q12 the header line is the 1.55 one	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q12 the header line is the 1.55 one
+autotest__run_v156_CONQ	Q16 text: the repo-field line and its caption line	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q16 text: the repo-field line and its caption line
+autotest__run_v156_CONQ	Q16 text: the counts line	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q16 text: the counts line
+autotest__run_v156_CONQ	Q16 text: link rows (persistent-field, grid-column, code, by name only)	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q16 text: link rows (persistent-field, grid-column, code, by name only)
+autotest__run_v156_CONQ	Q13 --place bogus: exit 2 and the usage error	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q13 --place bogus: exit 2 and the usage error
+autotest__run_v156_CONQ	Q13 control: --place repository exits 0 with only place = repository hits	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q13 control: --place repository exits 0 with only place = repository hits
+autotest__run_v156_CONQ	Q14 with a library DB a symbol hit from it has place = library; places[] reads ok	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q14 with a library DB a symbol hit from it has place = library; places[] reads ok
+autotest__run_v156_CONQ	Q14 tie-break: the project hit stands before the library hit of the same name	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q14 tie-break: the project hit stands before the library hit of the same name
+autotest__run_v156_CONQ	Q14 with none: stderr "library: not configured", state not-configured, no library hit	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q14 with none: stderr "library: not configured", state not-configured, no library hit
+autotest__run_v156_CONQ	Q15 --kind repo-field: only repo-field hits	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q15 --kind repo-field: only repo-field hits
+autotest__run_v156_CONQ	Q15 control: --kind method has CustomerNameChanged and no repository hit	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q15 control: --kind method has CustomerNameChanged and no repository hit
+autotest__run_v156_CONQ	Q11 no repository: stderr "repository: not configured", exit 0	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q11 no repository: stderr "repository: not configured", exit 0
+autotest__run_v156_CONQ	Q11 the caption is a dfm-caption hit with place = project, tier 2, and its DFM file	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q11 the caption is a dfm-caption hit with place = project, tier 2, and its DFM file
+autotest__run_v156_CONQ	Q11 control: the same query on app has no "not configured" repository line	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q11 control: the same query on app has no "not configured" repository line
+autotest__run_v156_CONQ	Q18 a caption whose table is not resolved is ?.PHONE, dfm-caption, place project, with its by-name link	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q18 a caption whose table is not resolved is ?.PHONE, dfm-caption, place project, with its by-name link
+autotest__run_v156_CONQ	Q18 words no text holds give no repository hit	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q18 words no text holds give no repository hit
+autotest__run_v156_CONQ	Q17 no repo_copy row in a directory-scan index: "repository: not copied (this index was made by a directory scan ...", state not-copied-yet, symbol hits still answer	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q17 no repo_copy row in a directory-scan index: "repository: not copied (this index was made by a directory scan ...", state not-copied-yet, symbol hits still answer
+autotest__run_v156_CONQ	Q17 state missing: "repository: not found at index time: <path>"	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q17 state missing: "repository: not found at index time: <path>"
+autotest__run_v156_CONQ	Q17 no hit anywhere: exit 1, count 0	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q17 no hit anywhere: exit 1, count 0
+autotest__run_v156_CONQ	Q10 changed file: stderr "repository: copy from ... is stale ...; refresh: drag-lint index --project C:\P\App.dproj --db <db>"	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q10 changed file: stderr "repository: copy from ... is stale ...; refresh: drag-lint index --project C:\P\App.dproj --db <db>"
+autotest__run_v156_CONQ	Q10 the stale copy still answers	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q10 the stale copy still answers
+autotest__run_v156_CONQ	Q10 exactly one repository note line	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q10 exactly one repository note line
+autotest__run_v156_CONQ	Q10 file gone: "repository: copy from <when>; <path> no longer exists"	TDLT4fs14V156ConqTest.T1ConqCheck	exe	case=Q10 file gone: "repository: copy from <when>; <path> no longer exists"

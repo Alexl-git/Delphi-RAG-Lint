@@ -1,0 +1,6 @@
+setup: index built	static+runtime	1	
+setup: plain index computes the complexity	static+runtime	1	
+setup: document --apply --reindex ran	static+runtime	1	
+CONTROL the apply edited (shifted) uLib.pas	static+runtime	1	
+FACTS complexity survives the in-process --reindex	static+runtime	1	
+FIXED a dry run right after has nothing to document	static+runtime	1	

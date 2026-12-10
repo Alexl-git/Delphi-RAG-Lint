@@ -1,0 +1,16 @@
+all four fixture lines located	static+runtime	1	
+wrapped statement (anchor <*>, marker <*>) is suppressed	static+runtime	1	
+single-line statement (line <*>) is suppressed	static+runtime	1	
+unmarked statement (line <*>) STILL fires	static+runtime	1	
+exactly one finding survives	static+runtime	1	
+fixture indexed	static+runtime	1	
+the wrapped statement's marker (line <*>) is NOT called unused	static+runtime	1	
+nor is the anchor line (<*>)	static+runtime	1	
+nor the single-line marker (<*>)	static+runtime	1	
+a genuinely dead marker (line <*>) IS still reported unused	static+runtime	1	
+exactly one marker is reported unused	static+runtime	1	
+the wrapped concat fires before annotation	static+runtime	1	
+the fixture really is a WRAPPED statement (anchor line has no ";")	static+runtime	1	
+after allow --fix-line <reported line>, the finding is SUPPRESSED	static+runtime	1	
+and no review-marker-unused appeared	static+runtime	1	
+and no review-marker-stale appeared	static+runtime	1	

@@ -1,0 +1,11 @@
+A src/cli/_D-RAG/drag-lint-project.json tracked	runtime	1	
+A src/delphi-plugin/_D-RAG/drag-lint-project.json tracked	runtime	1	
+A tests/_D-RAG/drag-lint-project.json tracked	runtime	1	
+A tools/corpusscan/_D-RAG/drag-lint-project.json tracked	runtime	1	
+B0 CONTROL: the .dpr parses to members	runtime+static	1	
+B1 CONTROL: the default root ["."] leaves members uncovered	runtime+static	1	
+B2 HEAD declaration has ownRoots	runtime+static	1	
+B3 every member covered	runtime+static	1	
+C0 CONTROL: with ownRoots ["."] the U2 finding is dropped	runtime+static	1	
+C1 with the TRACKED declaration the U2 finding is reported	runtime+static	1	
+A * tracked	static	4	

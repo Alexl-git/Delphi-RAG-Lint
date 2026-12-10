@@ -1,0 +1,5 @@
+VACUITY the fixture produces findings from the project directory	static+runtime	1	
+CONTROL the project config is actually in effect somewhere	static+runtime	1	
+A1 lint-all reports magic-literal from a FOREIGN cwd (config anchored to --db)	static+runtime	1	
+A1 the finding SET is identical from both directories	static+runtime	1	
+A2 an explicit --config still overrides the --db anchor	static+runtime	1	

@@ -1,0 +1,126 @@
+index exits 0	static+runtime	1	
+rename exit 0	static+runtime	1	
+rename emits Text = 'Hi'	static+runtime	1	
+rename T class TToC	static+runtime	1	
+moved-depth exit 0	static+runtime	1	
+moved-depth writes the DOTTED path Style.Active.Font.Size	static+runtime	1	
+moved-depth emits NO classless object header	static+runtime	1	
+moved-depth DISCRIMINATION the root header is still CLASSED	static+runtime	1	
+moved-depth Size = 12 present	static+runtime	1	
+moved-depth Created lists Style.Active.Font	static+runtime	1	
+ignore: TabOrder in ignored	static+runtime	1	
+ignore: TabOrder NOT in dropped	static+runtime	1	
+unmapped Hint in dropped	static+runtime	1	
+default Enabled = False emitted	static+runtime	1	
+no #convert exit 1	static+runtime	1	
+no #convert error names header	static+runtime	1	
+round-trip exit 0	static+runtime	1	
+round-trip keeps Caption	static+runtime	1	
+round-trip keeps nested Font/Size	static+runtime	1	
+collection relocate exit 0	static+runtime	1	
+collection items unchanged (Name A)	static+runtime	1	
+collection relocate Note recorded	static+runtime	1	
+binary same-type copied	static+runtime	1	
+owned-part-no-rule in ownedParts	static+runtime	1	
+contained child kept	static+runtime	1	
+contained child NOT in ownedParts	static+runtime	1	
+owned-part-with-rule exit 0	static+runtime	1	
+owned-part-with-rule emits OWN target TNewCol2	static+runtime	1	
+owned-part-with-rule does NOT emit parent target TToC for the part	static+runtime	1	
+owned-part-with-rule does NOT leave unconverted TOldCol2	static+runtime	1	
+owned-part-with-rule keeps Width = 5	static+runtime	1	
+mapping #when exit 0	static+runtime	1	
+mapping #when emits the mapped value Mode2 = nmB	static+runtime	1	
+mapping #when consumes the F leaf (no bare Mode =)	static+runtime	1	
+mapping #when reports nothing NOT-applied	static+runtime	1	
+mapping #else exit 0	static+runtime	1	
+mapping #else emits the fallback value Mode2 = nmDefault	static+runtime	1	
+mapping #else reports nothing NOT-applied	static+runtime	1	
+mapping unmatched exit 0	static+runtime	1	
+mapping unmatched records notApplied naming the mapping	static+runtime	1	
+mapping unmatched notApplied carries the unmatched value	static+runtime	1	
+mapping unmatched notApplied carries the source path	static+runtime	1	
+mapping unmatched notApplied carries the #apply rule line (4)	static+runtime	1	
+mapping unmatched emits NO invented Mode2	static+runtime	1	
+mapping absent-source exit 0	static+runtime	1	
+mapping absent-source records a mappingNote	static+runtime	1	
+mapping absent-source reports nothing NOT-applied	static+runtime	1	
+mapping absent-source does NOT fire the #else	static+runtime	1	
+default-superseded exit 0	static+runtime	1	
+default-superseded keeps the SOURCE value Text = 'Hi'	static+runtime	1	
+default-superseded does NOT write the #default value into the DFM	static+runtime	1	
+default-superseded records exactly one superseded #default	static+runtime	1	
+default-superseded names the T path	static+runtime	1	
+default-superseded carries the #default rule line (3)	static+runtime	1	
+default-superseded carries the value that WON	static+runtime	1	
+default-superseded carries the ignored default value	static+runtime	1	
+T-only #default exit 0	static+runtime	1	
+T-only #default still fires (Enabled = False)	static+runtime	1	
+T-only #default keeps the linked Text = 'Hi'	static+runtime	1	
+T-only #default reports nothing superseded	static+runtime	1	
+absent-source #default exit 0	static+runtime	1	
+absent-source #default fires (Text = 'Zzz')	static+runtime	1	
+absent-source #default reports nothing superseded	static+runtime	1	
+dotted default-superseded exit 0	static+runtime	1	
+dotted: the carried Size = 12 survives	static+runtime	1	
+dotted: the #default 99 is NOT written	static+runtime	1	
+dotted: exactly one superseded #default	static+runtime	1	
+dotted: the report names the FULL dotted path	static+runtime	1	
+dotted: the report carries the value that won (12)	static+runtime	1	
+dotted control exit 0	static+runtime	1	
+dotted control: the #default fires (Size = 99)	static+runtime	1	
+dotted control: the intermediates appear as a DOTTED path	static+runtime	1	
+dotted control: no classless object header was emitted	static+runtime	1	
+dotted control: nothing reported superseded	static+runtime	1	
+sparse mapping exit 0	static+runtime	1	
+sparse mapping: the #when fires on the resolved default (Mode2 = dmB)	static+runtime	1	
+sparse mapping: no absent-source note is reported	static+runtime	1	
+no-default-clause exit 0	static+runtime	1	
+no-default-clause: NOTHING is invented for Plain2	static+runtime	1	
+no-default-clause: the absent-source note still fires, and says why	static+runtime	1	
+link-default exit 0	static+runtime	1	
+link-default: F's resolved default is written (Mode2 = dmA)	static+runtime	1	
+link-default: T's OWN default is NOT what lands (not dmC)	static+runtime	1	
+link-default: the resolution is reported	static+runtime	1	
+link-default: the report names source, target and value	static+runtime	1	
+link-default: the blanket divergence warning is GONE	static+runtime	1	
+explicit-emit exit 0	static+runtime	1	
+explicit-emit: written even though it equals T's own default	static+runtime	1	
+unresolved-note exit 0	static+runtime	1	
+unresolved-note: nothing is invented for Plain2	static+runtime	1	
+unresolved-note: the note names the offending property	static+runtime	1	
+owned-part exit 0	static+runtime	1	
+owned-part: the part block was located	static+runtime	1	
+owned-part: the part keeps its own streamed Width = 5	static+runtime	1	
+owned-part: the PARENT's property is NOT injected into the part	static+runtime	1	
+owned-part: the part does NOT get a value resolved from the PARENT's tree	static+runtime	1	
+owned-part: a part-only target is NOT written onto the parent (TToD has no Shown)	static+runtime	1	
+owned-part: CONTROL -- the parent's own default still resolves (Mode2 = dmA)	static+runtime	1	
+set-default exit 0	static+runtime	1	
+set-default: the whole set literal is emitted, not a truncated prefix	static+runtime	1	
+stored-veto exit 0	static+runtime	1	
+stored-veto: nothing is carried for a conditionally-stored source	static+runtime	1	
+stored-veto: it is REPORTED as unresolved rather than dropped in silence	static+runtime	1	
+diverge-dedup: CONTROL -- the note still fires and names Guarded	static+runtime	1	
+diverge-dedup: Guarded is named exactly ONCE although three #links name it	static+runtime	1	
+diverge-identity: CONTROL -- the note still names Guarded	static+runtime	1	
+diverge-identity: Name is not listed	static+runtime	1	
+diverge-identity: the event OnPing is not listed	static+runtime	1	
+remove-beats-default exit 0	static+runtime	1	
+remove-beats-default: the removed property is not resurrected	static+runtime	1	
+enum-cast exit 0	static+runtime	1	
+enum-cast: the value is translated to the TARGET member (xmB)	static+runtime	1	
+enum-cast: the SOURCE member name is not copied through	static+runtime	1	
+enum-cast: nothing reported unmapped	static+runtime	1	
+enum-cast-unmapped exit 0	static+runtime	1	
+enum-cast-unmapped: NOTHING is written for the untranslatable value	static+runtime	1	
+enum-cast-unmapped: it is REPORTED, not dropped in silence	static+runtime	1	
+enum-cast-unmapped: the report names the cast and the offending value	static+runtime	1	
+enum-cast-unmapped: it carries the #link rule line (2)	static+runtime	1	
+enum-cast-else exit 0	static+runtime	1	
+enum-cast-else: the fallback member is written (xmC)	static+runtime	1	
+enum-cast-else: nothing reported unmapped	static+runtime	1	
+enum-cast-unknown exit 0	static+runtime	1	
+enum-cast-unknown: an unknown cast passes the value through verbatim	static+runtime	1	
+enum-cast-unknown: and reports nothing unmapped	static+runtime	1	
+no args exit 2	static+runtime	1	

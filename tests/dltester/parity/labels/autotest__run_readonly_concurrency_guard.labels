@@ -1,0 +1,18 @@
+index fixture exits 0	static+runtime	1	
+positive control: the DB under test is WAL (header 2,2)	static+runtime	1	
+positive control: sql answers with a row	static+runtime	1	
+* waits out a * ms lock and exits 0	static+runtime	4	
+* printed its result	static+runtime	4	
+* did not report 'database is locked'	static+runtime	4	
+* keeps the WAL header	static+runtime	7	
+* leaves the DB bytes unchanged	static+runtime	7	
+* leaves the -wal unchanged	static+runtime	7	
+stress: * of * calls completed	static+runtime	1	
+stress: 0 failed calls	static+runtime	1	
+stress leaves the DB bytes unchanged	static+runtime	1	
+v12 fixture DB created	static+runtime	1	
+query on a pre-migration DB exits nonzero	static+runtime	1	
+query on a pre-migration DB names the schema gap	static+runtime	1	
+query on a pre-migration DB does NOT migrate it	static+runtime	1	
+sql on a pre-migration DB does NOT migrate it	static+runtime	1	
+sql on a pre-migration DB keeps its header	static+runtime	1	

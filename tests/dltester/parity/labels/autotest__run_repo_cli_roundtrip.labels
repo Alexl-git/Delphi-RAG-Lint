@@ -1,0 +1,23 @@
+R1 restore golden into a missing repo	runtime+static	1	
+R2 info --json counts 6/2/3/1 + schema_version 1	runtime+static	1	
+R2b info text lists the table counts	runtime+static	1	
+R3 backup bytes equal the fixture	runtime+static	1	
+R4 second restore without --replace fails, counts unchanged	runtime+static	1	
+R4b restore with --replace succeeds	runtime+static	1	
+R5 malformed backup -> exit 2, "line 28", no repository left	runtime+static	1	
+R6 init on an existing file -> exit 1, rows untouched	runtime+static	1	
+R6b init on a fresh path -> exit 0, 0/0/0/0	runtime+static	1	
+R7 info on a text file -> exit 1	runtime+static	1	
+R7b info on a missing file -> exit 1	runtime+static	1	
+R8 --project resolves to _DL-REPO\X.dlrepo	runtime+static	1	
+R8b fieldRepository key wins, relative to the project folder	runtime+static	1	
+R8c --repo beats the project key	runtime+static	1	
+R9 no --repo/--project -> exit 1	runtime+static	1	
+R9b unknown sub-verb -> exit 1 naming the verbs	runtime+static	1	
+R10 gen-memtable -> exit 0, CreateFooFields on stdout	runtime+static	1	
+R10b gen-memtable --output writes the file (default name FDMemTable)	runtime+static	1	
+R10c bad FieldType -> exit 2	runtime+static	1	
+R11 import-fb without --connection -> exit 1	runtime	1	
+R11 seed-fb without --connection -> exit 1	runtime	1	
+R11 refresh-schema without --connection -> exit 1	runtime	1	
+R11 * without --connection -> exit 1	static	3	

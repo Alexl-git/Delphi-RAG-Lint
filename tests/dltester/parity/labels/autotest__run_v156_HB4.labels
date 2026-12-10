@@ -1,0 +1,41 @@
+B	A	S	E
+s	t	a	t
+1
+S	K	I	P
+I0 the main fixture indexes	static+runtime	1	
+V1 the index holds two UNRESOLVED ExtFill refs	static+runtime	1	
+W1 write then read in one routine	static+runtime	1	
+W1 the answer is proven and names both events	static+runtime	1	
+W2 read then write (reversed)	static+runtime	1	
+W3 across an unresolved call	static+runtime	1	
+W3 is not proven	static+runtime	1	
+W4 read, then the unresolved call	static+runtime	1	
+W5 write under a condition	static+runtime	1	
+W6 write inside a callee that always performs it	static+runtime	1	
+W7 read inside a callee called after the write	static+runtime	1	
+W8 nothing writes it	static+runtime	1	
+D1 initialization section: answered by the check-init solver	static+runtime	1	
+C1 Open1 then Work1	static+runtime	1	
+C2 Work2 then Open2 (reversed)	static+runtime	1	
+C3 Open3 under a condition	static+runtime	1	
+S0 the site markers are in the fixture	static+runtime	1	
+S1 site first -> second	static+runtime	1	
+S2 site second -> first (reversed)	static+runtime	1	
+S3 mixed kinds: write:GFwd before the site of its read	static+runtime	1	
+P1 Randomize then Random in one routine	static+runtime	1	
+P1 the answer names the preset and its two events	static+runtime	1	
+P2 Random without any Randomize	static+runtime	1	
+P2 the answer names the preset and its two events	static+runtime	1	
+P3 Randomize and Random in two unordered routines	static+runtime	1	
+P3 the answer names the preset and its two events	static+runtime	1	
+X1 --a missing -> exit 2, nothing on stdout	static+runtime	1	
+X2 unknown event kind -> exit 2, names the kinds	static+runtime	1	
+X3 unknown target -> exit 2	static+runtime	1	
+X4 unknown preset -> exit 2, lists randomize	static+runtime	1	
+X5 --preset with --a -> exit 2	static+runtime	1	
+X6 unknown flag -> exit 3	static+runtime	1	
+X7 missing --db file -> exit 2	static+runtime	1	
+X8 call: of a routine the index does not hold -> exit 2, points at extcall:	static+runtime	1	
+T1 text: header, verdict line, one B row	static+runtime	1	
+T2 text of a MAY names the unresolved call site	static+runtime	1	
+T3 --help prints the usage with every event kind and the preset	static+runtime	1	

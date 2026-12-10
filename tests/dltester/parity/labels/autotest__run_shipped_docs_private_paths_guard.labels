@@ -1,0 +1,36 @@
+control: reported as * -- *	static	10	
+control: silent -- *	static	9	
+the list holds *	static	12	
+control: reported as private project path -- index --project C:\Projects\DB\X\CLIENT\App.dproj	runtime	1	
+control: reported as private project path -- "db": "C:\\Projects\\.drag-lint\\library-Win64.sqlite"	runtime	1	
+control: reported as private project path -- file: C:/Projects/SomeTool/uA.pas	runtime	1	
+control: reported as user profile path -- node "C:/Users/somebody/.claude/x.js"	runtime	1	
+control: reported as user / machine name -- copy to HTRTEST	runtime	1	
+control: reported as private database file -- wrote into Micronite2027.sqlite	runtime	1	
+control: reported as private database file -- Verified against MICRONITEV6A.FDB	runtime	1	
+control: reported as private database file -- ORM3-Interfaces.sqlite	runtime	1	
+control: reported as e-mail address -- write to someone@company.com	runtime	1	
+control: reported as password -- User=SYSDBA;Password=s3cret	runtime	1	
+control: silent -- C:\Projects\MyApp\CLIENT\MyApp.dproj	runtime	1	
+control: silent -- C:\Projects\MyTool\_D-RAG\MyTool.sqlite	runtime	1	
+control: silent -- C:\drag-lint-index\library-Win32.sqlite	runtime	1	
+control: silent -- Measured on ORM3 CLIENT: 14 of 117	runtime	1	
+control: silent -- Micronite, our quality software	runtime	1	
+control: silent -- C:\Users\<you>\AppData	runtime	1	
+control: silent -- Password=...;DriverID=FB	runtime	1	
+control: silent -- C:\Projects\YADF\YADF.dproj	runtime	1	
+control: silent -- a `.fdb` file	runtime	1	
+the list holds README.md	runtime	1	
+the list holds CHANGELOG.md	runtime	1	
+the list holds INSTALL.md	runtime	1	
+the list holds docs\AI-USAGE.md	runtime	1	
+the list holds docs\converter\convrules-editor-manual.md	runtime	1	
+the list holds docs\PARSING-LAYERS.html	runtime	1	
+the list holds convrules\sample.rules	runtime	1	
+the list holds convrules\vendor\README.md	runtime	1	
+the list holds docs\examples\convrules\casts.castlib	runtime	1	
+the list holds rules\README.md	runtime	1	
+the list holds docs\wiki\Wiki-Blocks-Authoring.md	runtime	1	
+the list holds installer\drag-lint.starter.json	runtime	1	
+no private path / database / machine name in * shipped text files	static	1	KNOWN-RED DOCS-LIBRARY-DB-PATH-IN-SHIPPED-TEXT
+no private path / database / machine name in 713 shipped text files	runtime	1	KNOWN-RED DOCS-LIBRARY-DB-PATH-IN-SHIPPED-TEXT

@@ -1,0 +1,19 @@
+# autotest__run_forms_csv_v6	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_forms_csv_v6.ps1.log
+<*> <*>	static+runtime	81	
+no hard-coded popup form in src\forms	static+runtime	1	
+index fixture exits 0	static+runtime	1	
+forms-csv exits 0	static+runtime	1	
+popupForms: entry without form skipped on stderr	static+runtime	1	
+popupForms: non-string form skipped on stderr	static+runtime	1	
+csv exists	static+runtime	1	
+rows are CRLF-terminated	static+runtime	1	
+v6 header is row 1	static+runtime	1	
+FORMS_CSV_ALGORITHM read from FormsMap.pas	static+runtime	1	
+footer names algorithm v<*>	static+runtime	1	
+20 data rows	static+runtime	1	
+no row says ? without a reason	static+runtime	1	
+positive control: Tester result blank on all rows	static+runtime	1	
+positive control: a nested menu path is present	static+runtime	1	
+<*>: forms-csv exits 0	static+runtime	2	
+<*>: CSV still has every row	static+runtime	2	
+<*>: stderr line iff malformed	static+runtime	2	

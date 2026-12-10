@@ -1,0 +1,42 @@
+schema is info/1	static+runtime	1	
+name is drag-lint	static+runtime	1	
+version present	static+runtime	1	
+license is MIT	static+runtime	1	
+build_date looks like a date	static+runtime	1	
+tree_sitter block present	static+runtime	1	
+tree_sitter.dll_delphi13 names a loaded module	static+runtime	1	
+tree_sitter.dll_dfm names a loaded module	static+runtime	1	
+tree_sitter.* carries an mtime	static	2	
+tree_sitter.dll_delphi13 carries an mtime	runtime	1	
+tree_sitter.dll_dfm carries an mtime	runtime	1	
+tree_sitter.* carries a byte size	static	2	
+tree_sitter.dll_delphi13 carries a byte size	runtime	1	
+tree_sitter.dll_dfm carries a byte size	runtime	1	
+tree_sitter.* path resolves to a real file (*)	static	2	
+tree_sitter.dll_delphi13 path resolves to a real file (*)	runtime	1	
+tree_sitter.dll_dfm path resolves to a real file (*)	runtime	1	
+tree_sitter.abi_note says these numbers are ABI versions	static+runtime	1	
+capabilities block present	static+runtime	1	
+exe_path resolves to a real file	static+runtime	1	
+platform is Win32|Win64	static+runtime	1	
+info (text) exits 0	static+runtime	1	
+text form mentions MIT	static+runtime	1	
+text form labels the tree-sitter number as an ABI version	static+runtime	1	
+text form prints the delphi13 DLL stamp	static+runtime	1	
+FIXTURE: scratch index built with explicit --db	static+runtime	1	
+info --db (text) exits 0	static+runtime	1	
+FIXTURE: JSON verdicts are current/missing (got '*'/'*')	static	1	
+FIXTURE: JSON verdicts are current/missing (got 'current'/'missing')	runtime	1	
+text names the built index with the JSON verdict '*'	static	1	
+text names the built index with the JSON verdict 'current'	runtime	1	
+text names the absent index with the JSON verdict '*'	static	1	
+text names the absent index with the JSON verdict 'missing'	runtime	1	
+text prints no remedy line when no verdict owes one	static+runtime	1	
+CONTROL: without --db the text form prints no index line	static+runtime	1	
+FIXTURE: sqlite3.dll beside the engine (*)	static+runtime	1	
+FIXTURE: older resolver stamp planted (sqlite rc=*)	static	1	
+FIXTURE: older resolver stamp planted (sqlite rc=0)	runtime	1	
+FIXTURE: planted older resolver stamp reads resolve-owed with a remedy (got '*')	static	1	
+FIXTURE: planted older resolver stamp reads resolve-owed with a remedy (got 'resolve-owed')	runtime	1	
+text carries the resolve-owed verdict	static+runtime	1	
+text prints the SAME remedy the JSON form reports	static+runtime	1	

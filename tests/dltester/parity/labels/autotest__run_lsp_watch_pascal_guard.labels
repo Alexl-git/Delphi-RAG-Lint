@@ -1,0 +1,7 @@
+# autotest__run_lsp_watch_pascal_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_lsp_watch_pascal_guard.ps1.log
+PC1: publishDiagnostics arrives with findings	static+runtime	1	
+PC2: publishDiagnostics arrives with an EMPTY array	static+runtime	1	
+PC: didOpen publishes	static+runtime	1	
+REF: refreshDiagnostics republishes an open uri	static+runtime	1	
+NEG: no publish for the open uri	static+runtime	1	
+NEG2: no publish for the manifest uri	static+runtime	1	

@@ -1,0 +1,11 @@
+a.0 the plan is not empty	runtime+static	1	
+a.1 recipe: metaclass hand-over	runtime+static	1	
+a.2 the proof line is printed	runtime+static	1	
+a.3 the pass step says the initialization reaches the calls	runtime+static	1	
+a.4 no "Checked: its own initialization section makes none" sentence	runtime+static	1	
+a.5 Fix it is mechanical	runtime+static	1	
+a.6 edge choice says metaclass hand-over	runtime+static	1	
+a.7 Fix it cuts line says metaclass hand-over	runtime+static	1	
+a.8 no routine-call inversion label on the metaclass edge	runtime+static	1	
+b.1 the edge mia -> mib is refused init-order	runtime+static	1	
+b.2 no proof line	runtime+static	1	

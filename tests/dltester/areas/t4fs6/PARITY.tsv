@@ -1,0 +1,364 @@
+autotest__run_cli141_followups	index log has a "started HH:MM:SS" line	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=index log has a "started HH:MM:SS" line
+autotest__run_cli141_followups	stamp is within 5 min of the real local clock	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=stamp is within 5 min of the real local clock
+autotest__run_cli141_followups	exit 0	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=exit 0
+autotest__run_cli141_followups	--output file exists	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=--output file exists
+autotest__run_cli141_followups	file holds the tree root	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=file holds the tree root
+autotest__run_cli141_followups	stdout names the file and does not carry the tree	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=stdout names the file and does not carry the tree
+autotest__run_cli141_followups	POSITIVE CONTROL: without --output the tree is on stdout	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=POSITIVE CONTROL: without --output the tree is on stdout
+autotest__run_cli141_followups	purge-locals refused (exit 2)	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=purge-locals refused (exit 2)
+autotest__run_cli141_followups	refusal names purge-locals	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=refusal names purge-locals
+autotest__run_cli141_followups	POSITIVE CONTROL: index still says "ERROR: index:"	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=POSITIVE CONTROL: index still says "ERROR: index:"
+autotest__run_cli141_followups	warm-rule-cache wrote its cache file	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=warm-rule-cache wrote its cache file
+autotest__run_cli141_followups	dead writer's .tmp file is gone	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=dead writer's .tmp file is gone
+autotest__run_cli141_followups	POSITIVE CONTROL: a live pid's .tmp file is kept	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=POSITIVE CONTROL: a live pid's .tmp file is kept
+autotest__run_cli141_followups	fixture: three databases built	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=fixture: three databases built
+autotest__run_cli141_followups	serve names the database it uses	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=serve names the database it uses
+autotest__run_cli141_followups	serve does not list the other databases as ignored	TDLT4fs6Cli141FollowupsTest.T1Cli141FollowupsCheck	exe	case=serve does not list the other databases as ignored
+autotest__run_control_channel_guard	V1 fixture index exits 0	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=V1 fixture index exits 0
+autotest__run_control_channel_guard	V2 fixture is populated and WAL	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=V2 fixture is populated and WAL
+autotest__run_control_channel_guard	L1 engine A answered initialize over stdio (it is SERVING, not merely started)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=L1 engine A answered initialize over stdio (it is SERVING, not merely started)
+autotest__run_control_channel_guard	L2 engine A announced its control pipe on stderr	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=L2 engine A announced its control pipe on stderr
+autotest__run_control_channel_guard	L3 the announced pipe is enumerable in \\.\pipe (it is LISTENING)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=L3 the announced pipe is enumerable in \\.\pipe (it is LISTENING)
+autotest__run_control_channel_guard	N1 pipe name = drag-lint-ctl-<this SID>-s<this session>-p<pid>	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=N1 pipe name = drag-lint-ctl-<this SID>-s<this session>-p<pid>
+autotest__run_control_channel_guard	N2a the DACL has exactly ONE allow ACE	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=N2a the DACL has exactly ONE allow ACE
+autotest__run_control_channel_guard	N2b that ACE names THIS user's SID	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=N2b that ACE names THIS user's SID
+autotest__run_control_channel_guard	N2c the DACL names no Everyone / Users / Authenticated Users / NULL	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=N2c the DACL names no Everyone / Users / Authenticated Users / NULL
+autotest__run_control_channel_guard	N2 POSITIVE CONTROL: the DACL reader reports an Everyone ACE on a pipe that has one	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=N2 POSITIVE CONTROL: the DACL reader reports an Everyone ACE on a pipe that has one
+autotest__run_control_channel_guard	T1 engine A owns NO listening TCP socket	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=T1 engine A owns NO listening TCP socket
+autotest__run_control_channel_guard	T2 the control-channel unit exists	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=T2 the control-channel unit exists
+autotest__run_control_channel_guard	T3 the unit names no socket API	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=T3 the unit names no socket API
+autotest__run_control_channel_guard	T3 POSITIVE CONTROL: the scan sees a planted listen(	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=T3 POSITIVE CONTROL: the scan sees a planted listen(
+autotest__run_control_channel_guard	T4 the unit builds its DACL from an explicit SDDL naming one trustee	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=T4 the unit builds its DACL from an explicit SDDL naming one trustee
+autotest__run_control_channel_guard	T5 CreateNamedPipe is handed the security attributes, not nil	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=T5 CreateNamedPipe is handed the security attributes, not nil
+autotest__run_control_channel_guard	T6 the lsp-only gate function exists and is consulted from the CLI (ONE named place)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=T6 the lsp-only gate function exists and is consulted from the CLI (ONE named place)
+autotest__run_control_channel_guard	U1 reply is unknown<TAB>pid	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=U1 reply is unknown<TAB>pid
+autotest__run_control_channel_guard	U2 engine A still running after the stray message	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=U2 engine A still running after the stray message
+autotest__run_control_channel_guard	U3 engine A still answers hover (a stray message stopped nothing)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=U3 engine A still answers hover (a stray message stopped nothing)
+autotest__run_control_channel_guard	U4 status names pid and the db it holds	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=U4 status names pid and the db it holds
+autotest__run_control_channel_guard	G0 the serve engine is running (fixture alive)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=G0 the serve engine is running (fixture alive)
+autotest__run_control_channel_guard	G1 no control pipe exists for the serve engine	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=G1 no control pipe exists for the serve engine
+autotest__run_control_channel_guard	D1 verb exits 0	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=D1 verb exits 0
+autotest__run_control_channel_guard	D2 dry run lists engine A by pid	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=D2 dry run lists engine A by pid
+autotest__run_control_channel_guard	D2b dry run labels engine A (an lsp) as lsp -- positive control of the role column	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=D2b dry run labels engine A (an lsp) as lsp -- positive control of the role column
+autotest__run_control_channel_guard	D3 dry run lists the db engine A holds	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=D3 dry run lists the db engine A holds
+autotest__run_control_channel_guard	D4 dry run does NOT list the serve engine	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=D4 dry run does NOT list the serve engine
+autotest__run_control_channel_guard	D5 dry run says it changed nothing	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=D5 dry run says it changed nothing
+autotest__run_control_channel_guard	D6 engine A still running after the dry run	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=D6 engine A still running after the dry run
+autotest__run_control_channel_guard	D7 engine A db md5 unchanged	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=D7 engine A db md5 unchanged
+autotest__run_control_channel_guard	D8 --db <other> selects nothing: engine A is NOT listed for a db it does not hold	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=D8 --db <other> selects nothing: engine A is NOT listed for a db it does not hold
+autotest__run_control_channel_guard	K1 engine K answered initialize	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=K1 engine K answered initialize
+autotest__run_control_channel_guard	K2 after TerminateProcess a sidecar remains (so S3 below can fail)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=K2 after TerminateProcess a sidecar remains (so S3 below can fail)
+autotest__run_control_channel_guard	S1 verb exits 0	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=S1 verb exits 0
+autotest__run_control_channel_guard	S2 verb reports engine A exiting and exited	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=S2 verb reports engine A exiting and exited
+autotest__run_control_channel_guard	S3 engine A process exited	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=S3 engine A process exited
+autotest__run_control_channel_guard	S4 engine A exit code 0	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=S4 engine A exit code 0
+autotest__run_control_channel_guard	S5 no -wal / -shm sidecar left behind (the difference from a kill)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=S5 no -wal / -shm sidecar left behind (the difference from a kill)
+autotest__run_control_channel_guard	S6 db md5 unchanged	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=S6 db md5 unchanged
+autotest__run_control_channel_guard	S7 audit line on the engine's stderr names the ASKING pid (the verb's process)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=S7 audit line on the engine's stderr names the ASKING pid (the verb's process)
+autotest__run_control_channel_guard	S8 the audit file gained a line naming engine A	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=S8 the audit file gained a line naming engine A
+autotest__run_control_channel_guard	S9 the pipe is gone with the process	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=S9 the pipe is gone with the process
+autotest__run_control_channel_guard	S10 the serve engine was left alone by --db	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=S10 the serve engine was left alone by --db
+autotest__run_control_channel_guard	B0 engine B answered initialize	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=B0 engine B answered initialize
+autotest__run_control_channel_guard	B1 reply is busy<TAB>pid<TAB>textDocument/didOpen	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=B1 reply is busy<TAB>pid<TAB>textDocument/didOpen
+autotest__run_control_channel_guard	B2 engine B still running after the refusal	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=B2 engine B still running after the refusal
+autotest__run_control_channel_guard	B3 engine B finished the request it was busy with (diagnostics published)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=B3 engine B finished the request it was busy with (diagnostics published)
+autotest__run_control_channel_guard	B4 db md5 unchanged after the refusal	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=B4 db md5 unchanged after the refusal
+autotest__run_control_channel_guard	B5 stderr records the refusal with the reason	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=B5 stderr records the refusal with the reason
+autotest__run_control_channel_guard	F1-0 engine B answers hover after its busy spell (fixture alive)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=F1-0 engine B answers hover after its busy spell (fixture alive)
+autotest__run_control_channel_guard	F1-1 verb exits 0	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=F1-1 verb exits 0
+autotest__run_control_channel_guard	F1-2 no ESCALATING line -- graceful path taken first	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=F1-2 no ESCALATING line -- graceful path taken first
+autotest__run_control_channel_guard	F1-3 engine B exited 0	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=F1-3 engine B exited 0
+autotest__run_control_channel_guard	F1-4 no sidecar	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=F1-4 no sidecar
+autotest__run_control_channel_guard	F2-0 engine F answered initialize	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=F2-0 engine F answered initialize
+autotest__run_control_channel_guard	F2-1 without --force: verb reports BUSY and exits 1	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=F2-1 without --force: verb reports BUSY and exits 1
+autotest__run_control_channel_guard	F2-2 without --force: engine F still running	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=F2-2 without --force: engine F still running
+autotest__run_control_channel_guard	F2-3 with --force: says ESCALATING (loudly, naming the refusal)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=F2-3 with --force: says ESCALATING (loudly, naming the refusal)
+autotest__run_control_channel_guard	F2-4 with --force: engine F is gone	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=F2-4 with --force: engine F is gone
+autotest__run_control_channel_guard	F2-5 the escalation was AFTER a graceful attempt (BUSY reported first in the same output)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=F2-5 the escalation was AFTER a graceful attempt (BUSY reported first in the same output)
+autotest__run_control_channel_guard	H0 engine H answered initialize	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H0 engine H answered initialize
+autotest__run_control_channel_guard	H1 reply is busy<TAB>pid<TAB>stand-down started but not finished	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H1 reply is busy<TAB>pid<TAB>stand-down started but not finished
+autotest__run_control_channel_guard	H2 the reply came after the grace and before the hang ended (1500 <= ms < 7000)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H2 the reply came after the grace and before the hang ended (1500 <= ms < 7000)
+autotest__run_control_channel_guard	H3 stderr audits the unfinished stand-down	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H3 stderr audits the unfinished stand-down
+autotest__run_control_channel_guard	H4 engine H still exits once its store close returns	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H4 engine H still exits once its store close returns
+autotest__run_control_channel_guard	H-S0 engine HS answered initialize	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H-S0 engine HS answered initialize
+autotest__run_control_channel_guard	H-S1 reply is the busy "not finished" answer	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H-S1 reply is the busy "not finished" answer
+autotest__run_control_channel_guard	H-S3 the audit names the grace in ms, not 0 s	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H-S3 the audit names the grace in ms, not 0 s
+autotest__run_control_channel_guard	H-P0 engine HP answered initialize	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H-P0 engine HP answered initialize
+autotest__run_control_channel_guard	H-P1 reply is exiting<TAB>pid...	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H-P1 reply is exiting<TAB>pid...
+autotest__run_control_channel_guard	H-P2 the hang seam is live: the reply waited for it (>= 1000 ms)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H-P2 the hang seam is live: the reply waited for it (>= 1000 ms)
+autotest__run_control_channel_guard	H-P3 engine HP exited 0	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H-P3 engine HP exited 0
+autotest__run_control_channel_guard	H-P4 NEGATIVE CONTROL for H3: the exiting path writes no unfinished-stand-down audit (stderr drained)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	case=H-P4 NEGATIVE CONTROL for H3: the exiting path writes no unfinished-stand-down audit
+autotest__run_lsp_proxy_bits_guard	--delphi-lsp-bits 16 exits 3	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	case=--delphi-lsp-bits 16 exits 3
+autotest__run_lsp_proxy_bits_guard	the message says the flag takes 32 or 64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	case=the message says the flag takes 32 or 64
+autotest__run_lsp_proxy_bits_guard	--merge-budget-ms <*> exits 3	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	case=--merge-budget-ms abc exits 3
+autotest__run_lsp_proxy_bits_guard	the message names --merge-budget-ms (<*>)	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	case=the message names --merge-budget-ms (abc)
+autotest__run_v152_BK-VSHOVER	fixture indexed	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=fixture indexed
+autotest__run_v152_BK-VSHOVER	engine initialized	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=engine initialized
+autotest__run_v152_BK-VSHOVER	P1 unannounced hover: whole markdown (Called from, no placeholder)	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=P1 unannounced hover: whole markdown (Called from, no placeholder)
+autotest__run_v152_BK-VSHOVER	P1 unannounced hover took the injected slow time (>= <*> ms)	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=P1 unannounced hover took the injected slow time (>= 1400 ms)
+autotest__run_v152_BK-VSHOVER	V1 announced first hover answered < <*> ms	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=V1 announced first hover answered < 300 ms
+autotest__run_v152_BK-VSHOVER	V1 the markdown carries the placeholder and no facts yet	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=V1 the markdown carries the placeholder and no facts yet
+autotest__run_v152_BK-VSHOVER	V2 second hover: the whole markdown (Called from, no placeholder)	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=V2 second hover: the whole markdown (Called from, no placeholder)
+autotest__run_v152_BK-VSHOVER	V2 the whole answer took the injected slow time (>= <*> ms)	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=V2 the whole answer took the injected slow time (>= 1400 ms)
+autotest__run_v152_BK-VSHOVER	R1 fast part shown: no placeholder, footer kept	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=R1 fast part shown: no placeholder, footer kept
+autotest__run_v152_BK-VSHOVER	R1 companion part: the Called from fact, no footer repeated	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=R1 companion part: the Called from fact, no footer repeated
+autotest__run_v152_BK-VSHOVER	V3 cancelRequest: -32800 within <*> ms	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=V3 cancelRequest: -32800 within 300 ms
+autotest__run_v152_BK-VSHOVER	V4 a move abandons the second step (-32800)	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=V4 a move abandons the second step (-32800)
+autotest__run_v152_BK-VSHOVER	V4 the new position gets its fast step	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=V4 the new position gets its fast step
+autotest__run_v152_BK-VSHOVER	S1 whole hover on GCount lists 5 Set by: rows	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=S1 whole hover on GCount lists 5 Set by: rows
+autotest__run_v152_BK-VSHOVER	S1 ... and 'Set by: and 2 more'	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=S1 ... and 'Set by: and 2 more'
+autotest__run_v152_BK-VSHOVER	S2 the fast step has no Set by: line	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=S2 the fast step has no Set by: line
+autotest__run_v152_BK-VSHOVER	A1 code actions offer drag-lint.disableRule for unit and project	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=A1 code actions offer drag-lint.disableRule for unit and project
+autotest__run_v152_BK-VSHOVER	A1 the disable actions come LAST (Fix finding applies the first quickfix)	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=A1 the disable actions come LAST (Fix finding applies the first quickfix)
+autotest__run_v152_BK-VSHOVER	A1 arguments are [rule, scope, file, line(1-based)]	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=A1 arguments are [rule, scope, file, line(1-based)]
+autotest__run_v152_BK-VSHOVER	S3 HoverModel no longer reads FConn by RTTI	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=S3 HoverModel no longer reads FConn by RTTI
+autotest__run_v152_BK-VSHOVER	S3 the index path comes from a DbPath accessor declared in Core.Interfaces	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=S3 the index path comes from a DbPath accessor declared in Core.Interfaces
+autotest__run_v152_BK-VSHOVER	N1 node on PATH	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=N1 node on PATH
+autotest__run_v152_BK-VSHOVER	N1 <*>.test.js passes	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=N1 deferredhover.test.js passes
+autotest__run_v152_BK-VSHOVER	E1 lib\disablerule.js exists	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=E1 lib\disablerule.js exists
+autotest__run_v152_BK-VSHOVER	E1 <*> scope: the engine accepts the extension's argv (exit 0) and writes the override	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=E1 unit scope: the engine accepts the extension's argv (exit 0) and writes the override
+autotest__run_v152_BK-VSHOVER	E1 <*> scope: describeResult reads the engine's --json answer as done	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=E1 unit scope: describeResult reads the engine's --json answer as done
+autotest__run_v152_BK-VSHOVER	W1 <*> in lib\deferredhover.js equals the server's <*>	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=W1 DEFER_METHOD in lib\deferredhover.js equals the server's DEFER_HOVER_METHOD
+autotest__run_v152_BK-VSHOVER	W2 extension.js registers drag-lint.disableRule	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=W2 extension.js registers drag-lint.disableRule
+autotest__run_v152_BK-VSHOVER	W2 provideHover middleware announces (deferHover) before it asks (next)	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=W2 provideHover middleware announces (deferHover) before it asks (next)
+autotest__run_v152_HOVERCAP	P0 <*> resolves and has set_by	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=P0 DRagLint.Core.ControlChannel.GBeat resolves and has set_by
+autotest__run_v152_HOVERCAP	T1a hover {0}: solve clock <= {1}+{2} s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1a hover DRagLint.Core.ControlChannel.GBeat: solve clock <= 2+1 s
+autotest__run_v152_HOVERCAP	T1b hover {0}: wall - B0 <= {1}+{2} s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1b hover DRagLint.Core.ControlChannel.GBeat: wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T4 capped hover <*> keeps every writer	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T4 capped hover DRagLint.Core.LintBudget.GClock keeps every writer
+autotest__run_v152_HOVERCAP	T2 control: at least one capped hover was stopped by the cap (timed_out)	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T2 control: at least one capped hover was stopped by the cap (timed_out)
+autotest__run_v152_HOVERCAP	T3 check-init {0} --max-seconds {1}: budget.ms and wall - B0 <= {1}+{2} s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T3 check-init DRagLint.Core.ControlChannel.GBeat --max-seconds 2: budget.ms and wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T3b check-init <*> says it was stopped	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T3b check-init DRagLint.Core.ControlChannel.GBeat says it was stopped
+autotest__run_v152_HOVERCAP	V1a <*> uncapped answer is not budget-limited	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=V1a DRagLint.Query.HappensBefore.Types.GHbTimedOut uncapped answer is not budget-limited
+autotest__run_v152_HOVERCAP	V1b <*> uncapped answer is deterministic (no -BaseExe given)	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=V1b DRagLint.Query.HappensBefore.Types.GHbTimedOut uncapped answer is deterministic (no -BaseExe given)
+autotest__run_v152_HOVERCAP	U1 DRAGLINT_PROFILE hover prints the used-in directions line with >= 1 call	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=U1 DRAGLINT_PROFILE hover prints the used-in directions line with >= 1 call
+autotest__run_v152_HOVERCAP	H1 hover {0}: total (median of {1}) <= {2} s + {3} ms	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=H1 hover DRagLint.Core.ControlChannel.GBeat: total (median of 3) <= 5 s + 200 ms
+autotest__run_v152_HOVERCAP	C1 serve prints one CHECK-INIT PROFILE line per check_init	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=C1 serve prints one CHECK-INIT PROFILE line per check_init
+autotest__run_v152_HOVERCAP	C2 second check_init: init-orders and interface-answers come from the cache	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=C2 second check_init: init-orders and interface-answers come from the cache
+autotest__run_v152_HOVERCAP	C3 the cached answer == a fresh process answer (minus ms)	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=C3 the cached answer == a fresh process answer (minus ms)
+autotest__run_v152_HOVERCAP	T1a hover DRagLint.Core.ControlChannel.GBeat: solve clock <= 2+1 s set-by ms 1859, state budget-exceeded, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1a hover DRagLint.Core.ControlChannel.GBeat: solve clock <= 2+1 s
+autotest__run_v152_HOVERCAP	T1b hover DRagLint.Core.ControlChannel.GBeat: wall - B0 <= 2+1 s wall 1.98 s - B0 0.14 s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1b hover DRagLint.Core.ControlChannel.GBeat: wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T1a hover DRagLint.Core.LintBudget.GClock: solve clock <= 2+1 s set-by ms 1947, state budget-exceeded, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1a hover DRagLint.Core.LintBudget.GClock: solve clock <= 2+1 s
+autotest__run_v152_HOVERCAP	T1b hover DRagLint.Core.LintBudget.GClock: wall - B0 <= 2+1 s wall 2.10 s - B0 0.14 s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1b hover DRagLint.Core.LintBudget.GClock: wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T1a hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: solve clock <= 2+1 s set-by ms 1860, state budget-exceeded, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1a hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: solve clock <= 2+1 s
+autotest__run_v152_HOVERCAP	T1b hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: wall - B0 <= 2+1 s wall 2.01 s - B0 0.14 s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1b hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T1a hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: solve clock <= 2+1 s set-by ms 1403, state budget-exceeded, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1a hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: solve clock <= 2+1 s
+autotest__run_v152_HOVERCAP	T1b hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: wall - B0 <= 2+1 s wall 2.16 s - B0 0.14 s	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T1b hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T3 check-init DRagLint.Core.ControlChannel.GBeat --max-seconds 2: budget.ms and wall - B0 <= 2+1 s ms 2030, wall 2.10 s, verdict MAY-BE-UNSET, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T3 check-init DRagLint.Core.ControlChannel.GBeat --max-seconds 2: budget.ms and wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	T3 check-init DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn --max-seconds 2: budget.ms and wall - B0 <= 2+1 s ms 2049, wall 2.14 s, verdict UNKNOWN-CALLEE, timed_out True	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=T3 check-init DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn --max-seconds 2: budget.ms and wall - B0 <= 2+1 s
+autotest__run_v152_HOVERCAP	H1 hover DRagLint.Core.ControlChannel.GBeat: total (median of 3) <= 5 s + 200 ms runs [4930, 4945, 4881] ms, median 4930	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=H1 hover DRagLint.Core.ControlChannel.GBeat: total (median of 3) <= 5 s + 200 ms
+autotest__run_v152_HOVERCAP	H1 hover DRagLint.Core.LintBudget.GClock: total (median of 3) <= 5 s + 200 ms runs [4884, 4884, 4888] ms, median 4884	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=H1 hover DRagLint.Core.LintBudget.GClock: total (median of 3) <= 5 s + 200 ms
+autotest__run_v152_HOVERCAP	H1 hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: total (median of 3) <= 5 s + 200 ms runs [4923, 4941, 4917] ms, median 4923	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=H1 hover DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FIndex: total (median of 3) <= 5 s + 200 ms
+autotest__run_v152_HOVERCAP	H1 hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: total (median of 3) <= 5 s + 200 ms runs [4174, 3997, 4230] ms, median 4174	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=H1 hover DRagLint.Storage.SQLite.TSQLiteSymbolStore.FConn: total (median of 3) <= 5 s + 200 ms
+autotest__run_v152_VSRESTART_plannedstop	node available	TDLT4fs6V152VsrestartPlannedstopTest.T1V152VsrestartPlannedstopCheck	exe	case=node available
+autotest__run_v152_VSRESTART_plannedstop	plannedstop.test.js passes	TDLT4fs6V152VsrestartPlannedstopTest.T1V152VsrestartPlannedstopCheck	exe	case=plannedstop.test.js passes
+autotest__run_v152_VSRESTART_plannedstop	extension.js: both stop paths go through stopClientPlanned	TDLT4fs6V152VsrestartPlannedstopTest.T1V152VsrestartPlannedstopCheck	exe	case=extension.js: both stop paths go through stopClientPlanned
+autotest__run_v152_VSRESTART_plannedstop	extension.js: client uses the shared wrapped channel	TDLT4fs6V152VsrestartPlannedstopTest.T1V152VsrestartPlannedstopCheck	exe	case=extension.js: client uses the shared wrapped channel
+autotest__run_v152_VSRESTART_plannedstop	extension.js: error handler wrapped by the gate	TDLT4fs6V152VsrestartPlannedstopTest.T1V152VsrestartPlannedstopCheck	exe	case=extension.js: error handler wrapped by the gate
+autotest__run_v152_VSRESTART_plannedstop	engine: shutdown ends the Run loop (FShuttingDown) and Run is followed by Result := 0	TDLT4fs6V152VsrestartPlannedstopTest.T1V152VsrestartPlannedstopCheck	exe	case=engine: shutdown ends the Run loop (FShuttingDown) and Run is followed by Result := 0
+autotest__run_v165_LSPB_vscode_hold	enginehold.test.js present	TDLT4fs6V165LspbVscodeHoldTest.T1V165LspbVscodeHoldCheck	exe	case=enginehold.test.js present
+autotest__run_v165_LSPB_vscode_hold	<*> passes	TDLT4fs6V165LspbVscodeHoldTest.T1V165LspbVscodeHoldCheck	exe	case=context.test.js passes
+autotest__run_v165_LSPB_vsix_pack	fixture has no node_modules	TDLT4fs6V165LspbVsixPackTest.T1V165LspbVsixPackCheck	exe	case=fixture has no node_modules
+autotest__run_v165_LSPB_vsix_pack	(a) package.js exits 0	TDLT4fs6V165LspbVsixPackTest.T1V165LspbVsixPackCheck	exe	case=(a) package.js exits 0
+autotest__run_v165_LSPB_vsix_pack	(b) vsix produced	TDLT4fs6V165LspbVsixPackTest.T1V165LspbVsixPackCheck	exe	case=(b) vsix produced
+autotest__run_v165_LSPB_vsix_pack	(c1) vsix holds extension/package.json	TDLT4fs6V165LspbVsixPackTest.T1V165LspbVsixPackCheck	exe	case=(c1) vsix holds extension/package.json
+autotest__run_v165_LSPB_vsix_pack	(c2) vsix holds vscode-languageclient	TDLT4fs6V165LspbVsixPackTest.T1V165LspbVsixPackCheck	exe	case=(c2) vsix holds vscode-languageclient
+autotest__run_v165_LSPB_vsix_pack	(d) vsix does not hold @vscode/vsce	TDLT4fs6V165LspbVsixPackTest.T1V165LspbVsixPackCheck	exe	case=(d) vsix does not hold @vscode/vsce
+autotest__run_v165_LSPB_vsix_pack	no exception	TDLT4fs6V165LspbVsixPackTest.T1V165LspbVsixPackCheck	exe	case=no exception
+autotest__run_vscode_extension_contract	package.json contributes at least one command	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=package.json contributes at least one command
+autotest__run_vscode_extension_contract	extension.js registers at least one command	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=extension.js registers at least one command
+autotest__run_vscode_extension_contract	every contributed command is registered (else "command not found" in the palette)	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=every contributed command is registered (else "command not found" in the palette)
+autotest__run_vscode_extension_contract	every registered command is contributed (else it is unreachable from the palette)	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=every registered command is contributed (else it is unreachable from the palette)
+autotest__run_vscode_extension_contract	the restart command specifically is present on both sides	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=the restart command specifically is present on both sides
+autotest__run_vscode_extension_contract	an errorHandler is passed in the client options	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=an errorHandler is passed in the client options
+autotest__run_vscode_extension_contract	CloseAction / ErrorAction are imported (undefined enums would silently no-op)	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=CloseAction / ErrorAction are imported (undefined enums would silently no-op)
+autotest__run_vscode_extension_contract	the restart budget exceeds the stock 5-crash policy	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=the restart budget exceeds the stock 5-crash policy
+autotest__run_vscode_extension_contract	CloseAction.Restart is actually returned somewhere	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=CloseAction.Restart is actually returned somewhere
+autotest__run_vscode_extension_contract	empty dragLint.databases entries are filtered before becoming --db args	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=empty dragLint.databases entries are filtered before becoming --db args
+autotest__run_vscode_extension_contract	vscode-languageclient is a declared dependency	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=vscode-languageclient is a declared dependency
+autotest__run_vscode_extension_contract	dragLint.fullRules is contributed as a boolean	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=dragLint.fullRules is contributed as a boolean
+autotest__run_vscode_extension_contract	dragLint.fullRules defaults to true (the old default was none)	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=dragLint.fullRules defaults to true (the old default was none)
+autotest__run_vscode_extension_contract	lib/serverargs.js exists and extension.js uses it	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=lib/serverargs.js exists and extension.js uses it
+autotest__run_vscode_extension_contract	unset setting (nothing saved) runs the server WITH --full-rules	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=unset setting (nothing saved) runs the server WITH --full-rules
+autotest__run_vscode_extension_contract	true runs the server with --full-rules	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=true runs the server with --full-rules
+autotest__run_vscode_extension_contract	false (user switched it off) runs the plain lsp with NO --full-rules	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=false (user switched it off) runs the plain lsp with NO --full-rules
+autotest__run_vscode_extension_contract	databases still become --db pairs beside --full-rules	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=databases still become --db pairs beside --full-rules
+autotest__run_vscode_extension_contract	changing dragLint.fullRules restarts the server (a running server keeps its old argv)	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=changing dragLint.fullRules restarts the server (a running server keeps its old argv)
+autotest__run_vscode_extension_contract	package-lock.json exists	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=package-lock.json exists
+autotest__run_vscode_extension_contract	lock top-level version == package.json version (regen: npm install --package-lock-only)	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=lock top-level version == package.json version (regen: npm install --package-lock-only)
+autotest__run_vscode_extension_contract	lock root package version == package.json version	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=lock root package version == package.json version
+autotest__run_init_verb	INIT-USAGE-NOPROJECT	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-USAGE-NOPROJECT
+autotest__run_init_verb	INIT-USAGE-BOGUS	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-USAGE-BOGUS
+autotest__run_init_verb	INIT-USAGE-NOVALUE	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-USAGE-NOVALUE
+autotest__run_init_verb	INIT-USAGE-MISSING	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-USAGE-MISSING
+autotest__run_init_verb	INIT-DRY-STEPS	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-DRY-STEPS
+autotest__run_init_verb	INIT-DRY-NOWRITE	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-DRY-NOWRITE
+autotest__run_init_verb	INIT-RUN-EXIT	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-RUN-EXIT
+autotest__run_init_verb	INIT-RUN-MANIFEST	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-RUN-MANIFEST
+autotest__run_init_verb	INIT-RUN-INDEX	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-RUN-INDEX
+autotest__run_init_verb	INIT-IDEMPOTENT	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-IDEMPOTENT
+autotest__run_init_verb	INIT-REAL-CLAUDE	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-REAL-CLAUDE
+autotest__run_init_verb	INIT-REAL-VSCODE	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-REAL-VSCODE
+autotest__run_init_verb	INIT-REAL-CURSOR	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-REAL-CURSOR
+autotest__run_init_verb	INIT-RUN-CURSOR args=["serve","--db","C:\\TEMP\\drag-lint-init-verb-51284\\proj\\_D-RAG\\Thing.sqlite"]	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-RUN-CURSOR
+autotest__run_init_verb	INIT-RUN-CLAUDE args=["serve","--db","C:\\TEMP\\drag-lint-init-verb-51284\\proj\\_D-RAG\\Thing.sqlite"]	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-RUN-CLAUDE
+autotest__run_init_verb	INIT-RUN-VSCODE args=["serve","--db","C:\\TEMP\\drag-lint-init-verb-51284\\proj\\_D-RAG\\Thing.sqlite"]	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	case=INIT-RUN-VSCODE
+autotest__run_lsp_watch_pascal_guard	PC1: publishDiagnostics arrives with findings	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	exe	case=PC1: publishDiagnostics arrives with findings
+autotest__run_lsp_watch_pascal_guard	PC2: publishDiagnostics arrives with an EMPTY array	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	exe	case=PC2: publishDiagnostics arrives with an EMPTY array
+autotest__run_lsp_watch_pascal_guard	PC: didOpen publishes	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	exe	case=PC: didOpen publishes
+autotest__run_lsp_watch_pascal_guard	REF: refreshDiagnostics republishes an open uri	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	exe	case=REF: refreshDiagnostics republishes an open uri
+autotest__run_lsp_watch_pascal_guard	NEG: no publish for the open uri	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	exe	case=NEG: no publish for the open uri
+autotest__run_lsp_watch_pascal_guard	NEG2: no publish for the manifest uri	TDLT4fs6LspWatchPascalGuardTest.T1LspWatchPascalGuardCheck	exe	case=NEG2: no publish for the manifest uri
+autotest__run_mcp_answers	SANITY: fixture indexed	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=SANITY: fixture indexed
+autotest__run_mcp_answers	M1 find_callers TA.Run lists CallA	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M1 find_callers TA.Run lists CallA
+autotest__run_mcp_answers	M1 ... and not CallB (the caller of TB.Run)	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M1 ... and not CallB (the caller of TB.Run)
+autotest__run_mcp_answers	M1 find_callers Run lists both real callers	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M1 find_callers Run lists both real callers
+autotest__run_mcp_answers	M1 ... and not NoCall, whose LOCAL Run is written and read	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M1 ... and not NoCall, whose LOCAL Run is written and read
+autotest__run_mcp_answers	M1 the CLI's find-callers --resolved no longer calls the local's read a [callback]	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M1 the CLI's find-callers --resolved no longer calls the local's read a [callback]
+autotest__run_mcp_answers	M3 a tool that raises answers isError true	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M3 a tool that raises answers isError true
+autotest__run_mcp_answers	M3 ... and the server still answers the next call	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M3 ... and the server still answers the next call
+autotest__run_mcp_answers	M6 (#32) get_context_bundle returns the slice, not only its count	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M6 (#32) get_context_bundle returns the slice, not only its count
+autotest__run_mcp_answers	M6 ... and keeps the summary keys	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M6 ... and keeps the summary keys
+autotest__run_mcp_answers	M6 the CLI context --format json carries the same content	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M6 the CLI context --format json carries the same content
+autotest__run_mcp_answers	M4 control: the copy was aged to v22	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M4 control: the copy was aged to v22
+autotest__run_mcp_answers	M4 an old-schema db is refused, naming the schema	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M4 an old-schema db is refused, naming the schema
+autotest__run_mcp_answers	M4 ... and NOT migrated (still v22)	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M4 ... and NOT migrated (still v22)
+autotest__run_mcp_answers	M7 SANITY: rename fixture indexed	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M7 SANITY: rename fixture indexed
+autotest__run_mcp_answers	M7 control: the dry run lists edits and applies none	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M7 control: the dry run lists edits and applies none
+autotest__run_mcp_answers	M7 control: ... and the sources are untouched	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M7 control: ... and the sources are untouched
+autotest__run_mcp_answers	M7 rename_symbol dry_run=false answers applied, no error	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M7 rename_symbol dry_run=false answers applied, no error
+autotest__run_mcp_answers	M7 ... the declaring unit is rewritten	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M7 ... the declaring unit is rewritten
+autotest__run_mcp_answers	M7 ... and so is the calling unit	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M7 ... and so is the calling unit
+autotest__run_mcp_answers	M7 ... and the index DB is byte-identical (read-only store)	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M7 ... and the index DB is byte-identical (read-only store)
+autotest__run_mcp_answers	M5 the answer stays the first item	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M5 the answer stays the first item
+autotest__run_mcp_answers	M5 the freshness note is a second item	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M5 the freshness note is a second item
+autotest__run_mcp_answers	M5b the PROJECT db note advises index --project	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M5b the PROJECT db note advises index --project
+autotest__run_mcp_answers	M5b ... and never the folder form	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M5b ... and never the folder form
+autotest__run_mcp_answers	M5c control: a LIBRARY (folder) db note keeps the folder form	TDLT4fs6McpAnswersTest.T1McpAnswersCheck	exe	case=M5c control: a LIBRARY (folder) db note keeps the folder form
+autotest__run_mcp_args_leak	warm-up: every call answered	TDLT4fs6McpArgsLeakTest.T1McpArgsLeakCheck	exe	case=warm-up: every call answered
+autotest__run_mcp_args_leak	every call answered	TDLT4fs6McpArgsLeakTest.T1McpArgsLeakCheck	exe	case=every call answered
+autotest__run_mcp_args_leak	CONTROL: <*> calls with arguments {} grow private bytes < 8 MB	TDLT4fs6McpArgsLeakTest.T1McpArgsLeakCheck	exe	case=CONTROL: 150000 calls with arguments {} grow private bytes < 8 MB
+autotest__run_mcp_closed_pipe_guard	A control: initialize + tools/list answered with stdout open	TDLT4fs6McpClosedPipeGuardTest.T1McpClosedPipeGuardCheck	exe	case=A control: initialize + tools/list answered with stdout open
+autotest__run_mcp_closed_pipe_guard	B: the server exits on its own within 30 s	TDLT4fs6McpClosedPipeGuardTest.T1McpClosedPipeGuardCheck	exe	case=B: the server exits on its own within 30 s
+autotest__run_mcp_closed_pipe_guard	B: exit code 0, not the closed-pipe FATAL 3	TDLT4fs6McpClosedPipeGuardTest.T1McpClosedPipeGuardCheck	exe	case=B: exit code 0, not the closed-pipe FATAL 3
+autotest__run_mcp_closed_pipe_guard	B: no FATAL on stderr	TDLT4fs6McpClosedPipeGuardTest.T1McpClosedPipeGuardCheck	exe	case=B: no FATAL on stderr
+autotest__run_mcp_rename_atomic_probe	A write #2 fails: the call answers isError	TDLT4fs6McpRenameAtomicProbeTest.T1McpRenameAtomicProbeCheck	exe	case=A write #2 fails: the call answers isError
+autotest__run_mcp_rename_atomic_probe	A ... and NEITHER unit is left renamed (rolled back)	TDLT4fs6McpRenameAtomicProbeTest.T1McpRenameAtomicProbeCheck	exe	case=A ... and NEITHER unit is left renamed (rolled back)
+autotest__run_mcp_rename_atomic_probe	A control (no seam): applied, both units rewritten	TDLT4fs6McpRenameAtomicProbeTest.T1McpRenameAtomicProbeCheck	exe	case=A control (no seam): applied, both units rewritten
+autotest__run_mcp_rename_atomic_probe	B control TTL=0: first call fresh (1 item), second carries the note (2 items)	TDLT4fs6McpRenameAtomicProbeTest.T1McpRenameAtomicProbeCheck	exe	case=B control TTL=0: first call fresh (1 item), second carries the note (2 items)
+autotest__run_mcp_rename_atomic_probe	B TTL=60000: second call within the window does not re-probe (1 item)	TDLT4fs6McpRenameAtomicProbeTest.T1McpRenameAtomicProbeCheck	exe	case=B TTL=60000: second call within the window does not re-probe (1 item)
+autotest__run_v152_ASYNC_hover	fixture indexed	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=fixture indexed
+autotest__run_v152_ASYNC_hover	engine initialized	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=engine initialized
+autotest__run_v152_ASYNC_hover	P1 unannounced ask: whole answer (no deferred key, callers listed)	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=P1 unannounced ask: whole answer (no deferred key, callers listed)
+autotest__run_v152_ASYNC_hover	P1 unannounced ask took the injected slow time (>= <*> ms)	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=P1 unannounced ask took the injected slow time (>= 1400 ms)
+autotest__run_v152_ASYNC_hover	T1 announced first ask answered < <*> ms	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=T1 announced first ask answered < 300 ms
+autotest__run_v152_ASYNC_hover	T1 result.deferred names the placeholder	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=T1 result.deferred names the placeholder
+autotest__run_v152_ASYNC_hover	T1 model.facts carries the placeholder line	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=T1 model.facts carries the placeholder line
+autotest__run_v152_ASYNC_hover	T1 no caller rows yet	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=T1 no caller rows yet
+autotest__run_v152_ASYNC_hover	T2 second ask: the whole bundle (no deferred key, both callers)	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=T2 second ask: the whole bundle (no deferred key, both callers)
+autotest__run_v152_ASYNC_hover	T2 no placeholder left in the facts	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=T2 no placeholder left in the facts
+autotest__run_v152_ASYNC_hover	P2/T2 the whole answer came late (>= <*> ms) and was still caught	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=P2/T2 the whole answer came late (>= 1400 ms) and was still caught
+autotest__run_v152_ASYNC_hover	T3 the new position's first ask answered < <*> ms during the abandoned step	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=T3 the new position's first ask answered < 300 ms during the abandoned step
+autotest__run_v152_ASYNC_hover	T3 the abandoned second step answered RequestCancelled (-32800)	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=T3 the abandoned second step answered RequestCancelled (-32800)
+autotest__run_v152_ASYNC_hover	T3 ... within <*> ms of the move	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=T3 ... within 300 ms of the move
+autotest__run_v152_ASYNC_hover	T3 no late result for the abandoned request in <*> ms	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=T3 no late result for the abandoned request in 2500 ms
+autotest__run_v152_ASYNC_hover	T4 cancelRequest: -32800 within <*> ms	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=T4 cancelRequest: -32800 within 300 ms
+autotest__run_v152_ASYNC_hover	T5 the unannounced ask elsewhere is answered whole	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=T5 the unannounced ask elsewhere is answered whole
+autotest__run_v152_ASYNC_hover	T5 the running second step still delivers its whole result	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=T5 the running second step still delivers its whole result
+autotest__run_v152_ASYNC_hover	W1 <*> is the same text in the plugin and the server	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=W1 DEFER_HOVER_METHOD is the same text in the plugin and the server
+autotest__run_v152_ASYNC_hover	W2 the dwell announces before it asks (AnnounceDeferredHover precedes RequestHoverBundleAsync in OnTick)	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=W2 the dwell announces before it asks (AnnounceDeferredHover precedes RequestHoverBundleAsync in OnTick)
+autotest__run_v152_ASYNC_hover	W3 a partial first answer is shown, NOT cached, and the same position asked again	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=W3 a partial first answer is shown, NOT cached, and the same position asked again
+autotest__run_v152_ASYNC_hover	W4 every tick drops a second step the user moved on from (DropAbandonedSecondStep -> CancelInflight)	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	case=W4 every tick drops a second step the user moved on from (DropAbandonedSecondStep -> CancelInflight)
+autotest__run_v152_N3WIDE	N3W-0 SANITY: the fixture index exists	TDLT4fs6V152N3wideTest.T1V152N3wideCheck	exe	case=N3W-0 SANITY: the fixture index exists
+autotest__run_v152_N3WIDE	N3W-<*>-a CLI impact count matches the width (narrow 0, else > 0)	TDLT4fs6V152N3wideTest.T1V152N3wideCheck	exe	case=N3W-narrow-a CLI impact count matches the width (narrow 0, else > 0)
+autotest__run_v152_N3WIDE	N3W-<*>-b LSP answered draglint/usages	TDLT4fs6V152N3wideTest.T1V152N3wideCheck	exe	case=N3W-narrow-b LSP answered draglint/usages
+autotest__run_v152_N3WIDE	N3W-<*>-c LSP impact count matches the width (narrow 0, else > 0)	TDLT4fs6V152N3wideTest.T1V152N3wideCheck	exe	case=N3W-narrow-c LSP impact count matches the width (narrow 0, else > 0)
+autotest__run_v152_N3WIDE	N3W-<*>-d LSP payload EQUALS the CLI payload	TDLT4fs6V152N3wideTest.T1V152N3wideCheck	exe	case=N3W-narrow-d LSP payload EQUALS the CLI payload
+autotest__run_v152_N3WIDE	N3W-x LSP wide answer differs from LSP narrow answer	TDLT4fs6V152N3wideTest.T1V152N3wideCheck	exe	case=N3W-x LSP wide answer differs from LSP narrow answer
+autotest__run_v152_VSFIX_codeaction	fixture indexed	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=fixture indexed
+autotest__run_v152_VSFIX_codeaction	initialize lists source.fixAll.drag-lint	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=initialize lists source.fixAll.drag-lint
+autotest__run_v152_VSFIX_codeaction	fixture: two mixed-case-hex findings published	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=fixture: two mixed-case-hex findings published
+autotest__run_v152_VSFIX_codeaction	Fix: mixed-case-hex still offered (unchanged title)	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=Fix: mixed-case-hex still offered (unchanged title)
+autotest__run_v152_VSFIX_codeaction	fix all <rule> in file offered (2 findings)	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=fix all <rule> in file offered (2 findings)
+autotest__run_v152_VSFIX_codeaction	fix all <rule>: kind quickfix	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=fix all <rule>: kind quickfix
+autotest__run_v152_VSFIX_codeaction	POSITIVE CONTROL: single-instance rule has no fix-all-rule title	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=POSITIVE CONTROL: single-instance rule has no fix-all-rule title
+autotest__run_v152_VSFIX_codeaction	fix all fixable in file offered	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=fix all fixable in file offered
+autotest__run_v152_VSFIX_codeaction	fix all fixable: kind source.fixAll.drag-lint	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=fix all fixable: kind source.fixAll.drag-lint
+autotest__run_v152_VSFIX_codeaction	fix all fixable: edits cover every fixable finding (3)	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=fix all fixable: edits cover every fixable finding (3)
+autotest__run_v152_VSFIX_codeaction	fix all fixable: both hex literals upper-cased	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=fix all fixable: both hex literals upper-cased
+autotest__run_v152_VSFIX_codeaction	fix all fixable: length compare rewritten	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=fix all fixable: length compare rewritten
+autotest__run_v152_VSFIX_codeaction	fix all <rule>: only that rule changed	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=fix all <rule>: only that rule changed
+autotest__run_v152_VSFIX_codeaction	re-lint: the three findings are gone	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=re-lint: the three findings are gone
+autotest__run_v152_VSFIX_codeaction	quiet line, no only: no fix-all action	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=quiet line, no only: no fix-all action
+autotest__run_v152_VSFIX_codeaction	only=source.fixAll on a quiet line: fix-all source action offered	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=only=source.fixAll on a quiet line: fix-all source action offered
+autotest__run_v152_VSFIX_codeaction	only=source.fixAll: kind source.fixAll.drag-lint	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=only=source.fixAll: kind source.fixAll.drag-lint
+autotest__run_v152_VSFIX_codeaction	menus.<*> has a drag-lint fix entry	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=menus.editor/context has a drag-lint fix entry
+autotest__run_v152_VSFIX_codeaction	menus.<*> command <*> is declared	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=menus.editor/context command dragLint.fixFinding is declared
+autotest__run_v152_VSFIX_codeaction	command title is "Fix with drag-lint"	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=command title is "Fix with drag-lint"
+autotest__run_v152_VSFIX_codeaction	POSITIVE CONTROL: a command that is not declared fails the declared check	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=POSITIVE CONTROL: a command that is not declared fails the declared check
+autotest__run_v152_VSFIX_codeaction	extension.js registers both fix commands	TDLT4fs6V152VsfixCodeactionTest.T1V152VsfixCodeactionCheck	exe	case=extension.js registers both fix commands
+autotest__run_v152_BK-VSHOVER	R1 lib\deferredhover.js + node present	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	case=R1 fast part shown (fails when node or the lib is missing)
+autotest__run_v152_BK-VSHOVER	runner: <*> @ <*>	TDLT4fs6V152BkVshoverTest.T1V152BkVshoverCheck	exe	catch arm: a setup exception fails every case of the fixture
+autotest__run_v152_HOVERCAP	V1b <*> uncapped answer == base engine's	TDLT4fs6V152HovercapTest.T1V152HovercapCheck	exe	case=V1b <q> == base engine (DLTESTER_BASE_EXE)
+autotest__run_vscode_extension_contract	the installed major version is 9 or later (CloseAction lives in /node from 9)	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=D2 combined (installed or declared-range arm)
+autotest__run_vscode_extension_contract	node_modules absent: the declared range lower bound major is 9 or later (installed version not checked; npm install covers it)	TDLT4fs6VscodeExtensionContractTest.T1VscodeExtensionContractCheck	exe	case=D2 combined (installed or declared-range arm)
+autotest__run_init_verb	INIT-RUN-<*>)	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	harvest/loop label; ids are the expanded cases
+autotest__run_init_verb	-- run_init_verb	TDLT4fs6InitVerbTest.T1InitVerbCheck	exe	harvest/loop label; ids are the expanded cases
+autotest__run_mcp_args_leak	ASSERT: <*> calls with arguments	TDLT4fs6McpArgsLeakTest.T1McpArgsLeakCheck	exe	harvest/loop label; ids are the expanded cases
+autotest__run_v152_ASYNC_hover	runner: <*>	TDLT4fs6V152AsyncHoverTest.T1V152AsyncHoverCheck	exe	catch arm: a setup exception fails every case of the fixture
+autotest__run_control_channel_guard	H-S2 engine HS exited promptly after its 3 s store close (< 8500 ms from the request; measured 6.1 s fixed, 11.2 s with the 5 s reply join)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1a index engine announces a control pipe (the gate widened beyond lsp/cycles)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1b index is mid-walk when asked (not finished)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1d 1.39.1: the listing labels the index engine index, not lsp	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1c shutdown verb exits 0 and reports the index engine exiting	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1d index process exited by itself with the stand-down code 4 (not killed)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1e no -wal / -shm left behind	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1f database integrity_check ok	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1g stopped part-way: some files committed, not all	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1h the same command resumes and exits 0	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1i resumed index holds every file	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W1j integrity_check ok after the resume	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W2a lint-all announces a control pipe	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W2b shutdown verb reports the lint-all engine exiting	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W2c lint-all exited with the stand-down code 4	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W2d stderr says PARTIAL	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W2e database untouched by lint-all (integrity ok, no sidecar)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W-P1 an unasked index completes, exit 0, every file present	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	W-P2 the pipe is gone with the process	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST1a an index run holds the target image	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST1b stager exits 0 (staged) instead of REFUSING to stage over an index run	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST1c the index run stood down through the channel (exit 4), it was not killed	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST1d the stager reports nothing was killed	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST1e the target is the fresh build	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST1f the interrupted index left a consistent database, no sidecar	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST2a a serve engine (no channel) holds the target image	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST2b LAST RESORT: with no channel to ask, the holder is stopped and staging succeeds	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST2c the serve engine is gone and the target is the fresh build	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_control_channel_guard	ST3 the installer stops the old engine through the channel before installing (StopRunningEngines called from PrepareToInstall)	TDLT4fs6ControlChannelGuardTest.T1ControlChannelGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	32-bit run produced replies	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	the child image is bin\DelphiLSP.exe (positive control)	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	no 64-bit server was spawned	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@32 carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@64 carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	direct 32-bit carries a capabilities object	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@32 == proxy@64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	proxy@32 == direct 32-bit	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_bits_guard	the 64-bit default spawned bin64	TDLT4fs6LspProxyBitsGuardTest.T1LspProxyBitsGuardCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	direct run 1 produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	direct run 2 produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	DelphiLSP is deterministic for this session	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	the reference produces only exit codes this guard knows about	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	proxied run produced replies	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	reply stream is byte-identical to a direct connection	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	the relay does not invent an exit code of its own	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	carries the initialize capabilities reply	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	carries a real completion result	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	carries the shutdown reply	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_lsp_proxy_byte_identity_guard	framing survived: every reply has a Content-Length header	TDLT4fs6LspProxyByteIdentityGuardTest.T1LspProxyByteIdentityCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	initialize answered through the proxy	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	the proxy has exactly one DelphiLSP child (positive control)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	the proxy exits once its child is gone	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	the child's -1 is relayed (the owner's 4294967295)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	stderr names the child's code and that it came before shutdown	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	the decoy DelphiLSP is running before <*> (positive control)	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	<*> passes	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check
+autotest__run_v1523_PROXY_child_killed	the decoy survives <*>	TDLT4fs6ProxyChildKilledTest.T1ProxyChildKilledCheck	exe	check-for-check

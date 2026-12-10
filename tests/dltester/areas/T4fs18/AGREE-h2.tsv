@@ -1,0 +1,7 @@
+run_v1511_NAMING_accessors	runner PASS exit=0 3/0	twin PASS (area 223/223)	AGREE
+run_v1511_TLSPERF	runner PASS exit=0 4/0	twin PASS (area 223/223)	AGREE
+run_v156_CHA1	runner PASS exit=0 10/0	twin PASS (area 223/223)	AGREE
+run_v152_EXTR_resolve	runner PASS exit=0 21/0	twin PASS (area 223/223)	AGREE
+run_v152_BK-COLS2	runner PASS exit=0 39/0	twin PASS (area 223/223)	AGREE
+run_marker_unused_unjudgeable_rules	runner PASS exit=0 10/0	twin PASS (area 223/223)	AGREE
+run_mcp_config_verb	runner PASS exit=0 134/0	twin PASS (area 223/223)	AGREE

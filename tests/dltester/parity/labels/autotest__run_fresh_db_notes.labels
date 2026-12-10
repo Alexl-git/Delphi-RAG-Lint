@@ -1,0 +1,16 @@
+the DB does not exist before the run	static+runtime	1	
+the fixture indexed	static+runtime	1	
+A1 no "no resolver stamp" note	static+runtime	1	
+A2 no "records no scan_type" note	static+runtime	1	
+A3 no one-in-three reason / "limit 0"	static+runtime	1	
+A4 no "expensive shape" line on a 3-file DB	static+runtime	1	
+A5 the whole-DB reason names the new database	static+runtime	1	
+A6 and gives the real file count (3 new)	static+runtime	1	
+A7 the edges were still derived (calls pass ran)	static+runtime	1	
+B1 "no resolver stamp" note appears	static+runtime	1	
+B2 "records no scan_type" note appears	static+runtime	1	
+D1 slow-pass line returns when the threshold is lowered	static+runtime	1	
+C1 the one-in-three reason appears	static+runtime	1	
+C2 with real counts (3 written: 0 new, 3 changed)	static+runtime	1	
+C3 and not the new-database reason	static+runtime	1	
+C4 no "expensive shape" line at default threshold	static+runtime	1	

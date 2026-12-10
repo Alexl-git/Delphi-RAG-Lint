@@ -1,0 +1,6 @@
+TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	not (<expression of first check 'index exits 0'>)	Condition is False when True expected. [index exits 0 failed: exit=0]
+TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	not (<expression of first check 'the manifest beside the engine exists'>)	Condition is False when True expected. [the manifest beside the engine exists (precondition, named not assumed) failed]
+TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	not (<expression of first check 'catalog read'>)	Condition is False when True expected. [catalog read failed: rules=603]
+TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	not (<expression of first check '(a) dry run: no write event on the source during the run'>)	Condition is False when True expected. [(a) dry run: no write event on the source during the run failed: events=0]
+TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	not (<expression of first check 'index exits 0'>)	Condition is False when True expected. [index exits 0 failed: exit=0]
+TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	not (<expression of first check 'C2 -- no YADFOT DB copy skip arm'>)	Condition is False when True expected. [C2 -- no YADFOT DB copy (-YadfDb / -Reindex); looked for: '*' failed: looked for: '']

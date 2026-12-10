@@ -1,0 +1,22 @@
+DTEST4F slice S14 helper h1 (2026-12-09): twins of realdb / python / library runners. Area t4fs14.
+run_flow_out_arg_rules.ps1	TWINNED	DLT.T4fs14.FlowOutArgRules
+run_v167_RCG4_rules.ps1	TWINNED	DLT.T4fs14.V167Rcg4Rules
+run_index_resume_per_file.ps1	TWINNED	DLT.T4fs14.IndexResumePerFile
+run_helper_method_edges.ps1	TWINNED	DLT.T4fs14.HelperMethodEdges
+run_fts_targeted_patch.ps1	TWINNED	DLT.T4fs14.FtsTargetedPatch
+run_overload_impl_shape.ps1	TWINNED	DLT.T4fs14.OverloadImplShape
+run_index_stale_library_guard.ps1	TWINNED	DLT.T4fs14.IndexStaleLibraryGuard
+DTEST4F slice s14 (1.68/1.69, helper h2): twins of index-database runners (type_helpers migration, impl-header / generic / nested type refs, index --prune, query --concept). Area t4fs14.
+run_helper_edges.ps1	TWINNED
+run_impl_header_type_refs.ps1	TWINNED
+run_nested_routine_refs.ps1	TWINNED
+run_index_prune.ps1	TWINNED
+run_generic_typeref_refs.ps1	TWINNED
+run_v156_CONQ.ps1	TWINNED
+run_init_dependency_facts	TWINNED
+run_index_stamp_fast_path	TWINNED
+run_fresh_db_notes	TWINNED
+run_index_halfread_guard	TWINNED
+run_index_path_relative	TWINNED
+run_member_access_refs	TWINNED
+run_info_verb	TWINNED

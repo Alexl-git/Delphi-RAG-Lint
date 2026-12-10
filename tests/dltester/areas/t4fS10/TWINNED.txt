@@ -1,0 +1,22 @@
+DTEST4F slice S10 helper h1 (2026-12-09): twins of realdb / registry / project-copy runners. Area t4fS10.
+run_v152_FINDOC.ps1	TWINNED	DLT.T4fS10.Findoc
+run_cond_select.ps1	TWINNED	DLT.T4fS10.CondSelect
+run_lint_dir_skips_before_parse.ps1	TWINNED	DLT.T4fS10.LintDirSkipsBeforeParse
+run_v1523_EXT-RES-TAILS.ps1	TWINNED	DLT.T4fS10.ExtResTails
+run_v167_TAILS167_LINT.ps1	TWINNED	DLT.T4fS10.Tails167Lint
+run_compile_check_resolves_db.ps1	TWINNED	DLT.T4fS10.CompileCheckResolvesDb
+run_docregions_equivalence.ps1	TWINNED	DLT.T4fS10.DocregionsEquivalence
+run_lint_verb_reports_unused_marker.ps1	TWINNED	DLT.T4fS10.LintVerbReportsUnusedMarker
+run_v152_FINDOC2.ps1	TWINNED	DLT.T4fS10.V152Findoc2
+run_v153_BUGS_config_indexed_project.ps1	TWINNED	DLT.T4fS10.V153BugsConfigIndexedProject
+run_v153_SETTINGS.ps1	TWINNED	DLT.T4fS10.V153Settings
+run_v166_CH2a_relations_and_form_map.ps1	TWINNED	DLT.T4fS10.V166Ch2aRelationsAndFormMap
+run_lint_all_config_db_anchor.ps1	TWINNED	DLT.T4fS10.LintAllConfigDbAnchor
+run_v153_SETTINGS_LINT.ps1	TWINNED	DLT.T4fS10.V153SettingsLint
+run_cond_select_guard.ps1	TWINNED	DLT.T4fS10.CondSelectGuard
+run_v167_MANIFEST_SAFE.ps1	TWINNED	DLT.T4fS10.V167ManifestSafe
+run_v156_CONI.ps1	TWINNED	DLT.T4fS10.V156Coni
+run_v1521_INCR18.ps1	TWINNED	DLT.T4fS10.V1521Incr18
+DTEST4F slice S10F (2026-12-09): the two node runners S10 h1 stopped. Area t4fS10 (SettingsVscode) and t2o1 (SiteSite, BIG arm added).
+run_v153_SETTINGS_VSCODE.ps1	TWINNED	DLT.T4fS10.V153SettingsVscode
+run_v160_SITE_site.ps1	TWINNED	DLT.T2o1.SiteSite

@@ -1,0 +1,106 @@
+autotest__run_qname_row_order	index exits 0	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	precondition: OrdKit.TFwd owns exactly 2 symbols rows	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	precondition: exactly ONE of them is a stub by the engine's own predicate	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	de-vacuator: under (file_id, start_line, id) ALONE the STUB would be first	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	ASSERT: hover --qname OrdKit.TFwd reports the BODY's line, not the stub's	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	precondition: OrdKit.TOv.Go owns exactly 2 symbols rows	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	precondition: exactly ONE of them carries an implementation span	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	de-vacuator: under (file_id, start_line, id) ALONE the ABSTRACT row would be first	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	ASSERT: hover --qname OrdKit.TOv.Go reports the IMPLEMENTED overload's line	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	precondition: OrdKit.TOther owns exactly 1 row (the control is a control)	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	control: a single-row qname still reports its own line	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_qname_row_order	smoke: a second hover of both names repeats the first run exactly	TDLT4fs13QnameRowOrderTest.T1QnameRowOrderCheck	exe	exact
+autotest__run_uses_padded_name	index exits 0	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	index reports 0 parse errors (a padded dotted name is legal Delphi and must parse)	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	P1: PadUser.pas really contains "Alpha  .Config" (interior spaces)	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	P2: Gamma.Config.pas really contains a #11 and a #12 byte	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	A1: the padded clause stored unit_name EXACTLY 'Alpha.Config'	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	A2: ...and the row RESOLVES to Alpha.Config.pas	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	A3 control: the UNPADDED 'Beta.Config' in the same clause resolves too	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	A4 sweep: no unit_uses row anywhere carries embedded whitespace	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	B1: the skUnit symbol's own name is EXACTLY 'Gamma.Config'	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	B2: a symbol the unit declares is keyed 'Gamma.Config.TGammaCtl'	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	B3 sweep: no kind=unit symbol name carries whitespace, #11 and #12 included	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	C1: no unit-name-matches-file finding on the padded 'unit Gamma<pad>.Config' in Gamma.Config.pas	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	C2 de-vacuates C1: the rule IS on and DOES fire on a genuine mismatch (Other<pad>.Thing in Mismatch.pas)	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_uses_padded_name	C3: the finding's message quotes the AUTHOR'S RAW text, padding intact	TDLT4fs13UsesPaddedNameTest.T1UsesPaddedNameCheck	exe	exact
+autotest__run_v1523_cli_retest	C2 -- no YADFOT DB copy (-YadfDb / -Reindex); looked for: '*'	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	exact
+autotest__run_v1523_cli_retest	C2 -- no YADFOT DB copy (-YadfDb / -Reindex); looked for: ''	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	exact
+autotest__run_v1523_cli_retest	C2 -- library DB absent: *	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C2 positive control: a rename plan was produced	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C2 positive control: the plan decides edits	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C2 no [receiver-untyped] refusal (hard-cast receivers bound)	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C2 undecided: 0	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C3 -- no Micronite2027 DB copy (-MicDb / -Reindex); looked for: '*'	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	exact
+autotest__run_v1523_cli_retest	C3 -- no Micronite2027 DB copy (-MicDb / -Reindex); looked for: ''	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	exact
+autotest__run_v1523_cli_retest	C3 positive control: >= 8 Application read refs in Micronite2027.dpr (the 686 write-through row is the same site as its bound read) (got *)	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C3 no Application ref left with symbol_id AND external_target NULL (got * unbound; min target '*')	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	skip-arm
+autotest__run_v1523_cli_retest	C10 uT2LibUnit (in T2Lib uses) is not a dead-code candidate	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	exact
+autotest__run_v1523_cli_retest	C10 positive control: the orphan unit IS listed	TDLT4fs13V1523CliRetestTest.T1V1523CliRetestCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	the manifest beside the engine exists (precondition, named not assumed)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	Win32 : resolve-dbs names exactly ONE library index	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	Win32 : it agrees with <outDir>\library-Win32.sqlite, which is what the plugin re-derives	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	Win32 : and does NOT name the Win64 library (the answer tracks --platform)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	Win64 : resolve-dbs names exactly ONE library index	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	Win64 : it agrees with <outDir>\library-Win64.sqlite, which is what the plugin re-derives	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	Win64 : and does NOT name the Win32 library (the answer tracks --platform)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* : resolve-dbs names exactly ONE library index	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* : it agrees with <outDir>\library-*.sqlite, which is what the plugin re-derives	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* : and does NOT name the * library (the answer tracks --platform)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	C1 a --config that does not exist exits NON-ZERO	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	C2 ... and emits no path at all (not a blank line, not an empty JSON entry)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	C2b ... and says WHY, naming the path it could not find	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	C3 positive control: the same call with the REAL --config succeeds	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	C4 --json does not emit [""] for a missing config	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N0 precondition: neither fixture DB exists	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N1 a never-built NOTE names \library-Win64.sqlite	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N1 ... and advises --only Library (the SECTION name, not the file name)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N1 ... which starts with the engine name	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N1 ... and that command, run with --dry-run, exits 0	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N2 a never-built NOTE names \proj\_D-RAG\Foo.sqlite	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N2 ... and advises --only P-Foo (the SECTION name, not the file name)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N2 ... which starts with the engine name	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N2 ... and that command, run with --dry-run, exits 0	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* a never-built NOTE names *	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* ... and advises --only * (the SECTION name, not the file name)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* ... which starts with the engine name	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	* ... and that command, run with --dry-run, exits 0	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N3 the library advice carries --platform (a library section is per-platform)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N4 the project advice carries no --platform (a project section has none)	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N5 with --config, the advice names P-Alt and carries the same --config	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_resolve_dbs_library_contract	N5 ... and that command, run with --dry-run, exits 0	TDLT4fs13ResolveDbsLibraryContractTest.T1ResolveDbsLibraryContractCheck	exe	exact
+autotest__run_rules_fix_default_on	catalog read	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	O1 every rule still carries the field	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	O2 no rule is opt-in	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	O3 CONTROL: the eight naming rules stay fixable	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	D1 batch --fix --apply with a --db recases wrStr (decl AND use), no config, no flag	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	D2 CONTROL: the old opt-out note is gone	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	D3 "autofix_off": ["const-casing"] leaves wrStr alone	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	D3b ... and the file really still says wrStr	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	D4 legacy "autofix" does not gate: const-casing still applied	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	D5 ... one stderr note names "autofix_off"	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	A1 own text .dfm binds the handler through a non-On* row: .pas AND .dfm are left unchanged	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	A1b ... and the skip is counted: "skipped (dfm-unindexed): 1"	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	A2 binary .dfm referencing the handler: .pas AND .dfm are left unchanged	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	A3 ... and the skip is counted: "skipped (dfm-referenced): 1"	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	B1 the field read bare inside `with` is NOT renamed	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	B2 ... the skip is counted: "skipped (with-block): 1"	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	B3 CONTROL: the field with no `with` read IS renamed	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	U1 an unindexed text form names the handler: .pas, own .dfm and the other .dfm are all unchanged	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	U2 ... and the skip is counted: "skipped (dfm-unindexed): 1"	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	U3 CONTROL: a neighbouring form that does not name the handler does not block the rename (.pas renamed, own .dfm untouched)	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	C1 the bare read in the class's own method is renamed with the declaration	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	C2 ... and the stale "may leave a bare field read" warning is gone	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_rules_fix_default_on	C3 CONTROL: the matcher sees that warning text when present	TDLT4fs13RulesFixDefaultOnTest.T1RulesFixDefaultOnCheck	exe	exact
+autotest__run_unwith_disk_proof	(a) dry run: no write event on the source during the run	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(a) dry run: bytes unchanged	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(a) dry run: last-write time unchanged	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(a) dry run: the proof held (no declined note)	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(a) dry run: the proposed edit qualifies the members	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(b) declined apply: no write event on the source during the run	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(b) declined apply: bytes unchanged	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(b) declined apply: last-write time unchanged	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(b) the proof on the copy still catches the rebind	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(c) apply: the with is gone	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(c) apply: the members carry their prefix	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact
+autotest__run_unwith_disk_proof	(c) apply: the source was written	TDLT4fs13UnwithDiskProofTest.T1UnwithDiskProofCheck	exe	exact

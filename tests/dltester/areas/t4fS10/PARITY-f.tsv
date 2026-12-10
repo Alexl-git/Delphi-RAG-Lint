@@ -1,0 +1,58 @@
+autotest__run_v153_SETTINGS_VSCODE	E1 set lint.profile strict (project scope) -> exit 0, get = strict	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	E2 set --local -> exit 0, local file exists, source = local	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	E3 unset --local: exit 0, again exit 1 and describeResult ok	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	E4 bad bool -> exit 2, describeResult ok=false with a message	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	E5 parseList on real list --json: 12 rows in spec order	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	E6 popupForms is read-only and offers no editor	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	N1 every node test passes	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	C1 command declared in package.json and registered in extension.js	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v153_SETTINGS_VSCODE	runner: *	TDLT4fS10V153SettingsVscodeTest.T1SettingsVscodeCheck	exe	check id = label; node spawned as the runner does
+autotest__run_v160_SITE_site	fixture indexed	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	no --db / --project: exit 2	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	no --output: exit 2	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	unknown flag: exit 3	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	--max-pages 0: exit 2	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	missing index: exit 2	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	non-empty folder without the site marker: exit 2, nothing written or removed	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	site exits 0	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 POSITIVE CONTROL: the fixture has 8 page symbols (3 units + 5 classes / interfaces)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 page count = indexed units + classes / interfaces (sql)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 the summary line names the count	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	hub written	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 0 dead internal links (pages, hub, search index)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 POSITIVE CONTROL: the link checker finds 2 planted dead links	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 every page opens offline: no remote script, style, image or fetch	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A1 POSITIVE CONTROL: the offline check sees a planted remote script	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	one chart (svg) per unit page, two per type page	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	page loads the shared viewer v1 and the site css	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	unit chart: uses -> sibling page link (recentre = link)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	unit chart: the focus opens its declaration (draglint://)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	type chart: ancestor and descendant link to their pages	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A2 Load renders its <exception cref> (EFixError, linked)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A2 Load renders its <remarks> (para, see cref linked)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A2 POSITIVE CONTROL: Save (summary only) renders neither	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	DocInsight: summary <c> -> code, params, returns	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	DocInsight: type remarks on the type page	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	private members not listed, but counted	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	a short cref resolves (TFixBase on SiteB.TFixLeaf)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	paramref and an entity render (CountShapes)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	unit page lists interface declarations only (CountShapes, FIX_MAX; not THidden)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	an implementation-section class still gets its page	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	search index: every page and listed member	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	hub tree nests the classes under their unit	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	7-bit ASCII output	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	hub script, viewer.js and search-index.js parse (node --check)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A3 second run exits 0	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A3 two runs on an unchanged index: byte-identical trees	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A3 a re-run over its own site (marker) replaces it, byte-identical	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	A3 POSITIVE CONTROL: the tree comparer sees a one-byte change	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	--max-pages 3: three pages, a note, 0 dead links	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	R1 control: a second run into the same folder lays out nothing and reuses every chart	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	R2 pages another engine wrote: every chart is laid out again, none reused	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	--project without its index: exit 2 naming the index command	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	BIG site exits 0	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	BIG A1 page count = indexed units + classes / interfaces (sql)	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	BIG A1 0 dead internal links	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	BIG A1 offline	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	BIG A3 byte-identical second run	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB
+autotest__run_v160_SITE_site	Graphviz dot.exe not found (set DRAGLINT_DOT or install Graphviz; tried: *) -- runner skipped	TDLT2o1SiteSiteTest.O1SiteSiteCheck	exe	check id = label; node --check spawned when on PATH; BIG arm via DLT_SITE_BIGDB

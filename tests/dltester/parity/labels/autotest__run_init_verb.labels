@@ -1,0 +1,19 @@
+# autotest__run_init_verb	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_init_verb.ps1.log
+INIT-USAGE-NOPROJECT	static+runtime	1	
+INIT-USAGE-BOGUS	static+runtime	1	
+INIT-USAGE-NOVALUE	static+runtime	1	
+INIT-USAGE-MISSING	static+runtime	1	
+INIT-DRY-STEPS	static+runtime	1	
+INIT-DRY-NOWRITE	static+runtime	1	
+INIT-RUN-EXIT	static+runtime	1	
+INIT-RUN-MANIFEST	static+runtime	1	
+INIT-RUN-INDEX	static+runtime	1	
+INIT-RUN-<*>)	static	1	SKIP-ARM not printed in the seed run
+INIT-IDEMPOTENT	static+runtime	1	
+INIT-REAL-CLAUDE	static+runtime	1	
+INIT-REAL-VSCODE	static+runtime	1	
+INIT-REAL-CURSOR	static+runtime	1	
+INIT-RUN-CURSOR args=["serve","--db","C:\\TEMP\\drag-lint-init-verb-51284\\proj\\_D-RAG\\Thing.sqlite"]	runtime	1	
+INIT-RUN-CLAUDE args=["serve","--db","C:\\TEMP\\drag-lint-init-verb-51284\\proj\\_D-RAG\\Thing.sqlite"]	runtime	1	
+INIT-RUN-VSCODE args=["serve","--db","C:\\TEMP\\drag-lint-init-verb-51284\\proj\\_D-RAG\\Thing.sqlite"]	runtime	1	
+-- run_init_verb	runtime	1	

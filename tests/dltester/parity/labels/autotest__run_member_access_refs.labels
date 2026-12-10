@@ -1,0 +1,14 @@
+index exits 0	static+runtime	1	
+refs has >=1 member-access row for Prop	static+runtime	1	
+at least 3 member-access rows for Prop (Edit1.Prop write, obj.Prop write, Edit1.Prop read)	static+runtime	1	
+refs has ZERO member-access rows for client (Self.-qualified access)	static+runtime	1	
+refs has ZERO member-access rows for Edit1 (bare identifier, no member)	static+runtime	1	
+flood-check index exits 0	static+runtime	1	SKIP-ARM ap.pas absent
+flood-check: total refs > 0	static+runtime	1	SKIP-ARM ap.pas absent
+flood-check: member-access count > 0 (new kind emitted on a real unit)	static+runtime	1	SKIP-ARM ap.pas absent
+flood-check: member-access is LESS than the sum of all other kinds (does not dominate)	static+runtime	1	SKIP-ARM ap.pas absent
+flood-check: read count > 0 (existing kind intact)	static+runtime	1	SKIP-ARM ap.pas absent
+flood-check: write count > 0 (existing kind intact)	static+runtime	1	SKIP-ARM ap.pas absent
+flood-check: type_use count > 0 (existing kind intact)	static+runtime	1	SKIP-ARM ap.pas absent
+flood-check: call count > 0 (existing kind intact)	static+runtime	1	SKIP-ARM ap.pas absent
+flood-check: member-access sample rows carry a non-empty member name_text	static+runtime	1	SKIP-ARM ap.pas absent

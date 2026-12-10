@@ -1,0 +1,6 @@
+run_v156_EXTB2_exc	runner exit=0 pass=26 fail=0	twin tests=26 (+3 SKIP-ARM)	AGREE (both PASS, check counts equal)
+run_v156_G24R	runner exit=0 pass=32 fail=0	twin tests=32	AGREE (both PASS, check counts equal)
+run_v156_G47	runner exit=0 pass=13 fail=0 (DRAGLINT_DOT set)	twin tests=13 (+1 SKIP-ARM)	AGREE (both PASS, check counts equal)
+run_v156_G51	runner exit=0 pass=14 fail=0 (DRAGLINT_DOT set)	twin tests=14 (+2 SKIP-ARM)	AGREE (both PASS, check counts equal)
+run_v156_GLYPH	runner exit=0 pass=9 fail=0	twin tests=9	AGREE (both PASS, check counts equal)
+run_v156_HB4	runner exit=0 pass=37 fail=0	twin tests=37 (+1 SKIP-ARM)	AGREE (both PASS, check counts equal)

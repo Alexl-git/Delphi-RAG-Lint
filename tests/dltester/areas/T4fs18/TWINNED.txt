@@ -1,0 +1,21 @@
+DTEST4F slice S18 (1.68, helper h1): twins of node / VS Code / real-DB blocked runners, under the parity gate (check-for-check, no PARTIAL). Area T4fs18.
+run_install_vsix_missing_code_guard.ps1	TWINNED	DLT.T4fs18.VsixMissingCodeGuard	3 tests
+run_marker_unused_inactive_line.ps1	TWINNED	DLT.T4fs18.MarkerUnusedInactiveLine	11 tests
+run_v166_CH2b_thread_map.ps1	TWINNED	DLT.T4fs18.V166Ch2bThreadMap	14 tests
+run_lint_file_project_rule_parity.ps1	TWINNED	DLT.T4fs18.LintFileProjectRuleParity	7 tests
+run_index_file_failure_exit.ps1	TWINNED	DLT.T4fs18.IndexFileFailureExit	21 tests
+run_index_all_failed_section_summary.ps1	TWINNED	DLT.T4fs18.IndexAllFailedSectionSummary	15 tests
+run_format_verb_guard.ps1	TWINNED	DLT.T4fs18.FormatVerbGuard	29 tests
+run_v1511_NAMING_accessors	TWINNED
+run_v1511_TLSPERF	TWINNED
+run_v156_CHA1	TWINNED
+run_v152_EXTR_resolve	TWINNED
+run_v152_BK-COLS2	TWINNED
+run_marker_unused_unjudgeable_rules	TWINNED
+run_mcp_config_verb	TWINNED
+run_v156_EXTB2_exc	TWINNED
+run_v156_G24R	TWINNED
+run_v156_G47	TWINNED
+run_v156_G51	TWINNED
+run_v156_GLYPH	TWINNED
+run_v156_HB4	TWINNED

@@ -1,0 +1,29 @@
+fixture markers found (fixture input)	static+runtime	1	
+index exits 0	static+runtime	1	
+data_flows has rows at all (POSITIVE CONTROL for every negative below)	static+runtime	1	
+RaiseArg: Msg -> raise EProbe.Create(Msg): dst raise, class EProbe, argument 0, direct	static+runtime	1	
+RaiseFmt: the string param reaches CreateFmt argument 1 (the open array)	static+runtime	1	
+RaiseFmt: the Integer param reaches it as a value row (int)	static+runtime	1	
+RaiseQualified: raise uExtB2.EProbe.Create(Msg): class EProbe, receiver uExtB2	static+runtime	1	
+Reraise: `raise;` in on E: EProbe: dst raise, class empty, index -1, source = the handler object	static+runtime	1	
+Wrap: E.Message -> raise EOther.Create(..): class EOther, argument 0, source except EProbe	static+runtime	1	
+RaiseVar: `raise E`: the object itself (index -1), class = the handled class	static+runtime	1	
+BareExcept: `raise;` in a bare except: source except, class empty, at the except keyword	static+runtime	1	
+HandleLog: Sink(E.Message): arg row, source except EProbe at the on clause, direct	static+runtime	1	
+HandleResult: S := E.Message; Result := S: result row, source except EOther, via local	static+runtime	1	
+BareExcept: Sink(Exception(ExceptObject).Message): arg row, source except, class empty	static+runtime	1	
+Nested: the outer sink reads the outer handler object (EProbe)	static+runtime	1	
+Nested: the inner sink reads the inner handler object (EOther)	static+runtime	1	
+NEGATIVE: Nested: the inner sink does not read the outer (shadowed) object	static+runtime	1	
+NEGATIVE: Nested: the outer sink does not read the inner object	static+runtime	1	
+NEGATIVE: RaiseLiteral: a literal message makes no raise row	static+runtime	1	
+Outside: POSITIVE CONTROL -- the parameter E reaches the sink	static+runtime	1	
+NEGATIVE: Outside: a parameter named E outside any handler is no except source	static+runtime	1	
+AfterHandler: POSITIVE CONTROL -- P reaches the sink through the local E	static+runtime	1	
+NEGATIVE: AfterHandler: the local E after the handler is no except source	static+runtime	1	
+MemberNamedE: POSITIVE CONTROL -- P reaches the sink	static+runtime	1	
+NEGATIVE: MemberNamedE: `P.E` in a handler is a member, not the handler object	static+runtime	1	
+every raise row sits on a raise marker line; every except source on an on / except marker line	static+runtime	1	
+base engine indexed the fixture and wrote rows (POSITIVE CONTROL)	static	1	SKIP-ARM -BaseExe not given (the arm needs the engine built from the lane base)
+rows that are neither raise nor except-sourced == the base engine's rows (set diff 0)	static	1	SKIP-ARM -BaseExe not given (the arm needs the engine built from the lane base)
+B4 rows are additions	static	1	SKIP-ARM -BaseExe not given (the arm needs the engine built from the lane base)

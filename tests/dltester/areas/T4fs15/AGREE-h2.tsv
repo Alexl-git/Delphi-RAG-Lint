@@ -1,0 +1,6 @@
+run_purity_emit	runner exit=0 pass=13 fail=0	twin tests=13	AGREE (both PASS)
+run_stage_stall_guard	runner exit=0 pass=6 fail=0	twin tests=6	AGREE (both PASS)
+run_uba_typed_method_modes	runner exit=0 pass=74 fail=0	twin tests=74	AGREE (both PASS)
+run_proptree_ancestry_bridge	runner exit=0 pass=25 fail=0	twin tests=26 (25 runner checks + the "has property Align" else-arm id)	AGREE (both PASS)
+run_reftype_refs	runner exit=0 pass=56 fail=0	twin tests=90 (56 runner checks + 34 marker-found arm ids)	AGREE (both PASS)
+run_self_field_refs	runner exit=0 pass=8 fail=0	twin tests=8	AGREE (both PASS)

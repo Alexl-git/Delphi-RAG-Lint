@@ -1,0 +1,33 @@
+V1 the three fixture folders index	static+runtime	1	
+U1 Free; use -> YES	static+runtime	1	
+U2 Free; re-assign; use -> NO	static+runtime	1	
+U3 conditional Free; use -> MAY	static+runtime	1	
+U4 Free; callee re-assigns; use -> MAY	static+runtime	1	
+U5 never freed -> NO	static+runtime	1	
+U6 field: FItems.Free; FItems.Add -> YES	static+runtime	1	
+U6b a field answer carries the limit instance-insensitive	static+runtime	1	
+U7 field freed on ANOTHER object; use on Self -> MAY	static+runtime	1	
+U8 the events are free:<var> and use:<var>, one site each for GA	static+runtime	1	
+U9 a use-after-free answer carries the limit aliases-not-followed	static+runtime	1	
+U10 text output: verdict line and the judged use	static+runtime	1	
+U11 use; Free in a loop (the back edge) -> MAY, never NO	static+runtime	1	
+U12 Free; try re-assign; use except use -> MAY (an undo inside try..except is refused)	static+runtime	1	
+U12b only the use after the re-assignment is proven (reassigned-first); the use in the handler stays open	static+runtime	1	
+L1 Enter; try write finally Leave -> YES	static+runtime	1	
+L2 Enter; Leave; write -> MAY	static+runtime	1	
+L3 conditional Enter; write -> MAY	static+runtime	1	
+L4 lock never entered -> NO	static+runtime	1	
+L5 Enter; callee leaves; write -> MAY	static+runtime	1	
+F1 used by normal code only -> NO	static+runtime	1	
+F2 used in a destructor -> MAY	static+runtime	1	
+F3 used by a routine another finalization calls -> MAY	static+runtime	1	
+F4 not freed by a finalization -> NO	static+runtime	1	
+F5 freed by a routine the section calls -> MAY	static+runtime	1	
+F6 use; free in the section -> NO	static+runtime	1	
+F7 free; use in the section -> MAY	static+runtime	1	
+X1 use-after-free without --a -> exit 2	static+runtime	1	
+X2 an event in place of the variable -> exit 2	static+runtime	1	
+X3 lock-held-when without --b -> exit 2	static+runtime	1	
+X4 finalization of an instance field -> exit 2	static+runtime	1	
+X5 a plain --a / --b question stays the happens-before question (no "question" key)	static+runtime	1	
+BASE the HB5 engine does not know the preset	static	1	SKIP-ARM only with -BaseExe

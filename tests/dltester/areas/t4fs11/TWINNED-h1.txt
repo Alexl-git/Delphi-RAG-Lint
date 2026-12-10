@@ -1,0 +1,6 @@
+run_marker_span.ps1	TWINNED	DLT.T4fs11.MarkerSpan
+run_path_separator_guard.ps1	TWINNED	DLT.T4fs11.PathSeparatorGuard
+run_resolver_advice_names_project_form.ps1	TWINNED	DLT.T4fs11.ResolverAdviceForm
+run_v1511_CLI_f1_copy_skips_real_peers.ps1	TWINNED	DLT.T4fs11.CliF1CopyPeers
+run_v1511_DOCAPPLY_y10_reindex_facts.ps1	TWINNED	DLT.T4fs11.DocapplyY10ReindexFacts
+run_v1511_DOCAPPLY_y10_shared_converge.ps1	TWINNED	DLT.T4fs11.DocapplyY10SharedConverge

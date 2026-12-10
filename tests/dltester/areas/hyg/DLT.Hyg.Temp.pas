@@ -45,6 +45,9 @@ type
     /// <summary>A base given in 8.3 short form (C:\Users\ALEXAN~1\...) yields a LONG-form run root:
     /// the engine canonicalises paths, so a short-form fixture path misses its own DB rows.</summary>
     [Test] procedure RunRootIsLongPathForShortBase;
+    /// <summary>DeleteTree removes a tree whose paths pass MAX_PATH (an npm node_modules under a long run root; HYGFIX-168)
+    /// and a read-only file in it: it returns True and the folder is gone.</summary>
+    [Test] procedure DeleteTreeRemovesOverMaxPathTree;
   end;
 
   /// <summary>TDLTemp.EnsureDir under a concurrent create (INTFIX-167).</summary>
@@ -262,6 +265,27 @@ begin
   Assert.AreEqual(Cardinal(FAKE_PID), TDLTemp.PidOfRunName('20261203-120000-' + IntToStr(FAKE_PID)), 'pid read');
   Assert.AreEqual(Cardinal(0), TDLTemp.PidOfRunName('notarun'), 'no dash');
   Assert.AreEqual(Cardinal(0), TDLTemp.PidOfRunName('results-x'), 'not a number');
+end;
+
+procedure THygTempTests.DeleteTreeRemovesOverMaxPathTree;
+const
+  SEG_LEN = 40; { characters of one nested folder name }
+  MIN_LEN = 330; { deepest path length wanted: well past MAX_PATH }
+  LONG_PREFIX = '\\?\';  // dl:ok hardcoded-absolute-path@90cd -- REVIEWED 2026-12-09 HYGFIX: the Win32 extended-length prefix, not a location
+begin
+  var Top: string:= TDLTemp.NewTestDir('HygTemp', 'overmax');
+  var Dir: string:= Top;
+  var Seg: string:= StringOfChar('d', SEG_LEN);
+  while Length(Dir) < MIN_LEN do
+  begin
+    Dir:= Dir + '\' + Seg;
+    Assert.IsTrue(CreateDirectoryW(PChar(LONG_PREFIX + Dir), nil), 'create ' + IntToStr(Length(Dir)));
+  end;
+  var H: THandle:= CreateFileW(PChar(LONG_PREFIX + Dir + '\ro.txt'), GENERIC_WRITE, 0, nil, CREATE_NEW, FILE_ATTRIBUTE_READONLY, 0);
+  Assert.AreNotEqual(INVALID_HANDLE_VALUE, H, 'create file');
+  CloseHandle(H);
+  Assert.IsTrue(TDLTemp.DeleteTree(Top), 'DeleteTree result');
+  Assert.IsFalse(TDirectory.Exists(Top), 'folder gone');
 end;
 
 procedure THygTempTests.RunRootIsLongPathForShortBase;

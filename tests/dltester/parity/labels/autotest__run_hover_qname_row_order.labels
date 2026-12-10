@@ -1,0 +1,14 @@
+PRECONDITION: the fixture spells the stub ABOVE the body	runtime+static	1	
+PRECONDITION: the index holds exactly TWO rows for qrowfix.TThing	runtime+static	1	
+PRECONDITION: exactly ONE of those rows is a forward-declaration stub (empty heritage, single line) and ONE is a real declaration	runtime+static	1	
+PRECONDITION: the stub row is the one the fixture declares first, and the real row is the body	runtime+static	1	
+PRECONDITION: the TIE-BREAKERS ALONE (file_id, start_line, id) reach the STUB first -- so the leading predicate is what decides	runtime+static	1	
+K29: hover --qname on a forward-declared class answers the REAL declaration, not the stub	runtime+static	1	
+PRECONDITION: the fixture declares the ABSTRACT overload above the implemented one	runtime+static	1	
+PRECONDITION: the index holds exactly TWO rows for qrowfix.TThing.Doubled	runtime+static	1	
+PRECONDITION: exactly ONE of them carries an implementation span and ONE does not	runtime+static	1	
+PRECONDITION: the TIE-BREAKERS ALONE reach the BODYLESS row first -- so the impl term is what decides	runtime+static	1	
+K29: hover --qname on an overload pair answers the row that HAS a body	runtime+static	1	
+K29: that row brings its body's facts with it -- the mined return is "FValue * 2"	static	1	
+PRECONDITION: qrowfix.THolder owns exactly ONE row (no ordering to do)	runtime+static	1	
+CONTROL: hover --qname still answers a symbol that owns a single row	runtime+static	1	

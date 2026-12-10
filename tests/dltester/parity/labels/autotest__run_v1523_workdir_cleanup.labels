@@ -1,0 +1,4 @@
+W1 -Keep drops library-copy.sqlite, keeps the rest	static+runtime	1	
+W2 plain Remove-WorkDir removes the dir	static+runtime	1	
+W3 sweep removes the dead runner pid dir (count 1), not another pid	static+runtime	1	
+W4 real runner ran (PASS or SKIP) and left no new library-copy.sqlite	static+runtime	1	

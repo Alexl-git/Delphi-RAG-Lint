@@ -1,0 +1,7 @@
+# autotest__run_v152_VSRESTART_plannedstop	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v152_VSRESTART_plannedstop.ps1.log
+node available	static+runtime	1	
+plannedstop.test.js passes	static+runtime	1	
+extension.js: both stop paths go through stopClientPlanned	static+runtime	1	
+extension.js: client uses the shared wrapped channel	static+runtime	1	
+extension.js: error handler wrapped by the gate	static+runtime	1	
+engine: shutdown ends the Run loop (FShuttingDown) and Run is followed by Result := 0	static+runtime	1	

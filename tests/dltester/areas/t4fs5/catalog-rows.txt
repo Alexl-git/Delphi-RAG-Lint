@@ -1,0 +1,14 @@
+run_lsp_usage_buckets_guard.ps1	DLT.T4fs5.LspUsageBucketsGuard	t4fs5	9 tests	
+run_rules_loader_dedupe.ps1	DLT.T4fs5.RulesLoaderDedupe	t4fs5	10 tests	
+run_plugin_refresh_findings_queued.ps1	DLT.T4fs5.PluginRefreshFindingsQueued	t4fs5	9 tests	
+run_v152_BK-SCOPEUI_lsp_refs.ps1	DLT.T4fs5.V152BkScopeuiLspRefs	t4fs5	4 tests	
+run_v152_FUSCOPE_lsp_scope.ps1	DLT.T4fs5.V152FuscopeLspScope	t4fs5	4 tests	
+run_lsp_usages_guard.ps1	DLT.T4fs5.LspUsagesGuard	t4fs5	5 tests	
+run_lsp_uri_encoding_guard.ps1	DLT.T4fs5.LspUriEncodingGuard	t4fs5	18 tests	
+run_mcp_protocol_guard.ps1	DLT.T4fs5.McpProtocolGuard	t4fs5	20 tests	
+run_query_callers_shared_guard.ps1	DLT.T4fs5.QueryCallersSharedGuard	t4fs5	20 tests	
+run_no_default_db.ps1	DLT.T4fs5.NoDefaultDb	t4fs5	9 tests	
+run_outline_resolves_from_file.ps1	DLT.T4fs5.OutlineResolvesFromFile	t4fs5	5 tests	
+run_refs_142_shapes.ps1	DLT.T4fs5.Refs142Shapes	t4fs5	16 tests	
+run_unit_missing_bound_refs.ps1	DLT.T4fs5.UnitMissingBoundRefs	t4fs5	21 tests	
+run_resolve_dbs_membership_guard.ps1	DLT.T4fs5.ResolveDbsMembershipGuard	t4fs5	10 tests	

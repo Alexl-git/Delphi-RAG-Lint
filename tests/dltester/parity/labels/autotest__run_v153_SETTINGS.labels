@@ -1,0 +1,33 @@
+S1 get lint.profile default is empty, exit 0	static+runtime	1	
+S1 get backupDir (1.54) default is empty, exit 0	static+runtime	1	
+S1 get taint.envSource default true	static+runtime	1	
+S2 set exit 0	static+runtime	1	
+S2 project file created with lint.profile	static+runtime	1	
+S3 get returns the local value	static+runtime	1	
+S3 list --json source local	static+runtime	1	
+S4 set exit 0	static+runtime	1	
+S4 the three keys survive in order	static+runtime	1	
+S4 file is 7-bit ASCII with CRLF	static+runtime	1	
+S4 slash is not escaped	static+runtime	1	
+S4 list --json unknown[0] is zzUnknown	static+runtime	1	
+S5 set and unset unknown key -> 2	static+runtime	1	
+S5 files byte-identical	static+runtime	1	
+S6 bool maybe / non-ASCII / empty ownRoots -> 2	static+runtime	1	
+S6 nothing written	static+runtime	1	
+S7 list/get/set/unset on a non-object file -> 2	static+runtime	1	
+S7 output names the file	static+runtime	1	
+S7 local file bytes unchanged	static+runtime	1	
+S8 set ownRoots --local -> 2	static+runtime	1	
+S9 set/unset popupForms -> 2	static+runtime	1	
+S9 get popupForms prints the stored JSON	static+runtime	1	
+S9 file unchanged	static+runtime	1	
+S10 second identical set -> 1	static+runtime	1	
+S10 mtime unchanged	static+runtime	1	
+S11 unset exit 0 and .lint gone	static+runtime	1	
+S11 unset of an absent key -> 1	static+runtime	1	
+S12 --db anchor	static+runtime	1	
+S12 --in anchor	static+runtime	1	
+S13 no anchor -> 2 "no project"	static+runtime	1	
+S14 first local set prints the ignore note	static+runtime	1	
+S14 second local set does not	static+runtime	1	
+usage: settings / settings bogus -> 2	static+runtime	1	

@@ -1,0 +1,3 @@
+DTEST4F slice S10F (2026-12-09): the two node runners S10 h1 stopped. Area t4fS10 (SettingsVscode) and t2o1 (SiteSite, BIG arm added).
+run_v153_SETTINGS_VSCODE.ps1	TWINNED	DLT.T4fS10.V153SettingsVscode
+run_v160_SITE_site.ps1	TWINNED	DLT.T2o1.SiteSite

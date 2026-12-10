@@ -176,9 +176,26 @@ uses
   DLT.Area.T4e9 in 'areas\t4e9\DLT.Area.T4e9.pas',
   DLT.Area.T4e8 in 'areas\t4e8\DLT.Area.T4e8.pas',
   DLT.Area.T4e10 in 'areas\t4e10\DLT.Area.T4e10.pas',
+  DLT.Area.T4fs2 in 'areas\t4fs2\DLT.Area.T4fs2.pas',
+  DLT.Area.T4fs3 in 'areas\t4fs3\DLT.Area.T4fs3.pas',
+  DLT.Area.T4fs4 in 'areas\t4fs4\DLT.Area.T4fs4.pas',
+  DLT.Area.T4fs5 in 'areas\t4fs5\DLT.Area.T4fs5.pas',
+  DLT.Area.T4fs6 in 'areas\t4fs6\DLT.Area.T4fs6.pas',
+  DLT.Area.T4fs7 in 'areas\t4fs7\DLT.Area.T4fs7.pas',
+  DLT.Area.T4fs8 in 'areas\t4fs8\DLT.Area.T4fs8.pas',
+  DLT.Area.T4fs9 in 'areas\t4fs9\DLT.Area.T4fs9.pas',
+  DLT.Area.T4fs11 in 'areas\t4fs11\DLT.Area.T4fs11.pas',
   DLT.Area.Parity in 'areas\parity\DLT.Area.Parity.pas',
   DLT.Area.Libmig in 'areas\libmig\DLT.Area.Libmig.pas',
-  DLT.Area.Lintperf in 'areas\lintperf\DLT.Area.Lintperf.pas';
+  DLT.Area.Lintperf in 'areas\lintperf\DLT.Area.Lintperf.pas',
+  DLT.Area.T4fS10 in 'areas\t4fS10\DLT.Area.T4fS10.pas',
+  DLT.Area.T4fs12 in 'areas\t4fs12\DLT.Area.T4fs12.pas',
+  DLT.Area.T4fs14 in 'areas\t4fs14\DLT.Area.T4fs14.pas',
+  DLT.Area.T4fs13 in 'areas\t4fs13\DLT.Area.T4fs13.pas',
+  DLT.Area.T4fs15 in 'areas\T4fs15\DLT.Area.T4fs15.pas',
+  DLT.Area.T4fs16 in 'areas\T4fs16\DLT.Area.T4fs16.pas',
+  DLT.Area.T4fs18 in 'areas\T4fs18\DLT.Area.T4fs18.pas',
+  DLT.Area.T4fs19 in 'areas\T4fs19\DLT.Area.T4fs19.pas';
 
 const
   EXIT_FAILED = 1;

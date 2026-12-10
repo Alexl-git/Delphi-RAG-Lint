@@ -1,0 +1,7 @@
+TDLT4fs14FlowOutArgRulesTest.T1FlowOutArgCheck	'T local-only-out-arg <n>' (first Add) -> negated	Condition is False when True expected. [T local-only-out-arg tloMethod failed: ] (5 cases red)
+TDLT4fs14V167Rcg4RulesTest.T1Rcg4Check	'index <project>' (first Add) -> negated	Condition is False when True expected. [index RootInput failed: no DB written] (4 cases red)
+TDLT4fs14IndexResumePerFileTest.T1IndexResumeCheck	'step 1 exits 0' -> negated	Condition is False when True expected. [step 1 exits 0 failed: Database: ...]
+TDLT4fs14HelperMethodEdgesTest.T1HelperEdgeCheck	'CONTROL: type_helpers is populated' -> negated	Condition is False when True expected. [CONTROL: type_helpers is populated failed: rows=2]
+TDLT4fs14FtsTargetedPatchTest.T1FtsPatchCheck	'bulk load from an empty table REBUILDS the text indexes' -> negated	Condition is False when True expected. [bulk load from an empty table REBUILDS the text indexes failed: Database: ...]
+TDLT4fs14OverloadImplShapeTest.T1OverloadImplCheck	'index exits 0' -> negated	Condition is False when True expected. [index exits 0 failed: exit=0; Database: ...]
+TDLT4fs14IndexStaleLibraryGuardTest.T1StaleLibraryCheck	'P1 current-schema library is attached' -> negated	Condition is False when True expected. [P1 current-schema library is attached (exit 0) failed: ...]

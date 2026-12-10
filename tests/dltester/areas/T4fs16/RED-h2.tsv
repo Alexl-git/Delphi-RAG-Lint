@@ -1,0 +1,7 @@
+TDLT4fs16FlowSamePredicateGuardTest.T1FlowSamePredicateGuardS16Check	SANITY: the linter ran -> negated	Condition is False when True expected. [SANITY: the linter ran failed: C:\TEMP\claude\lanes\v168\S16\cwd\tmp-h2-ra1\dltester\20261209-172602-52008\work\t4fs16-samepred-FAAB3E6C\sam
+TDLT4fs16FusageTest.T1FusageS16Check	A exit 0 -> negated	Condition is False when True expected. [A exit 0 failed: exit=0]
+TDLT4fs16UnitLevelCallResolutionTest.T1UnitLevelCallResolutionS16Check	index exits 0 -> negated	Condition is False when True expected. [index exits 0 failed: ]
+TDLT4fs16V1511Inc2PerHostBindingsTest.T1V1511Inc2PerHostBindingsS16Check	index exit 0 -> negated	Condition is False when True expected. [index exit 0 failed: exit 0]
+TDLT4fs16V1522IncrppIncrementalTest.T1V1522IncrppIncrementalS16Check	the base index ran -> negated	Condition is False when True expected. [the base index ran failed: Database: C:\TEMP\claude\lanes\v168\S16\cwd\tmp-h2-ra1\dltester\20261209-172602-52008\work\t4fs16-incrpp-F63DB21F
+TDLT4fs16V1523IncrIncrementalTest.T1V1523IncrIncrementalS16Check	the base index ran -> negated	Condition is False when True expected. [the base index ran failed: Database: C:\TEMP\claude\lanes\v168\S16\cwd\tmp-h2-ra1\dltester\20261209-172602-52008\work\t4fs16-incr-4C3C7BEF\b
+TDLT4fs16V156Fb2Test.T1V156Fb2S16Check	index of the fixture exits 0 -> negated	Condition is False when True expected. [index of the fixture exits 0 failed: rc=0]

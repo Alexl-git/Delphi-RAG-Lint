@@ -1,0 +1,12 @@
+V both fixture indexes were built	static+runtime	1	
+V project DB: info says resolve-owed	static+runtime	1	
+T1 project DB: info remedy names `index --project`	static+runtime	1	
+T1b project DB: info remedy never names `index <dir>`	static+runtime	1	
+T1c project DB: info remedy names the real DB path	static+runtime	1	
+V project DB: the stderr resolver note fires	static+runtime	1	
+T2 project DB: the stderr note names `index --project ... --resolve-only`	static+runtime	1	
+T2b project DB: the stderr note never names `index <dir>`	static+runtime	1	
+P1 CONTROL library DB: info remedy keeps the `<dir>` form	static+runtime	1	
+P1b CONTROL library DB: the stderr note keeps the `<dir>` form	static+runtime	1	
+P2 the advised project command exits 0	static+runtime	1	
+P2b and clears the owed verdict	static+runtime	1	

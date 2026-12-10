@@ -1,0 +1,22 @@
+unit Vcl.WinControls;
+
+interface
+
+type
+  TWinKind = (wkVcl, wkOther);
+
+  // The REAL candidate for the globally-ambiguous name 'TCustomControl'.
+  // Framework-prefix rule 3 must pick THIS one for any inheriting unit whose
+  // own name shares the 'Vcl' prefix (e.g. Vcl.ExtCtrls.pas below) -- never
+  // the FMX decoy in FMX.WinControls.pas -- even though nothing here
+  // disambiguates by same-unit (rule 1) or uses-clause (rule 2).
+  TCustomControl = class(TPersistent)
+  private
+    FKind: TWinKind;
+  published
+    property Kind: TWinKind read FKind write FKind;
+  end;
+
+implementation
+
+end.

@@ -1,0 +1,24 @@
+# autotest__run_query_case_insensitive	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_query_case_insensitive.ps1.log
+index exits 0	static+runtime	1	
+exactly one stored spelling of the class name	static+runtime	1	
+exactly one symbols row carries it	static+runtime	1	
+the exact spelling finds it	static+runtime	1	
+'<*>' finds it	static+runtime	4	
+'<*>' returns the SAME row (id <*>)	static+runtime	4	
+'<*>' is reported as an EXACT match	static+runtime	4	
+INBOX 2.10's exact reported query no longer returns []	static+runtime	1	
+--qname exact spelling	static+runtime	1	
+--qname wrong-case type	static+runtime	1	
+--qname wrong-case unit	static+runtime	1	
+--case-sensitive: the exact spelling still matches EXACTLY	static+runtime	1	
+--case-sensitive: a wrong-case spelling is NOT an exact match	static+runtime	1	
+precondition: the DB holds BOTH spellings as distinct rows	static+runtime	1	
+asking for TSibling returns ONLY TSibling, not its lowercase sibling	static+runtime	1	
+the fuzzy suggestion is labelled match_kind=fuzzy	static+runtime	1	
+the fuzzy row does NOT carry the requested spelling	static+runtime	1	
+a genuinely absent name returns no rows at all	static+runtime	1	
+idx_symbols_name_nocase exists	static+runtime	1	
+idx_symbols_qname_nocase exists	static+runtime	1	
+the NOCASE retry uses the NOCASE index (no SCAN)	static+runtime	1	
+the NOCASE qname retry uses the NOCASE index (no SCAN)	static+runtime	1	
+the EXACT lookup stays on the BINARY index (no SCAN)	static+runtime	1	

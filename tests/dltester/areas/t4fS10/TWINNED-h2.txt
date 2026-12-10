@@ -1,0 +1,7 @@
+run_compile_check_resolves_db.ps1	TWINNED	DLT.T4fS10.CompileCheckResolvesDb
+run_docregions_equivalence.ps1	TWINNED	DLT.T4fS10.DocregionsEquivalence
+run_lint_verb_reports_unused_marker.ps1	TWINNED	DLT.T4fS10.LintVerbReportsUnusedMarker
+run_v152_FINDOC2.ps1	TWINNED	DLT.T4fS10.V152Findoc2
+run_v153_BUGS_config_indexed_project.ps1	TWINNED	DLT.T4fS10.V153BugsConfigIndexedProject
+run_v153_SETTINGS.ps1	TWINNED	DLT.T4fS10.V153Settings
+run_v166_CH2a_relations_and_form_map.ps1	TWINNED	DLT.T4fS10.V166Ch2aRelationsAndFormMap

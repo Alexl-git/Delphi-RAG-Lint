@@ -1,0 +1,5 @@
+# autotest__run_mcp_closed_pipe_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_mcp_closed_pipe_guard.ps1.log
+A control: initialize + tools/list answered with stdout open	static+runtime	1	
+B: the server exits on its own within 30 s	static+runtime	1	
+B: exit code 0, not the closed-pipe FATAL 3	static+runtime	1	
+B: no FATAL on stderr	static+runtime	1	

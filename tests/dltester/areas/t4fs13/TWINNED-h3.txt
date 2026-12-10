@@ -1,0 +1,7 @@
+run_purity_shallow_library.ps1	TWINNED	DLT.T4fs13.PurityShallowLibrary
+run_query_decl_contains.ps1	TWINNED	DLT.T4fs13.QueryDeclContains
+run_query_framework_preference.ps1	TWINNED	DLT.T4fs13.QueryFrameworkPreference
+run_query_name_like.ps1	TWINNED	DLT.T4fs13.QueryNameLike
+run_resolve_dbs_missing_path.ps1	TWINNED	DLT.T4fs13.ResolveDbsMissingPath
+run_shipped_docs_private_paths_guard.ps1	TWINNED	DLT.T4fs13.ShippedDocsPrivatePathsGuard
+run_unit_uses_targets.ps1	TWINNED	DLT.T4fs13.UnitUsesTargets

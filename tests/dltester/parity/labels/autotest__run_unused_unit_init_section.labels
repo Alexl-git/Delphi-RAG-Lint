@@ -1,0 +1,9 @@
+the rule fires for all three units (control: not vacuous)	static+runtime	1	
+idle section (only GFlag := False) -> WARNING, dead import	static+runtime	1	
+active section (calls RegisterThing) stays INFO and NAMES the callee	static+runtime	1	
+section + finalization stays plain INFO (control: not everything downgraded)	static+runtime	1	
+SLZ-RULE1: allow-listed registration unit (FireDAC.Stan.*) is NOT reported even though unreferenced	static+runtime	1	
+SLZ-RULE1 POSITIVE CONTROL: an ordinary unused unit with an initialization section (uRegInit) IS still reported	static+runtime	1	
+setup: copy stamped with the older resolver	static+runtime	1	
+GATE: library DB from an older resolver -> unknown -> plain INFO, never WARNING	static+runtime	1	
+no library DB: no section finding, no crash	static+runtime	1	

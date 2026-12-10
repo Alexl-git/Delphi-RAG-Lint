@@ -1,0 +1,6 @@
+run_manifest.ps1	TWINNED	DLT.T4fs12.Manifest
+run_pas_uses_with_members.ps1	TWINNED	DLT.T4fs12.PasUsesWithMembers
+run_proptree_cache_equivalence.ps1	TWINNED	DLT.T4fs12.ProptreeCacheEquivalence
+run_proptree_duplicate_copy_guard.ps1	TWINNED	DLT.T4fs12.ProptreeDuplicateCopyGuard
+run_proptree_framework_anchor.ps1	TWINNED	DLT.T4fs12.ProptreeFrameworkAnchor
+run_proptree_output_speed.ps1	TWINNED	DLT.T4fs12.ProptreeOutputSpeed

@@ -1,0 +1,7 @@
+TDLT4fs18FormatVerbGuardTest.T1S18FormatVerbCheck	A1 POSITIVE CONTROL an above-board formatter run exits 0 -> negated	A1 POSITIVE CONTROL an above-board formatter run exits 0 failed: exit=0
+TDLT4fs18IndexAllFailedSectionSummaryTest.T1S18IndexAllSummaryCheck	CAPTURE: the one-handle capture preserves write order 5/5 -> negated	CAPTURE: the one-handle capture preserves write order 5/5 failed: new=5/5 (old two-pipe capture, reported not asserted: 0/5)]
+TDLT4fs18IndexFileFailureExitTest.T1S18IndexFailExitCheck	P1 exit 0 -> negated	P1 exit 0 failed: exit 0
+TDLT4fs18LintFileProjectRuleParityTest.T1S18LintFileParityCheck	SANITY: fixture indexed with no errors -> negated	SANITY: fixture indexed with no errors failed: Database: C:\TEMP\claude\lanes\v168\S18\cwd\tmp-h1-red1\dltester\20261209-185148-63012\work\t4fs18-lintparity-D92
+TDLT4fs18MarkerUnusedInactiveLineTest.T1S18MarkerInactiveCheck	fixture index built -> negated	fixture index built failed: exit=0]
+TDLT4fs18V166Ch2bThreadMapTest.T1S18ThreadMapCheck	thread-map exits 0 -> negated	thread-map exits 0 failed: Thread map: what thread code touches (drag-lint report thread-map) for project, asked on 2026-12-09 18:52, engine 1.67.0-alpha.
+TDLT4fs18VsixMissingCodeGuardTest.T1S18VsixMissingCodeCheck	missing code -> exit 1 -> negated	missing code -> exit 1 failed: exit=1]

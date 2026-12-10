@@ -1,0 +1,8 @@
+V: the project index is not built yet, the library placeholder exists	static+runtime	1	
+A: --in, project index unbuilt -- the path is marked (missing) with its section build command	static+runtime	1	
+A: exit 0 and stdout still the bare path	static+runtime	1	
+A: read-only -- the database was not created	static+runtime	1	
+B: bare list -- the library (built) is printed and NOT marked missing	static+runtime	1	
+D: --project, index unbuilt -- marked with the exact index --project command	static+runtime	1	
+D: --project is read-only	static+runtime	1	
+C: positive control -- once the project index exists, nothing is marked missing	static+runtime	1	

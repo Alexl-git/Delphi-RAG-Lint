@@ -1,0 +1,23 @@
+catalog read	static+runtime	1	
+O1 every rule still carries the field	static+runtime	1	
+O2 no rule is opt-in	static+runtime	1	
+O3 CONTROL: the eight naming rules stay fixable	static+runtime	1	
+D1 batch --fix --apply with a --db recases wrStr (decl AND use), no config, no flag	static+runtime	1	
+D2 CONTROL: the old opt-out note is gone	static+runtime	1	
+D3 "autofix_off": ["const-casing"] leaves wrStr alone	static+runtime	1	
+D3b ... and the file really still says wrStr	static+runtime	1	
+D4 legacy "autofix" does not gate: const-casing still applied	static+runtime	1	
+D5 ... one stderr note names "autofix_off"	static+runtime	1	
+A1 own text .dfm binds the handler through a non-On* row: .pas AND .dfm are left unchanged	static+runtime	1	
+A1b ... and the skip is counted: "skipped (dfm-unindexed): 1"	static+runtime	1	
+A2 binary .dfm referencing the handler: .pas AND .dfm are left unchanged	static+runtime	1	
+A3 ... and the skip is counted: "skipped (dfm-referenced): 1"	static+runtime	1	
+B1 the field read bare inside `with` is NOT renamed	static+runtime	1	
+B2 ... the skip is counted: "skipped (with-block): 1"	static+runtime	1	
+B3 CONTROL: the field with no `with` read IS renamed	static+runtime	1	
+U1 an unindexed text form names the handler: .pas, own .dfm and the other .dfm are all unchanged	static+runtime	1	
+U2 ... and the skip is counted: "skipped (dfm-unindexed): 1"	static+runtime	1	
+U3 CONTROL: a neighbouring form that does not name the handler does not block the rename (.pas renamed, own .dfm untouched)	static+runtime	1	
+C1 the bare read in the class's own method is renamed with the declaration	static+runtime	1	
+C2 ... and the stale "may leave a bare field read" warning is gone	static+runtime	1	
+C3 CONTROL: the matcher sees that warning text when present	static+runtime	1	

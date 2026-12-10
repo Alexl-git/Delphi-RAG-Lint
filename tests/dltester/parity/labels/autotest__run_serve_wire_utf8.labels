@@ -1,0 +1,6 @@
+# autotest__run_serve_wire_utf8	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_serve_wire_utf8.ps1.log
+S1 ascii: one LF-terminated ASCII line, a JSON-RPC -32601 reply	static+runtime	1	
+S{0} {1}: the same UTF-8 bytes as ascii (no re-encoding)	static	1	SKIP-ARM not printed in the seed run
+S4 a UTF-8 request is decoded as UTF-8 (method name echoed intact)	static+runtime	1	
+S2 utf8: the same UTF-8 bytes as ascii (no re-encoding)	runtime	1	
+S3 utf16: the same UTF-8 bytes as ascii (no re-encoding)	runtime	1	

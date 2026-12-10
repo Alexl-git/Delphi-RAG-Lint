@@ -1,5 +1,5 @@
-DTEST3 slice 10 (1.67) -- DLTester twins, area t3s10, 246 tests (246/246 GREEN on the lane engine 1.66.0-alpha; 16 twins, 5 PARTIAL: ORMQ, ORMT_A1, ORMT_A2, ORMT_A3, ORMTC)
-run_v165_ORMQ.ps1 -> DLT.T3s10.V165Ormq   (32 tests; PARTIAL twin (32 of 33 checks; "MCP find_callers receiver_type TGen* gives 2 sites" feeds JSON-RPC to `serve` on a redirected stdin file, the twin process has NUL stdin; stays in the runner))   AGREE (PARTIAL)
+DTEST3 slice 10 (1.67) -- DLTester twins, area t3s10, 246 tests (246/246 GREEN on the lane engine 1.66.0-alpha; 16 twins, 4 PARTIAL: ORMT_A1, ORMT_A2, ORMT_A3, ORMTC)
+run_v165_ORMQ.ps1 -> DLT.T3s10.V165Ormq   (33 tests; full twin (33 of 33 checks; the MCP arm was merged in from t4fs7, DTEST-PARITY TC)
 run_v165_ORMT_A1.ps1 -> DLT.T3s10.V165OrmtA1   (12 tests; PARTIAL twin (12 of 15 checks; R1a-R1c compile the generated units with dcc64 + OrmEnumRun and stay in the runner, its -SkipCompile prints them SKIPPED))   AGREE (PARTIAL)
 run_v165_ORMT_A2.ps1 -> DLT.T3s10.V165OrmtA2   (16 tests; PARTIAL twin (16 of 19 checks; R1a-R1c compile with dcc64 + OrmTemplateRun and stay in the runner))   AGREE (PARTIAL)
 run_v165_ORMT_A3.ps1 -> DLT.T3s10.V165OrmtA3   (15 tests; PARTIAL twin (15 of 17 checks; R1 / R2 compile with dcc64 + OrmEnumRun and stay in the runner))   AGREE (PARTIAL)

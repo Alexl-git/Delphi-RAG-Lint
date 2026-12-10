@@ -1,0 +1,7 @@
+# autotest__run_forms_csv_v9	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_forms_csv_v9.ps1.log
+<*> <*>	static+runtime	14	
+index fixture exits 0	static+runtime	1	
+forms-csv exits 0	static+runtime	1	
+header is row 1	static+runtime	1	
+footer names algorithm v9 or later (v10: dispatch launches)	static+runtime	1	
+7 data rows	static+runtime	1	

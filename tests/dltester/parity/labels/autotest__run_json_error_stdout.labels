@@ -1,0 +1,15 @@
+# autotest__run_json_error_stdout	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_json_error_stdout.ps1.log
+<*> --json: stdout empty or JSON	static+runtime	22	
+control: <*> without --json still prints the diagnostic on stdout	static+runtime	5	
+<*>: stdout empty or JSON	static	1	SKIP-ARM not printed in the seed run
+control: <*> still SAYS it on stderr	static+runtime	6	
+fixture premise: the already-in-uses unit uses DRagLint.Hover.Renderer	static+runtime	1	
+<*> <*>: stdout empty or JSON	static+runtime	11	
+<*>: the diagnostic is still SAID, on stderr	static+runtime	22	
+control: <*> without the JSON flag still prints it on stdout	static+runtime	22	
+reverse-calltree: unresolved qname exits 1 (not found), not 2	static+runtime	1	
+find-unit --json, already in uses: stdout is exactly [] and exit 0	static+runtime	1	
+outline --json prints what --format json prints (non-empty JSON)	static+runtime	1	
+control: outline --format json on an indexed unit is non-empty JSON	static+runtime	1	
+control: query unit-usage --json on an indexed unit is non-empty JSON	static+runtime	1	
+control: the JSON test rejects a planted plain-text line	static+runtime	1	

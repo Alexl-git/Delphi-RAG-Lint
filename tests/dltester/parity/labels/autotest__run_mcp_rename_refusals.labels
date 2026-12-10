@@ -1,0 +1,12 @@
+# autotest__run_mcp_rename_refusals	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_mcp_rename_refusals.ps1.log
+<*> index exits 0	static+runtime	2	
+conflict: replied	static+runtime	1	
+conflict: applied=false	static+runtime	1	
+conflict: error says cannot rename	static+runtime	1	
+conflict: no edits	static+runtime	1	
+include: replied	static+runtime	1	
+include: applied=false	static+runtime	1	
+include: error names body.inc	static+runtime	1	
+clean rename: replied	static+runtime	1	
+clean rename: no error	static+runtime	1	
+clean rename: returns edits	static+runtime	1	

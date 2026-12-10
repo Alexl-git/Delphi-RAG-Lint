@@ -1,0 +1,32 @@
+# autotest__run_v152_BK-VSHOVER	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_v152_BK-VSHOVER.ps1.log
+fixture indexed	static+runtime	1	
+engine initialized	static+runtime	1	
+P1 unannounced hover: whole markdown (Called from, no placeholder)	static+runtime	1	
+P1 unannounced hover took the injected slow time (>= <*> ms)	static+runtime	1	
+V1 announced first hover answered < <*> ms	static+runtime	1	
+V1 the markdown carries the placeholder and no facts yet	static+runtime	1	
+V2 second hover: the whole markdown (Called from, no placeholder)	static+runtime	1	
+V2 the whole answer took the injected slow time (>= <*> ms)	static+runtime	1	
+R1 fast part shown: no placeholder, footer kept	static+runtime	1	
+R1 companion part: the Called from fact, no footer repeated	static+runtime	1	
+R1 lib\deferredhover.js + node present	static	1	SKIP-ARM not printed in the seed run
+V3 cancelRequest: -32800 within <*> ms	static+runtime	1	
+V4 a move abandons the second step (-32800)	static+runtime	1	
+V4 the new position gets its fast step	static+runtime	1	
+S1 whole hover on GCount lists 5 Set by: rows	static+runtime	1	
+S1 ... and 'Set by: and 2 more'	static+runtime	1	
+S2 the fast step has no Set by: line	static+runtime	1	
+A1 code actions offer drag-lint.disableRule for unit and project	static+runtime	1	
+A1 the disable actions come LAST (Fix finding applies the first quickfix)	static+runtime	1	
+A1 arguments are [rule, scope, file, line(1-based)]	static+runtime	1	
+S3 HoverModel no longer reads FConn by RTTI	static+runtime	1	
+S3 the index path comes from a DbPath accessor declared in Core.Interfaces	static+runtime	1	
+N1 node on PATH	static	1	SKIP-ARM not printed in the seed run
+N1 <*>.test.js passes	static+runtime	2	
+E1 lib\disablerule.js exists	static	1	SKIP-ARM not printed in the seed run
+E1 <*> scope: the engine accepts the extension's argv (exit 0) and writes the override	static+runtime	2	
+E1 <*> scope: describeResult reads the engine's --json answer as done	static+runtime	2	
+W1 <*> in lib\deferredhover.js equals the server's <*>	static+runtime	2	
+W2 extension.js registers drag-lint.disableRule	static+runtime	1	
+W2 provideHover middleware announces (deferHover) before it asks (next)	static+runtime	1	
+runner: <*> @ <*>	static	1	SKIP-ARM not printed in the seed run

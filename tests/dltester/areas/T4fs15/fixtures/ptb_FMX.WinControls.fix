@@ -1,0 +1,20 @@
+unit FMX.WinControls;
+
+interface
+
+type
+  TFmxKind = (fkFmx, fkOther);
+
+  // DECOY: same simple name 'TCustomControl' as Vcl.WinControls', so the
+  // name is globally AMBIGUOUS. Kind is a DIFFERENT type, so a wrong pick is
+  // detectable (Kind ends up typed TFmxKind) rather than merely absent.
+  TCustomControl = class(TPersistent)
+  private
+    FKind: TFmxKind;
+  published
+    property Kind: TFmxKind read FKind write FKind;
+  end;
+
+implementation
+
+end.

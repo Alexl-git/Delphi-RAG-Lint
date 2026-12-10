@@ -36,3 +36,8 @@ areas\t5as5\DLT.T5as5.EnumValueRefsBind.pas	PENDING	t5as5	runs tests\callresolve
 areas\t5cs3\DLT.T5cs3.ProcrunTimeout.pas	PENDING	t5cs3	Windows PowerShell as a CPU-busy child (any busy child will do)
 battery\DLB.Battery.pas	PENDING	X01	DLBattery runs the PowerShell runners until X01 makes it the whole battery
 battery\tests\DLB.Tests.Parity.pas	PENDING	X01	DLBattery self-test drives the PowerShell runner path (retires with it in X01)
+areas\t4fS10\DLT.T4fS10.V1521Incr18.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs
+areas\T4fs16\DLT.T4fs16.H2Common.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs (the incremental twins V1522 / V1523)
+areas\T4fs16\DLT.T4fs16.Gh18Symid.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs (the GH18_SYMID twin)
+areas\T4fs18\DLT.T4fs18.VsixMissingCodeGuard.pas	SUBJECT	build\install-vsix-all-profiles.ps1	runs the vsix install script with a missing / stub code CLI
+areas\T4fs19\DLT.T4fs19.HoldOwners.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a locked target (part B)

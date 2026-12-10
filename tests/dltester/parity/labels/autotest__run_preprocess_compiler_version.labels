@@ -1,0 +1,13 @@
+index exits 0	static+runtime	3	
+ASSERT: {$IF CompilerVersion >= 30} takes the THEN branch (ModernApi)	static+runtime	1	
+ASSERT: ... and not the ELSE branch (AncientApi absent)	static+runtime	1	
+ASSERT: VER330 is defined for a 10.3 root (RioOnly)	static+runtime	1	
+ASSERT: VER370 is NOT defined for a 10.3 root (FlorenceOnly absent)	static+runtime	1	
+ASSERT: CompilerVersion is 37 -> ModernApi	static+runtime	1	
+ASSERT: VER370, not VER330, for a 13 root	static+runtime	1	
+ASSERT: --target-compiler 10.3 defines VER330 on a 13 box (RioOnly)	static+runtime	1	
+ASSERT: ... and not VER370 (FlorenceOnly absent)	static+runtime	1	
+ASSERT: CompilerVersion 33 >= 30 -> ModernApi	static+runtime	1	
+ASSERT: a 10.3 index is stamped cv=33	static+runtime	1	
+CONTROL: a Delphi 13 index keeps the stamp it always had (no cv= limb)	static+runtime	1	
+ASSERT: a --target-compiler 10.3 index is stamped cv=33	static+runtime	1	

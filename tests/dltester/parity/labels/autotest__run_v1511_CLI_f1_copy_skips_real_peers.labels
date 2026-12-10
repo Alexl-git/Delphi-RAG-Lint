@@ -1,0 +1,12 @@
+0. sanity: both registered DBs exist	static+runtime	1	
+A1. registered --db: the peer b.sqlite is run (text note)	static+runtime	1	
+A2. registered --db: the trace records the peer run	static+runtime	1	
+A3. registered --db: no peers-skipped	static+runtime	1	
+B1. copy --db: no peer lint-all is run	static+runtime	1	
+B2. copy --db: one note says the peer DBs were skipped	static+runtime	1	
+B3. copy --db: the trace records peers-skipped	static+runtime	1	
+B4. copy --db: no trace line opens or runs a registered out\ DB	static+runtime	1	
+B5. copy --db: the sibling b.sqlite is remapped to the copy beside --db	static+runtime	1	
+B6. copy --db: --shared-db (explicit peers) still runs	static+runtime	1	
+C1. YADF copy: the peer pass was reached and skipped	static	1	SKIP-ARM only when -YadfDb <copy> is given (twin: env DLTESTER_YADFDB), B passed and the file exists
+C2. YADF copy: no trace line names C:\Projects\YADF\_D-RAG	static	1	SKIP-ARM only when -YadfDb <copy> is given (twin: env DLTESTER_YADFDB), B passed and the file exists

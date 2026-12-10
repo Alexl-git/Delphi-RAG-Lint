@@ -1,0 +1,4 @@
+SKIP: no -DbPath and DL_V1511_DB unset	static+runtime	1	
+SKIP: not found: *	static	1	SKIP-ARM DL_V1511_DB set but the engine, the source or the DB file is missing
+timing: * s < * s	static	1	SKIP-ARM needs DL_V1511_DB naming an existing DB (else the runner SKIPs, exit 77)
+behaviour: tls-verification-disabled fixtures	static	1	SKIP-ARM needs DL_V1511_DB naming an existing DB (else the runner SKIPs, exit 77)

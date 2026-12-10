@@ -1,0 +1,7 @@
+run_cyclefix_refusal_reasons	TWINNED
+run_cycles_plan_library_platform	TWINNED
+run_cycles_plan_partb_speed	TWINNED
+run_forward_decl_shadow	TWINNED
+run_hover_qname_row_order	TWINNED
+run_index_all_library_first	TWINNED
+run_index_project_nodb_sibling_guard	TWINNED

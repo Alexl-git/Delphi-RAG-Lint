@@ -1,0 +1,7 @@
+1. does NOT exit 2 (the old "no --db" bail)	static+runtime	1	
+2. the "no --db was given" refusal is gone	static+runtime	1	
+3. a JSON array is still emitted	static+runtime	1	
+4. it SAYS caching was skipped, rather than skipping it silently	static+runtime	1	
+5. positive control: a real compile ERROR comes back as JSON	static+runtime	1	
+6. positive control: an error run exits 1, so exit codes still mean something	static+runtime	1	
+7. an explicit --db is honoured (no skip warning)	static+runtime	1	

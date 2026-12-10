@@ -1,0 +1,12 @@
+index exits 0	static+runtime	1	
+precondition: OrdKit.TFwd owns exactly 2 symbols rows	static+runtime	1	
+precondition: exactly ONE of them is a stub by the engine's own predicate	static+runtime	1	
+de-vacuator: under (file_id, start_line, id) ALONE the STUB would be first	static+runtime	1	
+ASSERT: hover --qname OrdKit.TFwd reports the BODY's line, not the stub's	static+runtime	1	
+precondition: OrdKit.TOv.Go owns exactly 2 symbols rows	static+runtime	1	
+precondition: exactly ONE of them carries an implementation span	static+runtime	1	
+de-vacuator: under (file_id, start_line, id) ALONE the ABSTRACT row would be first	static+runtime	1	
+ASSERT: hover --qname OrdKit.TOv.Go reports the IMPLEMENTED overload's line	static+runtime	1	
+precondition: OrdKit.TOther owns exactly 1 row (the control is a control)	static+runtime	1	
+control: a single-row qname still reports its own line	static+runtime	1	
+smoke: a second hover of both names repeats the first run exactly	static+runtime	1	

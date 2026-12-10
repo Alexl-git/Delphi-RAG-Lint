@@ -1,0 +1,6 @@
+# autotest__run_lintall_report_in_cwd_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_lintall_report_in_cwd_guard.ps1.log
+R1 the report is in <temp>\drag-lint\reports\rep	static+runtime	1	
+R2 nothing was written in the current directory	static+runtime	1	
+R2b nothing was written beside the DB	static+runtime	1	
+R3 CONTROL: --output writes exactly there	static+runtime	1	
+R4 --report <path> writes exactly there	static+runtime	1	

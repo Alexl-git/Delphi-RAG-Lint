@@ -1,0 +1,12 @@
+step 1 exits 0	static+runtime	1	
+precondition: both files carry a per-file fingerprint stamp	static+runtime	1	
+step 2 exits 0	static+runtime	1	
+precondition: the two files now carry DIFFERENT stamps	static+runtime	1	
+precondition: the DB-level fingerprint now reads stale	static+runtime	1	
+step 4 exits 0	static+runtime	1	
+POSITIVE CONTROL: step 4 still announces the indexer change	static+runtime	1	
+ASSERT: exactly ONE file was skipped as up-to-date	static+runtime	1	
+ASSERT: the file NOT stamped with the current engine was re-parsed	static+runtime	1	
+ASSERT: the already-current file was NOT re-parsed	static+runtime	1	
+ASSERT: --force-reparse skips NOTHING	static+runtime	1	
+ASSERT: --force-reparse re-parsed BOTH files	static+runtime	1	

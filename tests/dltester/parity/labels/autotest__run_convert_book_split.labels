@@ -1,0 +1,16 @@
+A0 the three dry runs answer (ok, apply/1)	static+runtime	1	
+A1 the fixture converts all 8 From instances (positive control for the comparison)	static+runtime	1	
+A2 BDE UNION Data.DB plans exactly the pre-split items / warnings / converted / unlinked / uses	static+runtime	1	
+A4 expected difference (Q4b): only the split BDE book applies the UpdateRecordTypes member migrate, exactly once	static+runtime	1	
+A3 identifier #migrate (1.38): the split books rename every site the pre-split book renames (non-vacuous: >= 15)	static+runtime	1	
+A3b expected difference: only the split Data.DB book renames TDBScreenCursor (the pre-split line spells TDBScreenCursors, which resolves nowhere)	static+runtime	1	
+C1 control: a BDE book with one #link deleted is detected (A2 goes red)	static+runtime	1	
+C1 control book built	static	1	SKIP-ARM failure arm: printed only when the control book cannot be built
+C2 control: a Data.DB book with one TAutoIncField #link deleted is detected (A2 goes red)	static+runtime	1	
+C2 control book built	static	1	SKIP-ARM failure arm: printed only when the control book cannot be built
+B0 both apply sequences ran	static+runtime	1	
+B1 .dfm after BDE book then Data.DB book is byte-identical to the pre-split single book	static+runtime	1	
+B2 .pas identical after dropping audit stamps and sorting the FireDAC uses units	static+runtime	1	
+B4 expected difference (Q4b): only the split sequence rewrote UpdateRecordTypes to FilterChanges in the .pas	static+runtime	1	
+B3 the TAutoIncField lost its BDE-format Origin; the unconverted TStringField kept its own	static+runtime	1	
+C3 control: without "#remove DFM: Origin" in Book-2 the stale Origin survives (B1/B3 go red)	static+runtime	1	

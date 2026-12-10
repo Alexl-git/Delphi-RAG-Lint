@@ -1,0 +1,15 @@
+index exits 0	static+runtime	1	
+TAccBase.RO prop_access == 'ro'	static+runtime	1	
+TAccBase.RW prop_access == 'rw'	static+runtime	1	
+TAccBase.WO prop_access == 'wo'	static+runtime	1	
+TAccSub.RO (bare) prop_access IS NULL	static+runtime	1	
+TAccSubW.RO prop_access == 'rw'	static+runtime	1	
+TAccBase proptree exits 0	static+runtime	1	
+TAccBase proptree parses as JSON	static+runtime	1	
+TAccBase.RO is_writable == false (read-only)	static+runtime	1	
+TAccBase.RW is_writable == true (read-write)	static+runtime	1	
+TAccBase.WO is_writable == true (write-only)	static+runtime	1	
+TAccSub proptree exits 0	static+runtime	1	
+TAccSub.RO is_writable == false (INHERITED read-only)	static+runtime	1	
+TAccSubW proptree exits 0	static+runtime	1	
+TAccSubW.RO is_writable == true (own rw)	static+runtime	1	

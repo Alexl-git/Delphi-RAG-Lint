@@ -1,0 +1,15 @@
+setup: uVendor is indexed (excluding it is a real decision)	static+runtime	1	
+OWN-CTRL document --project skips the vendored unit	static+runtime	1	
+OWN-ALL document-all leaves the vendored unit byte-identical	static+runtime	1	
+OWN-ALL document-all names the skipped root	static+runtime	1	
+OWN-CTRL document-all still documents the own unit	static+runtime	1	
+OWN-UNIT document --unit leaves the vendored unit byte-identical	static+runtime	1	
+OWN-UNIT names why	static+runtime	1	
+OWN-HATCH --unit --document-third-party writes the vendored unit	static+runtime	1	
+OWN-HATCH document-all --document-third-party writes the vendored unit	static+runtime	1	
+JSON-CTRL the tamper rescan fired (WARN on stderr)	static+runtime	1	
+JSON-PURE stdout parses as ONE JSON document	static+runtime	1	
+setup: plain index computes the complexity	static+runtime	1	
+QNAME-CTRL the D-2 retry reindexed in-process	static+runtime	1	
+QNAME-CTRL the apply wrote the unit	static+runtime	1	
+QNAME facts after the in-process retry match a plain index	static+runtime	1	

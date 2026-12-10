@@ -1,0 +1,8 @@
+run_cq_library_defaults.ps1	TWINNED	DLT.T4fs11.CqLibraryDefaults
+run_ctor_dtor_kind_guard.ps1	TWINNED	DLT.T4fs11.CtorDtorKindGuard
+run_cyclefix_b1_memberwrite.ps1	TWINNED	DLT.T4fs11.CyclefixB1Memberwrite
+run_cyclefix_c1_guarded.ps1	TWINNED	DLT.T4fs11.CyclefixC1Guarded
+run_cyclefix_c7_typecast.ps1	TWINNED	DLT.T4fs11.CyclefixC7Typecast
+run_cyclefix_instmethod.ps1	TWINNED	DLT.T4fs11.CyclefixInstmethod
+run_cyclefix_metaclass_initorder.ps1	TWINNED	DLT.T4fs11.CyclefixMetaclassInitorder
+run_cyclefix_r2.ps1	TWINNED	DLT.T4fs11.CyclefixR2

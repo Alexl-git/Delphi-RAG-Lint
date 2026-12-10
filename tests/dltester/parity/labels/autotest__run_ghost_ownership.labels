@@ -1,0 +1,8 @@
+# autotest__run_ghost_ownership	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_ghost_ownership.ps1.log
+overlay owned by us is restored to the original	static+runtime	1	
+journal cleared after a real restore	static+runtime	1	
+the user save SURVIVES (file not reverted to the original)	static+runtime	1	
+it says out loud that it skipped	static+runtime	1	
+the pre-overlay original is kept, not thrown away	static+runtime	1	
+a later edit SURVIVES	static+runtime	1	
+tokenless journal keeps the legacy restore behaviour	static+runtime	1	

@@ -1,0 +1,15 @@
+fixture folder indexed (exit *)	static+runtime	1	
+UTight.pas: tightening fires at line * (got: *)	static+runtime	5	
+UTight.pas: tightening silent at line *	static+runtime	14	
+FOnlyOwn -> strict private	static+runtime	1	
+OwnProc -> strict private	static+runtime	1	
+OnlyOwnProt (protected, own class only) -> strict private	static+runtime	1	
+ForKids (protected, descendant only) -> strict protected	static+runtime	1	
+ForKidsPublic (public, descendant only) -> protected	static+runtime	1	
+control: OwnFilePublic keeps the old 'could be private' finding (line *)	static+runtime	1	
+control: no member gets two findings	static+runtime	1	
+default OFF: no * finding without --rule	static+runtime	1	
+control: ForKids silent once UKid.pas is gone	static+runtime	1	
+control: ForKidsPublic silent once UKid.pas is gone	static+runtime	1	
+control: FOnlyOwn still reported (no dependence on UKid)	static+runtime	1	
+control: run_v152_ATLB.ps1 (existing findings) passes	static+runtime	1	

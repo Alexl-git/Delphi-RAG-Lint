@@ -1,0 +1,3 @@
+Bad: no used-before-assignment (out arg in the inner condition dominates both branches)	static+runtime	1	
+Good: no used-before-assignment (the begin..end shape still works)	static+runtime	1	
+Unsafe: the rule STILL FIRES on a genuinely unassigned read	static+runtime	1	

@@ -1,0 +1,24 @@
+index exits 0	static+runtime	1	
+Mid9A.TMid9's 'TAmb9' edge is UNRESOLVED (the fallback is what must fix it)	static+runtime	1	
+Zed.Root9.TRoot9's 'TMid9' edge IS resolved (so the climb reaches a 2nd unit)	static+runtime	1	
+fixture sanity: TRoot9 resolves as a class	static+runtime	1	
+TRoot9 reaches 'Marker' at all (the climb crossed the unresolved TAmb9 edge)	static+runtime	1	
+TRoot9.Marker resolves to the Vcl candidate 'TMarkVcl9'	static+runtime	1	
+TRoot9.Marker is NOT the FMX decoy 'TMarkFmx9' (criterion 5)	static+runtime	1	
+TRoot9 climb reached Vcl.Cand9.TAmb9, not FMX.Cand9.TAmb9	static+runtime	1	
+fixture sanity: TRootF9 resolves as a class	static+runtime	1	
+TRootF9 reaches 'Marker' at all	static+runtime	1	
+TRootF9.Marker resolves to the FMX candidate 'TMarkFmx9'	static+runtime	1	
+TRootF9.Marker is NOT the Vcl decoy 'TMarkVcl9' (criterion 5, reverse)	static+runtime	1	
+TRootF9 climb reached FMX.Cand9.TAmb9, not Vcl.Cand9.TAmb9	static+runtime	1	
+branching cycle: terminates within 60 s (RED without the visited set: 2^64 branching)	static+runtime	1	
+branching cycle: exits 0 (no stack overflow)	static+runtime	1	
+branching cycle: root_type='TCycHub'	static+runtime	1	
+branching cycle: 'SelfMark' emitted exactly once	static+runtime	1	
+fixture sanity: TDeep9_000 resolves as a class	static+runtime	1	
+depth cap: marker at hop 40 (INSIDE the cap) IS reached	static+runtime	1	
+depth cap: marker at hop 80 (BEYOND the cap) is NOT reached	static+runtime	1	
+fixture sanity: TVclSole9's alias edge is UNRESOLVED (so the fallback runs)	static+runtime	1	
+fixture sanity: TVclSole9 resolves as a class	static+runtime	1	
+Vcl.Sole9.TVclSole9 does NOT inherit the FMX-only ancestor's 'SoleMark' (criterion 5)	static+runtime	1	
+control: the SAME shape with a same-namespace target still bridges (guard is not a blanket refusal)	static+runtime	1	

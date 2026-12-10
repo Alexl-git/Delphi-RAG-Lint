@@ -1,0 +1,16 @@
+run_mcp_neighbors_graph_export.ps1	DLT.T4fs7.NeighborsGraphExport	t4fs7	12 tests	
+run_mcp_rename_refusals.ps1	DLT.T4fs7.McpRenameRefusals	t4fs7	12 tests	
+run_query_case_insensitive.ps1	DLT.T4fs7.QueryCaseInsensitive	t4fs7	32 tests	sql verb replaces DlSqlite
+run_rename_write_explicit_library.ps1	DLT.T4fs7.RenameWriteExplicitLibraryMcp	t4fs7	3 tests	PARTIAL unit (checks fixture + 5 + 6; checks 1-4 are in t3s4); union with t3s4 covers all 7 runner checks
+run_serve_multidb_warning_guard.ps1	DLT.T4fs7.ServeMultidbWarningGuard	t4fs7	4 tests	
+run_serve_wire_utf8.ps1	DLT.T4fs7.ServeWireUtf8	t4fs7	4 tests	raw bytes via TT4s7.RawRun
+run_v151_SERVE_all_dbs.ps1	DLT.T4fs7.V151ServeAllDbs	t4fs7	16 tests	
+run_v1523_GH20.ps1	DLT.T4fs7.V1523Gh20	t4fs7	6 tests	
+run_v1523_GH21.ps1	DLT.T4fs7.V1523Gh21	t4fs7	7 tests	
+run_v165_ORMQ.ps1	DLT.T4fs7.V165OrmqMcp	t4fs7	2 tests	PARTIAL unit (fixture + the MCP arm; the other 32 checks are in t3s10 V165Ormq); union covers all 33
+run_v166_TAILS_F.ps1	DLT.T4fs7.V166TailsF	t4fs7	8 tests	all 8 runner checks (N13 x4, N12 x4)
+run_forms_csv_v10.ps1	DLT.T4fs7.FormsCsvV10	t4fs7	20 tests	
+run_forms_csv_v9.ps1	DLT.T4fs7.FormsCsvV9	t4fs7	19 tests	
+run_forms_csv_v8.ps1	DLT.T4fs7.FormsCsvV8	t4fs7	26 tests	
+run_forms_csv_v6.ps1	DLT.T4fs7.FormsCsvV6	t4fs7	101 tests	
+run_ghost_ownership.ps1	DLT.T4fs7.GhostOwnership	t4fs7	7 tests	

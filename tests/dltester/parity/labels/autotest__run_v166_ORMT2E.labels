@@ -1,0 +1,9 @@
+E0 fixture: gen-orm wrote uORDERS.PAS; the legacy copy has no hash on any DB-RAD marker	static+runtime	1	
+E1a dry run: REFUSED region 3, hand code in a region without a hash, the hand line named	static+runtime	1	
+E1b --apply (exit 1: a refused apply, as for a hand-edited region) keeps the hand line, region 3 stays unhashed	static+runtime	1	
+E2 legacy forms only (identifier case): regenerated, no REFUSED, hash written	static+runtime	1	
+E3 TableTools spellings of regions 2 / 3 / 4 / 6 / 10 / 11: no REFUSED	static+runtime	1	
+E4 --overwrite-edited 3 overwrites the hand-code region	static+runtime	1	
+E5 a hand line in a hashed region: the hash rule's hand-edited line	static+runtime	1	
+E6 a changed string literal in an unhashed region is hand code	static+runtime	1	
+runner	static	1	SKIP-ARM recorded only when the script throws (twin records it passed when no step threw)

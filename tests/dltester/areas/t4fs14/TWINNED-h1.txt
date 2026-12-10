@@ -1,0 +1,8 @@
+DTEST4F slice S14 helper h1 (2026-12-09): twins of realdb / python / library runners. Area t4fs14.
+run_flow_out_arg_rules.ps1	TWINNED	DLT.T4fs14.FlowOutArgRules
+run_v167_RCG4_rules.ps1	TWINNED	DLT.T4fs14.V167Rcg4Rules
+run_index_resume_per_file.ps1	TWINNED	DLT.T4fs14.IndexResumePerFile
+run_helper_method_edges.ps1	TWINNED	DLT.T4fs14.HelperMethodEdges
+run_fts_targeted_patch.ps1	TWINNED	DLT.T4fs14.FtsTargetedPatch
+run_overload_impl_shape.ps1	TWINNED	DLT.T4fs14.OverloadImplShape
+run_index_stale_library_guard.ps1	TWINNED	DLT.T4fs14.IndexStaleLibraryGuard

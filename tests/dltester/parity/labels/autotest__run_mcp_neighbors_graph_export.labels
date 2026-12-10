@@ -1,0 +1,13 @@
+# autotest__run_mcp_neighbors_graph_export	static+runtime labels; seed log: C:\TEMP\claude\lanes\v167\BATTERY\logs\tests__autotest__run_mcp_neighbors_graph_export.ps1.log
+1 initialize carries instructions saying drag-lint first	static+runtime	1	
+2a hop 1 holds the caller RunA and callee RunC	static+runtime	1	
+2b the seed is at hop 0	static+runtime	1	
+2c omitted is stated (0)	static+runtime	1	
+2d unknown qname: empty neighbors	static+runtime	1	
+2e hops 2 is a superset of hops 1	static+runtime	1	
+3a graph --format json parses with edges	static+runtime	1	
+3b json edge has from/to/weight	static+runtime	1	
+3c graph --format html is a self-contained page	static+runtime	1	
+3d unknown format still exits 2	static+runtime	1	
+3e json edges go through JsonEscape	static+runtime	1	
+CONTROL dot default starts with the generated comment and digraph	static+runtime	1	

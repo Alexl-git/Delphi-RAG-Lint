@@ -1,0 +1,11 @@
+0. sanity: both DBs exist	static+runtime	1	
+0b. sanity: duplicate-code fires on thing.pas under B (no marker yet)	static+runtime	1	
+0c. sanity: a dl:ok duplicate-code marker was written	static+runtime	1	
+1. FIX: lint-all --db A says the marker is left unjudged and names --shared-db	static+runtime	1	
+7. CONTROL: exactly the one shared closure-dependent marker is counted	static+runtime	1	
+2. sanity: the marker is still not called unused	static+runtime	1	
+3. CONTROL: --json stdout stays parseable	static+runtime	1	
+4a. CONTROL: --shared-db run has no single-index note	static+runtime	1	
+4b. CONTROL: --shared-db judged it	static+runtime	1	
+5. CONTROL: under B the marker is live, no note	static+runtime	1	
+6. CONTROL: lint <file> prints no note	static+runtime	1	

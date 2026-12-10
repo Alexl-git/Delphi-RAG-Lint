@@ -1,0 +1,6 @@
+SANITY: the fixture indexed into a fresh database	static+runtime	1	
+SANITY: the schema holds symbol-id columns (*)	static+runtime	1	
+the SYMBOL_ID_COLUMN_CLASSES const is present in DRagLint.Storage.SQLite.pas	static+runtime	1	
+every symbol-id column is classified E/R/D/P (* columns)	static+runtime	1	
+no classified column is missing from the schema	static+runtime	1	
+POSITIVE CONTROL: dropping '*' from the list is reported	static+runtime	1	

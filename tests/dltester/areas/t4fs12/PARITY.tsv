@@ -1,0 +1,524 @@
+autotest__run_cyclefix_refusal_reasons	var.kind refusal kind is ctor-inversion-surface and Fix it is not available (unchanged)	TDLT4fs12CyclefixRefusalReasonsTest.T1CyclefixRefusalReasonsCheck	exe	exact
+autotest__run_cyclefix_refusal_reasons	var.reason the refusal says why	TDLT4fs12CyclefixRefusalReasonsTest.T1CyclefixRefusalReasonsCheck	exe	exact
+autotest__run_cyclefix_refusal_reasons	res.kind refusal kind is ctor-inversion-surface and Fix it is not available (unchanged)	TDLT4fs12CyclefixRefusalReasonsTest.T1CyclefixRefusalReasonsCheck	exe	exact
+autotest__run_cyclefix_refusal_reasons	res.reason the refusal says why	TDLT4fs12CyclefixRefusalReasonsTest.T1CyclefixRefusalReasonsCheck	exe	exact
+autotest__run_cyclefix_refusal_reasons	rc.kind refusal kind is ctor-inversion-surface and Fix it is not available (unchanged)	TDLT4fs12CyclefixRefusalReasonsTest.T1CyclefixRefusalReasonsCheck	exe	exact
+autotest__run_cyclefix_refusal_reasons	rc.reason the refusal says why	TDLT4fs12CyclefixRefusalReasonsTest.T1CyclefixRefusalReasonsCheck	exe	exact
+autotest__run_cyclefix_refusal_reasons	gen.kind refusal kind is base-class and Fix it is not available (unchanged)	TDLT4fs12CyclefixRefusalReasonsTest.T1CyclefixRefusalReasonsCheck	exe	exact
+autotest__run_cyclefix_refusal_reasons	gen.reason the refusal says why	TDLT4fs12CyclefixRefusalReasonsTest.T1CyclefixRefusalReasonsCheck	exe	exact
+autotest__run_cyclefix_refusal_reasons	*.kind refusal kind is * and Fix it is not available (unchanged)	TDLT4fs12CyclefixRefusalReasonsTest.T1CyclefixRefusalReasonsCheck	exe	pattern
+autotest__run_cyclefix_refusal_reasons	*.reason the refusal says why	TDLT4fs12CyclefixRefusalReasonsTest.T1CyclefixRefusalReasonsCheck	exe	pattern
+autotest__run_cycles_plan_library_platform	w1 Win32 project, --plan: library-Win32	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	exact
+autotest__run_cycles_plan_library_platform	w2 Win32 project, --causes --format json: library-Win32	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	exact
+autotest__run_cycles_plan_library_platform	pc1 Win64 project, --plan: library-Win64	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	exact
+autotest__run_cycles_plan_library_platform	pc2 --platform win64 on a Win32 project: library-Win64	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	exact
+autotest__run_cycles_plan_library_platform	pc3 a named --library-db wins	TDLT4fs12CyclesPlanLibraryPlatformTest.T1CyclesPlanLibraryPlatformCheck	exe	exact
+autotest__run_cycles_plan_partb_speed	no Loader index copy (-Db) or project: measurement guard, nothing to measure	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	exe	exact
+autotest__run_cycles_plan_partb_speed	cycles --plan exit code 0 (got *)	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	exe	skip-arm
+autotest__run_cycles_plan_partb_speed	the plan prints a Part B section	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	exe	skip-arm
+autotest__run_cycles_plan_partb_speed	DRAGLINT_CYCLE_TIMING printed the RenderPartB stage	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	exe	skip-arm
+autotest__run_cycles_plan_partb_speed	RenderPartB * ms <= budget * ms	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	exe	skip-arm
+autotest__run_cycles_plan_partb_speed	plan stdout byte-identical to *	TDLT4fs12CyclesPlanPartbSpeedTest.T1CyclesPlanPartbSpeedCheck	exe	skip-arm
+autotest__run_forward_decl_shadow	index exits 0	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	precondition: TShadowMid owns exactly 2 class rows	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	precondition: exactly ONE of them is a stub by the engine's own predicate	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	precondition: the stub owns NO type_ancestors rows (so a walk started there is empty)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	de-vacuator: under (qualified_name, id) ALONE the STUB would be first	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	precondition: TShadowOnly owns exactly 1 row, and it is a stub	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	precondition: TShadowTwin owns 2 class rows and NEITHER is a stub (the TSizeConstraints shape)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	CASE A: exit 0	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	CASE A: query ancestors --name TShadowMid lists TShadowRoot	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	CASE A: the text form is not (none)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	A2: TShadowMid --of TShadowRoot is True (unaffected pre-fix; iterates ALL candidates)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	A2: ...and the list verb names the same ancestor (this is the half that was RED)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	P1: TShadowLeaf reaches TShadowMid	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	P1: TShadowLeaf reaches TShadowRoot (index-time step 1b already drops stubs)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	P2: exit 0	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	P2: TShadowTwin lists TShadowRoot (duplicate REAL rows are not the defect)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	N1: exit 0 (the stub IS still a class-kind symbol; the name is found)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	N1: (none) -- no ancestors invented from some other class	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	N1: json ancestors list is empty	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_forward_decl_shadow	N2: an unknown name still exits 1 (type not found)	TDLT4fs12ForwardDeclShadowTest.T1ForwardDeclShadowCheck	exe	exact
+autotest__run_hover_qname_row_order	PRECONDITION: the fixture spells the stub ABOVE the body	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
+autotest__run_hover_qname_row_order	PRECONDITION: the index holds exactly TWO rows for qrowfix.TThing	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
+autotest__run_hover_qname_row_order	PRECONDITION: exactly ONE of those rows is a forward-declaration stub (empty heritage, single line) and ONE is a real declaration	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
+autotest__run_hover_qname_row_order	PRECONDITION: the stub row is the one the fixture declares first, and the real row is the body	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
+autotest__run_hover_qname_row_order	PRECONDITION: the TIE-BREAKERS ALONE (file_id, start_line, id) reach the STUB first -- so the leading predicate is what decides	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
+autotest__run_hover_qname_row_order	K29: hover --qname on a forward-declared class answers the REAL declaration, not the stub	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
+autotest__run_hover_qname_row_order	PRECONDITION: the fixture declares the ABSTRACT overload above the implemented one	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
+autotest__run_hover_qname_row_order	PRECONDITION: the index holds exactly TWO rows for qrowfix.TThing.Doubled	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
+autotest__run_hover_qname_row_order	PRECONDITION: exactly ONE of them carries an implementation span and ONE does not	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
+autotest__run_hover_qname_row_order	PRECONDITION: the TIE-BREAKERS ALONE reach the BODYLESS row first -- so the impl term is what decides	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
+autotest__run_hover_qname_row_order	K29: hover --qname on an overload pair answers the row that HAS a body	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
+autotest__run_hover_qname_row_order	K29: that row brings its body's facts with it -- the mined return is "FValue * 2"	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	pattern
+autotest__run_hover_qname_row_order	PRECONDITION: qrowfix.THolder owns exactly ONE row (no ordering to do)	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
+autotest__run_hover_qname_row_order	CONTROL: hover --qname still answers a symbol that owns a single row	TDLT4fs12HoverQnameRowOrderTest.T1HoverQnameRowOrderCheck	exe	exact
+autotest__run_index_all_library_first	fixture libraries built	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	exact
+autotest__run_index_all_library_first	dry-run: all three sections planned	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	exact
+autotest__run_index_all_library_first	dry-run (text): library listed before both project sections	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	exact
+autotest__run_index_all_library_first	dry-run (json): first section is the library	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	exact
+autotest__run_index_all_library_first	--only <project>: not delayed, planned alone	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	exact
+autotest__run_index_all_library_first	Win64 .dproj: library-Win64 is opened	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	exact
+autotest__run_index_all_library_first	Win64 .dproj: library-Win32 is NOT opened	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	exact
+autotest__run_index_all_library_first	explicit --platform Win32 wins over the .dproj	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	exact
+autotest__run_index_all_library_first	explicit --platform Win32: the pre-walk library: line names library-Win32 too	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	exact
+autotest__run_index_all_library_first	unknown platform: a visible NOTE names the section	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	exact
+autotest__run_index_all_library_first	known platform: no such NOTE	TDLT4fs12IndexAllLibraryFirstTest.T1IndexAllLibraryFirstCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	resolve-dbs names only paths under the temp root, loads no global defaults, and resolves Hello to the fixture DB	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	eng2: resolve-dbs names only temp-root paths, and sees ITS manifest (Hello2 claimed twice)	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	fixture: library-Win64.sqlite and FolderSec.sqlite exist	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	fixture: the Library SECTION resolves to library-Win64.sqlite	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello3 (registered, not yet indexed) -> Database: names its section DB	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello3.sqlite was created	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	nothing was created under <cwd>\_D-RAG	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello (registered) -> Database: names the section DB	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello.sqlite holds Hello.dpr (the snapshot is not vacuous)	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	index --project Hello2 exits 0	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Database: names Hello2.sqlite (the project's own _D-RAG DB)	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello2.sqlite exists	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello2.sqlite holds Hello2.dpr	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello.sqlite file list is UNCHANGED	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello.sqlite does not hold Hello2.dpr	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello.sqlite size+mtime unchanged	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello3.sqlite size+mtime unchanged	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	index --project refuses (non-zero exit)	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	the refusal names BOTH claiming sections	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	no Database: line was printed (nothing was opened)	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello2.sqlite untouched by the refused run	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello.sqlite untouched by the refused run	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	control: query --project Hello (registered) answers from Hello.sqlite	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	query --project Hello2 (unregistered, own DB exists) answers from its own DB	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	control: query --project Hello finds HelloOnlyProc (it is in Hello.sqlite)	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	query --project Hello2 does NOT find HelloOnlyProc (sibling Hello.sqlite is not read)	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	control: query --project Hello2 DOES find LibOnlyProc (the platform library stays in the set)	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	query --project Hello4 (unregistered, never indexed) does NOT answer from a sibling DB	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	and it SAYS no index owns the project	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	lint-all --project Hello4 refuses rather than linting against a sibling DB	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	no DB was created for Hello4 by a read verb	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello.sqlite size+mtime unchanged by the read verbs	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	purge-locals --project Hello (no --db) refuses	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello.sqlite size+mtime unchanged by purge-locals	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	exceptions-sync --project Hello4 --apply (no --db) refuses, naming --db	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	no exceptions unit was written anywhere	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	library-Win64.sqlite untouched	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	wiring --project Hello4 (no --db) refuses rather than reading the library as the project	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	positional Hello5 (unregistered) -> its own _D-RAG DB	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	positional Orphan.dpr under a FOLDER section -> its own _D-RAG DB, not the section's	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	FolderSec.sqlite untouched by the positional project index	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello.sqlite untouched by the positional unregistered runs	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	positional Hello.dpr (registered) -> the section DB (ExpandSectionDb), not eng\Hello.sqlite	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	no eng\Hello.sqlite (the dead OutDir name) was created	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	index --project Hello2 from a folder with .drag-lint.json {db: x.sqlite} writes x.sqlite	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Hello2.sqlite untouched when the config names another db	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	a SIBLING folder's config db is ignored with a warning (4b-1) -> Hello2's own DB	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	control: a command-line --db REPLACES the config db	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	refresh-findings --project Hello2 (no --db) resolved a DB (not the usage/no-db exit 2)	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	refresh-findings left Hello.sqlite alone	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	compile-check --project Hello2 (unregistered) compiled and caches into its own DB (no skip warning)	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	compile-check <unit> with no project does not cache through a FOLDER match, and says so	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	compile-check left Hello.sqlite alone	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	compile-check proj\uGreet.pas: finding paths are real files, no repeated directory	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	control: compile-check <registered .dpr> compiled, cached into Hello.sqlite, and printed no skip warning	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_index_project_nodb_sibling_guard	Micronite2027.sqlite size+mtime unchanged	TDLT4fs12IndexProjectNodbSiblingGuardTest.T1IndexProjectNodbSiblingGuardCheck	exe	exact
+autotest__run_library_resolve_key	library index built at the manifest library path	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	AppOff: section indexed	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	OFF: no library opened	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	OFF: external_target NULL on every row	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	AppOn: section indexed	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	ON (--all): the platform library is opened	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	ON (--all): sites bind (external_target filled)	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	ON (--project): the platform library is opened	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	ON (--project): sites bind (external_target filled)	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_resolve_key	explicit --library-db: opened once, not twice	TDLT4fs12LibraryResolveKeyTest.T1LibraryResolveKeyCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	library index built	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	project DB built	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	a: no "library: PENDING" with --config	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	a: marker state=bound	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	a: external_target > 0	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	b control: without --config the stub engine json cannot see the library (pending)	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_gate_honours_config	b control: external_target = 0	TDLT4fs12LibraryGateHonoursConfigTest.T1LibraryGateCheck	exe	check-for-check
+autotest__run_library_readiness	library fixture indexed	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	ready: exit 0 and project DB written	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	ready: "library: ... READY" printed before the walk	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	ready: the library is opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	ready: sites bind (external_target filled)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	ready: no PENDING line	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--require-library, not ready: exit 2	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--require-library, not ready: ERROR names the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--require-library, not ready: nothing walked (no files indexed)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--require-library, ready: exit 0	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--wait-library: polled at least twice	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--wait-library: library ready after the wait -> opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	--wait-library: sites bind	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	*: run continues (exit 0, project DB written)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_readiness	missing: run continues (exit 0, project DB written)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	rebuilding: run continues (exit 0, project DB written)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	stale: run continues (exit 0, project DB written)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	schema: run continues (exit 0, project DB written)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	never: run continues (exit 0, project DB written)	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	*: NOT READY with the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_readiness	missing: NOT READY with the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	rebuilding: NOT READY with the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	stale: NOT READY with the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	schema: NOT READY with the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	never: NOT READY with the reason	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	*: says it is marked pending / PENDING summary	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_readiness	missing: says it is marked pending / PENDING summary	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	rebuilding: says it is marked pending / PENDING summary	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	stale: says it is marked pending / PENDING summary	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	schema: says it is marked pending / PENDING summary	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	never: says it is marked pending / PENDING summary	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	*: the library is NOT opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_readiness	missing: the library is NOT opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	rebuilding: the library is NOT opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	stale: the library is NOT opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	schema: the library is NOT opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	never: the library is NOT opened	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	*: nothing bound	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_readiness	missing: nothing bound	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	rebuilding: nothing bound	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	stale: nothing bound	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	schema: nothing bound	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_readiness	never: nothing bound	TDLT4fs12LibraryReadinessTest.T1LibraryReadinessCheck	exe	check-for-check
+autotest__run_library_resolve_marker	a: project DB built	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	a: the user is told the result is incomplete (library: PENDING)	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	a: marker state=pending	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	a: marker names a reason	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	a: external_target = 0 (edges are project-local)	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	g: no key -> no marker (ProjOff control)	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	b: still pending after a no-change run	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	b: since_unix unchanged	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	b: last_check_unix moved	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	b: notice printed again	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	c: info verdict = library-resolve-owed	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	c: info remedy names --resolve-only	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	c: info carries library_resolve.state = pending	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	c: find-callers prints the library-pending NOTE (INCOMPLETE)	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	c: sql --json carries index_notes[0].kind = library-pending	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	c: readers wrote nothing (size + mtime unchanged)	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	d: library index built	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	d: the calls pass RAN although no file changed	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	d: "library: bound" reported	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	d: marker state=bound	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	d: external_stores recorded	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	d: POSITIVE CONTROL external_target > 0	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	e: info verdict = current	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	e: find-callers prints no pending NOTE	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	e: sql --json has no index_notes	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	f: second run skips the calls pass	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_resolve_marker	f: marker still bound, since_unix kept	TDLT4fs12LibraryResolveMarkerTest.T1LibraryResolveMarkerCheck	exe	check-for-check
+autotest__run_library_sibling_platform_guard	registry lists platforms (independent expectation source)	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	check-for-check
+autotest__run_library_sibling_platform_guard	dry run emits at least one library section	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	check-for-check
+autotest__run_library_sibling_platform_guard	[*] sibling-platform-prune line is present	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	pattern label, multiplicity 2 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_sibling_platform_guard	[*] prunes exactly the OTHER registered platforms	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	pattern label, multiplicity 2 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_sibling_platform_guard	[*] does NOT prune its OWN platform	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	pattern label, multiplicity 2 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_sibling_platform_guard	[*] prunes '*'	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	pattern label, multiplicity 2 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_sibling_platform_guard	mirror needs both prune lines	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	SKIP-ARM not run: only when one of the first two library sections has no prune line (twin records the arm taken)
+autotest__run_library_sibling_platform_guard	mirror	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	SKIP-ARM fewer than two library platforms in the plan (twin records the arm taken)
+autotest__run_library_sibling_platform_guard	[*] roots line is present	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	pattern label, multiplicity 3 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_sibling_platform_guard	[*] roots reconcile: total = walked + collapsed	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	pattern label, multiplicity 3 (loop test: iterations ANDed / expanded ids)
+autotest__run_library_sibling_platform_guard	[*] collapses at least one root (registry shows * literal overlap(s))	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	check-for-check
+autotest__run_library_sibling_platform_guard	overlap positive control	TDLT4fs12LibrarySiblingPlatformGuardTest.T1SiblingPlatformCheck	exe	SKIP-ARM no Search Path readable, or no literal nested pair in it (twin records the arm taken)
+autotest__run_lintall_corrupt_library	index project	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	index library	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	no-library run produced a count	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	positive control: intact library, no warning	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	corrupt 2nd --db: no FATAL	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	corrupt 2nd --db: exit code as without library	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	corrupt 2nd --db: warning line	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	corrupt 2nd --db: finding count equals no-library run	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	--library-db corrupt: no FATAL, count equal	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	manifest-resolved corrupt library, lint-all: no FATAL + warning	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	control lint-project (manifest-resolved): no FATAL	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_lintall_corrupt_library	control lint-project: same warning text	TDLT4fs12LintallCorruptLibraryTest.T1LintallCorruptCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 summary matches the anchored regex (walked=/attempted=/up-to-date= all present, in order)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 DEC-15 committed == attempted == 3 (all-good positive control)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 files == attempted (no skips, so stock and flow agree)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 rate is reported as attempted/min	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 rate is n/a when nothing was attempted (NOT a corpus-over-elapsed number)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 files=3 (stock unchanged by an incremental re-parse)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 the injector fired: exactly ONE oversize SKIP	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 walked=3 (the oversize file IS admitted to the walk)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 attempted=2 (the oversize file is NOT attempted)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 files=2 (no row for a file that was never parsed)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 N1 NEGATIVE CONTROL: attempted + up-to-date != walked without the oversize term	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 the oversize file is skipped again	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 up-to-date=2 (the oversize file never becomes up-to-date -- it has no row)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	C1 files= is still immediately followed by symbols= (stage-markers B anchor)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	C1 the loose summary anchor still matches (stage-markers B summary index)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	C1 the DoIndex Done. line is untouched (skipped N up-to-date still parses)	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 exit 0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 files=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 walked=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 attempted=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 up-to-date=0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 exit 0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 summary matches	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 files=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 walked=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 attempted=0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 up-to-date=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 exit 0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 summary matches	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 walked=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 attempted=1	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 up-to-date=2	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 exit 0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 summary matches	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 up-to-date=0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 exit 0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 summary matches	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 walked=3	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 attempted=0	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 rate is n/a	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	* precondition: no exception SKIP lines	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_index_section_summary_reconciles	* INV: attempted + up-to-date + oversize == walked	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	pattern label, multiplicity 5 (loop test: iterations ANDed / expanded ids)
+autotest__run_index_section_summary_reconciles	R1 precondition: no exception SKIP lines	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R1 INV: attempted + up-to-date + oversize == walked	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 precondition: no exception SKIP lines	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R2 INV: attempted + up-to-date + oversize == walked	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 precondition: no exception SKIP lines	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R3 INV: attempted + up-to-date + oversize == walked	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 precondition: no exception SKIP lines	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R4 INV: attempted + up-to-date + oversize == walked	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 precondition: no exception SKIP lines	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_index_section_summary_reconciles	R5 INV: attempted + up-to-date + oversize == walked	TDLT4fs12IndexSectionSummaryReconcilesTest.T1SectionSummaryCheck	exe	check-for-check
+autotest__run_manifest	dry-run exits 0	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	plan is json	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	section Proj	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	section SQL	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	settings parsed	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	manifest-merge keeps global currentProjectsIndexing	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	section-db selftest (derived _D-RAG path)	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	glob selftest	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	ignore-files selftest	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	ignore-stress completes (no hang/segfault)	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	ignore-stress indexed deep ios/sub file	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	ignore-stress dropped "* - Copy*" file	TDLT4fs12ManifestTest.T1ManifestCheck	exe	pattern
+autotest__run_manifest	ignore-stress kept hg-regexp-line file	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	proj keep.pas indexed	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	proj drop.log NOT indexed	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	proj build/ pruned	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	proj sub/a.tmp ignored	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	proj sub/keep.tmp kept	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	proj Unit_OLD excluded	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	proj sub/b.pas indexed	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	sql keeps MS*.SQL	TDLT4fs12ManifestTest.T1ManifestCheck	exe	pattern
+autotest__run_manifest	sql drops .pas	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	sql drops non-MS .SQL	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	closure has uAlpha	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	closure has uBeta	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	closure has uGamma (transitive)	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	closure has inc	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	closure has uStale (referenced)	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	orphan excluded	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	stale match warned	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	plan lib expands Win32	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	plan lib expands Win64	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	plan Proj mode folderTree	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	plan All dedups proj root	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	index --only exits 0	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	manifest built Proj.sqlite	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	manifest built SQL.sqlite	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	manifest built All.sqlite	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	manifest Proj keep.pas	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	manifest SQL MS only	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	index --only Proj exits 0	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	parallel build exits 0	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	parallel built Proj	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	parallel built SQL	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	parallel built All	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	parallel Proj has keep.pas	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	dbselect includes Proj	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	dbselect includes library-Win64	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	dbselect excludes library-Win32	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	size guard warns	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	resolve-dbs lists Proj	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	resolve-dbs --json is array	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	size-guard index exits 0	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	size-guard prints SKIP for Huge.inc	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	size-guard: Huge.inc NOT in index	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	bad indexes: exit non-zero	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	bad indexes: stderr names the key and types	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	bad indexes: no class-typecast text	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	bad bool: exit non-zero	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	bad bool: stderr names the key PATH	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	bad syntax: exit non-zero	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	bad syntax: stderr says it is not valid JSON	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	setup: index --project builds the owner DB	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	setup: index --project --db builds DB y	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	isolation: resolve-dbs names only the scratch section	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	read verb (resolve-dbs) still runs: exit 0	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	read verb warns, naming the key	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: index --all REFUSES (exit 2)	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: index --all names the key	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: the GLOBAL plan did not run	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: index <folder> (no --db) REFUSES	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: index <folder> names the key	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: index <folder> wrote no DB	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: index <folder> warns ONCE	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: index --project (no --db) REFUSES	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: index --project names the key	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: index --project wrote no DB	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: index --project warns ONCE	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: index --project --db REFUSES too	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: index --project --db wrote no DB	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: refresh-findings --db PROCEEDS	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: refresh-findings (no --db) REFUSES	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: refresh-findings names the key	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: compile-check says it will not cache	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: compile-check left the owner DB untouched	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	local bad: compile-check prints no generic --db advice	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	defaults bad bool: a reader still runs (exit 0)	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	defaults bad bool: the warning names the key	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	defaults bad bool: a writer REFUSES (exit 2)	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	defaults bad bool: the refusal names the key	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	defaults bad bool: compile-check says it will not cache	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	defaults bad bool: compile-check gives no --db advice	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	defaults bad bool: compile-check left the DB untouched	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	defaults bad number: a reader still runs (exit 0)	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	defaults bad number: the warning names the key	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	control: good local -> index --all --dry-run exit 0	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	control: good local -> the plan names IsoSrc	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	control: good local -> no WARNING	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	register-project --apply REFUSES (exit 2)	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	register-project names the key path	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_manifest	register-project left the manifest byte-identical	TDLT4fs12ManifestTest.T1ManifestCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	A: index exits 0	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	precondition: MidKit.TMidKit has exactly 2 class rows	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	precondition: the 2 rows have identical heritage	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	precondition: the 2 rows have identical span	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	precondition: the 2 rows are in DIFFERENT files	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	CASE A: 'Name' is a top-level leaf of RootKit.TRootKit	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	CASE A: 'Name' is declared in BaseKit.TBaseKit	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	CASE A: 'Tag' is a top-level leaf of RootKit.TRootKit	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	CASE A: Marker resolves to 'TMarkA'	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	P: index exits 0	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	CASE P: single copy -- 'Name' is present	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	CASE P: single copy -- Marker resolves to 'TMarkA'	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	N: index exits 0	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	CASE N: differing copies -- Marker still declines	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	CASE N: differing copies -- 'Name' still absent	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	CASE N: differing copies -- Marker is NOT the decoy type	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	CASE N: differing copies -- Marker is NOT 'TMarkA' either	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	exact
+autotest__run_proptree_duplicate_copy_guard	*`: index exits 0	TDLT4fs12ProptreeDuplicateCopyGuardTest.T1DuplicateCopyCheck	exe	pattern
+autotest__run_proptree_framework_anchor	index exits 0	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerA is class-typed (the scope rule decided, not declined)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerA expands into 'VclOnlyA'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerA does NOT expand into 'FmxOnlyA' (wrong-framework pick)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerB is class-typed (the scope rule decided, not declined)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerB expands into 'MenusOnlyB'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerB does NOT expand into 'WidgetsOnlyB' (wrong-framework pick)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerC is class-typed (the scope rule decided, not declined)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerC expands into 'FmxOnlyC'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerC does NOT expand into 'VclOnlyC' (wrong-framework pick)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerD is NOT class-typed (genuine decline)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerD does NOT expand into 'VclOnlyD'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerD does NOT expand into 'FmxOnlyD'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerE is NOT class-typed (genuine decline)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerE does NOT expand into 'VclOnlyE'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerE does NOT expand into 'FmxOnlyE'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerF is class-typed (the scope rule decided, not declined)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerF expands into 'FmxOnlyF'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerF does NOT expand into 'VclOnlyF' (wrong-framework pick)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerG is class-typed (the scope rule decided, not declined)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerG expands into 'VclOnlyG'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerG does NOT expand into 'FmxOnlyG' (wrong-framework pick)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerH is NOT class-typed (genuine decline)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerH does NOT expand into 'FmxOnlyH'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerH does NOT expand into 'OtherOnlyH'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerI is NOT class-typed (genuine decline)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerI does NOT expand into 'FmxOnlyI'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	MarkerI does NOT expand into 'OtherOnlyI'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	exact
+autotest__run_proptree_framework_anchor	* is class-typed (the scope rule decided, not declined)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	pattern
+autotest__run_proptree_framework_anchor	* expands into '*'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	pattern
+autotest__run_proptree_framework_anchor	* does NOT expand into '*' (wrong-framework pick)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	pattern
+autotest__run_proptree_framework_anchor	* is NOT class-typed (genuine decline)	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	pattern
+autotest__run_proptree_framework_anchor	* does NOT expand into '*'	TDLT4fs12ProptreeFrameworkAnchorTest.T1AnchorCheck	exe	pattern
+autotest__run_pas_uses_with_members	V the fixture PROJECT index was built	TDLT4fs12PasUsesWithMembersTest.T1PasUsesCheck	exe	exact
+autotest__run_pas_uses_with_members	S0 dry run exits 0 and carries pas_uses[]	TDLT4fs12PasUsesWithMembersTest.T1PasUsesCheck	exe	exact
+autotest__run_pas_uses_with_members	C1 POSITIVE CONTROL: the plain site pic1.DoOld(1) is on the DoOld row (line 20)	TDLT4fs12PasUsesWithMembersTest.T1PasUsesCheck	exe	exact
+autotest__run_pas_uses_with_members	W1 with pic1 do DoOld(2): the with-body line 22 is on the same row -- lines 20,22, unmapped, resolved	TDLT4fs12PasUsesWithMembersTest.T1PasUsesCheck	exe	exact
+autotest__run_pas_uses_with_members	W2 with pic1 do begin MidOnly: line 25, declared_in TOldMid, unmapped	TDLT4fs12PasUsesWithMembersTest.T1PasUsesCheck	exe	exact
+autotest__run_pas_uses_with_members	W3 with pic1 do begin Caption := : line 26, status mapped (#link Caption <- Caption)	TDLT4fs12PasUsesWithMembersTest.T1PasUsesCheck	exe	exact
+autotest__run_pas_uses_with_members	R1 project --db only: pic1.Tag (TComponent, RTL) is member-not-found with an EMPTY kind, line 28	TDLT4fs12PasUsesWithMembersTest.T1PasUsesCheck	exe	exact
+autotest__run_pas_uses_with_members	L1 (pass -LibDb <library-Win64.sqlite> to classify the RTL member)	TDLT4fs12PasUsesWithMembersTest.T1PasUsesCheck	exe	skip-arm
+autotest__run_pas_uses_with_members	L1 + the platform library --db: pic1.Tag is same-name, property, declaring_unit System.Classes	TDLT4fs12PasUsesWithMembersTest.T1PasUsesCheck	exe	skip-arm
+autotest__run_proptree_cache_equivalence	a0 the fixture index was built	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a1[default] new proptree exits 0 and has no private node	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a2[default] equals the golden (old engine minus private)	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a1[refs] new proptree exits 0 and has no private node	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a2[refs] equals the golden (old engine minus private)	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a1[depth1] new proptree exits 0 and has no private node	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a1[depth2r] new proptree exits 0 and has no private node	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a1[self] new proptree exits 0 and has no private node	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a5 TShared expands on all three public paths (A.Hue, Mirror.Hue, B.Shared.Hue)	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a6 the private property Hidden and its whole public subtree are gone	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a7 private and strict private fields are gone; protected and public fields stay	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a8 the self-reference stops at the cycle guard (C.Next is a leaf, no C.Next.*)	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	pattern
+autotest__run_proptree_cache_equivalence	a9 R11: the private redeclaration of Color shadows the ancestor published Color (no Color node; Size kept)	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a10 --refs-as-leaves: Ref is a reference leaf (kind=class, is_class_typed=false, no Ref.*)	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	pattern
+autotest__run_proptree_cache_equivalence	a11 R11: ResolvePath on the shadowed Color is UNREACHABLE, naming TRoot's private Color (warning, exit 0)	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a12 R11 positive control: on TBase (no redeclaration) Color resolves	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	exact
+autotest__run_proptree_cache_equivalence	a1[*] new proptree exits 0 and has no private node	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	pattern
+autotest__run_proptree_cache_equivalence	a2[*] equals the golden (old engine minus private): * nodes, order and every key; truncated equal	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	pattern
+autotest__run_proptree_cache_equivalence	a3[*] equals the LIVE old engine minus private: * nodes, order and every key; truncated equal	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	skip-arm
+autotest__run_proptree_cache_equivalence	a4[*] text mode equals the old engine's minus private, line for line (*	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	skip-arm
+autotest__run_proptree_cache_equivalence	* depth * runs in < * s (*	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	skip-arm
+autotest__run_proptree_cache_equivalence	* node set equals the old depth-4 dump cut to depth *, minus private (*	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	skip-arm
+autotest__run_proptree_cache_equivalence	* node ORDER equals the old walk's (DFS emission from the cache)	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	skip-arm
+autotest__run_proptree_cache_equivalence	c truncated equals the old depth-4 dump	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	skip-arm
+autotest__run_proptree_cache_equivalence	d --min-visibility * (depth 2) equals the old engine's, minus private (*	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	skip-arm
+autotest__run_proptree_cache_equivalence	e convert-scaffold text equals the old engine's minus lines naming a private member (*	TDLT4fs12ProptreeCacheEquivalenceTest.T1CacheEqCheck	exe	skip-arm
+autotest__run_proptree_output_speed	fixture: index built	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	m-json: separate run exits 0 with a stderr note (the stale index)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	m-json: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	m-json: first-'{'..last-'}' slice parses with the full node count	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	m-text: separate run exits 0 with a stderr note (the stale index)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	m-text: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	m-scaf: separate run exits 0 with a stderr note (the stale index)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	m-scaf: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	proptree ... --progress-interval (no value): exit 2 naming the flag	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	convert-scaffold ... --progress-interval (no value): exit 2 naming the flag	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	--help: "--progress-interval S (whole seconds"	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	--help: no "decimal seconds"	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e convert-apply (dry run): separate run exits 0 and writes the banner to stderr	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e convert-apply (dry run): merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e convert-apply (dry run): the '{'..'}' slice of the merged output parses with the expected keys	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e convert-apply --apply: separate run exits 0 and writes the banner to stderr	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e convert-apply --apply: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e convert-apply --apply: the '{'..'}' slice of the merged output parses with the expected keys	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e convert-reemit: separate run exits 0 and writes the banner to stderr	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e convert-reemit: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e convert-reemit: the '{'..'}' slice of the merged output parses with the expected keys	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e info --json: separate run exits 0 and prints NO defaults banner (IJSON)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e info --json: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e info --json: the '{'..'}' slice of the merged output parses with the expected keys	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e query --name --json: separate run exits 0 and prints NO defaults banner (IJSON)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e query --name --json: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e query --name --json: the '['..']' slice of the merged output parses with the expected keys	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e outline --format json: separate run exits 0 and prints NO defaults banner (IJSON)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e outline --format json: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e outline --format json: the '['..']' slice of the merged output parses with the expected keys	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e sql --json: separate run exits 0 and prints NO defaults banner (IJSON)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e sql --json: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	e sql --json: the '{'..'}' slice of the merged output parses with the expected keys	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	k: proptree --json to a console exits 0 (fixture)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
+autotest__run_proptree_output_speed	*	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	pattern
+autotest__run_proptree_output_speed	*: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	pattern
+autotest__run_proptree_output_speed	*: first-'{'..last-'}' slice parses with the full node count	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	pattern
+autotest__run_proptree_output_speed	*: exit 2 naming the flag	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	pattern
+autotest__run_proptree_output_speed	e *: separate run exits 0 and writes the banner to stderr	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	pattern
+autotest__run_proptree_output_speed	e *	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	pattern
+autotest__run_proptree_output_speed	e *: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	pattern
+autotest__run_proptree_output_speed	e *' slice of the merged output parses with the expected keys	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	pattern
+autotest__run_proptree_output_speed	l: the separate run writes a stderr note (resolver / freshness)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	known-red
+autotest__run_proptree_output_speed	l: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
+autotest__run_proptree_output_speed	l: slice parses with the full node count (*)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
+autotest__run_proptree_output_speed	a: compared cases > 0 (proptree *, convert-scaffold *)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
+autotest__run_proptree_output_speed	a: SHA256(stdout) and exit code equal, old vs new: * of *	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
+autotest__run_proptree_output_speed	r: SHA256 equal, old vs new: * of *	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
+autotest__run_proptree_output_speed	b: * depth 5 best of 2 = * s < * s	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
+autotest__run_proptree_output_speed	c: SHA256 equal (new * B, * nodes)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
+autotest__run_proptree_output_speed	e *: stdout identical to the old engine (exit * vs *)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
+autotest__run_proptree_output_speed	k: proptree --json to a console exits 0 (TQuery depth 3, ~180 KB)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm

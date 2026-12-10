@@ -1,0 +1,6 @@
+run_output_encoding.ps1	untwinned: raw byte capture of stdout/stderr (UTF-16LE / UTF-8 / ASCII) needs a CreateProcess helper; TDLProcResult decodes UTF-8
+run_project_db_resolve.ps1	untwinned: python logic + many manifest cases, not reached
+run_sql_verb_guard.ps1	untwinned: not reached
+run_type_ref_gap_e.ps1	untwinned: python port not reached
+run_rename_other_paths.ps1	untwinned: the missing arms of the existing TWINNED note not reached
+run_v152_COLS.ps1	untwinned: library DB (TT3s5bLib scratch copy) arms not reached

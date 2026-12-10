@@ -1,0 +1,6 @@
+autotest__run_v156_NITSP	PASS	PASS	exe	runner run with -Exe private engine rc=0; twin area T4fs19 green (h3-a2)
+autotest__run_v161_SBOMVEX	PASS	PASS	exe	runner run with -Exe private engine rc=0; twin area T4fs19 green (h3-a2)
+autotest__run_v167_RCP	PASS	PASS	exe	runner run with -Exe private engine rc=0; twin area T4fs19 green (h3-a2)
+autotest__run_v1511_SCM_rules	PASS	PASS	exe	runner run with -Exe private engine rc=0; twin area T4fs19 green (h3-a2)
+autotest__run_v167_dltester_shards	PASS	PASS	exe	runner run with -Exe private engine rc=0; twin area T4fs19 green (h3-a2)
+autotest__run_reviewmarker_yadf_mirror	KNOWN-RED mirror-drift	KNOWN-RED mirror-drift	exe	runner rc=1 and twin both fail on the YADF mirror drift (src 990BD5A1 vs mirror 53E81C3E)

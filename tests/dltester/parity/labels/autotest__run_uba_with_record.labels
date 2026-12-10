@@ -1,0 +1,5 @@
+SANITY: index + lint ran and produced output	runtime+static	1	
+POSITIVE CONTROL: PlainUnassigned (N: Integer read unassigned) still fires	runtime+static	1	
+POSITIVE CONTROL: `with B do` on an unassigned CLASS local still fires	runtime+static	1	
+B-14: `with F do` on a RECORD local is not a read (no finding for "f")	runtime+static	1	
+exactly the 2 true positives are reported	runtime+static	1	

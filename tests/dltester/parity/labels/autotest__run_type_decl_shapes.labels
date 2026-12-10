@@ -1,0 +1,8 @@
+index exits 0	static+runtime	1	
+* is indexed	static+runtime	10	
+* carries its target text	static+runtime	9	
+BOTH `= string` and `= type string` index	static+runtime	1	
+both resolve to the same target text	static+runtime	1	
+the fixture indexes exactly 13 symbols	static+runtime	1	
+9 declarations carry kind=type	static+runtime	1	
+TEnum keeps its own kind=enum	static+runtime	1	

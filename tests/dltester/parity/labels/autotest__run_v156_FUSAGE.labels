@@ -1,0 +1,17 @@
+A exit 0	static+runtime	1	
+A one line	static+runtime	1	
+A parses as JSON with a usage array	static+runtime	1	
+A ID = dfm,grid,code	static+runtime	1	
+A QTY = code	static+runtime	1	
+A CITY = lookup	static+runtime	1	
+A NOPE (unused) omitted	static+runtime	1	
+A field names upper-case, only usage key	static+runtime	1	
+B parses	static+runtime	1	
+B ID = dfm only (code + grid dropped)	static+runtime	1	
+B QTY, CITY unchanged	static+runtime	1	
+case-insensitive, duplicates folded	static+runtime	1	
+no use -> {"usage":[]}	static+runtime	1	
+plain text: ID: dfm, grid, code	static+runtime	1	
+no --fields -> exit 2	static+runtime	1	
+missing index -> exit 1, no stdout	static+runtime	1	
+sub-verb list names field-usage	static+runtime	1	
