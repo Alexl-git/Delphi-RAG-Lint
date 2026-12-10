@@ -1,0 +1,23 @@
+fixture * exists	static	1	SKIP-ARM only printed when a fixture folder is missing (fail arm)
+N14 * indexed	static	1	
+N14 b14 indexed	runtime	1	
+N14 v156-extb1 indexed	runtime	1	
+N14 v156-extb2 indexed	runtime	1	
+N14 v156-fa1 indexed	runtime	1	
+N14 * * identical to base	static	1	SKIP-ARM no -BaseExe / DLTESTER_BASE_EXE (needs a base engine)
+VACUITY N14 fixtures hold ds_field_accesses rows	static+runtime	1	
+VACUITY N14 fixtures hold loop_facts rows	static+runtime	1	
+VACUITY N14 fixtures hold data_flows rows of src_kind 'except'	static+runtime	1	
+N11 plan * uses an index	static	1	
+N11 plan ds file uses an index	runtime	1	
+N11 plan ds routine uses an index	runtime	1	
+N11 plan ds both uses an index	runtime	1	
+N11 plan loop file uses an index	runtime	1	
+N11 plan loop routine uses an index	runtime	1	
+N11 plan loop both uses an index	runtime	1	
+N11 plan edges caller uses an index	runtime	1	
+N11 plan edges target uses an index	runtime	1	
+N11 plan edges both uses an index	runtime	1	
+N11 positive control: the OLD (:p <= 0 OR col = :p) form plans as SCAN	static+runtime	1	
+N11 positive control: an unindexed predicate plans as SCAN	static+runtime	1	
+N11b store self-check (readers by routine) exits 0, nothing reads back differently	static+runtime	1	

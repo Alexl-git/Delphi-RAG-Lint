@@ -1,0 +1,10 @@
+PASS division-by-zero-literal.pas	runtime	1	
+PASS large-magic-number-v1511.pas	runtime	1	
+PASS large-magic-number-v1511b.pas	runtime	1	
+PASS inherited-bare-v1511.pas	runtime	1	
+PASS inherited_bare.pas	runtime	1	
+PASS large-magic-number-v151.pas	runtime	1	
+PASS large-magic-number-exempt.pas	runtime	1	
+lint-tests: 1 pass / 0 fail / 1 total	runtime	7	
+PASS message names the float / division form	static+runtime	1	
+ALL PASS	runtime	1	

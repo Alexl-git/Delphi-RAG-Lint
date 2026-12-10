@@ -1,0 +1,6 @@
+run_v156_NITSP.ps1	TWINNED	DLT.T4fs19.Nitsp
+run_v161_SBOMVEX.ps1	TWINNED	DLT.T4fs19.Sbomvex
+run_v167_dltester_shards.ps1	TWINNED	DLT.T4fs19.DltesterShards
+run_v167_RCP.ps1	TWINNED	DLT.T4fs19.Rcp
+run_v1511_SCM_rules.ps1	TWINNED	DLT.T4fs19.V1511ScmRules
+run_reviewmarker_yadf_mirror.ps1	TWINNED	DLT.T4fs19.ReviewmarkerYadfMirror
