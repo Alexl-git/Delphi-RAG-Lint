@@ -1,0 +1,6 @@
+run_v152_ATLA.ps1	TWINNED	DLT.T4fs19.V152Atla
+run_v156_HB5.ps1	TWINNED	DLT.T4fs19.V156Hb5
+run_v156_SBOM1.ps1	TWINNED	DLT.T4fs19.V156Sbom1
+run_v165_doc_cache_per_db.ps1	TWINNED	DLT.T4fs19.V165DocCachePerDb
+run_v167_DOCLFR_nolib_keeps_library_targets.ps1	TWINNED	DLT.T4fs19.V167DoclfrNolibKeeps
+run_vscode_extension_installed_guard.ps1	TWINNED	DLT.T4fs19.VscodeExtInstalledGuard

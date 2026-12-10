@@ -1,0 +1,12 @@
+s1 sanity: the library run wrote read targets of every kind (*), type_use and call targets	static	1	
+s1 sanity: the library run wrote read targets of every kind (value, parenless-call, proc-value), type_use and call targets	runtime	1	
+c1 no-library resolve pass keeps every library READ target (*)	static	1	
+c1 no-library resolve pass keeps every library READ target (11)	runtime	1	
+c2 no-library resolve pass keeps every type_use target (*)	static	1	
+c2 no-library resolve pass keeps every type_use target (2)	runtime	1	
+c3 no-library resolve pass keeps every call / member-access target (*)	static	1	
+c3 no-library resolve pass keeps every call / member-access target (22)	runtime	1	
+c4 stderr warns that the library bindings are kept	static+runtime	1	
+p1 POSITIVE CONTROL: a DB never resolved against the library holds no read / type_use target	static+runtime	1	
+p2 POSITIVE CONTROL: a resolve pass WITH a library that declares none of the names clears them (the c1/c2 comparison reports * + * lost)	static	1	
+p2 POSITIVE CONTROL: a resolve pass WITH a library that declares none of the names clears them (the c1/c2 comparison reports 11 + 2 lost)	runtime	1	
