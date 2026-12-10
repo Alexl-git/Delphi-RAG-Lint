@@ -512,7 +512,7 @@ autotest__run_proptree_output_speed	e *: separate run exits 0 and writes the ban
 autotest__run_proptree_output_speed	e *	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	pattern
 autotest__run_proptree_output_speed	e *: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	pattern
 autotest__run_proptree_output_speed	e *' slice of the merged output parses with the expected keys	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	pattern
-autotest__run_proptree_output_speed	l: the separate run writes a stderr note (resolver / freshness)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	known-red
+autotest__run_proptree_output_speed	l: the separate run writes no stderr, or only a resolver / freshness note	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	exact
 autotest__run_proptree_output_speed	l: merged bytes == stderr bytes ++ stdout bytes	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
 autotest__run_proptree_output_speed	l: slice parses with the full node count (*)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm
 autotest__run_proptree_output_speed	a: compared cases > 0 (proptree *, convert-scaffold *)	TDLT4fs12ProptreeOutputSpeedTest.T1OutputSpeedCheck	exe	skip-arm

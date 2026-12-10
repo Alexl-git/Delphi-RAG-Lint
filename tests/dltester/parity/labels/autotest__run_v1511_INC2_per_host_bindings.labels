@@ -29,9 +29,9 @@ R usages --name <*> lists the include call site	static+runtime	4
 R control: usages --name PhS.SOnly lists its single-host site once	static+runtime	1	
 R control: usages --name PhU.UProc lists the agreeing site ONCE (no double count)	static+runtime	1	
 M the copy was made (no table, stamp <= 25)	static+runtime	1	
-M read-only find-callers on the v25 copy answers (no AV, no refusal)	static+runtime	1	SEED-FAIL
-M read-only find-callers --resolved on the v25 copy answers	static+runtime	1	SEED-FAIL
-M read-only usages on the v25 copy answers	static+runtime	1	SEED-FAIL
+M read-only find-callers on the v25 copy answers (no AV, no refusal)	static+runtime	1	
+M read-only find-callers --resolved on the v25 copy answers	static+runtime	1	
+M read-only usages on the v25 copy answers	static+runtime	1	
 M the read-only verbs did not migrate the copy	static+runtime	1	
 M index into the v25 copy: exit 0	static+runtime	1	
 M ... the table is present, schema_version 26 or newer	static+runtime	1	

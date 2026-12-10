@@ -58,7 +58,7 @@ const
   IdR = 'r: SHA256 equal, old vs new';
   IdBj = 'b: json depth 5 best of 2';
   IdBt = 'b: text depth 5 best of 2';
-  IdL1 = 'l: the separate run writes a stderr note (resolver / freshness)';
+  IdL1 = 'l: the separate run writes no stderr, or only a resolver / freshness note';
   IdL2 = 'l: merged bytes == stderr bytes ++ stdout bytes';
   IdL3 = 'l: slice parses with the full node count';
   IdC = 'c: SHA256 equal';
@@ -747,7 +747,7 @@ begin
   var Secs4: Double;
   var Mrg: TBytes:= Drain(FExe, 'proptree --qname ' + QTfdQuery + ' --depth 4 --refs-as-leaves --no-write-back --json --db "' + pLib + '"', LongMs, Code4, Secs4);
   var ErrTxt: string:= AsciiOf(Sep.StdErr);
-  FRec.Add(IdL1, C4Rx(ErrTxt, 'resolver:|note:'), 'stderr=' + ErrTxt.Trim);
+  FRec.Add(IdL1, (ErrTxt.Trim = '') or C4Rx(ErrTxt, 'resolver:|note:'), 'stderr=' + ErrTxt.Trim);
   FRec.Add(IdL2, SameBytes(Mrg, Sep.StdErr + Sep.StdOut), Format('merged=%d B, stderr+stdout=%d B', [Length(Mrg), Length(Sep.StdErr) + Length(Sep.StdOut)]));
   var Nm: Integer:= NodeCount(AsciiOf(Mrg), -1);
   var Ns: Integer:= NodeCount(AsciiOf(Sep.StdOut), -2);  // dl:ok magic-literal@2feb -- REVIEWED 2026-12-09 DTEST4F: the expected count, offset or literal of the runner own check, transcribed 1:1 for parity

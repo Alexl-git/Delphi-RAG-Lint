@@ -195,6 +195,7 @@ type
 implementation
 
 uses
+  DLT.Temp,
   System.IOUtils,
   System.Classes,
   System.Hash,
@@ -365,7 +366,7 @@ begin
   var Enc: TBase64Encoding:= TBase64Encoding.Create(0);
   try
     Result:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand',
-      Enc.EncodeBytesToString(TEncoding.Unicode.GetBytes(pScript))], TPath.GetTempPath).StdOut.Trim;
+      Enc.EncodeBytesToString(TEncoding.Unicode.GetBytes(pScript))], TDLTemp.Run.Root).StdOut.Trim;
   finally
     Enc.Free;
   end;

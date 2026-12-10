@@ -38,6 +38,7 @@ type
 implementation
 
 uses
+  DLT.Temp,
   System.SysUtils,
   System.IOUtils,
   System.JSON,
@@ -63,7 +64,6 @@ const
   MIN_LEFT_KINDS = 5;
   OVERLOADS = 2;
   GUID_LEN = 36;
-  SCRATCH_ROOT = 'C:\TEMP';  // dl:ok hardcoded-absolute-path@96e2 -- REVIEWED 2026-12-08 DTEST4E-LINT: fixture text or tool location that mirrors the runner; guarded by an existence check, never written
   D11_CLASSES: array[0..4] of string = ('TEiGeneric', 'TInner', 'TEiIfdef', 'TEiTaken', 'TEiNothing');
   D11_KINDS: array[0..4] of string = ('generic-class', 'nested-class', 'ifdef-in-class', 'name-taken', 'no-used-members');
   IDS_ALL: array[0..54] of string = ('D1 the plan exits 0', 'D2 the document is extract-interface/1',
@@ -391,7 +391,7 @@ end;
 /// <summary>Removes the engine's kept gate scratch (v152 DDFIX5) that this run caused.</summary>
 procedure CleanGateScratch(pStart: TDateTime);
 begin
-  for var D: string in TDirectory.GetDirectories(SCRATCH_ROOT, 'draglint_cyclefix_*') do
+  for var D: string in TDirectory.GetDirectories(TPath.Combine(TDLTemp.Run.Root, 'tmp'), 'draglint_cyclefix_*') do
     if (TDirectory.GetCreationTime(D) >= pStart) and TFile.Exists(TPath.Combine(D, 'mirror\EiProj.dproj')) then
       try
         TDirectory.Delete(D, True);

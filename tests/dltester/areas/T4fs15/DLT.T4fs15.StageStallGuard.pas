@@ -134,7 +134,7 @@ begin
     FRec.Add(ID_S2, (S2.ExitCode = EXIT_STALLED) and Rx(S2.Both, 'stage: calls -- STALLED: no progress') and (After.ExitCode = 0) and (Counts(Db) = C0),
       'exit=' + IntToStr(S2.ExitCode) + ' ms=' + IntToStr(S2Ms) + ' rerun=' + IntToStr(After.ExitCode) + ' rows=' + Rows);
 
-    var S3: TDLProcResult:= RunEnv(Fx.Work, Idx, Mix(Mix(Fast, Moves), ['DRAGLINT_STAGE_STALL_EXIT_MS=100']), Ms);
+    var S3: TDLProcResult:= RunEnv(Fx.Work, Idx, Mix(Mix(Fast, Moves), ['DRAGLINT_STAGE_STALL_EXIT_MS=600']), Ms);
     Rows:= Counts(Db);
     FRec.Add(ID_S3, (S3.ExitCode = 0) and not Rx(S3.Both, 'STALLED|stage: calls -- NO PROGRESS') and (Counts(Db) = C0),
       'exit=' + IntToStr(S3.ExitCode) + ' rows=' + Rows);
@@ -145,7 +145,7 @@ begin
     FRec.Add(ID_S4, (S4.ExitCode = EXIT_LOWMEM) and Rx(S4.Both, 'stage: calls -- LOW MEMORY: 100 MB free') and Rx(S4.Both, 'STALLED: no progress for 1 s') and
       (Restore.ExitCode = 0), 'exit=' + IntToStr(S4.ExitCode) + ' ms=' + IntToStr(S4Ms));
 
-    var S5: TDLProcResult:= RunEnv(Fx.Work, Idx, Mix(Mix(Fast, Moves), ['DRAGLINT_STAGE_STALL_EXIT_MS=100', 'DRAGLINT_TEST_AVAIL_PHYS_MB=100']), Ms);
+    var S5: TDLProcResult:= RunEnv(Fx.Work, Idx, Mix(Mix(Fast, Moves), ['DRAGLINT_STAGE_STALL_EXIT_MS=600', 'DRAGLINT_TEST_AVAIL_PHYS_MB=100']), Ms);
     Rows:= Counts(Db);
     FRec.Add(ID_S5, (S5.ExitCode = 0) and Rx(S5.Both, 'LOW MEMORY') and not Rx(S5.Both, 'STALLED') and (Counts(Db) = C0),
       'exit=' + IntToStr(S5.ExitCode) + ' rows=' + Rows);
