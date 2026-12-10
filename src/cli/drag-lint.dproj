@@ -435,6 +435,8 @@
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V167.RCF3.pas"/>
         <DCCReference Include="..\lint\v167\DRagLint.V167.RCF1.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V167.RCF1.pas"/>
+        <DCCReference Include="..\lint\v168\DRagLint.V168.SCA.pas"/>
+        <DCCReference Include="..\lint\fixers\DRagLint.Fix.V168.SCA.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext2.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ContainerMap.pas"/>
@@ -591,6 +593,7 @@
         <DCCReference Include="..\query\DRagLint.Query.HappensBefore.Fields.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.HappensBefore.Receiver.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.HappensBefore.Handlers.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.HappensBefore.Pump.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.HappensBefore.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Schema.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.FbImport.pas"/>
@@ -692,6 +695,7 @@
         <DCCReference Include="DRagLint.CLI.CycleFix.pas"/>
         <DCCReference Include="DRagLint.CLI.UnitContext.pas"/>
         <DCCReference Include="DRagLint.CLI.LibraryReady.pas"/>
+        <DCCReference Include="DRagLint.CLI.LibraryFresh.pas"/>
         <DCCReference Include="DRagLint.CLI.HelpText.pas"/>
         <DCCReference Include="DRagLint.CLI.LibraryMarker.pas"/>
         <DCCReference Include="DRagLint.CLI.Common.pas"/>

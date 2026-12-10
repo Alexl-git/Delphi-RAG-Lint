@@ -28,11 +28,11 @@ type
     FRec: TC4Rec;
     FKeep: TObjectList<TJSONValue>;
     function ReadJson(const pPath: string): TJSONValue;
-    procedure RunGui(pFx: TT4e6Fx; const pGui, pBadLeaf, pGood: string);
+    procedure RunGui(pFx: TT4e6Fx; const pGui, pBadLeaf, pGood: string);  // dl:ok parameter-type-too-wide@d9ef -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
     procedure ArmsAToF(pFx: TT4e6Fx; const pExe, pBadLeaf, pNotJson, pGood: string);
     procedure ArmsIToN(pFx: TT4e6Fx; const pExe: string);
     procedure ArmD(pFx: TT4e6Fx; const pCfgDir: string);
-    function KeysArm(pFx: TT4e6Fx; const pExe, pName: string; const pArgs: array of string; pSavedIdx: Integer;
+    function KeysArm(pFx: TT4e6Fx; const pExe, pName: string; const pArgs: array of string; pSavedIdx: Integer;  // dl:ok parameter-type-too-wide@8564 -- REVIEWED 2026-12-08 DTEST4E-LINT: the parameter is the area scratch fixture type; the shared TC4Fx base is only what this helper happens to use
       out pPath: string): TJSONValue;
   public
     /// <summary>Runs the whole runner script once and records every Check.</summary>
@@ -215,7 +215,7 @@ begin
   Result:= TRegEx.Replace(pText.Trim, '\r?\n', ' | ');
 end;
 
-function FileFlat(const pPath: string): string;
+function FileFlat(const pPath: string): string;  // dl:ok unused-global@a98b -- REVIEWED 2026-12-08 DTEST4E-LINT: kept for 1:1 parity with the runner helper set; the runner names it, this twin may drop out of use
 begin
   Result:= TRegEx.Replace(TFile.ReadAllText(pPath), '\s+', ' ');
 end;

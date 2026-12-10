@@ -37,7 +37,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   DLT.Process,
-  DLT.T4cs5.Common;
+  DLT.T4cs5.Common;  // dl:ok uses-global-census@34d1 -- REVIEWED 2026-12-07 LINT168: the twin names only the s5_ungated const of the shared Common unit by design: Common is the one fixture-constants unit of the area and the twins must stay independent of its other helpers
 
 const
   IDS: array[0..10] of string = ('precondition: Unit3.pas:16 A.Process is bound', 'precondition: Unit3.pas:17 ExtThing.Process is unbound',
@@ -114,7 +114,7 @@ begin
   for var L: string in pStdOut.Replace(#13#10, #10).Split([#10]) do
     if not L.StartsWith('drag-lint: note:') and not L.StartsWith('(loaded') then
       Body:= Body + L + #10;
-  var J: TJSONValue:= TJSONObject.ParseJSONValue(Body);
+  var J: TJSONValue:= TJSONObject.ParseJSONValue(Body);  // dl:ok duplicate-code@d958 -- REVIEWED 2026-12-07 LINT168: twin of a runner script: the repeated block is the runner check shape transcribed 1:1, extracting it would break the map to the runner and couple unrelated twins
   try
     var Items: TList<string>:= TList<string>.Create;
     try

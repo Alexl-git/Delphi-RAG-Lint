@@ -1,0 +1,44 @@
+unit uF;
+
+interface
+
+type
+  TFoo = class
+  public
+    procedure Done;
+  end;
+
+  TBar = class(TObject)
+  public
+    procedure Done;
+  end;
+
+  TRec = record
+    procedure Done;
+  end;
+
+procedure Outer(F: TFoo);
+
+implementation
+
+procedure TFoo.Done;
+begin
+  Free; // B1
+end;
+
+procedure TBar.Done;
+begin
+  Free; // B2
+end;
+
+procedure TRec.Done;
+begin
+  Free; // N1
+end;
+
+procedure Outer(F: TFoo);
+begin
+  F.Free; // B3
+end;
+
+end.

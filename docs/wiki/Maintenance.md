@@ -21,9 +21,15 @@ projects.
 third-party). These have no owning project folder, so they live together:
 
 ```
-C:\drag-lint-index\library-Win64.sqlite
-C:\drag-lint-index\library-Win32.sqlite
+<library folder>\library-Win64-D13.sqlite
+<library folder>\library-Win32-D13.sqlite
 ```
+
+The library folder is set by the manifest (`outDir`). In the installed layout v2
+it is `%LOCALAPPDATA%\drag-lint\library`; a manifest with no `outDir` keeps
+them beside itself. On a development tree it is whatever folder you named
+(ours is `C:\Projects\.drag-lint`). `resolve-dbs --platform win64` prints the
+exact path.
 
 ### Never guess a path -- ask the tool
 
@@ -200,6 +206,226 @@ Section builds are independent; a section that fails prints `ERROR building sect
 the exit code alone.** If you hit an intermittent
 `FOREIGN KEY constraint failed`, keep the log and the database rather than
 re-running -- a re-run usually succeeds, which is why it stays undiagnosed.
+
+---
+
+## Platform library indexes
+
+The platform library index holds the RTL, VCL, FireDAC and third-party units on
+your Library and Browsing paths, one database per platform. Everything below is
+done with the ordinary `index` verb on the `Library` section of the manifest.
+"On our machine" timings below are one development PC with a fast SSD; yours
+will differ. [Step-by-step page on the website](https://www.delphi-rag-lint.com/products/dl/library-indexes/).
+
+*Last checked against: drag-lint 1.67.0-alpha.*
+
+Find the two databases (the library is named `library-<Platform>-D13.sqlite`;
+where it lives is set by the manifest, see "Where indexes live" above):
+
+```
+drag-lint resolve-dbs --platform win32
+drag-lint resolve-dbs --platform win64
+```
+
+Preview any of the runs below without changing anything -- add `--dry-run`. It
+names the section, the database it would write and how many library roots it
+would walk:
+
+```
+drag-lint index --all --only Library --platform win64 --dry-run
+```
+
+Do NOT point a folder scan at a library database (`index <dir> --db <library>`)
+and do not use `index --project` on one: the engine refuses both for a library.
+
+### a. Create a library index the first time
+
+Run the `Library` section once per platform. If the database does not exist, the
+run creates it; if it does, the same command updates it (see b).
+
+```
+drag-lint index --all --only Library --platform win32
+drag-lint index --all --only Library --platform win64
+```
+
+Heavy CPU work, one time. On our machine: about 2.5 hours per platform when run
+one after the other. The run can be stopped and started again with the same
+command; it resumes per file.
+
+### b. Update it after new or changed units
+
+Same command. The default mode updates in place and re-reads only the files
+whose path, time or content changed:
+
+```
+drag-lint index --all --only Library --platform win64
+```
+
+Typical triggers: you installed or updated a component suite (see "Third-party
+library updates" below) or you added a library path in the IDE. To see library
+roots that have source on disk but nothing in the index:
+
+```
+drag-lint library-drift --platform win64
+```
+
+A new unit is only picked up if its folder is on the IDE Library or Browsing
+path for that platform. After the library finished, run
+`drag-lint index --all` so project indexes re-resolve against the new library.
+
+### c. Re-parse after an extractor-version upgrade
+
+Ask the index what it owes:
+
+```
+drag-lint info --json --db <library database>
+```
+
+Read the `verdict`. `reparse-owed` means the extractor changed: every file must
+be parsed again. `resolve-owed` means only derived data (call edges) is stale.
+
+```
+drag-lint index --all --only Library --platform win64 --force-reparse   # reparse-owed
+drag-lint index --all --only Library --platform win64 --resolve-only    # resolve-owed
+```
+
+`--force-reparse` re-parses every file even when it did not change. On our
+machine an in-place re-parse took about 2.5 hours per platform. The release
+notes say when an upgrade needs this. `--resolve-only` re-derives call edges
+from the stored parses and is much shorter (about an hour per platform).
+Instead of an in-place re-parse, consider d.
+
+### d. Rebuild from scratch (faster than an in-place re-parse)
+
+Building into an empty file is faster than re-parsing the old database in
+place. On our machine, for the 1.67 upgrade, a fresh build of Win32 (6966
+files) and Win64 (7162 files) took about 1 h 50 min to 1 h 55 min each, against
+about 2.5 hours each for an update or in-place re-parse.
+
+**From 1.68: `index --all --fresh`.** One command rebuilds every platform
+library of the manifest from scratch, all platforms in parallel:
+
+```
+drag-lint index --all --fresh --dry-run           # the plan and the preflight verdicts; writes nothing
+drag-lint index --all --fresh                     # every platform library, in parallel
+drag-lint index --all --fresh --platform win64    # one platform
+drag-lint index --all --fresh --sequential        # one platform after the other
+drag-lint index --all --fresh --no-keep           # delete the old copy after a successful swap
+```
+
+What it does:
+
+* One child engine per platform library. Each builds a NEW file,
+  `<db>.fresh`, next to the live database. The live database keeps answering
+  queries the whole time.
+* When a child finishes cleanly, the old files (`-wal` and `-shm` included) are
+  renamed to `<db>.before-fresh` and the new file becomes `<db>`. If an older
+  `.before-fresh` copy is there, it is replaced: one old copy is kept.
+  `--no-keep` deletes the old copy after the swap.
+* If a child fails, is killed or is stopped, the live database stays as it was.
+  Its `<db>.fresh` file stays too. Run the same command again: the build
+  resumes file by file and then swaps.
+* Each child writes its output to `<db>.fresh.log`. The command prints one
+  progress line per platform every 60 seconds (`--progress-sec <n>`): files
+  done / total and an ETA. The total is the file count of the old database. At
+  the end it prints one summary line per platform.
+* Exit code: 0 when every platform was swapped in, 1 when any platform failed
+  (that platform's old database is still live), 2 when the preflight refused,
+  4 when `stop-now` stopped the run.
+
+The preflight runs before anything is written. `--dry-run` prints it and stops:
+
+| Check | Threshold | Result |
+|---|---|---|
+| A library database is held open (an engine, the IDE plugin, an editor) | the file cannot be opened without sharing | refused, exit 2. Run `drag-lint ide-release --seconds 900`, then `drag-lint stop-now --db <db>`, then run again |
+| Another index run is writing a library database | its `.indexing.lock` | refused, exit 2 |
+| Disk, per drive | the old size + 25 % for each new file (4 GB when there is no old database), minus what a part-built `.fresh` file already holds | refused, exit 2, when the free space is smaller |
+| Free RAM | about 3 GB per child (the 1.67 run: two children together used about 5.5 GB working set) | fewer children at once, with a WARNING; one at a time when only one fits |
+
+Set `DRAGLINT_FRESH_MB_PER_JOB` to change the 3 GB per child.
+
+If the database is opened again while the build runs (you restart the IDE),
+the build still finishes, but the swap is refused. The summary says
+"built, NOT swapped". Release the database as above and run the same command
+again: every file is up to date, so it only swaps.
+
+**Older versions (before 1.68), or as a fallback.** Stop everything that holds
+the database, move the old files aside, let the normal index command create a
+new database, then decide about the old copy.
+
+1. Stop what holds the database (see e). Close the IDE or hold its plugin, stop
+   running engines:
+
+   ```
+   drag-lint ide-release --seconds 900
+   drag-lint stop-now --dry-run
+   drag-lint stop-now --wait 30
+   ```
+
+2. Move the old database aside. A SQLite database may have two side files,
+   `-wal` and `-shm`; move all that exist. Example for Win64 (take the path
+   from `resolve-dbs --platform win64`):
+
+   ```
+   $db = '<path to library-Win64-D13.sqlite>'
+   foreach ($ext in '', '-wal', '-shm') {
+     if (Test-Path -LiteralPath "$db$ext") {
+       Move-Item -LiteralPath "$db$ext" -Destination "$db.before-fresh$ext"
+     }
+   }
+   ```
+
+3. Build the new one. The file is created empty and filled by the normal run:
+
+   ```
+   drag-lint index --all --only Library --platform win64
+   ```
+
+4. Check it, then decide about the `.before-fresh` copy:
+
+   ```
+   drag-lint info --json --db <library database>      # verdict: current
+   ```
+
+   * **Keep** it until you have worked with the new index; it needs the disk
+     space of one library database (several GB per platform) and drag-lint opens only the database named in the manifest, so the copy is never used.
+   * **Restore** it (the new build failed or was stopped for good): stop engines
+     as in step 1, delete or move away the new files, then move each
+     `.before-fresh` file back to its old name, `-wal` and `-shm` included.
+   * **Delete** it once you are satisfied: `Remove-Item -Path
+     "$db.before-fresh*"`.
+
+An alternative that keeps the same file is `--rebuild`
+(`index --all --only Library --platform win64 --rebuild`): it empties the
+database of source rows first, then walks everything. We did not time it
+against the fresh-file way; the measured speed-up above is for a fresh file.
+
+### e. Win32 and Win64 in parallel
+
+From 1.68, `index --all --fresh` (see d) runs the platforms in parallel for
+you, from scratch. For an in-place update or re-parse, or on an older version:
+the two platforms use two different databases, so two processes can run at the
+same time: open two terminals and run one command in each.
+
+```
+drag-lint index --all --only Library --platform win32 --jobs 1
+drag-lint index --all --only Library --platform win64 --jobs 1
+```
+
+Our 1.67 run used one job per platform. Notes:
+
+* **Memory.** Plan on about 3 GB working set per process, about 5.5 GB for the
+  two. On our machine free RAM fell to about 4 GB during the run.
+* **CPU.** Each process is CPU-bound and uses about one core per job; two
+  processes plus a Defender scan (see "After an upgrade" above) can keep the whole PC busy. Do not start a project index at the same time: projects wait for
+  the library.
+* **Close the IDE and the language server first**, or hold them:
+  `drag-lint ide-release --seconds 900` stops the IDE plugin respawning
+  `drag-lint.exe` for 15 minutes (`--status` shows the hold, `--resume` ends
+  it), then `drag-lint stop-now --wait 30` asks running engines to close their
+  stores. `--dry-run` lists them first. A run that is stopped this way ends
+  between files and the same command resumes it.
+* Do not run two commands for the SAME platform: they would share one database.
 
 ---
 

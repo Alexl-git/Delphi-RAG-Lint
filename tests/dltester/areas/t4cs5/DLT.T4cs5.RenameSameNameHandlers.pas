@@ -37,7 +37,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   DLT.Process,
-  DLT.T4cs5.Common;
+  DLT.T4cs5.Common;  // dl:ok uses-global-census@34d1 -- REVIEWED 2026-12-07 LINT168: the twin names only the s5_ungated const of the shared Common unit by design: Common is the one fixture-constants unit of the area and the twins must stay independent of its other helpers
 
 const
   IDS: array[0..29] of string = ('J index exits 0', 'json exits 0', 'json edit set is exact', 'json has no Unit2 edit', 'json has no Unit4 edit',

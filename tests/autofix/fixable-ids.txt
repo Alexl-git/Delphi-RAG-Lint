@@ -158,3 +158,4 @@ explicit-tobject-inheritance
 free-then-nil-to-freeandnil
 pascal-style-result
 use-last-element
+param-name-mismatch

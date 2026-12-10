@@ -34,8 +34,8 @@ project folder -- still live under `C:\Projects\.drag-lint\`:
 | `ORM3-Micronite2027` | `C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite` (+ seven more `ORM3-*` DBs, each in its own project's `_D-RAG`) |
 | `SQL` | `C:\Projects\DB\SQL\drag-lint-sql.sqlite` |
 | `DragLint-Cli` | `C:\Projects\Delphi-RAG-lint\src\cli\_D-RAG\drag-lint.sqlite` (+ `DragLint-Wizard`, `DragLint-Tests`, `DragLint-CorpusScan`, each in their own project's `_D-RAG`) |
-| `Library[Win32]` | `C:\Projects\.drag-lint\library-Win32.sqlite` |
-| `Library[Win64]` | `C:\Projects\.drag-lint\library-Win64.sqlite` |
+| `Library[Win32]` | `C:\Projects\.drag-lint\library-Win32-D13.sqlite` |
+| `Library[Win64]` | `C:\Projects\.drag-lint\library-Win64-D13.sqlite` |
 
 Run `drag-lint resolve-dbs --platform <p>` for the authoritative list, or
 `resolve-dbs --project <x.dproj>` / `--in <x.pas>` to resolve one target.

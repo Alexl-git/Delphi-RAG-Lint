@@ -210,7 +210,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1CmpStoreCheck', AllIds);
+  TC4Registry.Add('T1CmpStoreCheck', AllIds);  // dl:ok heavy-initialization@4f20 -- REVIEWED 2026-12-07 LINT168: DUnitX fixture registration: the initialization section reads the runner fixture once to build the expected-result registry, this is test code that only the DLTester1 runner links
   TDUnitX.RegisterTestFixture(TDLT4cs5V151CmpStoreRulesTest);
 
 end.

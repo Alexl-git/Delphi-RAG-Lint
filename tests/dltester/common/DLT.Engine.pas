@@ -22,6 +22,11 @@ unit DLT.Engine;
 /// verbs that read stdin (serve, lsp), and anything whose contract is the process itself (start-up cost,
 /// exit on a closed pipe). Thread-safety: one Run at a time per process; a call from a
 /// second thread raises EDLEngineBusy. Parallelism is by process (DUnitX shards).</para>
+/// <para>Exe mode (DTEST-PARITY P4, GATE-B): with DLTESTER_ENGINE_MODE=exe, Run spawns the
+/// black-box engine (TDLPaths.EngineExe: DLTESTER_ENGINE_EXE, else the tree's build) through
+/// DLT.Process with the same argv, work dir and environment, and returns the same TDLRunResult.
+/// The release battery runs exe mode; in-process stays the fast developer mode (owner Q5).
+/// Every in-process Run is counted (InProcCount); every exe-mode Run is a DLT.Process spawn.</para>
 /// </remarks>
 
 interface
@@ -54,19 +59,46 @@ type
   /// <summary>Raised when Run is entered while another Run is in flight.</summary>
   EDLEngineBusy = class(Exception);
 
-  /// <summary>In-process drag-lint verb runner (route W).</summary>
+  /// <summary>Raised when DLTESTER_ENGINE_MODE holds an unknown value, or exe mode finds no engine exe.</summary>
+  EDLEngineMode = class(Exception);
+
+  /// <summary>How TDLEngine.Run reaches the engine.</summary>
+  TDLEngineMode = (
+    /// <summary>In this process (route W, the default).</summary>
+    emInProc,
+    /// <summary>A spawned drag-lint.exe (DLTESTER_ENGINE_MODE=exe).</summary>
+    emExe);
+
+  /// <summary>drag-lint verb runner: in-process (route W) or, in exe mode, a spawned engine.</summary>
   TDLEngine = class
+  private
+    class function RunExe(const pArgs: array of string; const pWorkDir: string): TDLRunResult;
   public
-    /// <summary>Runs `drag-lint &lt;pArgs...&gt;` in this process.</summary>
+    /// <summary>Runs `drag-lint &lt;pArgs...&gt;` in this process, or in exe mode as a child process.</summary>
     /// <param name="pArgs">The verb and its arguments, unquoted (as a PowerShell `&amp; $Exe @args` call
     /// would pass them). An argument may contain spaces but not a double quote, and may not be
     /// empty -- the Delphi RTL's ParamStr cannot carry either, in or out of process.</param>
     /// <param name="pWorkDir">Current directory for the call ('' = keep); restored afterwards.
     /// Tests pass a scratch dir so no drag-lint.json above the cwd is picked up.</param>
-    /// <returns>Exit code, captured stdout / stderr, elapsed time.</returns>
-    /// <exception cref="EArgumentException">An argument is empty or contains a double quote.</exception>
-    /// <exception cref="EDLEngineBusy">Another Run is in flight.</exception>
+    /// <returns>Exit code, captured stdout / stderr, elapsed time. In exe mode a child killed at
+    /// the ENGINE_EXE_TIMEOUT_MS limit gives ExitCode -1 and an Escaped text naming the timeout.</returns>
+    /// <exception cref="EArgumentException">An argument is empty or contains a double quote (both modes).</exception>
+    /// <exception cref="EDLEngineBusy">In-process only: another Run is in flight.</exception>
+    /// <exception cref="EDLEngineMode">DLTESTER_ENGINE_MODE is unknown, or exe mode finds no engine exe.</exception>
+    /// <exception cref="EDirectoryNotFoundException">pWorkDir is given and does not exist (both modes).</exception>
     class function Run(const pArgs: array of string; const pWorkDir: string = ''): TDLRunResult;
+    /// <summary>The mode Run uses now, read from DLTESTER_ENGINE_MODE on every call.</summary>
+    /// <returns>emInProc for '' or 'inproc', emExe for 'exe' (case-insensitive).</returns>
+    /// <exception cref="EDLEngineMode">Any other value: a typo must not silently run in-process.</exception>
+    class function Mode: TDLEngineMode;
+    /// <summary>The mode as written in results.tsv's RUN-START line.</summary>
+    /// <returns>'inproc' or 'exe'.</returns>
+    /// <exception cref="EDLEngineMode">As for Mode.</exception>
+    class function ModeText: string;
+    /// <summary>How many in-process Runs this process has made (exe-mode Runs are not counted
+    /// here; they are DLT.Process spawns). Monotonic; the results logger takes a per-test delta.</summary>
+    /// <returns>The running count.</returns>
+    class function InProcCount: Int64;
     /// <summary>The command line Run hands the CLI for pArgs.</summary>
     /// <param name="pArgs">As for Run.</param>
     /// <returns>'"&lt;exe&gt;" arg1 "arg 2" ...'.</returns>
@@ -86,6 +118,8 @@ uses
   System.IOUtils,
   System.SyncObjs,
   DLT.WorkDir,
+  DLT.Paths,
+  DLT.Process,
   DRagLint.CLI,
   DRagLint.Core.ControlChannel,
   DRagLint.Lint.QueryRules;
@@ -93,12 +127,20 @@ uses
 type
   TGetCommandLineW = function: PWideChar; stdcall;
 
+const
+  ENGINE_MODE_VAR = 'DLTESTER_ENGINE_MODE';
+  MODE_INPROC = 'inproc';
+  MODE_EXE = 'exe';
+  { One exe-mode verb may index a whole fixture tree; in-process has no limit at all. }
+  ENGINE_EXE_TIMEOUT_MS = 30 * 60 * 1000;
+
 var
   GRealGetCommandLineW: TGetCommandLineW;
   GFakeCommandLine    : string;
   GHookInstalled      : Boolean;
   GHookTried          : Boolean;
   GBusy               : Integer;
+  GInProcCount        : Int64;
 
 function HookedGetCommandLineW: PWideChar; stdcall;
 begin
@@ -213,6 +255,42 @@ begin
   Result:= GHookInstalled;
 end;
 
+class function TDLEngine.Mode: TDLEngineMode;
+begin
+  var V: string:= GetEnvironmentVariable(ENGINE_MODE_VAR).Trim;
+  if (V = '') or SameText(V, MODE_INPROC) then Exit(emInProc);
+  if SameText(V, MODE_EXE) then Exit(emExe);
+  raise EDLEngineMode.CreateFmt('DLT.Engine: %s=%s is not %s or %s', [ENGINE_MODE_VAR, V, MODE_INPROC, MODE_EXE]);
+end;
+
+class function TDLEngine.ModeText: string;
+begin
+  Result:= if Mode = emExe then MODE_EXE else MODE_INPROC;
+end;
+
+class function TDLEngine.InProcCount: Int64;
+begin
+  Result:= TInterlocked.Read(GInProcCount);
+end;
+
+class function TDLEngine.RunExe(const pArgs: array of string; const pWorkDir: string): TDLRunResult;
+begin
+  Result:= Default(TDLRunResult);
+  CommandLineFor(pArgs); { the same argument rules as in-process: a twin must not pass in one mode only }
+  if (pWorkDir <> '') and not TDirectory.Exists(pWorkDir) then
+    raise EDirectoryNotFoundException.Create('DLT.Engine: work dir not found: ' + pWorkDir);
+  var Exe: string:= TDLPaths.EngineExe;
+  if Exe = '' then
+    raise EDLEngineMode.Create('DLT.Engine: exe mode found no engine (set DLTESTER_ENGINE_EXE or build src\cli)');
+  var P: TDLProcResult:= TDLProcess.Run(Exe, pArgs, pWorkDir, ENGINE_EXE_TIMEOUT_MS);
+  Result.ExitCode:= P.ExitCode;
+  Result.StdOut:= P.StdOut;
+  Result.StdErr:= P.StdErr;
+  Result.ElapsedMs:= P.ElapsedMs;
+  if P.TimedOut then
+    Result.Escaped:= Format('DLT.Engine: exe mode killed %s after %d ms', [ExtractFileName(Exe), ENGINE_EXE_TIMEOUT_MS]);
+end;
+
 class function TDLEngine.Run(const pArgs: array of string; const pWorkDir: string): TDLRunResult;
 var
   OutPath, ErrPath: string;
@@ -223,6 +301,7 @@ var
   OldExitCode     : Integer;
   Sw              : TStopwatch;
 begin
+  if Mode = emExe then Exit(RunExe(pArgs, pWorkDir));
   Result:= Default(TDLRunResult);
   var CmdLine: string:= CommandLineFor(pArgs);
   if TInterlocked.CompareExchange(GBusy, 1, 0) <> 0 then
@@ -257,6 +336,7 @@ begin
       if (pWorkDir <> '') and not SetCurrentDir(pWorkDir) then
         raise EDirectoryNotFoundException.Create('DLT.Engine: work dir not found: ' + pWorkDir);
       GFakeCommandLine:= CmdLine;
+      TInterlocked.Increment(GInProcCount);
       { The CLI dpr's two lines before Run (drag-lint.dpr): one number format. }
       FormatSettings.DecimalSeparator:= '.';  // dl:ok global-formatsettings-modified@b707 -- REVIEWED 2026-12-02 DTEST0: the in-process twin of drag-lint.dpr's own first statement; the engine prints through the global
       FormatSettings.ThousandSeparator:= ',';  // dl:ok global-formatsettings-modified@5da9 -- REVIEWED 2026-12-02 DTEST0: the in-process twin of drag-lint.dpr's own second statement

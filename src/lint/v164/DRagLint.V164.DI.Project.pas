@@ -281,6 +281,12 @@ type
     FByFile    : TObjectDictionary<Int64, TList<Int64>>;
     FLive      : TDictionary<Int64, Boolean>;
     FLines     : TDictionary<string, TArray<string>>;
+    { 1.68 LINTPERF3: SymbolIdsNamed answers (a lower(name) scan of every symbol per call) and the
+      call index IsLive walks (one scan of every reference per BFS level before). }
+    FIdsNamed  : TDictionary<string, TArray<Int64>>;
+    FBoundCallers: TObjectDictionary<Int64, TList<Int64>>;   { routine id -> enclosing ids of the refs whose call edge targets it }
+    FNameCallers : TObjectDictionary<string, TList<Int64>>;  { lower routine name -> enclosing ids of the refs of that name with no call edge }
+    procedure LoadCallIndex;
     function Query(const ASql: string): TFDQuery;
     function SourceSpan(const APath: string; AFrom, ATo: Integer): string;
     function OwnerOf(AFileId: Int64; ALine: Integer): Int64;
@@ -429,6 +435,7 @@ begin
   FByFile := TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   FLive := TDictionary<Int64, Boolean>.Create;
   FLines := TDictionary<string, TArray<string>>.Create;
+  FIdsNamed := TDictionary<string, TArray<Int64>>.Create;
   FConn := TFDConnection.Create(nil);
   ConnectReadOnly(FConn, ADbPath);
   var Q := Query('SELECT 1 FROM symbols WHERE kind = ''program'' LIMIT 1');
@@ -445,6 +452,9 @@ end;
 destructor TDiProject.Destroy;
 begin
   FConn.Free;
+  FNameCallers.Free;
+  FBoundCallers.Free;
+  FIdsNamed.Free;
   FLines.Free;
   FLive.Free;
   FByFile.Free;
@@ -624,28 +634,42 @@ var
   Next    : TList<Int64>;
   ByName  : TObjectDictionary<string, TList<Int64>>;
   Id, Encl, Target: Int64;
-  Names, Ids: string;
-  Q       : TFDQuery;
-  Hits    : TList<Int64>;
   Same    : TList<Int64>;
+  Callers : TList<Int64>;
   R       : TDiRoutine;
+  Live    : Boolean;
+
+  { One (callee, caller) pair, judged as one row of the old per-level query. True = stop: live. }
+  function Visit(ACallee, ACaller: Int64): Boolean;
+  begin
+    Result := False;
+    if ACaller = ACallee then Exit;  // recursion is no caller
+    if not FRoutines.ContainsKey(ACaller) then
+    begin
+      Live := True;  // program body, initialization, event binding, declaration
+      Exit(True);
+    end;
+    if not Visited.ContainsKey(ACaller) then
+    begin
+      Visited.Add(ACaller, True);
+      Next.Add(ACaller);
+    end;
+  end;
+
 begin
   if (ARoutine = 0) or not FHasProgram then Exit(True);
   if FLive.TryGetValue(ARoutine, Result) then Exit;
-  Result := False;
+  Live := False;
   Visited := TDictionary<Int64, Boolean>.Create;
   Frontier := TList<Int64>.Create;
   Next := TList<Int64>.Create;
   ByName := TObjectDictionary<string, TList<Int64>>.Create([doOwnsValues]);
-  Hits := TList<Int64>.Create;
   try
     Visited.Add(ARoutine, True);
     Frontier.Add(ARoutine);
-    while (Frontier.Count > 0) and not Result do
+    while (Frontier.Count > 0) and not Live do
     begin
       ByName.Clear;
-      Names := '';
-      Ids := '';
       for Id in Frontier do
       begin
         if not FRoutines.TryGetValue(Id, R) or R.Root then Exit(True);
@@ -654,61 +678,107 @@ begin
         begin
           Same := TList<Int64>.Create;
           ByName.Add(N, Same);
-          Names := Names + (if Names = '' then '' else ', ') + QuotedStr(N);
         end;
         Same.Add(Id);
-        Ids := Ids + (if Ids = '' then '' else ', ') + Id.ToString;
       end;
       Next.Clear;
-      Q := Query('SELECT lower(r.name_text), COALESCE(r.enclosing_symbol_id, 0), COALESCE(ce.target_symbol_id, 0) ' +
-        'FROM refs r LEFT JOIN call_edges ce ON ce.ref_id = r.id ' +
-        'WHERE lower(r.name_text) IN (' + Names + ') OR ce.target_symbol_id IN (' + Ids + ')');
-      try
-        while not Q.Eof and not Result do
-        begin
-          Encl := Q.Fields[1].AsLargeInt;
-          Target := Q.Fields[2].AsLargeInt;
-          Hits.Clear;
-          if Target <> 0 then
-          begin
-            if Frontier.Contains(Target) then Hits.Add(Target);
-          end
-          else if ByName.TryGetValue(Q.Fields[0].AsString, Same) then
-            Hits.AddRange(Same);
-          for Id in Hits do
-          begin
-            if Encl = Id then Continue;  // recursion is no caller
-            if not FRoutines.ContainsKey(Encl) then
-            begin
-              Result := True;  // program body, initialization, event binding, declaration
-              Break;
-            end;
-            if not Visited.ContainsKey(Encl) then
-            begin
-              Visited.Add(Encl, True);
-              Next.Add(Encl);
-            end;
-          end;
-          Q.Next;
-        end;
-      finally
-        Q.Free;
+      { 1.68 LINTPERF3: the rows of the query this replaced -- refs named like a frontier routine
+        with no call edge, and refs whose call edge targets one -- read from the call index loaded
+        once (it scanned every reference per level). Each (caller, callee) pair is judged exactly
+        as the row was; the level's outcome does not depend on the order the pairs come in. }
+      LoadCallIndex;
+      for Target in Frontier do
+      begin
+        if Live then Break;
+        if FBoundCallers.TryGetValue(Target, Callers) then
+          for Encl in Callers do
+            if Visit(Target, Encl) then Break;
       end;
-      if Visited.Count > REACH_NODE_BUDGET then Result := True;  // undecided: never report it
+      for var Pair: TPair<string, TList<Int64>> in ByName do
+      begin
+        if Live then Break;
+        if FNameCallers.TryGetValue(Pair.Key, Callers) then
+          for Encl in Callers do
+          begin
+            for Id in Pair.Value do
+              if Visit(Id, Encl) then Break;
+            if Live then Break;
+          end;
+      end;
+      if Visited.Count > REACH_NODE_BUDGET then Live := True;  // undecided: never report it
       Frontier.Clear;
       Frontier.AddRange(Next);
     end;
+    Result := Live;
     if Result then FLive.AddOrSetValue(ARoutine, True)
     else
       for Id in Visited.Keys do FLive.AddOrSetValue(Id, False);  // the whole closure has no root
   finally
-    Hits.Free;
     ByName.Free;
     Next.Free;
     Frontier.Free;
     Visited.Free;
   end;
   if Result then FLive.AddOrSetValue(ARoutine, True);
+end;
+
+procedure TDiProject.LoadCallIndex;
+var
+  Names : TDictionary<string, Boolean>;
+  R     : TDiRoutine;
+  Q     : TFDQuery;
+  List  : TList<Int64>;
+  Name  : string;
+  Encl, Target: Int64;
+begin
+  if FBoundCallers <> nil then Exit;
+  FBoundCallers := TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
+  FNameCallers := TObjectDictionary<string, TList<Int64>>.Create([doOwnsValues]);
+  Names := TDictionary<string, Boolean>.Create;
+  try
+    for R in FRoutines.Values do Names.AddOrSetValue(LowerCase(R.Name), True);
+    { the old per-level query's columns, every row once; only the rows a frontier (always routines of
+      FRoutines) can ever match are kept: a call edge into a routine, or an edge-less ref named like one }
+    Q := Query('SELECT lower(r.name_text), COALESCE(r.enclosing_symbol_id, 0), COALESCE(ce.target_symbol_id, 0) ' +
+      'FROM refs r LEFT JOIN call_edges ce ON ce.ref_id = r.id');
+    try
+      while not Q.Eof do
+      begin
+        Encl := Q.Fields[1].AsLargeInt;
+        Target := Q.Fields[2].AsLargeInt;
+        if Target <> 0 then
+        begin
+          if FRoutines.ContainsKey(Target) then
+          begin
+            if not FBoundCallers.TryGetValue(Target, List) then
+            begin
+              List := TList<Int64>.Create;
+              FBoundCallers.Add(Target, List);
+            end;
+            List.Add(Encl);
+          end;
+        end
+        else
+        begin
+          Name := Q.Fields[0].AsString;
+          if Names.ContainsKey(Name) then
+          begin
+            if not FNameCallers.TryGetValue(Name, List) then
+            begin
+              List := TList<Int64>.Create;
+              FNameCallers.Add(Name, List);
+            end;
+            List.Add(Encl);
+          end;
+        end;
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  finally
+    Names.Free;
+  end;
 end;
 
 function TDiProject.OwnerLabel(AOwner: Int64; const APath: string): string;
@@ -745,6 +815,7 @@ function TDiProject.SymbolIdsNamed(const ANorm, AKindsSql: string): TArray<Int64
 var
   Q: TFDQuery;
 begin
+  if FIdsNamed.TryGetValue(ANorm + #1 + AKindsSql, Result) then Exit;  { the index is read-only for the run }
   Result := nil;
   Q := Query('SELECT id FROM symbols WHERE lower(name) = ' + QuotedStr(ANorm) + ' AND kind IN ' + AKindsSql);
   try
@@ -756,6 +827,7 @@ begin
   finally
     Q.Free;
   end;
+  FIdsNamed.Add(ANorm + #1 + AKindsSql, Result);
 end;
 
 procedure TDiProject.AncestorClosure(const AStart: TArray<Int64>; ANames: TDictionary<string, Boolean>; out AUnknownLeaf: Boolean);

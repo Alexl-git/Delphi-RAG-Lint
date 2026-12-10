@@ -31,7 +31,7 @@ begin
     LintChildTimeoutMs('C:\P\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite'), 8000);
   Check('no owning index -> 8000 ms', LintChildTimeoutMs(''), 8000);
   Check('platform library index -> 16000 ms',
-    LintChildTimeoutMs('C:\Projects\.drag-lint\library-Win64.sqlite'), 16000);
+    LintChildTimeoutMs('C:\Projects\.drag-lint\library-Win64-D13.sqlite'), 16000);
   Check('library test is case-insensitive -> 16000 ms',
     LintChildTimeoutMs('C:\X\LIBRARY-Win32.SQLITE'), 16000);
   Check('only the FILE name counts, not a library-* folder -> 8000 ms',

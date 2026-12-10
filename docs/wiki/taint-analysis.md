@@ -16,6 +16,38 @@ Since 1.52.3 a value that a routine writes into **one field** of a `var` / `out`
 ## Catalogues
 The sources, sinks, propagators and sanitizers are JSON files shipped in `rules\`: `taint-sources.json`, `taint-sinks.json`, `taint-propagators.json`. The `taint` object of `drag-lint-lint.json` extends them (`sources`, `sinks`, `propagators`, `sanitizers`, `disable`, `max_depth`, `lib_depth`, `max_rounds`, `follow_ambiguous`, `weak_receiver_regex`, `weak_severity_drop`, `max_paths_per_sink`, `second_order`). A source row can name `categories` and `trusted_args`: the command line, a dropped file and a file dialog are not path-traversal sources, and `ParamStr(0)` is the module path, not user input. `GetEnvironmentVariable` is a source by default (a service may read a variable a lower-privileged user sets); a project whose environment is operator-set switches it off per project with `"taint": { "disable": ["getenvironmentvariable"] }` in its `drag-lint-lint.json` (drag-lint's own config does).
 
+## Database columns are sources (1.68)
+
+Since 1.68 (G-73) a value read from a database column is a taint source by default -- second-order
+injection: text that was stored earlier comes back from the database into a query, a command line, a
+path or HTML. The catalogue rows are `db-field-asstring` (`TField.AsString`), `db-field-value`
+(`TField.Value`), `db-field-aswidestring`, `db-field-asansistring`, `db-field-asvariant` and
+`db-dataset-fieldvalues` (`TDataSet.FieldValues`); a descendant field class (`TStringField`) counts.
+`Q.FieldByName('NAME').AsString` and `Q.Fields[0].AsString` count too: the walk reads the member chained
+after the call, also when the index bound that member only in the platform library (refs.external_target). `AsInteger`, `AsFloat` and the other typed accessors are not sources. The sources are
+weak, so a finding they start is a warning, not an error.
+
+**SQL injection only.** A database column feeds ONLY the SQL-injection rule: the six rows carry
+`"categories": ["sql"]`, so under the command-injection and path-traversal rules a column value is trusted and the branch stops clean (a stored file name reaching `ShellExecute` or a file API gives no finding). Any other source still reaches those sinks. To widen a column to another rule, add a `taint.sources` row of your own with the wider `categories`.
+
+Before 1.68 these rows shipped `"enabled": false` and `second_order: true` turned them on; that key
+still exists for config rows. A project that trusts its database turns them off in its
+`drag-lint-lint.json`:
+
+```
+{ "taint": { "disable": ["db-field-asstring", "db-field-value", "db-field-aswidestring",
+                         "db-field-asansistring", "db-field-asvariant", "db-dataset-fieldvalues"] } }
+```
+
+## An existence check lowers a command finding to a hint (1.68)
+
+Since 1.68 (FP151-5) a `taint-command-injection` finding whose tainted value is checked with
+`FileExists`, `DirectoryExists`, `TFile.Exists` or `TDirectory.Exists` earlier in the same routine is
+reported at severity **hint** instead of error. The sink line must name the checked identifier, or a
+local assigned from it after the check (`CmdLine := '"' + AExe + '" ' + AArgs`). The finding is not
+dropped: an existence check proves the program is there, not that the command line is safe, so it is
+not a sanitizer. A check on another value (a config file) does not count.
+
 ## Reaching it in the IDE
 No dedicated IDE surface. The findings appear with the other lint findings of the project.
 

@@ -30,7 +30,8 @@ type
   TUcIdentCounts = TDictionary<string, Integer>;
 
 /// <summary>True when AClass is a control class with a default event that ruling D12
-/// reports (buttons, menu and toolbar items, check / radio boxes, edits, combos, lists).</summary>
+/// reports (buttons, menu and toolbar items, check / radio boxes, edits, combos, lists; since
+/// 1.68 also list / tree views, grids, data-aware editors and more DevExpress editors).</summary>
 /// <param name="AClass">The .dfm class name, e.g. TButton; compared case-insensitively.</param>
 /// <returns>False for every passive class (labels, panels, bevels, layout items ...).</returns>
 /// <remarks>
@@ -109,18 +110,39 @@ function UcIdentCount(const ACounts: TUcIdentCounts; const AName: string): Integ
 /// </remarks>
 function UcNamesReferenced(const AStore: ISymbolStore; const ANames: TArray<string>): TArray<Boolean>;
 
+/// <summary>For each control name of one form: True when the project index references that
+/// control -- by symbol where the index can tell (1.68 G-69), by name otherwise.</summary>
+/// <param name="AStore">The project index; must not be nil.</param>
+/// <param name="APath">The form unit (.pas) as the index records it.</param>
+/// <param name="AFormClass">The form class the .dfm root names (TMyForm); '' = no class known.</param>
+/// <param name="ANames">Control names of that form.</param>
+/// <returns>One flag per name, same order.</returns>
+/// <remarks>
+/// Starts from <see cref="UcNamesReferenced"/>. For a name with references, when the index
+/// holds the form class of APath and its field of that name, a reference counts only when it is
+/// bound to that field (a use from code, a descendant form or another unit) or bound to nothing
+/// (unresolved -- kept on the silent side). A reference the index bound to ANOTHER symbol -- the
+/// same-named control of another form -- no longer hides a dead control. Without the class or
+/// the field in the index the by-name answer stands. Read-only.
+/// </remarks>
+function UcControlsReferenced(const AStore: ISymbolStore; const APath, AFormClass: string;
+  const ANames: TArray<string>): TArray<Boolean>;
+
 implementation
 
 uses
   System.SysUtils
   , System.StrUtils
   , System.Math
+  , DRagLint.Core.Model
   , DRagLint.V151.Dfm.Common
   ;
 
 const
-  { Ruling D12: controls whose purpose is an event (their default event). Lower case. }
-  DEFAULT_EVENT_CLASSES: array[0..45] of string = (
+  { Ruling D12: controls whose purpose is an event (their default event). Lower case. The second
+    block is 1.68 G-69 (list / tree views, grids, data-aware editors -- wired by DataSource /
+    DataField / DataBinding -- and more DevExpress editors and bar items). }
+  DEFAULT_EVENT_CLASSES: array[0..103] of string = (
     'tbutton', 'tbitbtn', 'tspeedbutton', 'ttoolbutton', 'tmenuitem',
     'tcheckbox', 'tradiobutton', 'tradiogroup', 'tedit', 'tmaskedit',
     'tlabelededit', 'tbuttonededit', 'tmemo', 'trichedit', 'tcombobox',
@@ -130,7 +152,18 @@ const
     'tcxcombobox', 'tcxspinedit', 'tcxdateedit', 'tcxcurrencyedit', 'tcxcalcedit',
     'tcxbuttonedit', 'tcxlookupcombobox', 'tcxchecklistbox', 'tcxlistbox', 'tcxtrackbar',
     'tcxtimeedit', 'tcxcheckcombobox', 'tcxhyperlinkedit', 'tdxbarbutton', 'tdxbarlargebutton',
-    'tdxbarcombo', 'tdxbaredit');
+    'tdxbarcombo', 'tdxbaredit',
+    'tlistview', 'ttreeview', 'tcolorbox', 'tscrollbar', 'thotkey', 'ttoggleswitch', 'tsearchbox',
+    'tnumberbox', 'tstringgrid', 'tdrawgrid', 'tvaluelisteditor', 'tbuttongroup', 'tcategorybuttons',
+    'tdbedit', 'tdbmemo', 'tdbcombobox', 'tdbcheckbox', 'tdbradiogroup', 'tdblistbox',
+    'tdblookupcombobox', 'tdblookuplistbox', 'tdbrichedit', 'tdbgrid', 'tdbnavigator',
+    'tcximagecombobox', 'tcxblobedit', 'tcxpopupedit', 'tcxextlookupcombobox', 'tcxcolorcombobox',
+    'tcxfontnamecombobox', 'tcxmruedit', 'tcxrichedit', 'tcxspinbutton', 'tcxzoomtrackbar',
+    'tcxlistview', 'tcxtreeview', 'tcxcheckgroup', 'tcxdbtextedit', 'tcxdbmaskedit', 'tcxdbmemo',
+    'tcxdbcombobox', 'tcxdbcheckbox', 'tcxdbradiogroup', 'tcxdbspinedit', 'tcxdbdateedit',
+    'tcxdbcurrencyedit', 'tcxdbcalcedit', 'tcxdbbuttonedit', 'tcxdblookupcombobox',
+    'tcxdbimagecombobox', 'tcxdbtimeedit', 'tcxdbcheckcombobox', 'tcxdbblobedit', 'tcxdbrichedit',
+    'tdxbarspinedit', 'tdxbardatecombo', 'tcxbaredititem', 'tdxtoggleswitch');
 
   { Properties of ANOTHER node that bind this control (LiveBindings links). Lower case. }
   BINDING_REF_PROPS: array[0..3] of string = ('control', 'component', 'sourcecomponent', 'controlcomponent');
@@ -240,6 +273,51 @@ begin
   var Counts: TArray<Integer>:= AStore.CountCallerSitesByNames(ANames);
   for var I: Integer:= 0 to High(ANames) do
     Result[I]:= (I <= High(Counts)) and (Counts[I] > 0);
+end;
+
+/// The id of field AName of class AFormClass among the symbols of one file; 0 when the
+/// index does not hold both.
+function FormFieldId(const ASyms: TArray<TSymbol>; const AFormClass, AName: string): Int64;
+begin
+  Result:= 0;
+  var ClassId: Int64:= 0;
+  for var S: TSymbol in ASyms do
+    if (S.Kind in [skClass, skForm]) and SameText(S.Name, AFormClass) then
+    begin
+      ClassId:= S.Id;
+      Break;
+    end;
+  if ClassId = 0 then Exit;
+  for var S: TSymbol in ASyms do
+    if (S.ParentId = ClassId) and SameText(S.Name, AName) then Exit(S.Id);
+end;
+
+/// True when one of ARefs is bound to AFieldId or to nothing (unresolved).
+function RefsReachField(const ARefs: TArray<TReference>; AFieldId: Int64): Boolean;
+begin
+  for var R: TReference in ARefs do
+    if (R.SymbolId = 0) or (R.SymbolId = AFieldId) then Exit(True);
+  Result:= False;
+end;
+
+function UcControlsReferenced(const AStore: ISymbolStore; const APath, AFormClass: string;
+  const ANames: TArray<string>): TArray<Boolean>;
+begin
+  Result:= UcNamesReferenced(AStore, ANames);
+  if AFormClass = '' then Exit;
+  var Syms: TArray<TSymbol>:= nil;
+  var Loaded: Boolean:= False;
+  for var I: Integer:= 0 to High(ANames) do
+  begin
+    if not Result[I] then Continue;
+    if not Loaded then
+    begin
+      Syms:= AStore.FindSymbolsByFile(APath);
+      Loaded:= True;
+    end;
+    var FieldId: Int64:= FormFieldId(Syms, AFormClass, ANames[I]);
+    if FieldId <> 0 then Result[I]:= RefsReachField(AStore.FindCallersByName(ANames[I]), FieldId);
+  end;
 end;
 
 end.

@@ -92,7 +92,7 @@ begin
 end;
 
 /// <summary>The runner's FoundBy: the id of the symbol with that name hex, then `query --name` must list it once as an exact match.</summary>
-procedure FoundBy(pRec: TC4Rec; pFx: TC4Fx; const pDb, pTag, pName: string);
+procedure FoundBy(pRec: TC4Rec; pFx: TC4Fx; const pDb, pTag, pName: string);  // dl:ok data-clump@7560 -- REVIEWED 2026-12-07 LINT168: test-helper signatures mirror the transcribed runner checks (record, query and name travel together by the 1:1 map to the runner); grouping them in a record would hide the map
 begin
   var Ids: TTwinRows:= TT3.Sql(pFx, pDb, 'select id from symbols where hex(name) = ''' + Utf8Hex(pName) + '''');
   var Id: Int64:= (if Ids.Count >= 1 then StrToInt64(Ids.Cell(0, 'id')) else -1);

@@ -1,0 +1,24 @@
+unit StackedDiff;
+
+interface
+
+type
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// Used by: Other.Thing (Other.pas)
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
+
+
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// Used by: Other.Thing (Other.pas), Third.Thing (Third.pas)
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
+  TStackedDiff = record
+    Value: Integer;
+  end;
+
+implementation
+
+end.

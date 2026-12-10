@@ -63,7 +63,6 @@ const
   EXIT_USAGE = 2;
   FIELD_SIZE_ID = 8;
   FIELD_SIZE_NAME = 40;
-  CR = #13#10;
   NAMES: array[0..3] of string = ('iORDERS.PAS', 'uORDERS.PAS', 'uORDERS_SERVER.PAS', 'uORDERS_CLIENT.PAS');
 
 type

@@ -50,7 +50,7 @@ indexes, which have no owning project folder and stay in the shared
 | `C:\Projects\Delphi-RAG-lint\src\cli\_D-RAG\drag-lint.sqlite` (`DragLint-Cli`, + `DragLint-Wizard`, `DragLint-Tests`, `DragLint-CorpusScan` each in their own project's `_D-RAG`) | drag-lint's **own** source, per project. | Self-index. |
 | `C:\Projects\TableTools\_D-RAG\*.sqlite`, `C:\Projects\OCRPDF\...\_D-RAG\*.sqlite`, `C:\Projects\DataCopy\_D-RAG\*.sqlite`, `C:\Projects\Delphi-RAG-Lint-Graph\...\_D-RAG\*.sqlite`, `C:\Projects\Loader2019\_D-RAG\Loader2025.sqlite`, `C:\Projects\YADF\_D-RAG\{YADF,YADFOT,YADFSetup}.sqlite` | The other repos, likewise one DB per project, each beside its own `.dproj`. | Replaces the deleted per-repo union DBs. |
 | `C:\Projects\DB\SQL\drag-lint-sql.sqlite` | The **Firebird SQL** scripts under `C:\Projects\DB\SQL` (MS*.SQL): tables, columns, generators, triggers, procedures, views, exceptions, domains. No owning `.dproj`, so it is not in a `_D-RAG` folder -- it stays exactly where it always lived. | SQL DDL symbol search; SQL-side of cross-DB resolve. |
-| `C:\Projects\.drag-lint\library-Win32.sqlite` / `library-Win64.sqlite` (and one per other registered platform) | The **RTL / VCL / DevExpress / Spring4D** library sources (everything on the Library/Browsing paths). Also has no owning `.dproj`, so it stays in the shared folder. | Resolving library types (e.g. `TObject`, `IInterface`, `TList`) for cross-DB jumps + hover. |
+| `C:\Projects\.drag-lint\library-Win32-D13.sqlite` / `library-Win64.sqlite` (and one per other registered platform) | The **RTL / VCL / DevExpress / Spring4D** library sources (everything on the Library/Browsing paths). Also has no owning `.dproj`, so it stays in the shared folder. | Resolving library types (e.g. `TObject`, `IInterface`, `TList`) for cross-DB jumps + hover. |
 
 > **Deleted 2026-08-09 -- these files no longer exist**, and any document or
 > script still naming them is stale: `C:\Projects\DB\ORM3\drag-lint.sqlite`
@@ -78,7 +78,7 @@ drag-lint resolve-dbs --in C:\...\MyUnit.pas        REM the DB covering one file
 
 ```
 drag_lint_graph.exe --db C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite ^
-                    --db C:\Projects\.drag-lint\library-Win64.sqlite
+                    --db C:\Projects\.drag-lint\library-Win64-D13.sqlite
 ```
 
 The first `--db` is the primary store; additional `--db` stores back it for
@@ -94,7 +94,7 @@ per command:
 ```
 drag-lint index --project C:\Projects\DB\ORM3\CLIENT\Micronite2027.dproj --db C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite
 drag-lint index C:\Projects\DB\SQL  --db C:\Projects\DB\SQL\drag-lint-sql.sqlite
-drag-lint index --scan-libraries-win --db C:\Projects\.drag-lint\library-Win64.sqlite
+drag-lint index --scan-libraries-win --db C:\Projects\.drag-lint\library-Win64-D13.sqlite
 REM  ...use --scan-libraries-all instead to also pull in Posix/iOS/Android/OSX source trees.
 REM  (--scan-libraries is kept as a back-compat alias for --scan-libraries-win.)
 REM  In practice you rarely type a project's --db by hand -- `index --all` (below)

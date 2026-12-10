@@ -44,10 +44,27 @@
 ; trailing space (so VALUES( still counts). Fixtures:
 ; tests\lint\sql-injection-concat.pas (13, 14 still fire) and
 ; tests\lint\sql-injection-concat-prose.pas (must not).
+; TIGHTENED A FOURTH TIME 2026-12-10 (1.68 FP168-MISC-B, ORM3S-8) -- UNQUOTED
+; IDENTIFIER POSITIONS. The 2026-08-10 argument holds without the quote too: a
+; literal that ENDS right where SQL wants a table or column name splices an
+; identifier, and no database binds one as a parameter:
+;
+;   'INSERT INTO ' + ATable          'DELETE FROM ' / ' JOIN ' / ' UPDATE ' + T
+;   'UPDATE MSCLIST SET ' + PCol     (the first column of a SET list)
+;   'INSERT INTO DRA2 (' + Cols      (the column list after INTO <table> ()
+;   'UPDATE MSCLIST g SET g.' + Col  (an alias-qualified column)
+;   ' ORDER BY ' / ' GROUP BY ' + Col
+;
+; Measured (MEASURE-168A): ORM3 SERVER 11 of 11 findings and DL 1 of 1 were these
+; shapes, all false (code-built identifier lists, values already parameterized).
+; A value still follows '=', '<>', 'IN (', 'LIKE ', 'VALUES (' or a comma -- none
+; of those tails is exempt, so every value splice still fires. Fixture:
+; tests\lint\sql-injection-concat-ident.pas (16-22 silent, 23-27 fire).
 ((exprBinary
   lhs: (literalString) @sql
   operator: (kAdd)
   rhs: (identifier)) @warn
   (#match? @sql "(?i)^'\\s*(select|insert|update|delete|merge|with)\\b")
   (#match? @sql "(?i)( from | where | values| set | into | join )")
-  (#not-match? @sql "[\"\\[`]\\s*'$"))
+  (#not-match? @sql "[\"\\[`]\\s*'$")
+  (#not-match? @sql "(?i)(\\b(from|join|into|update|table|set)\\s+|\\b(order|group)\\s+by\\s+|\\binto\\s+[^\\s(]+\\s*\\(\\s*|\\b[a-z_][a-z0-9_$]*\\.)'$"))

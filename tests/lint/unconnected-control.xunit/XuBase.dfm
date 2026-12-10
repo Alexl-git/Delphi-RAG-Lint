@@ -20,4 +20,9 @@ object XuBase: TXuBase
     Top = 72
     Caption = 'Remote'
   end
+  object btnXuHomonym: TButton
+    Left = 8
+    Top = 104
+    Caption = 'Homonym'
+  end
 end

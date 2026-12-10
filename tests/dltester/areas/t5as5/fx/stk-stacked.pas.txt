@@ -1,0 +1,17 @@
+unit Stk;
+
+interface
+
+/// <summary>FIRST BLOCK PROSE THAT MUST SURVIVE.</summary>
+/// <remarks>FIRST BLOCK REMARK THAT MUST SURVIVE.</remarks>
+/// <summary>SECOND BLOCK PROSE THAT MUST SURVIVE.</summary>
+/// <remarks>SECOND BLOCK REMARK THAT MUST SURVIVE.</remarks>
+procedure Documented;
+
+implementation
+
+procedure Documented;
+begin
+end;
+
+end.

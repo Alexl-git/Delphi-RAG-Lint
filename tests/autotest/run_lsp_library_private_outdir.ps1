@@ -3,7 +3,7 @@
 
   Measured 2026-11-06 (lane lspsmoke): a private engine copy with its own
   drag-lint.json (indexes.outDir = its scratch) and a garbage --db still opened
-  C:\Projects\.drag-lint\library-Win64.sqlite, read-only: the LSP's library fallback
+  C:\Projects\.drag-lint\library-Win64-D13.sqlite, read-only: the LSP's library fallback
   (1.39) takes libraries.<platform>.libraryDb from the per-USER central defaults.
 
   A private engine (not at a deployed location) whose own drag-lint.json declares

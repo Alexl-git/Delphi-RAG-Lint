@@ -34,7 +34,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.Process,
-  DLT.T4cs5.Common;
+  DLT.T4cs5.Common;  // dl:ok uses-global-census@34d1 -- REVIEWED 2026-12-07 LINT168: the twin names only the s5_ungated const of the shared Common unit by design: Common is the one fixture-constants unit of the area and the twins must stay independent of its other helpers
 
 type
   /// <summary>One rename form of fixture A.</summary>

@@ -33,7 +33,6 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,
@@ -63,7 +62,7 @@ begin
     TT4e2.Env('DL_TEST_VIA_MODULES', '');
     TT4e2.Env('DL_TEST_FB_EMBED', Embed);
     if Embed <> '' then
-      TT4e2.Env('FIREBIRD', Embed);
+      TT4e2.Env('FIREBIRD', Embed);  // dl:ok duplicate-code@8568 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
     R:= TT4e2.RunExe(Exe, [], pWork);
   finally
     TT4e2.Env('FIREBIRD', Saved[0]);

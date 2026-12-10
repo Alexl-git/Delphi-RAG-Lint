@@ -15,8 +15,8 @@ unit DRagLint.Diagnostics.DeclParityChecks;
     property-references-itself (extension, accessor-body shape): a read accessor whose body
                                reads its own property, a write accessor that assigns it.
   Pure AST; AStore is consulted by hides-ancestor-virtual and property-accessor-name for ancestors
-  that are not declared in the file, ALibStore (1.67) by property-accessor-name alone, for ancestors
-  outside the project index. }
+  that are not declared in the file, ALibStore (1.67; hides-ancestor-virtual since 1.68) by both, for
+  ancestors outside the project index. }
 
 interface
 
@@ -45,7 +45,8 @@ type
     /// <param name="AFileId">File id within AStore (ignored when AStore is nil).</param>
     /// <param name="ALibStore">Optional platform library store; nil when the run has none. property-accessor-name
     /// reads it for ancestors the project index cannot climb (a TComponent's virtual SetName), so a property whose
-    /// Get/Set name is an inherited library virtual is not reported. hides-ancestor-virtual does not read it.</param>
+    /// Get/Set name is an inherited library virtual is not reported, and (1.68) hides-ancestor-virtual reports a method
+    /// that hides a library virtual (TComponent.Loaded) without override.</param>
     /// <returns>One finding per violation; empty when clean or unparsable. The CLI filters by --rule.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -106,7 +107,7 @@ type
     procedure CollectClasses(const N: TTSNode);
     function StoreVirtOf(const AParent: string): TDictionary<string, Boolean>;
     function LibVirtOf(const AParent: string): TDictionary<string, Boolean>;
-    function InheritsVirtual(const AClass, AName: string; ADepth: Integer; AWithLibrary: Boolean = False): Boolean;
+    function InheritsVirtual(const AClass, AName: string; ADepth: Integer): Boolean;
     procedure CheckHides(const ACls: TTSNode; const AName: string);
     procedure CheckAccessorNames(const ACls: TTSNode; const AName: string);
     procedure CheckClasses(const N: TTSNode);
@@ -418,10 +419,10 @@ begin
   end;
 end;
 
-{ True when a (transitive) ancestor of AClass declares AName virtual / dynamic / override. AWithLibrary also
-  consults the platform library for ancestors outside the project index (LibVirtOf); only
-  property-accessor-name asks for it, so hides-ancestor-virtual keeps its project-only reach. }
-function TParityRun.InheritsVirtual(const AClass, AName: string; ADepth: Integer; AWithLibrary: Boolean): Boolean;  // dl:ok boolean-flag-parameter@4b7b -- REVIEWED 2026-12-07 L5-LINTFIX: private recursive helper; the flag is threaded unchanged through the ancestor walk so property-accessor-name alone reads the library, two copies of the walk would drift
+{ True when a (transitive) ancestor of AClass declares AName virtual / dynamic / override, the platform library
+  included for ancestors outside the project index (LibVirtOf). 1.68 FP168-MISC ORM3S-17: hides-ancestor-virtual
+  reads the library too (a TComponent descendant's Loaded without override), not only property-accessor-name. }
+function TParityRun.InheritsVirtual(const AClass, AName: string; ADepth: Integer): Boolean;
 var
   Parents: TArray<string>;
   P      : string;
@@ -433,10 +434,10 @@ begin
   begin
     if FVirt.TryGetValue(P, Virt) then
     begin
-      if Virt.ContainsKey(AName) or InheritsVirtual(P, AName, ADepth + 1, AWithLibrary) then Exit(True);
+      if Virt.ContainsKey(AName) or InheritsVirtual(P, AName, ADepth + 1) then Exit(True);
     end
     else if StoreVirtOf(P).ContainsKey(AName) then Exit(True)
-    else if AWithLibrary and LibVirtOf(P).ContainsKey(AName) then Exit(True);
+    else if LibVirtOf(P).ContainsKey(AName) then Exit(True);
   end;
 end;
 
@@ -517,7 +518,7 @@ begin
       if M.NodeType <> 'declProp' then Continue;
       if (not M.ChildByField('index').IsNull) or HasKeyword(M, ['kIndex']) then Continue;
       Prop:= LowerText(M.ChildByField('name'));
-      if InheritsVirtual(AName, 'get' + Prop, 0, True) or InheritsVirtual(AName, 'set' + Prop, 0, True) then Continue;
+      if InheritsVirtual(AName, 'get' + Prop, 0) or InheritsVirtual(AName, 'set' + Prop, 0) then Continue;
       Acc:= M.ChildByField('getter');
       Verify(Acc, 'Get');
       Acc:= M.ChildByField('setter');

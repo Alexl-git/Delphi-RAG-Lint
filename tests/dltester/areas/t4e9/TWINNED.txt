@@ -1,0 +1,20 @@
+# runner	twin unit	tests (DTEST4E sub-slice t4e9: FIXDCC/ENGDCC runners; compiles gated through DLT.T4e.Dcc in scratch; engine on the process route)
+run_uses_recover_guard.ps1	DLT.T4e9.UsesRecoverGuard	27
+run_v151_DFMREN_form_rename.ps1	DLT.T4e9.DfmrenFormRename	20
+run_v151_GATE_compile_gate.ps1	DLT.T4e9.GateCompileGate	23
+run_v151_REPARENT_retype_consumer.ps1	DLT.T4e9.Reparent	68
+run_v151_RTTI2_generic.ps1	DLT.T4e9.Rtti2Generic	9
+run_v151_STY_fixes.ps1	DLT.T4e9.StyFixes	4
+run_v1511_CYC_fix_hubsurface.ps1	DLT.T4e9.CycFixHubsurface	13
+run_v1511_RENAME_b23_gate.ps1	DLT.T4e9.RenameB23Gate	3
+run_v152_BK-GATE.ps1	DLT.T4e9.BkGate	9
+run_v152_BK-SCOPEUI.ps1	DLT.T4e9.BkScopeui	9
+run_v152_FINCUT.ps1	DLT.T4e9.Fincut	19
+run_v152_HUB_default.ps1	DLT.T4e9.HubDefault	15
+run_v152_INITAPI_order.ps1	DLT.T4e9.InitapiOrder	14
+run_v152_PLUGCTX_menu.ps1	DLT.T4e9.PlugctxMenu	20
+run_v152_PLUGUI.ps1	DLT.T4e9.Plugui	8
+run_v152_REPPROG.ps1	DLT.T4e9.Repprog	11
+run_v1523_FIXCOMPILE.ps1	DLT.T4e9.Fixcompile	14
+run_v1523_FIXER2.ps1	DLT.T4e9.Fixer2	22
+run_v1523_FIXER2B.ps1	DLT.T4e9.Fixer2b	22

@@ -1,0 +1,15 @@
+unit uEnumBoth;
+interface
+uses uEnumDecl, uEnumDecl2;
+procedure Both;
+implementation
+procedure Both;
+var
+  C: TCmd;
+  O: TOther;
+begin
+  if C = cmdDelta then ;              { N4 two visible candidates: R2 }
+  O := cmdOther;                      { A4 bind through the second uses }
+  C := cmdLoad;                       { A5 bind }
+end;
+end.

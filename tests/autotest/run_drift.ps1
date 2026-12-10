@@ -1,4 +1,5 @@
-. "$PSScriptRoot\_manifest_common.ps1"   # gives $Exe + Check (mirror run_manifest.ps1's dot-source+capture)
+param([string]$Exe = '')   # TAILS168: an explicit -Exe reaches the engine instead of being ignored
+. "$PSScriptRoot\_manifest_common.ps1" -Exe $Exe   # gives $Exe + Check (mirror run_manifest.ps1's dot-source+capture)
 try {
 $rootA = "$PSScriptRoot\..\fixtures\reconcile"      # has .pas files
 $rootB = "$PSScriptRoot\..\fixtures\manifest\proj"  # different folder, NOT indexed into the drift DB -- but HAS .pas files

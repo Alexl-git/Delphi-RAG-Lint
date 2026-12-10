@@ -49,7 +49,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs3obrpretry');
   try
-    var Names: TArray<string>:= ['ProtectedSingle', 'ProtectedMulti', 'GenuineDead', 'UnrelatedTry', 'OverwrittenInBodyNowSilent', 'ProtectedAcrossLoop', 'LoopThenUnrelatedTry'];
+    var Names: TArray<string>:= ['ProtectedSingle', 'ProtectedMulti', 'GenuineDead', 'UnrelatedTry', 'OverwrittenInBodyNowSilent', 'ProtectedAcrossLoop', 'LoopThenUnrelatedTry'];  // dl:ok duplicate-code@b5ea -- REVIEWED 2026-12-07 LINT168: twin of a runner script: the repeated block is the runner check shape transcribed 1:1, extracting it would break the map to the runner and couple unrelated twins
     Fx.Put('uObrPretry.pas', TT4cs3.Fixture('obr_pretry.txt'));
     var Pas: string:= Fx.P('uObrPretry.pas');
     var Out1: string:= TT4cs3.Eng(Fx, ['lint', Pas]).Both;

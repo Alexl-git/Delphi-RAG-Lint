@@ -79,7 +79,7 @@ begin
     interface
     type
       TMark1Same = (m1sA, m1sB);
-      TThing1 = class(TObject)
+      TThing1 = class(TObject)  // dl:ok rtti-unavailable@c5eb -- REVIEWED 2026-12-07 LINT168: fixture text: TThing1 is source text written into the engine input of the rule under test, it is never compiled or streamed
       private
         FMarker: TMark1Same;
       published

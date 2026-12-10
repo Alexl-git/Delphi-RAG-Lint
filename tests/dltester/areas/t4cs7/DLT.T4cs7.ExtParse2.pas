@@ -113,7 +113,7 @@ begin
 end;
 
 /// <summary>The runner's Bound for a member-access ref: bound to the given qualified name.</summary>
-procedure BoundMa(pRec: TC4Rec; const pId: string; const pRefs: TTwinRows; const pUnit, pName: string; pLine: Integer; const pQ: string);
+procedure BoundMa(pRec: TC4Rec; const pId: string; const pRefs: TTwinRows; const pUnit, pName: string; pLine: Integer; const pQ: string);  // dl:ok data-clump@4d57 -- REVIEWED 2026-12-07 LINT168: test-helper signatures mirror the transcribed runner checks (record, query and name travel together by the 1:1 map to the runner); grouping them in a record would hide the map
 begin
   var R: Integer:= RefAt(pRefs, pUnit, 'member-access', pName, pLine);
   pRec.Add(pId, (R >= 0) and SameText(pRefs.Cell(R, 'sym'), pQ), ShowR(pRefs, R));
@@ -142,7 +142,7 @@ begin
   var F: Integer:= S7One(pFacts, ['q', pQ]);
   pRec.Add(pId, (F >= 0) and not TRegEx.IsMatch(pFacts.Cell(F, 'w'), 'calls ' + pCast + ' \(unbound', [roIgnoreCase]), ShowF(pFacts, F));
 end;
-procedure TDLT4cs7ExtParse2Test.SetupFixture;
+procedure TDLT4cs7ExtParse2Test.SetupFixture;  // dl:ok duplicate-code@7ecc -- REVIEWED 2026-12-07 LINT168: twin of a runner script: the repeated block is the runner check shape transcribed 1:1, extracting it would break the map to the runner and couple unrelated twins
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs7parse2');

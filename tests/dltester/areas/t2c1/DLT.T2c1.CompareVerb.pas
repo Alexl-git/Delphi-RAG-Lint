@@ -8,7 +8,9 @@ unit DLT.T2c1.CompareVerb;
 /// C-* scenario; every Check keeps its own message and the same expectation). The scenario is stateful (edit
 /// the fixture unit, reindex, edit again), so SetupFixture runs it once in order and records one named outcome
 /// per Check. DRAGLINT_ASK_REPORT is pointed at a script that does not exist for the whole fixture (restored in
-/// TearDownFixture), so a rerun that silently fell back to PowerShell could not pass. The fixture project is
+/// TearDownFixture), so a rerun that silently fell back to PowerShell could not pass. DRAGLINT_DOT is set from
+/// DLT.DotExe for the whole fixture (restored in TearDownFixture): `ask` needs Graphviz, and without it every test
+/// reports SKIP with DotSkipReason instead of failing. The fixture project is
 /// tests\fixtures\compare-verb copied to scratch and indexed into a PRIVATE DB passed with --db on every rerun.
 /// Category t2c1.</remarks>
 
@@ -34,6 +36,8 @@ type
     FOld: string;
     FFix: string;
     FSavedAsk: string;
+    FSavedDot: string;
+    FSkip: string;  // non-empty: no Graphviz dot.exe on this machine, every test reports SKIP with this reason
     FOk: TDictionary<string, Boolean>;
     FWhy: TDictionary<string, string>;
     FJson: TObjectList<TJSONObject>;
@@ -129,11 +133,13 @@ uses
   System.IOUtils,
   System.Classes,
   System.RegularExpressions,
+  DLT.DotExe,
   DLT.Paths,
   DLT.WorkDir;
 
 const
   TARGET = 'Unit1.TFoo.FName';
+  DOT_ENV = 'DRAGLINT_DOT';
   WITHHELD = 'chart image withheld: the SVG contains content that is not allowed (';
   CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src ''none''; style-src ''unsafe-inline''; img-src data:">';
   ASK_ENV = 'DRAGLINT_ASK_REPORT';
@@ -149,6 +155,11 @@ end;
 
 procedure TDLT2cCompareVerbTest.Expect(const pNames: array of string);
 begin
+  if FSkip <> '' then
+  begin
+    Assert.Pass('SKIP: ' + FSkip);
+    Exit;
+  end;
   for var N: string in pNames do
   begin
     var Ok: Boolean;
@@ -207,7 +218,15 @@ begin
   FWhy:= TDictionary<string, string>.Create;
   FJson:= TObjectList<TJSONObject>.Create(True);
   FSavedAsk:= GetEnvironmentVariable(ASK_ENV);
+  FSavedDot:= GetEnvironmentVariable(DOT_ENV);
   FWork:= TDLWorkDir.New('compareverb');
+  var Dot: string:= DotExe;
+  if Dot = '' then
+  begin
+    FSkip:= DotSkipReason;
+    Exit;
+  end;
+  SetEnvironmentVariable(DOT_ENV, PChar(Dot));
   SetEnvironmentVariable(ASK_ENV, PChar(TPath.Combine(FWork, 'no-such-Ask-Report.ps1')));
   FFix:= TDLPaths.Repo('tests\charts\fixtures');
   var PDir: string:= TPath.Combine(FWork, 'proj');
@@ -239,6 +258,7 @@ begin
     SetEnvironmentVariable(ASK_ENV, nil)
   else
     SetEnvironmentVariable(ASK_ENV, PChar(FSavedAsk));
+  SetEnvironmentVariable(DOT_ENV, (if FSavedDot = '' then nil else PChar(FSavedDot)));
   FOk.Free;
   FWhy.Free;
   FJson.Free;
@@ -309,7 +329,8 @@ begin
   Rec('nocmd2-exit', R.ExitCode = EXIT_USAGE, Format('exit=%d', [R.ExitCode]));
   Rec('nocmd2-names', R.StdErr.Contains('--command'), R.StdErr);
   R:= Cmp(['compare', '--old', Legacy, '--db', FDb, '--command', 'who-writes -Target ' + TARGET + ' -Project ' + FProj]);
-  var First: string:= R.StdOut.Replace(#13, '').Split([#10])[0];
+  var OutLines: TArray<string>:= R.StdOut.Replace(#13, '').Split([#10]);
+  var First: string:= (if Length(OutLines) > 0 then OutLines[0] else '');  // empty stdout: Split gives [], and [0] of it is a nil read
   Rec('warn-first', TRegEx.IsMatch(First, '^WARNING: .*original command is unknown'), Format('first=[%s] exit=%d err=%s', [First, R.ExitCode, R.StdErr]));
   Rec('warn-answer', (R.ExitCode = 0) or (R.ExitCode = 1), Format('exit=%d err=%s', [R.ExitCode, R.StdErr]));
 end;

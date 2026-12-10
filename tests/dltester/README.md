@@ -29,6 +29,11 @@ tests\dltester\Win64\Debug\DLTester1.exe --include:ported --exitbehavior:Continu
 
 `-Exe` / `DLTESTER_ENGINE_EXE` = the black-box engine for process-route tests; default the tree's
 `src\cli\Win64\Debug\drag-lint.exe`, then `third_party\dll-win64\drag-lint.exe`.
+
+`DLTESTER_ENGINE_MODE=exe` (1.68 GATE-B, DTEST-PARITY P4) turns every `TDLEngine.Run` into a spawn of that engine
+(same argv, work dir and environment, same `TDLRunResult`); unset or `inproc` = in-process (the fast developer mode);
+any other value raises `EDLEngineMode`. The release battery runs exe mode (owner Q5). Exe mode needs an engine built
+from the same tree: `build\build_draglint_win64.bat -NoStage` in a lane worktree.
 ## Temp, results, progress (DTEST-HYG, docs\PLAN-dltester-temp-hygiene-and-progress.md)
 
 * ONE temp root per run: `%DLTESTER_TEMP%\<runId>` (default `%TEMP%\dltester\<runId>`, runId = `yyyymmdd-hhnnss-<pid>`).
@@ -42,6 +47,10 @@ tests\dltester\Win64\Debug\DLTester1.exe --include:ported --exitbehavior:Continu
   `undeleted: ...` in that test's results-line message (a cwd inside it or another process's handle holds it).
 * Results: one line per test appended to `%DLTESTER_RESULTS%` (default `<base>\results.tsv`), framed by RUN-START / RUN-END;
   detail past 200 characters in `failures.log` beside it (4 KB per test); rotated past 20 MB, 3 kept.
+  A tester's test line has 10 columns: the 8 of the plan, then `engine_spawns` (children started through DLT.Process
+  during the test) and `engine_inproc` (in-process `TDLEngine.Run` calls); RUN-START ends `engine=inproc|exe`.
+  Lines of the PowerShell battery keep 8 columns: readers accept both. Parity rule P4 reads these columns;
+  P5 (no twin spawns PowerShell) reads `tests\dltester\parity\PWSH-ALLOW.tsv` (area `parity`).
 * Progress: `<root>\progress.json` after every test; `DLTester1.exe --status [--pid N]` asks `\\.\pipe\dltester-<pid>`
   (exit 1 = nothing running); the pipe request `stop` ends the run after the test in flight (exit 4).
 
@@ -76,5 +85,10 @@ tests\dltester\Win64\Debug\DLTester1.exe --include:ported --exitbehavior:Continu
   and run time; every tester links the whole engine, so more testers = more build cost, not less.
 * Battery shards = DUnitX categories (`-Include <area>`), one process each, run in parallel
   after ONE build in the prepare step.
-  Implemented by `run_dltester.ps1` itself (TAILS167 R7): with neither `-Include` nor `-Run` it enumerates the`n  `[Category('x')]` attributes under `areas\`, runs at most `-ShardJobs` (default 4) DLTester processes at once, each with its own`n  XML / console log / work folder and the `-TimeoutMin` cap, plus one catch-all `--exclude:<every category>` shard for tests`n  without a category. Output: the usual `[PASS]`/`[FAIL]` lines, one `DLTESTER <Tester> shard=<cat> ...` line per shard and a`n  `shard=all` total; exit = the worst shard code. A shard that selects 0 tests is fine when sharding. The shards share`n  `%DLTESTER_RESULTS%` (file lock) and the temp base (run roots are per pid); a new category needs no edit here.
+  Implemented by `run_dltester.ps1` itself (TAILS167 R7): with neither `-Include` nor `-Run` it enumerates the
+  `[Category('x')]` attributes under `areas\`, runs at most `-ShardJobs` (default 4) DLTester processes at once, each with its own
+  XML / console log / work folder and the `-TimeoutMin` cap, plus one catch-all `--exclude:<every category>` shard for tests
+  without a category. Output: the usual `[PASS]`/`[FAIL]` lines, one `DLTESTER <Tester> shard=<cat> ...` line per shard and a
+  `shard=all` total; exit = the worst shard code. A shard that selects 0 tests is fine when sharding. The shards share
+  `%DLTESTER_RESULTS%` (file lock) and the temp base (run roots are per pid); a new category needs no edit here.
 * Fixture data stays where it is (`tests\<area>\fixtures\...`); read it through `TDLPaths.Repo`.

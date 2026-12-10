@@ -4,7 +4,7 @@
 
   WHY THIS FILE EXISTS. `INBOX-text-index-cannot-see-declaration-clauses.md`:
 
-      drag-lint query --text "stored IsFontStored" --db library-Win32.sqlite
+      drag-lint query --text "stored IsFontStored" --db library-Win32-D13.sqlite
       -> 0 match(es)
 
   The phrase is present verbatim in Vcl.Controls.pas. The FTS5 text index
@@ -32,7 +32,7 @@
                      candidate; an unnarrowed library run is thousands of file
                      reads.
     4. NEGATIVE   -- a phrase in no declaration exits 1, not 0.
-    5. LIBRARY    -- the note's own query, against library-Win32.sqlite if that
+    5. LIBRARY    -- the note's own query, against library-Win32-D13.sqlite if that
                      index is present. SKIPPED WITH A REASON when it is not --
                      never a silent pass.
 
@@ -44,7 +44,7 @@
 param(
   [string]$Exe     = '',
   [string]$WorkDir = "$env:TEMP\drag-lint-decl-contains-$PID",
-  [string]$LibDb   = 'C:\Projects\.drag-lint\library-Win32.sqlite'
+  [string]$LibDb   = 'C:\Projects\.drag-lint\library-Win32-D13.sqlite'
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).

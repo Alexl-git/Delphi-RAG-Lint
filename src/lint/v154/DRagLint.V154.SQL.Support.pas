@@ -3,7 +3,7 @@ unit DRagLint.V154.SQL.Support;
 { Wave v154 lane SQL -- helpers of DRagLint.V154.SQL (private to the lane): the three checks over one TSqlTextScan.
     sql-param-mismatch     -- ParamByName of a name the one known SQL text does not have; a parameter never set
     query-in-loop          -- a query run per iteration, directly or through a call of at most two levels
-    field-by-name-in-loop  -- host expansion: ParamByName looked up per iteration (option, OFF) }
+    field-by-name-in-loop  -- host expansion: ParamByName looked up per iteration (option, ON since 1.68) }
 
 interface
 
@@ -17,7 +17,7 @@ const
   RULE_SQL_PARAM = 'sql-param-mismatch';
   RULE_QUERY_LOOP = 'query-in-loop';
   RULE_FIELD_LOOP = 'field-by-name-in-loop';
-  { lint config threshold: 1 = field-by-name-in-loop also reports ParamByName }
+  { lint config threshold: 1 (the default since 1.68) = field-by-name-in-loop also reports ParamByName; 0 = off }
   OPT_PARAM_LOOP = 'field-by-name-in-loop.param_by_name';
 
 /// <summary>True when the unit can hold anything the lane looks at.</summary>

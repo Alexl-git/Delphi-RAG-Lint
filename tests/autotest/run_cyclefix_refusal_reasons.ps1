@@ -19,7 +19,7 @@
 [CmdletBinding()]
 param(
   [string]$Exe       = '',
-  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win32.sqlite',
+  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win32-D13.sqlite',
   [string]$WorkDir   = "$env:TEMP\drag-lint-cyclefix-reasons-$PID"
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with

@@ -38,19 +38,31 @@
   Files for -Explain / -Controls are text, one entry per line, `#` starts a comment, fields split by `|`:
     Explain   <table>|<X row id>|<up|down|any>
     Controls  <id>|<old|new>|<SELECT returning one number>|<eq|ne|gt|ge|lt|le>|<number>
+  -Explain takes SEVERAL files (comma-separated, also in one argument under pwsh -File): the release's base file
+  first, then the pair's own file; a later file's row for a table OVERRIDES the earlier one, and the report notes
+  each override (1.68 REPARSE-FINDINGS: ACCEPT-167 needed one hand-merged file per pair).
+  Every changed table left UNEXPLAINED gets a sha split on its verdict line: the delta on files present in both
+  DBs with the same files.sha256 ('unchanged') vs the rest (source-changed, new, gone; copies excluded), linked
+  by file_id, else ref_id -> refs.file_id, else the symbol column -> symbols.file_id; FTS and unlinked tables
+  get none. -WriteExplain <f> writes those tables as a per-pair Explain DRAFT: a delta that sits only on
+  source-changed / new / gone files (0 on unchanged files, 0 on unlinked rows) is an ACTIVE row
+  `<table>|SRC-EDIT auto: ...|up|down`; anything else is a COMMENTED `# <table>|TODO ...` row a human attributes.
+  Review the draft, then pass it as the pair's -Explain layer.
   The two DBs must not be the same file and must not live in a _D-RAG folder (a real project DB): the tool
-  refuses with exit 2 -- a lane works on copies (LANE-RULES rule 3).
+  refuses with exit 2 -- a lane works on copies (LANE-RULES rule 3). Two indexes whose indexer_fingerprint names
+  a different plat= or cfg= are not comparable (ACCEPT-167 Cli: a Win32 1.65 OLD vs a Win64 NEW gave 27 red rows
+  that meant nothing): exit 2.
 
   Exit: 0 every row green, 1 any UNEXPLAINED / FAIL, 2 setup.
   Run: pwsh -File tests\autotest\reparse_acceptance.ps1 -Exe <drag-lint.exe> -OldDb <1.61 copy> -NewDb <1.63 copy>
-         [-OldLog <f>] [-NewLog <f>] [-Explain <f>] [-Controls <f>] [-Out <report.txt>]
+         [-OldLog <f>] [-NewLog <f>] [-Explain <base>[,<pair>...]] [-WriteExplain <draft>] [-Controls <f>] [-Out <report.txt>]
        pwsh -File ... -Snapshot <file> -RealDb <db>[,<db>...]     (before the re-parse)
        pwsh -File ... -Compare  <file>                             (after it)
 #>
 [CmdletBinding()]
 param(
   [string]$Exe = '', [string]$OldDb = '', [string]$NewDb = '', [string]$OldLog = '', [string]$NewLog = '',
-  [string]$Explain = '', [string]$Controls = '', [string]$Out = '',
+  [string[]]$Explain = @(), [string]$WriteExplain = '', [string]$Controls = '', [string]$Out = '',
   [string]$Snapshot = '', [string]$Compare = '', [string[]]$RealDb = @()
 )
 $ErrorActionPreference = 'Stop'
@@ -179,6 +191,46 @@ function Get-Scalar([string]$Db, [string]$Sql) {
   if ($null -eq $o.rows -or @($o.rows).Count -lt 1) { return $null }
   return [double]@($o.rows)[0][0]   # rows are POSITIONAL arrays
 }
+# The JOIN that links one row of a table to its owning file (alias f), or $null (FTS, unlinked tables).
+function Get-FileJoin([string]$Db, [string]$Table) {
+  $cols = @($script:Cols["$Db|$Table"])
+  if ($Table -eq 'files') { return 'JOIN files f ON f.id = x.id' }
+  if ($cols -contains 'file_id') { return 'JOIN files f ON f.id = x.file_id' }
+  if ($cols -contains 'ref_id') { return 'JOIN refs lr ON lr.id = x.ref_id JOIN files f ON f.id = lr.file_id' }
+  $sc = @($cols | Where-Object { $_ -eq 'symbol_id' }) + @($cols | Where-Object { $_ -like '*_symbol_id' })
+  if ($sc.Count -gt 0) { return "JOIN symbols ls ON ls.id = x.$($sc[0]) JOIN files f ON f.id = ls.file_id" }
+  return $null
+}
+# Per-file row counts of one table (copies excluded): lower(path) -> @{ Sha; N }, plus the unlinked remainder.
+function Get-FileCounts([string]$Db, [string]$Table, [long]$NonCopyTotal, [bool]$HasCopies) {
+  $j = Get-FileJoin $Db $Table
+  if (-not $j) { return $null }
+  $w = if ($HasCopies) { 'WHERE f.id NOT IN (SELECT file_id FROM project_copies)' } else { '' }
+  $h = @{}; $sum = 0L
+  foreach ($r in (Get-Rows $Db "SELECT lower(f.path), count(*) FROM $Table x $j $w GROUP BY f.id")) {
+    $h[[string]$r[0]] = @{ N = [long]$r[1] }; $sum += [long]$r[1]
+  }
+  return @{ Files = $h; Unlinked = $NonCopyTotal - $sum }
+}
+# The sha split of one table's delta (see the header), or $null when either side cannot be linked.
+function Get-ShaSplit([string]$Table, [long]$OldN, [long]$NewN) {
+  if (-not ($ot.Contains($Table) -and $nt.Contains($Table) -and $ot.Contains('files') -and $nt.Contains('files'))) { return $null }
+  $co = Get-FileCounts $oldFull $Table $OldN $so.Has; $cn = Get-FileCounts $newFull $Table $NewN $sn.Has
+  if ($null -eq $co -or $null -eq $cn) { return $null }
+  if ($null -eq $script:Sha) {
+    $script:Sha = @{}
+    foreach ($k in @('old', 'new')) { $m = @{}; foreach ($r in (Get-Rows $side[$k].Db 'SELECT lower(path), sha256 FROM files')) { $m[[string]$r[0]] = [string]$r[1] }; $script:Sha[$k] = $m }
+  }
+  $u = 0L; $c = 0L; $cf = 0
+  foreach ($p in (@($co.Files.Keys) + @($cn.Files.Keys) | Sort-Object -Unique)) {
+    $a = $co.Files[$p]; $b = $cn.Files[$p]
+    $dn = $(if ($b) { $b.N } else { 0L }) - $(if ($a) { $a.N } else { 0L })
+    $sa = $script:Sha['old'][$p]; $sb = $script:Sha['new'][$p]
+    $same = $sa -and ($sa -eq $sb)
+    if ($same) { $u += $dn } elseif ($dn -ne 0) { $c += $dn; $cf++ }
+  }
+  return @{ Unchanged = $u; Changed = $c; ChangedFiles = $cf; Unlinked = $cn.Unlinked - $co.Unlinked }
+}
 function Read-Rules([string]$Path) {
   if (-not $Path) { return @() }
   if (-not (Test-Path -LiteralPath $Path)) { Setup "not found: $Path" }
@@ -187,6 +239,19 @@ function Read-Rules([string]$Path) {
 
 # ---- 0. the file set and the project copies (1.67 COND-SEL) ------------------------------------------------
 $ot = Get-Tables $oldFull; $nt = Get-Tables $newFull
+# 1.68 REPARSE-FINDINGS: a pair parsed for a different platform / config is not comparable (ACCEPT-167 Cli).
+if ($ot.Contains('schema_meta') -and $nt.Contains('schema_meta')) {
+  $fpq = "SELECT value FROM schema_meta WHERE key = 'indexer_fingerprint'"
+  $fo = @(Get-Rows $oldFull $fpq); $fn = @(Get-Rows $newFull $fpq)
+  if ($fo.Count -gt 0 -and $fn.Count -gt 0) {
+    foreach ($fk in @('plat', 'cfg')) {
+      $mo = [regex]::Match([string]$fo[0][0], "(?:^|;)$fk=(?<v>[^;]*)"); $mn = [regex]::Match([string]$fn[0][0], "(?:^|;)$fk=(?<v>[^;]*)")
+      if ($mo.Success -and $mn.Success -and $mo.Groups['v'].Value -ine $mn.Groups['v'].Value) {
+        Setup "not comparable: indexer_fingerprint $fk=$($mo.Groups['v'].Value) (old) vs $fk=$($mn.Groups['v'].Value) (new) -- re-copy an OLD index of the same platform / config"
+      }
+    }
+  }
+}
 Say '== 0. file set and project copies (COND-SEL) =='
 $side = @{}
 foreach ($s in @(@{ K = 'old'; Db = $oldFull; T = $ot }, @{ K = 'new'; Db = $newFull; T = $nt })) {
@@ -243,8 +308,17 @@ Say ''
 Say '== 1. per-table row counts =='
 if ($ot.Count -eq 0 -or $nt.Count -eq 0) { Bad "a DB reports no tables (old=$($ot.Count) new=$($nt.Count))" }
 $expl = @{}
-foreach ($r in (Read-Rules $Explain)) { $f = $r.Split('|'); if ($f.Count -lt 3) { Setup "bad Explain line: $r" }; $expl[$f[0].Trim().ToLowerInvariant()] = @{ X = $f[1].Trim(); Dir = $f[2].Trim().ToLowerInvariant() } }
-$usedExpl = @{}
+$explFiles = @($Explain | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+foreach ($xf in $explFiles) {
+  foreach ($r in (Read-Rules $xf)) {
+    $f = $r.Split('|'); if ($f.Count -lt 3) { Setup "bad Explain line: $r" }
+    $key = $f[0].Trim().ToLowerInvariant()
+    if ($expl.Contains($key) -and $expl[$key].File -ne $xf) { Say "  note: override of '$key': $($expl[$key].X) ($([IO.Path]::GetFileName($expl[$key].File))) -> $($f[1].Trim()) ($([IO.Path]::GetFileName($xf)))" }
+    $expl[$key] = @{ X = $f[1].Trim(); Dir = $f[2].Trim().ToLowerInvariant(); File = $xf }
+  }
+}
+$usedExpl = @{}; $script:Sha = $null
+$draft = [Collections.Generic.List[string]]::new()
 Say ('  {0,-34} {1,12} {2,12} {3,12}  {4}' -f 'table', 'old', 'new', 'delta', 'verdict')
 foreach ($name in (@($ot.Keys) + @($nt.Keys) | Sort-Object -Unique)) {
   $oc = if ($copyRows['old'] -and $copyRows['old'].Contains($name)) { [long]$copyRows['old'][$name] } else { 0L }
@@ -261,12 +335,28 @@ foreach ($name in (@($ot.Keys) + @($nt.Keys) | Sort-Object -Unique)) {
     $e = $expl[$name.ToLowerInvariant()]
     $dirOk = $e -and ($e.Dir -eq 'any' -or ($e.Dir -eq 'up' -and $d -gt 0) -or ($e.Dir -eq 'down' -and $d -lt 0))
     if ($dirOk) { $verdict = "$tag explained by $($e.X)"; $usedExpl[$name.ToLowerInvariant()] = $true }
-    elseif ($e) { $verdict = "$tag UNEXPLAINED (X row $($e.X) says $($e.Dir), got delta $d)"; $script:Bad++ }
-    else { $verdict = "$tag UNEXPLAINED"; $script:Bad++ }
+    else {
+      $verdict = if ($e) { "$tag UNEXPLAINED (X row $($e.X) says $($e.Dir), got delta $d)" } else { "$tag UNEXPLAINED" }
+      $script:Bad++
+      $sp = if ($tag -eq 'changed') { Get-ShaSplit $name $o $n } else { $null }
+      $dir = if ($d -gt 0) { 'up' } else { 'down' }
+      if ($null -eq $sp) { $draft.Add("# $name|TODO $tag delta $d, no sha split (not linked to a file)|$dir") }
+      else {
+        $verdict += "  [sha split: unchanged $($sp.Unchanged), source-changed/new/gone $($sp.Changed) on $($sp.ChangedFiles) file(s), unlinked $($sp.Unlinked)]"
+        if ($sp.Unchanged -eq 0 -and $sp.Unlinked -eq 0 -and $sp.Changed -eq $d) { $draft.Add("$name|SRC-EDIT auto: delta $d all on $($sp.ChangedFiles) source-changed/new/gone file(s), 0 on sha-unchanged files|$dir") }
+        else { $draft.Add("# $name|TODO delta ${d}: $($sp.Unchanged) on sha-unchanged files, $($sp.Changed) on source-changed/new/gone, $($sp.Unlinked) unlinked|$dir") }
+      }
+    }
   }
   Say ('  {0,-34} {1,12} {2,12} {3,12}  {4}{5}' -f $name, $(if ($null -eq $o) { '-' } else { $o }), $(if ($null -eq $n) { '-' } else { $n }), $d, $verdict, $sfx)
 }
 foreach ($k in $expl.Keys) { if (-not $usedExpl.ContainsKey($k)) { Say "  note: Explain row for '$k' ($($expl[$k].X)) matched no changed table" } }
+if ($WriteExplain) {
+  $hdr = @("# reparse_acceptance.ps1 -WriteExplain DRAFT $(Get-Date -Format s): review, then pass as this pair's -Explain layer",
+           "# old $oldFull", "# new $newFull", '# active rows: delta only on source-changed / new / gone files; # TODO rows need a human X row')
+  [IO.File]::WriteAllText($WriteExplain, ((@($hdr) + @($draft)) -join "`r`n") + "`r`n", [Text.Encoding]::ASCII)
+  Say "  draft Explain written: $WriteExplain ($($draft.Count) row(s), $(@($draft | Where-Object { -not $_.StartsWith('#') }).Count) active)"
+}
 
 # ---- 2. summary lines of the re-parse logs --------------------------------------------------------------
 Say ''

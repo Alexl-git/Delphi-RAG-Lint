@@ -18,7 +18,7 @@ const
   STUDIO_ROOT = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\';
   DS_DESIGN   = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\source\data\dsnap\DSDesign.pas';
   PROJECT_PAS = 'C:\Projects\DB\ORM3\CLIENT\uCustomersForm.pas';
-  LIB_DB      = 'C:\Projects\.drag-lint\library-Win32.sqlite';
+  LIB_DB      = 'C:\Projects\.drag-lint\library-Win32-D13.sqlite';
   PROJECT_DB  = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite';
 
 var

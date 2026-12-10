@@ -31,6 +31,9 @@ $OffCfg = Join-Path $WorkDir 'off.json'
 $OnCfg  = Join-Path $WorkDir 'on.json'
 [IO.File]::WriteAllText($OffCfg, '{}', [Text.Encoding]::ASCII)
 [IO.File]::WriteAllText($OnCfg, '{"thresholds":{"field-by-name-in-loop.param_by_name":1}}', [Text.Encoding]::ASCII)
+# 1.68 SCAGAPS: the ParamByName part is ON by default; threshold 0 switches it off
+$ZeroCfg = Join-Path $WorkDir 'zero.json'
+[IO.File]::WriteAllText($ZeroCfg, '{"thresholds":{"field-by-name-in-loop.param_by_name":0}}', [Text.Encoding]::ASCII)
 & { $ErrorActionPreference = 'Continue'; & $Exe index $Src --db $Db 2>&1 | ForEach-Object { "$_" } } | Out-Null
 
 # "file:line rule" of every finding of $Rules; $Verb lint-all (index) or lint (one file, no index)
@@ -61,7 +64,7 @@ Write-Host 'WITH THE INDEX' -ForegroundColor Cyan
 Compare-Rule 'sql-param-mismatch' $OffCfg
 # positive-control: query-in-loop
 Compare-Rule 'query-in-loop' $OffCfg
-Compare-Rule 'field-by-name-in-loop' $OnCfg
+Compare-Rule 'field-by-name-in-loop' $OffCfg   # 1.68 SCAGAPS: default config = ParamByName part ON
 
 # 1.55 QIL (owner Q8): query-in-loop is ON by default -- no --rule, no --enable, an empty config
 $def = Get-Found @('lint-all', '--db', $Db, '--config', $OffCfg)
@@ -70,8 +73,8 @@ $gotQ = @($def | Where-Object { $_ -like '* query-in-loop' })
 Check 'query-in-loop fires with no --rule and no --enable (default ON)' (($wantQ.Count -gt 0) -and (@($wantQ | Where-Object { $gotQ -notcontains $_ }).Count -eq 0)) ("want $($wantQ.Count) got $($gotQ.Count)")
 
 Write-Host 'THE OPTION' -ForegroundColor Cyan
-$off = Get-Found @('lint-all', '--db', $Db, '--config', $OffCfg, '--rule', 'field-by-name-in-loop')
-Check 'ParamByName part is off by default, FieldByName is not' (($off.Count -eq 1) -and ($off[0] -like 'ArrayDml.pas:30 *')) ($off -join ', ')
+$off = Get-Found @('lint-all', '--db', $Db, '--config', $ZeroCfg, '--rule', 'field-by-name-in-loop')
+Check 'ParamByName part is off with threshold 0, FieldByName is not' (($off.Count -eq 1) -and ($off[0] -like 'ArrayDml.pas:30 *')) ($off -join ', ')
 $on = Get-Found @('lint-all', '--db', $Db, '--config', $OnCfg, '--rule', 'field-by-name-in-loop')
 Check 'a loop with FieldByName is reported once (its fix must not be offered twice)' (@($on | Where-Object { $_ -like 'ArrayDml.pas:30 *' }).Count -eq 1) ($on -join ', ')
 

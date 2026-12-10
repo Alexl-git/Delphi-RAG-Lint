@@ -1,0 +1,19 @@
+unit uF;
+
+interface
+
+uses
+  Forms, Classes;
+
+procedure Run(F: TForm; S: TStringList);
+
+implementation
+
+procedure Run(F: TForm; S: TStringList);
+begin
+  F.Show; // F1
+  Application.ProcessMessages; // F2
+  S.Add('a'); // Q1
+end;
+
+end.

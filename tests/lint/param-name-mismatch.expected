@@ -1,0 +1,14 @@
+# Fire: 28 Calc (pA and pB, both on line 28), 53 Over(Integer) overload picked by type, 58 Typed var pTotal,
+# 64 generic TBox<T>.Put, 68 unit-level Standalone second parameter.
+# Silent: 33 same names, 38 case-only difference, 43 header omits its parameter list, 48 Over(string) matches,
+# 73 a routine with no declaration.
+param-name-mismatch 28
+param-name-mismatch 53
+param-name-mismatch 58
+param-name-mismatch 64
+param-name-mismatch 68
+!param-name-mismatch 33
+!param-name-mismatch 38
+!param-name-mismatch 43
+!param-name-mismatch 48
+!param-name-mismatch 73

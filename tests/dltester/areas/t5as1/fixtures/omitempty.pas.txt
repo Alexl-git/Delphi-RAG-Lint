@@ -1,0 +1,44 @@
+unit omitempty;
+
+interface
+
+function Described(const AWanted: string { the value to look for }; const AOther: Integer; var AUntyped): string;
+
+/// <summary></summary>
+/// <param name="AInput"></param>
+/// <returns></returns>
+function Frozen(const AInput: string): Integer;
+
+/// <summary>Kept verbatim: a human wrote this.</summary>
+function Keeper(const AThing: string): Boolean;
+
+implementation
+
+function Described(const AWanted: string; const AOther: Integer): string;
+begin
+  Result := AWanted;
+end;
+
+function Frozen(const AInput: string): Integer;
+begin
+  Result := Length(AInput);
+end;
+
+function Keeper(const AThing: string): Boolean;
+begin
+  Result := AThing <> '';
+end;
+
+// Gives every declaration above a caller, so each has a FACT and is therefore
+// visited by `document`. Without this a routine the engine has nothing to say
+// about is skipped entirely and its elements are never revisited -- which is a
+// real limitation (see the residual note in the PHASE C plan), but not the thing
+// this runner is testing.
+procedure Driver;
+begin
+  if Described('a', 1) <> '' then Exit;
+  if Frozen('b') > 0 then Exit;
+  if Keeper('c') then Exit;
+end;
+
+end.

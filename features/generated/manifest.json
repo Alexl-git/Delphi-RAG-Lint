@@ -1,5 +1,5 @@
 {
-  "product": "1.67.0-alpha",
+  "product": "1.68.0-alpha",
   "extractor": "1.67.0-alpha",
   "resolver": "1.67.0-alpha",
   "schema": 29,
@@ -787,6 +787,85 @@
         "by": "ENGINE",
         "build": "1.52.0-alpha",
         "surfaceHash": "36d4bcbc1cc6119c5dcbf85a64444a625b188ae1cb162d36857118dc1c548daf"
+      }
+    },
+    {
+      "id": "library-fresh-rebuild",
+      "title": "Rebuild platform libraries from scratch (index --all --fresh)",
+      "group": "indexing",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.68.0-alpha",
+      "summary": "Rebuild every platform library from scratch in one command: one child engine per platform in parallel, each into a new file swapped in only on success",
+      "intro": "Read this when a release says the platform libraries need a re-parse, or a library index looks wrong and you want it rebuilt from an empty file: index --all --fresh builds each platform library into `<db>.fresh` beside the live one, in parallel, keeps the old one as `<db>.before-fresh`, and never leaves a platform without a library.",
+      "wikiPage": "Maintenance",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "index",
+          "example": "drag-lint index --all --fresh",
+          "usage": "drag-lint index --all --fresh [--only <Library>] [--platform <p>] [--sequential] [--no-keep] [--progress-sec <n>] [--rebuild] [--config <path>] [--dry-run] (rebuild every platform library FROM SCRATCH: one child engine per platform in parallel, each into <db>.fresh, swapped in only on success)",
+          "flags": [
+            {
+              "name": "--all"
+            },
+            {
+              "name": "--fresh"
+            },
+            {
+              "name": "--only",
+              "arg": "<Library>"
+            },
+            {
+              "name": "--platform",
+              "arg": "<p>"
+            },
+            {
+              "name": "--sequential"
+            },
+            {
+              "name": "--no-keep"
+            },
+            {
+              "name": "--progress-sec",
+              "arg": "<n>"
+            },
+            {
+              "name": "--rebuild"
+            },
+            {
+              "name": "--config",
+              "arg": "<path>"
+            },
+            {
+              "name": "--dry-run"
+            },
+            {
+              "name": "--fresh-into",
+              "arg": "<file>"
+            }
+          ],
+          "helpOrder": 1,
+          "help": ["  drag-lint index --all --fresh [--only <Library>] [--platform <p>] [--sequential] [--no-keep] [--progress-sec <n>] [--rebuild] [--config <path>] [--dry-run]   (1.68: rebuild every platform library FROM SCRATCH)", "                               --fresh: one child engine per platform library, all IN PARALLEL (--sequential: one at a time; fewer when free RAM is short of ~3 GB per child, with a WARNING), each building <db>.fresh next to the live DB, which keeps answering; on success <db> becomes <db>.before-fresh (--no-keep deletes it) and <db>.fresh becomes <db>. A failed or killed child leaves the live DB untouched and its .fresh file for the re-run to resume per file. Refused (exit 2) when a DB is held open (run ide-release, then stop-now --db <db>), another index run writes it, or the disk cannot hold the new DB beside the old. A progress line per platform every --progress-sec seconds (default 60: files done / total, ETA), a summary line each; exit 1 when any platform failed, 4 on stop-now. --dry-run prints the plan and the preflight verdicts and writes nothing. --fresh-into <file> is the child's own flag (builds its one library section into <file>)."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I rebuild the platform libraries from scratch?",
+          "command": "drag-lint index --all --fresh"
+        },
+        {
+          "ask": "What would a from-scratch library rebuild do, and would it fit?",
+          "command": "drag-lint index --all --fresh --dry-run"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-08",
+        "by": "ENGINE",
+        "build": "1.67.0-alpha",
+        "surfaceHash": "191ddf8d41a73b2906cac5de5364ea6f12b06a72fc86b46ff7ee75e9299feef5"
       }
     },
     {
@@ -2106,7 +2185,7 @@
             }
           ],
           "helpOrder": 128,
-          "help": ["  drag-lint happens-before     (--a <event> --b <event> | --preset <name>) --db <db> [--json] [--max-routines N] [--max-seconds S]", "                               has event A happened before event B, on every execution? (read-only, on demand)", "                               <event>: write:<QName> | read:<QName> (unit variable, class var, instance field), call:<QName> (the call sites", "                               the index resolves to that routine), extcall:<Name>[,<Name>...] (calls of routines the index does not hold, by name),", "                               extwrite:<Name>[,<Name>...] (assignments to or through a variable the index does not hold), app-run:<program>|*", "                               (the top-level Application.Run of that program block, * = every program), site:<file>:<line>[:<col>].", "                               YES = every site of B runs after A (proven). NO = a B runs with no A before it (proven: A has no site, or", "                               every site of A runs after a site of B). MAY = not proven either way; every doubt answers MAY and each", "                               judged site carries a reason: a-not-on-every-path, a-in-other-routine, a-site-uncertain, a-sites-incomplete,", "                               b-sites-incomplete, no-b-site, no-routine-body, budget (NO: a-never-happens, b-first).", "                               Proofs: same-routine, callee (a certain call of a routine that always performs A), callers (A before every", "                               call of B's routine), check-init (write:T before read:T through the check-init solver), program-order", "                               (initialization chain, program block, handler order, call chains: A first from every root that reaches B;", "                               also proves the b-first NO).", "                               Pre-check: a site of B that no routine performing A can reach in the call graph answers MAY a-in-other-routine", "                               at once (limit pre-check, no routine body solved); when it refutes every B site the b-first proof is skipped.", "                               --preset randomize = --a extcall:Randomize --b extcall:Random.", "                               --preset format-settings = --a extwrite:FormatSettings --b extcall: of the RTL format / parse routines.", "                               --preset before-app-run --a <event> = B is app-run:* (does A happen before Application.Run?).", "                               In-force question: --a free:<QName> / final-free:<QName> / held:<QName> is a STATE that lasts", "                               from a site of A until a re-assignment (free) or any other mention of the lock (held); B is often use:<QName>.", "                               free / final-free: YES = a site of B runs with A in force, NO = none can (b-never-after-a) or A never happens,", "                               MAY = b-may-run-after-a. held: YES = in force at every site of B. Proofs in-force, reassigned-first,", "                               finalization-order. JSON carries question: in-force.", "                               --preset use-after-free --a <QName> = A free:X, B use:X (wanted: NO).", "                               --preset finalization --a <QName> = A final-free:X, B use:X (wanted: NO; unit variable or class var).", "                               --preset lock-held-when --a <QName> --b <event> = A held:L (wanted: YES).", "                               Limits of the in-force question: aliases-not-followed, callbacks-not-modelled.", "                               Limits: sites are not instances (instance-insensitive); extcall: matches by name (matched-by-name);", "                               pre-check (call graph alone, no body solved); program-order: relied-on-handler-order and", "                               program-order: relied-on-indirect-edges (what a program-order YES leaned on; a NO never does).", "                               --max-routines N = routine bodies to solve (default 2000); --max-seconds S = wall-clock cap (default 60, 0 = none).", "                               json: verb, preset?, a / b {event, kind, name, complete, incomplete[], sites[{file, line, col, routine, definite, note}]},", "                               verdict, proven, summary, reasons[], methods[], judged[{side, file, line, col, routine, proven, method, reason, why}],", "                               limits[], budget{routines, ms, exhausted}.", "                               Exit 0 = YES, 1 = NO or MAY, 2 = usage / unknown target / missing or stale --db, 3 = unknown flag."]
+          "help": ["  drag-lint happens-before     (--a <event> --b <event> | --preset <name>) --db <db> [--json] [--max-routines N] [--max-seconds S]", "                               has event A happened before event B, on every execution? (read-only, on demand)", "                               <event>: write:<QName> | read:<QName> (unit variable, class var, instance field), call:<QName> (the call sites", "                               the index resolves to that routine), extcall:<Name>[,<Name>...] (calls of routines the index does not hold, by name),", "                               extwrite:<Name>[,<Name>...] (assignments to or through a variable the index does not hold), app-run:<program>|*", "                               (the top-level Application.Run of that program block, * = every program), app-modal:<program>|*", "                               (1.68: every place where the statements before Application.Run can pump messages -- a modal login form, a dialog,", "                               ProcessMessages -- written in the program block or inside a routine it calls), site:<file>:<line>[:<col>].", "                               YES = every site of B runs after A (proven). NO = a B runs with no A before it (proven: A has no site, or", "                               every site of A runs after a site of B). MAY = not proven either way; every doubt answers MAY and each", "                               judged site carries a reason: a-not-on-every-path, a-in-other-routine, a-site-uncertain, a-sites-incomplete,", "                               b-sites-incomplete, no-b-site, no-routine-body, budget (NO: a-never-happens, b-first).", "                               Proofs: same-routine, callee (a certain call of a routine that always performs A), callers (A before every", "                               call of B's routine), check-init (write:T before read:T through the check-init solver), program-order", "                               (initialization chain, program block, handler order, call chains: A first from every root that reaches B;", "                               also proves the b-first NO).", "                               Pre-check: a site of B that no routine performing A can reach in the call graph answers MAY a-in-other-routine", "                               at once (limit pre-check, no routine body solved); when it refutes every B site the b-first proof is skipped.", "                               --preset randomize = --a extcall:Randomize --b extcall:Random.", "                               --preset format-settings = --a extwrite:FormatSettings --b extcall: of the RTL format / parse routines.", "                               --preset before-app-run --a <event> = B is app-run:* (does A happen before Application.Run?).", "                               --preset before-login --a <event> = B is app-modal:* (does A happen before a modal login form or dialog", "                               shown before Application.Run? 1.68).", "                               In-force question: --a free:<QName> / final-free:<QName> / held:<QName> is a STATE that lasts", "                               from a site of A until a re-assignment (free) or any other mention of the lock (held); B is often use:<QName>.", "                               free / final-free: YES = a site of B runs with A in force, NO = none can (b-never-after-a) or A never happens,", "                               MAY = b-may-run-after-a. held: YES = in force at every site of B. Proofs in-force, reassigned-first,", "                               finalization-order. JSON carries question: in-force.", "                               --preset use-after-free --a <QName> = A free:X, B use:X (wanted: NO).", "                               --preset finalization --a <QName> = A final-free:X, B use:X (wanted: NO; unit variable or class var).", "                               --preset lock-held-when --a <QName> --b <event> = A held:L (wanted: YES).", "                               Limits of the in-force question: aliases-not-followed, callbacks-not-modelled.", "                               Limits: sites are not instances (instance-insensitive); extcall: matches by name (matched-by-name);", "                               pre-check (call graph alone, no body solved); program-order: relied-on-handler-order and", "                               program-order: relied-on-indirect-edges (what a program-order YES leaned on; a NO never does).", "                               --max-routines N = routine bodies to solve (default 2000); --max-seconds S = wall-clock cap (default 60, 0 = none).", "                               json: verb, preset?, a / b {event, kind, name, complete, incomplete[], sites[{file, line, col, routine, definite, note}]},", "                               verdict, proven, summary, reasons[], methods[], judged[{side, file, line, col, routine, proven, method, reason, why}],", "                               limits[], budget{routines, ms, exhausted}.", "                               Exit 0 = YES, 1 = NO or MAY, 2 = usage / unknown target / missing or stale --db, 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -2137,6 +2216,10 @@
           "command": "drag-lint happens-before --preset before-app-run --a write:Unit.GConfig --db <db>"
         },
         {
+          "ask": "Is the configuration loaded before the login form shows?",
+          "command": "drag-lint happens-before --preset before-login --a call:Unit.LoadConfig --db <db>"
+        },
+        {
           "ask": "Is this object used after it was freed?",
           "command": "drag-lint happens-before --preset use-after-free --a Unit.TClass.FField --db <db>"
         },
@@ -2149,12 +2232,12 @@
           "command": "drag-lint happens-before --preset lock-held-when --a Unit.TClass.FLock --b write:Unit.TClass.FData --db <db>"
         }
       ],
-      "notes": "Lane HB6 added the in-force question (events free:, final-free:, held:, use:; presets use-after-free, finalization, lock-held-when; runner tests\\autotest\\run_v156_HB6.ps1). Shipped 1.56 (lane HB4, gap G-56; lane HB5 added program-order, the presets format-settings and before-app-run, the events extwrite: and app-run:, a comma list for extcall:, and the call-graph pre-check; spec docs\\superpowers\\specs\\2026-11-17-happens-before-design.md sec. 2.4). Units src\\query\\DRagLint.Query.HappensBefore.Verb.pas, src\\query\\DRagLint.Query.HappensBefore.pas (HbOrderSolve) and src\\cli\\DRagLint.CLI.HappensBefore.pas; guards tests\\autotest\\run_v156_HB4.ps1 and run_v156_HB5.ps1. Built presets: randomize, format-settings, before-app-run. Not built: finalization, use-after-free, lock-held-when.",
+      "notes": "Lane HB6 added the in-force question (events free:, final-free:, held:, use:; presets use-after-free, finalization, lock-held-when; runner tests\\autotest\\run_v156_HB6.ps1). Shipped 1.56 (lane HB4, gap G-56; lane HB5 added program-order, the presets format-settings and before-app-run, the events extwrite: and app-run:, a comma list for extcall:, and the call-graph pre-check; spec docs\\superpowers\\specs\\2026-11-17-happens-before-design.md sec. 2.4). Units src\\query\\DRagLint.Query.HappensBefore.Verb.pas, src\\query\\DRagLint.Query.HappensBefore.pas (HbOrderSolve) and src\\cli\\DRagLint.CLI.HappensBefore.pas; guards tests\\autotest\\run_v156_HB4.ps1 and run_v156_HB5.ps1. Built presets: randomize, format-settings, before-app-run, before-login (1.68 HB-LOGIN, G-67; run_v168_HBLOGIN.ps1), use-after-free, finalization, lock-held-when.",
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-08",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "f2a4b59820b0e23d5f9cb991f22034101ff01b848cd696d5824fcdef8cfd8c69"
+        "build": "1.67.0-alpha",
+        "surfaceHash": "09c4497eb038c7fe8811a2afe4578d1549164858f37417d86058e672b387f58f"
       }
     },
     {
@@ -3762,7 +3845,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.37.0-alpha",
-      "summary": "lint --fix repairs findings of the 160 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
+      "summary": "lint --fix repairs findings of the 161 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
       "intro": "Read this when you want drag-lint to repair findings instead of only reporting them. A dry run shows the edits, --apply writes them, and the JSON result says for each finding whether a fix was applied.",
       "wikiPage": "autofix-wave",
       "surfaces": [
@@ -4301,7 +4384,7 @@
       "status": "shipped",
       "since": "1.67.0-alpha",
       "summary": "Four OFF declaration-section hints (consecutive / empty sections, legacy initialization, uses order) with compile-gated lint --fix",
-      "intro": "Four structure / modernize hints (1.67 RC-F3) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only.",
+      "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only.",
       "wikiPage": "v167-rc-f3",
       "surfaces": [
         {
@@ -4669,6 +4752,51 @@
       }
     },
     {
+      "id": "v168-sca-gap-rules",
+      "title": "Encoding, parameter-name and inherited-call rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.67.0-alpha",
+      "summary": "source-utf8-without-bom, source-non-ascii, param-name-mismatch (with --fix), inherited-called-twice; ParamByName in loops on by default",
+      "intro": "Four lint rules (1.68) that close gaps found against the StaticCodeAnalyser list: a BOM-less UTF-8 unit the compiler reads as ANSI, a 7-bit ASCII policy, implementation parameters renamed against their declaration, and an ancestor routine called twice.",
+      "wikiPage": "v168-sca-gap-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule source-utf8-without-bom"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --enable source-non-ascii --rule source-non-ascii"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule param-name-mismatch"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule inherited-called-twice"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --fix --fix-rule param-name-mismatch --apply"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-09",
+        "by": "ENGINE",
+        "build": "1.67.0-alpha",
+        "surfaceHash": "e2c25f3c903f38f96f149443aa146694c89e8c2d1c0e11a1bab15a6a22b527dc"
+      }
+    },
+    {
       "id": "lint-repair-time",
       "title": "Estimated repair time (lint-all line)",
       "group": "linting",
@@ -4855,6 +4983,32 @@
         "by": "ENGINE",
         "build": "1.52.3-alpha",
         "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+      }
+    },
+    {
+      "id": "v168-lint-all-project-phase-speed",
+      "title": "Faster lint-all project phase",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.68.0-alpha",
+      "summary": "lint-all reads each index row once in its project phase; DRAGLINT_PROFILE names the v151 lanes; a --library-db is never a sibling project",
+      "intro": "Read this when lint-all on a large project takes much longer than the per-file scan suggests, or to read the v151 rows of DRAGLINT_PROFILE.",
+      "wikiPage": "lint-all-project-phase-speed",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite>"
+        }
+      ],
+      "audience": "both",
+      "related": ["v1523-one-file-lint-perf"],
+      "verified": {
+        "date": "2026-12-09",
+        "by": "ENGINE",
+        "build": "1.67.0-alpha",
+        "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
       }
     },
     {
@@ -6519,9 +6673,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-17",
-        "by": "alexanderl",
-        "build": "1.51.1-alpha"
+        "date": "2026-12-08",
+        "by": "ENGINE",
+        "build": "1.67.0-alpha",
+        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
       }
     },
     {
@@ -7436,7 +7591,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.50.0-alpha",
-      "summary": "Project lint rule, OFF by default: declarations that lose classic or extended RTTI (typeless enums, record properties, narrowing directives, published generics)",
+      "summary": "Lint rule, OFF: declarations losing classic or extended RTTI (typeless enums, record properties, narrowing directives, published generics, inline field types)",
       "intro": "Read this to see what rtti-unavailable reports and how generated persistence classes keep complete RTTI. It runs in lint-all, lint-project and lint over a project index.",
       "wikiPage": "rtti-unavailable",
       "surfaces": [
@@ -7448,10 +7603,40 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-08",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "c86e88b99bad3d1352c6b7e19e7394f26a185b860c009bb97ac366379a830ab4"
+        "build": "1.67.0-alpha",
+        "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
+      }
+    },
+    {
+      "id": "v168-defaults",
+      "title": "Rule defaults measured in 1.68",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.67.0-alpha",
+      "summary": "Six lint rule defaults and two thresholds changed in 1.68 on measured counts; rules --json and explain print each measured reason",
+      "intro": "Read this when boolean-flag-parameter, data-clump, default-parameter or method-order no longer appear without --enable, when sql-select-star or processmessages-in-handler newly appear, when routine-nesting-depth or duplicate-code report fewer findings, or when you want to know why a rule ships ON or OFF.",
+      "wikiPage": "rule-defaults-168",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "rules",
+          "example": "drag-lint rules --json"
+        },
+        {
+          "type": "cli",
+          "verb": "explain",
+          "example": "drag-lint explain method-order"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-10",
+        "by": "ENGINE",
+        "build": "1.67.0-alpha",
+        "surfaceHash": "b40e6f9931881921b58dc272dd16e4394b8237085893e3e56ce282ec1125376b"
       }
     },
     {
@@ -7679,7 +7864,7 @@
       "status": "shipped",
       "since": "1.67.0-alpha",
       "summary": "contains-before-remove, empty-argument-list, explicit-tobject-inheritance, free-then-nil-to-freeandnil, pascal-style-result, use-last-element with gated fixes",
-      "intro": "Six refactoring / structure hints (1.67 RC-F1), each with a lint --fix fixer routed through the compile gate; a fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
+      "intro": "Six refactoring / structure hints (1.67), each with a lint --fix fixer routed through the compile gate; a fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
       "wikiPage": "v167-rc-f1",
       "surfaces": [
         {
@@ -7947,7 +8132,7 @@
       "status": "shipped",
       "since": "1.37.0-alpha",
       "summary": "Six taint rules (SQL, command, path, deserialization, HTML, log) follow index data_flows facts from a source to a sink",
-      "intro": "Read this when you want to find tainted values reaching a SQL, command or file-path sink across routines and units. The rules run in lint-all and in lint with a store; the catalogues of sources, sinks and propagators are editable JSON. Since 1.56 the deserialization, HTML-output and log rules are built in, and a value flowing through the else part of an except block is followed (wiki section Taint through exceptions).",
+      "intro": "Read this when you want to find tainted values reaching a SQL, command or file-path sink across routines and units. The rules run in lint-all and in lint with a store; the catalogues of sources, sinks and propagators are editable JSON. Since 1.56 the deserialization, HTML-output and log rules are built in, and a value flowing through the else part of an except block is followed (wiki section Taint through exceptions). Since 1.68 database columns (TField.AsString and friends) are sources too, for the SQL-injection rule only (G-73).",
       "wikiPage": "taint-analysis",
       "surfaces": [
         {
@@ -7958,10 +8143,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-12-08",
         "by": "ENGINE",
-        "build": "1.52.3-alpha",
-        "surfaceHash": "563d6196bbf11d9e058857f5620b69f23c822d22ea12b0326457de84c8a42b71"
+        "build": "1.67.0-alpha",
+        "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
       }
     },
     {
@@ -16471,7 +16656,7 @@
         },
         {
           "ask": "Why does an RTL file opened in the editor show no flow or type-aware findings such as used-before-assignment?",
-          "command": "drag-lint lint <library unit.pas> --db library-Win64.sqlite"
+          "command": "drag-lint lint <library unit.pas> --db library-Win64-D13.sqlite"
         },
         {
           "ask": "Will a slow machine make the editor lose the full-rules findings of a big file?",
@@ -26394,7 +26579,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden (bug-patterns, warning)",
+        "summary": "Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden; ance... (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -26746,6 +26931,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "inherited-bare"
+      },
+      {
+        "id": "rule.inherited-called-twice",
+        "title": "inherited-called-twice",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The same inherited routine is called twice as a statement on one path of a method (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule inherited-called-twice"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "inherited-called-twice"
       },
       {
         "id": "rule.inherited-form-handler-without-inherited",
@@ -28868,6 +29073,26 @@
         "wikiAnchor": "parallel-for-shared-write"
       },
       {
+        "id": "rule.param-name-mismatch",
+        "title": "param-name-mismatch",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Implementation parameter named differently from the declaration it implements; Help Insight and <param> doc comments show the... (documentation, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule param-name-mismatch"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "param-name-mismatch"
+      },
+      {
         "id": "rule.param-name-prefix",
         "title": "param-name-prefix",
         "group": "linting",
@@ -30374,7 +30599,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A routine nested inside more than max_depth (1) routines, or a routine that directly nests more than max_nested (3) routines. Anonymous me... (complexity, info)",
+        "summary": "A routine nested inside more than max_depth (2) routines, or a routine that directly nests more than max_nested (6) routines. Anonymous me... (complexity, info)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -30826,6 +31051,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "sleep-in-vcl"
+      },
+      {
+        "id": "rule.source-non-ascii",
+        "title": "source-non-ascii",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Source byte that is not 7-bit ASCII (policy for ASCII-only code bases), one finding per line, and a byte order mark (policy, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule source-non-ascii"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "source-non-ascii"
+      },
+      {
+        "id": "rule.source-utf8-without-bom",
+        "title": "source-utf8-without-bom",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "UTF-8 text in a unit without a byte order mark or {$CODEPAGE UTF8}: dcc reads it in the ANSI code page and string literals compile ga... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule source-utf8-without-bom"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "source-utf8-without-bom"
       },
       {
         "id": "rule.speculative-generality",

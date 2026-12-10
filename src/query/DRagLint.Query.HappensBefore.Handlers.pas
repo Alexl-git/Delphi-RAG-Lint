@@ -14,7 +14,9 @@ unit DRagLint.Query.HappensBefore.Handlers;
   the WhyNot text:
     1. no program (.dpr) is known, or its program block has no unconditional top-level Application.Run;
     2. the prefix can run handlers itself: a top-level statement before Application.Run names a message
-       pump or a direct fire (HB_PREFIX_PUMP_WORDS: ShowModal, ProcessMessages, ...);
+       pump or a direct fire (HB_PREFIX_PUMP_WORDS: ShowModal, ProcessMessages, ...), or (1.68 HB-LOGIN,
+       G-67) calls a routine that does, at any depth through resolved call edges (a modal login form;
+       DRagLint.Query.HappensBefore.Pump, HB_PUMP_WORDS);
     3. the routine is not a method of a class with a DFM binding to it;
     4. a binding uses an event of the OnCreate family, or the method has an OnCreate-family name
        (HB_UNORDERED_EVENTS, HB_UNORDERED_EVENT_PREFIXES, HB_UNORDERED_HANDLER_NAMES): these fire
@@ -25,8 +27,8 @@ unit DRagLint.Query.HappensBefore.Handlers;
        Application.Run (a form created at run time: its handlers are ordered only after the routine
        that creates it, which 1.52 does not prove).
 
-  Known limits (recorded in the lane report): a message pump inside a routine the prefix calls, or in a
-  unit initialization, is not seen; a descendant of the created class created at run time shares the
+  Known limits (recorded in the lane report): a message pump behind a virtual / interface call or a method
+  pointer, or in a unit initialization, is not seen; a descendant of the created class created at run time shares the
   inherited handler only when the binding names the descendant (then rule 6 applies).
 
   Read-only; nothing is persisted (no extractor change). Every doubt answers "unordered". }
@@ -123,8 +125,11 @@ type
       TProgramFacts = record
         Name: string;
         Path: string;
+        FileId: Int64;
         Run: THbSite;
         Pump: string;
+        PumpSites: TArray<THbSite>;
+        PumpWhyIncomplete: string;
         CreateClasses: TArray<string>;
         CreateSites: TArray<THbSite>;
       end;
@@ -268,6 +273,15 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function RunSiteOf(pProgramBlockId: Int64; out pSite: THbSite): Boolean;
+    /// <summary>Every place where the program-block prefix (the statements before an unconditional
+    /// top-level Application.Run; the whole block when there is none) can pump messages -- a modal login
+    /// form, a dialog, ProcessMessages -- written in the block or inside a routine it calls
+    /// (1.68 HB-LOGIN, the `app-modal:` event).</summary>
+    /// <param name="pProgramBlockId">symbols.id of the program symbol.</param>
+    /// <param name="pSites">Out: the sites in file / line order; RoutineId 0 for one written in the block.</param>
+    /// <param name="pWhyIncomplete">Out: '' or why the list may miss a pump.</param>
+    /// <returns>False when the id is no program (pSites is then nil).</returns>
+    function ModalSitesOf(pProgramBlockId: Int64; out pSites: TArray<THbSite>; out pWhyIncomplete: string): Boolean;
     /// <summary>Judges one escaped routine against one program (rules of the unit header).</summary>
     /// <param name="pProgramBlockId">symbols.id of the program symbol; 0 = no program known.</param>
     /// <param name="pRoutineId">symbols.id of the routine (normally a dfm-event escaped root).</param>
@@ -759,6 +773,7 @@ uses
 , System.RegularExpressions
 , TreeSitter
 , DRagLint.Diagnostics.ParseCache
+, DRagLint.Query.HappensBefore.Pump
   ;
 
 const
@@ -962,12 +977,13 @@ end;
 function THbHandlerOrderer.ReadProgram(pProgramBlockId: Int64): TProgramFacts;
 begin
   Result:= Default(TProgramFacts);
-  var R:= FIndex.Query('SELECT s.name, s.kind, f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.id = ' +
-    IntToStr(pProgramBlockId));
+  var R:=FIndex.Query('SELECT s.name, s.kind, f.path, f.id AS fid FROM symbols s JOIN files f ON f.id = s.file_id ' +
+    'WHERE s.id = ' + IntToStr(pProgramBlockId));
   try
     if (R.Count = 0) or not ((R[0].S('kind') = KIND_PROGRAM) or (R[0].S('kind') = KIND_LIBRARY)) then Exit;
     Result.Name:= R[0].S('name');
     Result.Path:= R[0].S('path');
+    Result.FileId:= StrToInt64Def(R[0].S('fid'), 0);
   finally
     R.Free;
   end;
@@ -981,6 +997,8 @@ begin
   var CreateRe:= TRegEx.Create(RE_CREATE, [roIgnoreCase]);
   var RunRe:= TRegEx.Create(RE_RUN, [roIgnoreCase]);
   var PumpRe:= TRegEx.Create('\b(' + string.Join('|', HB_PREFIX_PUMP_WORDS) + ')\b', [roIgnoreCase]);
+  var FirstLine:= 0;
+  var LastLine:= 0;
   for var L in Leaves do
   begin
     var Text:= NodeText(PF.Src, L.Node);
@@ -996,6 +1014,8 @@ begin
       Result.Run:= Site;
       Break;
     end;
+    if FirstLine = 0 then FirstLine:= Site.Line;
+    LastLine:= Integer(L.Node.EndPoint.row) + 1;
     var M:= PumpRe.Match(Text);
     if M.Success and (Result.Pump = '') then Result.Pump:= Format('%s, line %d', [M.Groups[1].Value, Site.Line]);
     var C:= CreateRe.Match(Flat);
@@ -1005,6 +1025,29 @@ begin
       Result.CreateSites:= Result.CreateSites + [Site];
     end;
   end;
+  if (FirstLine = 0) or (Result.FileId = 0) then Exit;
+  { 1.68 HB-LOGIN (G-67): a pump inside a routine the prefix calls (a modal login form) runs handlers too }
+  var Walker:= THbPumpWalker.Create(FIndex);
+  try
+    var Pumps:= Walker.SitesOf(Result.FileId, pProgramBlockId, FirstLine, LastLine, HB_PREFIX_PUMP_WORDS, Result.PumpWhyIncomplete);
+    for var P in Pumps do
+    begin
+      Result.PumpSites:= Result.PumpSites + [P.Site];
+      if (Result.Pump = '') and (P.Via <> '') then Result.Pump:= HbPumpText(P);
+    end;
+  finally
+    Walker.Free;
+  end;
+  if Result.Pump = '' then Result.Pump:= Result.PumpWhyIncomplete;
+end;
+
+function THbHandlerOrderer.ModalSitesOf(pProgramBlockId: Int64; out pSites: TArray<THbSite>;
+  out pWhyIncomplete: string): Boolean;
+begin
+  var P:= ProgramFacts(pProgramBlockId);
+  pSites:= P.PumpSites;
+  pWhyIncomplete:= P.PumpWhyIncomplete;
+  Result:= P.Name <> '';
 end;
 
 { Every DFM binding of pClass.pMethod: pBindings = `Form.Control.Event`, pEvents = the event names. }

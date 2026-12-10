@@ -1,0 +1,20 @@
+# runner	twin unit	tests (DTEST4E sub-slice t4e8: FIXDCC/ENGDCC runners; compiles gated through DLT.T4e.Dcc in scratch; engine on the process route)
+run_plugin_cyclefix_args.ps1	DLT.T4e8.PluginCyclefixArgs	38
+run_plugin_cyclefix_summary.ps1	DLT.T4e8.PluginCyclefixSummary	32
+run_plugin_dbresolver_shared.ps1	DLT.T4e8.PluginDbresolverShared	13
+run_plugin_help_line.ps1	DLT.T4e8.PluginHelpLine	100
+run_project_facts.ps1	DLT.T4e8.ProjectFacts	32
+run_prop_decl_type.ps1	DLT.T4e8.PropDeclType	3
+run_score_cycle_playbook_selftest.ps1	DLT.T4e8.ScoreCyclePlaybookSelftest	7
+run_shared_unit_addproject.ps1	DLT.T4e8.SharedUnitAddproject	2
+run_textedit_encoding.ps1	DLT.T4e8.TexteditEncoding	13
+run_textedit_sameline.ps1	DLT.T4e8.TexteditSameline	2
+run_stale_compile_error_guard.ps1	DLT.T4e8.StaleCompileErrorGuard	8
+run_rename_recpath.ps1	DLT.T4e8.RenameRecpath	5
+run_rename_dotted_specifier.ps1	DLT.T4e8.RenameDottedSpecifier	7
+run_rename_delegation.ps1	DLT.T4e8.RenameDelegation	10
+run_refact_redundant_cast.ps1	DLT.T4e8.RefactRedundantCast	33
+run_refact_narrow_param.ps1	DLT.T4e8.RefactNarrowParam	27
+run_refact_lazy_init.ps1	DLT.T4e8.RefactLazyInit	61
+run_refact_channel_ei_li.ps1	DLT.T4e8.RefactChannelEiLi	10
+run_refact_extract_interface.ps1	DLT.T4e8.RefactExtractInterface	55

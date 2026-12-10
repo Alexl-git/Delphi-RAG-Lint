@@ -19,7 +19,7 @@ param(
   [string]$Exe      = '',
   [string]$Db       = '',
   [string]$Project  = 'C:\Projects\Loader2019\Loader2025.dproj',
-  [string]$LibDb    = 'C:\Projects\.drag-lint\library-Win32.sqlite',
+  [string]$LibDb    = 'C:\Projects\.drag-lint\library-Win32-D13.sqlite',
   [string]$RefPlan  = '',
   [int]   $BudgetMs = 60000,
   [string]$WorkDir  = (Join-Path ([IO.Path]::GetTempPath()) 'dl-partb-speed')

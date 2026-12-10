@@ -52,7 +52,7 @@ function Run([string[]]$EngArgs) {
 # The miniature library: TObject's ClassName lives here and only here.
 $libDir = Join-Path $work 'libsrc'; New-Item -ItemType Directory -Force $libDir | Out-Null
 Copy-Item (Join-Path $Repo 'tests\fixtures\refactor\rename\libstub\LibStub.pas') $libDir
-$Lib = Join-Path $work 'lib.sqlite'
+$Lib = Join-Path $work 'library-Win64.sqlite'
 $null = Run @('index', $libDir, '--db', $Lib, '--library-db', 'none')
 
 $ShapeLines = @(

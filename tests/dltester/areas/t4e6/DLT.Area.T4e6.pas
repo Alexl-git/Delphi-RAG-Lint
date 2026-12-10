@@ -1,4 +1,4 @@
-unit DLT.Area.T4e6;  // dl:ok unit-used-by-no-unit@0b16 -- REVIEWED 2026-12-07 INT-MERGE2: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
+unit DLT.Area.T4e6;  // dl:ok unit-used-by-no-unit@0b16 -- REVIEWED 2026-12-08 DTEST4E-LINT: area manifest by design: DLTester1.dpr links it so its uses initialization sections register the DUnitX fixtures
 
 /// <summary>Area manifest "t4e6": DLTester twins of compiler-blocked PowerShell runners (DTEST4E sub-slice t4e6: runners that compile a fixture or harness themselves, FIXDCC, or run an engine verb that compiles, ENGDCC). Twinned list: TWINNED.txt in this folder; not twinned: skipped.lst.</summary>
 /// <remarks>Every compile of these twins goes through DLT.T4e.Dcc (machine-wide gate, max 3 dcc) -- TT4eDcc.Dcc64 / MsBuild / GatedRun or TT4e6.GatedBat -- in a TC4Fx scratch folder, never in the tree. The old runners stay until each twin has been GREEN in a full battery (PLAN-DTEST 4.2 rule 5).</remarks>

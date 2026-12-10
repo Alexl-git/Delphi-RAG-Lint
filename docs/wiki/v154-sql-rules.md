@@ -65,9 +65,8 @@ Silent when:
 * array DML (`Execute(Count)`, `Params.ArraySize`); in-memory datasets; a whole statement taken from a list or a DDL text;
 * an anonymous method or nested routine declared in the loop; a call more than two levels away.
 
-## field-by-name-in-loop: ParamByName (option, OFF)
-
-`"thresholds": {"field-by-name-in-loop.param_by_name": 1}` makes the rule also report `ParamByName` in a loop, one
+## field-by-name-in-loop: ParamByName (option, ON since 1.68)
+ rule also reports `ParamByName` in a loop (`"thresholds": {"field-by-name-in-loop.param_by_name": 0}` switches this part off), one
 finding per outermost loop (hint). Not reported: a loop that sets the SQL, creates the dataset or passes it on, and a loop
 with a `FieldByName` (that finding and its fix come first). There is no automatic fix for this part.
 

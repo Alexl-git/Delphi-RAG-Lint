@@ -1,0 +1,21 @@
+run_v152_HBFIX.ps1 -> DLT.T4as5.V152Hbfix   (37 tests)
+run_v152_IDXRANGE.ps1 -> DLT.T4as5.V152Idxrange   (97 tests)
+run_v152_IDXRANGE3.ps1 -> DLT.T4as5.V152Idxrange3   (58 tests)
+run_v152_TAINTDEDUP.ps1 -> DLT.T4as5.V152Taintdedup   (18 tests)
+run_v1523_ALLOWREASON.ps1 -> DLT.T4as5.V1523Allowreason   (5 tests)
+run_v1523_TAINTFIELDS.ps1 -> DLT.T4as5.V1523Taintfields   (7 tests)
+run_v155_BKNAME.ps1 -> DLT.T4as5.V155Bkname   (22 tests)
+run_v165_SUBFIX_paren_index.ps1 -> DLT.T4as5.V165SubfixParenIndex   (16 tests)
+run_v166_DTEST_HYG_no_bare_temp.ps1 -> DLT.T4as5.V166DtestHygNoBareTemp   (2 tests)
+run_v166_GH23.ps1 -> DLT.T4as5.V166Gh23   (8 tests)
+run_v166_GH25.ps1 -> DLT.T4as5.V166Gh25   (12 tests)
+run_v166_GH26.ps1 -> DLT.T4as5.V166Gh26   (13 tests)
+run_v166_GH27.ps1 -> DLT.T4as5.V166Gh27   (12 tests)
+run_v166_GH28.ps1 -> DLT.T4as5.V166Gh28   (8 tests)
+run_v166_GH29.ps1 -> DLT.T4as5.V166Gh29   (10 tests)
+
+Shared helper: DLT.T4as5.Common (spawned-engine run, csv, regex match).
+
+HANDED (not twinned, see s5\HANDED.txt)
+run_v156_G41.ps1, run_v156_G46.ps1: Graphviz dot.exe missing, runner RED on this machine.
+run_v166_DTEST_HYG_progress/results/temp_growth: recursive DLTester1 build.

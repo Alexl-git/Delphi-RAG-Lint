@@ -20,6 +20,7 @@ One finding per declaration or directive. The message starts with the sub-kind:
 | `published-without-persistent` | a class with a `published` section, no `TPersistent` ancestor and not declared under `{$M+}` | warning |
 | `published-generic-method` | a generic method (`procedure Apply<X>`) in a `published` section: the compiler accepts it, but the method gets no method-table entry (`MethodAddress` returns nil, a stream cannot bind it as an event handler) and no extended RTTI | warning |
 | `published-unstreamable-generic` | a published property whose generic type `TWriter` skips: `TArray<..>` (a dynamic array), `TProc` / `TFunc` / `TPredicate<..>` (a reference type), a generic class that does not reach `TPersistent` (`TList<..>`, `TDictionary<..>`, `TObjectList<..>`, ...), or a type parameter of the class constrained to `record` | warning; info when the class's `DefineProperties` names the property |
+| `anonymous-field-type` | a field whose type is spelled inline -- `FData: array[0..3] of Integer;`, `FFlags: set of (fA, fB);`, `FRows: array of string;`, `FMode: (mA, mB);` -- in a `published` or (since 1.68) a `public` section, or in the section-less lead of a class (public, or published under `{$M+}`): the type has no name, so `TRttiContext`, an RTTI-based ORM and a `DefineProperties` stream cannot refer to it; the message says `published field` or `public field`. Not judged: private / protected sections, `class var` sections, typed constants of a `const` section inside the class, records | warning |
 
 ## Generic types
 Measured with dcc64 and a runtime probe (Delphi 13): an open generic type (`TBox<T>`) has no RTTI of its own; every instantiation (`TBox<Integer>`) does, and the published properties of an instantiation keep their property info. So a generic class with a published section is not, by itself, a loss. What is lost:
@@ -32,7 +33,7 @@ The compiler itself rejects a published FIELD of a type-parameter type (E2217), 
 - An ancestor that neither the project nor the library index (nor the short built-in RTL / VCL list) knows -- unknown, silent.
 - A `{$RTTI EXPLICIT}` set named through a constant other than the RTL `Default*RttiVisibility` ones -- not judged.
 - A published property of an unconstrained or class-constrained type parameter (`property Value: T`) -- its streamability depends on the instantiation; not judged.
-- Anonymous property types (sub-check 5 of the request): a Delphi property declaration requires a type identifier, so there is nothing to find.
+- Anonymous property types (sub-check 5 of the request): a Delphi property declaration requires a type identifier, so there is nothing to find; the anonymous types live in fields, which `anonymous-field-type` reports.
 
 ## Fixing it
 - Enums: never renumber a persisted enum. Add RTTI-safe filler values so the ordinals become contiguous from 0, or use a contiguous enum plus a code map.

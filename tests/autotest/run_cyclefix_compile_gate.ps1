@@ -24,7 +24,7 @@ param(
   [string]$Exe       = '',
   [switch]$KeepScratch,
   [string]$WorkDir   = "$env:TEMP\drag-lint-cyclefix-gate-$PID",
-  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64.sqlite',
+  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite',
   [string]$Rsvars    = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat'
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with

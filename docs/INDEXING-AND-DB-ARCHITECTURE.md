@@ -273,7 +273,7 @@ Micronite2027.sqlite`), the remaining per-project DBs likewise in their own
 project's `_D-RAG` folder (`DragLint-*`, `Loader`, `TableTools-*`, `OCRPDF-*`,
 `DataCopy-*`, `DragLintGraph-*`, `YADF*`), the SQL DB
 (`C:\Projects\DB\SQL\drag-lint-sql.sqlite`), and the **Win64 library** DB
-(`C:\Projects\.drag-lint\library-Win64.sqlite`). A consumer merges results
+(`C:\Projects\.drag-lint\library-Win64-D13.sqlite`). A consumer merges results
 across all of them, so a symbol defined in the RTL resolves even when you
 query from a project unit. You can still force a specific set with repeated
 `--db`. **You never need to know a `_D-RAG` path by hand** -- `resolve-dbs`

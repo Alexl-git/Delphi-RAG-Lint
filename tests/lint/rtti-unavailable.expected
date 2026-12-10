@@ -1,16 +1,24 @@
-# sub-kind anonymous-field-type (v152 RTTI5); rule is OFF by default, the sibling .config.json enables it
-rtti-unavailable 24
+# sub-kind anonymous-field-type (v152 RTTI5; 1.68 G-68 adds public fields); rule is OFF by default, the sibling .config.json enables it
+rtti-unavailable 23
 rtti-unavailable 25
 rtti-unavailable 26
 rtti-unavailable 27
 rtti-unavailable 28
-rtti-unavailable 35
+rtti-unavailable 29
+rtti-unavailable 36
+rtti-unavailable 41
+rtti-unavailable 54
 # non-hits: every CONTROL line
-!rtti-unavailable 20
-!rtti-unavailable 22
-!rtti-unavailable 31
+!rtti-unavailable 21
 !rtti-unavailable 32
 !rtti-unavailable 33
-!rtti-unavailable 36
-!rtti-unavailable 40
 !rtti-unavailable 34
+!rtti-unavailable 35
+!rtti-unavailable 37
+!rtti-unavailable 43
+!rtti-unavailable 45
+!rtti-unavailable 47
+!rtti-unavailable 48
+!rtti-unavailable 51
+!rtti-unavailable 52
+!rtti-unavailable 58

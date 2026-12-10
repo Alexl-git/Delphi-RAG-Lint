@@ -34,8 +34,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
-  DLT.Paths,
-  DLT.T4e4.Common;
+  DLT.Paths;
 
 
 type

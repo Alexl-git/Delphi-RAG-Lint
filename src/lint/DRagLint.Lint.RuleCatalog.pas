@@ -135,7 +135,9 @@ const
     'taint-log',
     { v167 RC-G5 (PLAN-RULES-167 P2.5, K2): every 1.67 rule ships OFF }
     'taint-format-string', 'taint-open-redirect', 'taint-regex-injection',
-    { v162 Q2RULES (G-58, G-59): metrics sections promoted to rules, OFF by default (Q162-7) } 'speculative-generality'];
+    { v162 Q2RULES (G-58, G-59): metrics sections promoted to rules, OFF by default (Q162-7) } 'speculative-generality',
+    { DEFAULTS168 (1.68): design-tier floods switched OFF -- the measured reason is DefaultReasonFor(id) }
+    'boolean-flag-parameter', 'data-clump'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (run_v152_IDXRANGE3.ps1) }
@@ -207,6 +209,11 @@ type
     /// <remarks>Sidecar key "compat_since". Such a rule ships OFF and is switched
     /// ON for a run whose target is older (TTargetRuleGate.ForcesOn).</remarks>
     CompatSince    : Integer;
+    /// <summary>Why the rule ships with its default (and threshold), measured: findings per project and the
+    /// false-positive sample behind the decision; '' when no measured reason is recorded.</summary>
+    /// <remarks>Filled by TRuleCatalog.BuildCatalog from <see cref="DefaultReasonFor"/>; printed as
+    /// `default_reason` by `rules --json` and on the Default line of `explain`.</remarks>
+    DefaultReason  : string;
   end;
 
   /// <summary>Per-category and total rule counts for the catalog summary.</summary>
@@ -436,6 +443,14 @@ function IsSidecarFixRule(const AId: string; out ARisky: Boolean): Boolean;
 /// </remarks>
 function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;  // dl:ok method-pascalcase@246e -- REVIEWED 2026-11-13 v151 FRAME: keeps the former const name so every consumer compiles unchanged
 
+/// <summary>The measured reason behind a rule's shipped default or threshold, '' when none is recorded.</summary>
+/// <param name="AId">Rule id, any case.</param>
+/// <returns>One sentence: the release and step that set the default, findings per measured project and the
+/// false-positive sample; '' for a rule whose default no measurement step changed.</returns>
+/// <remarks>The one table behind TRuleInfo.DefaultReason (`rules --json` default_reason, the `explain` Default
+/// line). A step that changes a default adds its row here in the same change. Pure; thread-safe.</remarks>
+function DefaultReasonFor(const AId: string): string;
+
 /// <summary>Adds rule rows that TRuleCatalog.BuiltinRegistry appends after its own.</summary>
 /// <param name="ARows">Catalog rows; Source should be 'builtin'. A row whose
 /// DefaultEnabled is False joins BUILTIN_RULES_OFF_BY_DEFAULT.</param>
@@ -466,6 +481,47 @@ var
 function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;  // dl:ok method-pascalcase@246e -- REVIEWED 2026-11-13 v151 FRAME: keeps the former const name so every consumer compiles unchanged
 begin
   Result:= BUILTIN_RULES_OFF_BY_DEFAULT_CORE + GProviderOff;
+end;
+
+type
+  { One DEFAULT_REASONS row: rule id and its measured reason. }
+  TDefaultReason = record
+    Id: string;
+    Why: string;
+  end;
+
+const
+  { DEFAULTS168 (1.68): MEASURE-ON2 / MEASURE-ON3 (every OFF rule on DB copies of DL, ORM3 CLIENT, ORM3 SERVER, YADF),
+    MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18). }
+  DEFAULT_REASONS: array[0..7] of TDefaultReason = (
+    (Id: 'sql-select-star';
+     Why: 'ON since 1.68 (DEFAULTS168): 9 findings on DL, 0 on ORM3 CLIENT / SERVER / YADF; 9 of 9 sampled true (a literal SELECT * on SQL.Text)'),
+    (Id: 'processmessages-in-handler';
+     Why: 'ON since 1.68 (DEFAULTS168): 6 findings in 5 files on ORM3 CLIENT, 0 on DL / SERVER / YADF; 6 of 6 sampled true (ProcessMessages directly in an event handler)'),
+    (Id: 'boolean-flag-parameter';
+     Why: 'OFF since 1.68 (DEFAULTS168): 566 findings in 251 files on DL, 49 / 27 on ORM3 CLIENT, 30 / 9 on SERVER, 14 / 4 on YADF; ' +
+       'sample: every hit matches, but 1 of 4 is a routine worth splitting (the rest are mode / endianness switches)'),
+    (Id: 'data-clump';
+     Why: 'OFF since 1.68 (DEFAULTS168): 382 findings in 163 files on DL, 29 / 12 on ORM3 CLIENT, 34 / 12 on SERVER, 3 / 2 on YADF; ' +
+       'sample: 1 of 4 a real clump, 2 context parameters (connection + transaction, session context), 1 vendored code'),
+    (Id: 'default-parameter';
+     Why: 'OFF since 1.68 (DEFAULTS168): 331 findings in 118 files on DL, 285 / 159 on ORM3 CLIENT, 147 / 18 on SERVER, 1 on YADF; ' +
+       '25 of 25 sampled true, but a default only costs across a package / DLL boundary, and an .exe recompiles every caller'),
+    (Id: 'method-order';
+     Why: 'OFF since 1.68 (DEFAULTS168): 123 findings in 108 files on DL, 273 / 243 on ORM3 CLIENT, 192 / 161 on SERVER; ' +
+       '25 of 25 sampled true, but pure layout: reaching zero moves method bodies in hundreds of files'),
+    (Id: 'routine-nesting-depth';
+     Why: 'limits 2 / 6 since 1.68 (DEFAULTS168; were 1 / 3): DL 216 -> 49 findings, ORM3 CLIENT 6 -> 1, SERVER 9 -> 3; ' +
+       'sample at 1 / 3: 4 of 4 were depth-2 helpers or 6-routine helper sets; the survivors nest 7 to 20 routines'),
+    (Id: 'duplicate-code';
+     Why: 'threshold 150 tokens since 1.68 (DEFAULTS168; was 90): DL 180 -> 25 findings, ORM3 CLIENT 270 -> 99, SERVER 59 -> 16, YADF 1; ' +
+       'sample at 150: 5 of 5 real copies (190-338 tokens); at 90, 1 of 4 a declaration window 40 lines from its twin'));
+
+function DefaultReasonFor(const AId: string): string;
+begin
+  Result:= '';
+  for var R: TDefaultReason in DEFAULT_REASONS do
+    if SameText(R.Id, AId) then Exit(R.Why);
 end;
 
 procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);
@@ -679,7 +735,7 @@ begin
     B('cognitive-complexity', 'complexity', 'info', 'Cognitive complexity is too high (nesting-weighted)', True, [MkParam('threshold','int',IntToStr(DEFAULT_COGNITIVE_THRESHOLD))]);
     B('case-with-too-few-branches','complexity', 'hint', 'case has fewer than N branches -- an if is clearer', True, [MkParam('threshold','int','2')]);
     B('boolean-expression-complexity','complexity', 'info', 'Boolean expression has more than N and/or/xor operators', True, [MkParam('threshold','int','4')]);
-    B('duplicate-code',       'complexity', 'info', 'Duplicated code block detected (Type-2, renamed-identifier tolerant)', True, [MkParam('threshold','int','90')]);
+    B('duplicate-code',       'complexity', 'info', 'Duplicated code block detected (Type-2, renamed-identifier tolerant)', True, [MkParam('threshold','int','150')]); { 150 since 1.68 (DEFAULTS168, was 90) = CloneChecks.DUPLICATE_CODE_MIN_TOKENS }
     B('unit-too-large',       'complexity', 'info', 'Unit exceeds N source lines', True, [MkParam('threshold','int','2000')]);
 
     { --- firedac --- }
@@ -761,11 +817,11 @@ begin
 
     { --- refactoring (Fowler catalog; v0.79) --- }
     B('magic-literal', 'refactoring', 'hint', 'Unexplained numeric literal -- extract a named constant', False); { OFF by default -- medium-FP, opt in via "enabled" }
-    B('boolean-flag-parameter', 'refactoring', 'hint', 'Boolean flag parameter selects behavior -- consider splitting the routine', True); { OFF by default -- see FP-sanity note in DeadCodeChecks.pas }
+    B('boolean-flag-parameter', 'refactoring', 'hint', 'Boolean flag parameter selects behavior -- consider splitting the routine', False); { OFF by default since 1.68 (DEFAULTS168) -- DefaultReasonFor }
     B('message-chain', 'refactoring', 'hint', 'Message chain too long -- consider Hide Delegate', True, [MkParam('threshold','int','4')]); { ON by default -- see FP-sanity note in DeadCodeChecks.pas }
     B('public-writable-field', 'refactoring', 'info', 'SUPERSEDED by public-field -- public class field, expose via a property instead', False); { 1.67 DECIDE (owner 2026-12-07): duplicates public-field (+97 on DL); OFF by default, id kept, runnable with --rule }
     B('loop-control-flag', 'refactoring', 'hint', 'Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)', True); { OFF by default -- riskiest heuristic of the batch; opt in via "enabled" }
-    B('mutable-global-variable', 'refactoring', 'info', 'Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-section, program-file, threadvar, class-body var and private class var blocks are not reported', True); { OFF by default -- see FP-sanity note in AstChecks.pas; opt in via "enabled" }
+    B('mutable-global-variable', 'refactoring', 'info', 'Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-section, program-file, threadvar, class-body var and private class var blocks are not reported; a variable only one routine writes (a lazy singleton) is a hint', True); { OFF by default -- see FP-sanity note in AstChecks.pas; opt in via "enabled" }
     B('repeated-type-switch', 'refactoring', 'info', 'Same case-selector repeated across 3+ methods -- Replace Conditional with Polymorphism (project-wide)', False); { OFF by default -- medium-FP (message-map dispatches, name-based grouping); opt in via "enabled" }
     B('middle-man', 'refactoring', 'info', 'Class mostly delegates to one field -- Remove Middle Man (inline or expose the delegate)', False); { OFF by default -- facades/interposers/OTA-NTA wrappers are legitimate middle-men; opt in via "enabled" }
     B('feature-envy', 'refactoring', 'info', 'Method accesses another class more than its own -- Move Method closer to the data it uses', False, [MkParam('minAccess','int','3')]); { OFF by default -- target-class resolution is name-based (no type inference), so the own/foreign split is heuristic; opt in via "enabled" }
@@ -866,7 +922,7 @@ begin
     { --- lane B-ENUM (INBOX-lint-rules-from-new-facts-2026-09-23 rules 2 + 3) --- }
     B('enum-ordinal-cast', 'bug-patterns', 'warning', 'A hard-coded enum ordinal -- a literal cast to an enum type TEnum(5), an enum''s ordinal compared with a literal (Ord(X) = 3), or case Ord(X) of with literal labels; inserting or reordering a value silently changes the meaning. Ord() against Ord(), a negative sentinel TEnum(-1) and an enum whose values are all pinned (= N) are exempt; one dl:ok on the enum TYPE line reviews every cast of it'); { ON by default (B-ENUM 2026-10-28): 11 findings, 11/11 true positives -- 10 on ORM3 CLIENT (TContrMode(0..4) in uPLANLIST), 1 on the engine tree (TSQueryError(0)); pinned TCommandID (Ord(ACmd) >= 200) and TDocCommentKind(-1) sentinels exempt by design }
     B('lookup-source-filtered', 'project-wide', 'warning', 'A lookup field (a field-repository row with a DESTTABLE) takes its values from a dataset that may not hold every row of the table -- it has parameters, a master link, Filtered = True, a WHERE or a filter set in code, or the code proof is in doubt. DL never picks such a holder itself; the owner names it (the field''s LookupDataSet or LOOKUP_DATASET) and accepts the warning with a dl:ok lookup-source-filtered review on the field declaration (repo lookup-source prints the marker). OFF by default; needs the project index and a field repository (fieldRepository setting)', False); { 1.62 lane LOOKUP-LINT, spec 4.1 }
-    B('unused-global', 'project-wide', 'hint', 'A unit-level const, var or type (interface or implementation section), or an implementation-only free function / procedure (1.51), that no ref names -- implementation-section ones are unit-private so the check is exact; interface-section const/var/type need no ref in ANY file. Name-keyed and conservative; ON by default; an interface symbol of a unit other projects list (dl:shared header or a manifest project whose index holds the unit) is reported only when none of them names it, and not at all when one of their indexes is missing or stale'); { 1.40 lane unusedg; SHARED-UNIT-SCOPE 1.41 }
+    B('unused-global', 'project-wide', 'hint', 'A unit-level const, var or type (interface or implementation section), or an implementation-only free function / procedure (1.51), that no ref names -- implementation-section ones are unit-private so the check is exact; interface-section const/var/type need no ref in ANY file. Name-keyed and conservative; ON by default; an interface symbol of a unit other projects list (dl:shared header or a manifest project whose index holds the unit) is reported only when none of them names it, and not at all when one of their indexes is missing or stale, or when a project with no index found in the repository lists the unit (1.68 NOISE-2)'); { 1.40 lane unusedg; SHARED-UNIT-SCOPE 1.41 }
     B('unused-enum-value', 'project-wide', 'hint', 'An enum value nothing in the project names, in an enum type with no implicit use (Low/High, Succ/Pred, casts, Ord, RTTI, a streamed property) -- one finding per value, the decision per type. A filler value named for its own ordinal (Dummy0 at 0) is exempt; one dl:ok on the TYPE line reviews every value'); { ON by default (ENUMRULES 2026-10-28, owner): B-ENUM measured 0 on ORM3 CLIENT and the engine tree (every candidate type has a real implicit use); filler padding and type-level dl:ok keep the owner's DB-ordinal enums silent }
     { --- owner request #5b (1.40 lane flow) --- }
     B('read-never-assigned', 'project-wide', 'warning', 'A field or global variable is read but nothing in the project assigns or creates it -- every read sees 0 / nil / empty. Writes through a hard cast T(X).F, an out / var argument, SetLength / Inc, a property write accessor, with, @, an initialiser, absolute or an initialization section count; published, default-section (DFM-streamed) and record fields and typed constants are never reported'); { ON by default (1.40 lane flow, 2026-11-01): 0 findings on the engine src\cli, DataCopy, Loader2025, YADF, MigrationAssistant and TableTools indexes -- the raw candidates are all DFM-streamed, initialised or written through TInterlocked / an indexer }
@@ -994,7 +1050,7 @@ begin
     B('raise-in-destructor', 'bug-patterns', 'warning', 'raise inside a destructor -- an exception during cleanup aborts the rest of the teardown and leaks');
     B('network-client-without-timeout', 'security', 'warning', 'Network client created without any timeout set -- a stalled peer blocks the caller indefinitely');
     B('closure-captures-loop-local', 'bug-patterns', 'warning', 'Anonymous method captures a local assigned inside the loop and runs later -- every closure sees the last value');
-    B('hides-ancestor-virtual', 'bug-patterns', 'warning', 'Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden');
+    B('hides-ancestor-virtual', 'bug-patterns', 'warning', 'Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden; ancestors outside the project index are read from the platform library (1.68)');
     B('needless-exit', 'dead-code', 'hint', 'Exit as the last statement of a routine does nothing -- remove it');
     B('free-of-parameter', 'resource-lifetime', 'warning', 'Free of a by-value or const parameter -- the caller''s reference now dangles');
     B('property-accessor-name', 'naming', 'info', 'Property accessor is not named F<Prop> / Get<Prop> / Set<Prop> -- the convention makes accessors findable');
@@ -1026,7 +1082,7 @@ begin
     B('quit-from-thread', 'project-wide', 'warning', 'Thread code (Execute of a TThread descendant, a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) calls PostQuitMessage, Application.Terminate, Halt or ExitProcess outside Synchronize/Queue: the call ends the process or posts WM_QUIT from the wrong thread; a quit reached over a called routine is not followed; a thread class nothing constructs is labelled (class never constructed) and reported as a hint; needs a 1.44 index (ref_types) and the library index', False); { OFF: 1.47 wave 148 lane PQ. }
     B('rtti-unavailable', 'project-wide', 'warning', 'A declaration loses classic or extended RTTI: an enum whose explicit ordinals are not contiguous from 0 (no type info, E2134) and a published property of such a type; a published property of a record type (TWriter skips it; info when DefineProperties streams it); $RTTI EXPLICIT without vcPublic / vcPublished, $M- / $TYPEINFO OFF over a published class, $WEAKLINKRTTI ON in a unit declaring components; a published section on a class without TPersistent ancestry or $M+. The message starts with the sub-kind', True); { OFF: 152b lane RTTI (INBOX rtti-availability-rule, owner request 2026-11-09 for ORM3 COMMON\OBJECTS). }
     { v162 Q2RULES (G-58, G-59): the metrics sections "repeated parameter groups" and "single heirs" as project rules; OFF by default (Q162-7) }
-    B('data-clump', 'project-wide', 'hint', 'The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. ON by default since 1.67 (contract-mandated signatures and thin forwarders are not carriers)', True);
+    B('data-clump', 'project-wide', 'hint', 'The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default since 1.68 (DEFAULTS168; contract-mandated signatures and thin forwarders are not carriers)', False);
     B('speculative-generality', 'project-wide', 'hint', 'An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside this index -- the `metrics` single-heir section as a rule; one finding per base type; a heir outside the index is not seen. OFF by default', False);
     { taint wave T2: store-backed interprocedural taint (DRagLint.Lint.TaintRules; catalogues rules\taint-*.json) }
     B('taint-sql-injection', 'security', 'error', 'Tainted data reaches an SQL text sink -- a catalogued source (command line, edit control, request) flows across routines into ExecSQL / SQL.Text (CWE-89)');
@@ -1161,6 +1217,7 @@ begin
       for Id in Order do
       begin
         R:= ById[Id];
+        R.DefaultReason:= DefaultReasonFor(R.Id);
         if Labels <> nil then Labels.TryGet(R.Id, R.Compliance);
         if (ACategory = '') or SameText(R.Category, ACategory) then Res.Add(R);
       end;

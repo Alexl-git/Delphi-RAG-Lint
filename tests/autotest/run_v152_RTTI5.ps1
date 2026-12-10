@@ -3,7 +3,8 @@
   rtti-availability-rule sub-check 5). Fixture tests\lint\rtti-unavailable.pas: every line tagged
   "// EXPECT anonymous-field-type" must carry exactly one rtti-unavailable finding (message starts
   "anonymous-field-type:", severity warning); every other line is a CONTROL (named twin, private /
-  public section, record, comment, indexed property) and must stay silent.
+  protected section, class var, typed constant, record, comment, indexed property) and must stay silent.
+  1.68 G-68: public fields and the section-less lead of a class are judged too.
 
   RUN 1 lint <file> --config enabling the rule   exactly the EXPECT lines (positive control: an engine
                                                   without the sub-kind reports nothing and fails here)
@@ -58,13 +59,14 @@ try {
     }
   }
   $want = @($want | Sort-Object)
-  Check 'CONTROL the fixture names expectations' ($want.Count -eq 6) "$($want.Count) EXPECT"
+  Check 'CONTROL the fixture names expectations' ($want.Count -eq 9) "$($want.Count) EXPECT"
 
   $r1 = RuleFindings (& { $ErrorActionPreference = 'Continue'; & $exePath lint $fixture --config $cfgFile --json 2>$null })
   $r1 | ForEach-Object { Write-Host ("    {0} [{1}] {2}" -f $_.start_line, $_.severity, $_.message) -ForegroundColor DarkGray }
   $got = Keys $r1
   Check 'RUN 1 exactly the EXPECT lines fire, with sub-kind and severity' (($got -join ' | ') -eq ($want -join ' | ')) "got [$($got -join ' | ')] want [$($want -join ' | ')]"
   Check 'RUN 1 the message names the field and the named-type fix' (@($r1 | Where-Object { $_.message -match 'FBad' -and $_.message -match 'named type' }).Count -eq 1)
+  Check 'RUN 1 a public field and a section-less lead field say public (1.68 G-68)' ((@($r1 | Where-Object { $_.message -match '^anonymous-field-type: public field FOpen ' }).Count -eq 1) -and (@($r1 | Where-Object { $_.message -match '^anonymous-field-type: public field FLead .*no visibility section' }).Count -eq 1))
 
   $r2 = RuleFindings (& { $ErrorActionPreference = 'Continue'; & $exePath lint $fixture --json 2>$null })
   Check 'RUN 2 no config: the rule ships OFF' ($r2.Count -eq 0) "$($r2.Count) finding(s)"

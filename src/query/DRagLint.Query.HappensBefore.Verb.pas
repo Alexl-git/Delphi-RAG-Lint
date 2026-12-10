@@ -17,6 +17,10 @@ unit DRagLint.Query.HappensBefore.Verb;
     extcall:<Name>[,<Name>...]   the calls of routines the index does NOT hold (RTL, a library), by name
     extwrite:<Name>[,<Name>...]  the assignments to (or through) a variable the index does NOT hold
     app-run:<program>|*          the top-level Application.Run of that program block (* = every program)
+    app-modal:<program>|*        (1.68 HB-LOGIN, G-67) every place where the prefix of that program block
+                                 (the statements before Application.Run) can pump messages: a modal login
+                                 form, a dialog, ProcessMessages, written in the block or inside a routine it
+                                 calls (DRagLint.Query.HappensBefore.Pump); incomplete when the walk is cut
     site:<file>:<line>[:<col>]   one source position
   A site is DEFINITE when the event certainly happens there; a var / out argument, a call the index
   cannot resolve or a write inside a `with` is an UNCERTAIN site (the event may or may not happen).
@@ -140,7 +144,7 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   THbvEventKind = (hekWrite, hekRead, hekCall, hekExtCall, hekSite, hekExtWrite, hekAppRun, hekFree, hekFinalFree,
-    hekUse, hekHeld);
+    hekUse, hekHeld, hekAppModal);
 
   /// <summary>Closed list of reason codes, in the order of the `reasons[]` literals a-never-happens, b-first,
   /// a-not-on-every-path, a-in-other-routine, a-site-uncertain, a-sites-incomplete, b-sites-incomplete,
@@ -277,7 +281,7 @@ const
   APP_RUN_ALL = '*';
   /// <summary>The prefix of each <see cref="THbvEventKind"/>, in declaration order.</summary>
   KIND_CODES: array[THbvEventKind] of string = ('write', 'read', 'call', 'extcall', 'site', 'extwrite', 'app-run',
-    'free', 'final-free', 'use', 'held');
+    'free', 'final-free', 'use', 'held', 'app-modal');
   /// <summary>The `use-after-free` preset name.</summary>
   PRESET_USE_AFTER_FREE = 'use-after-free';
 
@@ -408,7 +412,7 @@ const
   ORDER_WHY_PREFIX = 'why not SET: ';
   CHECK_INIT_LIMIT = 'check-init: ';
   EVENT_KINDS_HELP = 'write:<QName>, read:<QName>, call:<QName>, extcall:<Name>[,<Name>...], extwrite:<Name>[,<Name>...], ' +
-    'site:<file>:<line>[:<col>], app-run:<program>|*, free:<QName>, final-free:<QName>, use:<QName>, held:<QName>';
+    'site:<file>:<line>[:<col>], app-run:<program>|*, app-modal:<program>|*, free:<QName>, final-free:<QName>, use:<QName>, held:<QName>';
   ROUTINE_KINDS_SQL = '''procedure'', ''function'', ''method'', ''constructor'', ''destructor''';
   { a routine declared in the interface carries its body in impl_*_line; one that lives only in the
     implementation carries it in start_line / end_line (impl_* = 0 or NULL) }
@@ -534,6 +538,11 @@ type
     procedure ResolveVar(var pEvent: THbvEvent);
     procedure ResolveCall(var pEvent: THbvEvent);
     procedure ResolveUnresolved(var pEvent: THbvEvent; const pRefKinds: string);
+    /// <summary>Resolves `app-run:<program>|*` (the top-level Application.Run) and, since 1.68 HB-LOGIN,
+    /// `app-modal:<program>|*` (the pump sites of each program-block prefix, THbHandlerOrderer.ModalSitesOf;
+    /// a cut walk makes the event incomplete).</summary>
+    /// <param name="pEvent">The event; Kind is hekAppRun or hekAppModal, Name a program name or APP_RUN_ALL.</param>
+    /// <exception cref="EHbUsage">Raised when no program of that name is in the index.</exception>
     procedure ResolveAppRun(var pEvent: THbvEvent);
     procedure ResolveSite(var pEvent: THbvEvent);
     procedure BuildReach(pSide: TMarkSide);
@@ -871,14 +880,20 @@ begin
       begin
         if not (Every or SameText(Row.S('name'), pEvent.Name)) then Continue;
         Known:= True;
+        var Sites: TArray<THbSite>:= nil;
+        var Why:= '';
         var S: THbSite;
-        if Orderer.RunSiteOf(Id64(Row, 'id'), S) then
+        if pEvent.Kind = hekAppModal then
+          Orderer.ModalSitesOf(Id64(Row, 'id'), Sites, Why)
+        else if Orderer.RunSiteOf(Id64(Row, 'id'), S) then
         begin
           { the program block is no routine body: the program-order solve places the site }
           S.RoutineId:= 0;
           S.Routine:= '';
-          AddSite(pEvent, S, True, '');
+          Sites:= [S];
         end;
+        for var Site in Sites do AddSite(pEvent, Site, True, '');
+        if Why <> '' then pEvent.IncompleteWhy:= pEvent.IncompleteWhy + [Row.S('name') + ': ' + Why];
       end;
     finally
       R.Free;
@@ -888,7 +903,7 @@ begin
   end;
   if not Known then
     raise EHbUsage.Create(Format('no program "%s" in the index. %s%s%s names every program', [pEvent.Name,
-      KIND_CODES[hekAppRun], EVENT_SEP, APP_RUN_ALL]));
+      KIND_CODES[pEvent.Kind], EVENT_SEP, APP_RUN_ALL]));
 end;
 
 procedure TEngine.ResolveSite(var pEvent: THbvEvent);
@@ -954,7 +969,7 @@ begin
     hekExtCall: ResolveUnresolved(Result, REF_KINDS_EXTCALL);
     hekExtWrite: ResolveUnresolved(Result, REF_KINDS_EXTWRITE);
     hekSite: ResolveSite(Result);
-    hekAppRun: ResolveAppRun(Result);
+    hekAppRun, hekAppModal: ResolveAppRun(Result);
     hekFree, hekFinalFree, hekUse, hekHeld: ResolveState(Result, pFlag = FLAG_A);
   end;
   Result.Complete:= Result.IncompleteWhy = nil;

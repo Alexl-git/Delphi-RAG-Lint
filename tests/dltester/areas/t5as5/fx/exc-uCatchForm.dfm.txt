@@ -1,0 +1,7 @@
+object CatchForm: TCatchForm
+  Caption = 'CatchForm'
+  object Button1: TButton
+    Caption = 'Go'
+    OnClick = Button1Click
+  end
+end

@@ -1,4 +1,4 @@
-unit DLT.Area.T4e4;  // dl:ok unit-used-by-no-unit@0ec8 -- REVIEWED 2026-12-07 INT-MERGE2: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
+unit DLT.Area.T4e4;  // dl:ok unit-used-by-no-unit@0ec8 -- REVIEWED 2026-12-08 DTEST4E-LINT: area manifest by design: DLTester1.dpr links it so its uses initialization sections register the DUnitX fixtures
 
 /// <summary>Area manifest "t4e4": DLTester twins of runners the compiler-blocker scan flagged by mistake (DTEST4E sub-slice 4: dcc / msbuild only in comments, fixture .dproj XML or build scripts read as text). Twinned list: TWINNED.txt in this folder; skipped runners: skipped.lst.</summary>
 /// <remarks>One twin (LintTreeCompileProbe) does start a compiler through lint-tree --compile; it goes through DLT.T4e.Dcc (machine-wide gate, max 3 dcc). The old runners stay until each twin has been GREEN in a full battery (PLAN-DTEST 4.2 rule 5).</remarks>

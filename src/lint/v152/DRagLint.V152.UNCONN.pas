@@ -161,7 +161,8 @@ end;
 
 /// unconnected-control: candidates are the form's own default-event controls that are
 /// not wired in the .dfm; a candidate is silent when its name occurs in the unit text
-/// beyond its field declaration, or (index available) is referenced anywhere by name.
+/// beyond its field declaration, or (index available) is referenced anywhere -- by its field
+/// symbol, or unresolved by name; a reference bound to another symbol does not count (1.68 G-69).
 function CheckUnconnected(const ACtx: TV151FileCtx; const U: TPasUnit; const ADfm: TDfmDoc;
   ACls: Integer; const ACounts: TUcIdentCounts): TArray<TLintFinding>;
 var
@@ -186,7 +187,11 @@ begin
       Names.Add(N.Name);
     end;
     if Cand.Count = 0 then Exit;
-    var Used: TArray<Boolean>:= UsedInIndex(ACtx, Names);
+    { 1.68 G-69: by symbol where the index binds the reference, so another form's same-named
+      control no longer hides this one }
+    var Used: TArray<Boolean>:= if (ACtx.Store <> nil) and (ACtx.FileId <> 0)
+      then UcControlsReferenced(ACtx.Store, ACtx.Path, ADfm.Nodes[0].CompClass, Names.ToArray)
+      else UsedInIndex(ACtx, Names);
     for var I: Integer:= 0 to Cand.Count - 1 do
     begin
       if Used[I] then Continue;

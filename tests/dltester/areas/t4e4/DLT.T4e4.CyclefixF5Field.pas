@@ -70,7 +70,7 @@ begin
   Result:= pTag + ' ' + pKey + ' ' + pText;
 end;
 
-function Replace1(const pText, pOld, pNew: string): string;
+function Replace1(const pText, pOld, pNew: string): string;  // dl:ok data-clump@5e8b -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario
 begin
   if not ContainsStr(pText, pOld) then
     raise EArgumentException.Create('fixture edit: text not found: ' + pOld);
@@ -81,7 +81,7 @@ end;
 function EditOf(const pTag, pText: string): string;
 begin
   Result:= pText;
-  if pTag = 'memberread' then  // dl:ok string-if-chain@4efe -- REVIEWED 2026-12-07 TWINLINT: three fixed fixture names in a test helper, a lookup table would be longer than the chain
+  if pTag = 'memberread' then  // dl:ok string-if-chain@4efe -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin mirrors the runner switch over names
   begin
     Result:= Replace1(Result, DECL_ORDERCOUNT, DECL_ORDERCOUNT + '    function FirstId: Integer;'#10);
     Result:= TRegEx.Replace(Result, 'end\.\s*$', 'function TCustomer.FirstId: Integer;'#10'begin'#10'  Result := FOrders[0].Id;'#10'end;'#10#10'end.'#10);

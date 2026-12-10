@@ -1,0 +1,6 @@
+unit uEnumDecl2;
+interface
+type
+  TOther = (cmdDelta, cmdOther);
+implementation
+end.

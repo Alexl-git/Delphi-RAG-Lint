@@ -11,7 +11,7 @@ uses
 
 type
   /// <summary>run_rename_local_scope.ps1 twin.</summary>
-  [TestFixture]  // dl:ok high-response@0433 -- REVIEWED 2026-12-06 DTEST4C: the fixture class holds the transcribed runner script (36 checks, one engine call each) in a single setup routine; splitting it would break the 1:1 map to the runner
+  [TestFixture]
   [Category('t4cs5')]
   TDLT4cs5RenameLocalScopeTest = class
   strict private
@@ -35,7 +35,7 @@ uses
   System.IOUtils,
   System.JSON,
   DLT.Process,
-  DLT.T4cs5.Common;
+  DLT.T4cs5.Common;  // dl:ok uses-global-census@34d1 -- REVIEWED 2026-12-07 LINT168: the twin names only the s5_ungated const of the shared Common unit by design: Common is the one fixture-constants unit of the area and the twins must stay independent of its other helpers
 
 const
   UNITS_B: array[0..1] of string = ('LsE8.pas', 'LsEA.pas');

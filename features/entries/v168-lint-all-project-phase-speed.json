@@ -1,0 +1,26 @@
+{
+  "id": "v168-lint-all-project-phase-speed",
+  "title": "Faster lint-all project phase",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.68.0-alpha",
+  "summary": "lint-all reads each index row once in its project phase; DRAGLINT_PROFILE names the v151 lanes; a --library-db is never a sibling project",
+  "intro": "Read this when lint-all on a large project takes much longer than the per-file scan suggests, or to read the v151 rows of DRAGLINT_PROFILE.",
+  "wikiPage": "lint-all-project-phase-speed",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite>"
+    }
+  ],
+  "audience": "both",
+  "related": ["v1523-one-file-lint-perf"],
+  "verified": {
+    "date": "2026-12-09",
+    "by": "ENGINE",
+    "build": "1.67.0-alpha",
+    "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
+  }
+}

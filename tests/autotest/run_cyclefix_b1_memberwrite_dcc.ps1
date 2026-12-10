@@ -21,7 +21,7 @@
 param(
   [string]$Exe       = '',
   [string]$WorkDir   = "$env:TEMP\drag-lint-cyclefix-b1-dcc-$PID",
-  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64.sqlite',
+  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite',
   # Off by default (152b): the platform library is READ in place via --library-db, never copied (the DB is ~3.5 GB;
   # a copy per run cost minutes and disk). -CopyLibrary restores the private copy for a run that must be immune to a
   # concurrent re-index of the library.

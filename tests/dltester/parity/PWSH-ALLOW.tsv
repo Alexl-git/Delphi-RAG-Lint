@@ -1,0 +1,38 @@
+# PWSH-ALLOW.tsv -- DTEST-PARITY rule P5 (GATE-B 1.68). Read by tests\dltester\areas\parity\DLT.Parity.P4P5.pas.
+# A harness unit (*.pas below tests\dltester) may hold a literal that IS the PowerShell exe only when it is listed here.
+# Columns: unit (below tests\dltester) TAB kind TAB subject TAB why.
+#   SUBJECT: the twin's subject is a PowerShell product script OUTSIDE tests\ (plan risk R6); subject = its repo path.
+#   PENDING: still to port; subject = the area whose slice removes the spawn. MAX-PENDING caps them: lower it, never raise it.
+# A row whose unit no longer names the exe fails as stale: delete the row (and lower MAX-PENDING) in the same commit.
+MAX-PENDING	26
+areas\t2o1\DLT.T2o1.ViewhostStage.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a fake repo
+areas\t3s5\DLT.T3s5.Common.pas	SUBJECT	tools\follow-cycle-plan.ps1	runs the cycle-plan follower
+areas\t4ds5\DLT.T4ds5.ThirdpartyHeadGuard.pas	SUBJECT	build\check-thirdparty-head.ps1	runs the third-party head check
+areas\t4e6\DLT.T4e6.CyclefixF5FieldDcc.pas	SUBJECT	tools\follow-cycle-plan.ps1	runs the cycle-plan follower
+areas\t4e8\DLT.T4e8.ScoreCyclePlaybookSelftest.pas	SUBJECT	tools\score-cycle-playbook.ps1	runs the playbook scorer self-test
+areas\hyg\DLT.Hyg.Shards.pas	PENDING	hyg	runs tests\dltester\run_dltester.ps1 (retires with X01)
+areas\t2c1\DLT.T2c1.ConceptSearch.pas	PENDING	t2c1	runs tests\autotest\concept_search_drop_tables.ps1
+areas\t2o1\DLT.T2o1.Nits.pas	PENDING	t2o1	runs tests\autotest\run_v160_viewhost_stage.ps1
+areas\t3s2\DLT.T3s2.FpTailFacts.pas	PENDING	t3s2	runs tests\autotest\lib\OldEngineBelow.ps1
+areas\t3s2\DLT.T3s2.P1GuardDrift.pas	PENDING	t3s2	runs tests\autotest\run_extractor_version_guard.ps1 (G01 ports the guard)
+areas\t3s5\DLT.T3s5.X16CommentEditGuard.pas	PENDING	t3s5	runs fixtures\x16_part_a.ps1 and the version guards
+areas\t3s6\DLT.T3s6.IndexAllJobsSpawnsWorkers.pas	PENDING	t3s6	runs fixtures\probe_run.ps1
+areas\t4bs5\DLT.T4bs5.BkTooling.pas	PENDING	t4bs5	runs tests\autotest guards (encoding, resolver version, check_init) beside tools\dfm\compare-corpus.ps1
+areas\t4bs5\DLT.T4bs5.Common.pas	PENDING	t4bs5	generic pwsh -File helper
+areas\t4cs1\DLT.T4cs1.BatteryPwsh7Guard.pas	PENDING	t4cs1	runs tests\run_battery.ps1 under PS 5 and 7 (retires with X01)
+areas\t4cs1\DLT.T4cs1.Common.pas	PENDING	t4cs1	runs tests\run_battery.ps1 (retires with X01)
+areas\t4cs4\DLT.T4cs4.Common.pas	PENDING	t4cs4	generic pwsh helper (PwshExe)
+areas\t4cs7\DLT.T4cs7.V166SbomVex.pas	PENDING	t4cs7	Test-Json schema check through pwsh
+areas\t4ds7\DLT.T4ds7.Fixra.pas	PENDING	t4ds7	runs tests\autotest\run_extractor_version_guard.ps1 (G01 ports the guard)
+areas\t4e10\DLT.T4e10.Common.pas	PENDING	t4e10	tools\follow-cycle-plan.ps1 (a SUBJECT) plus a generic -EncodedCommand helper
+areas\t4e3\DLT.T4e3.FieldrepoOrmgenGolden.pas	PENDING	t4e3	runs tests\autotest\lib\GoldenDrift.ps1
+areas\t4e3\DLT.T4e3.V156Gcr2.pas	PENDING	t4e3	runs tests\autotest\run_v156_CONI.ps1
+areas\t4e7\DLT.T4e7.Common.pas	PENDING	t4e7	tools\follow-cycle-plan.ps1 (a SUBJECT) plus a generic -EncodedCommand helper
+areas\t4e8\DLT.T4e8.Common.pas	PENDING	t4e8	tools\follow-cycle-plan.ps1 (a SUBJECT) plus a generic -EncodedCommand helper
+areas\t4e9\DLT.T4e9.Common.pas	PENDING	t4e9	tools\follow-cycle-plan.ps1 (a SUBJECT) plus a generic -EncodedCommand helper
+areas\t4fs1\DLT.T4fs1.AutocreateProjectDb.pas	PENDING	t4fs1	pwsh as a file-lock holder (a Delphi handle can hold it)
+areas\t4gs3\DLT.T4gs3.HarvestParity.pas	PENDING	t4gs3	runs the PS docs-surface harvest libs (retire with the PS guards)
+areas\t5as5\DLT.T5as5.EnumValueRefsBind.pas	PENDING	t5as5	runs tests\callresolve\run_callsite_kind_universe.ps1
+areas\t5cs3\DLT.T5cs3.ProcrunTimeout.pas	PENDING	t5cs3	Windows PowerShell as a CPU-busy child (any busy child will do)
+battery\DLB.Battery.pas	PENDING	X01	DLBattery runs the PowerShell runners until X01 makes it the whole battery
+battery\tests\DLB.Tests.Parity.pas	PENDING	X01	DLBattery self-test drives the PowerShell runner path (retires with it in X01)

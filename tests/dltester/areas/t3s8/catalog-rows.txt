@@ -1,5 +1,5 @@
 run_json_stdout_parses_on_stale_index.ps1	DLT.T3s8.JsonStdoutStaleIndex	t3s8	131 tests	twin
-run_v151_TXT_chars.ps1	DLT.T3s8.V151TxtChars	t3s8	24 tests	twin
+run_v151_TXT_chars.ps1	DLT.T3s8.V151TxtChars	t3s8	37 tests	twin
 run_scoped_calls_all_tables_guard.ps1	DLT.T3s8.ScopedCallsAllTablesGuard	t3s8	7 tests	twin
 run_marker_shared_union.ps1	DLT.T3s8.MarkerSharedUnion	t3s8	38 tests	twin
 run_lint_circular_uses_per_file.ps1	DLT.T3s8.LintCircularUsesPerFile	t3s8	47 tests	twin

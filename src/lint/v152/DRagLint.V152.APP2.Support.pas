@@ -289,16 +289,30 @@ begin
   Result:= if Length(Parts) >= 2 then Parts[High(Parts) - 1] + '.' + Parts[High(Parts)] else AQName;
 end;
 
-{ True when the routine's body (ImplStartLine..ImplEndLine) holds a dialog call outside a // comment. }
-function BodyShowsDialog(const ALines: TArray<string>; const ASym: TSymbol): Boolean;
+function AnyLineIn(const ALines: TArray<Integer>; AFirst, ALast: Integer): Boolean; forward;
+
+{ 1.68 LINTPERF3: 1-based lines of ALines that hold a dialog call outside a // comment, read once per
+  file with one compiled ARe. The per-routine test below compiled DIALOG_RE once per body LINE
+  (TRegEx.IsMatch class form) -- on ORM3 SERVER most of the v151 project phase. }
+function DialogLinesOf(ACache: TDictionary<string, TArray<Integer>>; const APath: string;
+  const ALines: TArray<string>; const ARe: TRegEx): TArray<Integer>;
 var
   I: Integer;
 begin
+  if ACache.TryGetValue(APath, Result) then Exit;
+  Result:= nil;
+  for I:= 0 to High(ALines) do
+    if not Trim(ALines[I]).StartsWith('//') and ARe.IsMatch(ALines[I]) then Result:= Result + [I + 1];
+  ACache.Add(APath, Result);
+end;
+
+{ True when the routine's body (ImplStartLine..ImplEndLine) holds a dialog call outside a // comment.
+  ADialogLines: DialogLinesOf the same file's ALines. }
+function BodyShowsDialog(const ALines: TArray<string>; const ADialogLines: TArray<Integer>; const ASym: TSymbol): Boolean;
+begin
   Result:= False;
   if (ALines = nil) or (ASym.ImplStartLine <= 0) or (ASym.ImplEndLine > Length(ALines)) then Exit;
-  for I:= ASym.ImplStartLine to ASym.ImplEndLine do
-    if not Trim(ALines[I - 1]).StartsWith('//') and TRegEx.IsMatch(ALines[I - 1], DIALOG_RE, [roIgnoreCase]) then
-      Exit(True);
+  Result:= AnyLineIn(ADialogLines, ASym.ImplStartLine, ASym.ImplEndLine);
 end;
 
 function SourceLinesOf(ACache: TDictionary<string, TArray<string>>; const APath: string): TArray<string>;
@@ -361,10 +375,16 @@ var
   U: TSymbol;
   Seed: TApp2Seed;
   Path: string;
-  Masked: TDictionary<string, TArray<Integer>>;
+  Masked, Plain: TDictionary<string, TArray<Integer>>;
+  Paths: TDictionary<Int64, string>;
+  Re: TRegEx;
+  Src: TArray<string>;
 begin
   Result:= TList<TApp2Seed>.Create;
   Masked:= TDictionary<string, TArray<Integer>>.Create;
+  Plain:= TDictionary<string, TArray<Integer>>.Create;
+  Paths:= TDictionary<Int64, string>.Create;
+  Re:= TRegEx.Create(DIALOG_RE, [roIgnoreCase]);
   try
     for SF in AStore.GetAllSymbolFacts do
     begin
@@ -374,8 +394,13 @@ begin
       if SF.UiAffinity <> '' then Seed.Why:= WHY_UI + SF.UiAffinity
       else
       begin
-        Path:= AStore.GetFilePath(U.FileId);
-        if not BodyShowsDialog(SourceLinesOf(ALines, Path), U) then Continue;
+        if not Paths.TryGetValue(U.FileId, Path) then
+        begin
+          Path:= AStore.GetFilePath(U.FileId);
+          Paths.Add(U.FileId, Path);
+        end;
+        Src:= SourceLinesOf(ALines, Path);
+        if not BodyShowsDialog(Src, DialogLinesOf(Plain, Path, Src, Re), U) then Continue;
         Seed.Why:= WHY_DIALOG;
         Seed.Real:= AnyLineIn(MaskedDialogLines(Masked, Path), U.ImplStartLine, U.ImplEndLine);
       end;
@@ -384,6 +409,8 @@ begin
       Result.Add(Seed);
     end;
   finally
+    Paths.Free;
+    Plain.Free;
     Masked.Free;
   end;
 end;

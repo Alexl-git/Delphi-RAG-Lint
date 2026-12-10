@@ -52,6 +52,20 @@ const
 /// </remarks>
 function CollectInitOrderHazard(const AStore: ISymbolStore): TArray<TLintFinding>;
 
+/// <summary>1.68 LINTPERF3: from here to the matching EndInitGraphShare, the four project collectors of this
+/// unit (init-order-hazard, finalization-after-dependency, heavy-initialization, global-set-in-init-never-freed)
+/// read ONE index graph per store instead of building and filling one each.</summary>
+/// <remarks>The graph is a read-once cache over a store that does not change during a lint-all, so a rule
+/// that runs after another reads the rows that rule already read; findings are unchanged (ORM3 SERVER: the
+/// four rules were 500 s of the project-rules phase, each re-reading the same refs, symbols and sources).
+/// Nests by count; the graph is freed by the outermost EndInitGraphShare. Not thread-safe: one lint-all.
+/// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run</para></remarks>
+procedure BeginInitGraphShare;
+
+/// <summary>1.68 LINTPERF3: ends a BeginInitGraphShare; the outermost call frees the shared graph.</summary>
+/// <remarks>An End without a Begin is a no-op.</remarks>
+procedure EndInitGraphShare;
+
 /// <summary>A finalization section reaches a global variable of a unit that is finalized EARLIER, and
 /// that unit's own finalization tears the variable down: the read sees a freed object. Finalization runs
 /// in reverse, so "finalized earlier" is "initializes later" in the computed order.</summary>
@@ -415,6 +429,8 @@ type
     FClosureRef: TDictionary<Int64, Boolean>;
     FProcVars  : TProcVarIndex;
     FStop      : TFunc<Boolean>;  { v152 HOVERCAP: LoadUnits ends early when it answers True; nil never }
+    FChildren  : TDictionary<Int64, TArray<TSymbol>>;  { 1.68 LINTPERF3: FindAllChildSymbols, read once per parent }
+    FReach     : TDictionary<Int64, TArray<TPair<TSymbol, TReference>>>;  { 1.68 LINTPERF3: Reach, walked once per section }
     procedure LoadUnits;
     function UsesOfFile(AFileId: Int64): TArray<string>;
     procedure LoadRefsOfFile(AFileId: Int64);
@@ -447,6 +463,8 @@ type
     function HasEdge(ASymbolId, ARefId: Int64): Boolean;
     /// <summary>The symbol row, read once.</summary>
     function Symbol(AId: Int64): TSymbol;
+    /// <summary>1.68 LINTPERF3: the store's FindAllChildSymbols(AParentId), read once per parent.</summary>
+    function Children(AParentId: Int64): TArray<TSymbol>;
     /// <summary>Does AFileId's source declare a symbol of this lower-case name?</summary>
     function FileDeclares(AFileId: Int64; const ALowerName: string): Boolean;
     /// <summary>Does AFileId's uses clause name this lower-case unit?</summary>
@@ -602,11 +620,15 @@ begin
   FLiveRefs  := TDictionary<Int64, TArray<TReference>>.Create;
   FClosureRef:= TDictionary<Int64, Boolean>.Create;
   FProcVars  := TProcVarIndex.Create(Self);
+  FChildren  := TDictionary<Int64, TArray<TSymbol>>.Create;
+  FReach     := TDictionary<Int64, TArray<TPair<TSymbol, TReference>>>.Create;
   LoadUnits;
 end;
 
 destructor TInitGraph.Destroy;
 begin
+  FReach.Free;
+  FChildren.Free;
   FProcVars.Free;
   FClosureRef.Free;
   FLiveRefs.Free;
@@ -640,7 +662,7 @@ begin
     Node.Name  := U.Name;
     Node.FileId:= U.FileId;
     Node.UnitId:= U.Id;
-    for var Ch in FStore.FindAllChildSymbols(U.Id) do
+    for var Ch in Children(U.Id) do
     begin
       if Ch.Kind = skInitialization then Node.InitId:= Ch.Id;
       if Ch.Kind = skFinalization then Node.FinalId:= Ch.Id;
@@ -842,7 +864,7 @@ begin
   FVars.Add(AKey, Result);
   var Node: TUnitNode;
   if not FGraph.Units.TryGetValue(AKey, Node) then Exit;
-  for var Ch in FGraph.Store.FindAllChildSymbols(Node.UnitId) do
+  for var Ch in FGraph.Children(Node.UnitId) do
     if Ch.Kind = skVarDecl then Result.AddOrSetValue(LowerCase(Ch.Name), Ch.Id);
 end;
 
@@ -880,7 +902,7 @@ begin
   begin
     { A local or parameter of the caller of that name shadows any unit-level variable. }
     var Shadowed: Boolean:= False;
-    for var Ch in FGraph.Store.FindAllChildSymbols(ACaller.Id) do
+    for var Ch in FGraph.Children(ACaller.Id) do
       if LowerCase(Ch.Name) = Name then Shadowed:= True;
     if not Shadowed and not UnitVars(Own).TryGetValue(Name, Result) then Result:= ByUses(ACaller.FileId, Name);
   end;
@@ -933,6 +955,13 @@ begin
   if FSymbols.TryGetValue(AId, Result) then Exit;
   Result:= FStore.GetSymbolById(AId);
   FSymbols.Add(AId, Result);
+end;
+
+function TInitGraph.Children(AParentId: Int64): TArray<TSymbol>;
+begin
+  if FChildren.TryGetValue(AParentId, Result) then Exit;
+  Result:= FStore.FindAllChildSymbols(AParentId);
+  FChildren.Add(AParentId, Result);
 end;
 
 function TInitGraph.FileDeclares(AFileId: Int64; const ALowerName: string): Boolean;
@@ -993,6 +1022,7 @@ end;
 
 function TInitGraph.Reach(ASectionId: Int64): TArray<TPair<TSymbol, TReference>>;
 begin
+  if FReach.TryGetValue(ASectionId, Result) then Exit;  { 1.68 LINTPERF3: a pure function of the read-once graph }
   var Section: TSymbol:= Symbol(ASectionId);
   var ById: TDictionary<Int64, TReference>:= TDictionary<Int64, TReference>.Create;
   var Done: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
@@ -1032,11 +1062,50 @@ begin
       end;
     end;
     Result:= Items.ToArray;
+    FReach.Add(ASectionId, Result);
   finally
     Items.Free;
     Done.Free;
     ById.Free;
   end;
+end;
+
+var
+  GShareDepth: Integer;          { 1.68 LINTPERF3: > 0 between BeginInitGraphShare and EndInitGraphShare }
+  GSharedGraph: TInitGraph;      { the shared graph, nil until a collector asks }
+  GSharedStore: ISymbolStore;    { the store GSharedGraph reads }
+
+procedure BeginInitGraphShare;
+begin
+  Inc(GShareDepth);
+end;
+
+procedure EndInitGraphShare;
+begin
+  if GShareDepth <= 0 then Exit;
+  Dec(GShareDepth);
+  if GShareDepth > 0 then Exit;
+  FreeAndNil(GSharedGraph);
+  GSharedStore:= nil;
+end;
+
+{ The graph a project collector reads: the shared one while a share is open (rebuilt when the store
+  differs), else a new one the caller frees with ReleaseGraph. }
+function AcquireGraph(const AStore: ISymbolStore): TInitGraph;
+begin
+  if GShareDepth = 0 then Exit(TInitGraph.Create(AStore));
+  if (GSharedGraph = nil) or (GSharedStore <> AStore) then
+  begin
+    FreeAndNil(GSharedGraph);
+    GSharedGraph:= TInitGraph.Create(AStore);
+    GSharedStore:= AStore;
+  end;
+  Result:= GSharedGraph;
+end;
+
+procedure ReleaseGraph(AGraph: TInitGraph);
+begin
+  if AGraph <> GSharedGraph then AGraph.Free;
 end;
 
 { --------------------------------------------------------------------------------------------- }
@@ -1124,7 +1193,7 @@ begin
   var Marked: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   var Foreign: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   try
-    for var Ch in FGraph.Store.FindAllChildSymbols(ANode.UnitId) do
+    for var Ch in FGraph.Children(ANode.UnitId) do
       if Ch.Kind = skVarDecl then Vars.AddOrSetValue(LowerCase(Ch.Name), Ch.Name);
     Queue.Enqueue(SecId);
     Done.Add(SecId, True);
@@ -1175,7 +1244,7 @@ begin
       begin
         var DNode: TUnitNode;
         if not FGraph.Units.TryGetValue(Dep, DNode) then Continue;
-        for var Ch in FGraph.Store.FindAllChildSymbols(DNode.UnitId) do
+        for var Ch in FGraph.Children(DNode.UnitId) do
           if (Ch.Kind = skVarDecl) and (LowerCase(Ch.Name) = Name) then
           begin
             Inc(Hits);
@@ -1217,11 +1286,11 @@ begin
   if Owner <> AState.DeclKey then
     Exit(FGraph.FileUses(ASym.FileId, AState.DeclKey) and not FGraph.FileDeclares(ASym.FileId, ALowerName));
   Result:= True;
-  for var Ch in FGraph.Store.FindAllChildSymbols(ASym.Id) do
+  for var Ch in FGraph.Children(ASym.Id) do
     if LowerCase(Ch.Name) = ALowerName then Exit(False);
   var Parent: TSymbol:= FGraph.Symbol(ASym.ParentId);
   if Parent.Kind in [skClass, skRecord] then
-    for var Ch in FGraph.Store.FindAllChildSymbols(Parent.Id) do
+    for var Ch in FGraph.Children(Parent.Id) do
       if LowerCase(Ch.Name) = ALowerName then Exit(False);
 end;
 
@@ -1308,7 +1377,7 @@ function RunOrderWalk(const AStore: ISymbolStore; AKind: TSectionKind): TArray<T
 begin
   Result:= nil;
   if AStore = nil then Exit;
-  var Graph: TInitGraph:= TInitGraph.Create(AStore);
+  var Graph: TInitGraph:= AcquireGraph(AStore);
   try
     var Walk: TOrderWalk:= TOrderWalk.Create(Graph, AKind);
     try
@@ -1317,7 +1386,7 @@ begin
       Walk.Free;
     end;
   finally
-    Graph.Free;
+    ReleaseGraph(Graph);
   end;
 end;
 
@@ -1634,7 +1703,7 @@ var
 begin
   Result:= nil;
   if AStore = nil then Exit;
-  Graph:= TInitGraph.Create(AStore);
+  Graph:= AcquireGraph(AStore);
   var Findings: TList<TLintFinding>:= TList<TLintFinding>.Create;
   Witness:= TDictionary<string, string>.Create;
   LibMemo:= TObjectDictionary<Int64, TDictionary<string, string>>.Create([doOwnsValues]);
@@ -1728,7 +1797,7 @@ begin
     LibMemo.Free;
     Witness.Free;
     Findings.Free;
-    Graph.Free;
+    ReleaseGraph(Graph);
   end;
 end;
 
@@ -1775,7 +1844,7 @@ function CollectGlobalNeverFreed(const AStore, ALibraryStore: ISymbolStore): TAr
 begin
   Result:= nil;
   if AStore = nil then Exit;
-  var Graph: TInitGraph:= TInitGraph.Create(AStore);
+  var Graph: TInitGraph:= AcquireGraph(AStore);
   var Findings: TList<TLintFinding>:= TList<TLintFinding>.Create;
   var AllFiles: TArray<Int64>:= AStore.GetAllFileIds;
   var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
@@ -1785,7 +1854,7 @@ begin
       if Pair.Value.InitId = 0 then Continue;
       var Vars: TDictionary<string, TSymbol>:= TDictionary<string, TSymbol>.Create;
       try
-        for var Ch in AStore.FindAllChildSymbols(Pair.Value.UnitId) do
+        for var Ch in Graph.Children(Pair.Value.UnitId) do
           if Ch.Kind = skVarDecl then Vars.AddOrSetValue(LowerCase(Ch.Name), Ch);
         for var Item in Graph.Reach(Pair.Value.InitId) do
         begin
@@ -1847,7 +1916,7 @@ begin
   finally
     Seen.Free;
     Findings.Free;
-    Graph.Free;
+    ReleaseGraph(Graph);
   end;
 end;
 

@@ -1,0 +1,37 @@
+unit excgen;
+
+interface
+
+procedure Fresh;
+procedure TwoKinds;
+procedure Quiet;
+
+/// <summary>Has a hand-written exception tag that must survive.</summary>
+/// <exception cref="EAlreadyDocumented">Explained by a human.</exception>
+procedure HandDoc;
+
+implementation
+
+procedure Fresh;
+begin
+  raise EFreshError.Create('boom');
+end;
+
+procedure TwoKinds;
+begin
+  if Random(2) = 0 then
+    raise EAlpha.Create('a')
+  else
+    raise EBeta.Create('b');
+end;
+
+procedure HandDoc;
+begin
+  raise EAlreadyDocumented.Create('x');
+end;
+
+procedure Quiet;
+begin
+end;
+
+end.

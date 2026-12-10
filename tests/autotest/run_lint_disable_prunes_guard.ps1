@@ -12,6 +12,14 @@
   scm-rules`, `[lint-phase] clone`) as a RATIO to the unflagged run of the same
   exe on the same file, so a loaded machine slows both sides alike.
 
+  TAILS168: layout-independent -- the type-oracle lookup (which probes every
+  manifest index when a drag-lint.json sits beside the exe) is timed as its own
+  `scm-oracle` phase and the flow-store resolution after it as `file-setup`, so
+  `scm-rules` is the rule pass only. The built-in per-file
+  checkers (ast-checks .. v151) are pinned the same way: skipped when every id
+  they can emit is dropped by the run (RuleKeptByRun), still run for a rule a
+  dl:ok marker names.
+
   POSITIVE CONTROLS (a fix that silenced the rules would also be fast):
     - the unflagged run reports findings, pchar-arithmetic among them;
     - `--disable pchar-arithmetic` drops exactly the pchar-arithmetic findings
@@ -101,8 +109,35 @@ Check '--disable pchar-arithmetic keeps every other finding' ($noP.Findings.Coun
 $all = Invoke-Lint @('lint', $big, '--json', '--disable', ($on -join ','))
 Check '--disable <every default-on rule> reports nothing' ($all.Findings.Count -eq 0) "count=$($all.Findings.Count)"
 $bScm = PhaseOf $base 'scm-rules'; $aScm = PhaseOf $all 'scm-rules'
+# TAILS168 #1: the type-oracle lookup (manifest index probes, +1.3 s next to the
+# dll-win64 manifest) is its own phase, so scm-rules times the rule pass alone and
+# the ratio below no longer depends on which drag-lint.json sits beside the exe.
+Check 'CONTROL: the profile times the type-oracle lookup apart (scm-oracle)' ($base.Phase.ContainsKey('scm-oracle') -and $all.Phase.ContainsKey('scm-oracle') -and $all.Phase.ContainsKey('file-setup')) "phases=$($base.Phase.Keys -join ',')"
 Check 'CONTROL: the unflagged run spends measurable time in scm-rules' ($bScm -ge 0.5) "scm-rules=$bScm s"
 Check "--disable <every default-on rule> skips the .scm pass (under $MaxRatio x the unflagged scm-rules)" ($aScm -lt $bScm * $MaxRatio) "disabled=$aScm s unflagged=$bScm s"
+# TAILS168 #2: the built-in per-file checkers (ast-checks .. v151) honour --disable too.
+$NotBuiltin = @('setup', 'library-store', 'scm-oracle', 'scm-rules', 'file-setup', 'clone', 'after-checkers', 'end')
+function BuiltinOf($r) { $s = 0.0; foreach ($k in $r.Phase.Keys) { if ($NotBuiltin -notcontains $k) { $s += $r.Phase[$k] } }; $s }
+$bBi = BuiltinOf $base; $aBi = BuiltinOf $all
+Check 'CONTROL: the unflagged run spends measurable time in the built-in checkers' ($bBi -ge 0.5) "builtin=$([math]::Round($bBi, 3)) s"
+Check "--disable <every default-on rule> skips the built-in checkers (under $MaxRatio x the unflagged built-in phases)" ($aBi -lt $bBi * $MaxRatio) "disabled=$([math]::Round($aBi, 3)) s unflagged=$([math]::Round($bBi, 3)) s"
+
+# Fixture 3: a built-in finding (raise-in-finally) with and without a dl:ok marker.
+# Skipping a checker must not change an answer: the unmarked file loses exactly the
+# disabled rule; the marked file keeps its marker verdict, because a rule a marker
+# names is still computed (RuleKeptByRun) so the marker stays accounted.
+$rifBody = "`r`n`r`ninterface`r`n`r`nuses System.SysUtils;`r`n`r`nprocedure P;`r`n`r`nimplementation`r`n`r`nprocedure P;`r`nbegin`r`n  try`r`n    Sleep(1);`r`n  finally`r`n    raise Exception.Create('x');MARK`r`n  end;`r`nend;`r`n`r`nend.`r`n"
+$rifN = Join-Path $WorkDir 'uRifN.pas'; $rifM = Join-Path $WorkDir 'uRifM.pas'
+[IO.File]::WriteAllText($rifN, 'unit uRifN;' + $rifBody.Replace('MARK', ''), [Text.ASCIIEncoding]::new())
+[IO.File]::WriteAllText($rifM, 'unit uRifM;' + $rifBody.Replace('MARK', ' // dl:ok raise-in-finally -- REVIEWED 2026-12-08: fixture'), [Text.ASCIIEncoding]::new())
+function RulesOf($r) { (@($r.Findings | ForEach-Object { "$($_.rule)@$($_.start_line)" }) | Sort-Object) -join ' ' }
+$nBase = Invoke-Lint @('lint', $rifN, '--json'); $nOff = Invoke-Lint @('lint', $rifN, '--json', '--disable', 'raise-in-finally')
+$nRif = @($nBase.Findings | Where-Object { $_.rule -eq 'raise-in-finally' }).Count
+Check 'CONTROL: the unmarked fixture reports raise-in-finally' ($nRif -gt 0) "count=$nRif"
+$want = (@($nBase.Findings | Where-Object { $_.rule -ne 'raise-in-finally' } | ForEach-Object { "$($_.rule)@$($_.start_line)" }) | Sort-Object) -join ' '
+Check '--disable raise-in-finally drops exactly its findings' ((RulesOf $nOff) -eq $want) "got=[$(RulesOf $nOff)] want=[$want]"
+$mBase = Invoke-Lint @('lint', $rifM, '--json'); $mOff = Invoke-Lint @('lint', $rifM, '--json', '--disable', 'raise-in-finally')
+Check '--disable of a marked rule leaves the marker verdicts unchanged' ((RulesOf $mOff) -eq (RulesOf $mBase)) "disabled=[$(RulesOf $mOff)] unflagged=[$(RulesOf $mBase)]"
 
 $dBase = Invoke-Lint @('lint', $dup, '--json')
 $dRule = Invoke-Lint @('lint', $dup, '--json', '--rule', 'duplicate-code')

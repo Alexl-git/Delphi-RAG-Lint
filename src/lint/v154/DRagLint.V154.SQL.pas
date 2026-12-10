@@ -133,7 +133,7 @@ begin
   Result:= nil;
   Param:= ACtx.Wants(RULE_SQL_PARAM);
   Loop := ACtx.Wants(RULE_QUERY_LOOP);
-  Field:= ACtx.Wants(RULE_FIELD_LOOP) and (ACtx.Cfg.ThresholdFor(OPT_PARAM_LOOP, 0) > 0);
+  Field:= ACtx.Wants(RULE_FIELD_LOOP) and (ACtx.Cfg.ThresholdFor(OPT_PARAM_LOOP, 1) > 0)  { ON since 1.68 (SCAGAPS) };
   if (not (Param or Loop or Field)) or (not MayUseSql(ACtx.Path)) then Exit;
   Scan:= TSqlTextScan.Create(ACtx.Path, ACtx.Store, ACtx.FileId);
   try

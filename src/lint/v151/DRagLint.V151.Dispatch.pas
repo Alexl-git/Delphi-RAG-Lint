@@ -25,7 +25,9 @@ type
   /// Stateless after unit initialization (the declaration list is built
   /// once there), so every method is safe to call from any thread the caller
   /// already lints on. With no lane declaring a rule, Wants is always False and
-  /// the CLI hooks cost one boolean test per file.
+  /// the CLI hooks cost one boolean test per file. The one exception is the opt-in per-lane
+  /// clock (SetProfiling, 1.68 LINTPERF3): lint-all turns it on under DRAGLINT_PROFILE on its single
+  /// scan thread; while it is off no state is touched.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V151.Dispatch.initialization (DRagLint.V151.Dispatch.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.V151.Dispatch</para>
@@ -171,12 +173,26 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
+    /// <summary>1.68 LINTPERF3: switches the per-lane wall-clock accounting of CheckFile / CheckDfm /
+    /// CheckRawBytes (per file) and CheckProject on or off and clears what was accounted.</summary>
+    /// <param name="AOn">True to account (lint-all under DRAGLINT_PROFILE); False stops and clears.</param>
+    /// <remarks>Off by default: the dispatch then reads no clock. Not thread-safe, like the dispatch.</remarks>
+    class procedure SetProfiling(AOn: Boolean); static;
+    /// <summary>1.68 LINTPERF3: the accounted lanes, costliest first, one line each:
+    /// lane name, seconds and calls -- what the lint-all profile prints under its per-file and
+    /// v151-project rows, which were a single number for all lanes before.</summary>
+    /// <param name="AProject">True for the CheckProject pass, False for the per-file passes.</param>
+    /// <param name="ATop">At most this many lanes; the rest are summed into one line.</param>
+    /// <returns>Formatted lines without indentation; empty when profiling is off or nothing ran.</returns>
+    class function ProfileLines(AProject: Boolean; ATop: Integer): TArray<string>; static;
   end;
 
 implementation
 
 uses
   System.Generics.Collections
+  , System.Generics.Defaults
+  , System.Diagnostics
   , System.IOUtils
   , DRagLint.Core.LintBudget  // dl:unit DRagLint.Core.LintBudget accepted -- 1.52 BUDGET: the frame drives the per-rule budget clock and emits its rule-skipped-budget note, so the ids travel with the clock
   , DRagLint.V151.APP
@@ -249,6 +265,7 @@ uses
   , DRagLint.V167.RCF2
   , DRagLint.V167.RCF1
   , DRagLint.V167.DataModule
+  , DRagLint.V168.SCA
   ;
 
 type
@@ -267,10 +284,35 @@ type
     OnProj : TProjCheck;
   end;
 
+  { 1.68 LINTPERF3: one lane's accounted wall clock. }
+  TLaneCost = record
+    Ticks: Int64;
+    Calls: Int64;
+  end;
+
 var
   GLanes: TArray<TLaneEntry>;
   GDecls: TArray<TV151RuleDecl>;
   GIds  : TArray<string>;
+  GFileCost: TDictionary<string, TLaneCost>;  { nil = profiling off }
+  GProjCost: TDictionary<string, TLaneCost>;
+
+{ Charges the time since AT0 to ALane (no-op while profiling is off). }
+procedure ChargeLane(ACost: TDictionary<string, TLaneCost>; const ALane: string; AT0: Int64);
+var
+  C: TLaneCost;
+begin
+  if ACost = nil then Exit;
+  if not ACost.TryGetValue(ALane, C) then C:= Default(TLaneCost);
+  Inc(C.Ticks, TStopwatch.GetTimeStamp - AT0);
+  Inc(C.Calls);
+  ACost.AddOrSetValue(ALane, C);
+end;
+
+function LaneStamp: Int64;
+begin
+  Result:= if GFileCost = nil then 0 else TStopwatch.GetTimeStamp;
+end;
 
 function Lane(const AName: string; const ACatalog: TCatalogFn; const AOnFile, AOnDfm: TFileCheck;
   const AOnBytes: TBytesCheck; const AOnProj: TProjCheck): TLaneEntry;
@@ -378,7 +420,9 @@ begin
     // v167 lanes (1.67.0-alpha): same provider mechanism.
     Lane('RCF1',     TV167RCF1Rules.Catalog, TV167RCF1Rules.CheckFile, TV167RCF1Rules.CheckDfm, TV167RCF1Rules.CheckRawBytes, TV167RCF1Rules.CheckProject),
     // v167 lanes (1.67.0-alpha): same provider mechanism. DATAMOD is project-wide only (no per-file entry points).
-    Lane('DATAMOD',  TV167DataModuleRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV167DataModuleRules.CheckProject)];
+    Lane('DATAMOD',  TV167DataModuleRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV167DataModuleRules.CheckProject),
+    // v168 lane SCAGAPS (1.68): the StaticCodeAnalyser gap rules (encoding, param names, inherited twice).
+    Lane('SCAGAPS',  TV168SCARules.Catalog, TV168SCARules.CheckFile, TV168SCARules.CheckDfm, TV168SCARules.CheckRawBytes, TV168SCARules.CheckProject)];
 end;
 
 procedure BuildDecls;
@@ -514,11 +558,15 @@ begin
   RuleBudgetBeginFile(BudgetMs);
   try
     for var E: TLaneEntry in GLanes do
+    begin
+      var T0: Int64:= LaneStamp;
       try
         Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnFile(ACtx); end);
-      except  // dl:ok try-except-swallowed@e084 -- REVIEWED 2026-11-13 v151 FRAME: logged to stderr by LaneFailed; one lane failing must not stop the others
+      except
         on X: Exception do LaneFailed(E.Name, 'CheckFile', ACtx.Path, X);
       end;
+      ChargeLane(GFileCost, E.Name, T0);
+    end;
     Result:= V151Narrow(Result, ACtx.NarrowRule) + CheckRawBytes(ACtx, ACtx.Path) + CheckDfm(ACtx);
     if ACtx.DfmPath <> '' then Result:= Result + CheckRawBytes(ACtx, ACtx.DfmPath);
   finally
@@ -531,11 +579,15 @@ begin
   Result:= nil;
   if (Length(GIds) = 0) or (ACtx.DfmPath = '') then Exit;
   for var E: TLaneEntry in GLanes do
+  begin
+    var T0: Int64:= LaneStamp;
     try
       Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnDfm(ACtx); end);
-    except  // dl:ok try-except-swallowed@a178 -- REVIEWED 2026-11-13 v151 FRAME: logged to stderr by LaneFailed; one lane failing must not stop the others
+    except
       on X: Exception do LaneFailed(E.Name, 'CheckDfm', ACtx.DfmPath, X);
     end;
+    ChargeLane(GFileCost, E.Name, T0);
+  end;
   Result:= V151Narrow(Result, ACtx.NarrowRule);
 end;
 
@@ -547,7 +599,7 @@ begin
   if (Length(GIds) = 0) or (AFilePath = '') then Exit;
   try
     Bytes:= TFile.ReadAllBytes(AFilePath);
-  except  // dl:ok try-except-swallowed@1bbf -- REVIEWED 2026-11-13 v151 FRAME: logged to stderr by LaneFailed; one lane failing must not stop the others
+  except
     on X: Exception do
     begin
       LaneFailed('-', 'CheckRawBytes', AFilePath, X);
@@ -555,11 +607,15 @@ begin
     end;
   end;
   for var E: TLaneEntry in GLanes do
+  begin
+    var T0: Int64:= LaneStamp;
     try
       Result:= Result + Budgeted(E.Name, function: TArray<TLintFinding> begin Result:= E.OnBytes(ACtx, AFilePath, Bytes); end);
-    except  // dl:ok try-except-swallowed@0740 -- REVIEWED 2026-11-13 v151 FRAME: logged to stderr by LaneFailed; one lane failing must not stop the others
+    except
       on X: Exception do LaneFailed(E.Name, 'CheckRawBytes', AFilePath, X);
     end;
+    ChargeLane(GFileCost, E.Name, T0);
+  end;
   Result:= V151Narrow(Result, ACtx.NarrowRule);
 end;
 
@@ -568,17 +624,53 @@ begin
   Result:= nil;
   if Length(GIds) = 0 then Exit;
   for var E: TLaneEntry in GLanes do
+  begin
+    var T0: Int64:= LaneStamp;
     try
       Result:= Result + E.OnProj(ACtx);
-    except  // dl:ok try-except-swallowed@a704 -- REVIEWED 2026-11-13 v151 FRAME: logged to stderr by LaneFailed; one lane failing must not stop the others
+    except
       on X: Exception do LaneFailed(E.Name, 'CheckProject', ACtx.ProjectPath, X);
     end;
+    ChargeLane(GProjCost, E.Name, T0);
+  end;
   Result:= V151Narrow(Result, ACtx.NarrowRule);
+end;
+
+class procedure TV151Dispatch.SetProfiling(AOn: Boolean);
+begin
+  FreeAndNil(GFileCost);
+  FreeAndNil(GProjCost);
+  if not AOn then Exit;
+  GFileCost:= TDictionary<string, TLaneCost>.Create;
+  GProjCost:= TDictionary<string, TLaneCost>.Create;
+end;
+
+class function TV151Dispatch.ProfileLines(AProject: Boolean; ATop: Integer): TArray<string>;
+begin
+  Result:= nil;
+  var Cost: TDictionary<string, TLaneCost>:= if AProject then GProjCost else GFileCost;
+  if (Cost = nil) or (Cost.Count = 0) then Exit;
+  var Rows: TArray<TPair<string, TLaneCost>>:= Cost.ToArray;
+  TArray.Sort<TPair<string, TLaneCost>>(Rows, TComparer<TPair<string, TLaneCost>>.Construct(
+    function(const A, B: TPair<string, TLaneCost>): Integer
+    begin
+      Result:= if A.Value.Ticks > B.Value.Ticks then -1 else if A.Value.Ticks < B.Value.Ticks then 1 else CompareText(A.Key, B.Key);
+    end));
+  var RestTicks: Int64:= 0;
+  for var I: Integer:= 0 to High(Rows) do
+    if I < ATop then
+      Result:= Result + [Format('%-24s %9.2f s  (%d call(s))', [Rows[I].Key, Rows[I].Value.Ticks / TStopwatch.Frequency, Rows[I].Value.Calls])]
+    else Inc(RestTicks, Rows[I].Value.Ticks);
+  if Length(Rows) > ATop then
+    Result:= Result + [Format('%-24s %9.2f s', [Format('... %d cheaper lane(s)', [Length(Rows) - ATop]), RestTicks / TStopwatch.Frequency])];
 end;
 
 initialization
   BuildLanes;
   BuildDecls;
   RegisterProviderRules(TV151Dispatch.CatalogRows);
+
+finalization
+  TV151Dispatch.SetProfiling(False);
 
 end.

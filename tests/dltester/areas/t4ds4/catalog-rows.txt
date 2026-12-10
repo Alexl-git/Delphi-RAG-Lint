@@ -9,7 +9,7 @@ run_project_rules_profile_laps.ps1	DLT.T4ds4.ProjectRulesProfileLaps	t4ds4	24 te
 run_report_encoding.ps1	DLT.T4ds4.ReportEncoding	t4ds4	5 tests	twin (5 tests, 1:1; does NOT copy rules into the engine folder as the runner does)
 run_rule_cache_warm_background.ps1	DLT.T4ds4.RuleCacheWarmBackground	t4ds4	11 tests	PARTIAL (11 of 21 runner checks: SANITY x2, B0, B4 x2, B5, B6, B7, B8, B11 second half, B12; NOT twinned: B1 B2 B3 B11a B13 x2 (detached background warm outlives the spawned call / test job), B9 x2 B10 B14 (stand-in watcher processes stopped by the warm); redesign: TDLProcess breakaway + pid-marker wait)
 run_rule_filter_scope.ps1	DLT.T4ds4.RuleFilterScope	t4ds4	9 tests	twin (9 tests, 1:1; --rules-dir = this tree rules folder)
-run_rule_fixture_positive_control.ps1	DLT.T4ds4.RuleFixturePositiveControl	t4ds4	12 tests	twin (12 tests, 1:1; Allowlist 87 ids + OwnRunner 175 pairs copied as data fixtures\fpc_*.txt by the runner own AST; the runner default Exe is the deployed third_party engine, the twin uses the lane engine)
+run_rule_fixture_positive_control.ps1	DLT.T4ds4.RuleFixturePositiveControl	t4ds4	12 tests	twin (12 tests, 1:1; Allowlist 86 ids + OwnRunner 175 pairs copied as data fixtures\fpc_*.txt by the runner own AST; the runner default Exe is the deployed third_party engine, the twin uses the lane engine)
 run_rule_repeated_refused.ps1	DLT.T4ds4.RuleRepeatedRefused	t4ds4	5 tests	twin (5 tests, 1:1)
 run_scratch_dirs_are_per_run.ps1	DLT.T4ds4.ScratchDirsArePerRun	t4ds4	4 tests	twin (4 tests, 1:1; the whole tests folder scan + planted control file in Delphi; the runner has no -Exe parameter)
 run_shared_unit_marker.ps1	DLT.T4ds4.SharedUnitMarker	t4ds4	36 tests	twin (36 tests, 1:1; 14 fixture units written in Delphi)

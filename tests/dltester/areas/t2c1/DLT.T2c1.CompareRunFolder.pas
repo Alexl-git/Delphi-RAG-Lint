@@ -6,7 +6,8 @@ unit DLT.T2c1.CompareRunFolder;
 /// <remarks>Twin of tests\autotest\run_compare_run_folder.ps1 (9 Checks -> 9 tests, same expectations). The
 /// engine runs as a SPAWNED process (a one-line .bat in the scratch folder points the child's temp folders at a
 /// private folder, so the machine's shared reports folder is never read or written, and sets
-/// DRAGLINT_ASK_REPORT to a script that does not exist, so a fall-back to PowerShell could not pass).
+/// DRAGLINT_ASK_REPORT to a script that does not exist, so a fall-back to PowerShell could not pass, and
+/// DRAGLINT_DOT to DLT.DotExe: `ask` needs Graphviz; without it the ask-dependent tests report SKIP with DotSkipReason).
 /// Category t2c1.</remarks>
 
 interface
@@ -34,6 +35,8 @@ type
     FRootErr: string;
     FChosenFolders: Integer;
     FSharedExists: Boolean;
+    FSkip: string;  // non-empty: no Graphviz dot.exe on this machine, the ask-dependent tests report SKIP
+    function Skipped: Boolean;
   public
     /// <summary>Runs the whole scenario once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -66,6 +69,7 @@ uses
   System.IOUtils,
   System.Classes,
   System.RegularExpressions,
+  DLT.DotExe,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir;
@@ -93,6 +97,7 @@ var
       Lines.Add('set "TEMP=' + Tmp + '"');
       Lines.Add('set "TMP=' + Tmp + '"');
       Lines.Add('set "DRAGLINT_ASK_REPORT=' + TPath.Combine(FWork, 'no-such-Ask-Report.ps1') + '"');
+      Lines.Add('set "DRAGLINT_DOT=' + DotExe + '"');
       var Cmd: string:= '"' + TDLPaths.EngineExe + '"';
       for var A: string in pArgs do
         Cmd:= Cmd + ' "' + A + '"';
@@ -110,6 +115,11 @@ var
 
 begin
   FWork:= TDLWorkDir.New('cmprunfolder');
+  if DotExe = '' then
+  begin
+    FSkip:= DotSkipReason;
+    Exit;
+  end;
   var PDir: string:= TPath.Combine(FWork, 'proj');
   Tmp:= TPath.Combine(FWork, 'tmp');
   Bat:= TPath.Combine(FWork, 'child.bat');
@@ -169,6 +179,13 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
+function TDLT2cCompareRunFolderTest.Skipped: Boolean;
+begin
+  Result:= FSkip <> '';
+  if Result then
+    Assert.Pass('SKIP: ' + FSkip);
+end;
+
 procedure TDLT2cCompareRunFolderTest.SetupIndexExitsZero;
 begin
   Assert.AreEqual(0, FIndexExit, 'setup: index the fixture, exit code');
@@ -176,17 +193,20 @@ end;
 
 procedure TDLT2cCompareRunFolderTest.ControlAskWritesBundleUnderOutRoot;
 begin
+  if Skipped then Exit;
   Assert.AreEqual(0, FAskExit, 'ask exit code');
   Assert.IsTrue(FBundleDirs >= 1, 'ask --out-root wrote a bundle folder under the given root');
 end;
 
 procedure TDLT2cCompareRunFolderTest.ControlCompareSameExitsZero;
 begin
+  if Skipped then Exit;
   Assert.AreEqual(0, FSameExit, 'compare of an unchanged project, exit code; stderr: ' + FSameErr);
 end;
 
 procedure TDLT2cCompareRunFolderTest.ExactlyOnePerRunFolder;
 begin
+  if Skipped then Exit;
   Assert.AreEqual(1, FRunFolders, 'per-run folders made by the new run; top: ' + FTopNames);
 end;
 
@@ -197,17 +217,20 @@ end;
 
 procedure TDLT2cCompareRunFolderTest.PerRunFolderHoldsBundle;
 begin
+  if Skipped then Exit;
   Assert.AreEqual(1, FRunFolders, 'a per-run folder exists');
   Assert.IsTrue(FRunFolderFiles >= 1, 'the per-run folder holds the bundle (files: ' + IntToStr(FRunFolderFiles) + ')');
 end;
 
 procedure TDLT2cCompareRunFolderTest.OutRootAcceptedExitsZero;
 begin
+  if Skipped then Exit;
   Assert.AreEqual(0, FRootExit, 'compare --out-root exit code; stderr: ' + FRootErr);
 end;
 
 procedure TDLT2cCompareRunFolderTest.PerRunFolderUnderOutRoot;
 begin
+  if Skipped then Exit;
   Assert.AreEqual(1, FChosenFolders, 'per-run folders made under --out-root');
 end;
 

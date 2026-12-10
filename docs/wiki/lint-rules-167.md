@@ -9,7 +9,7 @@ drag-lint lint <unit.pas> --rule <id>                      per-file rules
 drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (and every per-file rule over the project)
 ```
 
-## Structure / naming / size rules (lane RC-G1)
+## Structure / naming / size rules
 
 | rule | category | severity | default | what it reports |
 |---|---|---|---|---|
@@ -19,17 +19,17 @@ drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (a
 | `legacy-object-type` | modernize | hint | OFF | the legacy Turbo Pascal `object` type: use a class or a record |
 | `type-alias-not-distinct` | structure | hint | OFF | `type X = Y` that is only an alias; write `= type Y` for a distinct type |
 | `class-too-large` | complexity | info | ON | a class whose method implementations add up to more than 1500 lines |
-| `routine-nesting-depth` | complexity | info | ON | a routine nested deeper than max_depth (1), or one that directly nests more than max_nested (3) routines |
+| `routine-nesting-depth` | complexity | info | ON | a routine nested deeper than max_depth (2; 1 before 1.68), or one that directly nests more than max_nested (6; 3 before 1.68) routines |
 
 Thresholds (lint config `"thresholds"`): `class-too-large` (default 1500 implementation lines; records, helpers,
-interfaces and object types are not counted), `routine-nesting-depth` (max_depth, default 1) and
-`routine-nesting-depth.max-nested` (max_nested, default 3). `class-too-large` is a size rule: like the other size
-rules it skips generated code. Since 1.67 FP-F4 short Get* / Set* accessors (implementation <= 6 lines) are never counted
+interfaces and object types are not counted), `routine-nesting-depth` (max_depth, default 2 since 1.68, was 1) and
+`routine-nesting-depth.max-nested` (max_nested, default 6 since 1.68, was 3; see [rule-defaults-168](rule-defaults-168.md)). `class-too-large` is a size rule: like the other size
+rules it skips generated code. Since 1.67, short Get* / Set* accessors (implementation <= 6 lines) are never counted
 in a class's implementation lines (the message adds "; N short Get/Set accessors not counted"), and a class whose methods are
 at least `class-too-large.accessor-pct` per cent such accessors (default 90; 101 disables the skip) is a generated data
 class and is not reported. Covered by the regression tests.
 
-## Switches, rounding, leaks, KDF (lane RC-G2)
+## Switches, rounding, leaks, KDF
 
 | rule | category | severity | default | CWE | what it reports |
 |---|---|---|---|---|---|
@@ -41,7 +41,7 @@ class and is not reported. Covered by the regression tests.
 
 Covered by the regression tests.
 
-## Concurrency / test / security rules (lane RC-G3)
+## Concurrency / test / security rules
 
 | rule | category | severity | default | CWE | what it reports |
 |---|---|---|---|---|---|
@@ -66,7 +66,7 @@ Details: [application-level-rules](application-level-rules.md). DLTester area `u
 
 ## 1.67 defaults (DEFAULTS167)
 
-The 1.67 defaults step switched 603 rules ON, each measured precise on DB copies of four real projects (1.19 M lines) after the
+The 1.67 defaults step switched 607 rules ON, each measured precise on DB copies of four real projects (1.19 M lines) after the
 1.67 false-positive fixes: `boolean-flag-parameter`, `component-fixed-pixels`, `component-palette-icon`, `control-fixed-bounds`, `ctor-dtor-name`, `cycle-participant-unit`, `dfm-default-component-name`, `dpr-declares-routine`, `field-could-be-local`, `file-exists-toctou`, `identifier-case-mismatch`, `index-loop-to-for-in`, `legacy-tlist`, `local-shadows-field`, `method-order`, `nested-try-depth`, `raise-in-except-without-inner`, `redundant-field-init`, `repo-caption-drift`, `repo-derived-field-editable`, `repo-grid-column-unknown-field`, `routine-nesting-depth`, `string-if-chain`, `trivial-accessor`, `var-param-never-written`, `variant-in-loop`, `virtual-never-overridden`, `write-only-property`, `missing-const-param`, `default-encoding-io`, `commented-out-code`, `mutable-global-variable`, `loop-control-flag`, `method-could-be-static`, `data-clump`, `rtti-unavailable`, `redundant-begin-end`, `prefer-case`, `undocumented-check-suppression`, `default-parameter`, `unneeded-forward-declaration`, `negated-condition-with-else`, `class-too-large`, `explicit-default-property-reference`, `consecutive-declaration-section`, `empty-declaration-section`, `superfluous-semicolon`, `trailing-whitespace`, `pascal-style-result`, `use-last-element`, `explicit-tobject-inheritance`, `free-then-nil-to-freeandnil`.
 
 Kept OFF on purpose: `todo-comment` (duplicates `compiler-magic-comments`), `di-service-locator` (overlaps the DI hot-path rule on

@@ -5,7 +5,7 @@
 #   -Pin      a pinned engine dir (third_party\engine-pinned\<version>-<stamp>): exe, tree-sitter DLLs, casts.castlib
 #             and rules\ are copied into a scratch STAGE; the pin itself and dll-win64 are never run.
 #   -Root     the folder the capture projects (and the staged engine) are built in; default a new temp folder\r\n#             (under -Work). An existing Root is reused and overwritten in place (idempotent: sources rewritten,\r\n#             stage refreshed, index incremental).\r\n#   -OutDir   where the captures are written (default: this folder, i.e. the checked-in fixtures).
-#   -Library  the Win64 library index (read-only --db). Default: C:\Projects\.drag-lint\library-Win64.sqlite.
+#   -Library  the Win64 library index (read-only --db). Default: C:\Projects\.drag-lint\library-Win64-D13.sqlite.
 # The staged engine gets its OWN drag-lint.json (indexes.outDir = the scratch stage, no sections), so no real
 # project DB is touched; the project is indexed into its own scratch Fix.sqlite.
 #
@@ -16,7 +16,7 @@
 #           apply-desc-code-converted-1330.json    (Anc converted first, then Desc: ancestor_state converted)
 # Normalisation: the scratch project dir -> C:\fix (JSON-escaped), uses_reindex.ms -> 0. Nothing else is touched.
 param([Parameter(Mandatory = $true)][string]$Pin, [string]$OutDir = $PSScriptRoot,
-      [string]$Library = 'C:\Projects\.drag-lint\library-Win64.sqlite', [string]$Work = '', [string]$Root = '')
+      [string]$Library = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite', [string]$Work = '', [string]$Root = '')
 $ErrorActionPreference = 'Stop'
 function WriteAscii($path, $text) { [IO.File]::WriteAllText($path, ($text -replace "`r?`n", "`r`n"), [Text.ASCIIEncoding]::new()) }
 if (-not (Test-Path -LiteralPath (Join-Path $Pin 'drag-lint.exe'))) { throw "no drag-lint.exe in $Pin" }

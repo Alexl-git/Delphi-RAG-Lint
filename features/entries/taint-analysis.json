@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.37.0-alpha",
   "summary": "Six taint rules (SQL, command, path, deserialization, HTML, log) follow index data_flows facts from a source to a sink",
-  "intro": "Read this when you want to find tainted values reaching a SQL, command or file-path sink across routines and units. The rules run in lint-all and in lint with a store; the catalogues of sources, sinks and propagators are editable JSON. Since 1.56 the deserialization, HTML-output and log rules are built in, and a value flowing through the else part of an except block is followed (wiki section Taint through exceptions).",
+  "intro": "Read this when you want to find tainted values reaching a SQL, command or file-path sink across routines and units. The rules run in lint-all and in lint with a store; the catalogues of sources, sinks and propagators are editable JSON. Since 1.56 the deserialization, HTML-output and log rules are built in, and a value flowing through the else part of an except block is followed (wiki section Taint through exceptions). Since 1.68 database columns (TField.AsString and friends) are sources too, for the SQL-injection rule only (G-73).",
   "wikiPage": "taint-analysis",
   "surfaces": [
     {
@@ -17,9 +17,9 @@
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-11-22",
+    "date": "2026-12-08",
     "by": "ENGINE",
-    "build": "1.52.3-alpha",
-    "surfaceHash": "563d6196bbf11d9e058857f5620b69f23c822d22ea12b0326457de84c8a42b71"
+    "build": "1.67.0-alpha",
+    "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
   }
 }

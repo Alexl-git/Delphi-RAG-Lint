@@ -1,0 +1,20 @@
+DTEST5C slice 1 (1.69) -- DLTester twins, area t5cs1, 164 tests (19 twins, 1 PARTIAL: preprocess_core)
+run_diag_asked_reset_wiring.ps1 -> DLT.T5cs1.DiagAskedResetWiring   (6 tests; twin (6 tests, 1:1))   AGREE
+run_diag_producer_overlays.ps1 -> DLT.T5cs1.DiagProducerOverlays   (15 tests; twin (15 tests, 1:1))   AGREE
+run_draglintexe_guarded.ps1 -> DLT.T5cs1.DraglintexeGuarded   (8 tests; twin (8 tests, 1:1))   AGREE
+run_live_lint_failure_keeps_findings.ps1 -> DLT.T5cs1.LiveLintFailureKeepsFindings   (6 tests; twin (6 tests, 1:1))   AGREE
+run_lsp_exe_resolver_wiring.ps1 -> DLT.T5cs1.LspExeResolverWiring   (5 tests; twin (5 tests, 1:1))   AGREE
+run_plugin_bounded_waits.ps1 -> DLT.T5cs1.PluginBoundedWaits   (4 tests; twin (4 tests, 1:1; one test per PASS line (the runner has no Check function)))   AGREE
+run_usages_form_buckets.ps1 -> DLT.T5cs1.UsagesFormBuckets   (4 tests; twin (4 tests, 1:1; default arm (fixture index); -IndexDb/-Name switches not twinned))   AGREE
+run_v152_FUSCOPE_menu.ps1 -> DLT.T5cs1.V152FuscopeMenu   (13 tests; twin (13 tests, 1:1))   AGREE
+run_closure_preprocess.ps1 -> DLT.T5cs1.ClosurePreprocess   (6 tests; twin (6 tests, 1:1))   AGREE
+run_full_grammar_gate.ps1 -> DLT.T5cs1.FullGrammarGate   (7 tests; twin (7 tests, 1:1; preprocessed bytes written by cmd.exe /c ... > file))   AGREE
+run_include_sites.ps1 -> DLT.T5cs1.IncludeSites   (11 tests; twin (11 tests, 1:1))   AGREE
+run_index_preprocess.ps1 -> DLT.T5cs1.IndexPreprocess   (6 tests; twin (6 tests, 1:1))   AGREE
+run_multiline_string.ps1 -> DLT.T5cs1.MultilineString   (8 tests; twin (8 tests, 1:1; fixture units written in the scratch folder from the runner here-strings))   AGREE
+run_preprocess_core.ps1 -> DLT.T5cs1.PreprocessCore   (15 tests; twin (15 tests, 1:1; PARTIAL: 15 of 18 checks; the 3 ORACLE-DIFF checks (node + tests\preprocess\oracle, absent in this tree) stay in the runner, which ends SKIP exit 77))   AGREE
+run_rename_param.ps1 -> DLT.T5cs1.RenameParam   (8 tests; twin (8 tests, 1:1; test 8 mirrors the runner constant Assert ($true), asserts nothing))   AGREE
+run_rename_symbol.ps1 -> DLT.T5cs1.RenameSymbol   (5 tests; twin (5 tests, 1:1))   AGREE
+run_review_marker_yadf.ps1 -> DLT.T5cs1.ReviewMarkerYadf   (7 tests; twin (7 tests, 1:1; real YADF.exe on a scratch file; every test passes with a SKIP message when YADF is not built (runner: exit 77)))   AGREE
+run_rules_cli_test.ps1 -> DLT.T5cs1.RulesCliTest   (20 tests; twin (20 tests, 1:1; absolute --rules-dir (runner: repo cwd + relative rules)))   AGREE
+run_textindex_tests.ps1 -> DLT.T5cs1.TextindexTests   (10 tests; twin (10 tests, 1:1; lane engine + scratch copy of tests\textindex (runner: repo-relative engine path)))   AGREE

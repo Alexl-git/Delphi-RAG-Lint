@@ -14,7 +14,7 @@
 # forward-declaration stub". That claim was FALSE for the entire type
 # population: a class/interface/record row never carries an impl span, so the
 # CASE takes one value for every candidate and decides nothing. Measured on
-# C:\Projects\.drag-lint\library-Win64.sqlite --
+# C:\Projects\.drag-lint\library-Win64-D13.sqlite --
 #   command   : sqlite over the shipped index
 #   unit      : DISTINCT qualified_name owning more than one `symbols` row
 #   classifier: the ORDER BY term takes BOTH values inside the group, i.e. it

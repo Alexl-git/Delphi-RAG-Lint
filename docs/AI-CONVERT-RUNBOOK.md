@@ -41,8 +41,8 @@ Three DBs matter (paths on this machine):
 | DB | What it holds | Path |
 |----|---------------|------|
 | App DB | your project's own source (forms, units) -- has the **instances** | `C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite` |
-| Library Win32 | 3rd-party libraries incl. **DevExpress `cx`** types | `C:\Projects\.drag-lint\library-Win32.sqlite` |
-| Library Win64 | 3rd-party libraries (fewer -- `cx` NOT present as of this writing) | `C:\Projects\.drag-lint\library-Win64.sqlite` |
+| Library Win32 | 3rd-party libraries incl. **DevExpress `cx`** types | `C:\Projects\.drag-lint\library-Win32-D13.sqlite` |
+| Library Win64 | 3rd-party libraries (fewer -- `cx` NOT present as of this writing) | `C:\Projects\.drag-lint\library-Win64-D13.sqlite` |
 
 A project's App DB always lives at `<project folder>\_D-RAG\<project file base
 name>.sqlite`, a hidden folder beside the `.dproj` -- never guess it, ask
@@ -76,7 +76,7 @@ indexed** even though the source is on disk at `C:\Projects\Orpheus\source\`.
 Fix = one **incremental** index of the declaring folder into the right library DB:
 
 ```
-drag-lint index "C:\Projects\Orpheus\source" --db "C:\Projects\.drag-lint\library-Win32.sqlite"
+drag-lint index "C:\Projects\Orpheus\source" --db "C:\Projects\.drag-lint\library-Win32-D13.sqlite"
 ```
 
 `index` is incremental (it only (re)parses changed/new files), so this is cheap

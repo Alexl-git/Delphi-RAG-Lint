@@ -2,9 +2,10 @@
 # Indexes Heritage.pas into a throwaway DB, then asserts the parser captured
 # each declared type's ancestor list into symbols.heritage (surfaced by
 # `query --name <T> --json`). Exits non-zero on any failed assertion.
+param([string]$Exe = '')   # TAILS168: an explicit -Exe reaches the engine instead of being ignored
 $ErrorActionPreference = 'Stop'
 $dir = $PSScriptRoot
-$exe = if ($env:DRAGLINT_EXE -and (Test-Path -LiteralPath $env:DRAGLINT_EXE)) { $env:DRAGLINT_EXE } else { Join-Path $dir '..\..\third_party\dll-win64\drag-lint.exe' }
+$exe = if ($Exe) { $Exe } elseif ($env:DRAGLINT_EXE -and (Test-Path -LiteralPath $env:DRAGLINT_EXE)) { $env:DRAGLINT_EXE } else { Join-Path $dir '..\..\third_party\dll-win64\drag-lint.exe' }
 $db  = Join-Path $env:TEMP ('heritage-test-{0}.sqlite' -f $PID)
 
 $fail = 0

@@ -37,6 +37,7 @@ An event is a set of sites in the index.
 | `extcall:<Name>[,<Name>...]` | the calls of routines the index does NOT hold (RTL, a library), matched by name; a comma list is one event |
 | `extwrite:<Name>[,<Name>...]` | the assignments to (or through) a variable the index does NOT hold, e.g. `FormatSettings.DecimalSeparator :=  ` |
 | `app-run:<program>\|*` | the top-level `Application.Run` of that program block (`*` = every program) |
+| `app-modal:<program>\|*` | (1.68) every place where the statements before `Application.Run` can pump messages -- a modal login form (`ShowModal`), a dialog, `ProcessMessages` -- written in the program block or inside a routine it calls, at any depth (resolved call edges) |
 | `site:<file>:<line>[:<col>]` | one source position |
 
 `<QName>` may be a unique trailing part (`GFlag`, `TConn.Open`); an ambiguous one is refused with
@@ -140,17 +141,24 @@ limits: check-init: UNKNOWN-CALLEE
 | `randomize` | A = `extcall:Randomize`, B = `extcall:Random` |
 | `format-settings` | A = `extwrite:FormatSettings`, B = `extcall:` of the RTL routines that format or parse with the global FormatSettings |
 | `before-app-run --a <event>` | B = `app-run:*`: does A happen before `Application.Run`? |
+| `before-login --a <event>` | (1.68) B = `app-modal:*`: does A happen before a modal login form (or another dialog) that the program shows before `Application.Run`? |
 
 ```
 drag-lint happens-before --preset randomize --db App.sqlite
 drag-lint happens-before --preset format-settings --db App.sqlite
 drag-lint happens-before --preset before-app-run --a write:uConfig.GConfig --db App.sqlite
+drag-lint happens-before --preset before-login --a call:uConfig.LoadConfig --db App.sqlite
 ```
 
 `--preset randomize` answers `NO` (`a-never-happens`) when the project calls `Random` and never
 `Randomize`, `YES` when every `Random` call is proven to run after a `Randomize`, else `MAY`.
 `format-settings` asks whether the settings are assigned before the first format / parse call;
-`before-app-run` takes A from `--a` and is refused without it.
+`before-app-run` and `before-login` take A from `--a` and are refused without it. `before-login` judges
+the pump call itself (the `ShowModal` inside the login routine), not the program-block statement that
+calls the routine, so an A that the login routine performs before it shows the form counts. A program
+that shows nothing modal before `Application.Run` answers `MAY` (`no-b-site`). Not seen: a pump behind a
+virtual / interface call, a method pointer or a routine the index does not hold; inside a routine,
+`Execute` does not count (too many non-dialog routines carry the name), written in the block it does.
 
 ## The in-force question (use-after-free, finalization, lock-held-when)
 
@@ -229,9 +237,10 @@ A `YES` with the limit `program-order: relied-on-handler-order` counts a DFM-bou
 running after the WHOLE program-block prefix, up to `Application.Run` -- also after statements that
 follow `Application.CreateForm`. That holds because such a handler fires from the message loop; the
 OnCreate family, handlers the code references and forms created at run time are never ordered, and a
-top-level `ShowModal` / `ProcessMessages` / dialog call in the prefix switches the ordering off.
-Not seen: a message pump inside a ROUTINE the prefix calls, or in a unit initialization. If your
-prefix calls such a routine before the write, read that `YES` as `MAY`. A `NO` never leans on it.
+top-level `ShowModal` / `ProcessMessages` / dialog call in the prefix switches the ordering off -- since
+1.68 also one inside a ROUTINE the prefix calls, at any depth (a modal login form: the `why` names the
+pump and the call chain). Not seen: a pump behind a virtual / interface call or a method pointer, or in
+a unit initialization. A `NO` never leans on the heuristic.
 
 ## --json
 

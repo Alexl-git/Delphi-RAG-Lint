@@ -364,6 +364,11 @@ type
     StallExitMin: Integer; // index --stall-exit-min: minutes without progress before the run gives up; 0 = warn only
     WaitLibraryMin : Integer; // index --wait-library <minutes>: poll a not-ready platform library, then continue
     RequireLibrary : Boolean; // index --require-library: a not-ready platform library is ERROR, exit 2
+    Fresh          : Boolean; // index --all --fresh: rebuild every platform library from scratch into a new file, swapped in on success (1.68 LIBFRESH)
+    FreshInto      : string ; // index --all --fresh-into <file>: the --fresh child builds its ONE library section into this file
+    FreshSequential: Boolean; // index --all --fresh --sequential: one platform library at a time
+    FreshNoKeep    : Boolean; // index --all --fresh --no-keep: delete <db>.before-fresh after a successful swap
+    FreshProgressSec: Integer; // index --all --fresh --progress-sec <n>: seconds between progress lines (0 = default 60)
     RuleCacheWarm: string; // index --rule-cache-warm background|wait|off ('' = DRAGLINT_RULE_CACHE_WARM, else wait)
     WarmDetached : Boolean; // warm-rule-cache --detached: spawned by an index run, no console
     // v0.47: ghost-check -- compile the project with one unit's content replaced

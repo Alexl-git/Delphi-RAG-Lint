@@ -22,7 +22,7 @@ library DB; nothing is written to a real project. Plain 7-bit ASCII, CRLF.
 #>
 param(
   [string]$Exe     = '',
-  [string]$LibDb   = 'C:\Projects\.drag-lint\library-Win64.sqlite',
+  [string]$LibDb   = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite',
   [string]$PreRef  = '5bcc1ac5',
   [string]$WorkDir = "$env:TEMP\drag-lint-book-split-$PID"
 )

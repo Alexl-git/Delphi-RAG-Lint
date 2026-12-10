@@ -16,7 +16,7 @@
 param(
   [string]$Exe       = '',
   [string]$WorkDir   = "$env:TEMP\drag-lint-withfixproof-$PID",
-  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64.sqlite',
+  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite',
   [switch]$KeepScratch
 )
 if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build

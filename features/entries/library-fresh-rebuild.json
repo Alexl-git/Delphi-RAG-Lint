@@ -1,0 +1,79 @@
+{
+  "id": "library-fresh-rebuild",
+  "title": "Rebuild platform libraries from scratch (index --all --fresh)",
+  "group": "indexing",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.68.0-alpha",
+  "summary": "Rebuild every platform library from scratch in one command: one child engine per platform in parallel, each into a new file swapped in only on success",
+  "intro": "Read this when a release says the platform libraries need a re-parse, or a library index looks wrong and you want it rebuilt from an empty file: index --all --fresh builds each platform library into `<db>.fresh` beside the live one, in parallel, keeps the old one as `<db>.before-fresh`, and never leaves a platform without a library.",
+  "wikiPage": "Maintenance",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "index",
+      "example": "drag-lint index --all --fresh",
+      "usage": "drag-lint index --all --fresh [--only <Library>] [--platform <p>] [--sequential] [--no-keep] [--progress-sec <n>] [--rebuild] [--config <path>] [--dry-run] (rebuild every platform library FROM SCRATCH: one child engine per platform in parallel, each into <db>.fresh, swapped in only on success)",
+      "flags": [
+        {
+          "name": "--all"
+        },
+        {
+          "name": "--fresh"
+        },
+        {
+          "name": "--only",
+          "arg": "<Library>"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>"
+        },
+        {
+          "name": "--sequential"
+        },
+        {
+          "name": "--no-keep"
+        },
+        {
+          "name": "--progress-sec",
+          "arg": "<n>"
+        },
+        {
+          "name": "--rebuild"
+        },
+        {
+          "name": "--config",
+          "arg": "<path>"
+        },
+        {
+          "name": "--dry-run"
+        },
+        {
+          "name": "--fresh-into",
+          "arg": "<file>"
+        }
+      ],
+      "helpOrder": 1,
+      "help": ["  drag-lint index --all --fresh [--only <Library>] [--platform <p>] [--sequential] [--no-keep] [--progress-sec <n>] [--rebuild] [--config <path>] [--dry-run]   (1.68: rebuild every platform library FROM SCRATCH)", "                               --fresh: one child engine per platform library, all IN PARALLEL (--sequential: one at a time; fewer when free RAM is short of ~3 GB per child, with a WARNING), each building <db>.fresh next to the live DB, which keeps answering; on success <db> becomes <db>.before-fresh (--no-keep deletes it) and <db>.fresh becomes <db>. A failed or killed child leaves the live DB untouched and its .fresh file for the re-run to resume per file. Refused (exit 2) when a DB is held open (run ide-release, then stop-now --db <db>), another index run writes it, or the disk cannot hold the new DB beside the old. A progress line per platform every --progress-sec seconds (default 60: files done / total, ETA), a summary line each; exit 1 when any platform failed, 4 on stop-now. --dry-run prints the plan and the preflight verdicts and writes nothing. --fresh-into <file> is the child's own flag (builds its one library section into <file>)."]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I rebuild the platform libraries from scratch?",
+      "command": "drag-lint index --all --fresh"
+    },
+    {
+      "ask": "What would a from-scratch library rebuild do, and would it fit?",
+      "command": "drag-lint index --all --fresh --dry-run"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-08",
+    "by": "ENGINE",
+    "build": "1.67.0-alpha",
+    "surfaceHash": "191ddf8d41a73b2906cac5de5364ea6f12b06a72fc86b46ff7ee75e9299feef5"
+  }
+}

@@ -90,6 +90,5 @@ decision. Consequences:
 
 ## Related
 
-- Backlog record: `docs\INBOX-type-name-prefix-exception-ancestry.md` (gitignored; closed in 1.31.4-alpha).
 - Release notes: `CHANGELOG.md`, section v1.31.4-alpha.
 - Caveat on renames: `docs\AI-USAGE.md`, section 4b.

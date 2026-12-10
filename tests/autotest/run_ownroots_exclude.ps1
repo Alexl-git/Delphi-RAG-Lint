@@ -2,8 +2,9 @@
 # <project>\_D-RAG\drag-lint-project.json carves a vendored subfolder out of an
 # owned root. End-to-end through lint-all, on a TEMP COPY of
 # tests\fixtures\own-roots-exclude (the selftest own-roots covers the path math).
+param([string]$Exe = '')   # TAILS168: an explicit -Exe reaches the engine instead of being ignored
 try {
-$Exe = . "$PSScriptRoot\_manifest_common.ps1"
+$Exe = . "$PSScriptRoot\_manifest_common.ps1" -Exe $Exe
 $src  = "$PSScriptRoot\..\fixtures\own-roots-exclude\proj"
 $work = Join-Path $env:TEMP ('draglint_ownroots_exclude_' + [guid]::NewGuid().ToString('N'))
 Copy-Item -Recurse $src $work

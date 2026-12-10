@@ -61,10 +61,38 @@ function ContextDefaultsFile: string;  // dl:ok duplicate-global-decl@b555 -- v1
 /// </remarks>
 function MergeLibraryDefault(const AFile, APlatform, ALibraryDb: string): Boolean;
 
+/// <summary>Expands every %NAME% part of a path from the environment.</summary>
+/// <param name="AText">The text as written in a settings file.</param>
+/// <returns>AText with each set variable replaced; an unset %NAME% stays as written.</returns>
+function ExpandEnvVars(const AText: string): string;
+
+/// <summary>The -D13 successor of a missing pre-rename platform library DB (1.68 LIBMIGRATE):
+/// library-Win64.sqlite -> library-Win64-D13.sqlite in the same folder.</summary>
+/// <param name="ALibraryDb">An expanded library DB path as configured.</param>
+/// <returns>The successor path when ALibraryDb is missing, its file name is
+/// library-&lt;platform&gt;.sqlite (no edition suffix) and the successor exists; else ''.</returns>
+/// <remarks>Touches the file system (two existence checks). Never raises.</remarks>
+function SuccessorLibraryDb(const ALibraryDb: string): string;
+
+/// <summary>Moves every libraries.&lt;platform&gt;.libraryDb of the central defaults file that
+/// names a missing pre-rename library to its -D13 successor (SuccessorLibraryDb), keeping
+/// every other key. The shared fallback of the CLI and the LSP (owner ruling 1.68 LIBMIGRATE).</summary>
+/// <param name="AFile">The defaults file (normally ContextDefaultsFile).</param>
+/// <param name="ANotices">Receives one line per moved entry (old path, new path, file, .bak), or
+/// one line naming a write failure; empty when nothing was due.</param>
+/// <returns>True when the file was rewritten.</returns>
+/// <remarks>Before the rewrite the original bytes are copied to AFile + '.bak' (overwritten).
+/// The rewritten file names the successor, so a second call finds nothing to do: the
+/// migration runs once. An absent, unreadable or non-object file is left alone (False, no
+/// notice). A %NAME% prefix of the stored path is kept. Never raises.</remarks>
+function MigrateLegacyLibraryDefaults(const AFile: string; out ANotices: TArray<string>): Boolean;
+
 implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
+  System.Generics.Collections,
   System.IOUtils,
   System.JSON,
   DRagLint.Core.JsonFile;
@@ -142,6 +170,99 @@ begin
     Result := True;
   finally
     Root.Free;
+  end;
+end;
+
+function ExpandEnvVars(const AText: string): string;
+var
+  P, Q: Integer;
+  VarName, VarValue: string;
+begin
+  Result := AText;
+  P := Pos('%', Result);
+  while P > 0 do
+  begin
+    Q := Pos('%', Result, P + 1);
+    if Q = 0 then Break;
+    VarName := Copy(Result, P + 1, Q - P - 1);
+    VarValue := GetEnvironmentVariable(VarName);
+    if VarValue <> '' then
+    begin
+      Result := Copy(Result, 1, P - 1) + VarValue + Copy(Result, Q + 1, MaxInt);
+      P := Pos('%', Result, P + Length(VarValue));
+    end
+    else
+      P := Pos('%', Result, Q + 1);
+  end;
+end;
+
+const
+  LEGACY_LIBRARY_PREFIX = 'library-';
+  LEGACY_LIBRARY_EXT = '.sqlite';
+  LIBRARY_EDITION_SUFFIX = '-D13';
+
+function SuccessorLibraryDb(const ALibraryDb: string): string;
+var
+  Name, Plat: string;
+begin
+  Result := '';
+  if (ALibraryDb = '') or FileExists(ALibraryDb) then Exit;
+  Name := ExtractFileName(ALibraryDb);
+  if not (StartsText(LEGACY_LIBRARY_PREFIX, Name) and EndsText(LEGACY_LIBRARY_EXT, Name)) then Exit;
+  Plat := Copy(Name, Length(LEGACY_LIBRARY_PREFIX) + 1, Length(Name) - Length(LEGACY_LIBRARY_PREFIX) - Length(LEGACY_LIBRARY_EXT));
+  if (Plat = '') or Plat.Contains('-') then Exit;
+  Name := ExtractFilePath(ALibraryDb) + LEGACY_LIBRARY_PREFIX + Plat + LIBRARY_EDITION_SUFFIX + LEGACY_LIBRARY_EXT;
+  if FileExists(Name) then Result := Name;
+end;
+
+function MigrateLegacyLibraryDefaults(const AFile: string; out ANotices: TArray<string>): Boolean;
+var
+  Root, Libs, Entry: TJSONObject;
+  V: TJSONValue;
+  Raw, Old, New: string;
+  Moved: TArray<string>;
+begin
+  Result := False;
+  ANotices := nil;
+  Moved := nil;
+  if (AFile = '') or not TFile.Exists(AFile) then Exit;
+  try
+    V := TJSONObject.ParseJSONValue(TFile.ReadAllText(AFile, TEncoding.UTF8));
+    if V is not TJSONObject then
+    begin
+      V.Free;
+      Exit;
+    end;
+    Root := TJSONObject(V);
+    try
+      if Root.GetValue('libraries') is not TJSONObject then Exit;
+      Libs := TJSONObject(Root.GetValue('libraries'));
+      for var I := 0 to Libs.Count - 1 do
+      begin
+        if Libs.Pairs[I].JsonValue is not TJSONObject then Continue;
+        Entry := TJSONObject(Libs.Pairs[I].JsonValue);
+        if not Entry.TryGetValue<string>('libraryDb', Raw) then Continue;
+        Old := ExpandEnvVars(Raw);
+        New := SuccessorLibraryDb(Old);
+        if New = '' then Continue;
+        Entry.RemovePair('libraryDb').Free;
+        Entry.AddPair('libraryDb', Copy(Raw, 1, Length(Raw) - Length(ExtractFileName(Raw))) + ExtractFileName(New));
+        Moved := Moved + [Old + '|' + New];
+      end;
+      if Moved = nil then Exit;
+      TFile.Copy(AFile, AFile + '.bak', True);
+      WriteJsonFileAtomic(AFile, Root);
+      Result := True;
+      for var M: string in Moved do
+        ANotices := ANotices + [Format('drag-lint: libraryDb %s not found; using %s (platform library renamed). '
+          + 'Updated %s once; the old file is kept as %s.bak',
+          [M.Split(['|'])[0], M.Split(['|'])[1], AFile, AFile])];
+    finally
+      Root.Free;
+    end;
+  except
+    on E: Exception do
+      ANotices := [Format('drag-lint: could not update the libraryDb in %s: %s', [AFile, E.Message])];
   end;
 end;
 

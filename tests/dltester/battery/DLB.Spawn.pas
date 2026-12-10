@@ -1,0 +1,277 @@
+unit DLB.Spawn;
+
+/// <summary>One child process of the battery driver, inside its own Job Object.</summary>
+/// <remarks>DESIGN.txt sections 3 and 5. The child is created suspended, put into a job with
+/// JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE and resumed, so KillTree (TerminateJobObject) ends the child
+/// AND every descendant, and freeing the object ends whatever the child left running. stdout /
+/// stderr go straight to files through inheritable handles (no pipes, no reader threads, no
+/// deadlock on a chatty child); stdin is NUL. Not thread-safe: one owner thread per object.</remarks>
+
+interface
+
+uses
+  Winapi.Windows,
+  System.SysUtils,
+  System.Diagnostics;
+
+type
+  /// <summary>A started child process and its job.</summary>
+  TDLBChild = class
+  private
+    FJob: THandle;
+    FProcessHandle: THandle;
+    FPid: Cardinal;
+    FExitCode: Integer;
+    FExited: Boolean;
+    FKilled: Boolean;
+    FSw: TStopwatch;
+    function GetElapsedMs: Int64;
+  public
+    /// <summary>Kills what is left of the tree (job close) and releases the handles.</summary>
+    destructor Destroy; override;
+    /// <summary>Starts pExe with pArgs in its own job.</summary>
+    /// <param name="pExe">Full path of the executable, or a name found on PATH.</param>
+    /// <param name="pArgs">Arguments, quoted with the MSVC (CommandLineToArgvW) rules.</param>
+    /// <param name="pWorkDir">Child's current directory; '' = this process's.</param>
+    /// <param name="pOutPath">stdout file (created / truncated); '' = NUL.</param>
+    /// <param name="pErrPath">stderr file (created / truncated); '' = NUL.</param>
+    /// <exception cref="EOSError">The job, a file or CreateProcess failed.</exception>
+    /// <remarks>Call once per object.</remarks>
+    procedure Start(const pExe: string; const pArgs: array of string; const pWorkDir, pOutPath, pErrPath: string);
+    /// <summary>Waits up to pMs for the child to end.</summary>
+    /// <param name="pMs">Milliseconds; 0 = poll.</param>
+    /// <returns>True when the child has ended (ExitCode is then valid).</returns>
+    function Wait(pMs: Cardinal): Boolean;
+    /// <summary>Terminates the whole tree (child + descendants) through the job.</summary>
+    /// <remarks>Killed becomes True; ExitCode becomes -1 once the child is reaped.</remarks>
+    procedure KillTree;
+    /// <summary>Processes still alive in the job (the child and what it started).</summary>
+    /// <returns>The job's active process count; 0 after the tree ended.</returns>
+    function ActiveProcesses: Integer;
+    /// <summary>The first hit of pName on PATH (or pName itself when it names a file).</summary>
+    /// <param name="pName">File name such as 'pwsh.exe'.</param>
+    /// <returns>Full path; '' when not found.</returns>
+    class function FindOnPath(const pName: string): string;
+    /// <summary>Quotes one argument for a Windows command line (MSVC rules).</summary>
+    /// <param name="pArg">The raw argument.</param>
+    /// <returns>pArg unchanged when it has no whitespace or quote and is not empty; else quoted.</returns>
+    class function QuoteArg(const pArg: string): string;
+    /// <summary>The process handle (valid until Destroy); a waitable object.</summary>
+    property ProcessHandle: THandle read FProcessHandle;
+    /// <summary>The child's process id.</summary>
+    property Pid: Cardinal read FPid;
+    /// <summary>Exit code once Wait returned True; -1 after KillTree.</summary>
+    property ExitCode: Integer read FExitCode;
+    /// <summary>True after KillTree.</summary>
+    property Killed: Boolean read FKilled;
+    /// <summary>Milliseconds since Start (frozen when the child ended).</summary>
+    property ElapsedMs: Int64 read GetElapsedMs;
+  end;
+
+implementation
+
+uses
+  System.IOUtils;
+
+const
+  JOB_LIMIT_KILL_ON_CLOSE = $2000;
+  JOB_INFO_BASIC_ACCOUNTING = 1;
+  JOB_INFO_EXTENDED_LIMIT = 9;
+  KILL_REAP_MS = 10000;
+
+type
+  TIoCounters = record
+    ReadOperationCount, WriteOperationCount, OtherOperationCount: UInt64;
+    ReadTransferCount, WriteTransferCount, OtherTransferCount: UInt64;
+  end;
+
+  TJobBasicLimit = record
+    PerProcessUserTimeLimit: Int64;
+    PerJobUserTimeLimit: Int64;
+    LimitFlags: DWORD;
+    MinimumWorkingSetSize: NativeUInt;
+    MaximumWorkingSetSize: NativeUInt;
+    ActiveProcessLimit: DWORD;
+    Affinity: NativeUInt;
+    PriorityClass: DWORD;
+    SchedulingClass: DWORD;
+  end;
+
+  TJobExtendedLimit = record
+    BasicLimitInformation: TJobBasicLimit;
+    IoInfo: TIoCounters;
+    ProcessMemoryLimit: NativeUInt;
+    JobMemoryLimit: NativeUInt;
+    PeakProcessMemoryUsed: NativeUInt;
+    PeakJobMemoryUsed: NativeUInt;
+  end;
+
+  TJobBasicAccounting = record
+    TotalUserTime: Int64;
+    TotalKernelTime: Int64;
+    ThisPeriodTotalUserTime: Int64;
+    ThisPeriodTotalKernelTime: Int64;
+    TotalPageFaultCount: DWORD;
+    TotalProcesses: DWORD;
+    ActiveProcesses: DWORD;
+    TotalTerminatedProcesses: DWORD;
+  end;
+
+function CreateJobObjectW(lpJobAttributes: Pointer; lpName: PWideChar): THandle; stdcall; external kernel32;
+function SetInformationJobObject(hJob: THandle; JobObjectInfoClass: Integer; lpJobObjectInfo: Pointer;
+  cbJobObjectInfoLength: DWORD): BOOL; stdcall; external kernel32;
+function QueryInformationJobObject(hJob: THandle; JobObjectInfoClass: Integer; lpJobObjectInfo: Pointer;
+  cbJobObjectInfoLength: DWORD; lpReturnLength: PDWORD): BOOL; stdcall; external kernel32;
+function AssignProcessToJobObject(hJob, hProcess: THandle): BOOL; stdcall; external kernel32;
+function TerminateJobObject(hJob: THandle; uExitCode: UINT): BOOL; stdcall; external kernel32;
+
+function OpenInheritable(const pPath: string; pAccess, pDisposition: DWORD): THandle;
+var
+  Sa: TSecurityAttributes;
+begin
+  Sa.nLength:= SizeOf(Sa);
+  Sa.lpSecurityDescriptor:= nil;
+  Sa.bInheritHandle:= True;
+  Result:= CreateFile(PChar(pPath), pAccess, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, @Sa,
+    pDisposition, 0, 0);
+  if Result = INVALID_HANDLE_VALUE then RaiseLastOSError;
+end;
+
+function OpenOut(const pPath: string): THandle;
+begin
+  if pPath = '' then Exit(OpenInheritable('NUL', GENERIC_WRITE, OPEN_EXISTING));
+  TDirectory.CreateDirectory(ExtractFileDir(pPath));
+  Result:= OpenInheritable(pPath, GENERIC_WRITE, CREATE_ALWAYS);
+end;
+
+{ TDLBChild }
+
+destructor TDLBChild.Destroy;
+begin
+  if FJob <> 0 then CloseHandle(FJob); { KILL_ON_JOB_CLOSE: whatever the child left running dies here }
+  if FProcessHandle <> 0 then CloseHandle(FProcessHandle);
+  inherited;
+end;
+
+class function TDLBChild.FindOnPath(const pName: string): string;
+var
+  Buf : array[0..MAX_PATH] of Char;
+  Part: PChar;
+begin
+  if TFile.Exists(pName) then Exit(TPath.GetFullPath(pName));
+  if SearchPath(nil, PChar(pName), nil, Length(Buf), Buf, Part) = 0 then Exit('');
+  Result:= Buf;
+end;
+
+class function TDLBChild.QuoteArg(const pArg: string): string;
+var
+  NeedsQuotes: Boolean;
+  Slashes    : Integer;
+begin
+  NeedsQuotes:= pArg = '';
+  for var C: Char in pArg do
+    if (C <= ' ') or (C = '"') then NeedsQuotes:= True;
+  if not NeedsQuotes then Exit(pArg);
+  Result:= '"';
+  Slashes:= 0;
+  for var C: Char in pArg do
+  begin
+    if C = '\' then
+    begin
+      Inc(Slashes);
+      Continue;
+    end;
+    if C = '"' then Result:= Result + StringOfChar('\', Slashes * 2 + 1) + '"'
+    else Result:= Result + StringOfChar('\', Slashes) + C;
+    Slashes:= 0;
+  end;
+  Result:= Result + StringOfChar('\', Slashes * 2) + '"';
+end;
+
+procedure TDLBChild.Start(const pExe: string; const pArgs: array of string; const pWorkDir, pOutPath, pErrPath: string);
+var
+  Si   : TStartupInfo;
+  Pi   : TProcessInformation;
+  Limit: TJobExtendedLimit;
+begin
+  var Exe: string:= FindOnPath(pExe);
+  if Exe = '' then raise EOSError.CreateFmt('DLB.Spawn: executable not found: %s', [pExe]);
+  var CmdLine: string:= QuoteArg(Exe);
+  for var A: string in pArgs do CmdLine:= CmdLine + ' ' + QuoteArg(A);
+  FJob:= CreateJobObjectW(nil, nil);
+  if FJob = 0 then RaiseLastOSError;
+  Limit:= Default(TJobExtendedLimit);
+  Limit.BasicLimitInformation.LimitFlags:= JOB_LIMIT_KILL_ON_CLOSE;
+  if not SetInformationJobObject(FJob, JOB_INFO_EXTENDED_LIMIT, @Limit, SizeOf(Limit)) then RaiseLastOSError;
+  var HIn: THandle:= INVALID_HANDLE_VALUE;
+  var HErr: THandle:= INVALID_HANDLE_VALUE;
+  var HOut: THandle:= OpenOut(pOutPath);
+  try
+    HErr:= OpenOut(pErrPath);
+    HIn:= OpenInheritable('NUL', GENERIC_READ, OPEN_EXISTING);
+    Si:= Default(TStartupInfo);
+    Si.cb:= SizeOf(Si);
+    Si.dwFlags:= STARTF_USESTDHANDLES;
+    Si.hStdInput:= HIn;
+    Si.hStdOutput:= HOut;
+    Si.hStdError:= HErr;
+    UniqueString(CmdLine); { CreateProcessW may write into the buffer }
+    FSw:= TStopwatch.StartNew;
+    if not CreateProcess(PChar(Exe), PChar(CmdLine), nil, nil, True, CREATE_SUSPENDED or CREATE_NO_WINDOW, nil,
+      if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
+    FProcessHandle:= Pi.hProcess;
+    FPid:= Pi.dwProcessId;
+    if not AssignProcessToJobObject(FJob, Pi.hProcess) then
+    begin
+      TerminateProcess(Pi.hProcess, Cardinal(-1));
+      CloseHandle(Pi.hThread);
+      RaiseLastOSError;
+    end;
+    ResumeThread(Pi.hThread);
+    CloseHandle(Pi.hThread);
+  finally
+    CloseHandle(HOut);
+    if HErr <> INVALID_HANDLE_VALUE then CloseHandle(HErr);
+    if HIn <> INVALID_HANDLE_VALUE then CloseHandle(HIn);
+  end;
+end;
+
+function TDLBChild.Wait(pMs: Cardinal): Boolean;
+var
+  Code: DWORD;
+begin
+  if FExited then Exit(True);
+  if FProcessHandle = 0 then Exit(True);
+  if WaitForSingleObject(FProcessHandle, pMs) <> WAIT_OBJECT_0 then Exit(False);
+  FSw.Stop;
+  FExited:= True;
+  if FKilled then FExitCode:= -1
+  else if GetExitCodeProcess(FProcessHandle, Code) then FExitCode:= Integer(Code);
+  Result:= True;
+end;
+
+procedure TDLBChild.KillTree;
+begin
+  if FJob = 0 then Exit;
+  FKilled:= True;
+  FSw.Stop; { the elapsed time is the time to the kill, not to the reap }
+  TerminateJobObject(FJob, Cardinal(-1));
+  Wait(KILL_REAP_MS);
+end;
+
+function TDLBChild.ActiveProcesses: Integer;
+var
+  Acc: TJobBasicAccounting;
+begin
+  if FJob = 0 then Exit(0);
+  Acc:= Default(TJobBasicAccounting);
+  if not QueryInformationJobObject(FJob, JOB_INFO_BASIC_ACCOUNTING, @Acc, SizeOf(Acc), nil) then Exit(0);
+  Result:= Integer(Acc.ActiveProcesses);
+end;
+
+function TDLBChild.GetElapsedMs: Int64;
+begin
+  Result:= FSw.ElapsedMilliseconds;
+end;
+
+end.

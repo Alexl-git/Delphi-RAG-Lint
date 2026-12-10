@@ -1,0 +1,16 @@
+run_identifier_case_mismatch_refs -> IdentifierCaseMismatch
+run_init_order_hazard -> InitOrderHazard
+run_managed_class -> ManagedClass
+run_objleak_interproc -> ObjleakInterproc
+run_lh_types -> LhTypes  PARTIAL (ref_types-dropped arm: needs writable sqlite)
+run_parameter_type_too_wide -> ParameterTypeTooWide
+run_purity_rules -> PurityRules
+run_query_oracle -> QueryOracle  PARTIAL (ref_types-dropped / type_ancestors-emptied arms + control-DB check: need writable sqlite)
+run_rtti_unavailable -> RttiUnavailable
+run_unused_enum_value -> UnusedEnumValue
+run_unused_global -> UnusedGlobal
+run_unused_private -> UnusedPrivate
+run_doc_drift_exception_fps -> DocDriftExceptionFps
+run_convert_selection_editor_wiring -> ConvertSelectionEditorWiring
+BLOCKED (not twinned): run_fb_regen_profile (dcc + embedded Firebird, measurement), run_codelens_exceptions (dcc of CodeLensExceptionsTests.dpr)
+RUNNER-RED (not twinned): run_read_never_assigned (CONTROL-UNRESOLVED needs the platform library manifest beside -Exe; the private engine-tree has none, so the runner itself gives count=6 on it)

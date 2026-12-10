@@ -84,6 +84,28 @@ object UcForm: TUcForm
     Control = edtUcLinked
     Track = True
   end
+  object lvUcDead: TListView
+    Left = 200
+    Top = 8
+  end
+  object lvUcUsed: TListView
+    Left = 200
+    Top = 40
+  end
+  object dbeUcDead: TDBEdit
+    Left = 200
+    Top = 72
+  end
+  object dbeUcWired: TDBEdit
+    Left = 200
+    Top = 104
+    DataField = 'NAME'
+    DataSource = dsUc
+  end
+  object icbUcDead: TcxImageComboBox
+    Left = 200
+    Top = 136
+  end
   object mmUc: TMainMenu
     Left = 40
     Top = 200

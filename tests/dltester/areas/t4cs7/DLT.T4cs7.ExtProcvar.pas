@@ -72,7 +72,7 @@ begin
   var R: Integer:= RefAt(pRows, 'call', pName, pLine);
   pRec.Add(pId, (R >= 0) and SameText(pRows.Cell(R, 'sym'), pWant), Show(pRows, R));
 end;
-procedure TDLT4cs7ExtProcvarTest.SetupFixture;
+procedure TDLT4cs7ExtProcvarTest.SetupFixture;  // dl:ok duplicate-code@980a -- REVIEWED 2026-12-07 LINT168: twin of a runner script: the repeated block is the runner check shape transcribed 1:1, extracting it would break the map to the runner and couple unrelated twins
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs7procvar');

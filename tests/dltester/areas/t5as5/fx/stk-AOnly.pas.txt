@@ -1,0 +1,16 @@
+unit AOnly;
+
+interface
+
+procedure CallFromA;
+
+implementation
+
+uses Stk;
+
+procedure CallFromA;
+begin
+  Documented;
+end;
+
+end.

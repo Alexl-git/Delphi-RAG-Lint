@@ -31,17 +31,40 @@ type
     FNext: Integer;
     FDb: string;
     /// <summary>Records the next check; pTag must start its id (guards the order against drift).</summary>
+    /// <param name="pTag">Check id prefix.</param>
+    /// <param name="pOk">The checked condition.</param>
+    /// <param name="pDetail">Failure detail text.</param>
     procedure Check(const pTag: string; pOk: Boolean; const pDetail: string = '');
     /// <summary>Runs convert-apply (stderr dropped) the way the runner's Run does.</summary>
+    /// <param name="pUnit">Unit under test.</param>
+    /// <param name="pRules">Comma list of rule ids.</param>
+    /// <param name="pExtra">Extra engine arguments.</param>
+    /// <returns>The helper result.</returns>
     function RunR(const pUnit, pRules: string; const pExtra: TArray<string> = nil): TC4Res;
     /// <summary>Runs convert-apply with --format json (the runner's J).</summary>
+    /// <param name="pUnit">Unit under test.</param>
+    /// <param name="pRules">Comma list of rule ids.</param>
+    /// <param name="pExtra">Extra engine arguments.</param>
+    /// <returns>The helper result.</returns>
     function JR(const pUnit, pRules: string; const pExtra: TArray<string> = nil): TC4Res;
     /// <summary>Reads a scratch file as text.</summary>
+    /// <param name="pName">File or unit name.</param>
+    /// <returns>The helper result.</returns>
     function Txt(const pName: string): string;
     /// <summary>The runner's Form: writes Name.pas and Name.dfm.</summary>
+    /// <param name="pName">Unit and form name.</param>
+    /// <param name="pIntfUses">Interface uses clause text.</param>
+    /// <param name="pFields">Field declaration lines.</param>
+    /// <param name="pImplUses">Implementation uses clause text.</param>
+    /// <param name="pDecls">Declaration lines.</param>
+    /// <param name="pBody">Method body text.</param>
+    /// <param name="pObjs">DFM object lines.</param>
+    /// <param name="pBase">Ancestor class name.</param>
     procedure Form(const pName, pIntfUses: string; const pFields: array of string; const pImplUses: string;
       const pDecls: array of string; const pBody: string; const pObjs: array of string; const pBase: string = 'TComponent');
     /// <summary>A form with one TOld instance Old1 and no code.</summary>
+    /// <param name="pName">File or unit name.</param>
+    /// <param name="pIntfUses">Interface uses clause text.</param>
     procedure Std(const pName: string; const pIntfUses: string = 'Classes, LibOld');
     /// <summary>Writes the library units LibOld .. LibAmbB.</summary>
     procedure WriteLibs;
@@ -56,12 +79,18 @@ type
     /// <summary>A1 loop, N1, R, I1, B1.</summary>
     procedure CastAndReindexChecks;
     /// <summary>B2: batch --apply equals single runs.</summary>
+    /// <param name="pB2">The B2 batch arguments.</param>
     procedure BatchApplyChecks(const pB2: array of string);
     /// <summary>X / L / C / I2 / K.</summary>
     procedure ApplyCompileChecks;
     /// <summary>The runner's Dcc: writes a program using the units and compiles it (gated).</summary>
+    /// <param name="pDpr">Program file text.</param>
+    /// <param name="pUnits">Unit names the program uses.</param>
+    /// <returns>The helper result.</returns>
     function Dcc(const pDpr: string; const pUnits: array of string): string;
     /// <summary>The runner's Test-DfmLoads: FAIL lines of DfmLoadCheck over the files.</summary>
+    /// <param name="pPaths">Files to check.</param>
+    /// <returns>The helper result.</returns>
     function DfmLoads(const pPaths: TArray<string>): TArray<string>;
   public
     /// <summary>Writes the fixture and runs the whole runner script once.</summary>
@@ -364,6 +393,9 @@ begin
 end;
 
 /// <summary>The runner's Norm: the entry without uses_reindex / classes_built, compressed, the copy's folder as &lt;D&gt;.</summary>
+/// <param name="pEntry">See the summary.</param>
+/// <param name="pDir">See the summary.</param>
+/// <returns>The helper result.</returns>
 function Norm(pEntry: TJSONValue; const pDir: string): string;
 begin
   if pEntry = nil then

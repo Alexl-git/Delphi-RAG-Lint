@@ -67,7 +67,7 @@ Copy these once; every command below uses them verbatim.
 | plugin BPL | `C:\Projects\Delphi-RAG-lint\third_party\dll-win32\dclDragLintWizard.bpl` |
 | engine config | `C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.json` |
 | plugin log | `%LOCALAPPDATA%\drag-lint\logs\drag-lint-plugin.log` (since 2026-10-13; was `%TEMP%`) |
-| library index (Win64) | `C:\Projects\.drag-lint\library-Win64.sqlite` |
+| library index (Win64) | `C:\Projects\.drag-lint\library-Win64-D13.sqlite` |
 | DataCopy index | `C:\Projects\DataCopy\_D-RAG\DataCopy.sqlite` |
 | ORM3 CLIENT index | `C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite` |
 | ORM3 CLIENT project | `C:\Projects\DB\ORM3\CLIENT\Micronite2027.dproj` |
@@ -178,7 +178,7 @@ C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe resolve-dbs --pr
 - [ ] **1.4 Indexes in use.** Paths must be the per-project `_D-RAG` ones
       (`C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite`, or for DataCopy
       `C:\Projects\DataCopy\_D-RAG\DataCopy.sqlite`) plus
-      `C:\Projects\.drag-lint\library-Win64.sqlite`. Anything under a shared
+      `C:\Projects\.drag-lint\library-Win64-D13.sqlite`. Anything under a shared
       `C:\Projects\.drag-lint\<Repo>-<Project>.sqlite` is a **stale config** -- that layout
       was retired.
 
@@ -202,7 +202,7 @@ C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe resolve-dbs --pr
       working directory:
 
       ```
-      C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe info --json --db C:\Projects\DataCopy\_D-RAG\DataCopy.sqlite --db C:\Projects\.drag-lint\library-Win64.sqlite
+      C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe info --json --db C:\Projects\DataCopy\_D-RAG\DataCopy.sqlite --db C:\Projects\.drag-lint\library-Win64-D13.sqlite
       ```
 
       For the ORM3 client instead, swap the first `--db` for
@@ -214,7 +214,7 @@ C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe resolve-dbs --pr
       $exe = "C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe"
       $r = & $exe info --json `
              --db "C:\Projects\DataCopy\_D-RAG\DataCopy.sqlite" `
-             --db "C:\Projects\.drag-lint\library-Win64.sqlite" 2>$null | ConvertFrom-Json
+             --db "C:\Projects\.drag-lint\library-Win64-D13.sqlite" 2>$null | ConvertFrom-Json
       "engine {0}   extractor {1}   resolver {2}" -f $r.version, $r.extractor_version, $r.resolver_version
       $r.indexes | Format-Table path, verdict, indexer_stale, resolver_stale -AutoSize
       ```
@@ -226,7 +226,7 @@ C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe resolve-dbs --pr
       | index | verdict |
       |---|---|
       | `C:\Projects\DataCopy\_D-RAG\DataCopy.sqlite` | `current` |
-      | `C:\Projects\.drag-lint\library-Win64.sqlite` | `current` |
+      | `C:\Projects\.drag-lint\library-Win64-D13.sqlite` | `current` |
       | `C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite` | `current` |
 
       > **DO NOT USE THE OLDER VERSION OF THIS STEP.** It expected

@@ -1,0 +1,14 @@
+# 1.68 FP168-MISC-B (ORM3S-8): identifier positions (16-22) have no parameterized form -- silent
+!sql-injection-concat 16
+!sql-injection-concat 17
+!sql-injection-concat 18
+!sql-injection-concat 19
+!sql-injection-concat 20
+!sql-injection-concat 21
+!sql-injection-concat 22
+# positive control: value positions (23-27) still fire
+sql-injection-concat 23
+sql-injection-concat 24
+sql-injection-concat 25
+sql-injection-concat 26
+sql-injection-concat 27

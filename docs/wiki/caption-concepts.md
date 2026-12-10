@@ -13,7 +13,7 @@ is edited and which code uses it. The same query still returns the symbols that
 |---|---|
 | `project` | the project index: symbols by identifier words and doc-comment prose, and captions of the project's own forms whose field is not in the repository |
 | `repository` | the COPY of the [field repository](field-repository) that `index --project` puts into the project index: captions, descriptions, table descriptions |
-| `library` | the platform library index (`library-Win32.sqlite` / `library-Win64.sqlite`): symbols only |
+| `library` | the platform library index (`library-Win32-D13.sqlite` / `library-Win64-D13.sqlite`): symbols only |
 
 A hit's `place` says where the field or symbol LIVES, not where the matched word
 was found: a repository field found through a `DisplayLabel` of a form is still

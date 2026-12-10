@@ -1149,14 +1149,22 @@ begin
   // and whose whole body only returns True (Result / Accepted / ... / the routine's own name := True, Exit(True);
   // the last statement may omit its semicolon). A file that never says cert/verif/x509/ssl/tls/peer cannot hold one.
   if TRegEx.IsMatch(ASrc.Masked, CERT_WORDS_RE, [roIgnoreCase]) then
+  begin
+    { 1.68 LINTPERF: both patterns compiled once per file, not once per routine (the class
+      functions compile on every call), and a header with no certificate word is skipped
+      before the backtracking HEADER_RE: group 1 is a substring of the header, so it could not
+      have matched CERT_WORDS_RE either -- same verdicts. }
+    var CertRx  : TRegEx:= TRegEx.Create(CERT_WORDS_RE, [roIgnoreCase]);
+    var HeaderRx: TRegEx:= TRegEx.Create(HEADER_RE, [roIgnoreCase]);
     for R in ASrc.Routines do
     begin
       KwLen:= 0;
       while IsIdentChar(ASrc.Masked[R.HeaderPos + KwLen]) do Inc(KwLen);
       if not (SameText(Copy(ASrc.Masked, R.HeaderPos, KwLen), 'procedure') or SameText(Copy(ASrc.Masked, R.HeaderPos, KwLen), 'function')) then Continue;
       Header:= Copy(ASrc.Masked, R.HeaderPos + KwLen, R.BodyPos - R.HeaderPos - KwLen);
-      H:= TRegEx.Match(Header, HEADER_RE, [roIgnoreCase]);
-      if not H.Success or not TRegEx.IsMatch(H.Groups[1].Value, CERT_WORDS_RE, [roIgnoreCase]) then Continue;
+      if not CertRx.IsMatch(Header) then Continue;
+      H:= HeaderRx.Match(Header);
+      if not H.Success or not CertRx.IsMatch(H.Groups[1].Value) then Continue;
       OwnName:= R.Name;
       if OwnName.Contains('.') then OwnName:= Copy(OwnName, LastDelimiter('.', OwnName) + 1, MaxInt);
       Stmt:= '(?:(?:' + ACCEPT_LHS + '|' + TRegEx.Escape(OwnName) + ')\s*:=\s*True|Exit\s*\(\s*True\s*\))';
@@ -1166,6 +1174,7 @@ begin
           'This certificate verification handler accepts every certificate unconditionally -- it makes the TLS check a no-op.',
           R.HeaderPos + 1, R.HeaderPos + 10));  // dl:ok magic-literal@1581 -- REVIEWED 2026-11-14 v151 INT: a spec value / fixed offset or length read at its single use site; a named constant adds nothing
     end;
+  end;
 end;
 class procedure TAppChecks.UiCallInConsoleOrService(const ASrc: TAppSrc; const APath: string;
   const AProgramHasConsole: TProgramConsoleProbe; AOut: TList<TLintFinding>);

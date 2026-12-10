@@ -1,12 +1,13 @@
 unit UcFixture;
 
-{ Fixture for unconnected-control (v152 UNCONN). Each HIT has a silent twin. }
+{ Fixture for unconnected-control (v152 UNCONN; 1.68 G-69 widens the class list: list / tree views,
+  data-aware editors, DevExpress image combos ...). Each HIT has a silent twin. }
 
 interface
 
 uses
   System.Classes, System.Actions, Vcl.ActnList, Vcl.Controls, Vcl.Forms,
-  Vcl.StdCtrls, Vcl.Buttons, Vcl.Menus;
+  Vcl.StdCtrls, Vcl.Buttons, Vcl.Menus, Vcl.ComCtrls, Vcl.DBCtrls, cxImageComboBox;
 
 type
   TUcForm = class(TForm)
@@ -30,6 +31,11 @@ type
     mnuUcDead: TMenuItem;
     mnuUcSep: TMenuItem;
     mnuUcOpen: TMenuItem;
+    lvUcDead: TListView;
+    lvUcUsed: TListView;
+    dbeUcDead: TDBEdit;
+    dbeUcWired: TDBEdit;
+    icbUcDead: TcxImageComboBox;
     procedure FormCreate(Sender: TObject);
     procedure btnUcBoundClick(Sender: TObject);
     procedure actUcGoExecute(Sender: TObject);
@@ -42,6 +48,7 @@ implementation
 procedure TUcForm.FormCreate(Sender: TObject);
 begin
   btnUcCode.Enabled:= False;
+  lvUcUsed.Clear;
   if chkUcRead.Checked then
     Tag:= 1;
   if FindComponent('edtUcFind') <> nil then

@@ -1,0 +1,16 @@
+unit uEnumDecl;
+interface
+type
+  TCmd = (cmdLoad, cmdDelta, cmdShadow, cmdClash);
+  {$SCOPEDENUMS ON}
+  TScoped = (scOne, scTwo);
+  {$SCOPEDENUMS OFF}
+procedure DoWork;
+implementation
+type
+  TPriv = (pvHidden);
+procedure DoWork;
+begin
+  if Ord(pvHidden) = 0 then ;
+end;
+end.

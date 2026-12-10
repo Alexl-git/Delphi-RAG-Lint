@@ -22,7 +22,7 @@ param(
   [string]$Exe     = '',
   [string]$WorkDir = "$env:TEMP\drag-lint-v163-cyclefix-self-$PID",
   [string]$Rsvars  = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat',
-  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64.sqlite'
+  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite'
 )
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
 $ErrorActionPreference = 'Stop'

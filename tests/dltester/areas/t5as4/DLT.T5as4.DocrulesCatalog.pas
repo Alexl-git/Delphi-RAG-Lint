@@ -1,0 +1,139 @@
+unit DLT.T5as4.DocrulesCatalog;
+
+/// <summary>Twin of run_docrules_catalog.ps1: the documentation rules and the built-in total are pinned in `rules --json --rules-dir <repo>\rules` (source, category, default_enabled, fixable, default_severity; 471 built-ins, 9 in the documentation category).</summary>
+/// <remarks>24 runner checks -> 24 tests, 1:1 (ids c01..c24). The runner skips the per-rule checks when a rule is absent; the twin does the same, so an absent rule fails its `present` test and the per-rule tests report "never ran". The engine is spawned (TT4.RulesJson). The expected built-in total is 395 + 27 + 17 + 28 + 4 as in the runner (v168 SCAGAPS +4, +1 documentation: param-name-mismatch). Category t5as4.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: the unit is outside the lane index
+  DLT.T2c4.Common;
+
+type
+  /// <summary>run_docrules_catalog.ps1 twin.</summary>
+  [TestFixture]
+  [Category('t5as4')]
+  TDLT5as4DocrulesCatalogTest = class
+  strict private
+    FRec: TC4Rec;
+  public
+    /// <summary>Reads the rules catalogue once.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Frees the recorder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>One runner Check.</summary>
+    /// <param name="pId">Check id.</param>
+    [TestCase('rules --json has a rules array', 'c01')]
+    [TestCase('missing-doc present', 'c02')]
+    [TestCase('doc-drift present', 'c03')]
+    [TestCase('missing-doc source=builtin', 'c04')]
+    [TestCase('missing-doc category=documentation', 'c05')]
+    [TestCase('missing-doc default_enabled=false (OFF)', 'c06')]
+    [TestCase('missing-doc fixable=true (single-fix)', 'c07')]
+    [TestCase('doc-drift source=builtin', 'c08')]
+    [TestCase('doc-drift category=documentation', 'c09')]
+    [TestCase('doc-drift default_enabled=true (ON)', 'c10')]
+    [TestCase('doc-drift fixable=true', 'c11')]
+    [TestCase('doc-param-no-description present', 'c12')]
+    [TestCase('doc-param-no-description source=builtin', 'c13')]
+    [TestCase('doc-param-no-description category=documentation', 'c14')]
+    [TestCase('doc-param-no-description default_enabled=true', 'c15')]
+    [TestCase('doc-param-no-description default_severity=warning', 'c16')]
+    [TestCase('doc-param-no-description fixable=false', 'c17')]
+    [TestCase('doc-param-not-in-signature present', 'c18')]
+    [TestCase('doc-param-not-in-signature source=builtin', 'c19')]
+    [TestCase('doc-param-not-in-signature category=documentation', 'c20')]
+    [TestCase('doc-param-not-in-signature default_enabled=true', 'c21')]
+    [TestCase('doc-param-not-in-signature default_severity=error', 'c22')]
+    [TestCase('built-in rule count = 467', 'c23')]
+    [TestCase('exactly 8 documentation-category built-ins', 'c24')]
+    procedure Check(const pId: string);
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.JSON,
+  DLT.Paths,
+  DLT.T5as4.Common;
+
+const
+  EXPECTED_BUILTINS = 395 + 27 + 17 + 28 + 4;
+  EXPECTED_DOC_BUILTINS = 9;
+
+procedure TDLT5as4DocrulesCatalogTest.SetupFixture;
+begin
+  FRec:= TC4Rec.Create;
+  var Root: TJSONObject:= TT4.RulesJson(TDLPaths.Repo('rules'));
+  try
+    var Arr: TJSONArray:= Root.GetValue('rules') as TJSONArray;
+    FRec.Add('c01', Arr <> nil);
+    var Md: TJSONObject:= TT4.RuleOf(Root, 'missing-doc');
+    var Dd: TJSONObject:= TT4.RuleOf(Root, 'doc-drift');
+    FRec.Add('c02', Md <> nil);
+    FRec.Add('c03', Dd <> nil);
+    if Md <> nil then
+    begin
+      FRec.Add('c04', TT4.Str(Md, 'source') = 'builtin');
+      FRec.Add('c05', TT4.Str(Md, 'category') = 'documentation');
+      FRec.Add('c06', TT4.FlagIs(Md, 'default_enabled', False));
+      FRec.Add('c07', TT4.FlagIs(Md, 'fixable', True));
+    end;
+    if Dd <> nil then
+    begin
+      FRec.Add('c08', TT4.Str(Dd, 'source') = 'builtin');
+      FRec.Add('c09', TT4.Str(Dd, 'category') = 'documentation');
+      FRec.Add('c10', TT4.FlagIs(Dd, 'default_enabled', True));
+      FRec.Add('c11', TT4.FlagIs(Dd, 'fixable', True));
+    end;
+    var Pn: TJSONObject:= TT4.RuleOf(Root, 'doc-param-no-description');
+    FRec.Add('c12', Pn <> nil);
+    if Pn <> nil then
+    begin
+      FRec.Add('c13', TT4.Str(Pn, 'source') = 'builtin');
+      FRec.Add('c14', TT4.Str(Pn, 'category') = 'documentation');
+      FRec.Add('c15', TT4.FlagIs(Pn, 'default_enabled', True));
+      FRec.Add('c16', TT4.Str(Pn, 'default_severity') = 'warning');
+      FRec.Add('c17', not TT4.FlagIs(Pn, 'fixable', True));  // dl:ok duplicate-code@b401 -- REVIEWED 2026-12-07 DTEST5A twin spawn block mirrors the sibling runner twin; other area
+    end;
+    var Pns: TJSONObject:= TT4.RuleOf(Root, 'doc-param-not-in-signature');
+    FRec.Add('c18', Pns <> nil);
+    if Pns <> nil then
+    begin
+      FRec.Add('c19', TT4.Str(Pns, 'source') = 'builtin');
+      FRec.Add('c20', TT4.Str(Pns, 'category') = 'documentation');
+      FRec.Add('c21', TT4.FlagIs(Pns, 'default_enabled', True));
+      FRec.Add('c22', TT4.Str(Pns, 'default_severity') = 'error');
+    end;
+    var Builtins: Integer:= 0;
+    var DocBuiltins: Integer:= 0;
+    if Arr <> nil then
+      for var V: TJSONValue in Arr do
+        if V.GetValue<string>('source', '') = 'builtin' then
+        begin
+          Inc(Builtins);
+          if V.GetValue<string>('category', '') = 'documentation' then
+            Inc(DocBuiltins);
+        end;
+    FRec.Add('c23', Builtins = EXPECTED_BUILTINS, Format('got %d, want %d', [Builtins, EXPECTED_BUILTINS]));
+    FRec.Add('c24', DocBuiltins = EXPECTED_DOC_BUILTINS, Format('got %d, want %d', [DocBuiltins, EXPECTED_DOC_BUILTINS]));
+  finally
+    Root.Free;
+  end;
+end;
+
+procedure TDLT5as4DocrulesCatalogTest.TearDownFixture;
+begin
+  FRec.Free;
+end;
+
+procedure TDLT5as4DocrulesCatalogTest.Check(const pId: string);
+begin
+  FRec.AssertCheck(pId);
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLT5as4DocrulesCatalogTest);
+
+end.

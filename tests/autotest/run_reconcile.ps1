@@ -1,5 +1,6 @@
+param([string]$Exe = '')   # TAILS168: an explicit -Exe reaches the engine instead of being ignored
 try {
-$Exe = . "$PSScriptRoot\_manifest_common.ps1"
+$Exe = . "$PSScriptRoot\_manifest_common.ps1" -Exe $Exe
 $fx = "$PSScriptRoot\..\fixtures\reconcile"
 $rep = & { $ErrorActionPreference = 'Continue'; & $Exe reconcile-project "$fx\App.dpr" 2>&1 | ForEach-Object { "$_" } } | Out-String
 Check 'reconcile exits 0'        ($LASTEXITCODE -eq 0)

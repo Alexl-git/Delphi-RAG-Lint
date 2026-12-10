@@ -68,11 +68,11 @@ begin
   var A: TArray<string>:= ['lint', pFx.P(pFile), '--db', pFx.P('cols.sqlite'), '--json'];
   for var S: string in pExtra do
     A:= A + [S];
-  var Txt: string:= TT3.Go(pFx, A, True).StdOut;
+  var Txt: string:= TT3.Go(pFx, A, True).StdOut;  // dl:ok duplicate-code@b3a0 -- REVIEWED 2026-12-07 DTEST4B: duplicate is in another area (callresolve G3Util); areas stay independent
   var B: Integer:= Txt.IndexOf('[');
   if B < 0 then
     Exit;
-  var J: TJSONValue:= TJSONObject.ParseJSONValue(Txt.Substring(B));
+  var J: TJSONValue:= TJSONObject.ParseJSONValue(Txt.Substring(B));  // dl:ok duplicate-code@dd97 -- REVIEWED 2026-12-07 DTEST4B: duplicate is in another area (doc1 Util); areas stay independent
   try
     if J is TJSONArray then
       for var E: TJSONValue in TJSONArray(J) do

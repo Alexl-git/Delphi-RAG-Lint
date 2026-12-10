@@ -1,6 +1,6 @@
 unit DLT.T2i1.Sql;
 
-/// <summary>sql-param-mismatch, query-in-loop (ON by default) and the ParamByName part of field-by-name-in-loop (switched on by a threshold) fire on exactly the "// FIRE rule" lines of tests\fixtures\v154\SQL; a file the index does not know is judged for its local cases only; form datasets need the index.</summary>
+/// <summary>sql-param-mismatch, query-in-loop (ON by default) and the ParamByName part of field-by-name-in-loop (ON by default since 1.68, threshold 0 switches it off) fire on exactly the "// FIRE rule" lines of tests\fixtures\v154\SQL; a file the index does not know is judged for its local cases only; form datasets need the index.</summary>
 /// <remarks>Twin of tests\autotest\run_v154_SQL.ps1. The per-line "fires" checks of the runner are folded into one check per rule, so 3 x 3 + 1 + 2 + 5 = 17 tests stand for the runner's Check lines. The runs happen once, in the fixture set-up; category t2i1.</remarks>
 
 interface
@@ -68,16 +68,19 @@ begin
     var OnCfg: string:= FFx.P('on.json');
     FFx.Put('off.json', '{}');
     FFx.Put('on.json', '{"thresholds":{"field-by-name-in-loop.param_by_name":1}}');
+    // 1.68 SCAGAPS: the ParamByName part is ON by default; threshold 0 switches it off
+    var ZeroCfg: string:= FFx.P('zero.json');
+    FFx.Put('zero.json', '{"thresholds":{"field-by-name-in-loop.param_by_name":0}}');
     FFx.Index(Src, FDb);
     CompareRule(ParamRule, OffCfg);
     CompareRule(LoopRule, OffCfg);
-    CompareRule(FieldRule, OnCfg);
+    CompareRule(FieldRule, OffCfg)  { 1.68 SCAGAPS: default config = ParamByName part ON };
     var Def: TArray<string>:= TT2i.Found(FFx, ['lint-all', '--db', FDb, '--config', OffCfg]);
     var WantQ: TArray<string>:= TT2i.Wanted(Src, LoopRule);
     var GotQ: TArray<string>:= TT2i.OfRule(Def, LoopRule);
     FRec.Add('default', (Length(WantQ) > 0) and (Length(TT2i.Minus(WantQ, GotQ)) = 0), 'query-in-loop is not ON by default: want ' + IntToStr(Length(WantQ)) + ' got ' + IntToStr(Length(GotQ)));
-    var Off: TArray<string>:= TT2i.Found(FFx, ['lint-all', '--db', FDb, '--config', OffCfg, '--rule', FieldRule]);
-    FRec.Add('opt-off', (Length(Off) = 1) and Off[0].StartsWith('ArrayDml.pas:30 ', True), 'ParamByName part is not off by default: ' + TT2i.Join(Off));
+    var Off: TArray<string>:= TT2i.Found(FFx, ['lint-all', '--db', FDb, '--config', ZeroCfg, '--rule', FieldRule]);
+    FRec.Add('opt-off', (Length(Off) = 1) and Off[0].StartsWith('ArrayDml.pas:30 ', True), 'ParamByName part is not off with threshold 0: ' + TT2i.Join(Off));
     var On: TArray<string>:= TT2i.Found(FFx, ['lint-all', '--db', FDb, '--config', OnCfg, '--rule', FieldRule]);
     FRec.Add('opt-once', Length(TT2i.WithPrefix(On, 'ArrayDml.pas:30 ')) = 1, 'a loop with FieldByName is not reported once: ' + TT2i.Join(On));
     var OtherDb: string:= TT2i.LoneDb(FFx, 'other', 'other.sqlite');

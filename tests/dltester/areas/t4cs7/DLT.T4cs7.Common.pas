@@ -84,7 +84,7 @@ begin
   Result:= S7SqlDb(pFx, pFx.Db, pQuery);
 end;
 
-function S7SqlDb(pFx: TC4Fx; const pDb, pQuery: string): TTwinRows;
+function S7SqlDb(pFx: TC4Fx; const pDb, pQuery: string): TTwinRows;  // dl:ok duplicate-code@9065 -- REVIEWED 2026-12-07 LINT168: twin of a runner script: the repeated block is the runner check shape transcribed 1:1, extracting it would break the map to the runner and couple unrelated twins
 begin
   Result.Cols:= nil;
   Result.Rows:= nil;

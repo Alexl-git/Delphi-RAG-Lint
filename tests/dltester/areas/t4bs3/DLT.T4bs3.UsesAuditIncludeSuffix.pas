@@ -42,7 +42,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4bs3uais');
   try
-    FRec.Add('V the fixture index was built', (TT3.Go(Fx, ['index', TDLPaths.Repo('tests\fixtures\uses-audit-inc'), '--db', Fx.Db]).ExitCode = 0) and FileExists(Fx.Db));
+    FRec.Add('V the fixture index was built', (TT3.Go(Fx, ['index', TDLPaths.Repo('tests\fixtures\uses-audit-inc'), '--db', Fx.Db]).ExitCode = 0) and FileExists(Fx.Db));  // dl:ok duplicate-code@4016 -- REVIEWED 2026-12-07 DTEST4B: each twin mirrors its own runner check for check (1:1); the shared calls already live in TT4b, the rest is per-runner data
     var F: TArray<TT4bFind>:= TT4b.LintAll(Fx, Fx.Db, 'uses-movable-to-implementation');
     var H: TArray<TT4bFind>:= TT4b.InFile(F, 'MvHost.pas');
     var N: TArray<TT4bFind>:= TT4b.InFile(F, 'MvInline.pas');

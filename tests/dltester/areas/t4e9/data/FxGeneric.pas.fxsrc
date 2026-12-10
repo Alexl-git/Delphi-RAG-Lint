@@ -1,0 +1,45 @@
+unit FxGeneric;
+
+interface
+
+uses System.Generics.Collections;
+
+type
+  IDataFlowAnalysis<TValue> = interface
+    function Bottom: TValue;
+    function Boundary: TValue;
+    function Join(const A, B: TValue): TValue;
+  end;
+
+  TCfg = class
+    EntryIdx: Integer;
+    ExitIdx: Integer;
+  end;
+
+  TDataFlowSolver<TValue> = class
+    class function Solve(const ACfg: TCfg; const AAnalysis: IDataFlowAnalysis<TValue>;
+      out AIn, AOut: TArray<TValue>): Boolean;
+  end;
+
+implementation
+
+class function TDataFlowSolver<TValue>.Solve(const ACfg: TCfg;
+  const AAnalysis: IDataFlowAnalysis<TValue>; out AIn, AOut: TArray<TValue>): Boolean;
+var
+  Fwd: Boolean;
+  B, P, Boundary: Integer;
+  Acc: TValue;
+begin
+  SetLength(AIn, 2); SetLength(AOut, 2);
+  Fwd := ACfg.EntryIdx = 0;
+  if Fwd then Boundary := ACfg.EntryIdx else Boundary := ACfg.ExitIdx;
+  B := 0; P := 1;
+  if B = Boundary then Acc := AAnalysis.Boundary
+  else Acc := AAnalysis.Bottom;
+  if Fwd then Acc := AAnalysis.Join(Acc, AOut[P])
+  else Acc := AAnalysis.Join(Acc, AIn[P]);
+  AOut[B] := Acc;
+  Result := True;
+end;
+
+end.

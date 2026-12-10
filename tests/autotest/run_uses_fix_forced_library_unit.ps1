@@ -25,14 +25,14 @@
   real verdict and --apply really writes -- which also covers the `backup`
   and `applied` fields that runner names as untested.
 
-  Needs RAD Studio 37.0 and C:\Projects\.drag-lint\library-Win64.sqlite.
+  Needs RAD Studio 37.0 and C:\Projects\.drag-lint\library-Win64-D13.sqlite.
 
   Exit code: 0 on full pass, 1 on any failure.
 #>
 [CmdletBinding()]
 param(
   [string]$Exe   = '',
-  [string]$LibDb = 'C:\Projects\.drag-lint\library-Win64.sqlite'
+  [string]$LibDb = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite'
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).

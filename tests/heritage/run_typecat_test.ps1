@@ -1,9 +1,10 @@
 # Phase 3 (M1): ResolveTypeCategory test. Indexes typecat.pas, then asserts
 # `query typecat --name <T> --json` classifies intrinsics, declared
 # class/interface/enum symbols, and chases type aliases to a fixpoint.
+param([string]$Exe = '')   # TAILS168: an explicit -Exe reaches the engine instead of being ignored
 $ErrorActionPreference = 'Stop'
 $dir = $PSScriptRoot
-$exe = if ($env:DRAGLINT_EXE -and (Test-Path -LiteralPath $env:DRAGLINT_EXE)) { $env:DRAGLINT_EXE } else { Join-Path $dir '..\..\third_party\dll-win64\drag-lint.exe' }
+$exe = if ($Exe) { $Exe } elseif ($env:DRAGLINT_EXE -and (Test-Path -LiteralPath $env:DRAGLINT_EXE)) { $env:DRAGLINT_EXE } else { Join-Path $dir '..\..\third_party\dll-win64\drag-lint.exe' }
 $db  = Join-Path $env:TEMP ('typecat-test-{0}.sqlite' -f $PID)
 
 $fail = 0

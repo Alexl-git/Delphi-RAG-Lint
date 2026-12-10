@@ -1,6 +1,6 @@
 unit DLT.T3s10.V165OrmtA3;
 
-/// <summary>Twin of run_v165_ORMT_A3.ps1 (1.65 lane ORMT-A3, ORM-redo; v166 ORMSF166): `repo update-orm` keeps enumerations streamed on a unit without regions 16 / 17. The legacy fixture is the gen-orm unit without regions 16 / 17, hashes and `stored False`: L0 / U1-U6 update-orm inserts regions 16 / 17 (the gen-orm bodies) after the AssignTo declaration and the end of Initialize and writes `stored False` only together with them, S1 / S2 the missing uMicStreamFields.pas is written like gen-orm does and an existing one is left alone, C1 control table PLAIN, D1 DLFR markers, F1 fallback without an AssignTo anchor, T1 Initialize closed by `end; // procedure`, H1 an own DefineProperties.</summary>
+/// <summary>Twin of run_v165_ORMT_A3.ps1 (1.65 lane ORMT-A3, ORM-redo; v166 ORMSF166): `repo update-orm` keeps enumerations streamed on a unit without regions 16 / 17. The legacy fixture is the gen-orm unit without regions 16 / 17, hashes and `stored False`: L0 / U1-U6 update-orm inserts regions 16 / 17 (the gen-orm bodies) after the AssignTo declaration and the end of the AssignTo body (1.67) and writes `stored False` only together with them, S1 / S2 the missing uMicStreamFields.pas is written like gen-orm does and an existing one is left alone, C1 control table PLAIN, D1 DLFR markers, F1 fallback without an AssignTo anchor, T1 Initialize closed by `end; // procedure`, H1 an own DefineProperties.</summary>
 /// <remarks>15 of the runner's 17 checks -> 15 tests, 1:1 (ids = the runner's Check names). PARTIAL: R1 / R2 compile the updated legacy unit and the fallback unit with the stubs of tests\fieldrepo\ormgen with dcc64 and run OrmEnumRun; they need RAD Studio and stay in the runner (its -SkipCompile switch prints them as SKIPPED). Repository made through the product's own text format (DLT.T3s10.Common TT10.MakeRepo), every engine call a SPAWNED engine, unit text Windows-1252 as in the runner. Category t3s10.</remarks>
 
 interface
@@ -52,7 +52,7 @@ const
   ID_U1 = 'U1 update-orm --apply on the legacy unit exits 0';
   ID_U2 = 'U2 stored False is written only together with regions 16 / 17 (the gen-orm bodies)';
   ID_U3A = 'U3a region 16 follows the AssignTo declaration in the protected section';
-  ID_U3B = 'U3b region 17 follows the end of Initialize';
+  ID_U3B = 'U3b region 17 follows the end of the AssignTo body (region 6)';
   ID_U4 = 'U4 strip identity: the result minus regions 16 / 17 is the gen-orm unit minus regions 16 / 17';
   ID_U5 = 'U5 the i unit is unchanged';
   ID_U6 = 'U6 a second update-orm writes nothing';
@@ -136,12 +136,12 @@ begin
     var MAt: TMatch:= TRegEx.Match(Un, RX_ASSIGN_TO);
     var IAt: Integer:= (if MAt.Success then MAt.Index else -1);
     var I17: Integer:= Un.IndexOf('{$REGION ''DB-RAD 17');
-    var IInit: Integer:= Un.IndexOf('procedure TmcORDERS.Initialize;');
+    var IE6: Integer:= Un.IndexOf('{$ENDREGION ''DB-RAD 6''}');  // 1.67 L2E (57a795876): region 17 follows the AssignTo body (region 6)
     var Between16: string:= (if (I16 > IAt) and (IAt >= 0) then Un.Substring(IAt, I16 - IAt) else '');
-    var Between17: string:= (if (I17 > IInit) and (IInit >= 0) then Un.Substring(IInit, I17 - IInit) else '');
+    var Between17: string:= (if (I17 > IE6) and (IE6 >= 0) then Un.Substring(IE6, I17 - IE6) else '');
     FRec.Add(ID_U3A, (I16 > IAt) and (IAt > Un.IndexOf('  protected')) and (I16 < Un.IndexOf('  public')) and (Length(Between16.Split([#10])) = 2),
       Format('at=%d r16=%d', [IAt, I16]));
-    FRec.Add(ID_U3B, (I17 > IInit) and TRegEx.IsMatch(Between17, '(?s)\{\$ENDREGION ''DB-RAD 3''\}.*\r\nend;\r\n\z'), Format('init=%d r17=%d', [IInit, I17]));
+    FRec.Add(ID_U3B, (I17 > IE6) and TRegEx.IsMatch(Between17, '\A\{\$ENDREGION ''DB-RAD 6''\}[^\r\n]*\r\n(?:[ \t]*\r\n)*[ \t]*end;[^\r\n]*\r\n(?:[ \t]*\r\n)*end;[^\r\n]*\r\n(?:[ \t]*\r\n)*\z'), Format('e6=%d r17=%d', [IE6, I17]));
     FRec.Add(ID_U4, Strip1617(Un) = Strip1617(U));
     FRec.Add(ID_U5, TT10.Hash(TPath.Combine(Ud, 'iORDERS.PAS')) = TT10.Hash(TPath.Combine(FOrm, 'iORDERS.PAS')));
     TT10.SecondUpdateCheck(FFx, FRec, ID_U6, FRp, Ud, 'ORDERS');

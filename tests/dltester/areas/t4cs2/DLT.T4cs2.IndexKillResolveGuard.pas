@@ -90,7 +90,7 @@ type
 function Col0(pFx: TC4Fx; const pDb, pQuery: string): TArray<string>;
 begin
   Result:= nil;
-  var Txt: string:= TT3.Go(pFx, ['sql', '--db', pDb, '--json', '--limit', '1000000', '--query', pQuery]).StdOut;
+  var Txt: string:= TT3.Go(pFx, ['sql', '--db', pDb, '--json', '--limit', '1000000', '--query', pQuery]).StdOut;  // dl:ok duplicate-code@acc4 -- REVIEWED 2026-12-07 LINT168: twin of a runner script: the repeated block is the runner check shape transcribed 1:1, extracting it would break the map to the runner and couple unrelated twins
   var B: Integer:= Txt.IndexOf('{');
   if B < 0 then
     Exit;

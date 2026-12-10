@@ -5555,7 +5555,7 @@ end;
 { Go to definition: the PURE parse behind `query --name <T> --json`.
 
   Every fixture below is VERBATIM stdout of the shipped exe against
-  C:\Projects\.drag-lint\library-Win64.sqlite, captured 2026-07-30. Three facts
+  C:\Projects\.drag-lint\library-Win64-D13.sqlite, captured 2026-07-30. Three facts
   about that contract are load-bearing, and each has its own case, because each
   fails SILENTLY -- a wrong reading yields "not found", or worse a confident jump
   to the wrong file:
@@ -5707,7 +5707,7 @@ end; // begin
   One fixture per step below, so no step can be dropped without a FAIL.
 
   Fixtures are REAL `drag-lint query --name ... --json` output captured from
-  C:\Projects\.drag-lint\library-Win64.sqlite on 2026-08-02, reduced to the exact-name
+  C:\Projects\.drag-lint\library-Win64-D13.sqlite on 2026-08-02, reduced to the exact-name
   rows (SelectQuerySymbol drops the substring rows before ranking, so they change
   nothing here). Two are re-ordered, which is stated on the fixture: engine row order
   is not contractual, and a rule that only works in one listing order is not a rule. }

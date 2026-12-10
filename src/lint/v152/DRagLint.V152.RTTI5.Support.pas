@@ -10,15 +10,16 @@ unit DRagLint.V152.RTTI5.Support;
   (`TData = array[0..3] of Integer; FData: TData;`) has.
 
   Text scan, no index: the unit lexes the source (comments, directives and strings are skipped),
-  walks every `class` body and reports the fields of its published sections whose type starts with
-  array / set of (...) / set of a literal or subrange / a parenthesised enum list. Not judged:
-  private / protected / public sections, records, and the default visibility of a class declared
-  under $M+ (a section-less member list is read as not published). }
+  walks every `class` body and reports the fields of its published and public sections (1.68 G-68:
+  extended RTTI lists public fields, so an RTTI mapper meets the nameless type there too) and of its
+  section-less lead (public, or published under $M+), whose type starts with array / set of (...) /
+  set of a literal or subrange / a parenthesised enum list. Not judged: private / protected sections,
+  class var sections (no instance field), const / type sections inside the class, records. }
 
 interface
 
 type
-  /// <summary>One published field declaration whose type is spelled inline.</summary>
+  /// <summary>One published or public field declaration whose type is spelled inline.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.V152.RTTI5.Support.pas) ?, DRagLint.V152.RTTI5.Support.FindAnonymousFieldTypes (DRagLint.V152.RTTI5.Support.pas) ?, DRagLint.V152.RTTI5.Support.TAnonScanner.Create (DRagLint.V152.RTTI5.Support.pas) ?, DRagLint.V152.RTTI5.Support.TAnonScanner.ReadField (DRagLint.V152.RTTI5.Support.pas), DRagLint.V152.RTTI5.Support.TAnonScanner.Run (DRagLint.V152.RTTI5.Support.pas) ? (+2 more)</para>
@@ -26,7 +27,7 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TAnonField = record
-    /// <summary>The class whose published section declares the field.</summary>
+    /// <summary>The class whose published or public section declares the field.</summary>
     ClassName: string;
     /// <summary>The field names of the declaration, comma separated (`FA, FB`).</summary>
     Names: string;
@@ -36,9 +37,12 @@ type
     Line: Integer;
     /// <summary>1-based column of the first field name.</summary>
     Col: Integer;
+    /// <summary>The section the field sits in: `published`, `public` (a public or automated
+    /// section) or `default` (the section-less lead of the class: public, or published under $M+).</summary>
+    Visibility: string;
   end;
 
-/// <summary>Finds the published fields of the classes in one source text whose type is an inline
+/// <summary>Finds the published and public fields of the classes in one source text whose type is an inline
 /// array, an inline set of an anonymous enum or subrange, or an anonymous enum.</summary>
 /// <param name="AText">The unit source; comments, directives and strings are ignored.</param>
 /// <returns>One entry per field declaration (a `FA, FB: array[0..1] of Byte;` is one entry), in
@@ -59,9 +63,10 @@ type
 /// </remarks>
 function FindAnonymousFieldTypes(const AText: string): TArray<TAnonField>;
 
-/// <summary>Builds the finding message of one anonymous published field.</summary>
+/// <summary>Builds the finding message of one anonymous published or public field.</summary>
 /// <param name="AField">The field found by <see cref="FindAnonymousFieldTypes"/>.</param>
-/// <returns>A message starting with the sub-kind `anonymous-field-type:`.</returns>
+/// <returns>A message starting with the sub-kind `anonymous-field-type:`, then `published field` or
+/// `public field` and the field names; a section-less field adds `(no visibility section: ...)`.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.RTTI5.TV152RTTI5Rules.CheckFile (DRagLint.V152.RTTI5.pas)</para>
@@ -120,7 +125,7 @@ type
     function SkipStatement(AIndex: Integer): Integer;
     function SkipClassHead(AIndex: Integer): Integer;
     function IsInlineType(AIndex: Integer): Boolean;
-    function ReadField(AIndex: Integer; const AClassName: string; APublished: Boolean): Integer;
+    function ReadField(AIndex: Integer; const AClassName, AVisibility: string): Integer;
     function ScanBody(AIndex: Integer; const AClassName: string): Integer;
   public
     constructor Create(const AText: string; const AToks: TArray<TTok>);
@@ -362,7 +367,7 @@ end;
 
 { AIndex is at the first field name; returns the index after the declaration, or AIndex when it is
   not a `Names: Type;` declaration. }
-function TAnonScanner.ReadField(AIndex: Integer; const AClassName: string; APublished: Boolean): Integer;
+function TAnonScanner.ReadField(AIndex: Integer; const AClassName, AVisibility: string): Integer;
 begin
   var I: Integer:= AIndex;
   var Names: string:= '';
@@ -378,10 +383,11 @@ begin
   Result:= SkipStatement(I);
   var TypeEnd: Integer:= Result - 1;
   if IsSym(TypeEnd, ';') then Dec(TypeEnd);
-  if not (APublished and IsInlineType(TypeStart) and (TypeEnd >= TypeStart)) then Exit;
+  if (AVisibility = '') or not IsInlineType(TypeStart) or (TypeEnd < TypeStart) then Exit;
   var F: TAnonField:= Default(TAnonField);
   F.ClassName:= AClassName;
   F.Names:= Names;
+  F.Visibility:= AVisibility;
   F.Line:= FToks[AIndex].Line;
   F.Col:= FToks[AIndex].Col;
   var Raw: string:= Copy(FText, FToks[TypeStart].Start, FToks[TypeEnd].Stop - FToks[TypeStart].Start + 1);
@@ -389,26 +395,57 @@ begin
   FFound.Add(F);
 end;
 
-{ AIndex is the first member token; returns the index after the body's `end`. }
+{ The judged visibility a section keyword opens: 'published', 'public' (public, automated) or ''
+  (private, protected: not judged). }
+function SectionVisibility(const AWord: string): string;
+begin
+  if SameText(AWord, 'published') then Exit('published');
+  Result:= if SameText(AWord, 'public') or SameText(AWord, 'automated') then 'public' else '';
+end;
+
+{ AIndex is the first member token; returns the index after the body's `end`. The section-less
+  lead is 'default'; a `class var` section and a `const` / `type` section hold no instance fields
+  and last until the next visibility word, `var`, routine or property. }
 function TAnonScanner.ScanBody(AIndex: Integer; const AClassName: string): Integer;
 begin
   Result:= AIndex;
-  var Published: Boolean:= False;
+  var Vis: string:= 'default';
+  var NoFields: Boolean:= False;
   while (Result < Length(FToks)) and not IsWord(Result, 'end') do
   begin
     if (FToks[Result].Kind = tkIdent) and InWords(FToks[Result].Text, VISIBILITY_WORDS) then
     begin
-      Published:= SameText(FToks[Result].Text, 'published');
+      Vis:= SectionVisibility(FToks[Result].Text);
+      NoFields:= False;
       Inc(Result);
     end
-    else if IsWord(Result, 'strict') or IsWord(Result, 'var') then Inc(Result)
-    else if IsWord(Result, 'class') and (IsWord(Result + 1, 'var') or IsWord(Result + 1, 'property')
+    else if IsWord(Result, 'strict') then Inc(Result)
+    else if IsWord(Result, 'var') then
+    begin
+      NoFields:= False;
+      Inc(Result);
+    end
+    else if IsWord(Result, 'class') and IsWord(Result + 1, 'var') then
+    begin
+      NoFields:= True;
+      Inc(Result, 2);
+    end
+    else if IsWord(Result, 'class') and (IsWord(Result + 1, 'property')
       or IsWord(Result + 1, 'procedure') or IsWord(Result + 1, 'function')) then Inc(Result)
+    else if IsWord(Result, 'const') or IsWord(Result, 'type') then
+    begin
+      NoFields:= True;
+      Inc(Result);
+    end
     else if (FToks[Result].Kind = tkIdent) and InWords(FToks[Result].Text, ROUTINE_WORDS) then
-      Result:= SkipStatement(Result)
+    begin
+      NoFields:= False;
+      Result:= SkipStatement(Result);
+    end
+    else if NoFields then Result:= SkipStatement(Result)
     else
     begin
-      var Next: Integer:= ReadField(Result, AClassName, Published);
+      var Next: Integer:= ReadField(Result, AClassName, Vis);
       Result:= if Next > Result then Next else SkipStatement(Result);
     end;
   end;
@@ -449,10 +486,13 @@ end;
 
 function AnonymousFieldMessage(const AField: TAnonField): string;
 begin
-  Result:= Format('anonymous-field-type: published field %s of %s has the anonymous type ''%s'' -- an inline '
+  var Vis: string:= if AField.Visibility = 'published' then 'published' else 'public';
+  var Note: string:= if AField.Visibility = 'default'
+    then ' (no visibility section: public, or published under $M+)' else '';
+  Result:= Format('anonymous-field-type: %s field %s of %s%s has the anonymous type ''%s'' -- an inline '
     + 'array / set / enum type has no name, so TRttiContext, an RTTI-based ORM and a DefineProperties stream '
     + 'cannot refer to it by type; declare a named type (TName = %s;) and use it for the field',
-    [AField.Names, AField.ClassName, AField.TypeText, AField.TypeText]);
+    [Vis, AField.Names, AField.ClassName, Note, AField.TypeText, AField.TypeText]);
 end;
 
 end.

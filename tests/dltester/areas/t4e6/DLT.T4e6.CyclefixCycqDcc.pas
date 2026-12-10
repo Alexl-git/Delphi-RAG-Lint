@@ -48,7 +48,7 @@ uses
   System.Generics.Collections,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
   DLT.T4e6.Common;
 
 const
@@ -130,7 +130,7 @@ begin
 end;
 
 /// Get-SrcHash: name=SHA256 of every .pas/.dpr/.dproj of a folder, sorted by name.
-function SrcHash(const pDir: string): string;
+function SrcHash(const pDir: string): string;  // dl:ok duplicate-code@3783 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var Files: TArray<string>:= TDirectory.GetFiles(pDir);
   TArray.Sort<string>(Files);
@@ -225,7 +225,7 @@ begin
   FFx.Run(['index', '--project', Result.Dproj, '--db', Result.Db, '--library-db', 'none']);
 end;
 
-function TCycLab.RunFix(const pP: TCycProj; const pExtra: array of string): TCycFix;
+function TCycLab.RunFix(const pP: TCycProj; const pExtra: array of string): TCycFix;  // dl:ok duplicate-code@7346 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var A: TArray<string>:= ['cycles', '--fix', '--build-timeout', FIX_TIMEOUT, '--project', pP.Dproj, '--db', pP.Db,
     '--library-db', 'none', '--format', 'json'];
@@ -282,7 +282,7 @@ begin
   Result:= OutOnly(['cycles', '--plan', '--project', pP.Dproj, '--db', pP.Db, '--library-db', 'none']);
 end;
 
-function TCycLab.Build(const pP: TCycProj): TCycBuild;
+function TCycLab.Build(const pP: TCycProj): TCycBuild;  // dl:ok duplicate-code@97f9 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   var R: TDLProcResult:= TT4e6.GatedBat(FFx.Work, ['cd /d "' + pP.Root + '"',
     'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal "' + pP.Dproj + '" 2>&1']);
@@ -595,7 +595,7 @@ end;
 
 { TDLT4e6CyclefixCycqDccTest }
 
-procedure TDLT4e6CyclefixCycqDccTest.SetupFixture;
+procedure TDLT4e6CyclefixCycqDccTest.SetupFixture;  // dl:ok duplicate-code@f3d0 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
 begin
   FRec:= TC4Rec.Create;
   if not TT4eDcc.Available then

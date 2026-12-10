@@ -92,3 +92,10 @@ line names the peer and the `index --project` command that fixes it) on every un
 search-path entry written as a `$(MACRO)` counts too -- the macro is expanded from the IDE's Environment Variables
 or the process environment, as the indexer does. A unit on the IDE LIBRARY path needs no such rule: `lint-all`
 treats a unit under a library root as library and reports nothing on it.
+
+Since 1.68 the same holds for a project that no `.groupproj`, manifest or `dl:shared` header names: `lint-all`
+scans the project's repository folder (the nearest one holding `.git` / `.hg`) and the deepest folder holding both
+the project and the unit under judgement for `.dproj` / `.dpr` / `.dpk` files with no index beside them, and a unit
+one of them LISTS is undecidable too (its search path is not read). Hidden, `_`-prefixed, build-output and
+backup folders are not entered, a project with an index beside it is left to the manifest, and the withheld checks
+are counted in ONE stderr note (`cross-project: N check(s) on units that M other project(s) with no index list ...`).

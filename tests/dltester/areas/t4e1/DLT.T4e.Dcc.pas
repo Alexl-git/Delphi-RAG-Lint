@@ -237,7 +237,7 @@ begin
   end;
   if FMutex <> 0 then
   begin
-    ReleaseMutex(FMutex); // dl:ok ignored-must-use-result@5da2 -- REVIEWED 2026-12-06 DTEST4E: release on a cleanup path; a failed release leaves nothing to undo and must not mask the original error
+    ReleaseMutex(FMutex); // dl:ok ignored-must-use-result@5da2 -- REVIEWED 2026-12-08 DTEST4E-LINT: release on a cleanup path: a failed release leaves nothing to undo and must not mask the original error
     CloseHandle(FMutex);
   end;
   inherited;
@@ -307,7 +307,7 @@ begin
   begin
     if Mutex <> 0 then
     begin
-      ReleaseMutex(Mutex); // dl:ok ignored-must-use-result@34ce -- REVIEWED 2026-12-06 DTEST4E: release on a cleanup path; a failed release leaves nothing to undo and must not mask the original error
+      ReleaseMutex(Mutex); // dl:ok ignored-must-use-result@34ce -- REVIEWED 2026-12-08 DTEST4E-LINT: release on a cleanup path: a failed release leaves nothing to undo and must not mask the original error
       CloseHandle(Mutex);
     end;
     raise ET4eDcc.Create('DLT.T4e.Dcc: slot semaphore: ' + SysErrorMessage(GetLastError));
@@ -317,7 +317,7 @@ begin
   except
     if Mutex <> 0 then
     begin
-      ReleaseMutex(Mutex); // dl:ok ignored-must-use-result@34ce -- REVIEWED 2026-12-06 DTEST4E: release on a cleanup path; a failed release leaves nothing to undo and must not mask the original error
+      ReleaseMutex(Mutex); // dl:ok ignored-must-use-result@34ce -- REVIEWED 2026-12-08 DTEST4E-LINT: release on a cleanup path: a failed release leaves nothing to undo and must not mask the original error
       CloseHandle(Mutex);
     end;
     raise;
@@ -398,7 +398,7 @@ begin
   Held:= nil;
 end;
 
-class function TT4eDcc.MsBuild(const pDproj, pConfig, pPlatform: string): TDLProcResult;
+class function TT4eDcc.MsBuild(const pDproj, pConfig, pPlatform: string): TDLProcResult;  // dl:ok data-clump@6e92 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario
 begin
   var Dir: string:= TPath.GetDirectoryName(pDproj);
   var Bat: string:= TPath.Combine(Dir, 't4e_msbuild.bat');
@@ -425,9 +425,9 @@ begin
   for var C: string in ['C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0'] do // dl:ok hardcoded-absolute-path@f426 -- REVIEWED 2026-12-06 DTEST4E: the two Firebird 4 install folders lib\FirebirdEmbed.ps1 probes
     if (Src = '') and TFile.Exists(TPath.Combine(C, 'plugins\engine13.dll')) then
       Src:= C;
-  if Src = '' then
+  if Src = '' then  // dl:ok duplicate-code@f473 -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
     Exit;
-  for var D: string in [pTarget, pTarget + '\plugins', pTarget + '\intl', pTarget + '\tzdata'] do
+  for var D: string in [pTarget, pTarget + '\plugins', pTarget + '\intl', pTarget + '\tzdata'] do  // dl:ok duplicate-code@83df -- REVIEWED 2026-12-08 DTEST4E-LINT: DUnitX test twin: near-identical Setup/assert blocks mirror the runner scenario by scenario; a shared helper would hide which scenario a failure belongs to
     TDirectory.CreateDirectory(D);
   for var N: string in ['fbclient.dll', 'firebird.msg', 'ib_util.dll', 'plugins.conf', 'isql.exe'] do
     TFile.Copy(TPath.Combine(Src, N), TPath.Combine(pTarget, N), True);

@@ -25,7 +25,7 @@
 [CmdletBinding()]
 param(
   [string]$Exe = '',
-  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64.sqlite'
+  [string]$LibraryDb = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite'
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).

@@ -33,7 +33,6 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,
@@ -59,7 +58,7 @@ begin
   TDirectory.CreateDirectory(UWork);
   var Exe: string:= TPath.Combine(Out, 'DfmReadInheritTests.exe');
   var B: TDLProcResult:= TT4eDcc.RunRepoBat(TDLPaths.Repo('build\_build_fieldrepo_ancdfm_tests_local.bat'), [Out]);
-  pSeq.Add(TT4eDcc.BuildOk(B.Both, ['BUILD_EXITCODE=0'], 'Error: E\d+'), Copy(B.Both, Length(B.Both) - 1500, 1500));  // dl:ok large-magic-number@1037, magic-literal@1037 -- REVIEWED 2026-12-07 TWINLINT: test fixture expectation value (count/size/limit) of the checked scenario
+  pSeq.Add(TT4eDcc.BuildOk(B.Both, ['BUILD_EXITCODE=0'], 'Error: E\d+'), Copy(B.Both, Length(B.Both) - 1500, 1500));  // dl:ok magic-literal@1037, large-magic-number@1037 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
   var Sum: string:= '';
   var Code: Integer:= -1;
   if TFile.Exists(Exe) then

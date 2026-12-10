@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.50.0-alpha",
-  "summary": "Project lint rule, OFF by default: declarations that lose classic or extended RTTI (typeless enums, record properties, narrowing directives, published generics)",
+  "summary": "Lint rule, OFF: declarations losing classic or extended RTTI (typeless enums, record properties, narrowing directives, published generics, inline field types)",
   "intro": "Read this to see what rtti-unavailable reports and how generated persistence classes keep complete RTTI. It runs in lint-all, lint-project and lint over a project index.",
   "wikiPage": "rtti-unavailable",
   "surfaces": [
@@ -17,9 +17,9 @@
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-11-14",
+    "date": "2026-12-08",
     "by": "ENGINE",
-    "build": "1.51.0-alpha",
-    "surfaceHash": "c86e88b99bad3d1352c6b7e19e7394f26a185b860c009bb97ac366379a830ab4"
+    "build": "1.67.0-alpha",
+    "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
   }
 }

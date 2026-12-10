@@ -69,7 +69,7 @@ if (Test-Path $dllSrc) {
 
 $repo   = (Resolve-Path "$PSScriptRoot\..\..").Path
 $sample = Join-Path $repo 'convrules\sample.rules'
-$libDb  = 'C:\Projects\.drag-lint\library-Win64.sqlite'
+$libDb  = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite'
 
 # ---------------------------------------------------------------------------
 # 1 + 2. THE SHIPPED SAMPLE. Deliberately the real file, not a copy: the note's

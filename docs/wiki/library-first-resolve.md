@@ -1,7 +1,7 @@
 # Library-first resolve
 
 A project index resolves calls into platform units (System, Vcl, FireDAC ...) against the
-platform LIBRARY database (`library-Win32.sqlite` / `library-Win64.sqlite`). A manifest section
+platform LIBRARY database (`library-Win32-D13.sqlite` / `library-Win64-D13.sqlite`). A manifest section
 opts in with `"libraryResolve": true` (default false). If the library is not ready when the
 project is indexed, the project is still indexed - but its library-bound edges are missing, and
 the engine records that instead of pretending.

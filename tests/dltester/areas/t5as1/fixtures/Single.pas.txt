@@ -1,0 +1,17 @@
+unit Single;
+
+interface
+
+type
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// Used by: Other.Thing (Other.pas)
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
+  TSingle = record
+    Value: Integer;
+  end;
+
+implementation
+
+end.

@@ -1,0 +1,45 @@
+{
+  "id": "v168-sca-gap-rules",
+  "title": "Encoding, parameter-name and inherited-call rules",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.67.0-alpha",
+  "summary": "source-utf8-without-bom, source-non-ascii, param-name-mismatch (with --fix), inherited-called-twice; ParamByName in loops on by default",
+  "intro": "Four lint rules (1.68) that close gaps found against the StaticCodeAnalyser list: a BOM-less UTF-8 unit the compiler reads as ANSI, a 7-bit ASCII policy, implementation parameters renamed against their declaration, and an ancestor routine called twice.",
+  "wikiPage": "v168-sca-gap-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule source-utf8-without-bom"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --enable source-non-ascii --rule source-non-ascii"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule param-name-mismatch"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule inherited-called-twice"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --fix --fix-rule param-name-mismatch --apply"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-09",
+    "by": "ENGINE",
+    "build": "1.67.0-alpha",
+    "surfaceHash": "e2c25f3c903f38f96f149443aa146694c89e8c2d1c0e11a1bab15a6a22b527dc"
+  }
+}

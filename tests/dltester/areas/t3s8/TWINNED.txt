@@ -1,6 +1,6 @@
 DTEST3 slice 8 (1.67) -- DLTester twins, area t3s8, 421 tests (421/421 GREEN on the lane engine 1.66.0-alpha after a -Rebuild)
 run_json_stdout_parses_on_stale_index.ps1 -> DLT.T3s8.JsonStdoutStaleIndex   (131 tests, 1:1)   runner 131/0   AGREE
-run_v151_TXT_chars.ps1 -> DLT.T3s8.V151TxtChars   (24 tests, 1:1)   runner 24/0   AGREE
+run_v151_TXT_chars.ps1 -> DLT.T3s8.V151TxtChars   (37 tests, 1:1)   runner 37/0   AGREE
 run_scoped_calls_all_tables_guard.ps1 -> DLT.T3s8.ScopedCallsAllTablesGuard   (7 tests, 1:1)   runner 7/0   AGREE
 run_marker_shared_union.ps1 -> DLT.T3s8.MarkerSharedUnion   (38 tests, 1:1)   runner 38/0   AGREE
 run_lint_circular_uses_per_file.ps1 -> DLT.T3s8.LintCircularUsesPerFile   (47 tests, 1:1)   runner 47/0   AGREE

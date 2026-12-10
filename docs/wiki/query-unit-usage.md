@@ -36,7 +36,7 @@ So pass both:
 drag-lint query unit-usage --in C:\Projects\MyTool\uGlobals.pas ^
   --unit System.IniFiles ^
   --db C:\Projects\MyTool\_D-RAG\MyTool.sqlite ^
-  --db C:\drag-lint-index\library-Win64.sqlite
+  --db C:\drag-lint-index\library-Win64-D13.sqlite
 ```
 
 Given only the project index, the unit cannot be found, and a unit with no known

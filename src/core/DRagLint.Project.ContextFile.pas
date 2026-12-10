@@ -112,7 +112,18 @@ function ContextDefaultsFile: string;
 /// <seealso cref="DRagLint.Project.ContextFile.SafeParseObject"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function TryLoadContextDefaults(out ADefaults: TContextDefaults): Boolean;
+function TryLoadContextDefaults(out ADefaults: TContextDefaults): Boolean; overload;
+
+/// <summary>Reads the central defaults file like the one-argument overload and hands back the
+/// notices of the legacy library-name migration instead of writing them to stderr.</summary>
+/// <param name="ADefaults">Receives the defaults; empty when False.</param>
+/// <param name="ANotices">Receives one line per migrated libraryDb (see
+/// DRagLint.Core.ContextDefaults.MigrateLegacyLibraryDefaults); empty when nothing moved.</param>
+/// <returns>True when the file exists and parses. An absent or malformed file is False, never an error.</returns>
+/// <remarks>Before parsing, a libraryDb that names a missing pre-rename platform library is moved
+/// to its -D13 successor in the file (once, with a .bak). The LSP sends ANotices as
+/// window/logMessage; the one-argument overload writes them to stderr.</remarks>
+function TryLoadContextDefaults(out ADefaults: TContextDefaults; out ANotices: TArray<string>): Boolean; overload;
 
 /// <summary>The context file that belongs to a project file.</summary>
 /// <param name="AProjectFile">Path of the .dproj or .dpr.</param>
@@ -235,29 +246,6 @@ begin
   Result := DRagLint.Core.ContextDefaults.ContextDefaultsFile;
 end;
 
-function ExpandEnvVars(const AText: string): string;
-var
-  P, Q: Integer;
-  VarName, VarValue: string;
-begin
-  Result := AText;
-  P := Pos('%', Result);
-  while P > 0 do
-  begin
-    Q := Pos('%', Result, P + 1);
-    if Q = 0 then Break;
-    VarName := Copy(Result, P + 1, Q - P - 1);
-    VarValue := GetEnvironmentVariable(VarName);
-    if VarValue <> '' then
-    begin
-      Result := Copy(Result, 1, P - 1) + VarValue + Copy(Result, Q + 1, MaxInt);
-      P := Pos('%', Result, P + Length(VarValue));
-    end
-    else
-      P := Pos('%', Result, Q + 1);
-  end;
-end;
-
 function GetStr(AObj: TJSONObject; const AName: string): string;
 var
   V: TJSONValue;
@@ -305,12 +293,22 @@ end;
 
 function TryLoadContextDefaults(out ADefaults: TContextDefaults): Boolean;
 var
+  Notices: TArray<string>;
+begin
+  Result := TryLoadContextDefaults(ADefaults, Notices);
+  for var N: string in Notices do
+    Writeln(ErrOutput, N);
+end;
+
+function TryLoadContextDefaults(out ADefaults: TContextDefaults; out ANotices: TArray<string>): Boolean;
+var
   Obj, Libs, L: TJSONObject;
   I: Integer;
   Item: TLibraryDefault;
   Acc: TList<TLibraryDefault>;
 begin
   ADefaults := Default(TContextDefaults);
+  MigrateLegacyLibraryDefaults(ContextDefaultsFile, ANotices);
   Result := False;
   Obj := SafeParseObject(ContextDefaultsFile);
   if Obj = nil then Exit;

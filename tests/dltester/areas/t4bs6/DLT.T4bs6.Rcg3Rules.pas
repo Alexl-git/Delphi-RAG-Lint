@@ -34,7 +34,7 @@ uses
   System.SysUtils,
   DLT.T4bs6.Rcg;
 
-procedure TDLT4bs6Rcg3RulesTest.SetupFixture;
+procedure TDLT4bs6Rcg3RulesTest.SetupFixture;  // dl:ok duplicate-code@83b9 -- REVIEWED 2026-12-07 DTEST4B: each RCG twin holds its own runner case table (1:1 with the runner); the shared logic already lives in TT6Rcg, the rest is per-runner data
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4bs6rcg3');

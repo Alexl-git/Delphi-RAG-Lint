@@ -445,6 +445,7 @@ managed:
   ```
   drag-lint index --all --only Library            # both platforms, from the manifest
   drag-lint index --all --only Library --dry-run  # preview: prints the two target DBs first
+  drag-lint index --all --fresh                  # 1.68: rebuild every platform library FROM SCRATCH, in parallel, swapped in on success
   ```
 
 - **A standalone library DB (no manifest).** Re-run the same `--scan-libraries-*`
@@ -934,9 +935,9 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 <!-- dl:registry:begin feature-summary -->
 | Group | Features | Wiki |
 |---|---:|---|
-| [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 20 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
+| [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 21 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 41 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 114 (+ 603 rules, 160 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 117 (+ 607 rules, 161 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 14 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 24 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
@@ -1056,6 +1057,7 @@ https://github.com/Alexl-git/Delphi-RAG-Lint/wiki and carry no `.md` suffix.)
 | `index --project <file.dproj>` | Index one project's **compile closure** -- members, transitively used project-local units, sibling `.dfm`, `{$I}` includes. A second `index` on a database another run is writing exits 2 at once (`<db>.indexing.lock`; `--dry-run` writes nothing and takes no lock). The scope is printed capped at 20 paths plus the count; `--dry-run` lists every one and indexes nothing | `--dry-run`, `--watch`, `--build-config <name>` (parse the project against this build config instead of its ACTIVE one: the `.dproj` `Config` marker, else the `delphilsp.json` defines); accepts a `.dproj`, `.dpr` or `.dpk`; a positional project file beats the `project` key of `.drag-lint.json`, an explicit `--project` beats both |
 | `index --scan-libraries-win` / `--scan-libraries-all` | Index the IDE's registered Library + Browsing paths (Win32+Win64, or every platform incl. Posix/iOS/Android/OSX) | `--dry-run` |
 | `index --all` | Index every section of the named-DB manifest (`drag-lint.json`) | `--only <Sec1,Sec2>`, `--platform win32\|win64`, `--jobs <n>`, `--dry-run [--json]`, `--build-config <name>` (project sections only) |
+| `index --all --fresh` | Rebuild every platform library from scratch: one child engine per platform, in parallel, each building `<db>.fresh` beside the live DB, swapped in only on success (old kept as `<db>.before-fresh`); preflight refuses a held DB, checks disk and RAM | `--platform <p>`, `--sequential`, `--no-keep`, `--progress-sec <n>`, `--rebuild`, `--config <path>`, `--dry-run`; `--fresh-into <file>` is the child's own flag |
 | any `index` run | Mode is chosen per run, independent of scan type | `--recompile` (default, incremental) / `--rebuild` (from scratch), `--force-reparse` (re-parse every walked file even when path+mtime+sha are unchanged -- needed once per DB after an engine upgrade that extracts something new), `--no-prune` (dry look), `--prune` |
 | any `index` run (walk scoping) | Decide which files the walk admits before anything is parsed | `--exclude <glob>` / `--exclude-under <dir>` / `--include-only <glob>` (all repeatable), `--max-file-kb N` (skip any file larger than N KB, default 2048; 1.66: each skip is a stderr warning and is counted on the `Done.` line), `--no-use-ignore` (opt out of the `.gitignore` / `.hgignore` pattern files, honoured by default; a folder holding a `.scanignore` marker file is always pruned), `--deep` (also record usage refs; `--shallow` is the default). Under `--project`, `--exclude-under` never drops a compile-closure unit: a project's members are its listed units plus every non-library unit reached through `uses`, so a closure unit under the root is kept and named in a NOTE. |
 | any project `index` run (rule cache) | Warm the `lint <file>` rule cache after a project index | `--rule-cache-warm wait` (default: warmed in the run -- it recomputes the whole-project rules, minutes on a large project) / `background` (a DETACHED process warms it and the run returns at once; it keeps the index open until it ends, so not for a script that deletes the index right after) / `off`; also each section of `index --all` (`--jobs N` children included); `DRAGLINT_RULE_CACHE_WARM=<mode>` sets the default; `warm-rule-cache --db <project.sqlite> [--library-db <lib.sqlite>]` warms it by hand (`--detached` is the form an index run starts, output to NUL). Until a warm finishes, the next `lint <file>` fills the cache itself |
@@ -1114,7 +1116,7 @@ Win64 build.
 | `datamodule report <module> (--db <project.sqlite> \| --project <x.dproj>) [--json]` | One data module or form: components by connection / transaction, per-dataset tables, fields, SQL, code calls and .dfm bindings, consumers in code and .dfm files, links to other modules, unused components; a ViewModel with dataset fields and no .dfm is a code holder. Read-only, no re-parse (1.67) | --db, --project, --json |
 | `datamodule list [--all] (--db <project.sqlite> \| --project <x.dproj>) [--json]` | One line of sizes per data module, biggest first (components, datasets, consumers, links out, unused ...); --all adds forms holding a data component and code holders (1.67) | --all, --db, --project, --json |
 | `data modules\|probe\|list\|export\|resume\|discard [--kind <k>] [--conn-file <file.json> \| --conn-env <VAR>] [--password-stdin] [--table <T>[,...]]... [--describe <table>] [--output <new folder>] [--job-dir <folder>] [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]` | (1.67, experimental) The plug-in data modules `dl-data-<kind>.exe` (protocol dl-data 1): `modules` lists every module found (manifest `data.modules.<kind>`, then `<engine>\modules\`, then `modules\x86\`) with version, bitness and capabilities; `probe` starts one; `list` shows the tables (`--describe` one table's columns); `export` writes every (or each `--table`) table of a source into a NEW folder of CSV files through the CSV module, in journaled batches of `--batch-rows` (default 1000), checking counts and checksum chains of both ends (dry run without `--apply`; `--timeouts` overrides the host waits; `--verbose` echoes module stderr); `resume` continues an interrupted export from its last committed batch; `discard` deletes only a job-owned export folder. No credential on the command line: `--conn` and `--password` are refused; give `--conn-file` / `--conn-env` and `--password-stdin`. See [data-modules](docs/wiki/data-modules.md) |
-| `happens-before (--a <event> --b <event> \| --preset randomize\|format-settings\|before-app-run [--a <event>]) --db <db> [--json]` | Has event A (a write, a read, a call, a source line, an Application.Run) happened before event B on every execution? YES / NO (proven) / MAY (with a reason per judged site). Events: `write:<QName>`, `read:<QName>`, `call:<QName>`, `extcall:<Name>`, `extwrite:<Name>`, `app-run:<program>\|*`, `site:<file>:<line>[:<col>]`; in-force events `use:`, `free:` / `final-free:` / `held:` (a state that lasts from a site of A until a re-assignment or another mention); presets `randomize`, `format-settings`, `before-app-run`, `use-after-free`, `finalization`, `lock-held-when`. Read-only, on demand. Exit 0 YES, 1 NO or MAY, 2 usage / unknown target / missing or stale `--db`, 3 unknown flag | `--a`, `--b`, `--preset randomize`, `--max-routines N` (default 2000), `--max-seconds S` (default 60, 0 = none), `--json` |
+| `happens-before (--a <event> --b <event> \| --preset randomize\|format-settings\|before-app-run\|before-login [--a <event>]) --db <db> [--json]` | Has event A (a write, a read, a call, a source line, an Application.Run) happened before event B on every execution? YES / NO (proven) / MAY (with a reason per judged site). Events: `write:<QName>`, `read:<QName>`, `call:<QName>`, `extcall:<Name>`, `extwrite:<Name>`, `app-run:<program>\|*`, `site:<file>:<line>[:<col>]`; in-force events `use:`, `free:` / `final-free:` / `held:` (a state that lasts from a site of A until a re-assignment or another mention); presets `randomize`, `format-settings`, `before-app-run`, `use-after-free`, `finalization`, `lock-held-when`. Read-only, on demand. Exit 0 YES, 1 NO or MAY, 2 usage / unknown target / missing or stale `--db`, 3 unknown flag | `--a`, `--b`, `--preset randomize`, `--max-routines N` (default 2000), `--max-seconds S` (default 60, 0 = none), `--json` |
 | [`ask`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/ask) `<question> --target <T> [--project <P.dproj>\|--in <U.pas>\|--db <idx>]` | Ask one report question (the 39 formal questions) and print the answer: the DocInsight remarks block the Reports menu copies, or the plain answer. All 39 questions answer in-process in the engine (exit 0 answered, 1 refused, 2 setup, 3 stale index) | `--to <B>`, `--server-db`, `--sql-db`, `--counterpart-db`, `--depth N`, `--cap N`, `--surface-cap N`, `--control <C>`, `--mode write\|read\|both`, `--max-rows N`, `--since <rev\|YYYY-MM-DD>`, `--min-support N`, `--out-root <dir>`, `--pairs-file <f>`, `--allow-stale`, `--plain`, `--open`, `--resolve-only` |
 | `hover --qname <q>` | Hover card for a symbol (incl. declared type; a re-published property names its declaring ancestor; an overloaded qname names its overloads on stderr) | `--line N` (pick an overload by its declaration or implementation line), `--format plain\|md\|json` |
 | `typeat <file>:<line>:<col>` | Resolve the type of the expression at a cursor position | `--format text\|json` |
@@ -1132,8 +1134,8 @@ Win64 build.
 
 #### Lint
 
-**603 rules across 22 categories -- 467 built-in + 136 external `.scm`, 473
-enabled by default, 160 with an auto-fix.**
+**607 rules across 22 categories -- 471 built-in + 136 external `.scm`, 474
+enabled by default, 161 with an auto-fix.**
 
 | Command | What it does | Notable flags |
 |---|---|---|
@@ -1415,11 +1417,11 @@ CLI-only verbs).
 | `run_compile_check` | Spawn dcc/msbuild against a file or project; return H/W/E/F diagnostics as JSON |
 | `check_init` | Is a unit variable or field set before it is used: SET, NEVER-SET or MAY-BE-UNSET (scaffold answer in 1.52 until the happens-before solver lands) |
 
-### Lint rule pack (603 rules)
+### Lint rule pack (607 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). As of v1.66.0-alpha: **603 rules across 22 categories -- 467
-built-in and 136 external `.scm`, 473 enabled by default, and 147 with an
+external `.scm`). As of v1.68.0-alpha: **607 rules across 22 categories -- 471
+built-in and 136 external `.scm`, 474 enabled by default, and 161 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |
@@ -1686,15 +1688,18 @@ Build the IDE plugin:
 msbuild src/delphi-plugin/dclDragLintWizard.dproj /p:Config=Debug /p:Platform=Win64
 ```
 
-Run the test battery -- **every** `run_*.ps1` under `tests/`, enumerated recursively
+Run the test battery -- by default the release tier; `-Tier all` runs every `run_*.ps1` under `tests/`, enumerated recursively
 (~10 min). The driver prints the number it found; that printed denominator is the
 count, not any figure written in a document. See [tests/README.md](tests/README.md) for
 the definition and the rules that go with it:
 ```
-pwsh -File tests\run_battery.ps1                    # the battery (default: everything)
+pwsh -File tests\run_battery.ps1                    # the RELEASE tier (default since 1.68)
+pwsh -File tests\run_battery.ps1 -Tier weekly       # slow / environment-bound runners (scheduled weekly, Sun 01:00)
+pwsh -File tests\run_battery.ps1 -Tier all          # every run_*.ps1
 pwsh -File tests\run_battery.ps1 -List              # enumerate only, print the denominator
 pwsh -File tests\run_battery.ps1 -Include autodoc   # a subset, for a fast inner loop
 ```
+Every runner has exactly one tier in `tests\battery-tiers.tsv` (with its reason). A new runner: `pwsh -File tests\autotest\battery_tiers_build.ps1 -AddMissing`; `tests\autotest\run_battery_tier_guard.ps1` fails until it is classified.
 
 Individual runners can be invoked directly, e.g.:
 ```
