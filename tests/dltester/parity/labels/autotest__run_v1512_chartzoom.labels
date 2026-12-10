@@ -1,0 +1,19 @@
+fixture indexed	static+runtime	1	
+ask who-writes exits 0	static+runtime	1	
+page written	static+runtime	1	
+POSITIVE CONTROL: page embeds the chart svg and its draglint links	static+runtime	1	
+zoom toolbar: Fit / 100% / + / - buttons	static+runtime	1	
+wheel zoom at the cursor	static+runtime	1	
+drag pans	static+runtime	1	
+a drag does not fire a click (capture-phase swallow)	static+runtime	1	
+key 0 = fit	static+runtime	1	
+opens Fit width with a 9 pt label floor and a Fit whole toggle (G-77 S2, owner Q158-G77-2)	static+runtime	1	
+the wheel scrolls; Ctrl+wheel zooms (G-77 S2)	static+runtime	1	
+unresolved legend text	static+runtime	1	
+unresolved node/edge/line styling	static+runtime	1	
+END TRACE unresolved count jumps	static+runtime	1	
+stays offline (no http(s) src/href/import in the page script)	static+runtime	1	
+7-bit ASCII page script and style (the shipped source)	static+runtime	1	
+page script parses (node --check)	static+runtime	1	
+Graphviz dot.exe not found (set DRAGLINT_DOT or install Graphviz; tried: *) -- runner skipped	static	1	SKIP-ARM no Graphviz dot.exe (this machine has one; twin: every later case passes with the SKIP text)
+node not on PATH: script syntax check	static	1	SKIP-ARM node absent (twin always runs the Delphi-side JS lexical check, never skips)

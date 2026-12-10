@@ -1,0 +1,30 @@
+index exits 0	static+runtime	1	
+TCheckBox: exits 0	static+runtime	1	
+TCheckBox: --format json parses	static+runtime	1	
+TCheckBox: Props.type == 'TCheckProps'	static+runtime	1	
+TCheckBox: has 'Props.CheckOnly'	static+runtime	1	
+TCheckBox: excludes 'Props.BtnOnly' (wrong-sibling leaf must NEVER appear)	static+runtime	1	
+TBtnEdit: exits 0	static+runtime	1	
+TBtnEdit: Props.type == 'TBtnProps'	static+runtime	1	
+TBtnEdit: has 'Props.BtnOnly'	static+runtime	1	
+TBtnEdit: excludes 'Props.CheckOnly'	static+runtime	1	
+TCheckBoxEx: exits 0	static+runtime	1	
+TCheckBoxEx: Props.type == 'TCheckProps' (NOT collapsed to base)	static+runtime	1	
+TCheckBoxEx: has 'Props.CheckOnly'	static+runtime	1	
+TInterfaceDerived: exits 0	static+runtime	1	
+TInterfaceDerived: Props.type == 'TBaseProps' (NOT the interface's 'TWeirdProps')	static+runtime	1	
+TInterfaceDerived: has 'Props.Common'	static+runtime	1	
+TInterfaceDerived: excludes 'Props.WeirdOnly' (wrong-class leaf from the interface must NEVER appear)	static+runtime	1	
+TBridgeInterfaceDerived: exits 0	static+runtime	1	
+TBridgeInterfaceDerived: Props.type == 'TCheckProps' (via the bridge, NOT the interface's 'TWeirdProps')	static+runtime	1	
+TBridgeInterfaceDerived: has 'Props.CheckOnly'	static+runtime	1	
+TBridgeInterfaceDerived: excludes 'Props.WeirdOnly' (wrong-class leaf from the interface must NEVER appear)	static+runtime	1	
+TCheckBox: Props node present	static	1	failure arm: printed only when the check cannot run
+TBtnEdit: Props node present	static	1	failure arm: printed only when the check cannot run
+TBtnEdit: --format json parses	static	1	failure arm: printed only when the check cannot run
+TCheckBoxEx: Props node present	static	1	failure arm: printed only when the check cannot run
+TCheckBoxEx: --format json parses	static	1	failure arm: printed only when the check cannot run
+TInterfaceDerived: Props node present	static	1	failure arm: printed only when the check cannot run
+TInterfaceDerived: --format json parses	static	1	failure arm: printed only when the check cannot run
+TBridgeInterfaceDerived: Props node present	static	1	failure arm: printed only when the check cannot run
+TBridgeInterfaceDerived: --format json parses	static	1	failure arm: printed only when the check cannot run

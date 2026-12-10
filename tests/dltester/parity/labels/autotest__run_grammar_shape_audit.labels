@@ -1,0 +1,13 @@
+B1 is-always-true on `is TBase` (positive control)	static+runtime	1	
+B2 is-always-true on `is GA_IsDotted.TBase` (typerefDot)	static+runtime	1	
+B3 is-always-true on `is TBase and pFlag` (grouping)	static+runtime	1	
+B4 no is-always-true on `is TOther` (negative control)	static+runtime	1	
+A1 constant-condition on `if True then .. else ..`	static+runtime	1	
+A1 constant-condition on `if False then .. else ..`	static+runtime	1	
+A2 else-after-exit on `if .. then Exit else DoB`	static+runtime	1	
+A2 identical-then-else on `if .. then DoA else DoA`	static+runtime	1	
+C1 not-comparison-precedence on `not pA < pB`	static+runtime	1	
+C1 unsigned-compare-always-true on `pW < 0` (positive control)	static+runtime	1	
+C1 no unsigned-compare-always-true on `pA + pW < 0`	static+runtime	1	
+D1 GA_NewSyntax.pas parses (no syntax-error / parser-error)	static+runtime	1	
+D1 positive control: the unit is linted (unprotected-object-free fires)	static+runtime	1	
