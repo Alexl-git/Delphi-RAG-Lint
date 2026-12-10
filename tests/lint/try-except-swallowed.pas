@@ -259,7 +259,7 @@ begin
   end;
 end;
 
-// Read only in an anonymous method body after the try: same reasoning.
+// Read only in an anonymous method after the try: CLEAN since 1.68 (ORM3S-16).
 procedure ReadOnlyInAnonymousMethod;
 var
   Raised: string;
