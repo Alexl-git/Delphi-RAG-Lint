@@ -1,0 +1,6 @@
+TDLT4fs17IsTypeUseGuardTest.T1S17IsTypeUseCheck	not (T1 L59 is TList<Integer> emits Integer)	Condition is False when True expected. [T1 L59 is TList<Integer> emits Integer failed: TList,Integer]
+TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	not (0 control: the project unit is indexed)	Condition is False when True expected. [0 control: the project unit is indexed failed: files=3]
+TDLT4fs17ObjectLeakSelfLinkedTest.T1S17ObjectLeakSelfLinkedCheck	not (self-linked tree cursor is NOT reported)	Condition is False when True expected. [self-linked tree cursor is NOT reported failed: reported: temp]
+TDLT4fs17ProptreeTest.T1S17ProptreeCheck	not (index exits 0)	Condition is False when True expected. [index exits 0 failed: exit=0; Database: ...propfix.sqlite]
+TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	not (GA control: statement if is cyclomatic 2)	Condition is False when True expected. [GA control: statement if is cyclomatic 2 failed: ]
+TDLT4fs17V152UnconnTest.T1S17UnconnCheck	not (catalog has <id>; loop: both ids flip)	Condition is False when True expected. [catalog has unconnected-control failed: rows=1] and [catalog has hanging-handler failed: rows=1] (loop)

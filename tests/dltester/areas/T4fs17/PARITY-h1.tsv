@@ -1,0 +1,144 @@
+autotest__run_is_type_use_guard	T1 L59 is TList<Integer> emits Integer	TDLT4fs17IsTypeUseGuardTest.T1S17IsTypeUseCheck	exe	check-for-check
+autotest__run_is_type_use_guard	T2 L98 is TList<Integer> emits Integer	TDLT4fs17IsTypeUseGuardTest.T1S17IsTypeUseCheck	exe	check-for-check
+autotest__run_is_type_use_guard	T3 L53 is System.Classes.TComponent emits exactly one type_use (dotted form in, 150 EX3)	TDLT4fs17IsTypeUseGuardTest.T1S17IsTypeUseCheck	exe	check-for-check
+autotest__run_is_type_use_guard	T4 L59 emits TList exactly once	TDLT4fs17IsTypeUseGuardTest.T1S17IsTypeUseCheck	exe	check-for-check
+autotest__run_is_type_use_guard	P1 GA_IsType.pas has type_use refs at all (positive control)	TDLT4fs17IsTypeUseGuardTest.T1S17IsTypeUseCheck	exe	check-for-check
+autotest__run_object_leak_self_linked	self-linked tree cursor is NOT reported	TDLT4fs17ObjectLeakSelfLinkedTest.T1S17ObjectLeakSelfLinkedCheck	exe	check-for-check
+autotest__run_object_leak_self_linked	a genuine leak IS still reported	TDLT4fs17ObjectLeakSelfLinkedTest.T1S17ObjectLeakSelfLinkedCheck	exe	check-for-check
+autotest__run_object_leak_self_linked	a var passed as a constructor ARG is treated as transferred	TDLT4fs17ObjectLeakSelfLinkedTest.T1S17ObjectLeakSelfLinkedCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	0 control: the project unit is indexed	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	1 README.md beside the project is a file row, language markdown	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	2 heading node (line 4)	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	3 paragraph node joins its lines, owned by its heading	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	4 fenced code and front matter are not text nodes	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	5 no directive preprocessing: text after {$IFDEF NEVER} survives	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	5b list items are their own nodes	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	6 a .md in a subfolder is not admitted	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	7a query --text --source md finds the node	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	7b graph json has the README text nodes	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	7c text_edges link `TWidget` and `uMdA` to unit uMdA	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	7d an unknown backticked name makes no edge	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	7e the unit edges are still there	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	7f graph html lists the text nodes	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	7g html draws a note box per text node (ids in the svg)	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	7h html draws a dashed edge README.md:6 -> uMdA	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	7i html has the text-node toggle, checked	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	7j html has the legend (note, dashed link, unit)	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	7k control: no text nodes -> no toggle, no text layer	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	8 control: a directory walk still admits no .md	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_markdown_text_nodes	9 control: lint-all anchors no finding in a .md	TDLT4fs17MarkdownTextNodesTest.T1S17MarkdownCheck	exe	check-for-check
+autotest__run_v152_UNCONN	catalog has unconnected-control	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	unconnected-control default ON	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	unconnected-control severity warning	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	catalog has hanging-handler	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	hanging-handler default ON	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	hanging-handler severity warning	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc hit btnUcDead	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc hit chkUcDead	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc hit edtUcDead	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc hit bbUcDead	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc hit mnuUcDead	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc hit lvUcDead	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc hit dbeUcDead	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc hit icbUcDead	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin btnUcBound silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin btnUcAction silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin btnUcModal silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin btnUcCode silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin chkUcRead silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin edtUcLinked silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin edtUcFind silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin lblUcText silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin bbUcClose silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin mnuUcFile silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin mnuUcSep silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin mnuUcOpen silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin lvUcUsed silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc twin dbeUcWired silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	uc exactly 8 findings (1.68 G-69: + TListView, TDBEdit, TcxImageComboBox)	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	hh hit hhUnboundClick	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	hh hit hhOrphanKeyPress	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	hh twin btnHhBoundClick silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	hh twin hhAssignedClick silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	hh twin hhCalledClick silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	hh twin edtHhExitExit silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	hh twin FormCreate silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	hh twin DoHhWork silent	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	hh exactly 2 findings	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	cross-unit index built	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	xu hit btnXuDead (index)	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	xu hit btnXuHomonym (index, 1.68 G-69): XuOther uses ITS OWN btnXuHomonym, which no longer hides this one	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	xu twin btnXuBound silent (index)	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	xu btnXuRemote silent: referenced from XuUser (index)	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	xu hit xuDeadHandler (index)	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	xu xuChildBound silent: bound in XuChild.dfm (index)	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	xu xuRemoteAssigned silent: assigned in XuUser (index)	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	xu twin btnXuBoundClick silent (index)	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	xu XuOther btnXuHomonym silent: its own code uses it (index)	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	xu child: inherited btnXuDead not reported again, btnXuChild bound	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	control: btnXuRemote fires without the index	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	control: xuChildBound fires without the index	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_UNCONN	control: xuRemoteAssigned fires without the index	TDLT4fs17V152UnconnTest.T1S17UnconnCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	GA control: statement if is cyclomatic 2	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	GA control: no branch is cyclomatic 1	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	GA control: statement if is cognitive 1	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	GA cyclomatic counts each if-expression (2 -> 3)	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	GA cyclomatic counts an else-if expression chain (3)	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	GA cyclomatic counts if-expression under an if (3)	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	GA cognitive: two flat if-expressions = 2	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	GA cognitive: else-if expression arm is hybrid (+1) = 2	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	GA cognitive: if-expression nested in an if pays nesting = 3	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	EX index built	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	EX control: bare Use(cbvBare) reports under used-before-assignment	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	EX default run: G.Take(tbvDefinite) reports under used-before-assignment, error	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	EX default run: G.TakeC(tbvConst) reports (const counts as by value)	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	EX default run: possible path is a warning	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	EX reports once, on the call line	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	EX negative: <*> silent	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check (loop: one case per name)
+autotest__run_v152_BK-OWNGATED	EX the old id never appears in a finding	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	EX --rule used-before-assignment runs the by-value pass	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	EX lint-all default reports the by-value site	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	EX control: lint-all default reports the bare site	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	EX catalogue: old id removed	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_v152_BK-OWNGATED	EX catalogue: used-before-assignment listed	TDLT4fs17V152BkOwngatedTest.T1S17BkOwngatedCheck	exe	check-for-check
+autotest__run_proptree	index exits 0	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	proptree exits 0	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	proptree --format json parses as JSON	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	schema is proptree/2	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	root_type matches TOuter	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	has >=1 property	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	property paths contain 'Name' (scalar)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	property paths contain 'Inner' (class)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	property paths contain 'Inner.Shade' (DEEP RECURSED)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	'Inner.Shade' type matches Integer	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	'Inner.Shade' node present	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	'Inner' node is class-typed	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	'Inner' node present	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	proptree TFwd exits 0	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	TFwd resolves to the BODY (has property 'Tag'), not the forward stub	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	'Tag' type matches Integer	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	'Tag' node present	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	proptree TFwd --format json parses as JSON	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	TFwdChild.Tag inherited type resolves to Integer (ancestry edge resolved)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	TFwdChild has property 'Tag'	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	proptree TFwdChild --format json parses as JSON	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default: referenced TComp EXPANDS (Ref.Caption present)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	--refs-as-leaves: Ref present as a leaf	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	--refs-as-leaves: NO Ref.* children (reference not expanded)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	--refs-as-leaves: owned TPersistent still expands (Owned.Shade present)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	--refs-as-leaves: Ref node is_class_typed == false (a reference)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	proptree TRefHost (both modes) parse as JSON	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: reindex exits 0	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: proptree parses	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: bare redeclaration INHERITS the ancestor default (Flag=True)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: nodefault cancels the inherited default (Mode)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: a property with no clause has no default (Cap)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: an ordinal with no clause has no default (None)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: POSITIVE CONTROL -- at least one property DOES resolve a default	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: enum default is captured verbatim (Mode=omA)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: base proptree parses	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: a SET default is captured whole, not truncated at the space	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: `stored <fn>` vetoes the default entirely (Color)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: CONTROL -- `stored True` keeps its default (Keep)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: CONTROL -- a plain default beside them is unaffected (Plain=3)	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check
+autotest__run_proptree	default-clause: edge-case proptree parses	TDLT4fs17ProptreeTest.T1S17ProptreeCheck	exe	check-for-check

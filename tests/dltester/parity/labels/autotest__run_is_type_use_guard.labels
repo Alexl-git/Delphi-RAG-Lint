@@ -1,0 +1,5 @@
+T1 L59 is TList<Integer> emits Integer	runtime	1	
+T2 L98 is TList<Integer> emits Integer	runtime	1	
+T3 L53 is System.Classes.TComponent emits exactly one type_use (dotted form in, 150 EX3)	runtime	1	
+T4 L59 emits TList exactly once	runtime	1	
+P1 GA_IsType.pas has type_use refs at all (positive control)	runtime	1	

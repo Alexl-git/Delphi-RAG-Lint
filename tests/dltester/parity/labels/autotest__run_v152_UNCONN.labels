@@ -1,0 +1,52 @@
+catalog has unconnected-control	runtime	1	
+unconnected-control default ON	runtime	1	
+unconnected-control severity warning	runtime	1	
+catalog has hanging-handler	runtime	1	
+hanging-handler default ON	runtime	1	
+hanging-handler severity warning	runtime	1	
+uc hit btnUcDead	runtime	1	
+uc hit chkUcDead	runtime	1	
+uc hit edtUcDead	runtime	1	
+uc hit bbUcDead	runtime	1	
+uc hit mnuUcDead	runtime	1	
+uc hit lvUcDead	runtime	1	
+uc hit dbeUcDead	runtime	1	
+uc hit icbUcDead	runtime	1	
+uc twin btnUcBound silent	runtime	1	
+uc twin btnUcAction silent	runtime	1	
+uc twin btnUcModal silent	runtime	1	
+uc twin btnUcCode silent	runtime	1	
+uc twin chkUcRead silent	runtime	1	
+uc twin edtUcLinked silent	runtime	1	
+uc twin edtUcFind silent	runtime	1	
+uc twin lblUcText silent	runtime	1	
+uc twin bbUcClose silent	runtime	1	
+uc twin mnuUcFile silent	runtime	1	
+uc twin mnuUcSep silent	runtime	1	
+uc twin mnuUcOpen silent	runtime	1	
+uc twin lvUcUsed silent	runtime	1	
+uc twin dbeUcWired silent	runtime	1	
+uc exactly 8 findings (1.68 G-69: + TListView, TDBEdit, TcxImageComboBox)	runtime	1	
+hh hit hhUnboundClick	runtime	1	
+hh hit hhOrphanKeyPress	runtime	1	
+hh twin btnHhBoundClick silent	runtime	1	
+hh twin hhAssignedClick silent	runtime	1	
+hh twin hhCalledClick silent	runtime	1	
+hh twin edtHhExitExit silent	runtime	1	
+hh twin FormCreate silent	runtime	1	
+hh twin DoHhWork silent	runtime	1	
+hh exactly 2 findings	runtime	1	
+cross-unit index built	runtime	1	
+xu hit btnXuDead (index)	runtime	1	
+xu hit btnXuHomonym (index, 1.68 G-69): XuOther uses ITS OWN btnXuHomonym, which no longer hides this one	runtime	1	
+xu twin btnXuBound silent (index)	runtime	1	
+xu btnXuRemote silent: referenced from XuUser (index)	runtime	1	
+xu hit xuDeadHandler (index)	runtime	1	
+xu xuChildBound silent: bound in XuChild.dfm (index)	runtime	1	
+xu xuRemoteAssigned silent: assigned in XuUser (index)	runtime	1	
+xu twin btnXuBoundClick silent (index)	runtime	1	
+xu XuOther btnXuHomonym silent: its own code uses it (index)	runtime	1	
+xu child: inherited btnXuDead not reported again, btnXuChild bound	runtime	1	
+control: btnXuRemote fires without the index	runtime	1	
+control: xuChildBound fires without the index	runtime	1	
+control: xuRemoteAssigned fires without the index	runtime	1	
