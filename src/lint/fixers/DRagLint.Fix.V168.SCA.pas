@@ -29,7 +29,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.Autofix
   , DRagLint.V151.CMP.Support
-  , DRagLint.V168.SCA  // dl:unit DRagLint.V168.SCA accepted -- the fixer shares the rule id, the routine key and the parameter reader with its rule unit
+  , DRagLint.V168.SCA  // dl:unit DRagLint.V168.SCA accepted -- the fixer shares the rule id and the parameter reader with its rule unit
   ;
 
 const

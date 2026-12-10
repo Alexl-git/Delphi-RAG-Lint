@@ -69,14 +69,6 @@ type
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 
-/// <summary>The lower-case qualified name of the routine a defProc implements, generic arguments and blanks
-/// removed (TList&lt;T&gt;.Add -> tlist.add); '' when the header has no name.</summary>
-/// <param name="ASrc">The bytes the tree was parsed from.</param>
-/// <param name="ADef">A defProc node.</param>
-/// <returns>The key the declaration side is filed under.</returns>
-/// <remarks>Shared with the fixer (DRagLint.Fix.V168.SCA), which re-finds the routine of a finding.</remarks>
-function ScaImplKey(const ASrc: TBytes; const ADef: TTSNode): string;
-
 /// <summary>The parameter-name identifiers of a declArgs node, in order (one entry per declared name).</summary>
 /// <param name="AArgs">A declArgs node; may be null.</param>
 /// <returns>The identifier nodes; empty for a null node or no parameters.</returns>
@@ -293,6 +285,8 @@ begin
   Result:= TRegEx.Replace(Result, '<[^<>]*>', '');  { one nested level: TA<TB<C>> }
 end;
 
+{ The lower-case qualified name of the routine a defProc implements, generic arguments and blanks removed
+  (TList<T>.Add -> tlist.add); '' when the header has no name. }
 function ScaImplKey(const ASrc: TBytes; const ADef: TTSNode): string;
 begin
   Result:= '';
@@ -335,8 +329,8 @@ type
   end;
 
   { One run of the two tree rules over one unit. }
-  TScaRun = class
-  private
+  TScaRun = class  // dl:ok high-response@ddbc -- REVIEWED 2026-12-09 v168 SCAGAPS: one run object for two small tree rules over one unit; splitting it would duplicate the declaration collection both share
+  strict private
     FFile: string;
     FSrc: TBytes;
     FOut: TList<TLintFinding>;
